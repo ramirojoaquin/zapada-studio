@@ -1172,167 +1172,167 @@
         <translation>A telepítők által hozott Python</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="108"/>
+        <location filename="../dialogs/credits.py" line="111"/>
         <source>Installs the AI engine on the first start</source>
         <translation>Az első indításkor telepíti az MI-motort</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="113"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Zongora- és gitárátírás, kód és a mellékelt 2.0-s súlyok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="119"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>A hang akkordjai, NumPy-ra portolt algoritmus</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="118"/>
+        <location filename="../dialogs/credits.py" line="121"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Hegedű és brácsa hangjai, a motorba foglalt kód</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="130"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Egy szétválasztott sáv hangjai, kód és a mellékelt ONNX-modell</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="129"/>
+        <location filename="../dialogs/credits.py" line="132"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Énekhangok, basszus, rézfúvósok, cselló és nagybőgő hangjai, kód és ONNX-modell</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="142"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>A szétválasztó motorba foglalt BS-RoFormer kód</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="141"/>
+        <location filename="../dialogs/credits.py" line="144"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>A szétválasztó motorba foglalt hangcímkéző kód (dobfelszerelés vagy ütőhangszerek)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="162"/>
+        <location filename="../dialogs/credits.py" line="165"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Ütemkövetés, kód és közzétett súlyok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>6 szólamos szétválasztás; az eredeti tároló már nem elérhető online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="170"/>
+        <location filename="../dialogs/credits.py" line="173"/>
         <source>Lead and backing vocals</source>
         <translation>Fő- és kísérőének</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="174"/>
+        <location filename="../dialogs/credits.py" line="177"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 dobelem; az eredeti tároló már nem elérhető online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="178"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>A „többi” sávban lévő hangszerek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="181"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Megkülönbözteti a dobfelszerelést a zenekari ütőhangszerektől, CPU-n</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="183"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>Szöveg</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="187"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>Beszédészlelés a WhisperX-ben</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>Vonós hangszerek hangjai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="228"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI hangbank a minták nélküli hangszerekhez</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>A telepítőkkel együtt érkező General MIDI hangbank</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="233"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Rendszer hangbank, a GeneralUser GS hiányában használatos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="235"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>Zenekari hangszerek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Hárfa, csembaló, furulya, xilofon és vibrafon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="239"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>Dobok és ütőhangszerek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="241"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>Szaxofonok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>Elektromos basszusgitárok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="246"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitárok, mandolin és bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="248"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>Szintetizátor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="250"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>Nagybőgő</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="256"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>A Zapada Studióhoz rajzolva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="262"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>A bandoneon kiosztásának ellenőrzéséhez használva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="264"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>Dobhangok számai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>A Zapada Studióhoz írva, zenésznek át kell néznie</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Szerverkód. A szövegkeresés csak akkor működik, ha a Szöveg keresése gombot nyomod az LRCLIB-en; a szövegeknek nincs megadott licencük, és a szerzőiké maradnak</translation>
     </message>
@@ -3247,46 +3247,41 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
-        <source>The beat detection model is missing: {path}</source>
-        <translation>Az ütésfelismerő modell hiányzik: {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the beats file {path}</source>
         <translation>A lüktetésfájl nem olvasható: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Ennek a műnek nincs hangja, amiben a lüktetés megkereshető: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Nem található lüktetés a mű hangjában</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not read the notes {path}</source>
         <translation>Nem sikerült beolvasni a hangokat: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>No notes file was found in {directory}</source>
         <translation>Nem található hangfájl itt: {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes of {source} are empty</source>
         <translation>A(z) {source} hangjai üresek</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>A hangok kívül esnek a tempótérkép tartományán</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>A MuseScore nincs telepítve ({path})</translation>
     </message>
@@ -3296,472 +3291,472 @@
         <translation>Az LRCLIB várakozást kért: próbáld újra {seconds} másodperc múlva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>A MuseScore nem fejeződött be {seconds} másodperc alatt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>A MuseScore hibával leállt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Az Audiveris nincs telepítve ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Az Audiveris hibával leállt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>A(z) {addon} nem telepíthető ezen: {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Nem sikerült kicsomagolni a letöltött programot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Nem sikerült beolvasni az MI-motorok listáját: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Nem sikerült telepíteni az MI-motort ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Az MI-motor telepítve lett, de nem működik ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nincs elég lemezterület itt: {path} az MI-motorhoz: {needed_mb} MB kell, {free_mb} MB szabad</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>A nézetfájl verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>A nézetfájlnak érvénytelen értéke van itt: {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file is not valid</source>
         <translation>A nézetfájl nem érvényes</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not read {path}</source>
         <translation>Nem sikerült beolvasni: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>{path} does not contain a JSON object</source>
         <translation>A(z) {path} nem tartalmaz JSON-objektumot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Could not save {path}</source>
         <translation>Nem sikerült elmenteni: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>A jelölők fájljának verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not read the markers in {path}</source>
         <translation>Nem sikerült beolvasni a jelölőket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not save the markers in {path}</source>
         <translation>Nem sikerült elmenteni a jelölőket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>A gyakorlási előzmények verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the practice history in {path}</source>
         <translation>Nem sikerült beolvasni a gyakorlási előzményeket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the practice history in {path}</source>
         <translation>Nem sikerült elmenteni a gyakorlási előzményeket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Nem sikerült beolvasni a kotta szinkronját ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Nem sikerült elmenteni a kotta szinkronját ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>A jegyzetek fájljának verziója nem támogatott ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Nem sikerült beolvasni a jegyzeteket ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Nem sikerült elmenteni a jegyzeteket ide: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>A műnek még nincs exportálható hangja: előbb írj át egy szólamot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the notes in {path}</source>
         <translation>Nem sikerült beolvasni a hangokat ebből: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not write the file {path}</source>
         <translation>Nem sikerült megírni a fájlt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>A(z) {path} nem érvényes Zapada-csomag</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>A csomag verziója nem támogatott ({version}): frissítsd a Zapada Studiót</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>A csomag nem biztonságos bejegyzést tartalmaz ({entry}), ezért nem lett megnyitva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not create the work in {path}</source>
         <translation>Nem sikerült létrehozni a művet itt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nincs elég lemezhely itt: {path} a csomag importálásához: {needed_mb} MB kell, {free_mb} MB szabad</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>A csomagban túl sok fájl van ({count}), ezért nem nyílt meg</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not read the work file {path}</source>
         <translation>Nem sikerült beolvasni a műfájlt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>A(z) {path} műnek Transcripcion és Transcription mappája is van: csak az egyiket tartsd meg</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Nem sikerült beolvasni a tempótérképet: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>A Transkun nem tudta megírni a MIDI-fájlt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Not run: a step it needs failed</source>
         <translation>Nem futott le: egy szükséges lépés nem sikerült</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not start {script}</source>
         <translation>Nem sikerült elindítani: {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>MIDI is not available on this computer</source>
         <translation>A MIDI nem érhető el ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>A(z) „{port}” MIDI-billentyűzet kapcsolata megszakadt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>A(z) „{port}” MIDI-billentyűzet nincs csatlakoztatva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>Nem sikerült megnyitni a(z) „{port}” MIDI-billentyűzetet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>A(z) „{port}” MIDI-kimenet kapcsolata megszakadt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>A(z) „{port}” MIDI-kimenet nincs csatlakoztatva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>Nem sikerült megnyitni a(z) „{port}” MIDI-kimenetet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Audio input is not available on this computer</source>
         <translation>A hangbemenet nem érhető el ezen a számítógépen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not open the microphone</source>
         <translation>Nem sikerült megnyitni a mikrofont</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>A mikrofon nem érzékelte a kalibráló kattanásokat: emeld a hangerőt, vagy vidd közelebb</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Túl kevés egyenletes koppintás: koppints minden kattanásra, és próbáld újra</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>A koppintások a kattanás előtt vagy túl sokkal utána érkeztek: pontosan a kattanással koppints</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>Nem sikerült beolvasni a mű felvett felvételeit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>A felvételeket az alkalmazás újabb verziója mentette</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Could not save the take</source>
         <translation>Nem sikerült elmenteni a felvételt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>Nem lett semmi felvéve: játssz együtt, amíg a felvétel be van kapcsolva</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>That take no longer exists</source>
         <translation>Ez a felvétel már nem létezik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>That recorded track no longer exists</source>
         <translation>Az a felvett sáv már nem létezik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
         <translation>A(z) „{track}” sávnak még nincs felvétele: előbb vegyél fel rá</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>A felvételhez a mű szétválasztott sávjai kellenek</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>Vegyél fel 100 %-os sebességnél és transzponálás nélkül, hogy a felvétel együtt maradjon a művel</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>Nem sikerült megnyitni a kamerát: a felvétel csak hanggal készül</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>A kamerafelvétel nem sikerült: a felvétel csak hanggal lett mentve</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>None of the takes has a camera video to show</source>
         <translation>Egyik felvételnek sincs megjeleníthető kameravideója</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not back up the previous results</source>
         <translation>Nem sikerült biztonsági másolatot készíteni a korábbi eredményekről</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The work has no audio to transcribe</source>
         <translation>A műnek nincs átírható hangja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>A műnek nincs „{track}” szétválasztott sávja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>A(z) „{track}” sáv néma: nincs mit átírni</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>A(z) „{track}” a szakaszának egy sora: a szakasz átírásakor íródik át</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Nincs „{instrument}” hangszer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>A(z) „{instrument}” hangszer nem írható át a(z) „{track}” sávból</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>A dobfelszerelés még nincs elemeire szétválasztva: előbb válaszd szét az éneket és a dobokat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>A hangok átírása nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>A hangátíró modell ({path}) sérült, vagy nem a várt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>Nem sikerült beolvasni az átírt szólamok listáját: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>A(z) {engine} motor nem tudja átírni ezt: {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>Nem sikerült beolvasni egy szólam mentett átírásait: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The step ended with an unexpected error</source>
         <translation>A lépés váratlan hibával fejeződött be</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Nem sikerült beolvasni a videó adatait (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Nem sikerült lekérni az előnézeti képet (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>A YouTube-keresés nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Nem sikerült beolvasni a listát (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Nem sikerült megvizsgálni a fájlt (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Nem sikerült elkészíteni a szerkesztési videót (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Nem sikerült kinyerni a hangot (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Nem sikerült egyesíteni a videót és a hangot (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Nem sikerült újracsomagolni a videót (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>A videó letöltése nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>A hang letöltése nem sikerült (kilépési kód: {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="343"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The audio has decoding errors</source>
         <translation>A hang dekódolási hibákat tartalmaz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video has decoding errors</source>
         <translation>A videó dekódolási hibákat tartalmaz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The step failed</source>
         <translation>A lépés nem sikerült</translation>
     </message>

@@ -1172,167 +1172,167 @@
         <translation>설치 프로그램이 함께 제공하는 Python</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="108"/>
+        <location filename="../dialogs/credits.py" line="111"/>
         <source>Installs the AI engine on the first start</source>
         <translation>처음 시작할 때 AI 엔진을 설치합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="113"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>피아노와 기타 채보, 코드 및 포함된 2.0 가중치</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="119"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>오디오의 코드, NumPy로 이식한 알고리즘</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="118"/>
+        <location filename="../dialogs/credits.py" line="121"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>바이올린과 비올라의 음표, 엔진에 포함된 코드</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="130"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>분리된 트랙의 음표, 코드 및 포함된 ONNX 모델</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="129"/>
+        <location filename="../dialogs/credits.py" line="132"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>보컬, 베이스, 금관, 첼로, 더블 베이스의 음표, 코드 및 ONNX 모델</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="142"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>분리 엔진에 포함된 BS-RoFormer 코드</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="141"/>
+        <location filename="../dialogs/credits.py" line="144"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>분리 엔진에 포함된 오디오 태깅 코드(드럼 세트 또는 타악기)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="162"/>
+        <location filename="../dialogs/credits.py" line="165"/>
         <source>Beat tracking, code and published weights</source>
         <translation>비트 추적, 코드 및 공개된 가중치</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>6스템 분리. 원본 저장소는 더 이상 온라인에 없습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="170"/>
+        <location filename="../dialogs/credits.py" line="173"/>
         <source>Lead and backing vocals</source>
         <translation>리드 보컬과 백킹 보컬</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="174"/>
+        <location filename="../dialogs/credits.py" line="177"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>드럼 6종. 원본 저장소는 더 이상 온라인에 없습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="178"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>&quot;기타&quot; 안의 악기</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="181"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>CPU에서 드럼 세트와 오케스트라 타악기를 구별합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="183"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>가사</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="187"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>WhisperX의 음성 활동 감지</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>활 악기의 음표</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="228"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>샘플이 없는 악기를 위한 General MIDI 사운드폰트</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>설치 프로그램에 포함된 General MIDI 사운드폰트</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="233"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>시스템 사운드폰트. GeneralUser GS가 설치되어 있지 않을 때 사용합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="235"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>오케스트라 악기</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>하프, 하프시코드, 리코더, 실로폰, 비브라폰</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="239"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>드럼과 타악기</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="241"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>색소폰</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>일렉트릭 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="246"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>기타, 만돌린, 부주키</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="248"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>신시사이저</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="250"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>더블 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="256"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Zapada Studio를 위해 그림</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="262"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>반도네온 배열을 확인하려고 참고함</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="264"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>드럼 노트 번호</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Zapada Studio를 위해 작성했으며 음악가의 검토가 필요합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>서버 코드. 가사 검색은 LRCLIB에서 가사 검색을 누를 때만 이루어집니다. 가사에는 라이선스가 명시되어 있지 않으며 저작자의 것으로 남습니다</translation>
     </message>
@@ -3247,46 +3247,41 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
-        <source>The beat detection model is missing: {path}</source>
-        <translation>비트 감지 모델이 없습니다: {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the beats file {path}</source>
         <translation>비트 파일 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>이 작품에는 비트를 찾을 오디오가 없습니다: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No beat was found in the audio of this work</source>
         <translation>이 작품의 오디오에서 비트를 찾지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not read the notes {path}</source>
         <translation>음표 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>No notes file was found in {directory}</source>
         <translation>{directory}에서 음표 파일을 찾지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes of {source} are empty</source>
         <translation>{source}의 음표가 비어 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>음표가 템포 맵의 범위를 벗어납니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore가 설치되어 있지 않습니다({path})</translation>
     </message>
@@ -3296,472 +3291,472 @@
         <translation>LRCLIB가 대기를 요청했습니다: {seconds}초 후에 다시 시도하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore가 {seconds}초 안에 끝나지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore 실패(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris가 설치되어 있지 않습니다({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris 실패(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon}은(는) {platform}에 설치할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not unpack the downloaded program</source>
         <translation>다운로드한 프로그램의 압축을 풀 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>AI 엔진 목록 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>AI 엔진({tool})을 설치할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI 엔진이 설치되었지만 이 컴퓨터에서 작동하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path}에 AI 엔진을 둘 디스크 공간이 부족합니다: {needed_mb}MB 필요, {free_mb}MB 남음</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>보기 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>보기 파일의 {field}에 잘못된 값이 있습니다: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file is not valid</source>
         <translation>보기 파일이 올바르지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not read {path}</source>
         <translation>{path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path}에 JSON 객체가 들어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Could not save {path}</source>
         <translation>{path}을(를) 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>마커 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not read the markers in {path}</source>
         <translation>{path}의 마커를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not save the markers in {path}</source>
         <translation>마커를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>연습 기록의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the practice history in {path}</source>
         <translation>{path}의 연습 기록을 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the practice history in {path}</source>
         <translation>연습 기록을 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not read the score sync in {path}</source>
         <translation>{path}의 악보 동기화를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not save the score sync in {path}</source>
         <translation>악보 동기화를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>메모 파일의 버전({version})이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not read the annotations in {path}</source>
         <translation>{path}의 메모를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not save the annotations in {path}</source>
         <translation>메모를 {path}에 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>내보낼 작품의 음표가 아직 없습니다: 먼저 파트를 채보하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the notes in {path}</source>
         <translation>{path}의 음표를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not write the file {path}</source>
         <translation>파일 {path}을(를) 쓸 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path}은(는) 올바른 Zapada 패키지가 아닙니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>패키지의 버전({version})이 지원되지 않습니다: Zapada Studio를 업데이트하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>패키지에 안전하지 않은 항목({entry})이 있어 열지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not create the work in {path}</source>
         <translation>{path}에 작품을 만들 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path}에 패키지를 가져올 디스크 공간이 부족합니다: {needed_mb} MB 필요, {free_mb} MB 남음</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>패키지에 파일이 너무 많아({count}) 열지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not read the work file {path}</source>
         <translation>작품 파일 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>작품 {path}에 Transcripcion 폴더와 Transcription 폴더가 모두 있습니다: 하나만 남기세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the tempo map {path}</source>
         <translation>템포 맵 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun이 MIDI 파일을 쓰지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Not run: a step it needs failed</source>
         <translation>실행하지 않음: 필요한 단계가 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not start {script}</source>
         <translation>{script}을(를) 시작할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>MIDI is not available on this computer</source>
         <translation>이 컴퓨터에서는 MIDI를 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 키보드 &quot;{port}&quot;의 연결이 끊어졌습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>MIDI 키보드 &quot;{port}&quot;이(가) 연결되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>MIDI 키보드 &quot;{port}&quot;을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>MIDI 출력 &quot;{port}&quot;의 연결이 끊어졌습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>MIDI 출력 &quot;{port}&quot;이(가) 연결되어 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>MIDI 출력 &quot;{port}&quot;을(를) 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Audio input is not available on this computer</source>
         <translation>이 컴퓨터에서는 오디오 입력을 사용할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not open the microphone</source>
         <translation>마이크를 열 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>마이크가 보정 클릭 소리를 감지하지 못했습니다: 볼륨을 높이거나 마이크를 더 가까이 두세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>규칙적인 탭이 너무 적습니다: 모든 클릭에 맞춰 탭하고 다시 시도하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>탭이 클릭보다 먼저 왔거나 너무 늦게 왔습니다: 클릭에 정확히 맞춰 탭하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>이 작품의 녹음된 테이크를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>녹음된 테이크가 더 새로운 버전의 앱에서 저장되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Could not save the take</source>
         <translation>테이크를 저장할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>녹음된 내용이 없습니다: 녹음하는 동안 함께 연주하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>That take no longer exists</source>
         <translation>그 테이크는 더 이상 존재하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>That recorded track no longer exists</source>
         <translation>그 녹음 트랙은 더 이상 존재하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
         <translation>트랙 &quot;{track}&quot;에는 아직 테이크가 없습니다. 먼저 이 트랙에 녹음하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>녹음하려면 작품의 분리된 트랙이 필요합니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>테이크가 작품과 박자가 맞도록 100% 속도에서 이조 없이 녹음하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>카메라를 열 수 없습니다: 테이크는 오디오만 녹음됩니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>카메라 녹화에 실패했습니다: 테이크가 오디오만 저장되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>None of the takes has a camera video to show</source>
         <translation>표시할 카메라 비디오가 있는 테이크가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not back up the previous results</source>
         <translation>이전 결과를 백업할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The work has no audio to transcribe</source>
         <translation>이 작품에는 채보할 오디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>이 작품에는 분리된 트랙 &quot;{track}&quot;이(가) 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>트랙 &quot;{track}&quot;이(가) 무음이어서 채보할 내용이 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot;은(는) 해당 구간의 한 줄입니다: 구간을 채보할 때 함께 채보됩니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>&quot;{instrument}&quot; 악기가 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>&quot;{instrument}&quot; 악기는 &quot;{track}&quot; 트랙에서 채보할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>드럼 세트가 아직 부품별로 분리되지 않았습니다: 먼저 보컬과 드럼을 분리하세요</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>음표 채보에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>음표 채보 모델 {path}이(가) 손상되었거나 예상한 모델이 아닙니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>채보된 파트 목록 {path}을(를) 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} 엔진은 {instrument}을(를) 채보할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>파트 {path}의 저장된 채보를 읽을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The step ended with an unexpected error</source>
         <translation>단계가 예기치 않은 오류로 종료되었습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>비디오 정보를 읽을 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>썸네일을 가져올 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube 검색에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>목록을 읽을 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>파일을 검사할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>편집용 비디오를 만들 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>오디오를 추출할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>비디오와 오디오를 합칠 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>비디오를 다시 패키징할 수 없습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>비디오 다운로드에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>오디오 다운로드에 실패했습니다(종료 코드 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="343"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The audio has decoding errors</source>
         <translation>오디오에 디코딩 오류가 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video has decoding errors</source>
         <translation>비디오에 디코딩 오류가 있습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The step failed</source>
         <translation>단계가 실패했습니다</translation>
     </message>

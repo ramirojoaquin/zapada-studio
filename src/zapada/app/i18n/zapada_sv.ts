@@ -1176,167 +1176,167 @@
         <translation>Den Python som installationsprogrammen tar med</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="108"/>
+        <location filename="../dialogs/credits.py" line="111"/>
         <source>Installs the AI engine on the first start</source>
         <translation>Installerar AI-motorn vid första starten</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="113"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Transkribering av piano och gitarr, kod och de medföljande 2.0-vikterna</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="119"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>Ljudets ackord, algoritm portad till NumPy</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="118"/>
+        <location filename="../dialogs/credits.py" line="121"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Toner för violin och viola, kod som ingår i motorn</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="130"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Toner för ett separerat spår, kod och den medföljande ONNX-modellen</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="129"/>
+        <location filename="../dialogs/credits.py" line="132"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Toner för röster, bas, bleckblås, cello och kontrabas, kod och ONNX-modell</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="142"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>BS-RoFormer-kod som ingår i separationsmotorn</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="141"/>
+        <location filename="../dialogs/credits.py" line="144"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>Kod för ljudtaggning som ingår i separationsmotorn (trumset eller slagverk)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="162"/>
+        <location filename="../dialogs/credits.py" line="165"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Taktföljning, kod och publicerade vikter</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Separation i 6 stemmor; det ursprungliga arkivet finns inte längre online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="170"/>
+        <location filename="../dialogs/credits.py" line="173"/>
         <source>Lead and backing vocals</source>
         <translation>Huvudsång och bakgrundssång</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="174"/>
+        <location filename="../dialogs/credits.py" line="177"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 trumdelar; det ursprungliga arkivet finns inte längre online</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="178"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Instrument inuti &quot;övrigt&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="181"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Skiljer ett trumset från orkesterslagverk, på processorn</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="183"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>Sångtexter</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="187"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>Röstaktivitet i WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>Toner för stråkinstrument</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="228"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI-soundfont för instrument utan samplingar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>General MIDI-soundfont som följer med installationsprogrammen</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="233"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Systemets soundfont, används om GeneralUser GS inte är installerad</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="235"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>Orkesterinstrument</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Harpa, cembalo, blockflöjt, xylofon och vibrafon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="239"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>Trummor och slagverk</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="241"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>Saxofoner</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>Elbasar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="246"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitarrer, mandolin och bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="248"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>Synthesizer</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="250"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>Kontrabas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="256"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Ritad för Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="262"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Konsulterad för att kontrollera bandoneónens layout</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="264"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>Notnummer för trummor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Skriven för Zapada Studio, ska granskas av en musiker</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Serverkod. Sångtextsökning bara när du trycker på Sök sångtext på LRCLIB; sångtexterna har ingen angiven licens och tillhör sina upphovspersoner</translation>
     </message>
@@ -3251,46 +3251,41 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
-        <source>The beat detection model is missing: {path}</source>
-        <translation>Taktslagsmodellen saknas: {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the beats file {path}</source>
         <translation>Det gick inte att läsa taktslagsfilen {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Det här verket har inget ljud att hitta taktslagen i: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Inga taktslag hittades i det här verkets ljud</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not read the notes {path}</source>
         <translation>Det gick inte att läsa noterna {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>No notes file was found in {directory}</source>
         <translation>Ingen notfil hittades i {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes of {source} are empty</source>
         <translation>Noterna från {source} är tomma</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Noterna ligger utanför tempokartans spann</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore är inte installerat ({path})</translation>
     </message>
@@ -3300,472 +3295,472 @@
         <translation>LRCLIB bad om att vänta: försök igen om {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore blev inte klart inom {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris är inte installerat ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} kan inte installeras på {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Det gick inte att packa upp det nedladdade programmet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Det gick inte att läsa AI-motorlistan {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Det gick inte att installera AI-motorn ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI-motorn installerades men fungerar inte på den här datorn</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Det finns inte tillräckligt med diskutrymme i {path} för AI-motorn: {needed_mb} MB behövs, {free_mb} MB är lediga</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Vyfilen har en version som inte stöds ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Vyfilen har ett ogiltigt värde i {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file is not valid</source>
         <translation>Vyfilen är inte giltig</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not read {path}</source>
         <translation>Det gick inte att läsa {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path} innehåller inte ett JSON-objekt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Could not save {path}</source>
         <translation>Det gick inte att spara {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Markörfilen har en version som inte stöds ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not read the markers in {path}</source>
         <translation>Det gick inte att läsa markörerna i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not save the markers in {path}</source>
         <translation>Det gick inte att spara markörerna i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>Övningshistoriken har en version som inte stöds ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the practice history in {path}</source>
         <translation>Det gick inte att läsa övningshistoriken i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the practice history in {path}</source>
         <translation>Det gick inte att spara övningshistoriken i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Det gick inte att läsa partiturets synkronisering i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Det gick inte att spara partiturets synkronisering i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Anteckningsfilen har en version som inte stöds ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Det gick inte att läsa anteckningarna i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Det gick inte att spara anteckningarna i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Verket har inga toner att exportera än: transkribera först en stämma</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the notes in {path}</source>
         <translation>Det gick inte att läsa noterna i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not write the file {path}</source>
         <translation>Det gick inte att skriva filen {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} är inte ett giltigt Zapada-paket</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Paketet har en version som inte stöds ({version}): uppdatera Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Paketet har en osäker post ({entry}) och öppnades inte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not create the work in {path}</source>
         <translation>Det gick inte att skapa verket i {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Det finns inte tillräckligt med diskutrymme i {path} för att importera paketet: {needed_mb} MB behövs, {free_mb} MB ledigt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Paketet har för många filer ({count}) och öppnades inte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not read the work file {path}</source>
         <translation>Det gick inte att läsa verkfilen {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>Verket {path} har både en mapp Transcripcion och en mapp Transcription: behåll bara en</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Det gick inte att läsa tempokartan {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun kunde inte skriva MIDI-filen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Not run: a step it needs failed</source>
         <translation>Kördes inte: ett steg som behövs misslyckades</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not start {script}</source>
         <translation>Det gick inte att starta {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>MIDI is not available on this computer</source>
         <translation>MIDI är inte tillgängligt på den här datorn</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>MIDI-keyboardet &quot;{port}&quot; kopplades bort</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>MIDI-keyboardet &quot;{port}&quot; är inte anslutet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>Det gick inte att öppna MIDI-keyboardet &quot;{port}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>MIDI-utgången &quot;{port}&quot; kopplades bort</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>MIDI-utgången &quot;{port}&quot; är inte ansluten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>Det gick inte att öppna MIDI-utgången &quot;{port}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Audio input is not available on this computer</source>
         <translation>Ljudingång är inte tillgänglig på den här datorn</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not open the microphone</source>
         <translation>Det gick inte att öppna mikrofonen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofonen fångade inte upp kalibreringsklicken: höj volymen eller flytta den närmare</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>För få jämna tryck: tryck med vid varje klick och försök igen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Trycken kom före klicket eller för länge efter det: tryck exakt med klicket</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>Det gick inte att läsa verkets inspelade tagningar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>De inspelade tagningarna sparades av en nyare version av appen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Could not save the take</source>
         <translation>Det gick inte att spara tagningen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>Ingenting spelades in: spela med medan inspelningen är på</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>That take no longer exists</source>
         <translation>Den tagningen finns inte längre</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>That recorded track no longer exists</source>
         <translation>Det inspelade spåret finns inte längre</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
         <translation>Spåret &quot;{track}&quot; har ingen tagning än: spela in på det först</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>Inspelning kräver verkets separerade spår</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>Spela in i 100 % hastighet och utan transponering, så att tagningen följer verket i takt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>Det gick inte att öppna kameran: tagningen spelas in med bara ljud</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>Kamerainspelningen misslyckades: tagningen sparades med bara ljud</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>None of the takes has a camera video to show</source>
         <translation>Ingen av tagningarna har en kameravideo att visa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not back up the previous results</source>
         <translation>Det gick inte att säkerhetskopiera de tidigare resultaten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The work has no audio to transcribe</source>
         <translation>Verket har inget ljud att transkribera</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Verket har inget separerat spår &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Spåret &quot;{track}&quot; är tyst: det finns inget att transkribera</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; är en linje i sin sektion: den transkriberas när sektionen transkriberas</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Det finns inget instrument &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Instrumentet &quot;{instrument}&quot; kan inte transkriberas från spåret &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Trumsetet är inte separerat i sina delar än: separera först sång och trummor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Tontranskriptionen misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Tontranskriptionsmodellen {path} är skadad eller inte den förväntade</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>Det gick inte att läsa listan över transkriberade stämmor {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Motorn {engine} kan inte transkribera {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>Det gick inte att läsa de sparade transkriptionerna av en stämma {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The step ended with an unexpected error</source>
         <translation>Steget avslutades med ett oväntat fel</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Det gick inte att läsa videoinformationen (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Det gick inte att hämta miniatyrbilden (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube-sökningen misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Det gick inte att läsa listan (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Det gick inte att undersöka filen (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Det gick inte att bygga redigeringsvideon (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Det gick inte att extrahera ljudet (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Det gick inte att slå ihop video och ljud (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Det gick inte att paketera om videon (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Videonedladdningen misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Ljudnedladdningen misslyckades (felkod {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="343"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The audio has decoding errors</source>
         <translation>Ljudet har avkodningsfel</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video has decoding errors</source>
         <translation>Videon har avkodningsfel</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The step failed</source>
         <translation>Steget misslyckades</translation>
     </message>

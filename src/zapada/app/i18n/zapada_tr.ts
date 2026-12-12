@@ -1172,167 +1172,167 @@
         <translation>Yükleyicilerin getirdiği Python</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="108"/>
+        <location filename="../dialogs/credits.py" line="111"/>
         <source>Installs the AI engine on the first start</source>
         <translation>İlk açılışta yapay zekâ motorunu kurar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="113"/>
+        <location filename="../dialogs/credits.py" line="116"/>
         <source>Piano and guitar transcription, code and the included 2.0 weights</source>
         <translation>Piyano ve gitar transkripsiyonu, kod ve dahil edilen 2.0 ağırlıkları</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="116"/>
+        <location filename="../dialogs/credits.py" line="119"/>
         <source>Chords of the audio, algorithm ported to NumPy</source>
         <translation>Sesten akorlar, NumPy&apos;a taşınan algoritma</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="118"/>
+        <location filename="../dialogs/credits.py" line="121"/>
         <source>Notes of violin and viola, code included in the engine</source>
         <translation>Keman ve viyola notaları, motora dahil kod</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="130"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Ayrılmış bir pistin notaları, kod ve dahil edilen ONNX modeli</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="129"/>
+        <location filename="../dialogs/credits.py" line="132"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Ses, bas, pirinç üflemeliler, çello ve kontrbas notaları, kod ve ONNX modeli</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="139"/>
+        <location filename="../dialogs/credits.py" line="142"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Ayrıştırma motoruna dahil BS-RoFormer kodu</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="141"/>
+        <location filename="../dialogs/credits.py" line="144"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>Ayrıştırma motoruna dahil ses etiketleme kodu (bateri takımı veya perküsyon)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="162"/>
+        <location filename="../dialogs/credits.py" line="165"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Vuruş izleme, kod ve yayımlanmış ağırlıklar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="167"/>
+        <location filename="../dialogs/credits.py" line="170"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>6 stem ayrıştırma; özgün depo artık çevrimiçi değil</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="170"/>
+        <location filename="../dialogs/credits.py" line="173"/>
         <source>Lead and backing vocals</source>
         <translation>Ana ve geri vokaller</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="174"/>
+        <location filename="../dialogs/credits.py" line="177"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 bateri parçası; özgün depo artık çevrimiçi değil</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="178"/>
+        <location filename="../dialogs/credits.py" line="181"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>&quot;Diğer&quot; içindeki enstrümanlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="181"/>
+        <location filename="../dialogs/credits.py" line="184"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Bateri takımını orkestra perküsyonundan ayırt eder, CPU üzerinde</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="183"/>
+        <location filename="../dialogs/credits.py" line="186"/>
         <source>Lyrics</source>
         <translation>Sözler</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="187"/>
+        <location filename="../dialogs/credits.py" line="190"/>
         <source>Voice activity in WhisperX</source>
         <translation>WhisperX&apos;te ses etkinliği</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="190"/>
+        <location filename="../dialogs/credits.py" line="193"/>
         <source>Notes of bowed strings</source>
         <translation>Yaylı çalgıların notaları</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="228"/>
+        <location filename="../dialogs/credits.py" line="231"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Örneği olmayan enstrümanlar için General MIDI soundfont</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="231"/>
+        <location filename="../dialogs/credits.py" line="234"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>Yükleyicilerle gelen General MIDI soundfont</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="233"/>
+        <location filename="../dialogs/credits.py" line="236"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Sistem soundfontu, GeneralUser GS kurulu değilse kullanılır</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="235"/>
+        <location filename="../dialogs/credits.py" line="238"/>
         <source>Orchestral instruments</source>
         <translation>Orkestra enstrümanları</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="237"/>
+        <location filename="../dialogs/credits.py" line="240"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Arp, klavsen, blokflüt, ksilofon ve vibrafon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="239"/>
+        <location filename="../dialogs/credits.py" line="242"/>
         <source>Drums and percussion</source>
         <translation>Bateri ve perküsyon</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="241"/>
+        <location filename="../dialogs/credits.py" line="244"/>
         <source>Saxophones</source>
         <translation>Saksofonlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="244"/>
+        <location filename="../dialogs/credits.py" line="247"/>
         <source>Electric basses</source>
         <translation>Elektro basslar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="246"/>
+        <location filename="../dialogs/credits.py" line="249"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitarlar, mandolin ve buzuki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="248"/>
+        <location filename="../dialogs/credits.py" line="251"/>
         <source>Synthesizer</source>
         <translation>Sentezleyici</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="250"/>
+        <location filename="../dialogs/credits.py" line="253"/>
         <source>Double bass</source>
         <translation>Kontrbas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="256"/>
+        <location filename="../dialogs/credits.py" line="259"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Zapada Studio için çizildi</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="262"/>
+        <location filename="../dialogs/credits.py" line="265"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Bandoneon dizilimini kontrol etmek için danışıldı</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="264"/>
+        <location filename="../dialogs/credits.py" line="267"/>
         <source>Drum note numbers</source>
         <translation>Bateri nota numaraları</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="267"/>
+        <location filename="../dialogs/credits.py" line="270"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Zapada Studio için yazıldı, bir müzisyen tarafından gözden geçirilecek</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="270"/>
+        <location filename="../dialogs/credits.py" line="273"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Sunucu kodu. Söz araması yalnızca LRCLIB&apos;de Söz ara&apos;ya bastığınızda yapılır; sözlerin ilan edilmiş bir lisansı yoktur ve yazarlarına aittir</translation>
     </message>
@@ -3247,46 +3247,41 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="213"/>
-        <source>The beat detection model is missing: {path}</source>
-        <translation>Vuruş algılama modeli eksik: {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the beats file {path}</source>
         <translation>{path} vuruş dosyası okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Bu eserin vuruşun aranacağı bir sesi yok: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Bu eserin sesinde vuruş bulunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not read the notes {path}</source>
         <translation>{path} notaları okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>No notes file was found in {directory}</source>
         <translation>{directory} içinde nota dosyası bulunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The notes of {source} are empty</source>
         <translation>{source} notaları boş</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Notalar tempo haritasının kapsamının dışında kalıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore kurulu değil ({path})</translation>
     </message>
@@ -3296,472 +3291,472 @@
         <translation>LRCLIB beklemenizi istedi: {seconds} saniye sonra yeniden deneyin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore {seconds} saniyede bitmedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris kurulu değil ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon}, {platform} üzerinde kurulamaz</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>Could not unpack the downloaded program</source>
         <translation>İndirilen program açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>{path} yapay zekâ motoru listesi okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Yapay zekâ motoru kurulamadı ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Yapay zekâ motoru kuruldu ama bu bilgisayarda çalışmıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} içinde yapay zekâ motoru için yeterli disk alanı yok: {needed_mb} MB gerekli, {free_mb} MB boş</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Görünüm dosyasının sürümü ({version}) desteklenmiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Görünüm dosyasında {field} için geçersiz bir değer var: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The view file is not valid</source>
         <translation>Görünüm dosyası geçerli değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not read {path}</source>
         <translation>{path} okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>{path} does not contain a JSON object</source>
         <translation>{path} bir JSON nesnesi içermiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Could not save {path}</source>
         <translation>{path} kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>İşaretçi dosyasının sürümü ({version}) desteklenmiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>Could not read the markers in {path}</source>
         <translation>{path} içindeki işaretçiler okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not save the markers in {path}</source>
         <translation>İşaretçiler {path} içine kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The practice history has an unsupported version ({version})</source>
         <translation>Çalışma geçmişinin sürümü ({version}) desteklenmiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read the practice history in {path}</source>
         <translation>{path} içindeki çalışma geçmişi okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Could not save the practice history in {path}</source>
         <translation>Çalışma geçmişi {path} içine kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not read the score sync in {path}</source>
         <translation>{path} içindeki nota eşzamanlaması okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Nota eşzamanlaması {path} içine kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Not dosyasının sürümü ({version}) desteklenmiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not read the annotations in {path}</source>
         <translation>{path} içindeki notlar okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Notlar {path} içine kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Eserde dışa aktarılacak nota henüz yok: önce bir bölümü yazıya çevirin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the notes in {path}</source>
         <translation>{path} içindeki notalar okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not write the file {path}</source>
         <translation>{path} dosyası yazılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} geçerli bir Zapada paketi değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Paketin sürümü ({version}) desteklenmiyor: Zapada Studio&apos;yu güncelleyin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Pakette güvenli olmayan bir girdi ({entry}) var ve açılmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>Could not create the work in {path}</source>
         <translation>Eser {path} içinde oluşturulamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} içinde paketi içe aktarmak için yeterli disk alanı yok: {needed_mb} MB gerekli, {free_mb} MB boş</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Pakette çok fazla dosya var ({count}) ve açılmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not read the work file {path}</source>
         <translation>{path} eser dosyası okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The work {path} has both a Transcripcion and a Transcription folder: keep only one</source>
         <translation>{path} eserinde hem Transcripcion hem Transcription klasörü var: yalnızca birini tutun</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the tempo map {path}</source>
         <translation>{path} tempo haritası okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun MIDI dosyasını yazamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Not run: a step it needs failed</source>
         <translation>Çalıştırılmadı: gereken bir adım başarısız oldu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not start {script}</source>
         <translation>{script} başlatılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>MIDI is not available on this computer</source>
         <translation>Bu bilgisayarda MIDI kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The MIDI keyboard &quot;{port}&quot; was disconnected</source>
         <translation>&quot;{port}&quot; MIDI klavyesinin bağlantısı kesildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The MIDI keyboard &quot;{port}&quot; is not connected</source>
         <translation>&quot;{port}&quot; MIDI klavyesi bağlı değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not open the MIDI keyboard &quot;{port}&quot;</source>
         <translation>&quot;{port}&quot; MIDI klavyesi açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The MIDI output &quot;{port}&quot; was disconnected</source>
         <translation>&quot;{port}&quot; MIDI çıkışının bağlantısı kesildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The MIDI output &quot;{port}&quot; is not connected</source>
         <translation>&quot;{port}&quot; MIDI çıkışı bağlı değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not open the MIDI output &quot;{port}&quot;</source>
         <translation>&quot;{port}&quot; MIDI çıkışı açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Audio input is not available on this computer</source>
         <translation>Bu bilgisayarda ses girişi kullanılamıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not open the microphone</source>
         <translation>Mikrofon açılamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofon kalibrasyon tıklamalarını almadı: ses düzeyini yükseltin veya yaklaştırın</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Düzenli vuruş çok az: her tıklamayla birlikte vurun ve yeniden deneyin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Vuruşlar tıklamadan önce veya çok sonra geldi: tam tıklamayla birlikte vurun</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>Could not read the recorded takes of this work</source>
         <translation>Bu eserin kayıtlı çekimleri okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The recorded takes were saved by a newer version of the app</source>
         <translation>Kayıtlı çekimler uygulamanın daha yeni bir sürümüyle kaydedilmiş</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Could not save the take</source>
         <translation>Çekim kaydedilemedi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Nothing was recorded: play along while the recording is on</source>
         <translation>Hiçbir şey kaydedilmedi: kayıt açıkken eşlik edin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>That take no longer exists</source>
         <translation>Bu çekim artık yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>That recorded track no longer exists</source>
         <translation>Bu kaydedilmiş pist artık yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The track &quot;{track}&quot; has no take yet: record into it first</source>
         <translation>&quot;{track}&quot; pistinde henüz çekim yok: önce ona kayıt yapın</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Recording needs the separated tracks of the work</source>
         <translation>Kayıt için eserin ayrılmış pistleri gerekir</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Record at 100 % speed and without transposing, so the take stays in time with the work</source>
         <translation>Çekimin eserle uyumlu kalması için 100 % hızda ve aktarmadan kaydedin</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the camera: the take is recorded with the audio only</source>
         <translation>Kamera açılamadı: çekim yalnızca sesle kaydediliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The camera recording failed: the take was saved with the audio only</source>
         <translation>Kamera kaydı başarısız oldu: çekim yalnızca sesle kaydedildi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>None of the takes has a camera video to show</source>
         <translation>Hiçbir çekimde gösterilecek kamera videosu yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not back up the previous results</source>
         <translation>Önceki sonuçların yedeği alınamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The work has no audio to transcribe</source>
         <translation>Eserde yazıya çevrilecek ses yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Eserde &quot;{track}&quot; adlı ayrılmış pist yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>&quot;{track}&quot; pisti sessiz: yazıya çevrilecek bir şey yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; kendi bölümünün bir satırı: bölüm yazıya çevrilirken o da çevrilir</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>&quot;{instrument}&quot; adında bir enstrüman yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>&quot;{instrument}&quot; enstrümanı &quot;{track}&quot; pistinden yazıya çevrilemez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bateri takımı henüz parçalarına ayrılmadı: önce vokali ve bateriyi ayrıştırın</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Nota yazıya çevirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>{path} nota yazıya çevirme modeli bozuk veya beklenen model değil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not read the list of transcribed parts {path}</source>
         <translation>{path} yazıya çevrilmiş bölümler listesi okunamadı</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} motoru {instrument} enstrümanını yazıya çeviremez</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the saved transcriptions of a part {path}</source>
         <translation>Bir bölümün kayıtlı yazıya çevirmeleri okunamadı: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The step ended with an unexpected error</source>
         <translation>Adım beklenmeyen bir hatayla sona erdi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Video bilgisi okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Küçük resim alınamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube araması başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not read the list (exit code {exit_code})</source>
         <translation>Liste okunamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Dosya incelenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Düzenleme videosu oluşturulamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Ses çıkarılamadı (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video ve ses birleştirilemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Video yeniden paketlenemedi (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Video indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Ses indirme başarısız oldu (çıkış kodu {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="343"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The audio has decoding errors</source>
         <translation>Sesin kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video has decoding errors</source>
         <translation>Videonun kod çözme hataları var</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The step failed</source>
         <translation>Adım başarısız oldu</translation>
     </message>
