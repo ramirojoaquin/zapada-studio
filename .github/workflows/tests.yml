@@ -5,7 +5,10 @@ name: Tests
 # libmpv, ffmpeg and FluidSynth are installed on each system so the player and import tests are collected and run.
 # Inter, the interface typeface, comes with the app: the runners need no font of their own.
 on:
+  # Branches only: a version tag points at a commit main already tested, and the Release workflow self-tests its
+  # installers.
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 

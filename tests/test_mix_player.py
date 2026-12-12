@@ -203,7 +203,10 @@ def test_the_video_follows_the_mix_after_seeks(mix_player, qtbot):
         controller.track_mixer.position_reported.disconnect(collect)
         seconds, stamp = reports[-1]
         drifts.append(abs(controller.video_drift(seconds, stamp)))
-        assert abs(controller.clock.now() - seconds - (time.monotonic() - stamp) * controller.clock.speed) < 0.05
+        # One instant for both sides: reading the clock and the monotonic time apart lets a pause of a loaded runner
+        # between the two calls count as drift.
+        checked_at = time.monotonic()
+        assert abs(controller.clock.now(checked_at) - seconds - (checked_at - stamp) * controller.clock.speed) < 0.05
     logger.info("Video to mix offset after %d seeks: median %.1f ms, maximum %.1f ms, %d corrections", SEEK_COUNT,
                 statistics.median(drifts) * 1000, max(drifts) * 1000, controller.sync_corrections)
     assert statistics.median(drifts) < 0.04
