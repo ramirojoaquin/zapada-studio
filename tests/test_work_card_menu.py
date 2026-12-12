@@ -13,6 +13,7 @@ from zapada.app.library.library_view import LibraryView, menu_button_rect
 from zapada.app.library.work_dialogs import EditWorkDialog
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus
+from zapada.runtime import addons
 from zapada.works import library
 from zapada.works.work import WorkPaths
 
@@ -209,6 +210,8 @@ def test_without_notes_midi_export_warns_and_does_not_ask_where_to_save(qtbot, w
 
 def test_exporting_the_pdf_without_a_score_generates_it_and_then_asks_where_to_save(qtbot, window, tmp_path,
                                                                                   monkeypatch):
+    # The PDF needs MuseScore: with it installed the score step is what engraves it.
+    monkeypatch.setattr(addons, "is_musescore_available", lambda: True)
     root = create_work(tmp_path / "quick", "q1")
     refresh_library(qtbot, window, 1)
     target = tmp_path / "partitura.pdf"

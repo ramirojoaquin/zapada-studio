@@ -37,9 +37,14 @@ def missing_musescore(tmp_path, monkeypatch) -> None:
 
 @pytest.fixture
 def broken_musescore(tmp_path, monkeypatch) -> None:
-    program = tmp_path / "broken-musescore"
-    program.write_text("#!/bin/sh\nexit 3\n")
-    program.chmod(program.stat().st_mode | stat.S_IEXEC)
+    # A program that fails, in the form each system runs directly.
+    if sys.platform == "win32":
+        program = tmp_path / "broken-musescore.cmd"
+        program.write_text("@exit /b 3\r\n")
+    else:
+        program = tmp_path / "broken-musescore"
+        program.write_text("#!/bin/sh\nexit 3\n")
+        program.chmod(program.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("ZAPADA_MUSESCORE_BIN", str(program))
 
 
