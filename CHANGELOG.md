@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixed
+
+- Windows: the installer brings the Visual C++ runtime, without which the AI engine did not load on a freshly
+  installed Windows.
+- Installing the AI engine failed on every system: the release published a different build of one of its packages
+  than the one the engine lists expect.
+- The position shown in an A-B loop could pass B for a moment when the audio came late; it goes back to A, as the
+  sound does.
+
 ## [0.1.0]
 
 First public release, a beta: expect rough edges and report them.
@@ -57,5 +68,6 @@ First public release, a beta: expect rough edges and report them.
   a colorblind palette, a command palette and keyboard shortcuts for every action.
 - Report a problem from inside the app, with optional anonymous diagnostics.
 
-[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.0
