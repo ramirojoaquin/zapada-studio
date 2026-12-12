@@ -202,4 +202,16 @@ def test_proxy_pipeline_maps_proxy_frames_to_media_time(tmp_path):
     pipeline.seek(RATE)
     read_all(pipeline, 3 * RATE)
     assert RATE <= pipeline.media_frame() < 2 * RATE
+    # A position extrapolated past B, in work samples, stands for the same distance after A.
+    assert pipeline.fold_into_loop(2 * RATE + RATE // 4) == pytest.approx(RATE + RATE // 4, abs=2)
+    assert pipeline.fold_into_loop(RATE + RATE // 4) == RATE + RATE // 4
+    pipeline.close()
+
+
+def test_mix_pipeline_folds_positions_past_the_loop_end_only_while_armed(two_tracks):
+    sources, total = two_tracks
+    pipeline = MixPipeline(sources, RATE, total)
+    assert pipeline.fold_into_loop(2.5 * RATE) == 2.5 * RATE
+    pipeline.set_loop(RATE, 2 * RATE)
+    assert pipeline.fold_into_loop(2.5 * RATE) == 1.5 * RATE
     pipeline.close()

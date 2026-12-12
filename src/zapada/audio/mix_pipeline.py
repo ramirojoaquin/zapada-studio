@@ -328,6 +328,13 @@ class ProxyPipeline:
     def media_frame(self) -> float:
         return min(float(self.total_frames), self._frame * self.speed)
 
+    def fold_into_loop(self, position: float) -> float:
+        """As MixPipeline.fold_into_loop, with the loop taken from the proxy's frames to the work's samples."""
+        if not self._is_loop_armed:
+            return position
+        start, end = self._loop[0] * self.speed, self._loop[1] * self.speed
+        return start + (position - start) % (end - start) if position >= end else position
+
     def seek(self, frame: int) -> None:
         self._frame = max(0, min(round(frame / self.speed), self._source.frames))
         self._is_loop_armed = self._loop is not None and self._frame < self._loop[1]
