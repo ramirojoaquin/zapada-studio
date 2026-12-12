@@ -258,10 +258,14 @@ class MixPipeline:
     def media_frame(self) -> float:
         """Work sample that corresponds to the next frame delivered."""
         position = self._anchor_media + (self._delivered_frames - self._anchor_output) * self.speed
+        return min(float(self.total_frames), self.fold_into_loop(position))
+
+    def fold_into_loop(self, position: float) -> float:
+        """The work sample a position past B of the armed loop stands for (it went back to A); any other, unchanged."""
         if self._is_loop_armed and position >= self._loop[1]:
             start, end = self._loop
-            position = start + (position - start) % (end - start)
-        return min(float(self.total_frames), position)
+            return start + (position - start) % (end - start)
+        return position
 
     def take_peaks(self) -> dict[str, tuple[float, float]]:
         """Peak of each track, per channel (left, right), since the last reading (for the meters)."""

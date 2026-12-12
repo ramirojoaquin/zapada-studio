@@ -251,8 +251,10 @@ class MixOutput:
             if now < first_at:
                 return first_frame
             frame, heard_at, speed = self._heard
-            return min(float(self._pipeline.total_frames),
-                       frame + (now - heard_at) * self._pipeline.sample_rate * speed)
+            # Extrapolated from the last block: when the next one is late (a loaded machine) it can run past B of the
+            # loop, where playback has already gone back to A.
+            position = frame + (now - heard_at) * self._pipeline.sample_rate * speed
+            return min(float(self._pipeline.total_frames), self._pipeline.fold_into_loop(position))
 
     def _lead_seconds(self, time_info) -> float:
         if time_info is None:

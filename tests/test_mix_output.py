@@ -143,6 +143,19 @@ def test_heard_position_waits_for_the_device_latency(tmp_path, monkeypatch):
     close_output(output)
 
 
+def test_heard_position_extrapolated_past_the_loop_end_folds_back_to_its_start(tmp_path, monkeypatch):
+    output, stream = open_output(tmp_path, latency=0.05)
+    output.call(lambda pipeline: pipeline.set_loop(RATE // 2, RATE))
+    output.seek(RATE * 9 // 10)
+    output.set_playing(True)
+    now = time.monotonic()
+    monkeypatch.setattr(mix_output.time, "monotonic", lambda: now)
+    stream.pull()
+    # No block comes for 0.25 s (a loaded machine): what is heard went back to A at B, it never goes past B.
+    assert output.media_frame(now + 0.25) == pytest.approx(RATE // 2 + 0.1 * RATE, abs=0.01 * RATE)
+    close_output(output)
+
+
 def test_a_new_pipeline_retires_the_old_one(tmp_path):
     output, _stream = open_output(tmp_path)
     old = output.pipeline
