@@ -44,6 +44,7 @@ from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engine_environment, engines
+from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
@@ -182,7 +183,7 @@ def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     current_step, has_failed = "load-model", False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                          env=environment) as engine:
+                          env=environment, **hidden_window_options()) as engine:
         for line in engine.stdout:
             event = parse_line(line)
             if event is None:

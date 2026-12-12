@@ -26,6 +26,8 @@ from collections.abc import Callable, Collection, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from zapada.runtime.processes import hidden_window_options
+
 CPU = "cpu"
 CUDA = "cuda"
 CUDA13 = "cuda13"
@@ -77,7 +79,7 @@ def run_command(command: Sequence[str]) -> str | None:
     """The output of a vendor tool; None if it is not there, fails or hangs."""
     try:
         return subprocess.run(list(command), capture_output=True, text=True, check=True,
-                              timeout=QUERY_TIMEOUT_SECONDS).stdout
+                              timeout=QUERY_TIMEOUT_SECONDS, **hidden_window_options()).stdout
     except (OSError, subprocess.SubprocessError):
         return None
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from zapada.errors import CodedError, tail_lines
 from zapada.files import atomic_destination
 from zapada.progress import ProgressReporter
+from zapada.runtime.processes import hidden_window_options
 from zapada.works import library
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ def parse_frame_rate(text: str) -> float:
 def run_command(command: list[str], operation: str) -> subprocess.CompletedProcess:
     """Runs an external tool; `operation` is the id of what it does (metadata, probe, ...) for the message."""
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, check=False, **hidden_window_options())
     except OSError as error:
         raise FetchError("command-not-run", str(error), tool=command[0]) from error
     if completed.returncode != 0:
@@ -71,7 +72,7 @@ def run_ffmpeg(command: list[str], step: str, duration: float | None,
     """
     try:
         process = subprocess.Popen(with_ffmpeg_progress(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   text=True, errors="replace")
+                                   text=True, errors="replace", **hidden_window_options())
     except OSError as error:
         raise FetchError("command-not-run", str(error), tool=command[0]) from error
     stderr_lines: list[str] = []

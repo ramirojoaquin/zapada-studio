@@ -42,6 +42,7 @@ from zapada.audio.takes import read_takes_document, take_videos
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo, tail_lines
 from zapada.progress import PlannedStep, ProgressReporter, cancellation_checkpoints, run_cancellable_job
+from zapada.runtime.processes import hidden_window_options
 from zapada.works import library
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.parts import Part, available_parts
@@ -421,7 +422,7 @@ def is_nvenc_working() -> bool:
     """NVENC works if ffmpeg has it and the GPU accepts a session (without a driver or free sessions, it does not)."""
     result = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
                              "color=c=black:s=256x256:r=30:d=0.2", "-c:v", NVENC_ENCODER, "-f", "null", "-"],
-                            capture_output=True, text=True, check=False)
+                            capture_output=True, text=True, check=False, **hidden_window_options())
     if result.returncode != 0:
         logger.info("NVENC is not available, using libx264: %s", tail_lines(result.stderr, 3))
     return result.returncode == 0
@@ -635,7 +636,8 @@ def encode_frames(plan: ExportPlan, output: Path, reporter: ProgressReporter, on
     """Draws the frames in parallel and passes them to ffmpeg through stdin; reports progress and calls `on_frame` on
     each frame (the progress of the audio, which runs in another process). A cancel stops it between frames."""
     pipe = FramePipe(plan.frames, plan.worker_count)
-    process = subprocess.Popen(video_command(plan, output), stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen(video_command(plan, output), stdin=subprocess.PIPE, stderr=subprocess.PIPE,
+                               **hidden_window_options())
     stderr = StderrTail(process)
     try:
         total = plan.frames.frame_count
@@ -728,7 +730,7 @@ class VideoExport:
             reporter.done(AUDIO_STEP)
             self._start(MUX_STEP)
             result = subprocess.run(mux_command(plan, temporary["video"], temporary["audio"], temporary["part"]),
-                                    capture_output=True, text=True, check=False)
+                                    capture_output=True, text=True, check=False, **hidden_window_options())
             if result.returncode != 0:
                 raise CodedError("export-encoder-failed", tail_lines(result.stderr, FFMPEG_LOG_LINES), encoder="aac")
             try:

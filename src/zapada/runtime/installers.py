@@ -22,6 +22,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.project import read_description
 from zapada.runtime import addons, engines, locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file
+from zapada.runtime.processes import hidden_window_options
 from zapada.runtime.translation_catalog import count_unfinished
 from zapada.runtime.translation_languages import CATALOG_TARGETS, ENGLISH_CODE
 
@@ -148,7 +149,7 @@ def install_salamander(root: Path) -> Path:
 
 
 def run_tool(command: Sequence[str | Path]) -> None:
-    subprocess.run([str(part) for part in command], check=True)
+    subprocess.run([str(part) for part in command], check=True, **hidden_window_options())
 
 
 def build_sfizz(work: Path, build_options: Sequence[str], target: str | None) -> Path:
@@ -254,7 +255,7 @@ def write_desktop_entry(environ: Mapping[str, str] | None = None) -> Path:
     entry.write_text(DESKTOP_ENTRY.format(command=desktop_command(environ), description=read_description()),
                      encoding="utf-8")
     if shutil.which("update-desktop-database"):
-        subprocess.run(["update-desktop-database", str(entry.parent)], check=False)
+        subprocess.run(["update-desktop-database", str(entry.parent)], check=False, **hidden_window_options())
     return entry
 
 

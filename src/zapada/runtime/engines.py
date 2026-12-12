@@ -17,17 +17,17 @@ import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from zapada.errors import SIGNAL_EXIT_OFFSET
 from zapada.files import partial_path
 from zapada.progress import ProgressReporter
 from zapada.runtime import addons, engine_environment, locations
+from zapada.runtime.processes import console_interpreter, hidden_window_options
 from zapada.transcription import notes_io
 from zapada.works.work import WorkPaths
 
 # The CLI (`zapada-studio`) runs with the app's own Python: it does not depend on the script being on PATH.
-CLI_PROGRAM = (sys.executable, "-m", "zapada")
+CLI_PROGRAM = (console_interpreter(), "-m", "zapada")
 SOURCE_DIR = Path(__file__).resolve().parents[2]
 REPOSITORY_DIR = SOURCE_DIR.parent
 ENGINES_DIR = REPOSITORY_DIR / "engines"
@@ -56,7 +56,7 @@ def engine_interpreter(environ: Mapping[str, str] | None = None) -> Path:
     """The engines' Python: the app's, or ENGINE_INTERPRETER_VARIABLE's if set (it runs the engines in another
     environment, and the tests use it to put in a fake engine)."""
     override = (os.environ if environ is None else environ).get(ENGINE_INTERPRETER_VARIABLE)
-    return Path(override) if override else Path(sys.executable)
+    return Path(override) if override else Path(console_interpreter())
 
 
 @dataclass(frozen=True)
@@ -180,7 +180,7 @@ def terminate_process_tree(process: subprocess.Popen, *, force: bool = False) ->
         return
     if sys.platform == "win32":
         subprocess.run(["taskkill", "/PID", str(process.pid), "/T", *(["/F"] if force else [])],
-                       capture_output=True, check=False)
+                       capture_output=True, check=False, **hidden_window_options())
         return
     try:
         os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
@@ -194,7 +194,11 @@ def run_invocation(invocation: Invocation) -> int:
     orphaned on the GPU. An engine that cannot be launched exits with 127 (missing) or 126 (not executable), like a
     shell does. If the tree ignores the signal for TERMINATION_GRACE_SECONDS it is killed."""
     try:
-        process = subprocess.Popen(invocation.command, env=invocation.environment, **_new_group_options())
+        # The engine leads its own process group (see terminate_process_tree); on Windows it also has no console window.
+        new_group_flag = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
+        process = subprocess.Popen(invocation.command, env=invocation.environment,
+                                   start_new_session=sys.platform != "win32",
+                                   creationflags=new_group_flag | hidden_window_options().get("creationflags", 0))
     except FileNotFoundError as error:
         print(f"Not found: {invocation.command[0]}: {error}", file=sys.stderr)
         return EXIT_NOT_FOUND
@@ -216,13 +220,6 @@ def run_invocation(invocation: Invocation) -> int:
         for number, handler in previous.items():
             signal.signal(number, handler)
     return SIGNAL_EXIT_OFFSET - code if code < 0 and sys.platform != "win32" else code
-
-
-def _new_group_options() -> dict[str, Any]:
-    """Popen options that make the engine the leader of its own process group."""
-    if sys.platform == "win32":
-        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-    return {"start_new_session": True}
 
 
 def work_argument(arguments: Sequence[str], usage: str) -> Path | None:

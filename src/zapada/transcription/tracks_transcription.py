@@ -28,6 +28,7 @@ from pathlib import Path
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
+from zapada.runtime.processes import hidden_window_options
 from zapada.separation.stems import PIANO_STEM
 from zapada.transcription.track_notes import (
     DRUM_HITS,
@@ -182,7 +183,8 @@ def run_piano(work_root: Path, stage: str, reporter: ProgressReporter) -> None:
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(engines.cli_command(stage, str(work_root)), stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True, env=os.environ.copy()) as engine:
+                          stderr=subprocess.STDOUT, text=True, env=os.environ.copy(),
+                          **hidden_window_options()) as engine:
         for line in engine.stdout:
             event = parse_line(line)
             if event is None:

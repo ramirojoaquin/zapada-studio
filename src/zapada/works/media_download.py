@@ -15,6 +15,7 @@ from pathlib import Path
 
 from zapada.errors import tail_lines
 from zapada.progress import ProgressReporter, StepStopped
+from zapada.runtime.processes import hidden_window_options
 from zapada.works.media_convert import FetchError, run_command
 from zapada.works.media_listing import YT_DLP_COMMAND
 from zapada.works.spotify import SearchCandidate, SpotifyTrack, pick_best_candidate
@@ -157,7 +158,7 @@ def download_stream(url: str, format_selector: str, stream_name: str, download_d
                                      info_file if info_file is not None and info_file.is_file() else None)
     try:
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                   errors="replace")
+                                   errors="replace", **hidden_window_options())
     except OSError as error:
         raise FetchError("command-not-run", str(error), tool="yt-dlp") from error
     if group is not None:

@@ -11,6 +11,7 @@ from enum import Enum
 from pathlib import Path
 
 from zapada.errors import CodedError, tail_lines
+from zapada.runtime.processes import hidden_window_options
 
 VIDEO_SUFFIXES = (".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".mpg", ".mpeg", ".wmv", ".flv", ".ts", ".3gp")
 AUDIO_SUFFIXES = (".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aiff", ".aif",
@@ -132,7 +133,7 @@ def detect_media_kind(path: Path) -> MediaKind:
     try:
         completed = subprocess.run(
             ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", str(path)],
-            capture_output=True, text=True, check=False)
+            capture_output=True, text=True, check=False, **hidden_window_options())
     except OSError as error:
         raise MediaError("command-not-run", str(error), tool="ffprobe") from error
     if completed.returncode != 0:

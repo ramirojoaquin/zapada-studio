@@ -23,6 +23,7 @@ import mido
 
 from zapada.audio import rubberband, sfizz_library, soundfont
 from zapada.runtime import bundle
+from zapada.runtime.processes import hidden_window_options
 
 TIMEOUT_SECONDS = 60
 
@@ -93,7 +94,7 @@ def run_checked(command: list[str]) -> subprocess.CompletedProcess[str]:
     """Runs a program and, if it fails, raises with its exit code and the end of its error output (a missing
     library, say), which a bare exit code would hide."""
     result = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=TIMEOUT_SECONDS,
-                            check=False)
+                            check=False, **hidden_window_options())
     if result.returncode != 0:
         output = (result.stderr or result.stdout).strip().splitlines()
         raise RuntimeError(f"{Path(command[0]).name} exited with {result.returncode}: {output[-1] if output else ''}")

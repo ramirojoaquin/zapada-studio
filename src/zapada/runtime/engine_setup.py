@@ -25,7 +25,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import threading
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +36,7 @@ from zapada.files import write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import bundle, engine_environment, gpu_probe, locations, model_downloads
 from zapada.runtime.model_downloads import ModelFile
+from zapada.runtime.processes import console_interpreter, hidden_window_options
 
 STATE_FILE = "state.json"
 WHEELS_FOLDER = "wheels"
@@ -237,11 +237,11 @@ def install_wheels(wheel_files: Sequence[Path], target: Path, environ: Mapping[s
     """Installs the wheels into a new `target` folder with uv: no index, no network, no cache (the wheels are already
     verified and a cache would double the disk used), no dependency resolution (the manifest is the full list)."""
     shutil.rmtree(target, ignore_errors=True)
-    command = [str(find_uv()), "pip", "install", "--python", sys.executable, "--target", str(target), "--no-deps",
-               "--offline", "--no-index", "--no-cache", "--compile-bytecode", "--link-mode", "copy", "--quiet",
-               *map(str, wheel_files)]
+    command = [str(find_uv()), "pip", "install", "--python", console_interpreter(), "--target", str(target),
+               "--no-deps", "--offline", "--no-index", "--no-cache", "--compile-bytecode", "--link-mode", "copy",
+               "--quiet", *map(str, wheel_files)]
     result = subprocess.run(command, capture_output=True, text=True, check=False,
-                            env=dict(os.environ if environ is None else environ))
+                            env=dict(os.environ if environ is None else environ), **hidden_window_options())
     if result.returncode != 0:
         raise CodedError("engine-install-failed", (result.stderr or result.stdout).strip()[-2000:], tool="uv")
 
@@ -252,10 +252,10 @@ def check_engine(site_packages: Path, variant: str, environ: Mapping[str, str] |
     environment = dict(os.environ if environ is None else environ)
     existing = environment.get("PYTHONPATH")
     environment["PYTHONPATH"] = os.pathsep.join(filter(None, (existing, str(site_packages))))
-    command = [sys.executable, "-m", "zapada", "check-engines", "--variant", variant]
+    command = [console_interpreter(), "-m", "zapada", "check-engines", "--variant", variant]
     try:
         result = subprocess.run(command, capture_output=True, text=True, check=False, env=environment,
-                                timeout=CHECK_TIMEOUT_SECONDS)
+                                timeout=CHECK_TIMEOUT_SECONDS, **hidden_window_options())
     except subprocess.TimeoutExpired:
         return {"ok": False, "device": "", "detail": f"check-engines took more than {CHECK_TIMEOUT_SECONDS} s"}
     for line in reversed(result.stdout.splitlines()):

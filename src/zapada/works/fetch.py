@@ -24,6 +24,7 @@ from zapada.errors import CodedError, ErrorInfo, run_cli, tail_lines
 from zapada.files import atomic_destination, file_lock, write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines, locations
+from zapada.runtime.processes import hidden_window_options
 from zapada.transcription.midi_import import MIDI_SOURCE, import_midi_notes
 from zapada.transcription.notes_io import read_notes_file
 from zapada.works import library
@@ -548,7 +549,7 @@ def run_engine_command(invocation: engines.Invocation, reporter: ProgressReporte
     """Runs an engines/omr command and forwards its progress events (except the plan, which the caller announces)."""
     try:
         process = subprocess.Popen(invocation.command, env=invocation.environment, stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT, text=True)
+                                   stderr=subprocess.STDOUT, text=True, **hidden_window_options())
     except OSError as error:
         raise FetchError("command-not-run", str(error), tool=invocation.command[0]) from error
     last_failure: ErrorInfo | None = None

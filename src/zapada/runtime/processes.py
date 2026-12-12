@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import logging
 import os
+import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
+from typing import Any
 
 import psutil
 
@@ -23,6 +26,24 @@ PARENT_WATCH_SECONDS = 1.0
 PARENT_PID_ENV = "ZAPADA_PARENT_PID"
 
 _job_handle: int | None = None
+
+
+def console_interpreter() -> str:
+    """The Python that child processes run with. The Windows launcher starts the app with pythonw.exe, which has no
+    standard handles: a child under it exits without writing anything, so children use the python.exe next to it."""
+    executable = Path(sys.executable)
+    if sys.platform == "win32" and executable.name.lower() == "pythonw.exe":
+        return str(executable.with_name("python.exe"))
+    return sys.executable
+
+
+def hidden_window_options() -> dict[str, Any]:
+    """Keyword arguments for subprocess calls: on Windows the app has no console, so each console program it runs
+    (ffprobe, ffmpeg, nvidia-smi) would open its own visible window; CREATE_NO_WINDOW prevents it. Other systems need
+    nothing."""
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NO_WINDOW}
+    return {}
 
 
 def exit_with_parent(parent_pid: int) -> None:

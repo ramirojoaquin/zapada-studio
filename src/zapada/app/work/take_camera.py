@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import IO, Protocol
 
 from zapada.errors import CodedError
+from zapada.runtime.processes import hidden_window_options
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +61,8 @@ def list_avfoundation_cameras() -> list[CameraDevice]:
     """The cameras of macOS, from the video list ffmpeg prints."""
     try:
         listing = subprocess.run(["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
-                                 capture_output=True, text=True, timeout=LIST_TIMEOUT_SECONDS, check=False).stderr
+                                 capture_output=True, text=True, timeout=LIST_TIMEOUT_SECONDS, check=False,
+                                 **hidden_window_options()).stderr
     except (OSError, subprocess.TimeoutExpired) as error:
         logger.warning("Could not list the cameras: %s", error)
         return []
@@ -117,7 +119,7 @@ class FfmpegCameraBackend:
         errors = tempfile.TemporaryFile()  # noqa: SIM115 (it lives as long as the recording; `stop` closes it)
         try:
             self._process = subprocess.Popen(build_record_command(input_arguments, path), stdin=subprocess.PIPE,
-                                             stderr=errors)
+                                             stderr=errors, **hidden_window_options())
         except OSError:
             errors.close()
             raise

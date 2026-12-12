@@ -14,6 +14,7 @@ from pathlib import Path
 from PySide6.QtCore import QTranslator
 
 from zapada.runtime.installers import linguist_tool
+from zapada.runtime.processes import hidden_window_options
 
 PROBE_CONTEXT = "PluralProbe"
 PROBE_SOURCE = "%n"
@@ -40,7 +41,7 @@ def plural_forms(target_language: str) -> tuple[tuple[int, ...], ...]:
         ET.ElementTree(root).write(catalog, encoding="utf-8", xml_declaration=True)
         # Quiet: lrelease warns that it dropped the forms the language does not have, which is the point of the probe.
         subprocess.run([linguist_tool("pyside6-lrelease"), "-silent", str(catalog), "-qm", str(compiled)],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, **hidden_window_options())
         translator = QTranslator()
         if not translator.load(str(compiled)):
             raise RuntimeError(f"Qt could not load the plural probe for {target_language}")

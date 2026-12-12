@@ -26,6 +26,7 @@ import psutil
 
 from zapada.runtime import device, locations
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks
+from zapada.runtime.processes import hidden_window_options
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +148,8 @@ class RunningStep:
 def read_nvidia_vram_mb() -> tuple[int, int] | None:
     try:
         result = subprocess.run(["nvidia-smi", "--query-gpu=memory.free,memory.total", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS)
+                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS,
+                                **hidden_window_options())
         free, total = (int(value) for value in result.stdout.strip().splitlines()[0].split(","))
         return free, total
     except (OSError, subprocess.SubprocessError, ValueError, IndexError):
@@ -158,7 +160,8 @@ def read_amd_vram_mb() -> tuple[int, int] | None:
     """(free, total) of AMD GPU 0 according to rocm-smi, which reports total and used bytes."""
     try:
         result = subprocess.run(["rocm-smi", "--showmeminfo", "vram", "--json"],
-                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS)
+                                capture_output=True, text=True, check=True, timeout=GPU_QUERY_TIMEOUT_SECONDS,
+                                **hidden_window_options())
         report = json.loads(result.stdout)
         card = next(value for key, value in sorted(report.items()) if key.startswith("card"))
         total, used = int(card["VRAM Total Memory (B)"]), int(card["VRAM Total Used Memory (B)"])
@@ -206,7 +209,7 @@ def read_gpu_memory_by_pid() -> dict[int, int]:
     step, without what the desktop and the other programs occupy."""
     try:
         result = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"],
-                                capture_output=True, text=True, check=True, timeout=10)
+                                capture_output=True, text=True, check=True, timeout=10, **hidden_window_options())
         return {int(pid): int(used)
                 for pid, used in (line.split(",") for line in result.stdout.splitlines() if line.strip())}
     except (OSError, subprocess.SubprocessError, ValueError):

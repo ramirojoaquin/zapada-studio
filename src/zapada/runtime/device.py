@@ -31,6 +31,8 @@ from typing import Any
 
 import psutil
 
+from zapada.runtime.processes import hidden_window_options
+
 DEVICE_ENV = "ZAPADA_DEVICE"
 AUTO = "auto"
 CPU = "cpu"
@@ -182,7 +184,7 @@ def run_tool(command: list[str]) -> str | None:
     """Output of a vendor tool; None if it is missing, fails or takes too long."""
     try:
         return subprocess.run(command, capture_output=True, text=True, check=True,
-                              timeout=GPU_QUERY_TIMEOUT_SECONDS).stdout
+                              timeout=GPU_QUERY_TIMEOUT_SECONDS, **hidden_window_options()).stdout
     except (OSError, subprocess.SubprocessError):
         return None
 

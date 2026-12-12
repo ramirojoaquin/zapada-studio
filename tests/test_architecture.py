@@ -179,3 +179,35 @@ def test_every_qt_import_is_an_essential_module():
                 if outside:
                     violations.append(f"{path}:{line} imports PySide6.{outside[0]}")
     assert not violations, "\n".join(violations)
+
+
+SUBPROCESS_LAUNCHERS = frozenset({"run", "Popen", "check_output", "check_call", "call"})
+HIDDEN_WINDOW_HELPER = "hidden_window_options"
+
+
+def is_subprocess_launch(node: ast.AST) -> bool:
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr in SUBPROCESS_LAUNCHERS
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess")
+
+
+def mentions_hidden_window_helper(node: ast.AST) -> bool:
+    return any(isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
+               and child.func.id == HIDDEN_WINDOW_HELPER for child in ast.walk(node))
+
+
+def hides_its_window(call: ast.Call) -> bool:
+    """The call unpacks `**hidden_window_options()` or builds its `creationflags` from that function."""
+    return any(keyword.arg in (None, "creationflags") and mentions_hidden_window_helper(keyword.value)
+               for keyword in call.keywords)
+
+
+def test_every_subprocess_launch_hides_its_console_window():
+    """The Windows app has no console, so each console program it runs (ffprobe, ffmpeg, nvidia-smi) would open a
+    visible black window: every subprocess call passes `**hidden_window_options()` (zapada.runtime.processes) or a
+    `creationflags` built from it."""
+    launches = [(path, node) for path in sorted(PACKAGE_DIR.rglob("*.py"))
+                for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))) if is_subprocess_launch(node)]
+    violations = [f"{path}:{node.lineno} subprocess.{node.func.attr}() must pass **{HIDDEN_WINDOW_HELPER}() so "
+                  "Windows opens no console window" for path, node in launches if not hides_its_window(node)]
+    assert not violations, "\n".join(violations)

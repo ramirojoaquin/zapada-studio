@@ -14,6 +14,7 @@ from collections.abc import Callable
 import numpy as np
 
 from zapada.errors import CodedError
+from zapada.runtime.processes import hidden_window_options
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,7 @@ def make_thread_realtime(thread_id: int, priority: int = REALTIME_PRIORITY) -> s
                "org.freedesktop.RealtimeKit1", "MakeThreadRealtimeWithPID", "ttu", str(os.getpid()), str(thread_id),
                str(priority)]
     try:
-        subprocess.run(command, check=True, capture_output=True, text=True, timeout=5)
+        subprocess.run(command, check=True, capture_output=True, text=True, timeout=5, **hidden_window_options())
     except FileNotFoundError:
         logger.warning("No real-time priority for the audio (%s) and no busctl to ask rtkit for it", direct_error)
         return NORMAL_SCHEDULING

@@ -300,6 +300,7 @@ def test_on_windows_cancelling_walks_the_process_tree_with_taskkill(monkeypatch)
     calls: list[list[str]] = []
     process = type("Process", (), {"pid": 4242, "poll": lambda self: None})()
     monkeypatch.setattr(engines.sys, "platform", "win32")
+    monkeypatch.setattr(engines.subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
     monkeypatch.setattr(engines.subprocess, "run", lambda command, **_options: calls.append(command))
     engines.terminate_process_tree(process)
     engines.terminate_process_tree(process, force=True)

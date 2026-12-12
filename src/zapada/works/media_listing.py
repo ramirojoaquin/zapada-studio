@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -13,11 +12,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from subprocess import CompletedProcess
 
+from zapada.runtime.processes import console_interpreter
 from zapada.works.media_convert import FetchError, run_command
 
 # Every yt-dlp run starts like this: the bundled yt-dlp, never updating itself, and with `--ignore-config` so the
 # person's own yt-dlp configuration (`-x`, `--recode-video`, `--exec`...) cannot change what the import gets.
-YT_DLP_COMMAND = (sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-update")
+YT_DLP_COMMAND = (console_interpreter(), "-m", "yt_dlp", "--ignore-config", "--no-update")
 
 SEARCH_RESULT_LIMIT = 10
 THUMBNAIL_TIMEOUT_SECONDS = 10

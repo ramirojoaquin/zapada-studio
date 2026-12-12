@@ -34,6 +34,7 @@ from zapada.files import write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import locations
 from zapada.runtime.model_downloads import ModelFile, download_model_file, file_sha256
+from zapada.runtime.processes import hidden_window_options
 
 AUDIVERIS = "audiveris"
 MUSESCORE = "musescore"
@@ -235,7 +236,8 @@ def unpack_deb(package_file: Path, destination: Path, archive_root: str) -> None
 
 def run_tool(command: Sequence[str | Path], **options) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run([str(part) for part in command], check=True, capture_output=True, **options)
+        return subprocess.run([str(part) for part in command], check=True, capture_output=True, **options,
+                              **hidden_window_options())
     except FileNotFoundError as error:
         raise CodedError("addon-unpack-failed", str(error)) from error
     except subprocess.CalledProcessError as error:

@@ -15,6 +15,7 @@ import soundfile
 from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, sounds_dir
 from zapada.errors import CodedError, tail_lines
 from zapada.runtime import bundle, locations
+from zapada.runtime.processes import hidden_window_options
 
 PIANO_SFZ_ENV = "ZAPADA_PIANO_SFZ"
 SFIZZ_PROGRAM = "sfizz_render.exe" if sys.platform == "win32" else "sfizz_render"
@@ -115,7 +116,7 @@ def failure_code(command: list[str]) -> str:
 
 def run_renderer(command: list[str], output: Path, **params: str | int | float) -> None:
     """Runs a render command; raises CodedError (with `params` added) if it fails or writes nothing."""
-    completed = subprocess.run(command, capture_output=True, text=True, check=False)
+    completed = subprocess.run(command, capture_output=True, text=True, check=False, **hidden_window_options())
     if completed.returncode != 0 or not output.is_file():
         raise CodedError(failure_code(command), tail_lines(completed.stdout + completed.stderr, 3),
                          exit_code=completed.returncode, **params)
