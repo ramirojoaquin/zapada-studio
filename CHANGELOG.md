@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2]
+
+### Fixed
+
+- Without MuseScore (an optional add-on) the import ended in red at the last step only because the score PDF could not
+  be engraved. That step is now skipped: the score is there as MusicXML and MIDI, and asking for the PDF offers to
+  install MuseScore with one click.
+
 ## [0.1.1]
 
 ### Fixed
@@ -72,6 +80,7 @@ First public release, a beta: expect rough edges and report them.
   a colorblind palette, a command palette and keyboard shortcuts for every action.
 - Report a problem from inside the app, with optional anonymous diagnostics.
 
-[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ramirojoaquin/zapada-studio/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.2
 [0.1.1]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.1.0
