@@ -485,7 +485,7 @@ def test_recording_shows_the_banner_the_red_lane_and_the_live_waveform_and_ends_
     opened: list[str] = []
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()) or True)
     click(toast.action_buttons[0])
-    assert opened == [str(view.paths.takes_dir)]
+    assert [Path(path) for path in opened] == [view.paths.takes_dir]
     jobs_before = len(window.queue.jobs)
     click(toast.action_buttons[1])
     qtbot.waitUntil(lambda: len(window.queue.jobs) == jobs_before + 1, timeout=5000)
