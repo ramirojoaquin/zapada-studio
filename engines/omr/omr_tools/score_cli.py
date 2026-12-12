@@ -15,7 +15,7 @@ from music21 import key
 from omr_tools.align import ONSET_GROUP_SECONDS, AlignmentRejected, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import detect_key
-from omr_tools.engrave import engrave_pdf
+from omr_tools.engrave import engrave_pdf_if_available
 from omr_tools.full_score import DraftLabels, PartInput, build_full_score
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.lyric_notes import attach_lyrics
@@ -221,8 +221,11 @@ def draft_score(transcription_dir: Path, name: str, parts: list[ScorePart], titl
             score_dir / f"{name}.parts.json",
             json.dumps({"version": PARTS_VERSION, "source": name, "parts": rows}, ensure_ascii=False, indent=2) + "\n")
         score.write("musicxml", fp=str(musicxml_path))
-    with reporter.step("engrave"):
-        engrave_pdf(musicxml_path, pdf_path)
+    reporter.start("engrave")
+    if engrave_pdf_if_available(musicxml_path, pdf_path):
+        reporter.done("engrave")
+    else:
+        reporter.skip("engrave")
     summary = {"notes": sum(len(entry.notes) for entry in inputs), "measures": len(tempo_map.measures),
                "key": str(tonality), "parts": len(rows), "tempo_source": tempo_map.source, "span": tempo_map.span,
                "details": tempo_map.details}
@@ -274,7 +277,8 @@ def main() -> int:
           f"key {summary['key']}", file=sys.stderr)
     print(f"  {describe_tempo_map(summary)}", file=sys.stderr)
     print(f"  MusicXML: {musicxml_path}", file=sys.stderr)
-    print(f"  PDF:      {pdf_path}", file=sys.stderr)
+    print(f"  PDF:      {pdf_path if pdf_path.is_file() else 'not made (MuseScore is not installed)'}",
+          file=sys.stderr)
     return 0
 
 

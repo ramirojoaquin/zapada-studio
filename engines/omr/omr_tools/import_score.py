@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from omr_tools.engrave import engrave_pdf, run_musescore
+from omr_tools.engrave import engrave_pdf_if_available, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import run_audiveris, write_midi_and_notes
@@ -99,15 +99,18 @@ def digital_score_to_musicxml(score_path: Path, target: Path) -> None:
 
 
 def engrave_reporting(reporter: ProgressReporter, musicxml: Path) -> ErrorInfo | None:
-    """Engraves the PDF next to the MusicXML; if MuseScore fails it reports the step and returns the error (the notes
-    are already there)."""
+    """Engraves the PDF next to the MusicXML. Without MuseScore (an optional add-on) the step is skipped and there is no
+    PDF; if MuseScore fails it reports the step and returns the error (the notes are already there)."""
     reporter.start("engrave")
     try:
-        engrave_pdf(musicxml, musicxml.with_suffix(".pdf"))
+        is_engraved = engrave_pdf_if_available(musicxml, musicxml.with_suffix(".pdf"))
     except CodedError as error:
         reporter.fail("engrave", error.info)
         return error.info
-    reporter.done("engrave")
+    if is_engraved:
+        reporter.done("engrave")
+    else:
+        reporter.skip("engrave")
     return None
 
 
@@ -164,7 +167,9 @@ def convert_score(score_path: Path, output_dir: Path, reporter: ProgressReporter
     pdf_error = engrave_reporting(reporter, outputs.musicxml)
     summary["midi"], summary["musicxml"] = str(outputs.midi), str(outputs.musicxml)
     if pdf_error is None:
-        summary["pdf"] = str(outputs.musicxml.with_suffix(".pdf"))
+        pdf_path = outputs.musicxml.with_suffix(".pdf")
+        if pdf_path.is_file():
+            summary["pdf"] = str(pdf_path)
     else:
         summary["pdf_error"] = str(pdf_error)
     return summary
@@ -200,7 +205,7 @@ def main() -> int:
     if "pdf_error" in summary:
         print(f"  PDF: failed. {summary['pdf_error']}", file=sys.stderr)
         return 2
-    print(f"  PDF:      {summary['pdf']}", file=sys.stderr)
+    print(f"  PDF:      {summary.get('pdf', 'not made (MuseScore is not installed)')}", file=sys.stderr)
     return 0
 
 

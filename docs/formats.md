@@ -1170,11 +1170,11 @@ Which steps have a real fraction:
 | analyze-track | cqt (`blocks`), write-tiles (`tiles`) | read-audio |
 | transcribe-track | transcribe (`segments`); on the drums, read-audio and detect-hits (`tracks`) | load-model, find-notes, write-notes; read-audio of a pitched track |
 | transcribe-tracks | those of transcribe-track and transcribe-piano-stem, per part (`<part>:<step>`) | the same |
-| score | none | all; MuseScore does not report progress when saving |
+| score | none | all; MuseScore does not report progress when saving; `engrave` is skipped without MuseScore |
 | import-score (printed or scanned) | audiveris (`sheets`) | extract, repair, write-midi, engrave |
 | import-score (digital notation) | none | convert-score, write-midi, engrave |
 
-`fetch` of a score announces these steps in its plan (group `read-score`, plus `engrave` and `render-midi` on their own) and forwards the engine's events as they are. If the engine exits with code 2, the notes are there and only the PDF failed: the `fail` event of `engrave` has already gone out and the fetch goes on.
+`fetch` of a score announces these steps in its plan (group `read-score`, plus `engrave` and `render-midi` on their own) and forwards the engine's events as they are. MuseScore is an optional add-on: if it is not installed, `engrave` ends with a `skip` event, no PDF is written (`score/<source>.pdf` does not exist) and the engine exits with code 0. If MuseScore is installed and fails (any other error), the engine exits with code 2, the notes are there and only the PDF failed: the `fail` event of `engrave` has already gone out and the fetch goes on. The same `skip` is what the `score` command reports for its `engrave` step. The app offers to install MuseScore when the user asks to view or export the PDF and there is none, and builds it afterwards.
 
 ### Errors
 

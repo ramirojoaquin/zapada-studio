@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -145,6 +146,32 @@ def find_executable(addon: str, environ: Mapping[str, str] | None = None) -> Pat
             return executable
     development = DEVELOPMENT_EXECUTABLES.get(addon)
     return development if development is not None and development.is_file() else None
+
+
+MUSESCORE_APPIMAGE = "MuseScore4.AppImage"
+MUSESCORE_WINDOWS_EXECUTABLE = "MuseScore4.exe"
+MUSESCORE_MACOS_EXECUTABLE = Path("/Applications/MuseScore 4.app/Contents/MacOS/mscore")
+MUSESCORE_COMMANDS = ("mscore4portable", "mscore")
+
+
+def find_musescore() -> Path:
+    """The MuseScore 4 executable: ZAPADA_MUSESCORE_BIN, then the one installed with one click (vendor location), the
+    app data `bin` folder (AppImage on Linux, exe on Windows), the standard macOS install and the commands on the
+    PATH. If there is none it is the `bin` folder path, which is not a file."""
+    configured = os.environ.get("ZAPADA_MUSESCORE_BIN")
+    if configured:
+        return Path(configured)
+    installed = find_executable(MUSESCORE)
+    if installed is not None:
+        return installed
+    bundled = locations.bin_dir() / (MUSESCORE_WINDOWS_EXECUTABLE if sys.platform == "win32" else MUSESCORE_APPIMAGE)
+    candidates = [bundled, MUSESCORE_MACOS_EXECUTABLE]
+    candidates.extend(Path(found) for command in MUSESCORE_COMMANDS if (found := shutil.which(command)))
+    return next((candidate for candidate in candidates if candidate.is_file()), bundled)
+
+
+def is_musescore_available() -> bool:
+    return find_musescore().is_file()
 
 
 def tessdata_target(environ: Mapping[str, str] | None = None) -> Path:
