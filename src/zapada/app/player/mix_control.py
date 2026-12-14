@@ -28,17 +28,21 @@ from zapada.audio.mix_state import (
     MixPreset,
     MixState,
     PartMode,
+    TrackSource,
     apply_preset,
     eq_slider,
     is_original_mix,
     line_fallback_gains,
     load_mix_state,
     meter_gains,
+    midi_tracks,
     pan_slider,
     part_eqs,
     part_gains,
     part_pans,
     part_term,
+    playback_mix,
+    recorded_state,
     save_mix_state,
     source_eqs,
     source_gains,
@@ -136,6 +140,8 @@ class MixControlMixin:
         stems = [] if manifest is None else [stem for stem in manifest.stems if (paths.stems_dir / stem.file).is_file()]
         self._stem_names = tuple(stem.name for stem in stems)
         self._read_curation()
+        if self._derive_listening_mode():
+            self.apply_listening_mode()
         self.mix_state_changed.emit(self._mix_state.copy())
         self._manifest_stamp = paths.stems_manifest_file.stat().st_mtime_ns if manifest is not None else 0
         self._send_mix_load()
@@ -203,8 +209,8 @@ class MixControlMixin:
 
     def attach_part_renders(self, renders: dict[str, Path]) -> None:
         """The MIDI audio of each part with the sound of its instrument (zapada.audio.part_audio, track to file): in
-        MIDI and in Both it sounds in the mixer with the M, S, volume and pan of its lane. An empty dictionary
-        removes it."""
+        each track with the MIDI source plays it in the mixer with the M, S, volume and pan of its lane. An empty
+        dictionary removes it."""
         renders = {track: Path(path) for track, path in renders.items() if track in self.mix_track_ids()}
         if renders == self._part_renders:
             return
@@ -221,8 +227,50 @@ class MixControlMixin:
         return tuple(self._part_renders)
 
     def is_part_midi_wanted(self) -> bool:
-        """What is heard includes the MIDI and there is MIDI audio of the parts: the mixer plays it, track by track."""
-        return bool(self._part_renders) and self.has_recording and self.listening_mode != ListeningMode.ORIGINAL
+        """Some track has the MIDI source and there is MIDI audio of the parts: the mixer plays it, track by track."""
+        return bool(self._part_renders) and self.has_recording and self.has_midi_source()
+
+    def has_midi_source(self) -> bool:
+        """Some track of the open work has the MIDI source (with or without its MIDI audio rendered yet)."""
+        return any(self._mix_state.settings(track).source == TrackSource.MIDI for track in self.mix_track_ids())
+
+    def midi_source_tracks(self) -> tuple[str, ...]:
+        """The tracks of the open work whose source is MIDI."""
+        return tuple(track for track in self.mix_track_ids()
+                     if self._mix_state.settings(track).source == TrackSource.MIDI)
+
+    def midi_track_count(self) -> tuple[int, int]:
+        """How many of the work's mixer tracks have the MIDI source, and how many tracks it has."""
+        tracks = self.mix_track_ids()
+        return sum(self._mix_state.settings(track).source == TrackSource.MIDI for track in tracks), len(tracks)
+
+    def set_track_source(self, track_id: str, source: TrackSource | str) -> None:
+        """What a track plays: its recording (Original) or its MIDI audio. The others are not touched."""
+        source = TrackSource(source)
+        self._change_track(track_id, lambda settings: replace(settings, source=source))
+
+    def set_all_track_sources(self, source: TrackSource | str) -> None:
+        """Every track of the work plays its recording or its MIDI audio (undone in one step)."""
+        source = TrackSource(source)
+        state = self._mix_state.copy()
+        for track in self.mix_track_ids():
+            settings = replace(state.settings(track), source=source)
+            if settings.is_default():
+                state.tracks.pop(track, None)
+            else:
+                state.tracks[track] = settings
+        self._change_mix(state)
+
+    def _derive_listening_mode(self) -> bool:
+        """What is heard follows the sources of the tracks of a separated work: MIDI as soon as one track plays its MIDI
+        audio, the original otherwise. True if it changed."""
+        if not self.mix_track_ids():
+            return False
+        mode = ListeningMode.TRANSCRIPTION if self.has_midi_source() else ListeningMode.ORIGINAL
+        if mode == self.listening_mode:
+            return False
+        self.listening_mode = mode
+        return True
 
     def _send_mixer_gains(self) -> None:
         if not self._is_mix_loaded:
@@ -339,8 +387,13 @@ class MixControlMixin:
 
     def is_original_active(self) -> bool:
         """The original audio sounds: there are no separated tracks or the mixer state leaves everything as recorded
-       . It does not depend on what is heard (Original, MIDI or Both)."""
+       . It does not depend on what is heard (the sources of the tracks)."""
         return is_original_mix(self._mix_state, self._stem_names, self._curated_mix)
+
+    def is_original_playback(self) -> bool:
+        """What plays is the original recording alone: the mix leaves everything as recorded and no track plays its
+        MIDI audio (Optimize and the exports have nothing to mix then)."""
+        return self.is_original_active() and not self.is_part_midi_wanted()
 
     def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
         """Volume of a track in percent, from 0 to 100: the unit the mixer shows and mix.json keeps."""
@@ -515,8 +568,11 @@ class MixControlMixin:
         self._mix_state = state
         if self._mix_paths is not None:
             self._save_timer.start()
-        self._send_mixer_gains()
-        self._update_mix_engine()
+        if self._derive_listening_mode():
+            self.apply_listening_mode()
+        else:
+            self._send_mixer_gains()
+            self._update_mix_engine()
         self.mix_state_changed.emit(state.copy())
 
     def _source_gains(self) -> dict[str, float]:
@@ -536,6 +592,12 @@ class MixControlMixin:
         """The equalizer of each file of the current mix (Optimize and the export use it)."""
         return self._source_eqs()
 
+    def current_playback_mix(self) -> tuple[dict[str, float], dict[str, float], dict[str, EqChain]]:
+        """The gains, pans and equalizers of what the mix plays (the ones Optimize and the exports use): the file of
+        each recorded track and the MIDI audio of each track with the MIDI source."""
+        renders = self._sent_part_renders if self.is_part_midi_wanted() else {}
+        return playback_mix(self._mix_state, self._stem_names, renders, self._curated_mix)
+
     def current_source_gains(self) -> dict[str, float]:
         """The gains of each file of the current mix (the ones Optimize and the video export use)."""
         return self._source_gains()
@@ -554,25 +616,35 @@ class MixControlMixin:
                 and not self.is_part_midi_wanted() and not self.is_live_piano_ready())
 
     def _listening_shares(self) -> tuple[float, float]:
-        """How loud the recording and the MIDI (the audio of the parts or the rendered transcription) sound in the
-        mixer. With the live piano the MIDI is its own and the balance goes in the master levels."""
-        if not self.is_part_midi_wanted() and not self.is_transcription_wanted():
-            return 1.0, 0.0
-        return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
+        """How loud the recording and the MIDI sound in the mixer. With the audio of the parts each track chooses
+        between its recording and its MIDI (`_mixer_gains`); the rendered transcription replaces the whole recording."""
+        if self.is_part_midi_wanted():
+            return 1.0, 1.0
+        if self.is_transcription_wanted():
+            return listening_gains(self.listening_mode, self.has_recording)
+        return 1.0, 0.0
+
+    def _midi_tracks(self, state: MixState) -> frozenset[str]:
+        """The tracks that play their MIDI audio now: MIDI source and a render the mixer has."""
+        if not self.is_part_midi_wanted():
+            return frozenset()
+        return midi_tracks(state, self._stem_names, self._sent_part_renders, self._curated_mix)
 
     def _mixer_gains(self, state: MixState | None = None) -> dict[str, float]:
         """What the mixer gets: the original audio, while the mix leaves everything as recorded, or else the recorded
-        tracks, with their share of what is heard and, in MIDI or Both, the MIDI audio of each part with the M, S and
-        volume of its lane or the rendered transcription."""
+        tracks, with their share of what is heard and, for each track with the MIDI source and a render, its MIDI audio
+        with the M, S and volume of its lane in place of its recording; or the rendered transcription."""
         state = self._mix_state if state is None else state
         recorded_share, midi_share = self._listening_shares()
-        is_original = is_original_mix(state, self._stem_names, self._curated_mix)
+        midi = self._midi_tracks(state)
+        recorded = recorded_state(state, midi)
+        is_original = is_original_mix(recorded, self._stem_names, self._curated_mix)
         track_share = 0.0 if is_original else recorded_share
         gains = {ORIGINAL_SOURCE: recorded_share if is_original else 0.0}
         gains.update({name: gain * track_share
-                      for name, gain in source_gains(state, self._stem_names, self._curated_mix).items()})
+                      for name, gain in source_gains(recorded, self._stem_names, self._curated_mix).items()})
         for track, gain in part_gains(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
-            gains[part_term(track)] = gain * midi_share
+            gains[part_term(track)] = gain * midi_share if track in midi else 0.0
         # Play along on a line that is not clean: the sister lines sound in MIDI instead of the section's recording.
         for track, gain in line_fallback_gains(state, self._stem_names, self._curated_mix).items():
             if track in self._sent_part_renders:
@@ -589,6 +661,7 @@ class MixControlMixin:
         read only for their meters, at the gain they would sound with."""
         state = self._mix_state if state is None else state
         recorded_share = self._listening_shares()[0]
+        state = recorded_state(state, self._midi_tracks(state))
         gains = meter_gains(state, self._stem_names, self._curated_mix)
         if is_original_mix(state, self._stem_names, self._curated_mix):
             gains = source_gains(state, self._stem_names, self._curated_mix) | gains

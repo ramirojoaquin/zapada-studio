@@ -5,7 +5,6 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QWidget
 from ui_clicks import right_click
 
-from zapada.app.player.controller import DEFAULT_MIX_BALANCE
 from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT
 from zapada.app.ui.reset_default import reset_hint
@@ -63,14 +62,14 @@ def test_volume_returns_to_the_default_value(transport, qtbot):
 
 
 def test_what_is_heard_goes_back_to_original(transport, qtbot):
-    transport.set_listening(ListeningMode.BOTH)
-    for child in (transport.listening, transport.listening.button(ListeningMode.BOTH.value)):
-        transport.set_listening(ListeningMode.BOTH)
+    transport.set_listening(ListeningMode.TRANSCRIPTION)
+    for child in (transport.listening, transport.listening.button(ListeningMode.TRANSCRIPTION.value)):
+        transport.set_listening(ListeningMode.TRANSCRIPTION)
         with qtbot.waitSignal(transport.listening_requested) as signal:
             right_click(child)
         assert signal.args == [DEFAULT_LISTENING_MODE]
         assert transport.listening.current() == DEFAULT_LISTENING_MODE.value
-    assert_track(transport.listening, transport.listening.button(ListeningMode.BOTH.value))
+    assert_track(transport.listening, transport.listening.button(ListeningMode.TRANSCRIPTION.value))
 
 
 def test_notes_bar_restores_opacity_lookahead_and_view(qtbot):
@@ -122,17 +121,6 @@ def test_practice_restores_the_three_fields(qtbot):
                 right_click(child)
             assert field.value() == value
         assert_track(field)
-
-
-def test_balance_returns_to_the_center(qtbot):
-    from zapada.app.work.panels import AudioPanel
-    panel = AudioPanel()
-    qtbot.addWidget(panel)
-    panel.balance_slider.setValue(5)
-    with qtbot.waitSignal(panel.balance_changed) as signal:
-        right_click(panel.balance_slider)
-    assert signal.args == [DEFAULT_MIX_BALANCE]
-    assert_track(panel.balance_slider)
 
 
 def test_settings_restore_the_lookahead(qtbot, tmp_path):

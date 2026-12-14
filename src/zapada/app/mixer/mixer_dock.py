@@ -1,7 +1,8 @@
 """Docked mixer (DAW style): one channel strip per lane of the multitrack, with the same colors, order, icons and
 translated names, and the master strip on the right.
 
-- **Channel strip** (72 to 84 px): color bar, icon, name with tooltip, pan (L 30 / C / R 30), M, S, the vertical
+- **Channel strip** (72 to 84 px): color bar, icon, name with tooltip, pan (L 30 / C / R 30), M, S, MIDI (the track
+  plays its MIDI audio instead of its recording), the vertical
   fader with its dB scale and its stereo meter, "Play along" and "Open".
 - **Master strip**: the general player volume and the output meter.
 - **Header**: title, maximize or restore, and close.
@@ -30,7 +31,7 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.tracks_panel import make_toggle_letter
+from zapada.app.mixer.tracks_panel import make_source_button, make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
@@ -47,7 +48,7 @@ from zapada.audio.equalizer import (
     MIN_MID_HZ,
     EqSettings,
 )
-from zapada.audio.mix_state import VOLUME_DECIMALS
+from zapada.audio.mix_state import VOLUME_DECIMALS, TrackSource
 
 STRIP_WIDTH = 78
 CLICK_COLUMN_WIDTH = 150
@@ -93,6 +94,7 @@ class ChannelStrip(QFrame):
     eq_changed = Signal(str, str, float)
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
+    source_changed = Signal(str, str)
     open_requested = Signal(str)
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
@@ -122,6 +124,8 @@ class ChannelStrip(QFrame):
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         for button in (self.mute_button, self.solo_button):
             button.setFixedSize(STRIP_BUTTON_SIZE)
+        self.source_button = make_source_button()
+        self.source_button.setFixedSize(STRIP_BUTTON_SIZE.width() * 2 + 2, STRIP_BUTTON_SIZE.height())
         self.eq_button = QToolButton()
         self.eq_button.setObjectName("StripEq")
         self.eq_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -163,15 +167,17 @@ class ChannelStrip(QFrame):
         layout.addWidget(self.pan)
         layout.addWidget(self.pan_label)
         layout.addLayout(buttons)
+        layout.addWidget(self.source_button)
         layout.addWidget(self.eq_button)
         layout.addLayout(level, 1)
         layout.addWidget(self.mine_button)
         layout.addWidget(self.open_button)
-        for widget in (self.pan, self.mine_button, self.open_button):
+        for widget in (self.pan, self.source_button, self.mine_button, self.open_button):
             layout.setAlignment(widget, Qt.AlignmentFlag.AlignHCenter)
         layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, theme.SPACE_1)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.track, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.track, checked))
+        self.source_button.toggled.connect(self._on_source_toggled)
         self.fader.value_changed.connect(lambda value: self.volume_changed.emit(self.track, value))
         self.pan.value_changed.connect(self._on_pan_changed)
         self.eq_button.clicked.connect(self._toggle_eq_popover)
@@ -187,6 +193,8 @@ class ChannelStrip(QFrame):
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.mine_button, lambda: self.mine_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
+        enable_reset_on_right_click(self.source_button, lambda: self.source_button.setChecked(False),
+                                    lambda: translate("TracksPanel", "Original"))
         enable_reset_on_right_click(self.eq_button, lambda: self.eq_reset_requested.emit(self.track),
                                     lambda: translate("Mixer", "flat"))
 
@@ -238,10 +246,13 @@ class ChannelStrip(QFrame):
         self.pan_label.setText(pan_text(percent))
         self.pan_changed.emit(self.track, percent)
 
+    def _on_source_toggled(self, is_midi: bool) -> None:
+        self.source_changed.emit(self.track, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+
     def apply(self, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int, is_mine: bool,
-              eq: EqSettings = FLAT_EQ) -> None:
+              eq: EqSettings = FLAT_EQ, source: TrackSource = TrackSource.ORIGINAL) -> None:
         for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
-                              (self.mine_button, is_mine)):
+                              (self.mine_button, is_mine), (self.source_button, source == TrackSource.MIDI)):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
@@ -263,7 +274,8 @@ class ChannelStrip(QFrame):
 
     def set_available(self, is_available: bool) -> None:
         self._is_available = is_available
-        for widget in (self.mute_button, self.solo_button, self.pan, self.mine_button, self.eq_button):
+        for widget in (self.mute_button, self.solo_button, self.source_button, self.pan, self.mine_button,
+                       self.eq_button):
             widget.setEnabled(is_available)
         self.fader.setEnabled(is_available and not self._is_muted)
 
@@ -362,6 +374,7 @@ class MixerDock(QFrame):
     eq_changed = Signal(str, str, float)
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
+    source_changed = Signal(str, str)
     open_requested = Signal(str)
     master_volume_changed = Signal(int)
     maximize_toggled = Signal(bool)
@@ -478,6 +491,7 @@ class MixerDock(QFrame):
         strip.eq_changed.connect(self.eq_changed)
         strip.eq_reset_requested.connect(self.eq_reset_requested)
         strip.mine_toggled.connect(self.mine_toggled)
+        strip.source_changed.connect(self.source_changed)
         strip.open_requested.connect(self.open_requested)
         return strip
 
@@ -486,10 +500,10 @@ class MixerDock(QFrame):
             strip.refresh_texts()
 
     def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int,
-                     is_mine: bool, eq: EqSettings = FLAT_EQ) -> None:
+                     is_mine: bool, eq: EqSettings = FLAT_EQ, source: TrackSource = TrackSource.ORIGINAL) -> None:
         strip = self.strips.get(track)
         if strip is not None:
-            strip.apply(is_muted, is_soloed, volume_percent, pan_percent, is_mine, eq)
+            strip.apply(is_muted, is_soloed, volume_percent, pan_percent, is_mine, eq, source)
 
     def set_available(self, present: set[str]) -> None:
         for track, strip in self.strips.items():

@@ -11,6 +11,7 @@ import soundfile
 from mix_work import RATE, make_mix_work, write_tone
 
 from zapada.audio.equalizer import EqSettings, non_flat
+from zapada.audio.mix_state import TrackSettings, TrackSource, load_mix_state, part_term, save_mix_state
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
 from zapada.works import audio_export
@@ -23,6 +24,7 @@ from zapada.works.audio_export import (
     plan_outputs,
     request_from_arguments,
 )
+from zapada.works.audio_plan import AudioRequest, plan_audio
 
 SECONDS = 3.0
 SOURCE_LEVEL = 0.2
@@ -174,3 +176,35 @@ def test_main_reports_a_coded_error_and_fails(tmp_path, capsys):
     arguments = build_arguments(make_request(paths, tmp_path, is_mix=False))[1:]
     assert audio_export.main(arguments) == 1
     assert "audio-export-nothing" in capsys.readouterr().out
+
+
+def make_midi_work(tmp_path, monkeypatch):
+    """A work whose bass has a MIDI render (a 880 Hz tone) on disk, as `current_renders` finds it."""
+    paths = make_work(tmp_path)
+    render = tmp_path / "bass.midi.wav"
+    write_tone(render, 880.0, SECONDS)
+    monkeypatch.setattr("zapada.audio.part_audio.current_renders", lambda _root: {"bass": render})
+    return paths, render
+
+
+def test_the_export_mixes_the_midi_render_of_a_track_given_a_midi_gain(tmp_path, monkeypatch):
+    paths, render = make_midi_work(tmp_path, monkeypatch)
+    plan = plan_audio(AudioRequest(gains={"bass": 0.0, "vocals": 1.0, part_term("bass"): 1.0}), paths)
+    assert plan.source_paths[part_term("bass")] == str(render)
+    request = make_request(paths, tmp_path, audio_format="flac",
+                           gains={"bass": 0.0, "vocals": 1.0, part_term("bass"): 1.0})
+    audio, _rate = soundfile.read(str(run_export(request)[0]), dtype="float32")
+    assert rms(audio) == pytest.approx(SOURCE_LEVEL, rel=0.1)
+
+
+def test_the_saved_mix_exports_each_track_with_its_source(tmp_path, monkeypatch):
+    paths, render = make_midi_work(tmp_path, monkeypatch)
+    state = load_mix_state(paths)
+    state.tracks["bass"] = TrackSettings(source=TrackSource.MIDI)
+    save_mix_state(paths, state)
+    plan = plan_audio(AudioRequest(), paths)
+    assert plan.source_paths[part_term("bass")] == str(render)
+    assert plan.gains["bass"] == 0.0 and plan.gains[part_term("bass")] == 1.0 and plan.gains["vocals"] == 1.0
+    state.tracks["bass"] = TrackSettings()
+    save_mix_state(paths, state)
+    assert part_term("bass") not in plan_audio(AudioRequest(), paths).source_paths

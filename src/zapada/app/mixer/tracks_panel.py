@@ -36,7 +36,7 @@ from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label, track_label
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
-from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings
+from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, TrackSource
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
 from zapada.separation.stems import DRUMS_STEM, OTHERS_STEM, VOCALS_STEM
@@ -47,6 +47,7 @@ UNIT_ICON_SIZE = 14
 CHILD_DOT_SIZE = 8
 CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
+SOURCE_BUTTON_SIZE = QSize(40, 22)
 VOLUME_WIDTH = 56
 COMPACT_SLIDER_HEIGHT = 13
 QWIDGETSIZE_MAX = 16777215
@@ -147,12 +148,21 @@ def make_toggle_letter(letter: Text, object_name: str, tooltip: Text) -> QToolBu
     return button
 
 
+def make_source_button() -> QToolButton:
+    """The toggle that makes a track play its MIDI audio instead of its recording (checked: MIDI)."""
+    button = make_toggle_letter(lambda: translate("TracksPanel", "MIDI", "track source"), "SourceButton",
+                                lambda: translate("TracksPanel", "Play this track as MIDI instead of its recording"))
+    button.setFixedSize(SOURCE_BUTTON_SIZE)
+    return button
+
+
 class TrackRow(QFrame):
     """Row of a track. It emits what the user asks for; `apply` brings it up to date with the mixer state."""
 
     mute_toggled = Signal(str, bool)
     solo_toggled = Signal(str, bool)
     volume_changed = Signal(str, int)
+    source_changed = Signal(str, str)
     expand_toggled = Signal(str, bool)
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -199,6 +209,7 @@ class TrackRow(QFrame):
                                               lambda: translate("TracksPanel", "Mute this track"))
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
+        self.source_button = make_source_button()
         self.volume = TrackVolume(color)
         self.notes_button = TrackNotesButton(node.has_notes)
         # Curation options (confirm, remove, return a fold): only on the curated units and on the SW tracks with
@@ -232,6 +243,7 @@ class TrackRow(QFrame):
         layout.addLayout(texts, 1)
         layout.addWidget(self.mute_button)
         layout.addWidget(self.solo_button)
+        layout.addWidget(self.source_button)
         layout.addWidget(self.volume)
         layout.addWidget(self.notes_button)
         if self.options_button is not None:
@@ -243,6 +255,7 @@ class TrackRow(QFrame):
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
+        self.source_button.toggled.connect(self._on_source_toggled)
         self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.node.id, value))
         self.notes_button.notes_requested.connect(lambda: self.notes_requested.emit(self.node.id))
         self.notes_button.transcribe_requested.connect(lambda: self.transcribe_requested.emit(self.node.id))
@@ -250,8 +263,13 @@ class TrackRow(QFrame):
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.solo_button, lambda: self.solo_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
+        enable_reset_on_right_click(self.source_button, lambda: self.source_button.setChecked(False),
+                                    lambda: translate("TracksPanel", "Original"))
         self._detail: Text = ""
         bind_call(self, self._retranslate)
+
+    def _on_source_toggled(self, is_midi: bool) -> None:
+        self.source_changed.emit(self.node.id, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
 
     def _expand_tooltip(self) -> str:
         if self.node.id == OTHERS_STEM:
@@ -274,7 +292,8 @@ class TrackRow(QFrame):
 
     def apply(self, settings: TrackSettings, is_inherited_mute: bool, is_mine: bool, detail: Text) -> None:
         for button, value in ((self.mute_button, settings.is_muted or is_inherited_mute),
-                              (self.solo_button, settings.is_soloed)):
+                              (self.solo_button, settings.is_soloed),
+                              (self.source_button, settings.source == TrackSource.MIDI)):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
@@ -318,6 +337,7 @@ class TracksPanel(QWidget):
     mute_requested = Signal(str, bool)
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
+    source_requested = Signal(str, str)
     notes_requested = Signal(str)
     # The notes button of a track without notes: transcribe it, retry or, if it already runs, say where to
     # follow it.
@@ -429,6 +449,7 @@ class TracksPanel(QWidget):
             row.mute_toggled.connect(self.mute_requested)
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
+            row.source_changed.connect(self.source_requested)
             row.notes_requested.connect(self.notes_requested)
             row.transcribe_requested.connect(self.transcribe_requested)
             row.expand_toggled.connect(self._on_expand_toggled)
@@ -496,7 +517,7 @@ class TracksPanel(QWidget):
         self._retranslate()
 
     def set_part_midi_active(self, is_active: bool) -> None:
-        """The MIDI of the parts is heard (MIDI or Both with renders): the source label says so."""
+        """The MIDI of the parts is heard (some track has the MIDI source and renders): the source label says so."""
         self._is_part_midi_active = is_active
         self._retranslate()
 

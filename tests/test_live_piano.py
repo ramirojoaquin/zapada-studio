@@ -274,12 +274,9 @@ def test_a_missing_library_gives_an_error_with_a_code(tmp_path):
 def test_the_gains_of_each_listening_mode():
     from zapada.app.player.listening import ListeningMode, listening_gains, live_piano_amplitude, mpv_volume
 
-    assert listening_gains(ListeningMode.ORIGINAL, 0.5, True) == (1.0, 0.0)
-    assert listening_gains(ListeningMode.TRANSCRIPTION, 0.5, True) == (0.0, 1.0)
-    assert listening_gains(ListeningMode.BOTH, 0.5, True) == (1.0, 1.0)
-    assert listening_gains(ListeningMode.BOTH, 0.75, True) == (0.5, 1.0)
-    assert listening_gains(ListeningMode.BOTH, 0.25, True) == (1.0, 0.5)
+    assert listening_gains(ListeningMode.ORIGINAL, True) == (1.0, 0.0)
+    assert listening_gains(ListeningMode.TRANSCRIPTION, True) == (0.0, 1.0)
     for mode in ListeningMode:
-        assert listening_gains(mode, 0.5, False) == (0.0, 1.0)
+        assert listening_gains(mode, False) == (0.0, 1.0)
     assert mpv_volume(80, 0.125) == pytest.approx(40.0)
     assert live_piano_amplitude(50, 1.0) == pytest.approx(0.125 * live_piano_amplitude(100, 1.0))

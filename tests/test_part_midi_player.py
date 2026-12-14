@@ -1,6 +1,6 @@
-"""The MIDI audio of the parts in the player: in MIDI and in Both it sounds in the mixer with the M, S, volume and
-pan of each lane, with headless mpv (ao=null) and the mixer on a thread with the null output; in Original the
-recording comes back."""
+"""The MIDI audio of the parts in the player: a track with the MIDI source sounds in the mixer with the M, S, volume
+and pan of its lane, with headless mpv (ao=null) and the mixer on a thread with the null output, and the tracks
+that keep the Original source are untouched; back to Original the recording comes back."""
 from types import SimpleNamespace
 
 import pytest
@@ -11,7 +11,7 @@ from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import ListeningMode
 from zapada.app.player.mpv_video import create_mpv
 from zapada.app.player.track_mixer import TrackMixer
-from zapada.audio.mix_state import ORIGINAL_SOURCE, part_term
+from zapada.audio.mix_state import ORIGINAL_SOURCE, TrackSource, load_mix_state, part_term
 
 WORK_ID = "work-midi"
 SECONDS = 6.0
@@ -50,30 +50,73 @@ def test_midi_mode_plays_each_part_render_with_the_lane_controls(midi_player, qt
     controller.attach_part_renders(midi_player.renders)
     assert controller.part_render_tracks() == ("bass",) and controller.is_mix_sounding
     assert controller._mixer_gains()[part_term("bass")] == 0.0
-    controller.set_listening_mode(ListeningMode.TRANSCRIPTION)
+    controller.set_track_source("bass", "midi")
     assert controller.is_part_midi_wanted() and controller.is_mix_sounding
+    assert controller.listening_mode == ListeningMode.TRANSCRIPTION
     assert controller.listening_gains() == (1.0, 0.0)
     gains = controller._mixer_gains()
-    assert gains[part_term("bass")] == 1.0 and gains["bass"] == 0.0 and gains["vocals"] == 0.0
+    assert gains[part_term("bass")] == 1.0 and gains["bass"] == 0.0 and gains["vocals"] == 1.0
     controller.resume()
-    wait_for_sound(qtbot, controller, "bass", silent="vocals")
+    wait_for_sound(qtbot, controller, "bass")
     controller.set_track_solo("vocals", True)
     assert controller._mixer_gains()[part_term("bass")] == 0.0
     controller.set_track_solo("vocals", False)
     controller.set_track_pan_percent("bass", -100)
     assert controller._mixer_pans()[part_term("bass")] == -1.0
-    controller.set_listening_mode(ListeningMode.BOTH)
-    controller.set_mix_balance(0.75)
-    gains = controller._mixer_gains()
-    assert gains[part_term("bass")] == 1.0 and gains["vocals"] == pytest.approx(0.5)
-    assert not controller.start_optimize()
-    controller.set_listening_mode(ListeningMode.ORIGINAL)
+    controller.set_track_pan_percent("bass", 0)
+    assert controller.start_optimize()
+    arguments = midi_player.queue.jobs[-1].arguments
+    assert f"{part_term('bass')}=1.0" in arguments and "bass=0.0" in arguments and "vocals=1.0" in arguments
+    assert controller.current_playback_mix()[0][part_term("bass")] == 1.0
+    assert not controller.is_original_playback()
+    controller.set_track_pan_percent("bass", -100)
+    controller.set_track_source("bass", "original")
     assert not controller.is_part_midi_wanted() and controller.is_original_active() is False
     controller.set_track_pan_percent("bass", 0)
     assert controller.is_original_active() and controller.is_mix_sounding
     assert controller._mixer_gains()[ORIGINAL_SOURCE] == 1.0 and controller._mixer_gains()[part_term("bass")] == 0.0
     controller.attach_part_renders({})
     assert controller.part_render_tracks() == ()
+
+
+def test_optimize_of_a_midi_track_renders_the_gains_the_mixer_plays_and_changes_the_key(midi_player):
+    controller = midi_player.controller
+    controller.attach_part_renders(midi_player.renders)
+    controller.set_track_source("bass", "midi")
+    key = controller.current_proxy_key()
+    assert controller.start_optimize()
+    arguments = midi_player.queue.jobs[-1].arguments
+    gains = controller._mixer_gains()
+    for name in ("bass", "vocals", part_term("bass")):
+        assert f"{name}={gains[name]!r}" in arguments
+    controller.set_track_source("bass", "original")
+    assert controller.current_proxy_key() != key
+
+
+def test_switching_one_track_to_midi_changes_only_its_source_in_the_mix(midi_player):
+    controller = midi_player.controller
+    controller.attach_part_renders(midi_player.renders)
+    before = controller._mixer_gains()
+    assert before[ORIGINAL_SOURCE] == 1.0 and before[part_term("bass")] == 0.0
+    controller.set_track_source("bass", "midi")
+    after = controller._mixer_gains()
+    others = [track for track in controller.mix_track_ids() if track != "bass"]
+    assert after["bass"] == 0.0 and after[part_term("bass")] == 1.0
+    assert after[ORIGINAL_SOURCE] == 0.0 and all(after[track] == 1.0 for track in others)
+    controller.set_track_source("bass", "original")
+    assert controller._mixer_gains() == before
+
+
+def test_the_source_of_each_track_is_saved_with_the_work(midi_player):
+    controller = midi_player.controller
+    controller.attach_part_renders(midi_player.renders)
+    controller.set_all_track_sources(TrackSource.MIDI)
+    assert controller.midi_track_count() == (len(controller.mix_track_ids()), len(controller.mix_track_ids()))
+    controller.set_track_source("vocals", "original")
+    assert controller.midi_source_tracks() == tuple(t for t in controller.mix_track_ids() if t != "vocals")
+    controller._save_mix_state()
+    assert load_mix_state(midi_player.paths).settings("bass").source == TrackSource.MIDI
+    assert load_mix_state(midi_player.paths).settings("vocals").source == TrackSource.ORIGINAL
 
 
 def test_renders_attached_while_the_tracks_load_reach_the_mixer(midi_player, qtbot):
@@ -83,6 +126,6 @@ def test_renders_attached_while_the_tracks_load_reach_the_mixer(midi_player, qtb
     assert controller.part_render_tracks() == ("bass",)
     qtbot.waitUntil(lambda: controller._is_mix_loaded, timeout=10000)
     assert controller._sent_part_renders == midi_player.renders
-    controller.set_listening_mode(ListeningMode.TRANSCRIPTION)
+    controller.set_track_source("bass", "midi")
     controller.resume()
     wait_for_sound(qtbot, controller, "bass")

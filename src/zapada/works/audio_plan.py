@@ -4,18 +4,20 @@ export; neither loads Qt."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import mix_speed
-from zapada.audio.mix_proxy import mix_source_paths
+from zapada.audio.mix_proxy import add_part_sources, mix_source_paths
 from zapada.audio.mix_state import (
     NO_CURATION,
     ORIGINAL_SOURCE,
+    TrackSource,
     is_original_mix,
     load_mix_state,
-    source_eqs,
-    source_gains,
-    source_pans,
+    midi_tracks,
+    playback_mix,
+    recorded_state,
 )
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import read_curated_tracks
@@ -71,10 +73,20 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
     state.tracks = {name: settings for name, settings in state.tracks.items() if name in present}
     if state.your_part.track not in (None, *present):
         state.your_part.track = None
-    if is_original_mix(state, stem_names, curated_mix):
+    renders = _part_renders(paths, state, names, curated_mix)
+    if is_original_mix(recorded_state(state, midi_tracks(state, names, renders, curated_mix)), stem_names,
+                       curated_mix):
         return None
-    return (source_gains(state, names, curated_mix), source_pans(state, names, curated_mix),
-            source_eqs(state, names, curated_mix))
+    return playback_mix(state, names, renders, curated_mix)
+
+
+def _part_renders(paths: WorkPaths, state, stem_names, curated_mix) -> dict[str, Path]:
+    """The up-to-date MIDI renders of the work, only if some track of the saved mix has the MIDI source."""
+    if all(settings.source == TrackSource.ORIGINAL for settings in state.tracks.values()):
+        return {}
+    from zapada.audio.part_audio import current_renders  # loads soundfile and mido: only with a MIDI track
+
+    return current_renders(paths.root)
 
 
 def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
@@ -95,7 +107,7 @@ def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
     if mix is not None:
         gains, pans, eqs = mix
         curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
-        source_paths = mix_source_paths(paths, manifest, curated)
+        source_paths = add_part_sources(mix_source_paths(paths, manifest, curated), paths, gains)
         sample_rate = manifest.sample_rate
         total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)
     else:

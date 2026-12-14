@@ -13,6 +13,17 @@
     </message>
 </context>
 <context>
+    <name>AudioPanel</name>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="390"/>
+        <source>%n track(s) play as MIDI; the rest play their recording.</source>
+        <translation>
+            <numerusform>%n track plays as MIDI; the rest play their recording.</numerusform>
+            <numerusform>%n tracks play as MIDI; the rest play their recording.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ChordPanel</name>
     <message numerus="yes">
         <location filename="../viewers/score/chord_panel.py" line="86"/>

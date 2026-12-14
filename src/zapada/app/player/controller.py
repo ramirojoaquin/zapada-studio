@@ -15,7 +15,6 @@ from zapada.app.player.click_control import ClickControlMixin
 from zapada.app.player.listening import (
     DEFAULT_LISTENING_MODE,
     ListeningMode,
-    build_mix_filter,
     listening_gains,
     live_piano_amplitude,
     mix_amplitude,
@@ -38,6 +37,7 @@ from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wra
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
 from zapada.app.ui.workers import post_to_main_thread
+from zapada.audio.mix_state import TrackSource
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.playback_limits import (
     DEFAULT_SPEED_PERCENT,
@@ -50,7 +50,6 @@ from zapada.audio.playback_limits import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_TRANSPOSE_SEMITONES = 0
-DEFAULT_MIX_BALANCE = 0.5
 MAX_TRANSPOSE_SEMITONES = 12
 SILENT_SAMPLE_RATE = 8000
 # mpv properties the controller observes, with the name of the method that receives them in the UI thread. They go
@@ -125,7 +124,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.practice: PracticeSession | None = None
         self.listening_mode = DEFAULT_LISTENING_MODE
         self.transcription_path: Path | None = None
-        self.mix_balance = DEFAULT_MIX_BALANCE
         self.volume_percent = DEFAULT_VOLUME_PERCENT
         self.is_muted = False
         self.live_piano: LivePiano | None = None
@@ -526,19 +524,19 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.apply_listening_mode()
 
     def set_listening_mode(self, mode: ListeningMode) -> None:
+        """Every track plays its recording or its MIDI. A work without separated tracks has no per-track source: the
+        mode is global."""
+        if self.mix_track_ids():
+            is_midi = mode == ListeningMode.TRANSCRIPTION
+            self.set_all_track_sources(TrackSource.MIDI if is_midi else TrackSource.ORIGINAL)
+            return
         self.listening_mode = mode
         self.apply_listening_mode()
 
-    def set_mix_balance(self, balance: float) -> None:
-        self.mix_balance = max(0.0, min(1.0, balance))
-        if self.is_part_midi_wanted():
-            self._send_mixer_gains()
-            self._update_mix_engine()
-        elif self.is_live_piano_ready():
-            self._apply_levels()
-            self._update_mix_engine()
-        elif self.listening_mode == ListeningMode.BOTH:
-            self.apply_listening_mode()
+    def reset_listening_mode(self) -> None:
+        """A work opens listening to its original audio; the sources of its tracks come with its mixer state."""
+        self.listening_mode = DEFAULT_LISTENING_MODE
+        self.apply_listening_mode()
 
     def apply_listening_mode(self) -> None:
         self._send_mixer_gains()
@@ -553,9 +551,6 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             mode = self.listening_mode
             if transcription is None or original is None:
                 mode = ListeningMode.ORIGINAL
-            if mode == ListeningMode.BOTH:
-                self.player.lavfi_complex = build_mix_filter(original, transcription, self.mix_balance)
-                return
             self.player.lavfi_complex = ""
             if transcription is not None and original is not None:
                 self.player.aid = transcription if mode == ListeningMode.TRANSCRIPTION else original
@@ -584,7 +579,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         audio of the parts in the mixer, the mix carries everything and the live piano is silent."""
         if not self.is_live_piano_ready() or self.is_part_midi_wanted():
             return 1.0, 0.0
-        return listening_gains(self.listening_mode, self.mix_balance, self.has_recording)
+        return listening_gains(self.listening_mode, self.has_recording)
 
     def _apply_levels(self) -> None:
         original_gain, live_gain = self.listening_gains()

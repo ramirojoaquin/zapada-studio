@@ -25,6 +25,7 @@ import numpy as np
 from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.limiter import PeakLimiter
 from zapada.audio.mix_pipeline import MixPipeline
+from zapada.audio.mix_state import PART_TERM_SUFFIX, part_term
 from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
 from zapada.files import atomic_destination
@@ -127,6 +128,18 @@ def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: Curated
     return {name: str(path) for name, path in files.items()}
 
 
+def add_part_sources(sources: dict[str, str], paths: WorkPaths, gains: dict[str, float]) -> dict[str, str]:
+    """`sources` plus the MIDI audio of each part the mix gives a gain (a name with the `part_term` suffix): the
+    up-to-date render of the work's part, which Optimize and the exports mix with the recorded tracks."""
+    wanted = {name for name, gain in gains.items() if name.endswith(PART_TERM_SUFFIX) and gain > 0.0}
+    if not wanted:
+        return sources
+    from zapada.audio.part_audio import current_renders  # loads soundfile and mido: only when a part is mixed
+
+    renders = current_renders(paths.root)
+    return sources | {part_term(track): str(path) for track, path in renders.items() if part_term(track) in wanted}
+
+
 def parse_gain(text: str) -> tuple[str, float]:
     """A `track=value` of --gain or --pan."""
     name, separator, value = text.partition("=")
@@ -154,8 +167,9 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
 
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
-    sources = open_sources(mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file),
-                                            line_files(read_tracks_manifest(paths))), manifest.sample_rate)
+    files = mix_source_paths(paths, manifest, read_curated_tracks(paths.curation_file),
+                             line_files(read_tracks_manifest(paths)))
+    sources = open_sources(add_part_sources(files, paths, gains), manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,
                           pans=pans, eqs=eqs)

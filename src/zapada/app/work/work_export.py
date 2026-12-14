@@ -56,6 +56,7 @@ class WorkExportMixin(WorkViewHost):
         controller = self.controller
         has_loop = controller.loop_start is not None and controller.loop_end is not None
         sizes = self.settings.splitter_sizes(self.stage.roll_mode)
+        mix = None if controller.is_original_playback() else controller.current_playback_mix()
         return ExportContext(
             work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
             slots=self.stage.slots, my_track=self.stage_slots.my_track(),
@@ -64,9 +65,8 @@ class WorkExportMixin(WorkViewHost):
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones,
             is_coupled=controller.is_coupled,
-            gains=None if controller.is_original_active() else controller.current_source_gains(),
-            pans={} if controller.is_original_active() else controller.current_source_pans(),
-            equalizers={} if controller.is_original_active() else controller.current_source_eqs(),
+            gains=None if mix is None else mix[0], pans={} if mix is None else mix[1],
+            equalizers={} if mix is None else mix[2],
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
@@ -89,15 +89,14 @@ class WorkExportMixin(WorkViewHost):
             return
         controller = self.controller
         has_loop = controller.loop_start is not None and controller.loop_end is not None
-        is_original = controller.is_original_active()
+        mix = None if controller.is_original_playback() else controller.current_playback_mix()
         context = AudioExportContext(
             work_root=self.paths.root, title=self.work_title(), tracks=available_tracks(self.paths),
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones,
-            is_coupled=controller.is_coupled, gains=None if is_original else controller.current_source_gains(),
-            pans={} if is_original else controller.current_source_pans(),
-            equalizers={} if is_original else controller.current_source_eqs(),
+            is_coupled=controller.is_coupled, gains=None if mix is None else mix[0],
+            pans={} if mix is None else mix[1], equalizers={} if mix is None else mix[2],
             output_folder=start_folder(self.settings, FileKind.AUDIO_EXPORT))
         self.audio_export_dialog = AudioExportDialog(context, self)
         self.audio_export_dialog.accepted.connect(self._enqueue_audio_export)

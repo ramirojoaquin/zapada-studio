@@ -391,13 +391,17 @@ QLabel#MineBadge {{
     color: {accent_text}; background: {accent_soft}; font-size: {caption}px; font-weight: 600; padding: 0 6px;
     border-radius: 7px;
 }}
-QToolButton#MuteButton, QToolButton#SoloButton {{
+QToolButton#MuteButton, QToolButton#SoloButton, QToolButton#SourceButton {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0; color: {muted};
     font-size: {caption}px; font-weight: 700;
 }}
-QToolButton#MuteButton:hover, QToolButton#SoloButton:hover {{ color: {text}; }}
+QToolButton#MuteButton:hover, QToolButton#SoloButton:hover, QToolButton#SourceButton:hover {{
+    color: {text};
+}}
 QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}
-QToolButton#SoloButton:checked {{ background: {accent_soft}; border-color: {accent_text}; color: {accent_text}; }}
+QToolButton#SoloButton:checked, QToolButton#SourceButton:checked {{
+    background: {accent_soft}; border-color: {accent_text}; color: {accent_text};
+}}
 QToolButton#MuteButton[inherited="true"] {{ border-style: dashed; color: {danger}; }}
 QToolButton#ExpandButton, QToolButton#TrackOptions {{ border: none; padding: 0; }}
 

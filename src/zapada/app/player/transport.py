@@ -264,7 +264,11 @@ class TransportBar(CompactBar):
         self.tuning_control.set_tuning(cents, reference_hz)
         self.refresh_compact_minimum()
 
-    def set_listening(self, mode: ListeningMode) -> None:
+    def set_listening(self, mode: ListeningMode | None) -> None:
+        """What is heard; None when the tracks play different sources (no option is checked)."""
+        if mode is None:
+            self.listening.clear_selection()
+            return
         self.listening.set_current(mode.value)
 
     def set_loop(self, start: float | None, end: float | None) -> None:

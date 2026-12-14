@@ -39,12 +39,12 @@ class ProxyOptimizationMixin:
     def start_optimize(self) -> bool:
         """Renders the current mix to a proxy (a CPU job with progress and cancel in the jobs panel) and plays from it
         when done: `optimize_ready`. If that proxy already exists, it is used at once. Returns False if there is
-        nothing to optimize (no tracks, no queue, or the original sounds) or if MIDI audio sounds (Optimize renders the
-        recorded tracks): that of the parts, that of the sister lines of a line that is not clean, or the rendered
-        transcription."""
-        if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_active():
+        nothing to optimize (no tracks, no queue, or the original sounds) or if a MIDI audio that is not a track's own
+        sounds: that of the sister lines of a line that is not clean, or the rendered transcription. A track with the
+        MIDI source is rendered with its MIDI audio."""
+        if self._job_queue is None or self._mix_paths is None or not self._is_mix_loaded or self.is_original_playback():
             return False
-        if self.is_part_midi_wanted() or self.needs_line_fallback() or self.is_transcription_wanted():
+        if self.needs_line_fallback() or self.is_transcription_wanted():
             return False
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:
@@ -57,8 +57,8 @@ class ProxyOptimizationMixin:
             return True
         self._cancel_optimize_job()
         speed, pitch, is_coupled = self._mixer_audio()
-        arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, self._source_gains(),
-                              self._source_pans(), self._source_eqs())
+        gains, pans, eqs = self.current_playback_mix()
+        arguments = build_arguments(self._mix_paths.root, path, speed, pitch, is_coupled, gains, pans, eqs)
         label = QCoreApplication.translate("Player", "Optimize the mix")
         self._optimize_key = key
         self._optimize_job = self._job_queue.enqueue(label, arguments, self._mix_paths.root, MIX_PROXY_STAGE)

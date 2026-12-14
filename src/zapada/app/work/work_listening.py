@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from zapada.app.player.listening import ListeningMode, listening_label
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.ui.data_names import note_source_name
+from zapada.app.ui.data_names import note_source_name, track_name
 from zapada.app.ui.live_text import translate
 from zapada.errors import ErrorInfo
 
@@ -31,7 +31,7 @@ class WorkListeningMixin(WorkViewHost):
 
     def _connect_listening_signals(self) -> None:
         self.transport.listening_requested.connect(self.request_listening_mode)
-        self.audio_panel.balance_changed.connect(self.controller.set_mix_balance)
+        self.audio_panel.all_sources_requested.connect(self.request_listening_mode)
         self.renderer.rendered.connect(self._on_rendered)
         self.renderer.failed.connect(self._on_render_failed)
         self.live_piano.ready.connect(self._on_live_piano_ready)
@@ -40,14 +40,26 @@ class WorkListeningMixin(WorkViewHost):
         self.part_renderer.progress.connect(self._on_parts_render_progress)
         self.part_renderer.failed.connect(self._on_parts_render_failed)
         self.controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
+        self.controller.mix_state_changed.connect(lambda _state: self._on_track_sources_changed())
 
     def _reset_listening(self) -> None:
         """A work opens playing its original audio, with nothing rendered yet."""
         self._rendered_source = None
-        self._fall_back_to_original()
+        self._pending_mode = None
+        self.controller.reset_listening_mode()
+        self.transport.set_listening(ListeningMode.ORIGINAL)
+        self.audio_panel.set_sources(ListeningMode.ORIGINAL, 0, 0)
 
     def request_listening_mode(self, mode: ListeningMode) -> None:
+        """Every track plays its recording or its MIDI (a work without separated tracks, its only audio): the sources
+        are the mixer state, so the change is immediate and the MIDI audio is rendered after it."""
         self.transport.set_listening(mode)
+        if self.controller.mix_track_ids():
+            self._pending_mode = None
+            self.controller.set_listening_mode(mode)
+            if mode == ListeningMode.TRANSCRIPTION:
+                self._prepare_midi_audio()
+            return
         if mode == ListeningMode.ORIGINAL:
             self._pending_mode = None
             self.controller.set_listening_mode(mode)
@@ -57,14 +69,42 @@ class WorkListeningMixin(WorkViewHost):
         self._start_render()
         self._start_part_render()
 
+    def _on_track_sources_changed(self) -> None:
+        """A track changed its source (or a work opened with its saved ones): the bar and the Audio panel show what
+        plays, and the MIDI audio that is missing is rendered."""
+        midi_count, track_count = self.controller.midi_track_count()
+        if not track_count:
+            return
+        if midi_count == 0:
+            mode: ListeningMode | None = ListeningMode.ORIGINAL
+        elif midi_count == track_count:
+            mode = ListeningMode.TRANSCRIPTION
+        else:
+            mode = None
+        self.transport.set_listening(mode)
+        self.audio_panel.set_sources(mode, midi_count, track_count)
+        if midi_count:
+            self._prepare_midi_audio()
+        elif not self.part_renderer.is_busy():
+            self.audio_panel.set_status(lambda: translate("WorkView", "Playing the original audio."))
+
+    def _prepare_midi_audio(self) -> None:
+        """Renders what the tracks that play as MIDI need: the whole transcription (or the live piano) and the audio of
+        each part."""
+        missing = set(self.controller.midi_source_tracks()) - set(self.controller.part_render_tracks())
+        if missing and not self.part_renderer.is_busy():
+            self._start_part_render()
+        self._start_render()
+
     def cycle_listening_mode(self) -> None:
-        modes = list(ListeningMode)
-        following = modes[(modes.index(self.controller.listening_mode) + 1) % len(modes)]
+        is_midi = self.controller.listening_mode == ListeningMode.TRANSCRIPTION
+        following = ListeningMode.ORIGINAL if is_midi else ListeningMode.TRANSCRIPTION
         self.request_listening_mode(following)
         self.message_posted.emit(translate("WorkView", "Listening: {mode}").format(mode=listening_label(following)))
 
     def _fall_back_to_original(self) -> None:
-        """Back to the original audio, forgetting the mode that was waiting for its render."""
+        """Back to the original audio (every track to its recording), forgetting the mode that was waiting for its
+        render."""
         self._pending_mode = None
         self.controller.set_listening_mode(ListeningMode.ORIGINAL)
         self.transport.set_listening(ListeningMode.ORIGINAL)
@@ -156,8 +196,7 @@ class WorkListeningMixin(WorkViewHost):
     def _on_parts_render_failed(self, error: ErrorInfo) -> None:
         self.audio_panel.set_status(lambda: error_text(error))
         self.message_posted.emit(error_text(error))
-        if not self.chosen_source() and not self.controller.part_render_tracks():
-            self._fall_back_to_original()
+        self._keep_sources_after_failed_render()
 
     def _explain_no_note_source(self) -> None:
         self.audio_panel.set_status(
@@ -183,7 +222,27 @@ class WorkListeningMixin(WorkViewHost):
             self._explain_missing_audio()
         self._rerender_current_mode()
 
+    def _keep_sources_after_failed_render(self) -> None:
+        """A work with tracks keeps the source the person chose for each one: the tracks whose MIDI could not be
+        rendered play their recording for now (the engine only plays a MIDI that exists) and a notice names them. A
+        work without tracks has a single audio, so it goes back to the original."""
+        if not self.controller.mix_track_ids():
+            if not self.chosen_source() and not self.controller.part_render_tracks():
+                self._fall_back_to_original()
+            return
+        self._pending_mode = None
+        missing = [track for track in self.controller.midi_source_tracks()
+                   if track not in self.controller.part_render_tracks()]
+        if missing:
+            names = ", ".join(track_name(track) for track in missing)
+            self.message_posted.emit(translate(
+                "WorkView", "The MIDI of these tracks could not be rendered and they play their recording for now: "
+                            "{names}.").format(names=names))
+
     def _on_render_failed(self, error: ErrorInfo) -> None:
-        self._fall_back_to_original()
+        if self.controller.mix_track_ids():
+            self._keep_sources_after_failed_render()
+        else:
+            self._fall_back_to_original()
         self.audio_panel.set_status(error_text(error))
         self.message_posted.emit(error_text(error))

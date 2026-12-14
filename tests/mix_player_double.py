@@ -19,6 +19,7 @@ from zapada.audio.mix_state import (
     MixState,
     PartMode,
     TrackSettings,
+    TrackSource,
     apply_preset,
     eq_slider,
     load_mix_state,
@@ -190,6 +191,10 @@ class FakeMixPlayer(QObject):
         self._track(track_id).is_soloed = is_solo
         self._changed("set_track_solo", track_id, is_solo)
 
+    def set_track_source(self, track_id: str, source: str) -> None:
+        self._track(track_id).source = TrackSource(source)
+        self._changed("set_track_source", track_id, source)
+
     def apply_preset(self, preset: MixPreset) -> None:
         self.state = apply_preset(self.state, preset)
         self._changed("apply_preset", preset)
@@ -222,6 +227,12 @@ class FakeMixPlayer(QObject):
 
     def is_original_active(self) -> bool:
         return active_preset(self.state) == MixPreset.ALL
+
+    def is_original_playback(self) -> bool:
+        return self.is_original_active()
+
+    def needs_line_fallback(self) -> bool:
+        return False
 
     def click_settings(self) -> ClickSettings:
         return self.click

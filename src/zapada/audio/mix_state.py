@@ -9,7 +9,7 @@ from __future__ import annotations
 import copy
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 
@@ -53,6 +53,14 @@ class PartMode(StrEnum):
     GUIDE = "guide"
 
 
+class TrackSource(StrEnum):
+    """What a track plays: its own recording (the separated track) or its MIDI audio, the notes with the sound of its
+    instrument (the value is what work.json stores)."""
+
+    ORIGINAL = "original"
+    MIDI = "midi"
+
+
 class MixPreset(StrEnum):
     """The 3 mixer shortcuts: All returns to the original and turns Play along off, Without my part turns Play along
     on with its stored mode, Only my part lets only the part sound without turning the switch on. Not stored."""
@@ -69,9 +77,14 @@ class TrackSettings:
     is_soloed: bool = False
     pan_percent: int = 0
     eq: EqSettings = FLAT_EQ
+    source: TrackSource = TrackSource.ORIGINAL
 
     def is_default(self) -> bool:
         return self == TrackSettings()
+
+    def is_sound_default(self) -> bool:
+        """M, S, volume, pan and equalizer are the default; the source does not change how a recording sounds."""
+        return replace(self, source=TrackSource.ORIGINAL).is_default()
 
 
 @dataclass
@@ -100,16 +113,20 @@ class MixState:
         return copy.deepcopy(self)
 
     @staticmethod
-    def _eq_payload(settings: TrackSettings) -> dict:
-        """A track's equalizer is only stored when it is not flat; an absent one means flat."""
-        return {} if settings.eq == FLAT_EQ else {"eq": eq_payload(settings.eq)}
+    def _optional_payload(settings: TrackSettings) -> dict:
+        """The equalizer and the source of a track are only stored when they are not the default; an absent one means
+        flat and original."""
+        payload = {} if settings.eq == FLAT_EQ else {"eq": eq_payload(settings.eq)}
+        if settings.source != TrackSource.ORIGINAL:
+            payload["source"] = settings.source.value
+        return payload
 
     def to_payload(self) -> dict:
         return {
             "version": MIX_VERSION,
             "tracks": {name: {"volume": settings.volume_percent, "muted": settings.is_muted,
                               "soloed": settings.is_soloed,
-                                     "pan": settings.pan_percent, **self._eq_payload(settings)}
+                                     "pan": settings.pan_percent, **self._optional_payload(settings)}
                        for name, settings in self.tracks.items()},
             "expanded": list(self.expanded),
             "your_part": {"enabled": self.is_your_part_enabled, "track": self.your_part.track,
@@ -138,13 +155,21 @@ def _checked_type(value: object, expected: type | tuple[type, ...], field_name: 
     return value
 
 
+def _read_track_source(name: str, value: dict) -> TrackSource:
+    try:
+        return TrackSource(value.get("source", TrackSource.ORIGINAL.value))
+    except ValueError as error:
+        raise CodedError("mix-state-invalid", f"tracks.{name}.source={value.get('source')!r} is unknown") from error
+
+
 def _read_track_settings(name: str, value: object) -> TrackSettings:
     value = _checked_type(value, dict, f"tracks.{name}")
     return TrackSettings(
         volume_percent=_checked_volume(value.get("volume", FULL_VOLUME_PERCENT), f"tracks.{name}.volume"),
         is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
         pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"),
-        eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ)
+        eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ,
+        source=_read_track_source(name, value))
 
 
 def _read_your_part(part: dict) -> YourPart:
@@ -175,9 +200,10 @@ def read_mix_state(document: dict) -> MixState:
 
 
 def sound_of(state: MixState) -> tuple:
-    """What undo restores: M, S, volume and pan of each track and Play along (switch, part, mode and guide level).
-    The open families belong to the view and do not count."""
-    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent, settings.eq)
+    """What undo restores: M, S, volume, pan, equalizer and source of each track and Play along (switch, part, mode
+    and guide level). The open families belong to the view and do not count."""
+    tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent, settings.eq,
+              settings.source)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
     return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
@@ -285,12 +311,13 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
     """The state each preset leaves: all 3 return M, S and volumes to their default. "All" turns Play along off (the
     original sounds), "Without my part" turns it on with its stored mode and "Only my part" lets only the part sound
     (a single S) without turning Play along on. Without a chosen part, "Without my part" and "Only my part" leave
-    everything sounding."""
+    everything sounding. The source of each track (Original or MIDI) is not a level: it stays."""
     result = state.copy()
-    result.tracks = {}
+    result.tracks = {name: TrackSettings(source=settings.source) for name, settings in state.tracks.items()
+                     if settings.source != TrackSource.ORIGINAL}
     result.is_your_part_enabled = preset == MixPreset.WITHOUT_MY_PART
     if preset == MixPreset.ONLY_MY_PART and state.your_part.track is not None:
-        result.tracks[state.your_part.track] = TrackSettings(is_soloed=True)
+        result.tracks[state.your_part.track] = replace(result.settings(state.your_part.track), is_soloed=True)
     return result
 
 
@@ -417,7 +444,7 @@ class _MixRules:
             if name in self.parent_of:
                 continue
             children = self.children_of.get(name, [])
-            uses_children = any(not self.settings(child).is_default()
+            uses_children = any(not self.settings(child).is_sound_default()
                                 or _part_factor(self.state, child, self.curated) != 1.0 for child in children)
             gains[name] = 0.0 if uses_children or not self.is_audible(name) else self.level(name)
             for child in children:
@@ -597,6 +624,24 @@ def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
             and rules.source_gains == _MixRules(MixState(), stem_names, curated).source_gains)
 
 
+def midi_tracks(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
+                curated: CuratedMix = NO_CURATION) -> frozenset[str]:
+    """The tracks among `tracks` (the ones with a MIDI render) that play their MIDI audio: those whose source is MIDI or
+    that sit inside a track (its parent, its section, Other) whose source is MIDI."""
+    rules = _MixRules(state, stem_names, curated)
+    return frozenset(track for track in tracks
+                     if any(rules.settings(member).source == TrackSource.MIDI for member in rules.chain(track)))
+
+
+def recorded_state(state: MixState, midi: frozenset[str]) -> MixState:
+    """`state` as the recorded tracks must sound: the tracks in `midi` are silent there, because their MIDI audio plays
+    in their place (`part_gains`)."""
+    result = state.copy()
+    for track in midi:
+        result.tracks[track] = replace(result.settings(track), is_muted=True)
+    return result
+
+
 def part_term(track: str) -> str:
     """Key of the mixer source with the MIDI audio of the track."""
     return track + PART_TERM_SUFFIX
@@ -626,6 +671,24 @@ def part_eqs(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
     """Equalizer of the MIDI audio of each part: the same its separated track sounds with (only non-flat ones)."""
     eqs = _MixRules(state, stem_names, curated).eqs
     return {track: eqs[track] for track in tracks if eqs.get(track)}
+
+
+def playback_mix(state: MixState, stem_names: list[str] | tuple[str, ...], renders,
+                 curated: CuratedMix = NO_CURATION) -> tuple[dict[str, float], dict[str, float], dict[str, EqChain]]:
+    """Gains, pans and equalizers of what the mix plays, for Optimize and the exports: each file of the recorded tracks
+    and, for each track with the MIDI source and a render in `renders`, the MIDI audio (`part_term`) with the M, S and
+    volume of its lane in place of its silenced recording. Without a MIDI track it is the plain source mix."""
+    midi = midi_tracks(state, stem_names, renders, curated)
+    gains = source_gains(recorded_state(state, midi), stem_names, curated)
+    pans = source_pans(state, stem_names, curated)
+    eqs = source_eqs(state, stem_names, curated)
+    if midi:
+        rendered = sorted(midi)
+        gains.update({part_term(track): gain for track, gain in part_gains(
+            state, stem_names, rendered, curated).items()})
+        pans.update({part_term(track): pan for track, pan in part_pans(state, stem_names, rendered, curated).items()})
+        eqs.update({part_term(track): chain for track, chain in part_eqs(state, stem_names, rendered, curated).items()})
+    return gains, pans, eqs
 
 
 def line_fallback_gains(state: MixState, stem_names: list[str] | tuple[str, ...],

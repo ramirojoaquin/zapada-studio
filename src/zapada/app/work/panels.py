@@ -11,18 +11,19 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
-    QSlider,
     QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from zapada.app.player.controller import DEFAULT_MIX_BALANCE, PlayerController
+from zapada.app.player.controller import PlayerController
+from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from zapada.app.player.transport import format_precise_time
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys, with_keys_hint
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_label, translate
 from zapada.app.ui import theme
+from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_tooltip, on_language_change
 from zapada.app.ui.panel_widgets import (
@@ -33,6 +34,7 @@ from zapada.app.ui.panel_widgets import (
     make_label,
     make_list,
     panel_layout,
+    set_caption_text,
 )
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
@@ -335,33 +337,59 @@ class PracticePanel(QWidget):
 
 
 class AudioPanel(QWidget):
-    """Balance between the original and the MIDI in "Both"; what is heard is chosen in the transport."""
+    """What plays: every track at once as its recording or as MIDI (each track also chooses in the mixer), and what the
+    audio is doing (rendering, ready, why it is silent)."""
 
-    balance_changed = Signal(float)
+    all_sources_requested = Signal(object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.balance_slider = QSlider(Qt.Orientation.Horizontal)
-        self.balance_slider.setRange(0, 100)
-        self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100))
-        enable_reset_on_right_click(self.balance_slider,
-                                    lambda: self.balance_slider.setValue(round(DEFAULT_MIX_BALANCE * 100)))
-        self._status: Text = lambda: translate(
-            "AudioPanel", "Choose MIDI or Both in the bar below to hear the selected source.")
-        self.status_label = make_caption("")
+        self.sources = SegmentedControl()
+        for mode in (ListeningMode.ORIGINAL, ListeningMode.TRANSCRIPTION):
+            self.sources.add_option(mode.value, lambda mode=mode: listening_label(mode))
+        self.sources.set_current(DEFAULT_LISTENING_MODE.value)
+        self._midi_count, self._track_count = 0, 0
+        self.summary_label = make_caption("", "Caption")
+        self._status: Text = lambda: translate("AudioPanel", "The original audio is playing.")
+        self.status_label = make_caption("", "Muted")
         bind_call(self, self._apply_status)
-        balance_labels = QHBoxLayout()
-        balance_labels.addWidget(make_caption(lambda: self.tr("Original"), "Caption"))
-        balance_labels.addStretch(1)
-        balance_labels.addWidget(make_caption(lambda: self.tr("MIDI"), "Caption"))
+        bind_call(self, self._apply_summary)
         layout = panel_layout(self)
-        layout.addWidget(make_caption(lambda: self.tr("BALANCE IN BOTH"), "SectionTitle"))
-        layout.addWidget(self.balance_slider)
-        layout.addLayout(balance_labels)
-        layout.addSpacing(theme.SPACE_2)
+        layout.addWidget(make_caption(lambda: self.tr("ALL TRACKS"), "SectionTitle"))
+        layout.addWidget(self.sources, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.summary_label)
+        layout.addWidget(make_caption(
+            lambda: self.tr("Sets every track at once to its recording or to its MIDI. To choose track by track, "
+                            "use the MIDI button of each track in the mixer."), "Caption"))
+        layout.addSpacing(theme.SPACE_3)
+        layout.addWidget(make_caption(lambda: self.tr("STATUS"), "SectionTitle"))
         layout.addWidget(self.status_label)
+        layout.addWidget(make_caption(
+            lambda: self.tr("The MIDI of each track is rendered with the sound of its instrument the first time "
+                            "you ask for it."), "Caption"))
         layout.addStretch(1)
-        self.balance_slider.valueChanged.connect(lambda value: self.balance_changed.emit(value / 100))
+        self.sources.selected.connect(lambda key: self.all_sources_requested.emit(ListeningMode(key)))
+
+    def set_sources(self, mode: ListeningMode | None, midi_count: int, track_count: int) -> None:
+        """Shows what plays: `mode` when every track plays the same source, None when they are mixed."""
+        self._midi_count, self._track_count = midi_count, track_count
+        if mode is None:
+            self.sources.clear_selection()
+        else:
+            self.sources.set_current(mode.value)
+        self._apply_summary()
+
+    def _apply_summary(self) -> None:
+        if self._track_count == 0:
+            text = ""
+        elif self._midi_count == 0:
+            text = translate("AudioPanel", "Every track plays its recording.")
+        elif self._midi_count == self._track_count:
+            text = translate("AudioPanel", "Every track plays as MIDI.")
+        else:
+            text = translate("AudioPanel", "%n track(s) play as MIDI; the rest play their recording.", None,
+                             self._midi_count)
+        set_caption_text(self.summary_label, text)
 
     def set_status(self, text: Text) -> None:
         """The state of the audio; a function rebuilds it in the current language when it changes."""

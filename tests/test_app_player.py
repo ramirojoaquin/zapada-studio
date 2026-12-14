@@ -6,7 +6,6 @@ import pytest
 from mix_work import make_video
 from PySide6.QtWidgets import QApplication
 
-from zapada.app.player.listening import build_mix_filter
 from zapada.app.player.mpv_video import build_mpv_options, create_mpv
 
 MPV_WAIT_SECONDS = 5
@@ -16,10 +15,6 @@ def test_mpv_loads_no_config_or_scripts():
     options = build_mpv_options(headless=True)
     assert options["config"] is False and options["load_scripts"] is False
     assert options["vo"] == "null" and options["ao"] == "null"
-
-
-def test_the_mix_filter_uses_amix():
-    assert "amix" in build_mix_filter(1, 2, 0.5)
 
 
 def test_headless_mpv_loads_seeks_and_steps_frames(tmp_path):

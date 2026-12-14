@@ -13,11 +13,14 @@ from zapada.audio.mix_state import (
     MixState,
     PartMode,
     TrackSettings,
+    TrackSource,
     YourPart,
     apply_preset,
     is_original_mix,
     load_mix_state,
+    midi_tracks,
     read_mix_state,
+    recorded_state,
     save_mix_state,
     source_gains,
     volume_slider,
@@ -298,6 +301,42 @@ def test_a_mix_block_of_the_wrong_shape_is_mix_state_invalid(mix):
     with pytest.raises(CodedError) as caught:
         read_mix_state({"mix": mix})
     assert caught.value.info.code == "mix-state-invalid"
+
+
+def test_the_source_of_a_track_is_written_only_when_it_is_midi_and_round_trips():
+    state = MixState(tracks={"bass": TrackSettings(source=TrackSource.MIDI), "voice": TrackSettings(60)})
+    payload = state.to_payload()
+    assert payload["tracks"]["bass"]["source"] == "midi"
+    assert "source" not in payload["tracks"]["voice"]
+    assert read_mix_state({"mix": payload}) == state
+    assert read_mix_state({"mix": payload}).settings("bass").source == TrackSource.MIDI
+
+
+def test_an_unknown_track_source_is_mix_state_invalid():
+    with pytest.raises(CodedError) as caught:
+        read_mix_state({"mix": {"version": 1, "tracks": {"bass": {"volume": 100, "source": "tape"}}}})
+    assert caught.value.info.code == "mix-state-invalid"
+
+
+def test_a_preset_keeps_the_source_of_each_track():
+    state = MixState(tracks={"bass": TrackSettings(source=TrackSource.MIDI, is_muted=True)})
+    for preset in MixPreset:
+        assert apply_preset(state, preset).settings("bass").source == TrackSource.MIDI
+
+
+def test_midi_tracks_follow_the_source_of_the_track_and_of_its_parent():
+    state = MixState(tracks={"bass": TrackSettings(source=TrackSource.MIDI)})
+    stems = ["bass", "vocals"]
+    assert midi_tracks(state, stems, ["bass", "vocals"]) == frozenset({"bass"})
+    assert midi_tracks(MixState(), stems, ["bass", "vocals"]) == frozenset()
+
+
+def test_the_recorded_state_mutes_only_the_midi_tracks():
+    state = MixState(tracks={"bass": TrackSettings(60, source=TrackSource.MIDI)})
+    recorded = recorded_state(state, frozenset({"bass"}))
+    assert recorded.settings("bass").is_muted and recorded.settings("bass").volume_percent == 60
+    assert not recorded.settings("vocals").is_muted
+    assert not state.settings("bass").is_muted
 
 
 def save_mixes(root: str, count: int) -> None:
