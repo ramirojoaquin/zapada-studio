@@ -5,7 +5,8 @@ import os
 
 import pytest
 from fake_torch import FakeTorch
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
@@ -139,9 +140,10 @@ def test_the_preference_is_saved_and_an_invalid_value_goes_back_to_auto(tmp_path
 def test_the_dialog_saves_the_processor(qapp, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     dialog = SettingsDialog(settings)
-    assert dialog.device_combo.currentData() == "auto"
-    assert dialog.device_combo.itemText(1) == "CPU only"
-    dialog.device_combo.setCurrentIndex(dialog.device_combo.findData("cpu"))
+    dialog.show()
+    assert dialog.device_choice.current() == "auto"
+    assert dialog.device_choice.button("cpu").text() == "CPU only"
+    QTest.mouseClick(dialog.device_choice.button("cpu"), Qt.MouseButton.LeftButton)
     dialog.save()
     assert settings.transcription_device == "cpu"
 

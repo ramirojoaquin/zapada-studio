@@ -127,15 +127,13 @@ def start_bundled_window(qtbot, tmp_path, monkeypatch, asked: list) -> main_wind
 
 
 def choose_update_mode(qtbot, window, mode: str) -> SettingsDialog:
-    """Opens the settings and picks the mode in the combo with the mouse and the keyboard like a person would."""
+    """Opens the settings and clicks the mode in the segmented control like a person would."""
     dialog = SettingsDialog(window.settings, window)
     qtbot.addWidget(dialog)
     dialog.show()
-    combo = dialog.update_mode_combo
-    assert combo.isEnabled()
-    QTest.mouseClick(combo, Qt.MouseButton.LeftButton)
-    combo.hidePopup()
-    combo.setCurrentIndex(combo.findData(mode))
+    choice = dialog.update_mode_choice
+    assert choice.isEnabled()
+    QTest.mouseClick(choice.button(mode), Qt.MouseButton.LeftButton)
     dialog.save()
     return dialog
 
@@ -146,10 +144,10 @@ def test_the_updates_setting_offers_automatic_notify_only_and_off_and_off_stops_
     window = start_bundled_window(qtbot, tmp_path, monkeypatch, asked)
     dialog = SettingsDialog(window.settings, window)
     qtbot.addWidget(dialog)
-    combo = dialog.update_mode_combo
-    assert [combo.itemData(index) for index in range(combo.count())] == ["automatic", "notify", "off"]
-    assert [combo.itemText(index) for index in range(combo.count())] == ["Automatic", "Notify only", "Off"]
-    assert combo.currentData() == updates.AUTOMATIC
+    choice = dialog.update_mode_choice
+    assert [choice.button(code).text() for code in ("automatic", "notify", "off")] == [
+        "Automatic", "Notify only", "Off"]
+    assert choice.current() == updates.AUTOMATIC
 
     choose_update_mode(qtbot, window, updates.OFF)
     window.update_controller.check()
@@ -173,8 +171,8 @@ def test_the_no_update_check_variable_turns_the_check_off_and_disables_the_setti
     window.update_controller.check()
     wait_for_background_work()
 
-    assert asked == [] and not dialog.update_mode_combo.isEnabled()
-    assert dialog.update_mode_combo.currentData() == updates.OFF
+    assert asked == [] and not dialog.update_mode_choice.isEnabled()
+    assert dialog.update_mode_choice.current() == updates.OFF
     window.update_controller.timer.stop()
 
 

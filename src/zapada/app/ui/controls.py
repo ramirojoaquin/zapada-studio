@@ -360,6 +360,12 @@ class SegmentedControl(QFrame):
         for button in self._buttons.values():
             button.set_icon_only(is_icon_only)
 
+    def options_width(self) -> int:
+        """The width the options need side by side (what the capsule asks for when it is not a drop-down)."""
+        margins = self._layout.contentsMargins()
+        return (sum(button.sizeHint().width() + self._layout.spacing() for button in self._buttons.values())
+                + margins.left() + margins.right())
+
     def current(self) -> str:
         checked = self._group.checkedButton()
         return "" if checked is None else checked.property("key")

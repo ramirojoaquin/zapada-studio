@@ -10,9 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from mix_work import make_mix_work
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings
 from PySide6.QtGui import QImage, QPalette
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QWidget
 from test_color_palette_e2e import open_settings
 from test_curated_tracks_e2e import SECONDS, WORK_ID, window  # noqa: F401
@@ -56,19 +55,9 @@ def band_work(window, qtbot, tmp_path, monkeypatch) -> Path:
 
 
 def choose_theme(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Opens the combo list with a click and chooses the option with the arrows and Enter (like choose_palette)."""
-    combo = dialog.theme_combo
-    click(combo)
-    popup = combo.view()
-    assert popup.isVisible()
-    target = combo.findData(name)
-    key = Qt.Key.Key_Down if target > combo.currentIndex() else Qt.Key.Key_Up
-    for _ in range(combo.count()):
-        if popup.currentIndex().row() == target:
-            break
-        QTest.keyClick(popup, key)
-    QTest.keyClick(popup, Qt.Key.Key_Return)
-    qtbot.waitUntil(lambda: combo.currentData() == name)
+    """Clicks the option of the segmented control."""
+    click(dialog.theme_choice.button(name))
+    qtbot.waitUntil(lambda: dialog.theme_choice.current() == name)
 
 
 def save_settings(dialog: SettingsDialog) -> None:
@@ -100,7 +89,7 @@ def test_settings_light_and_save_changes_everything_live_and_dark_restores_it(qt
     dark = snapshot(window)
     assert dark["window"] == "#14100d" and dark["logo"] == brand.WORDMARK_PATH
     dialog = open_settings(qtbot, window)
-    assert dialog.theme_combo.currentData() == theme.SYSTEM
+    assert dialog.theme_choice.current() == theme.SYSTEM
     choose_theme(qtbot, dialog, theme.LIGHT)
     save_settings(dialog)
     assert window.settings.theme == theme.LIGHT

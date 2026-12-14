@@ -37,35 +37,38 @@ def test_settings_offer_the_quality_per_machine_and_save_what_is_chosen(qtbot, s
     dialog = SettingsDialog(settings)
     qtbot.addWidget(dialog)
     dialog.show()
-    assert dialog.quality_combo.currentData() == "fast"
-    assert [dialog.quality_combo.itemData(index) for index in range(3)] == ["fast", "balanced", "maximum"]
-    assert dialog.quality_combo.itemText(0).startswith("Fast")
-    dialog.quality_combo.setFocus()
-    QTest.keyClick(dialog.quality_combo, Qt.Key.Key_Down)
-    assert dialog.quality_combo.currentData() == "balanced"
+    assert dialog.quality_choice.current() == "fast"
+    assert [dialog.quality_choice.button(code).text() for code in ("fast", "balanced", "maximum")] == [
+        "Fast", "Balanced", "Maximum"]
+    QTest.mouseClick(dialog.quality_choice.button("balanced"), Qt.MouseButton.LeftButton)
+    assert dialog.quality_choice.current() == "balanced"
     press_save(qtbot, dialog)
     assert settings.separation_quality == "balanced"
 
 
-def test_the_thread_limit_is_typed_saved_and_all_means_no_limit(qtbot, settings, monkeypatch):
+def test_the_thread_limit_is_set_with_the_slider_saved_and_all_means_no_limit(qtbot, settings, monkeypatch):
     set_gpu(monkeypatch, True)
     dialog = SettingsDialog(settings)
     qtbot.addWidget(dialog)
     dialog.show()
-    assert dialog.threads_spin.value() == 0 and dialog.threads_spin.text() == "All"
-    dialog.threads_spin.selectAll()
-    QTest.keyClicks(dialog.threads_spin, "3")
-    QTest.keyClick(dialog.threads_spin, Qt.Key.Key_Return)
+    value_label = dialog.threads_row.findChild(QLabel)
+    slider = dialog.threads_slider
+    assert slider.value() == slider.maximum() and value_label.text() == "All"
+    slider.setFocus()
+    QTest.keyClick(slider, Qt.Key.Key_Home)
+    assert slider.value() == 1
+    for _ in range(2):
+        QTest.keyClick(slider, Qt.Key.Key_Right)
+    assert value_label.text() == "3"
     press_save(qtbot, dialog)
     assert settings.cpu_thread_limit == 3
     assert settings.engine_environment[engine_options.CPU_THREADS_ENV] == "3"
     again = SettingsDialog(settings)
     qtbot.addWidget(again)
-    assert again.threads_spin.value() == 3
-    again.threads_spin.setFocus()
-    for _ in range(3):
-        QTest.keyClick(again.threads_spin, Qt.Key.Key_Down)
-    assert again.threads_spin.value() == 0
+    assert again.threads_slider.value() == 3
+    again.threads_slider.setFocus()
+    QTest.keyClick(again.threads_slider, Qt.Key.Key_End)
+    assert again.threads_slider.value() == again.threads_slider.maximum()
     press_save(qtbot, again)
     assert settings.cpu_thread_limit == 0
     assert engine_options.CPU_THREADS_ENV not in settings.engine_environment
@@ -175,6 +178,6 @@ def test_the_first_start_picks_the_quality_from_the_total_vram_unless_the_person
     assert settings.separation_quality == expected
     dialog = SettingsDialog(settings)
     qtbot.addWidget(dialog)
-    assert dialog.quality_combo.currentData() == expected
+    assert dialog.quality_choice.current() == expected
     settings.separation_quality = "balanced"
     assert settings.separation_quality == "balanced"

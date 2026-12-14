@@ -8,8 +8,7 @@ from pathlib import Path
 
 import pytest
 from mix_work import make_mix_work
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtTest import QTest
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QDialogButtonBox
 from test_curated_tracks_e2e import SECONDS, WORK_ID, controller, lane, window  # noqa: F401
 from test_mix_integration_e2e import TONES, open_band_work
@@ -58,27 +57,15 @@ def open_settings(qtbot, window) -> SettingsDialog:
 
 
 def choose_palette(qtbot, dialog: SettingsDialog, name: str) -> None:
-    """Opens the combo list with a click, goes down or up with the arrows to the option and chooses it with Enter (a
-    click
-    right after the list opens is ignored by Qt during the double-click interval)."""
-    combo = dialog.palette_combo
-    click(combo)
-    popup = combo.view()
-    assert popup.isVisible()
-    target = combo.findData(name)
-    key = Qt.Key.Key_Down if target > combo.currentIndex() else Qt.Key.Key_Up
-    for _ in range(combo.count()):
-        if popup.currentIndex().row() == target:
-            break
-        QTest.keyClick(popup, key)
-    QTest.keyClick(popup, Qt.Key.Key_Return)
-    qtbot.waitUntil(lambda: combo.currentData() == name)
+    """Clicks the option of the segmented control."""
+    click(dialog.palette_choice.button(name))
+    qtbot.waitUntil(lambda: dialog.palette_choice.current() == name)
 
 
 def test_the_settings_combo_changes_the_colors_live_and_cancel_restores_them(qtbot, window, band_work):
     assert bass_bar_color(window) == STANDARD_BASS
     dialog = open_settings(qtbot, window)
-    assert dialog.palette_combo.currentData() == color_palettes.STANDARD
+    assert dialog.palette_choice.current() == color_palettes.STANDARD
     choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
     assert theme.active_palette() == color_palettes.COLORBLIND
     assert bass_bar_color(window) == COLORBLIND_BASS
@@ -93,8 +80,8 @@ def test_the_settings_combo_changes_the_colors_live_and_cancel_restores_them(qtb
 def test_save_remembers_the_palette_and_right_click_goes_back_to_standard(qtbot, window, band_work, tmp_path):
     dialog = open_settings(qtbot, window)
     choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
-    right_click(dialog.palette_combo)
-    assert dialog.palette_combo.currentData() == color_palettes.STANDARD
+    right_click(dialog.palette_choice)
+    assert dialog.palette_choice.current() == color_palettes.STANDARD
     assert theme.active_palette() == color_palettes.STANDARD
     assert bass_bar_color(window) == STANDARD_BASS
     choose_palette(qtbot, dialog, color_palettes.COLORBLIND)

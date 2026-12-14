@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QFrame,
     QHBoxLayout,
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QScrollArea,
-    QSpinBox,
+    QSlider,
     QVBoxLayout,
     QWidget,
 )
@@ -38,9 +38,10 @@ from zapada.app.settings import (
 )
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import color_palettes, theme
+from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.dialog_runner import run_dialog
-from zapada.app.ui.live_text import bind_text, bind_tooltip, relabel_combo
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
@@ -59,9 +60,9 @@ DEVICE_LABELS = {
     device.CPU: QT_TRANSLATE_NOOP("Settings", "CPU only"),
 }
 QUALITY_LABELS = {
-    engine_options.FAST: QT_TRANSLATE_NOOP("Settings", "Fast (1 pass)"),
-    engine_options.BALANCED: QT_TRANSLATE_NOOP("Settings", "Balanced (2 passes)"),
-    engine_options.MAXIMUM: QT_TRANSLATE_NOOP("Settings", "Maximum (the models' own passes)"),
+    engine_options.FAST: QT_TRANSLATE_NOOP("Settings", "Fast"),
+    engine_options.BALANCED: QT_TRANSLATE_NOOP("Settings", "Balanced"),
+    engine_options.MAXIMUM: QT_TRANSLATE_NOOP("Settings", "Maximum"),
 }
 PALETTE_LABELS = {
     color_palettes.STANDARD: QT_TRANSLATE_NOOP("Settings", "Standard"),
@@ -82,6 +83,12 @@ UPDATE_MODE_LABELS = {
     updates.OFF: QT_TRANSLATE_NOOP("Settings", "Off"),
 }
 AUTOMATIC_SOURCE = "auto"
+LOOKAHEAD_STEPS_PER_SECOND = 10
+VALUE_LABEL_WIDTH = 56
+SLIDER_MINIMUM_WIDTH = 140
+# The dialog never asks for more width than this, so it also fits a small screen.
+PREFERRED_WIDTH = 640
+SCREEN_MARGIN = 40
 
 
 def translated_by(labels: dict[str, str]) -> Callable[[str], str]:
@@ -107,7 +114,10 @@ class SettingsDialog(QDialog):
         self.input_latency_ms = settings.input_latency_ms
         self._initial_input_device = audio_input.device_name if audio_input is not None else SYSTEM_DEFAULT_DEVICE
         self.setWindowTitle(self.tr("Settings"))
-        self.setMinimumWidth(640)
+        screen = self.screen()
+        available = screen.availableGeometry() if screen is not None else None
+        self._available_width = available.width() if available is not None else 1280
+        self.setMinimumWidth(min(PREFERRED_WIDTH, self._available_width - SCREEN_MARGIN))
         self.language_combo = QComboBox()
         self.language_combo.addItem(self.tr("System"), SYSTEM_LANGUAGE)
         for code, name in available_languages():
@@ -116,31 +126,23 @@ class SettingsDialog(QDialog):
         self._build_theme_controls()
         self._build_palette_controls()
         self.source_combo = self._choice_combo(SOURCE_CHOICES, source_label, settings.default_source)
-        self.lookahead_spin = QDoubleSpinBox()
-        self.lookahead_spin.setRange(MIN_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS)
-        self.lookahead_spin.setSingleStep(0.5)
-        self.lookahead_spin.setDecimals(1)
-        self.lookahead_spin.setSuffix(" s")
-        self.lookahead_spin.setValue(settings.default_lookahead)
-        enable_reset_on_right_click(
-            self.lookahead_spin, lambda: self.lookahead_spin.setValue(DEFAULT_LOOKAHEAD_SECONDS),
-            f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
-        self.fullscreen_combo = self._choice_combo(
+        self._build_lookahead_controls()
+        self.fullscreen_choice = self._segmented(
             FULLSCREEN_KEYBOARD_CHOICES, translated_by(FULLSCREEN_KEYBOARD_LABELS), settings.fullscreen_keyboard)
-        self.device_combo = self._choice_combo(
+        self.device_choice = self._segmented(
             device.SETTING_CHOICES, translated_by(DEVICE_LABELS), settings.transcription_device)
         device_label = QLabel()
         bind_text(device_label, lambda: self.tr("Transcription processor"))
         bind_tooltip(device_label, self._device_tooltip)
-        bind_tooltip(self.device_combo, self._device_tooltip)
+        bind_tooltip(self.device_choice, self._device_tooltip)
         self._build_parallel_controls()
         self._build_engine_controls()
         self._build_library_controls()
-        self.update_mode_combo = self._choice_combo(
+        self.update_mode_choice = self._segmented(
             updates.MODES, translated_by(UPDATE_MODE_LABELS),
             settings.update_mode if updates.is_update_check_allowed() else updates.OFF)
-        self.update_mode_combo.setEnabled(updates.is_update_check_allowed())
-        bind_tooltip(self.update_mode_combo, self._update_check_tooltip)
+        self.update_mode_choice.setEnabled(updates.is_update_check_allowed())
+        bind_tooltip(self.update_mode_choice, self._update_check_tooltip)
         self.status_label = QLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setWordWrap(True)
@@ -151,33 +153,52 @@ class SettingsDialog(QDialog):
         groups.setSpacing(theme.SPACE_3)
         groups.addWidget(self._section_title(self.tr("GENERAL")))
         groups.addLayout(self._form_of((
-            (self.tr("Language"), self.language_combo), (self.tr("Theme"), self.theme_combo),
-            (self.tr("Colors"), self.palette_combo), (self.tr("Updates"), self.update_mode_combo))))
+            (self.tr("Language"), self._field(self.language_combo, lambda: self.tr(
+                "The language of the menus and messages. System follows your computer."))),
+            (self.tr("Theme"), self._field(self.theme_choice, lambda: self.tr(
+                "Light or dark look. Follow the system switches along with your computer."))),
+            (self.tr("Colors"), self._field(self.palette_choice, lambda: self.tr(
+                "The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart."))),
+            (self.tr("Updates"), self._field(self.update_mode_choice, lambda: self.tr(
+                "How the app finds out about new versions."))))))
         groups.addWidget(self._section_title(self.tr("LIBRARY")))
         groups.addLayout(self._form_of((
             (self.tr("Library folder"), self.library_row), ("", self.library_caption))))
         groups.addWidget(self._section_title(self.tr("NOTES AND VIEW")))
         groups.addLayout(self._form_of((
-            (self.tr("Default notes source"), self.source_combo),
-            (self.tr("Falling notes lookahead"), self.lookahead_spin),
-            (self.tr("Keyboard in fullscreen"), self.fullscreen_combo))))
+            (self.tr("Default notes source"), self._field(self.source_combo, lambda: self.tr(
+                "Which notes the viewers show first when a work has several versions."))),
+            (self.tr("Falling notes lookahead"), self._field(self.lookahead_row, lambda: self.tr(
+                "How many seconds of upcoming notes the falling view shows. "
+                "Each work remembers its own once you change it."))),
+            (self.tr("Keyboard in fullscreen"), self._field(self.fullscreen_choice, lambda: self.tr(
+                "Where the piano keyboard goes when the video fills the screen."))))))
         groups.addWidget(self._section_title(self.tr("TRANSCRIPTION AND JOBS")))
         groups.addLayout(self._form_of((
-            (device_label, self.device_combo), (self.quality_label, self.quality_combo),
-            (self.threads_label, self.threads_spin), (self.parallel_label, self.parallel_combo),
-            (self.manual_gpu_label, self.manual_gpu_spin), (self.manual_cpu_label, self.manual_cpu_spin))))
+            (device_label, self._field(self.device_choice, lambda: self.tr(
+                "Use the graphics card when there is one, or always the processor."))),
+            (self.quality_label, self._field(self.quality_choice, lambda: self.tr(
+                "More passes separate the instruments more cleanly but take longer: "
+                "Fast makes 1, Balanced 2 and Maximum as many as each model does."))),
+            (self.threads_label, self._field(self.threads_row, lambda: self.tr(
+                "The most processor threads the engines use. All lets each one decide."))),
+            (self.parallel_label, self._field(self.parallel_choice, lambda: self.tr(
+                "Automatic runs as many jobs at once as this computer can handle. "
+                "Manual uses the numbers below."))),
+            (self.manual_gpu_label, self._field(self.manual_gpu_row, lambda: self.tr(
+                "Heavy jobs (the AI models) that may run at the same time."))),
+            (self.manual_cpu_label, self._field(self.manual_cpu_row, lambda: self.tr(
+                "Lighter jobs (conversions and analysis) that may run at the same time."))))))
         if self.sound_packs_section is not None:
             groups.addWidget(self._section_title(self.tr("INSTRUMENT SOUNDS")))
             groups.addWidget(self.sound_packs_section)
         if self.audio_input is not None:
             groups.addWidget(self._section_title(self.tr("MICROPHONE AND LATENCY")))
             groups.addLayout(self._form_of((
-                (self.tr("Microphone (input)"), self.input_device_combo),
-                (self.tr("Input latency"), self.latency_row))))
-        hint = QLabel(self.tr("Lookahead is how many seconds of upcoming notes the falling view shows. "
-                              "Each work remembers its own once you change it."))
-        hint.setObjectName("Caption")
-        hint.setWordWrap(True)
+                (self.tr("Microphone (input)"), self._field(self.input_device_combo, lambda: self.tr(
+                    "The microphone the tuner and My voice listen to."))),
+                (self.tr("Input latency"), self._field(self.latency_row, lambda: self.tr(
+                    "How long sound takes to come back through the microphone, so what you play lines up."))))))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Save).setProperty("variant", "primary")
         buttons.accepted.connect(self.accept)
@@ -189,23 +210,89 @@ class SettingsDialog(QDialog):
         content_layout.addWidget(title)
         content_layout.addLayout(groups)
         content_layout.addWidget(self.status_label)
-        content_layout.addWidget(hint)
         content_layout.addStretch(1)
         # On a short screen the content scrolls instead of squeezing the controls until their text is cut off.
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setWidget(content)
+        self._scroll = QScrollArea()
+        self._scroll.setWidgetResizable(True)
+        self._scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._scroll.setWidget(content)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
         layout.setSpacing(theme.SPACE_4)
-        layout.addWidget(scroll, 1)
+        layout.addWidget(self._scroll, 1)
         layout.addWidget(buttons)
-        screen = self.screen()
-        available_height = screen.availableGeometry().height() if screen is not None else 800
+        available_height = available.height() if available is not None else 800
         wanted_height = content.sizeHint().height() + buttons.sizeHint().height() + theme.SPACE_5 * 2 + theme.SPACE_4
-        self.resize(max(self.sizeHint().width(), self.minimumWidth()), min(wanted_height, int(available_height * 0.9)))
+        wanted_width = max(self.sizeHint().width(), self.minimumWidth())
+        self.resize(min(wanted_width, self._available_width - SCREEN_MARGIN),
+                    min(wanted_height, int(available_height * 0.9)))
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """In a narrow dialog the segmented controls that no longer fit become a drop-down menu."""
+        super().resizeEvent(event)
+        room = self._scroll.viewport().width() - theme.SPACE_3
+        for control in self.findChildren(SegmentedControl):
+            control.set_dropdown(control.options_width() > room)
+
+    def _field(self, control: QWidget, help_text: Callable[[], str]) -> QWidget:
+        """The control with a subtle line under it that says, in plain words, what the setting does."""
+        field = QWidget()
+        column = QVBoxLayout(field)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(theme.SPACE_1)
+        caption = QLabel()
+        caption.setObjectName("Caption")
+        caption.setWordWrap(True)
+        bind_text(caption, help_text)
+        column.addWidget(control, 0, Qt.AlignmentFlag.AlignLeft if isinstance(control, SegmentedControl) else
+                         Qt.AlignmentFlag(0))
+        column.addWidget(caption)
+        return field
+
+    def _segmented(self, codes: Iterable[str], label_for: Callable[[str], str], current: str) -> SegmentedControl:
+        """A segmented control with one option per code, labelled in the interface language."""
+        control = SegmentedControl()
+        for code in codes:
+            control.add_option(code, lambda code=code: label_for(code))
+        control.set_current(current)
+        return control
+
+    @staticmethod
+    def _slider_row(slider: QSlider, text_for: Callable[[int], str]) -> QWidget:
+        """A slider with its value written at the right, in the interface language."""
+        slider.setMinimumWidth(SLIDER_MINIMUM_WIDTH)
+        value_label = QLabel()
+        value_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
+        value_label.setMinimumWidth(VALUE_LABEL_WIDTH)
+        value_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+
+        def show_value() -> None:
+            value_label.setText(text_for(slider.value()))
+
+        slider.valueChanged.connect(show_value)
+        bind_call(value_label, show_value)
+        row = QWidget()
+        row_layout = QHBoxLayout(row)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.addWidget(slider, 1)
+        row_layout.addWidget(value_label)
+        return row
+
+    def _build_lookahead_controls(self) -> None:
+        """Falling notes lookahead: a slider in tenths of a second; right click goes back to the default."""
+        self.lookahead_slider = QSlider(Qt.Orientation.Horizontal)
+        self.lookahead_slider.setRange(round(MIN_LOOKAHEAD_SECONDS * LOOKAHEAD_STEPS_PER_SECOND),
+                                       round(MAX_LOOKAHEAD_SECONDS * LOOKAHEAD_STEPS_PER_SECOND))
+        self.lookahead_slider.setSingleStep(LOOKAHEAD_STEPS_PER_SECOND // 2)
+        self.lookahead_slider.setPageStep(LOOKAHEAD_STEPS_PER_SECOND)
+        self.lookahead_slider.setValue(round(self.settings.default_lookahead * LOOKAHEAD_STEPS_PER_SECOND))
+        self.lookahead_row = self._slider_row(
+            self.lookahead_slider, lambda steps: f"{steps / LOOKAHEAD_STEPS_PER_SECOND:.1f} s")
+        enable_reset_on_right_click(
+            self.lookahead_row, lambda: self.lookahead_slider.setValue(
+                round(DEFAULT_LOOKAHEAD_SECONDS * LOOKAHEAD_STEPS_PER_SECOND)),
+            f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
 
     def _choice_combo(self, codes: Iterable[str], label_for: Callable[[str], str], current: str) -> QComboBox:
         """A combo with one item per code, labelled in the interface language and relabelled when it changes."""
@@ -224,10 +311,16 @@ class SettingsDialog(QDialog):
 
     @staticmethod
     def _form_of(rows) -> QFormLayout:
+        """Label and field side by side; a field too wide for its row drops under its label, and labels wrap."""
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         for label, field in rows:
+            if isinstance(label, str):
+                label = QLabel(label)
+            label.setWordWrap(True)
             form.addRow(label, field)
         return form
 
@@ -235,34 +328,27 @@ class SettingsDialog(QDialog):
         """Theme: follow the system, dark or light. It changes live when chosen, without restarting; Cancel restores
         the previous one; right click goes back to Follow the system."""
         self._initial_theme = theme.theme_choice()
-        self.theme_combo = self._choice_combo(theme.THEME_CHOICES, translated_by(THEME_LABELS), self._initial_theme)
-        bind_tooltip(self.theme_combo, lambda: self.tr("Light or dark interface. Follow the system changes along with "
-                                                       "the light or dark mode of the operating system."))
-        self.theme_combo.currentIndexChanged.connect(self._preview_theme)
+        self.theme_choice = self._segmented(theme.THEME_CHOICES, translated_by(THEME_LABELS), self._initial_theme)
+        bind_tooltip(self.theme_choice, lambda: self.tr("Light or dark interface. Follow the system changes along with "
+                                                        "the light or dark mode of the operating system."))
+        self.theme_choice.selected.connect(theme.apply_theme)
         enable_reset_on_right_click(
-            self.theme_combo, lambda: self.theme_combo.setCurrentIndex(self.theme_combo.findData(theme.SYSTEM)),
+            self.theme_choice, lambda: self.theme_choice.choose(theme.SYSTEM),
             lambda: settings_label(THEME_LABELS[theme.SYSTEM]))
-
-    def _preview_theme(self) -> None:
-        theme.apply_theme(self.theme_combo.currentData())
 
     def _build_palette_controls(self) -> None:
         """Data colors: Standard or Color-blind (Okabe-Ito). It changes live when chosen, without restarting; Cancel
         restores the previous palette; right click goes back to Standard."""
         self._initial_palette = theme.active_palette()
-        self.palette_combo = self._choice_combo(
+        self.palette_choice = self._segmented(
             color_palettes.PALETTE_NAMES, translated_by(PALETTE_LABELS), self._initial_palette)
-        bind_tooltip(self.palette_combo, lambda: self.tr("Colors of the hands, tracks and instruments. The colorblind "
-                                                         "palette (Okabe-Ito) stays distinguishable with protanopia, "
-                                                         "deuteranopia and tritanopia."))
-        self.palette_combo.currentIndexChanged.connect(self._preview_palette)
+        bind_tooltip(self.palette_choice, lambda: self.tr("Colors of the hands, tracks and instruments. The colorblind "
+                                                          "palette (Okabe-Ito) stays distinguishable with protanopia, "
+                                                          "deuteranopia and tritanopia."))
+        self.palette_choice.selected.connect(theme.apply_palette)
         enable_reset_on_right_click(
-            self.palette_combo, lambda: self.palette_combo.setCurrentIndex(
-                self.palette_combo.findData(color_palettes.STANDARD)),
+            self.palette_choice, lambda: self.palette_choice.choose(color_palettes.STANDARD),
             lambda: settings_label(PALETTE_LABELS[color_palettes.STANDARD]))
-
-    def _preview_palette(self) -> None:
-        theme.apply_palette(self.palette_combo.currentData())
 
     def reject(self) -> None:
         """Cancel leaves the theme, the palette and the live microphone as they were when the dialog opened."""
@@ -439,50 +525,58 @@ class SettingsDialog(QDialog):
     def _build_parallel_controls(self) -> None:
         """Parallel jobs: automatic (default) or manual with GPU and CPU slots. The slots only apply in manual; right
         click resets each control to its default."""
-        self.parallel_combo = self._choice_combo(
+        self.parallel_choice = self._segmented(
             resource_budget.PARALLEL_MODES, translated_by(PARALLEL_LABELS), self.settings.parallel_mode)
         self.parallel_label = QLabel()
         bind_text(self.parallel_label, lambda: self.tr("Parallel jobs"))
-        for widget in (self.parallel_label, self.parallel_combo):
+        for widget in (self.parallel_label, self.parallel_choice):
             bind_tooltip(widget, self._parallel_tooltip)
         enable_reset_on_right_click(
-            self.parallel_combo, lambda: self.parallel_combo.setCurrentIndex(
-                self.parallel_combo.findData(resource_budget.AUTOMATIC)),
+            self.parallel_choice, lambda: self.parallel_choice.choose(resource_budget.AUTOMATIC),
             lambda: settings_label(PARALLEL_LABELS[resource_budget.AUTOMATIC]))
-        self.manual_gpu_spin = self._manual_jobs_spin(
+        self.manual_gpu_slider, self.manual_gpu_row = self._manual_jobs_slider(
             self.settings.manual_gpu_jobs, resource_budget.MAX_MANUAL_GPU_JOBS, resource_budget.DEFAULT_MANUAL_GPU_JOBS)
-        self.manual_cpu_spin = self._manual_jobs_spin(
+        self.manual_cpu_slider, self.manual_cpu_row = self._manual_jobs_slider(
             self.settings.manual_cpu_jobs, resource_budget.MAX_MANUAL_CPU_JOBS, resource_budget.DEFAULT_MANUAL_CPU_JOBS)
         self.manual_gpu_label = QLabel()
         bind_text(self.manual_gpu_label, lambda: self.tr("AI jobs at once (manual)"))
         self.manual_cpu_label = QLabel()
         bind_text(self.manual_cpu_label, lambda: self.tr("CPU jobs at once (manual)"))
-        self.parallel_combo.currentIndexChanged.connect(self._sync_manual_enabled)
+        self.parallel_choice.selected.connect(self._sync_manual_enabled)
         self._sync_manual_enabled()
 
     def _build_engine_controls(self) -> None:
         """Separation quality (the overlap passes of the separation models) and the limit of CPU threads the engines
         may use (0 shows "All"). Right click resets each control."""
         default_quality = self.settings.default_separation_quality
-        self.quality_combo = self._choice_combo(
+        self.quality_choice = self._segmented(
             engine_options.QUALITY_CHOICES, translated_by(QUALITY_LABELS), self.settings.separation_quality)
         self.quality_label = QLabel()
         bind_text(self.quality_label, lambda: self.tr("Separation quality"))
-        for widget in (self.quality_label, self.quality_combo):
+        for widget in (self.quality_label, self.quality_choice):
             bind_tooltip(widget, self._quality_tooltip)
         enable_reset_on_right_click(
-            self.quality_combo,
-            lambda: self.quality_combo.setCurrentIndex(self.quality_combo.findData(default_quality)),
+            self.quality_choice, lambda: self.quality_choice.choose(default_quality),
             lambda: settings_label(QUALITY_LABELS[default_quality]))
-        self.threads_spin = QSpinBox()
-        self.threads_spin.setRange(0, len(device.available_cpus()))
-        self.threads_spin.setSpecialValueText(self.tr("All"))
-        self.threads_spin.setValue(self.settings.cpu_thread_limit)
+        self.threads_slider = QSlider(Qt.Orientation.Horizontal)
+        cores = len(device.available_cpus())
+        self._all_threads_step = cores + 1
+        self.threads_slider.setRange(1, self._all_threads_step)
+        self.threads_slider.setValue(self._threads_step(self.settings.cpu_thread_limit))
+        self.threads_row = self._slider_row(
+            self.threads_slider,
+            lambda step: self.tr("All") if step == self._all_threads_step else str(step))
         self.threads_label = QLabel()
         bind_text(self.threads_label, lambda: self.tr("CPU threads for the engines"))
-        for widget in (self.threads_label, self.threads_spin):
+        for widget in (self.threads_label, self.threads_row):
             bind_tooltip(widget, self._threads_tooltip)
-        enable_reset_on_right_click(self.threads_spin, lambda: self.threads_spin.setValue(0), lambda: self.tr("All"))
+        enable_reset_on_right_click(self.threads_row, lambda: self.threads_slider.setValue(self._all_threads_step),
+                                    lambda: self.tr("All"))
+
+    def _threads_step(self, thread_limit: int) -> int:
+        """The slider step of a saved limit: 1 to the number of cores, and the last step (at the right) is All, which
+        is saved as 0."""
+        return min(thread_limit, self._all_threads_step - 1) if thread_limit > 0 else self._all_threads_step
 
     def _quality_tooltip(self) -> str:
         return self.tr("How many passes the separation models make over the audio. Maximum is the most careful and the "
@@ -494,17 +588,17 @@ class SettingsDialog(QDialog):
         return self.tr("The most processor threads the engines may use, so the computer stays usable while they work. "
                        "All lets each engine pick what suits this machine.")
 
-    @staticmethod
-    def _manual_jobs_spin(value: int, maximum: int, default: int) -> QSpinBox:
-        spin = QSpinBox()
-        spin.setRange(1, maximum)
-        spin.setValue(value)
-        enable_reset_on_right_click(spin, lambda: spin.setValue(default), str(default))
-        return spin
+    def _manual_jobs_slider(self, value: int, maximum: int, default: int) -> tuple[QSlider, QWidget]:
+        slider = QSlider(Qt.Orientation.Horizontal)
+        slider.setRange(1, maximum)
+        slider.setValue(value)
+        row = self._slider_row(slider, str)
+        enable_reset_on_right_click(row, lambda: slider.setValue(default), str(default))
+        return slider, row
 
     def _sync_manual_enabled(self) -> None:
-        is_manual = self.parallel_combo.currentData() == resource_budget.MANUAL
-        for widget in (self.manual_gpu_spin, self.manual_cpu_spin, self.manual_gpu_label, self.manual_cpu_label):
+        is_manual = self.parallel_choice.current() == resource_budget.MANUAL
+        for widget in (self.manual_gpu_row, self.manual_cpu_row, self.manual_gpu_label, self.manual_cpu_label):
             widget.setEnabled(is_manual)
 
     def _parallel_tooltip(self) -> str:
@@ -527,19 +621,20 @@ class SettingsDialog(QDialog):
         language = self.language_combo.currentData()
         has_language_changed = language != self.settings.language
         self.settings.language = language
-        self.settings.color_palette = self.palette_combo.currentData()
-        self.settings.theme = self.theme_combo.currentData()
+        self.settings.color_palette = self.palette_choice.current()
+        self.settings.theme = self.theme_choice.current()
         self.settings.default_source = self.source_combo.currentData()
-        self.settings.default_lookahead = self.lookahead_spin.value()
-        self.settings.fullscreen_keyboard = self.fullscreen_combo.currentData()
-        self.settings.transcription_device = self.device_combo.currentData()
-        self.settings.separation_quality = self.quality_combo.currentData()
-        self.settings.cpu_thread_limit = self.threads_spin.value()
-        self.settings.parallel_mode = self.parallel_combo.currentData()
-        self.settings.manual_gpu_jobs = self.manual_gpu_spin.value()
-        self.settings.manual_cpu_jobs = self.manual_cpu_spin.value()
-        if self.update_mode_combo.isEnabled():
-            self.settings.update_mode = self.update_mode_combo.currentData()
+        self.settings.default_lookahead = self.lookahead_slider.value() / LOOKAHEAD_STEPS_PER_SECOND
+        self.settings.fullscreen_keyboard = self.fullscreen_choice.current()
+        self.settings.transcription_device = self.device_choice.current()
+        self.settings.separation_quality = self.quality_choice.current()
+        self.settings.cpu_thread_limit = (
+            0 if self.threads_slider.value() == self._all_threads_step else self.threads_slider.value())
+        self.settings.parallel_mode = self.parallel_choice.current()
+        self.settings.manual_gpu_jobs = self.manual_gpu_slider.value()
+        self.settings.manual_cpu_jobs = self.manual_cpu_slider.value()
+        if self.update_mode_choice.isEnabled():
+            self.settings.update_mode = self.update_mode_choice.current()
         if self.audio_input is not None:
             self.settings.input_device = self.input_device_combo.currentData()
             self.settings.input_latency_ms = self.input_latency_ms

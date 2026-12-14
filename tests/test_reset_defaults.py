@@ -141,11 +141,11 @@ def test_settings_restore_the_lookahead(qtbot, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     dialog = SettingsDialog(settings)
     qtbot.addWidget(dialog)
-    dialog.lookahead_spin.setValue(9.0)
-    with qtbot.waitSignal(dialog.lookahead_spin.valueChanged):
-        right_click(dialog.lookahead_spin.lineEdit())
-    assert dialog.lookahead_spin.value() == DEFAULT_LOOKAHEAD_SECONDS
-    assert_track(dialog.lookahead_spin)
+    dialog.lookahead_slider.setValue(90)
+    with qtbot.waitSignal(dialog.lookahead_slider.valueChanged):
+        right_click(dialog.lookahead_slider)
+    assert dialog.lookahead_slider.value() / 10 == DEFAULT_LOOKAHEAD_SECONDS
+    assert_track(dialog.lookahead_row)
 
 
 def test_a_right_click_that_is_not_from_the_mouse_does_not_reset(transport):

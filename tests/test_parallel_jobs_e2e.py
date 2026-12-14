@@ -1,8 +1,8 @@
 """Parallel jobs: the queue in automatic mode (simulated machine, read off the UI thread) and the Settings control with
 real events."""
 from job_queue_double import enqueue_stage, idle_queue, job_process
-from PySide6.QtCore import QPoint, QRect, QSettings, Qt, QThread
-from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSpinBox
+from PySide6.QtCore import QSettings, Qt, QThread
+from PySide6.QtWidgets import QApplication
 from ui_clicks import right_click
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
@@ -77,14 +77,6 @@ def test_the_scheduling_pass_never_reads_the_machine_in_the_ui_thread(qtbot, tmp
     assert reading_threads and QApplication.instance().thread() not in reading_threads
 
 
-def up_arrow_center(spin) -> QPoint:
-    option = QStyleOptionSpinBox()
-    spin.initStyleOption(option)
-    rect: QRect = spin.style().subControlRect(QStyle.ComplexControl.CC_SpinBox, option,
-                                              QStyle.SubControl.SC_SpinBoxUp, spin)
-    return rect.center()
-
-
 def make_dialog(qtbot, tmp_path) -> tuple[AppSettings, SettingsDialog]:
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     dialog = SettingsDialog(settings)
@@ -96,18 +88,18 @@ def make_dialog(qtbot, tmp_path) -> tuple[AppSettings, SettingsDialog]:
 def test_settings_start_in_automatic_with_the_slots_off(qtbot, tmp_path):
     settings, dialog = make_dialog(qtbot, tmp_path)
     assert settings.parallel_mode == budget.AUTOMATIC
-    assert dialog.parallel_combo.currentData() == budget.AUTOMATIC
-    assert not dialog.manual_gpu_spin.isEnabled() and not dialog.manual_cpu_spin.isEnabled()
+    assert dialog.parallel_choice.current() == budget.AUTOMATIC
+    assert not dialog.manual_gpu_row.isEnabled() and not dialog.manual_cpu_row.isEnabled()
 
 
-def test_settings_switches_to_manual_with_the_keyboard_edits_with_clicks_and_saves(qtbot, tmp_path):
+def test_settings_switches_to_manual_with_a_click_moves_the_slider_and_saves(qtbot, tmp_path):
     settings, dialog = make_dialog(qtbot, tmp_path)
-    dialog.parallel_combo.setFocus()
-    qtbot.keyClick(dialog.parallel_combo, Qt.Key.Key_Down)
-    assert dialog.parallel_combo.currentData() == budget.MANUAL
-    assert dialog.manual_cpu_spin.isEnabled()
-    qtbot.mouseClick(dialog.manual_cpu_spin, Qt.MouseButton.LeftButton, pos=up_arrow_center(dialog.manual_cpu_spin))
-    assert dialog.manual_cpu_spin.value() == budget.DEFAULT_MANUAL_CPU_JOBS + 1
+    qtbot.mouseClick(dialog.parallel_choice.button(budget.MANUAL), Qt.MouseButton.LeftButton)
+    assert dialog.parallel_choice.current() == budget.MANUAL
+    assert dialog.manual_cpu_row.isEnabled()
+    dialog.manual_cpu_slider.setFocus()
+    qtbot.keyClick(dialog.manual_cpu_slider, Qt.Key.Key_Right)
+    assert dialog.manual_cpu_slider.value() == budget.DEFAULT_MANUAL_CPU_JOBS + 1
     dialog.save()
     assert settings.parallel_setting == budget.ParallelSetting(
         budget.MANUAL, budget.DEFAULT_MANUAL_GPU_JOBS, budget.DEFAULT_MANUAL_CPU_JOBS + 1)
@@ -115,16 +107,16 @@ def test_settings_switches_to_manual_with_the_keyboard_edits_with_clicks_and_sav
 
 def test_right_click_restores_the_default_mode_and_slots(qtbot, tmp_path):
     _, dialog = make_dialog(qtbot, tmp_path)
-    dialog.parallel_combo.setCurrentIndex(dialog.parallel_combo.findData(budget.MANUAL))
-    dialog.manual_gpu_spin.setValue(4)
-    dialog.manual_cpu_spin.setValue(9)
-    right_click(dialog.manual_gpu_spin.lineEdit())
-    right_click(dialog.manual_cpu_spin.lineEdit())
-    assert dialog.manual_gpu_spin.value() == budget.DEFAULT_MANUAL_GPU_JOBS
-    assert dialog.manual_cpu_spin.value() == budget.DEFAULT_MANUAL_CPU_JOBS
-    right_click(dialog.parallel_combo)
-    assert dialog.parallel_combo.currentData() == budget.AUTOMATIC
-    assert not dialog.manual_gpu_spin.isEnabled()
+    qtbot.mouseClick(dialog.parallel_choice.button(budget.MANUAL), Qt.MouseButton.LeftButton)
+    dialog.manual_gpu_slider.setValue(4)
+    dialog.manual_cpu_slider.setValue(9)
+    right_click(dialog.manual_gpu_slider)
+    right_click(dialog.manual_cpu_slider)
+    assert dialog.manual_gpu_slider.value() == budget.DEFAULT_MANUAL_GPU_JOBS
+    assert dialog.manual_cpu_slider.value() == budget.DEFAULT_MANUAL_CPU_JOBS
+    right_click(dialog.parallel_choice)
+    assert dialog.parallel_choice.current() == budget.AUTOMATIC
+    assert not dialog.manual_gpu_row.isEnabled()
 
 
 def test_the_palette_has_the_parallel_jobs_action():
