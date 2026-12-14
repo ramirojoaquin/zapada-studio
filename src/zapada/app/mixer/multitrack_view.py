@@ -48,6 +48,7 @@ from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
+from zapada.app.ui.compact_bar import CompactBar
 from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton, ToggleSwitch
 from zapada.app.ui.expand_caret import ExpandCaret
 from zapada.app.ui.icons import icon
@@ -316,6 +317,23 @@ class _HeaderColumn(QWidget):
 DEFAULT_CHORD_OPTIONS = (DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE, False)
 
 
+class MultitrackBar(CompactBar):
+    """Top bar of the multitrack: when it does not fit, first the lane height control goes away and then the track
+    count, so the bar never widens the window. The lanes keep the height they had."""
+
+    lane_height_controls: tuple[QWidget, ...] = ()
+    track_count_label: QWidget | None = None
+
+    def compact_level_count(self) -> int:
+        return 3
+
+    def apply_compact_level(self, level: int) -> None:
+        for control in self.lane_height_controls:
+            control.setVisible(level < 1)
+        if self.track_count_label is not None:
+            self.track_count_label.setVisible(level < 2)
+
+
 class MultitrackView(QWidget):
     """Bar, headers and canvas of the multitrack. It emits what the person asks for."""
 
@@ -406,15 +424,16 @@ class MultitrackView(QWidget):
     # Construction ----------------------------------------------------------------------------------------------
 
     def _build_top_bar(self) -> QWidget:
-        bar = QFrame()
+        bar = MultitrackBar()
         bar.setObjectName("MultitrackBar")
         bar.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.title_label = QLabel()
         self.title_label.setObjectName("TrackName")
         self.count_label = make_caption("")
-        self.hint_label = make_caption(lambda: translate(
+        self.hint_label = ElidedLabel()
+        self.hint_label.setObjectName("Muted")
+        bind_text(self.hint_label, lambda: translate(
             "Multitrack", 'Double-click a lane or "Open" to see it in its viewer'))
-        self.hint_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
         self.height_slider = QSlider(Qt.Orientation.Horizontal)
         self.height_slider.setRange(MIN_LANE_HEIGHT, MAX_LANE_HEIGHT)
@@ -468,6 +487,8 @@ class MultitrackView(QWidget):
                                     lambda: translate("Multitrack", "closed"))
         enable_reset_on_right_click(self.follow_chip, lambda: self.follow_chip.setChecked(True),
                                     lambda: translate("Multitrack", "on"))
+        bar.lane_height_controls = (self.height_caption, self.height_slider, self.height_label)
+        bar.track_count_label = self.count_label
         return bar
 
     def _key_name(self) -> str:

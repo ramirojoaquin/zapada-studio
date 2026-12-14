@@ -7,6 +7,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.controls import ElidedButton
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.lyrics.sources import SOURCE_LRC, SOURCE_LRCLIB, SOURCE_PASTED, SOURCE_WHISPER
@@ -85,7 +86,7 @@ class LyricsSourceSection(QWidget):
 
     @staticmethod
     def _button(text, tooltip) -> QPushButton:
-        button = QPushButton()
+        button = ElidedButton()
         bind_text(button, text)
         bind_tooltip(button, tooltip)
         return button

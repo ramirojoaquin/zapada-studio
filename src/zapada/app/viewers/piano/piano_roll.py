@@ -58,7 +58,7 @@ SOURCE_LABEL_MARGIN = 4.0
 LABEL_FONT_SIZE = 10  # pixels: the time labels of the header and the source names over the keyboard
 HEADER_HEIGHT = 18
 DEFAULT_WINDOW_SECONDS = 8.0
-ROLL_MINIMUM_HEIGHT = 100
+ROLL_MINIMUM_HEIGHT = 40
 DASH_LENGTH = 4.0
 DASH_GAP = 2.0
 

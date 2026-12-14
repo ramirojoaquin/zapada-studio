@@ -21,7 +21,9 @@ from test_stage_e2e import (  # noqa: F401
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.tasks.sound_packs import format_size
+from zapada.app.ui.icons import icon as themed_icon
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT
+from zapada.app.work.stage_bars import ViewerBar
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool")
@@ -142,3 +144,22 @@ def test_settings_lists_the_packs_with_their_size_and_a_download_button(qtbot, w
     assert [job.arguments for job in jobs] == [["install-sounds", "woodwinds"]]
     assert rows["woodwinds"].status_label.text() == "Downloading..." and not rows["woodwinds"].button.isEnabled()
     window.queue.cancel(jobs[0])
+
+
+def test_the_view_as_chip_keeps_only_its_icon_when_it_repeats_the_part_or_the_viewer(qtbot):
+    viewer_bar = ViewerBar()
+    qtbot.addWidget(viewer_bar)
+    viewer_bar.resize(900, 40)
+    viewer_bar.show()
+    icon = themed_icon("ph.music-notes")
+    viewer_bar.set_part("Piano", icon)
+    viewer_bar.set_viewer("Piano", icon)
+    viewer_bar.set_read_as("Piano", icon)
+    assert viewer_bar.read_as_button.is_icon_only()
+    assert viewer_bar.read_as_button.shown_tooltip().startswith("Piano")
+    with qtbot.waitSignal(viewer_bar.read_as_requested):
+        click(viewer_bar.read_as_button)
+
+    viewer_bar.set_read_as("Flute", icon)
+    assert not viewer_bar.read_as_button.is_icon_only()
+    assert viewer_bar.read_as_button.text() == "Flute"

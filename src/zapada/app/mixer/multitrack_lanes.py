@@ -33,6 +33,9 @@ WAVE_ALPHA_STRIP = 0.22
 MUTED_LANE_OPACITY = 0.38
 STRIP_OTHER_OPACITY = 0.6
 STRIKE_SECONDS = 0.12
+# Height of a line of the small text: closer drum rows do not label every row.
+DRUM_LABEL_LINE_HEIGHT = 13.0
+DRUM_LABEL_PRIORITY = tuple(DRUM_LANES.index(name) for name in ("kick", "snare", "hihat", "crash", "ride", "toms"))
 DRUM_FULL_VELOCITY = 110
 STATE_TEXT_LEFT = 14.0
 BUTTON_HEIGHT = 22.0
@@ -42,6 +45,19 @@ STRUM_FILL_ALPHA = 0.16
 STRUM_EDGE_ALPHA = 0.85
 DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
                    "kick": "kick"}
+
+
+def labeled_drum_rows(rows: int, row_height: float) -> list[int]:
+    """The drum rows that carry their label, in row order: all of them when a text line fits in a row; closer rows
+    keep the most useful drums first (kick, snare, hi-hat, ...) as long as a label stays one text line away from the
+    labels already kept, so no label covers another."""
+    priority = [row for row in DRUM_LABEL_PRIORITY if row < rows] + [row for row in range(rows)
+                                                                   if row not in DRUM_LABEL_PRIORITY]
+    kept: list[int] = []
+    for row in priority:
+        if all(abs(row - other) * row_height >= DRUM_LABEL_LINE_HEIGHT for other in kept):
+            kept.append(row)
+    return sorted(kept)
 
 
 @dataclass(frozen=True)
@@ -389,7 +405,8 @@ class LanePaintingMixin:
         if row_height < 7:
             return
         label_height = min(row_height, 14.0)
-        for row, name in enumerate(DRUM_LANES):
+        for row in labeled_drum_rows(len(DRUM_LANES), row_height):
+            name = DRUM_LANES[row]
             middle = rect.y() + pad + row * row_height + row_height / 2
             label = lane_label(name)
             batch.add_rect(rect.x(), middle - label_height / 2, self._text_width(self._small, label) + 12.0,

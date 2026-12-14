@@ -136,13 +136,29 @@ def test_the_ukulele_lights_the_sounding_strum():
 
 
 def test_compact_leaves_only_the_fingerboard():
-    viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52], [0, 0])
+    viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52, 57, 60, 64, 48], [0, 0, 0, 0, 0, 1.0])
     viewer.set_compact(True)
     render(viewer, 0.5)
     assert viewer.lane_rect() is None and viewer.panel_width() == 0
     viewer.set_compact(False)
     render(viewer, 0.5)
     assert viewer.lane_rect() is not None and viewer.panel_width() > 0
+
+
+def test_a_guitar_part_without_chords_gives_the_panel_width_to_the_fingerboard():
+    instrument = CATALOG.get("guitar")
+    neck = instrument_neck(instrument)
+    melody = np.array([parse_note("E4"), parse_note("G4")])
+    starts = np.array([0.0, 1.0])
+    notes = build_fretted_notes(starts, starts + 0.9, melody, instrument, 0, neck)
+    viewer = OffscreenStringViewer(GUITAR_KIND)
+    viewer.set_string_scene(StringScene(notes, neck.tuning, 0, neck.frets, False))
+    render(viewer, 0.5)
+    assert viewer.panel_width() == 0
+    assert viewer.board(0).right > WIDTH - 100
+    chords = fretted_viewer(GUITAR_KIND, "guitar", [45, 52, 57, 60, 64, 48], [0, 0, 0, 0, 0, 1.0])
+    render(chords, 0.5)
+    assert chords.panel_width() > 0
 
 
 def test_the_fret_window_keeps_the_nut_if_there_is_an_open_string():
@@ -203,7 +219,7 @@ def test_the_sounding_string_is_painted_from_the_pressed_fret_to_the_bridge_and_
         assert is_accent(image.pixelColor(round(board.fret_line_x(board.count)) - 2, y))
         if fret:
             # On the other side of the finger the string stays gray.
-            assert not is_accent(image.pixelColor(round(start) - 70, y))
+            assert not is_accent(image.pixelColor(round(start) - 100, y))
     silent = [string for string in range(6) if string not in {int(value) for value in notes.strings}]
     assert not is_accent(image.pixelColor(round(board.nut) + 200, round(board.string_ys[silent[0]])))
 

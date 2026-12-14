@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.ui.controls import ElidedLabel, ShrinkableComboBox
+
 
 @dataclass(frozen=True)
 class CutText:
@@ -88,6 +90,8 @@ def find_cut_texts(top: QWidget) -> list[CutText]:
     for widget in top.findChildren(QWidget):
         if not widget.isVisibleTo(top) or not widget.isVisible() or widget.width() <= 0:
             continue
+        if isinstance(widget, ElidedLabel | ShrinkableComboBox):
+            continue  # they elide their text with an ellipsis by design, to never widen the window
         if isinstance(widget, QLabel):
             cut = label_cut(widget)
         elif isinstance(widget, QComboBox):

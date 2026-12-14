@@ -12,7 +12,7 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QVBoxLayout, QWidget
 
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
@@ -32,6 +32,7 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.ui.resize_handle import ThemedSplitter
+from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.app.viewers.note_choice_options import NoteChoiceController
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.song_viewers import SongViewers
@@ -236,11 +237,9 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         return str(self.work_document.get("title") or self.paths.root.name) if self.paths is not None else ""
 
     @staticmethod
-    def _scrollable(panel: QWidget) -> QScrollArea:
+    def _scrollable(panel: QWidget) -> VerticalScrollArea:
         """The Work panel has many sections: with a short window it scrolls instead of widening the window."""
-        area = QScrollArea()
-        area.setWidgetResizable(True)
-        area.setFrameShape(QFrame.Shape.NoFrame)
+        area = VerticalScrollArea()
         area.setWidget(panel)
         return area
 

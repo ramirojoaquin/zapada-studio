@@ -23,6 +23,16 @@ class VerticalScrollArea(QScrollArea):
         width = content.minimumSizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2 * self.frameWidth()
         return QSize(max(base.width(), width), base.height())
 
+    def sizeHint(self) -> QSize:
+        """The width the content asks for now: QScrollArea keeps the size hint the content had when it was first
+        measured, before its rows existed, and a panel with a long row opened narrower than its content."""
+        content = self.widget()
+        base = super().sizeHint()
+        if content is None:
+            return base
+        width = content.sizeHint().width() + self.verticalScrollBar().sizeHint().width() + 2 * self.frameWidth()
+        return QSize(max(base.width(), width), base.height())
+
     def setWidget(self, widget: QWidget) -> None:
         super().setWidget(widget)
         widget.installEventFilter(self)

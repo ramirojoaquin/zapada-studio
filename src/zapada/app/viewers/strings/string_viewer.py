@@ -146,6 +146,8 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.status = ""
         self.labels = FINGERS
         self._chord_key: Key | None = None
+        self._panel_notes: StringNotes | None = None
+        self._has_chords = False
         self._chord_style = "names"
         self._is_chord_simplified = False
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
@@ -245,7 +247,21 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         return self.is_compact or self.layout_height() < MIN_FULL_HEIGHT
 
     def panel_width(self) -> float:
-        return 0.0 if self.shows_compact() or self.width() < MIN_PANEL_WIDTH else PANEL_WIDTH
+        if self.shows_compact() or self.width() < MIN_PANEL_WIDTH or not self.has_panel_content():
+            return 0.0
+        return PANEL_WIDTH
+
+    def has_panel_content(self) -> bool:
+        """Whether the panel can ever show something. The chord panel of a guitar or ukulele part that has no chord
+        (and no suggested strum) would stay empty all along, so the fingerboard takes its width instead."""
+        notes = self.scene.notes
+        if self.kind not in (GUITAR_KIND, UKULELE_KIND) or len(self.scene.strums):
+            return True
+        if self._panel_notes is not notes:
+            self._panel_notes = notes
+            self._has_chords = any(read_chord_of(notes.event_pitches(event)) is not None
+                                   for event in range(len(notes.event_starts)))
+        return self._has_chords
 
     def lane_rect(self) -> QRectF | None:
         """The bottom lane (without its title), or None in compact and in Falling (the roll goes on top)."""
