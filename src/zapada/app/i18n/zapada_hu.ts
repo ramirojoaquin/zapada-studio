@@ -9519,8 +9519,8 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Hallgatás: eredeti, MIDI, mindkettő</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Hallgatás: minden eredeti vagy minden MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

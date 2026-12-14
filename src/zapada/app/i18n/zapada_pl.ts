@@ -9563,8 +9563,8 @@ Istniejące utwory nie są przenoszone.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Słuchaj: oryginał, MIDI, oba</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Odsłuch: całość oryginalna lub całość MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

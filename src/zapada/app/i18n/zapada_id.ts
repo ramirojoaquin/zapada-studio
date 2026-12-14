@@ -9519,8 +9519,8 @@ Karya yang sudah ada tidak dipindahkan.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Dengarkan: asli, MIDI, keduanya</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Dengarkan: semua asli atau semua MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

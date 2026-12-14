@@ -9541,8 +9541,8 @@ As obras existentes não são movidas.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Ouvir: original, MIDI, ambos</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Ouvir: tudo original ou tudo MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

@@ -9519,8 +9519,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>ฟัง: ต้นฉบับ MIDI ทั้งสอง</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>ฟัง: ต้นฉบับทั้งหมดหรือ MIDI ทั้งหมด</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

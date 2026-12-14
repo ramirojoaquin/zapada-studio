@@ -9563,8 +9563,8 @@ Stávající díla se nepřesouvají.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Poslech: originál, MIDI, obojí</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Poslech: vše originál, nebo vše MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

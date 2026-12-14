@@ -9519,8 +9519,8 @@ Các bài có sẵn không bị di chuyển.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Nghe: bản gốc, MIDI, cả hai</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Nghe: tất cả bản gốc hoặc tất cả MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

@@ -9563,8 +9563,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Слухати: оригінал, MIDI, обидва</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Прослуховування: усе оригінал або все MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

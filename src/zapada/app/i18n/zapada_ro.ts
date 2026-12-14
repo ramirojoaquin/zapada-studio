@@ -9563,8 +9563,8 @@ Lucrările existente nu se mută.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Ascultă: original, MIDI, ambele</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Ascultare: totul original sau totul MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

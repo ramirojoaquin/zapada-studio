@@ -9541,8 +9541,8 @@ Eksisterende verk flyttes ikke.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Lytt: original, MIDI, begge</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Lytt: alt original eller alt MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

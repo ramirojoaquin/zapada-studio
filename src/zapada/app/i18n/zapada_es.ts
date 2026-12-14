@@ -9530,11 +9530,6 @@ Las obras que ya existen no se mueven.</translation>
         <translation>Ir al final</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Escuchar: original, MIDI, ambos</translation>
-    </message>
-    <message>
         <location filename="../shortcuts.py" line="65"/>
         <source>Mute or unmute</source>
         <translation>Silenciar o no</translation>
@@ -9703,6 +9698,11 @@ Las obras que ya existen no se mueven.</translation>
         <location filename="../shortcuts.py" line="15"/>
         <source>Harmony</source>
         <translation>Armonía</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="63"/>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Escuchar: todo original o todo MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="79"/>

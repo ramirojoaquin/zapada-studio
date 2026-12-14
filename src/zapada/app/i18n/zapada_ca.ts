@@ -9541,8 +9541,8 @@ Les obres existents no es mouen.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Escolta: original, MIDI, tots dos</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Escoltar: tot original o tot MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

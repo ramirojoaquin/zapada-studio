@@ -9519,8 +9519,8 @@ Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Dinle: özgün, MIDI, ikisi</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Dinle: tümü özgün veya tümü MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

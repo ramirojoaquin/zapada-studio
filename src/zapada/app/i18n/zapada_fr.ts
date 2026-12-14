@@ -9541,8 +9541,8 @@ Les œuvres existantes ne sont pas déplacées.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Écoute : original, MIDI, les deux</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Écoute : tout en original ou tout en MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>

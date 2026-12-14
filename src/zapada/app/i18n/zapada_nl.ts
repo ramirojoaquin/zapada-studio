@@ -9541,8 +9541,8 @@ Bestaande werken worden niet verplaatst.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="63"/>
-        <source>Listen: original, MIDI, both</source>
-        <translation>Luisteren: origineel, MIDI, beide</translation>
+        <source>Listen: all original or all MIDI</source>
+        <translation>Beluisteren: alles origineel of alles MIDI</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="65"/>
