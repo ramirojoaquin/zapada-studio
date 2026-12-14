@@ -81,6 +81,31 @@ def test_cancel_restores_the_theme_and_palette_chosen_with_the_segments(dialog):
     assert theme.theme_choice() == theme.DARK and theme.active_palette() == color_palettes.STANDARD
 
 
+def test_high_contrast_switch_saves_and_switches_the_theme_and_cancel_restores_it(qtbot, settings, dark_theme):
+    revision = theme.revision()
+    try:
+        saved = SettingsDialog(settings)
+        qtbot.addWidget(saved)
+        saved.show()
+        assert not theme.is_high_contrast() and not settings.high_contrast
+        click(saved.high_contrast_switch)
+        assert saved.high_contrast_switch.isChecked() and theme.is_high_contrast()
+        assert theme.revision() > revision
+        saved.save()
+        assert settings.high_contrast is True
+        assert theme.is_high_contrast()
+
+        cancelled = SettingsDialog(settings)
+        qtbot.addWidget(cancelled)
+        cancelled.show()
+        click(cancelled.high_contrast_switch)
+        assert not theme.is_high_contrast()
+        cancelled.reject()
+        assert theme.is_high_contrast() and settings.high_contrast is True
+    finally:
+        theme.apply_high_contrast(False)
+
+
 def test_every_setting_has_a_help_line(dialog):
     captions = [label for label in dialog.findChildren(QLabel) if label.objectName() == "Caption"]
     assert len([label for label in captions if label.text()]) >= 14
