@@ -250,10 +250,12 @@ class WorkCardDelegate(QStyledItemDelegate):
             return f"{kind}  ·  {status} {format_percent(fraction)}"
         if entry.sources:
             transcribed = ", ".join(entry.sources)
-        elif entry.track_count:
-            transcribed = translate("LibraryView", "%n transcribed tracks", None, entry.track_count)
-        else:
+        elif not entry.transcribed_track_count:
             transcribed = translate("LibraryView", "not transcribed yet")
+        elif entry.has_separated_tracks:
+            transcribed = translate("LibraryView", "%n tracks", None, entry.track_count)
+        else:
+            transcribed = translate("LibraryView", "%n transcribed tracks", None, entry.track_count)
         return f"{kind}  ·  {transcribed}"
 
     @staticmethod
