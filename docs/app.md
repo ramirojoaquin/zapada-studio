@@ -1251,7 +1251,7 @@ There is no menu bar: the Edit group lives in the palette (`Ctrl+K`) and in this
 | Reset fine tuning | Reset fine tuning | `Ctrl+Shift+0` |
 | Go to the start | Go to start | `Home` |
 | Go to the end | Go to end | `End` |
-| Listen: original, MIDI | Listen: original, MIDI | `A` |
+| Listen: all original or all MIDI | Listen: all original or all MIDI | `A` |
 | Mute or unmute | Mute or unmute | `Ctrl+M` |
 
 ### Markers and loops
