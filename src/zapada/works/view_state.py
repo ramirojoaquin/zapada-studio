@@ -46,6 +46,17 @@ DEFAULT_SPLIT_SIZES = (1, 1)
 # Heights remembered in the app settings per roll mode: video, viewers and, within the piano viewer, the two parts in
 # the mode's order (scroll: keyboard and notes; falling: notes and keyboard).
 STAGE_SIZE_COUNT = 4
+# Resizable boundaries remembered per work (`stage.part_shares`): the video against the viewers and, inside a viewer,
+# the boundary between its parts, each one as the share the part named below takes of the length it divides. Absent
+# means the default proportion. `video`: the video of the height of video and viewers; `piano`: the keyboard of the
+# height of the piano viewer; `voice`: the roll of the width of the roll and the karaoke; `<viewer>`: in the string and
+# fingering viewers the lane of the viewer's height in Scroll; `<viewer>:falling`: the roll on top of the string and
+# fingering viewers, or the kit of the drums, of the height in Falling; `drum-kit:kit-width`: the kit drawing of the
+# width in the lanes.
+PART_SHARE_VIDEO = "video"
+FALLING_PART_SUFFIX = ":falling"
+DRUM_KIT_WIDTH_SHARE = "drum-kit:kit-width"
+MIN_PART_SHARE, MAX_PART_SHARE = 0.05, 0.95
 
 
 STRING_LABEL_MODES = ("fingers", "notes", "intervals")
@@ -55,6 +66,10 @@ STRUM_PATTERNS = ("suggested", "down", "alternate")
 MAX_CAPO_FRET = 12
 CAPO_VIEWERS = ("guitar", "ukulele")  # the viewers that use the work's capo
 MAX_POSITION = 12
+
+
+PART_SHARE_KEYS = (PART_SHARE_VIDEO, *VIEWERS, *(viewer + FALLING_PART_SUFFIX for viewer in VIEWERS),
+                   DRUM_KIT_WIDTH_SHARE)
 
 
 class ViewStateError(CodedError):
@@ -243,6 +258,15 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
     return parsed
 
 
+def _parse_part_shares(raw: object) -> dict[str, float]:
+    """`stage.part_shares`: boundary -> share, a number from 0.05 to 0.95 of a known boundary."""
+    if not isinstance(raw, dict) or not all(
+            key in PART_SHARE_KEYS and isinstance(share, (int, float)) and not isinstance(share, bool)
+            and MIN_PART_SHARE <= share <= MAX_PART_SHARE for key, share in raw.items()):
+        raise ViewStateError("view-field-invalid", field="stage.part_shares", value=repr(raw))
+    return {key: float(share) for key, share in raw.items()}
+
+
 def _parse_stage(document: dict) -> tuple[tuple[StageSlot, ...], tuple[int, int], str, ViewerOptions]:
     stage = document.get("stage", {})
     if not isinstance(stage, dict):
@@ -315,6 +339,8 @@ class ViewSettings:
     chord_capo: int = 0  # one capo per work: the chord sheet's, the guitar's and the ukulele's; 0, no capo
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
+    # The boundaries the person moved (`PART_SHARE_KEYS`), each one as a share; without an entry, the default.
+    part_shares: dict[str, float] = field(default_factory=dict)
     tablature_instrument: str = ""  # sheet the tablature reads with; empty, the part's (or the guitar's)
     # Options of each viewer (the string, fingering, drums, voice and staff ones); without an entry, the defaults.
     viewer_options: ViewerOptions = field(default_factory=dict)
@@ -412,6 +438,7 @@ def parse_view_document(document: dict) -> ViewSettings:
     if not isinstance(open_part_track, str):
         raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
     read_as = _parse_read_as(_object_field(document, "stage", "stage").get("read_as", {}))
+    part_shares = _parse_part_shares(_object_field(document, "stage", "stage").get("part_shares", {}))
     mixer = _object_field(multitrack, "mixer", "stage.multitrack.mixer")
     is_mixer_open = mixer.get("open", False)
     is_mixer_maximized = mixer.get("maximized", False)
@@ -427,7 +454,7 @@ def parse_view_document(document: dict) -> ViewSettings:
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, chord_source=chord_source, chord_style=chord_style,
                         is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots,
-                        split_sizes=split_sizes,
+                        split_sizes=split_sizes, part_shares=part_shares,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
                         open_part_track=open_part_track, read_as=read_as, is_mixer_open=is_mixer_open,
                         mixer_height=mixer_height,
@@ -452,6 +479,7 @@ def build_view_document(settings: ViewSettings) -> dict:
                    "simplified": settings.is_chord_simplified, "capo": settings.chord_capo},
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
+                  "part_shares": {key: round(share, 4) for key, share in settings.part_shares.items()},
                   "tablature_instrument": settings.tablature_instrument,
                   "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
                                      if values},

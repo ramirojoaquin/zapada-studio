@@ -8,14 +8,16 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import QFrame, QSplitter, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QStackedWidget, QVBoxLayout, QWidget
 
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES
 from zapada.app.ui.controls import RestorePartButton
+from zapada.app.ui.resize_handle import ThemedSplitter
 from zapada.app.viewers.drums.drum_viewer import DrumWidget
 from zapada.app.viewers.note_choice_options import NoteChoiceOptions
 from zapada.app.viewers.notes_modes import NotesModeOptions, NotesModes
+from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, MAIN_PART, PartHandle, PartSplitScene
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
@@ -57,8 +59,12 @@ from zapada.instruments.keyboard_geometry import ManualAlignment, VideoRect, fit
 from zapada.works.view_state import (
     DEFAULT_PARTS_VISIBLE,
     DEFAULT_ROLL_MODE,
+    DEFAULT_SPLIT_SIZES,
     DEFAULT_STAGE_SLOTS,
+    DRUM_KIT_WIDTH_SHARE,
+    FALLING_PART_SUFFIX,
     NOTES_VIEWERS,
+    PART_SHARE_VIDEO,
     STAGE_SIZE_COUNT,
     VIEWERS,
     StageSlot,
@@ -91,6 +97,7 @@ class ViewerPane(QFrame):
         layout.setSpacing(0)
         layout.addWidget(self.bar)
         layout.addWidget(body, 1)
+        self.part_handle = PartHandle(body) if isinstance(body, PartSplitScene) else None
 
 
 class Stage(QWidget):
@@ -112,6 +119,7 @@ class Stage(QWidget):
     back_to_my_part_requested = Signal(str)
     split_requested = Signal()
     split_moved = Signal()
+    layout_changed = Signal()
     all_parts_requested = Signal()
     restore_requested = Signal(str)
     viewer_restore_requested = Signal()
@@ -160,9 +168,7 @@ class Stage(QWidget):
         self.floating_keyboard.geometry_committed.connect(self._on_floating_committed)
         self.video_frame.close_requested.connect(lambda: self.close_requested.emit("video"))
         self.score_view.close_requested.connect(lambda: self.viewer_close_requested.emit(STAFF_VIEWER))
-        self.piano_splitter = QSplitter(Qt.Orientation.Vertical)
-        self.piano_splitter.setChildrenCollapsible(False)
-        self.piano_splitter.setHandleWidth(6)
+        self.piano_splitter = ThemedSplitter(Qt.Orientation.Vertical)
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:
             self.piano_splitter.addWidget(self._piano_widgets[name])
@@ -219,15 +225,11 @@ class Stage(QWidget):
             pane.bar.split_requested.connect(self.split_requested)
             pane.bar.close_requested.connect(lambda name=viewer: self.viewer_close_requested.emit(name))
             pane.bar.all_parts_requested.connect(self.all_parts_requested)
-        self.viewer_splitter = QSplitter(Qt.Orientation.Vertical)
-        self.viewer_splitter.setChildrenCollapsible(False)
-        self.viewer_splitter.setHandleWidth(6)
+        self.viewer_splitter = ThemedSplitter(Qt.Orientation.Vertical)
         for viewer in VIEWERS:
             self.viewer_splitter.addWidget(self.panes[viewer])
         self.viewer_splitter.splitterMoved.connect(lambda _position, _index: self.split_moved.emit())
-        self.splitter = QSplitter(Qt.Orientation.Vertical)
-        self.splitter.setChildrenCollapsible(False)
-        self.splitter.setHandleWidth(6)
+        self.splitter = ThemedSplitter(Qt.Orientation.Vertical)
         self.splitter.addWidget(self.video_frame)
         self.splitter.addWidget(self.viewer_splitter)
         layout = QVBoxLayout(self)
@@ -245,8 +247,17 @@ class Stage(QWidget):
         self.fullscreen_keyboard = KEYBOARD_OVER_VIDEO
         self.frame_size = DEFAULT_FRAME_SIZE
         self.video_frame.resized.connect(self.update_video_rect)
-        self.splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
-        self.piano_splitter.splitterMoved.connect(lambda _position, _index: self.update_video_rect())
+        self.part_shares: dict[str, float] = {}
+        self.splitter.splitterMoved.connect(self._on_video_split_moved)
+        self.splitter.handle_reset_requested.connect(self._reset_video_split)
+        self.piano_splitter.splitterMoved.connect(self._on_piano_split_moved)
+        self.piano_splitter.handle_reset_requested.connect(self._reset_piano_split)
+        self.viewer_splitter.handle_reset_requested.connect(self._reset_viewer_split)
+        self.voice_panel.splitterMoved.connect(lambda _position, _index: self.layout_changed.emit())
+        self.voice_panel.handle_reset_requested.connect(self._reset_voice_split)
+        for pane in self.panes.values():
+            if pane.part_handle is not None:
+                pane.part_handle.shares_changed.connect(lambda name=pane.viewer: self._on_canvas_shares_changed(name))
         self.apply_sizes(DEFAULT_SIZES["scroll"])
         self._apply_visibility()
 
@@ -384,9 +395,98 @@ class Stage(QWidget):
         self.update()
 
     def apply_sizes(self, sizes: list[int]) -> None:
-        sizes = sizes if len(sizes) == STAGE_SIZE_COUNT else DEFAULT_SIZES[self.roll_mode]
+        """Sets the heights (the app's), except those of the boundaries this work remembers (`part_shares`)."""
+        sizes = list(sizes if len(sizes) == STAGE_SIZE_COUNT else DEFAULT_SIZES[self.roll_mode])
+        video_share = self.part_shares.get(PART_SHARE_VIDEO)
+        if video_share is not None:
+            sizes[:2] = self._divide(sizes[0] + sizes[1], video_share)
+        piano_share = self.part_shares.get(PIANO_VIEWER)
+        if piano_share is not None:
+            keyboard, notes = self._divide(sizes[2] + sizes[3], piano_share)
+            sizes[2:] = [keyboard, notes] if PIANO_PART_ORDER[self.roll_mode][0] == "keyboard" else [notes, keyboard]
         self.splitter.setSizes(sizes[:2])
         self.piano_splitter.setSizes(sizes[2:])
+
+    @staticmethod
+    def _divide(total: int, first_share: float) -> list[int]:
+        first = round(total * first_share)
+        return [first, total - first]
+
+    # Boundaries the person moved: remembered per work (`part_shares`, see `works.view_state`) and given back on open.
+
+    def set_part_shares(self, shares: Mapping[str, float]) -> None:
+        """The boundaries a work remembers: the viewers' parts take theirs and the voice panel its split; the video
+        and the piano take theirs in the next `apply_sizes`."""
+        self.part_shares = dict(shares)
+        self.voice_panel.set_roll_share(self.part_shares.get(VOICE_VIEWER))
+        for viewer, pane in self.panes.items():
+            if pane.part_handle is not None:
+                pane.body.set_part_shares({spot: self.part_shares[key] for spot, key in self._spot_keys(viewer).items()
+                                           if key in self.part_shares})
+
+    def part_shares_to_save(self) -> dict[str, float]:
+        """What the person moved, to write in view.json."""
+        shares = dict(self.part_shares)
+        voice_share = self.voice_panel.chosen_roll_share
+        if voice_share is not None:
+            shares[VOICE_VIEWER] = voice_share
+        return shares
+
+    @staticmethod
+    def _spot_keys(viewer: str) -> dict[str, str]:
+        """The key in `part_shares` of each boundary a viewer draws itself."""
+        keys = {MAIN_PART: viewer, FALLING_PART: viewer + FALLING_PART_SUFFIX}
+        if viewer == DRUM_VIEWER:
+            keys = {FALLING_PART: viewer + FALLING_PART_SUFFIX, KIT_WIDTH_PART: DRUM_KIT_WIDTH_SHARE}
+        return keys
+
+    def _on_canvas_shares_changed(self, viewer: str) -> None:
+        """A part handle of a viewer was released or reset: its shares replace the ones remembered."""
+        keys = self._spot_keys(viewer)
+        for key in keys.values():
+            self.part_shares.pop(key, None)
+        for spot, share in self.panes[viewer].body.part_shares.items():
+            if spot in keys:
+                self.part_shares[keys[spot]] = share
+        self.layout_changed.emit()
+
+    def _on_video_split_moved(self) -> None:
+        video_size, viewers_size = self.splitter.sizes()
+        if self.is_part_shown("video") and self.slots and video_size > 0 and viewers_size > 0:
+            self.part_shares[PART_SHARE_VIDEO] = video_size / (video_size + viewers_size)
+        self.update_video_rect()
+        self.layout_changed.emit()
+
+    def _on_piano_split_moved(self) -> None:
+        sizes = dict(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(), strict=False))
+        if all(self.is_part_shown(name) for name in PIANO_PARTS) and all(size > 0 for size in sizes.values()):
+            self.part_shares[PIANO_VIEWER] = sizes["keyboard"] / (sizes["keyboard"] + sizes["roll"])
+        self.update_video_rect()
+        self.layout_changed.emit()
+
+    def _reset_video_split(self, _index: int) -> None:
+        """Double click on the handle under the video: back to the default proportion of the video and the viewers."""
+        self.part_shares.pop(PART_SHARE_VIDEO, None)
+        video, viewers = DEFAULT_SIZES[self.roll_mode][:2]
+        self.splitter.reset_sizes((video / (video + viewers), viewers / (video + viewers)), SPLIT_REFERENCE_HEIGHT)
+        self.update_video_rect()
+        self.layout_changed.emit()
+
+    def _reset_piano_split(self, _index: int) -> None:
+        self.part_shares.pop(PIANO_VIEWER, None)
+        first, second = DEFAULT_SIZES[self.roll_mode][2:]
+        self.piano_splitter.reset_sizes((first / (first + second), second / (first + second)), SPLIT_REFERENCE_HEIGHT)
+        self.update_video_rect()
+        self.layout_changed.emit()
+
+    def _reset_viewer_split(self, _index: int) -> None:
+        self.apply_split_sizes(DEFAULT_SPLIT_SIZES)
+        self.split_moved.emit()
+
+    def _reset_voice_split(self, _index: int) -> None:
+        self.part_shares.pop(VOICE_VIEWER, None)
+        self.voice_panel.set_roll_share(None)
+        self.layout_changed.emit()
 
     def set_parts_visible(self, visibility: Mapping[str, bool]) -> None:
         """Shows or hides the video, the keyboard or the notes. The piano viewer comes back with both of its parts

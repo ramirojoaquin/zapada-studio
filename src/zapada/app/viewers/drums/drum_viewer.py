@@ -23,7 +23,7 @@ import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QRectF
+from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
@@ -31,6 +31,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit, velocity_share
+from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_window import falling_lookahead
@@ -58,6 +59,8 @@ LABEL_COLUMN_WIDTH = 84
 # The kit goes left of the labels with the proportion of its drawing, without going over this fraction of the width.
 KIT_MIN_WIDTH = 120.0
 KIT_MAX_SHARE = 0.4
+KIT_MAX_DRAGGED_SHARE = 0.6  # what the kit can take of the width or (KIT_MAX_HEIGHT_SHARE) of the height when dragged
+KIT_MAX_HEIGHT_SHARE = 0.7
 KIT_IMAGE_KEY = "drums.kit"
 RULER_HEIGHT = 22
 LANE_MARGIN = 6
@@ -196,7 +199,7 @@ def count_marks(measure_times: np.ndarray, start: float, end: float,
     return marks
 
 
-class DrumScene(ScrollingScene):
+class DrumScene(ScrollingScene, PartSplitScene):
     """Drum lanes or staff with the hits passing the playhead. Not a widget."""
 
     min_window_seconds = 1.5
@@ -261,8 +264,29 @@ class DrumScene(ScrollingScene):
         """The height of the kit at the bottom in Falling (0 if hidden)."""
         if not self.is_kit_visible:
             return 0.0
+        share = self.part_shares.get(FALLING_PART)
+        if share is not None:
+            return min(max(FALLING_KIT_MIN_HEIGHT, self.height() * share), self.height() * KIT_MAX_HEIGHT_SHARE)
         return min(self.height() * 0.5, max(FALLING_KIT_MIN_HEIGHT, min(FALLING_KIT_MAX_HEIGHT,
                                                                          self.height() * FALLING_KIT_SHARE)))
+
+    def part_spot(self) -> PartSpot | None:
+        """The boundary of the kit: its top edge in Falling, its right edge (the label column's left) in the lanes."""
+        if not self.is_kit_visible:
+            return None
+        if self.is_falling():
+            height = float(self.height())
+            lowest = height * (1.0 - KIT_MAX_HEIGHT_SHARE)
+            highest = height - FALLING_KIT_MIN_HEIGHT
+            if highest <= lowest:
+                return None
+            return PartSpot(FALLING_PART, Qt.Orientation.Vertical, height - self.falling_kit_height(), lowest, highest,
+                            lambda position: (height - position) / height)
+        width = float(self.width())
+        if width * KIT_MAX_DRAGGED_SHARE <= KIT_MIN_WIDTH:
+            return None
+        return PartSpot(KIT_WIDTH_PART, Qt.Orientation.Horizontal, self.kit_width(), KIT_MIN_WIDTH,
+                        width * KIT_MAX_DRAGGED_SHARE, lambda position: position / width)
 
     def hit_line_y(self) -> float:
         """Where the hits reach the kit in Falling: over the label band."""
@@ -291,6 +315,9 @@ class DrumScene(ScrollingScene):
         between a minimum and a fraction of the width."""
         if not self.is_kit_visible:
             return 0.0
+        share = self.part_shares.get(KIT_WIDTH_PART)
+        if share is not None:
+            return max(1.0, min(max(KIT_MIN_WIDTH, self.width() * share), self.width() * KIT_MAX_DRAGGED_SHARE))
         return max(1.0, min(max(KIT_MIN_WIDTH, self.height() * KIT_WIDTH / KIT_HEIGHT),
                             self.width() * KIT_MAX_SHARE))
 

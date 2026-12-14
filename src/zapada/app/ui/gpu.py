@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Protocol
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -595,7 +595,10 @@ class QuadRenderer:
 
 class RhiCanvas(QRhiWidget):
     """The QRhi surface of a viewer: the subclass fills the frame's `QuadBatch` in `paint_scene` (and registers in the
-    renderer the images it uses); this class uploads and draws it in a single pass."""
+    renderer the images it uses); this class uploads and draws it in a single pass. `frame_painted` tells that the
+    layout of what was drawn may have changed (what sits over the canvas follows it)."""
+
+    frame_painted = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -627,6 +630,7 @@ class RhiCanvas(QRhiWidget):
         except Exception as error:
             self._fail(f"{type(error).__name__}: {error}")
             return False
+        self.frame_painted.emit()
         return True
 
     def _fail(self, message: str) -> None:

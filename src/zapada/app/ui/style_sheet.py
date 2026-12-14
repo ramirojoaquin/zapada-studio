@@ -287,10 +287,7 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
     width: 0; height: 0; background: transparent;
 }}
 
-/* Splitter, menus, progress, checkboxes */
-QSplitter::handle {{ background: {bg}; }}
-QSplitter::handle:vertical {{ height: 5px; }}
-QSplitter::handle:hover {{ background: {accent_soft}; }}
+/* Menus, progress, checkboxes */
 QMenu {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; padding: 4px; }}
 QMenu::item {{ padding: 7px 14px; border-radius: {radius_small}px; }}
 QMenu::item:selected {{ background: {hover}; }}
