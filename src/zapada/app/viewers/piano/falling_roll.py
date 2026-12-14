@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QContextMenuEvent, QFont, QImage, QMouseEvent,
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, outline_rects, premultiplied
 from zapada.app.ui.live_text import bind_tooltip, translate
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
@@ -379,6 +379,9 @@ class FallingRollScene(VisualScene, NoteEditingScene):
                                  radius=quads.radii[selected] + HALO_MARGIN)
                 colors = colors.copy()
                 colors[selected] = lighten(colors[selected])
+        grown = outline_rects(quads.rects)
+        if grown is not None:
+            batch.add_shapes(grown, premultiplied(theme.NOTE_OUTLINE), radius=quads.radii + theme.note_outline_width())
         batch.add_shapes(quads.rects, colors, radius=quads.radii)
         if len(quads.glow_rects):
             height = float(self.height())

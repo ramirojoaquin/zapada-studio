@@ -176,6 +176,7 @@ class MainWindow(QMainWindow):
             "choose_library_folder": self.choose_library_folder,
             "toggle_automatic_parallelism": self.toggle_automatic_parallelism,
             "toggle_colorblind_palette": self.toggle_colorblind_palette,
+            "toggle_high_contrast": self.toggle_high_contrast,
             "cycle_theme": self.cycle_theme,
             "show_help": self.show_help,
             "show_about": self.show_about,
@@ -294,6 +295,14 @@ class MainWindow(QMainWindow):
         message = self.tr("Colors: standard.") if is_colorblind else self.tr("Colors: colorblind palette.")
         self.toasts.show_message(message, "success")
 
+    def toggle_high_contrast(self) -> None:
+        """High contrast for low vision: toggles it live and remembered; it combines with the palette."""
+        is_enabled = not self.settings.high_contrast
+        self.settings.high_contrast = is_enabled
+        theme.apply_high_contrast(is_enabled)
+        message = self.tr("High contrast: on.") if is_enabled else self.tr("High contrast: off.")
+        self.toasts.show_message(message, "success")
+
     def cycle_theme(self) -> None:
         """Command palette: moves to the next theme (follow the system, dark, light), live and remembered."""
         choices = theme.THEME_CHOICES
@@ -308,6 +317,8 @@ class MainWindow(QMainWindow):
             return self.settings.parallel_mode == resource_budget.AUTOMATIC
         if action_id == "toggle_colorblind_palette":
             return self.settings.color_palette == color_palettes.COLORBLIND
+        if action_id == "toggle_high_contrast":
+            return self.settings.high_contrast
         return None
 
     def sync_checked_actions(self) -> None:

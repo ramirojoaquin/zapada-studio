@@ -91,6 +91,23 @@ def premultiplied(color: QColor) -> tuple[float, float, float, float]:
     return (color.redF() * alpha, color.greenF() * alpha, color.blueF() * alpha, alpha)
 
 
+def outline_rects(rects: np.ndarray) -> np.ndarray | None:
+    """The rectangles grown by the outline width of the high contrast variant, to be drawn behind the notes in
+    `theme.NOTE_OUTLINE`; None when that variant is off (notes keep their plain look)."""
+    width = theme.note_outline_width()
+    if not width or not len(rects):
+        return None
+    rects = np.asarray(rects, dtype=np.float64).reshape(-1, 4)
+    return rects + np.array([-width, -width, 2 * width, 2 * width])
+
+
+def add_note_outlines(batch: QuadBatch, rects: np.ndarray, radius: float = 0.0) -> None:
+    """Draws, behind the notes `rects`, the outline of the high contrast variant (nothing without it)."""
+    grown = outline_rects(rects)
+    if grown is not None:
+        batch.add_shapes(grown, premultiplied(theme.NOTE_OUTLINE), radius=radius + theme.note_outline_width())
+
+
 def clip_rects(
         rects: np.ndarray, uvs: np.ndarray | None, clip: QRectF) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
     """Clips rectangles (x, y, width, height) to `clip`, moves their texture coordinates in proportion and also

@@ -16,7 +16,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, clip_rects, premultiplied, snap_rects
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, clip_rects, outline_rects, premultiplied, snap_rects
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -260,6 +260,14 @@ class RollLane:
             colors = np.asarray(colors, dtype=np.float32)
             batch.add_shapes(clipped, colors if colors.ndim == 1 else colors[keep], radius=radius)
 
+    @classmethod
+    def _add_note_outlines(cls, batch: QuadBatch, rects: np.ndarray, clip: QRectF, ratio: float) -> None:
+        """The outline of the notes of the high contrast variant, behind them."""
+        grown = outline_rects(rects)
+        if grown is not None:
+            cls._add_snapped(batch, grown, premultiplied(theme.NOTE_OUTLINE), clip, ratio,
+                             NOTE_RADIUS + theme.note_outline_width())
+
     # Scroll.
 
     def _paint_scroll(self, batch: QuadBatch, rect: QRectF, now: float, window_seconds: float, ratio: float) -> None:
@@ -285,6 +293,7 @@ class RollLane:
         if len(visible):
             rects, _colors = build_roll_notes(visible, None, theme.RIGHT_HAND, plot, start, seconds_to_x, row_height,
                                               top_pitch=self._high, pitch_count=rows)
+            self._add_note_outlines(batch, rects, plot, ratio)
             self._add_snapped(batch, rects, self._colors(visible, lines_of, now), plot, ratio, NOTE_RADIUS)
         playhead = plot.left() + (now - start) * seconds_to_x
         self._add_snapped(batch, np.array([[playhead - 1.0, plot.top(), 2.0, plot.height()]]),
@@ -345,6 +354,7 @@ class RollLane:
             top = np.where(bottom - top < MIN_NOTE_LENGTH, bottom - MIN_NOTE_LENGTH, top)
             rects = np.stack([xs[column] + 1.0, top, np.maximum(1.0, widths[column] - 2.0), bottom - top], axis=1)
             colors = self._colors(visible, lines_of, now)
+            self._add_note_outlines(batch, rects[inside], plot, ratio)
             self._add_snapped(batch, rects[inside], colors[inside], plot, ratio, NOTE_RADIUS)
         self._add_snapped(batch, np.array([[plot.left(), plot.bottom() - 1.0, plot.width(), 1.0]]),
                           premultiplied(theme.DANGER), plot, ratio)

@@ -102,7 +102,7 @@ def test_the_request_round_trips_through_the_run_sh_arguments(work, tmp_path):
                           source="piano-stem", compare="audio", tablature_instrument="ukulele",
                           play_along_track="bass", has_background_video=True, start_seconds=1.5, end_seconds=3.0,
                           speed=0.75, pitch_semitones=-2, is_coupled=True, gains={"bass": 0.0, "vocals": 0.5},
-                          encoder="libx264", workers=2, language="es")
+                          encoder="libx264", workers=2, language="es", palette="colorblind", is_high_contrast=True)
     arguments = build_arguments(request)
     assert arguments[:2] == ["export-video", str(work.root)]
     assert request_from_arguments(arguments[1:]) == request

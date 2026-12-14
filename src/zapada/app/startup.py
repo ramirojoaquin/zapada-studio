@@ -31,6 +31,7 @@ APPLICATION = "zapada"
 LANGUAGE_KEY = "interface/language"
 THEME_KEY = "interface/theme"
 PALETTE_KEY = "interface/color_palette"
+HIGH_CONTRAST_KEY = "interface/high_contrast"
 
 # The splash is sized from its content, in multiples of the height of its text (so a larger font or a larger text size
 # of the system makes a larger window) and rounded to whole device pixels (125 % and 150 % scaling).
@@ -235,11 +236,12 @@ class EarlyPreferences:
     language: str
     theme: str
     palette: str
+    is_high_contrast: bool = False
 
 
 def read_early_preferences(store: QSettings | None = None) -> EarlyPreferences:
-    """The language, theme and data palette of the settings, read straight from the store with the same validation
-    (an unknown value falls back to the default) as AppSettings."""
+    """The language, theme, data palette and high contrast of the settings, read straight from the store with the same
+    validation (an unknown value falls back to the default) as AppSettings."""
     store = store or QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, ORGANIZATION, APPLICATION)
 
     def choice(key: str, default: str, allowed: set[str] | tuple[str, ...]) -> str:
@@ -248,7 +250,8 @@ def read_early_preferences(store: QSettings | None = None) -> EarlyPreferences:
 
     return EarlyPreferences(choice(LANGUAGE_KEY, DEFAULT_LANGUAGE_SETTING, language_choices()),
                             choice(THEME_KEY, theme.SYSTEM, theme.THEME_CHOICES),
-                            choice(PALETTE_KEY, color_palettes.STANDARD, color_palettes.PALETTE_NAMES))
+                            choice(PALETTE_KEY, color_palettes.STANDARD, color_palettes.PALETTE_NAMES),
+                            str(store.value(HIGH_CONTRAST_KEY, "false")) == "true")
 
 
 def identify_application(application: QApplication) -> None:
@@ -274,6 +277,7 @@ def run() -> int:
     theme.load_bundled_fonts()
     theme.apply_theme(preferences.theme, application, is_style_sheet_deferred=True)
     theme.apply_palette(preferences.palette, is_style_sheet_deferred=True)
+    theme.apply_high_contrast(preferences.is_high_contrast, is_style_sheet_deferred=True)
     splash = SplashWindow()
     progress = StartupProgress([splash.show_phase])
     splash.present()

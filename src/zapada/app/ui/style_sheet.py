@@ -62,7 +62,8 @@ def build_style_sheet() -> str:
         "danger_line": rgba(with_alpha(DANGER, 110)), "danger_soft": rgba(with_alpha(DANGER, 22)),
         "accent_line": rgba(with_alpha(ACCENT_TEXT, 120)), "accent_faint": rgba(with_alpha(ACCENT, 16)),
         "success": SUCCESS.name(), "success_soft": rgba(with_alpha(SUCCESS, 28)), "overlay": rgba(OVERLAY),
-        "radius": RADIUS, "radius_small": RADIUS_SMALL,
+        "radius": RADIUS, "radius_small": RADIUS_SMALL, "focus_width": theme.focus_border_width(),
+        "strong_focus_width": max(2, theme.focus_border_width()),
         "font": FONT_FAMILY, "size": FONT_SIZE, "small": FONT_SIZE_SMALL, "caption": FONT_SIZE_CAPTION,
         "title": FONT_SIZE_TITLE,
         "spin_up": arrows["up"], "spin_down": arrows["down"],
@@ -121,14 +122,14 @@ QPushButton {{
 }}
 QPushButton:hover {{ background: {hover}; }}
 QPushButton:pressed {{ background: {pressed}; }}
-QPushButton:focus {{ border: 1px solid {accent_text}; }}
+QPushButton:focus {{ border: {focus_width}px solid {accent_text}; }}
 QPushButton:disabled {{ color: {faint}; background: {surface}; border-color: {border}; }}
 QPushButton[variant="primary"] {{
     background: {accent}; color: {on_accent}; border: 1px solid {accent}; font-weight: 600;
 }}
 QPushButton[variant="primary"]:hover {{ background: {accent_hover}; border-color: {accent_hover}; }}
 QPushButton[variant="primary"]:pressed {{ background: {accent_pressed}; }}
-QPushButton[variant="primary"]:focus {{ border: 2px solid {text}; }}
+QPushButton[variant="primary"]:focus {{ border: {strong_focus_width}px solid {text}; }}
 QPushButton[variant="primary"]:disabled {{ background: {surface}; color: {faint}; border-color: {border};
     font-weight: 400; }}
 QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid transparent; color: {muted}; }}
@@ -137,7 +138,7 @@ QPushButton[variant="danger"]:hover {{ color: {danger}; border-color: {danger}; 
 QPushButton[variant="danger-solid"] {{ background: {danger}; color: {on_accent}; border: 1px solid {danger};
     font-weight: 600; }}
 QPushButton[variant="danger-solid"]:hover {{ background: {danger_hover}; border-color: {danger_hover}; }}
-QPushButton[variant="danger-solid"]:focus {{ border: 2px solid {text}; }}
+QPushButton[variant="danger-solid"]:focus {{ border: {strong_focus_width}px solid {text}; }}
 
 /* Icon buttons */
 QToolButton {{
@@ -146,7 +147,7 @@ QToolButton {{
 QToolButton:hover {{ background: {hover}; color: {text}; }}
 QToolButton:pressed {{ background: {pressed}; }}
 QToolButton:checked {{ background: {accent_soft}; color: {accent_text}; }}
-QToolButton:focus {{ border: 1px solid {accent_text}; }}
+QToolButton:focus {{ border: {focus_width}px solid {accent_text}; }}
 QToolButton:disabled {{ color: {faint}; }}
 QToolButton[chip="true"] {{
     background: {raised}; border: 1px solid {border_strong}; color: {text}; padding: 5px 10px; font-weight: 500;
@@ -192,25 +193,25 @@ QToolButton#CrumbLink:hover {{ background: {hover}; color: {text}; }}
 QPushButton#UseSuggestedKey {{
     padding: 0 12px; border-radius: {radius_small}px; font-size: {size}px; font-weight: 500;
 }}
-QPushButton#UseSuggestedKey:focus {{ border: 1px solid {accent_text}; }}
+QPushButton#UseSuggestedKey:focus {{ border: {focus_width}px solid {accent_text}; }}
 QPushButton#KeySelect {{
     background: {raised}; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0;
 }}
 QPushButton#KeySelect:hover {{ background: {hover}; }}
-QPushButton#KeySelect:focus {{ border: 1px solid {accent_text}; }}
+QPushButton#KeySelect:focus {{ border: {focus_width}px solid {accent_text}; }}
 #KeyPopup {{ background: {hover}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
 #KeyPopup QPushButton#KeyOption {{
     background: transparent; border: 1px solid transparent; border-radius: {radius_small}px; padding: 0 8px;
     text-align: left; font-weight: 400; color: {text};
 }}
 #KeyPopup QPushButton#KeyOption:hover, #KeyPopup QPushButton#KeyOption[selected="true"] {{ background: {pressed}; }}
-#KeyPopup QPushButton#KeyOption:focus {{ border: 1px solid {accent_text}; }}
+#KeyPopup QPushButton#KeyOption:focus {{ border: {focus_width}px solid {accent_text}; }}
 #KeyPopup QPushButton#KeyPopupUse {{
     background: transparent; border: 1px solid {border_strong}; border-radius: {radius_small}px; padding: 0 12px;
     color: {text}; font-weight: 500;
 }}
 #KeyPopup QPushButton#KeyPopupUse:hover {{ background: {pressed}; }}
-#KeyPopup QPushButton#KeyPopupUse:focus {{ border: 1px solid {accent_text}; }}
+#KeyPopup QPushButton#KeyPopupUse:focus {{ border: {focus_width}px solid {accent_text}; }}
 QLabel#SuggestedTag {{
     color: {muted}; border: 1px solid {border_strong}; border-radius: 4px; padding: 0 4px; font-size: {caption}px;
 }}
@@ -226,7 +227,7 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
 }}
 QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover {{ border-color: {faint}; }}
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus {{
-    border: 1px solid {accent_text};
+    border: {focus_width}px solid {accent_text};
 }}
 QLineEdit#Search {{ padding-left: 32px; background: {surface}; }}
 QLineEdit#PaletteInput {{

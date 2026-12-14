@@ -431,6 +431,7 @@ zapada-studio export-video <work-folder> --output work.mp4 [--orientation landsc
     [--viewer piano] [--viewer tablature:bass] [--split-sizes 3,2] [--roll-mode falling] [--lookahead 4]
     [--piano-sizes 300,104] [--source piano-stem] [--compare audio] [--tablature-instrument ukulele]
     [--play-along-track bass] [--background-video] [--start 12.5] [--end 40]
+    [--palette colorblind] [--high-contrast]
     [--speed 0.8] [--pitch -2] [--coupled] [--gain vocals=0.3 ... | --original-audio]
     [--encoder auto|nvenc|libx264] [--workers 3] [--language es] [--karaoke current_size=32 ...] [--no-viewers] [--fine N] [--pan track=N ...] [--eq track=<json> ...]
 ```
@@ -1097,7 +1098,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `mix-proxy <work-folder> --output <file> [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Renders the current track mix to a proxy (Optimize) |
 | `transcribe-track <work-folder> --track <track> --instrument <id> [--engine <engine>] [--instrument-choice user\|suggested]` | Notes of a separated track for its instrument |
 | `transcribe-tracks <work-folder> [--redo]` | Notes of every separated track, after the whole separation |
-| `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--no-viewers] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--background-video] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
+| `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--no-viewers] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--background-video] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--palette P] [--high-contrast] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
 | `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
 | `export-work <work-folder> --format midi\|package --output <file> [--no-audio]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |

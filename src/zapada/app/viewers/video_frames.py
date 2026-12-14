@@ -392,6 +392,8 @@ def run_frame_worker(plan: FramePlan, buffer, tasks, results) -> None:
     application = start_offscreen_application()
     if plan.language:
         install_language(plan.language)
+    theme.apply_palette(plan.palette)
+    theme.apply_high_contrast(plan.is_high_contrast)
     memory = np.frombuffer(buffer, dtype=np.uint8)
     size = plan.frame_bytes
     try:

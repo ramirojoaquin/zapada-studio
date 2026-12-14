@@ -10,7 +10,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings
 
 from zapada.app.i18n import DEFAULT_LANGUAGE_SETTING, language_choices
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
-from zapada.app.startup import APPLICATION, LANGUAGE_KEY, ORGANIZATION, PALETTE_KEY, THEME_KEY
+from zapada.app.startup import APPLICATION, HIGH_CONTRAST_KEY, LANGUAGE_KEY, ORGANIZATION, PALETTE_KEY, THEME_KEY
 from zapada.app.ui import color_palettes, theme
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE
@@ -77,6 +77,15 @@ class AppSettings:
     @color_palette.setter
     def color_palette(self, value: str) -> None:
         self.store.setValue(PALETTE_KEY, value)
+
+    @property
+    def high_contrast(self) -> bool:
+        """Whether the high contrast variant of the theme (and of the notes outlines) is on, for low vision."""
+        return self._flag(HIGH_CONTRAST_KEY)
+
+    @high_contrast.setter
+    def high_contrast(self, value: bool) -> None:
+        self._set_flag(HIGH_CONTRAST_KEY, value)
 
     @property
     def theme(self) -> str:

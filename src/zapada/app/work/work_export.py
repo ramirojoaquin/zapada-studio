@@ -10,6 +10,7 @@ from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExpo
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
 from zapada.app.export.video_export import build_arguments as export_arguments
+from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.works import library
@@ -70,7 +71,8 @@ class WorkExportMixin(WorkViewHost):
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
             language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style),
-            output_folder=start_folder(self.settings, FileKind.VIDEO_EXPORT))
+            output_folder=start_folder(self.settings, FileKind.VIDEO_EXPORT),
+            palette=theme.active_palette(), is_high_contrast=theme.is_high_contrast())
 
     def _enqueue_export(self) -> None:
         request = self.export_dialog.request()

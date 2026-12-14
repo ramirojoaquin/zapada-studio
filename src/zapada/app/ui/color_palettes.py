@@ -170,6 +170,42 @@ def light_variant(palette: DataPalette, background: str = LIGHT_BACKGROUND) -> D
     )
 
 
+HIGH_CONTRAST_TEXT = 7.0  # WCAG AAA for text
+HIGH_CONTRAST_GRAPHIC = 4.5  # the data colors that are graphics, well above the 3:1 of the usual palettes
+CONTRAST_MARGIN = 1.02
+
+
+def reach_contrast(hex_color: str, background: str, minimum: float) -> str:
+    """The color as is if it already contrasts `minimum` with `background`; otherwise, with the same hue, lighter on a
+    dark background and darker on a light one, just enough."""
+    if contrast_ratio(hex_color, background) >= minimum:
+        return hex_color.lower()
+    background_luminance = relative_luminance(background)
+    if background_luminance < 0.18:
+        return with_luminance(hex_color, (minimum * CONTRAST_MARGIN) * (background_luminance + 0.05) - 0.05)
+    return with_luminance(hex_color, contrast_luminance(background, minimum * CONTRAST_MARGIN))
+
+
+def high_contrast_variant(palette: DataPalette, background: str) -> DataPalette:
+    """The palette for high contrast: the same hues (so it keeps the standard or colorblind choice) moved just
+    enough to contrast 4.5:1 with `background` the hands, tracks and families (graphics) and 7:1 the ones read as
+    text (hits and errors, and the sounding notes)."""
+    def graphic(value: str) -> str:
+        return reach_contrast(value, background, HIGH_CONTRAST_GRAPHIC)
+
+    def text(value: str) -> str:
+        return reach_contrast(value, background, HIGH_CONTRAST_TEXT)
+
+    return DataPalette(
+        right_hand=graphic(palette.right_hand), left_hand=graphic(palette.left_hand),
+        right_hand_sounding=text(palette.right_hand_sounding), left_hand_sounding=text(palette.left_hand_sounding),
+        compare_second=graphic(palette.compare_second), compare=graphic(palette.compare),
+        success=text(palette.success), danger=text(palette.danger),
+        tracks=MappingProxyType({name: graphic(value) for name, value in palette.tracks.items()}),
+        families=MappingProxyType({name: graphic(value) for name, value in palette.families.items()}),
+    )
+
+
 def tuned_variant(palette: DataPalette, colors: MappingProxyType, background: str = LIGHT_BACKGROUND) -> DataPalette:
     """The palette with each color replaced by its pair in `colors` (what sounds, as in `sounding_color`)."""
     def tuned(value: str) -> str:

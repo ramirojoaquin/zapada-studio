@@ -287,6 +287,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.stack", is_checkable=True, is_global=True),
     ShortcutSpec("toggle_colorblind_palette", APP, QT_TRANSLATE_NOOP("Shortcuts", "Colorblind palette"), (),
           "ph.palette", is_checkable=True, is_global=True),
+    ShortcutSpec("toggle_high_contrast", APP, QT_TRANSLATE_NOOP("Shortcuts", "High contrast"), (),
+          "ph.eye", is_checkable=True, is_global=True),
     ShortcutSpec("cycle_theme", APP, QT_TRANSLATE_NOOP("Shortcuts", "Theme: dark, light or follow the system"), (),
           "ph.circle-half", is_global=True),
     ShortcutSpec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard",

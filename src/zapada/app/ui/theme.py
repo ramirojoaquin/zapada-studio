@@ -107,6 +107,7 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "LOOP_EDGE": ((250, 155, 29, 140), (161, 96, 2, 170)),
     "DRUM_LABEL_BACKGROUND": ((20, 23, 28, 217), (254, 249, 245, 224)),
     "BADGE_FILL": ((250, 155, 29, 41), (250, 155, 29, 60)),
+    "NOTE_OUTLINE": ("#ffffff", "#000000"),
     "NOTE_GLOW": ("#ffffff", "#1b1715"),  # what sounds lightens in dark and darkens in light
     "ANNOTATION": ((96, 165, 250, 255), (2, 119, 169, 255)),
     "ANNOTATION_FILL": ((96, 165, 250, 64), (2, 119, 169, 48)),
@@ -119,6 +120,50 @@ THEME_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
     "SECTION_4": ((175, 149, 223, 52), (175, 149, 223, 70)),
     "SECTION_5": ((251, 191, 36, 52), (251, 191, 36, 70)),
     "SECTION_6": ((236, 93, 75, 52), (236, 93, 75, 70)),
+}
+
+
+# The high contrast variant (low vision), a second set of values for the tokens that carry text, borders, lines and
+# the surfaces they sit on. It replaces those of THEME_TOKENS (what is not here keeps its value): the dark theme goes
+# to pure black and white and the light one to pure white and black; every text, border and line that has to be seen
+# is opaque and contrasts at least 7:1 (WCAG AAA) with BACKGROUND and SURFACE, and the veils and grids that were faint
+# get a much higher alpha. `NOTE_OUTLINE` (a base token) surrounds the notes, only drawn in this variant.
+HIGH_CONTRAST_TOKENS: dict[str, tuple[str | tuple[int, ...], str | tuple[int, ...]]] = {
+    "BACKGROUND": ("#000000", "#ffffff"),
+    "SURFACE": ("#0a0a0a", "#ffffff"),
+    "SURFACE_RAISED": ("#141414", "#ffffff"),
+    "SURFACE_HOVER": ("#2b2b2b", "#e6e6e6"),
+    "SURFACE_PRESSED": ("#3a3a3a", "#cccccc"),
+    "OVERLAY": ((0, 0, 0, 240), (255, 255, 255, 240)),
+    "BORDER": ("#b0b0b0", "#4a4a4a"),
+    "BORDER_STRONG": ("#e0e0e0", "#000000"),
+    "TEXT": ("#ffffff", "#000000"),
+    "TEXT_MUTED": ("#f0f0f0", "#141414"),
+    "TEXT_FAINT": ("#d6d6d6", "#2b2b2b"),
+    "TEXT_DISABLED": ("#a8a8a8", "#4d4d4d"),
+    "ACCENT_TEXT": ("#ffc266", "#7a4500"),
+    "ACCENT_SOFT": ((250, 155, 29, 90), (250, 155, 29, 110)),
+    "SKY": ("#9ddcff", "#004f78"),
+    "PLAYHEAD": ("#ffffff", "#000000"),
+    "DOWNBEAT_COLOR": ((205, 185, 245, 255), (70, 40, 130, 255)),
+    "LOOP_EDGE": ((255, 190, 90, 255), (122, 69, 0, 255)),
+    "ROLL_OCTAVE_LINE": ("#9e9e9e", "#595959"),
+    "ROLL_GRID": ((255, 255, 255, 70), (0, 0, 0, 90)),
+    "KEY_LABEL": ("#1a1a1a", "#1a1a1a"),
+    "KEY_GUIDE": ((255, 255, 255, 80), (0, 0, 0, 90)),
+    "KEY_MEASURE_LINE": ((255, 255, 255, 140), (0, 0, 0, 150)),
+    "GRID_FAINT": ((255, 255, 255, 40), (0, 0, 0, 50)),
+    "GRID_SOFT": ((255, 255, 255, 90), (0, 0, 0, 100)),
+    "GRID_LINE": ((255, 255, 255, 140), (0, 0, 0, 150)),
+    "GRID_STRONG": ((255, 255, 255, 200), (0, 0, 0, 210)),
+    "PITCH_CURVE": ((255, 255, 255, 255), (0, 0, 0, 255)),
+    "STRING_LINE": ((235, 235, 235, 255), (40, 40, 40, 255)),
+    "FRET": ("#8a8a8a", "#6a6a6a"),
+    "FRETLESS_LINE": ((200, 200, 200, 200), (60, 60, 60, 200)),
+    "TAB_LINE": ("#bdbdbd", "#4a4a4a"),
+    "LANE_MEASURE_LINE": ((205, 185, 245, 140), (70, 40, 130, 150)),
+    "ANNOTATION": ((150, 200, 255, 255), (0, 80, 120, 255)),
+    "ANNOTATION_FILL": ((150, 200, 255, 110), (0, 80, 120, 90)),
 }
 
 
@@ -196,6 +241,7 @@ LOOP_EDGE = _tokens["LOOP_EDGE"]
 DRUM_LABEL_BACKGROUND = _tokens["DRUM_LABEL_BACKGROUND"]
 BADGE_FILL = _tokens["BADGE_FILL"]
 NOTE_GLOW = _tokens["NOTE_GLOW"]
+NOTE_OUTLINE = _tokens["NOTE_OUTLINE"]
 ANNOTATION = _tokens["ANNOTATION"]
 ANNOTATION_FILL = _tokens["ANNOTATION_FILL"]
 CHORD_CELL = _tokens["CHORD_CELL"]
@@ -236,6 +282,9 @@ FAMILY_COLORS = {
     "percussion": QColor("#7679de"), "voice": QColor("#e170a0"), "generic": QColor("#7e726a"),
 }
 TRACK_METER_HEIGHT = 3
+FOCUS_WIDTH = 1
+HIGH_CONTRAST_FOCUS_WIDTH = 3
+HIGH_CONTRAST_NOTE_OUTLINE = 1.5
 
 # Spacing (4 and 8 px grid), radii and sizes.
 SPACE_1 = 4
@@ -308,6 +357,7 @@ class _PaletteNotifier(QObject):
 
 palette_notifier = _PaletteNotifier()
 _active_palette = color_palettes.STANDARD
+_is_high_contrast = False
 _active_theme = DARK
 _theme_choice = DARK
 _is_following_system = False
@@ -332,9 +382,34 @@ def is_light() -> bool:
     return _active_theme == LIGHT
 
 
+def is_high_contrast() -> bool:
+    return _is_high_contrast
+
+
+def note_outline_width() -> float:
+    """The width of the line around the notes of the viewers: none in the usual look, a thick one in high contrast."""
+    return HIGH_CONTRAST_NOTE_OUTLINE if _is_high_contrast else 0.0
+
+
+def focus_border_width() -> int:
+    """The width of the border of the control that has the keyboard focus."""
+    return HIGH_CONTRAST_FOCUS_WIDTH if _is_high_contrast else FOCUS_WIDTH
+
+
+def _set_tokens() -> None:
+    """Puts the value of every token for the current theme and contrast into its own object."""
+    index = THEMES.index(_active_theme)
+    for name, values in THEME_TOKENS.items():
+        if _is_high_contrast:
+            values = HIGH_CONTRAST_TOKENS.get(name, values)
+        _tokens[name].setRgba(_color(values[index]).rgba())
+
+
 def _set_data_colors(name: str) -> None:
     palettes = color_palettes.LIGHT_PALETTES if is_light() else color_palettes.PALETTES
     palette = palettes[name]
+    if _is_high_contrast:
+        palette = color_palettes.high_contrast_variant(palette, BACKGROUND.name())
     targets = [(RIGHT_HAND, palette.right_hand), (LEFT_HAND, palette.left_hand),
                (RIGHT_HAND_SOUNDING, palette.right_hand_sounding), (LEFT_HAND_SOUNDING, palette.left_hand_sounding),
                (COMPARE_SECOND_COLOR, palette.compare_second), (VIOLET, palette.compare),
@@ -388,14 +463,29 @@ def apply_theme(choice: str, application: QApplication | None = None, *,
     if not _is_following_system:
         QGuiApplication.styleHints().colorSchemeChanged.connect(_follow_system_scheme)
         _is_following_system = True
-    index = THEMES.index(_active_theme)
-    for name, values in THEME_TOKENS.items():
-        _tokens[name].setRgba(_color(values[index]).rgba())
+    _set_tokens()
     _set_data_colors(_active_palette)
     _apply_to_application(application, is_style_sheet_deferred)
     palette_notifier.changed.emit()
     for widget in application.allWidgets():
         widget.update()
+
+
+def apply_high_contrast(is_enabled: bool, *, is_style_sheet_deferred: bool = False) -> None:
+    """Turns the high contrast variant of the theme on or off live: the tokens, the data palette (which keeps its
+    choice, so it combines with the colorblind one), the Qt palette and the style sheet change in place and
+    everything repaints. See apply_theme for `is_style_sheet_deferred`."""
+    global _is_high_contrast
+    _is_high_contrast = is_enabled
+    _set_tokens()
+    _set_data_colors(_active_palette)
+    application = QApplication.instance()
+    if application is not None:
+        _apply_to_application(application, is_style_sheet_deferred)
+    palette_notifier.changed.emit()
+    if application is not None:
+        for widget in application.allWidgets():
+            widget.update()
 
 
 def _follow_system_scheme(_scheme: Qt.ColorScheme) -> None:

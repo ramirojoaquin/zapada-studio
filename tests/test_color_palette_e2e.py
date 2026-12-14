@@ -34,6 +34,8 @@ def restore_standard_palette():
     yield
     if theme.active_palette() != color_palettes.STANDARD:
         theme.apply_palette(color_palettes.STANDARD)
+    if theme.is_high_contrast():
+        theme.apply_high_contrast(False)
 
 
 @pytest.fixture
@@ -115,3 +117,46 @@ def test_the_command_palette_action_toggles_and_the_viewers_and_the_mixer_follow
     window.sync_checked_actions()
     assert theme.active_palette() == color_palettes.STANDARD and not action.isChecked()
     assert bass_bar_color(window) == STANDARD_BASS
+
+
+def test_the_high_contrast_switch_changes_the_interface_live_and_cancel_restores_it(qtbot, window, band_work):
+    standard_text = theme.TEXT_FAINT.name()
+    dialog = open_settings(qtbot, window)
+    assert not dialog.high_contrast_switch.isChecked()
+    click(dialog.high_contrast_switch)
+    assert dialog.high_contrast_switch.isChecked() and theme.is_high_contrast()
+    assert theme.TEXT_FAINT.name() != standard_text
+    assert color_palettes.contrast_ratio(theme.TEXT_FAINT.name(), theme.BACKGROUND.name()) >= 7.0
+    choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
+    assert theme.is_high_contrast() and theme.active_palette() == color_palettes.COLORBLIND
+    cancel = dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Cancel)
+    click(cancel)
+    assert not theme.is_high_contrast() and theme.TEXT_FAINT.name() == standard_text
+    assert theme.active_palette() == color_palettes.STANDARD
+    assert not window.settings.high_contrast
+
+
+def test_save_remembers_high_contrast_and_the_export_carries_it(qtbot, window, band_work, tmp_path):
+    dialog = open_settings(qtbot, window)
+    click(dialog.high_contrast_switch)
+    choose_palette(qtbot, dialog, color_palettes.COLORBLIND)
+    click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save))
+    dialog.save()
+    assert window.settings.high_contrast
+    reopened = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    assert reopened.high_contrast
+    context = window.work_view._export_context()
+    assert context.is_high_contrast and context.palette == color_palettes.COLORBLIND
+    assert theme.is_high_contrast()
+
+
+def test_the_command_palette_action_toggles_high_contrast(qtbot, window, band_work):
+    assert "toggle_high_contrast" in SHORTCUTS_BY_ID
+    action = window.actions_by_id["toggle_high_contrast"]
+    assert action.isCheckable() and not action.isChecked()
+    action.trigger()
+    window.sync_checked_actions()
+    assert theme.is_high_contrast() and window.settings.high_contrast and action.isChecked()
+    action.trigger()
+    window.sync_checked_actions()
+    assert not theme.is_high_contrast() and not window.settings.high_contrast and not action.isChecked()

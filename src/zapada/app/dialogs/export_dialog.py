@@ -37,7 +37,7 @@ from zapada.app.dialogs.export_common import (
 )
 from zapada.app.export.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
 from zapada.app.player.transport import format_precise_time
-from zapada.app.ui import theme
+from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -89,6 +89,8 @@ class ExportContext:
     sources: tuple[str, ...] = ()
     fine_semitones: float = 0.0
     language: str = ""
+    palette: str = color_palettes.STANDARD
+    is_high_contrast: bool = False
     # The karaoke look from the app settings (`karaoke_style.KaraokeStyle` as name and value).
     karaoke_style: dict[str, str | int] = field(default_factory=dict)
     output_folder: Path = field(default_factory=videos_folder)
@@ -364,7 +366,7 @@ class ExportDialog(ValidatedDialog):
             is_coupled=context.is_coupled,
             gains=context.gains, pans=context.pans or None, equalizers=context.equalizers or None,
             is_original_audio=context.gains is None, language=context.language,
-            karaoke_style=context.karaoke_style)
+            karaoke_style=context.karaoke_style, palette=context.palette, is_high_contrast=context.is_high_contrast)
 
 
 def video_job_label(title: str) -> str:

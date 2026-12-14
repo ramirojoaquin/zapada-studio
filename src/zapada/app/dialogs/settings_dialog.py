@@ -38,7 +38,7 @@ from zapada.app.settings import (
 )
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import color_palettes, theme
-from zapada.app.ui.controls import SegmentedControl
+from zapada.app.ui.controls import SegmentedControl, ToggleSwitch
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.dialog_runner import run_dialog
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
@@ -125,6 +125,7 @@ class SettingsDialog(QDialog):
         self.language_combo.setCurrentIndex(self.language_combo.findData(settings.language))
         self._build_theme_controls()
         self._build_palette_controls()
+        self._build_high_contrast_controls()
         self.source_combo = self._choice_combo(SOURCE_CHOICES, source_label, settings.default_source)
         self._build_lookahead_controls()
         self.fullscreen_choice = self._segmented(
@@ -159,6 +160,8 @@ class SettingsDialog(QDialog):
                 "Light or dark look. Follow the system switches along with your computer."))),
             (self.tr("Colors"), self._field(self.palette_choice, lambda: self.tr(
                 "The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart."))),
+            (self.tr("High contrast"), self._field(self.high_contrast_switch, lambda: self.tr(
+                "Stronger text, lines and focus outlines for low vision. It works with any colors."))),
             (self.tr("Updates"), self._field(self.update_mode_choice, lambda: self.tr(
                 "How the app finds out about new versions."))))))
         groups.addWidget(self._section_title(self.tr("LIBRARY")))
@@ -350,12 +353,26 @@ class SettingsDialog(QDialog):
             self.palette_choice, lambda: self.palette_choice.choose(color_palettes.STANDARD),
             lambda: settings_label(PALETTE_LABELS[color_palettes.STANDARD]))
 
+    def _build_high_contrast_controls(self) -> None:
+        """High contrast for low vision: text and borders at 7:1, thicker focus outlines and outlined notes. It
+        changes live when switched, combines with the palette and Cancel restores the previous state."""
+        self._initial_high_contrast = theme.is_high_contrast()
+        self.high_contrast_switch = ToggleSwitch()
+        self.high_contrast_switch.setChecked(self._initial_high_contrast)
+        bind_tooltip(self.high_contrast_switch, lambda: self.tr(
+            "Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their "
+            "background, thicker focus outlines and outlined notes. It combines with the colorblind palette."))
+        self.high_contrast_switch.toggled.connect(theme.apply_high_contrast)
+
     def reject(self) -> None:
-        """Cancel leaves the theme, the palette and the live microphone as they were when the dialog opened."""
+        """Cancel leaves the theme, the palette, the high contrast and the live microphone as they were when the
+        dialog opened."""
         if theme.theme_choice() != self._initial_theme:
             theme.apply_theme(self._initial_theme)
         if theme.active_palette() != self._initial_palette:
             theme.apply_palette(self._initial_palette)
+        if theme.is_high_contrast() != self._initial_high_contrast:
+            theme.apply_high_contrast(self._initial_high_contrast)
         self._restore_input_device()
         super().reject()
 
@@ -623,6 +640,7 @@ class SettingsDialog(QDialog):
         self.settings.language = language
         self.settings.color_palette = self.palette_choice.current()
         self.settings.theme = self.theme_choice.current()
+        self.settings.high_contrast = self.high_contrast_switch.isChecked()
         self.settings.default_source = self.source_combo.currentData()
         self.settings.default_lookahead = self.lookahead_slider.value() / LOOKAHEAD_STEPS_PER_SECOND
         self.settings.fullscreen_keyboard = self.fullscreen_choice.current()

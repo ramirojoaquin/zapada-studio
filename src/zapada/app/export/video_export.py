@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.app.ui import color_palettes
 from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
@@ -120,6 +121,10 @@ class FramePlan:
     transpose: int = 0
     video_band_height: int = 0
     language: str = ""
+    # The data palette (`color_palettes`) and the high contrast of the app: the drawing processes start from the
+    # defaults, so without them the video would ignore what the user chose.
+    palette: str = color_palettes.STANDARD
+    is_high_contrast: bool = False
 
     @property
     def frame_bytes(self) -> int:
@@ -168,6 +173,8 @@ class ExportRequest:
     workers: int | None = None
     language: str = ""
     karaoke_style: dict[str, str | int] | None = None
+    palette: str = color_palettes.STANDARD
+    is_high_contrast: bool = False
 
     def audio_request(self) -> AudioRequest:
         """What this export asks of the sound."""
@@ -246,6 +253,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--encoder", choices=ENCODERS, default="auto")
     parser.add_argument("--workers", type=int)
     parser.add_argument("--language", default="")
+    parser.add_argument("--palette", choices=color_palettes.PALETTE_NAMES, default=color_palettes.STANDARD)
+    parser.add_argument("--high-contrast", action="store_true")
     parser.add_argument("--karaoke", type=parse_karaoke_value, action="append",
                         help="karaoke look, name=value (the factory one by default)")
     return parser
@@ -264,7 +273,8 @@ def request_from_arguments(arguments: list[str] | None = None) -> ExportRequest:
         fine_semitones=options.fine, is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
         pans=dict(options.pan) if options.pan else None, equalizers=dict(options.eq) if options.eq else None,
         is_original_audio=options.original_audio, encoder=options.encoder, workers=options.workers,
-        language=options.language, karaoke_style=dict(options.karaoke) if options.karaoke else None)
+        language=options.language, karaoke_style=dict(options.karaoke) if options.karaoke else None,
+        palette=options.palette, is_high_contrast=options.high_contrast)
 
 
 def build_arguments(request: ExportRequest) -> list[str]:
@@ -295,6 +305,10 @@ def build_arguments(request: ExportRequest) -> list[str]:
         arguments += ["--workers", str(request.workers)]
     if request.language:
         arguments += ["--language", request.language]
+    if request.palette != color_palettes.STANDARD:
+        arguments += ["--palette", request.palette]
+    if request.is_high_contrast:
+        arguments.append("--high-contrast")
     for name, value in sorted((request.karaoke_style or {}).items()):
         arguments += ["--karaoke", f"{name}={value}"]
     return arguments
@@ -368,7 +382,8 @@ def build_plan(request: ExportRequest) -> ExportPlan:
         main_sources=main_sources, tablature_instrument=request.tablature_instrument or view.tablature_instrument,
         staff_key=view.staff_key, viewer_options=view.viewer_options, karaoke_style=dict(request.karaoke_style or {}),
         transpose=audio.pitch_semitones,
-        video_band_height=video_band_height(height, bool(slots)) if background else 0, language=request.language)
+        video_band_height=video_band_height(height, bool(slots)) if background else 0, language=request.language,
+        palette=request.palette, is_high_contrast=request.is_high_contrast)
     output = request.output
     temporary = {"video": output.with_name(f".{output.stem}.video.mp4"),
                  "audio": output.with_name(f".{output.stem}.audio.wav"),

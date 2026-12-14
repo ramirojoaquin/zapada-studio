@@ -17,6 +17,7 @@ from zapada.app.ui.gpu import (
     TextAtlas,
     clip_rects,
     new_layer,
+    outline_rects,
     premultiplied,
     snap_rects,
 )
@@ -354,6 +355,9 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
             if selected.any():
                 self._add_snapped(batch, halo_rects(rects[selected]), np.full(4, HALO_ALPHA, dtype=np.float32), plot)
                 colors[selected] = lighten(colors[selected])
+        grown = outline_rects(rects)
+        if grown is not None:
+            self._add_snapped(batch, grown, premultiplied(theme.NOTE_OUTLINE), plot)
         self._add_snapped(batch, rects, colors, plot)
         if layer.is_hand_colored:
             self._add_fingers(batch, layer, positions, rects, plot)

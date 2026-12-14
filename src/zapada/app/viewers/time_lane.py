@@ -20,7 +20,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, add_note_outlines, premultiplied
 from zapada.app.viewers.time_window import window_bounds
 
 ROW_HEIGHT = 20.0
@@ -135,12 +135,13 @@ class TimeLane:
             if bar_x + bar_width < left or bar_x > right:
                 continue
             bar_width = min(bar_width, right - bar_x)
+            bar = np.array([[bar_x, bar_y, bar_width, bar_height]])
             if is_sounding:
                 outline = QColor(color).lighter(150)
                 batch.add_shapes(np.array([[bar_x - 1.5, bar_y - 1.5, bar_width + 3.0, bar_height + 3.0]]),
                                  premultiplied(outline), radius=BAR_RADIUS + 1.5)
-            batch.add_shapes(np.array([[bar_x, bar_y, bar_width, bar_height]]), premultiplied(color),
-                             radius=BAR_RADIUS)
+            add_note_outlines(batch, bar, radius=BAR_RADIUS)
+            batch.add_shapes(bar, premultiplied(color), radius=BAR_RADIUS)
             if bar_width >= label_width + 2 * LABEL_PADDING:
                 self._labels.add_text(batch, label, bar_x + LABEL_PADDING, bar_y + bar_height / 2 + 4.0,
                                       theme.ON_ACCENT, ratio)

@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, add_note_outlines, premultiplied
 from zapada.app.viewers.note_index import pitch_class_name
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -139,8 +139,9 @@ class TablatureScene(ScrollingScene, RollLaneScene):
             # A chip cut in half at an edge would read as another fret ("2" for "12"): only whole chips are drawn.
             if left < plot.left() or left + box_width > plot.right():
                 continue
-            batch.add_shapes(np.array([[left, y - NOTE_HEIGHT / 2, box_width, NOTE_HEIGHT]]),
-                             premultiplied(sounding_color if is_sounding else waiting_color), radius=4.0)
+            chip = np.array([[left, y - NOTE_HEIGHT / 2, box_width, NOTE_HEIGHT]])
+            add_note_outlines(batch, chip, radius=4.0)
+            batch.add_shapes(chip, premultiplied(sounding_color if is_sounding else waiting_color), radius=4.0)
             self._frets.add_text(batch, label, left + NOTE_PADDING, y + 4.5, theme.ON_ACCENT, ratio)
 
 
