@@ -16,24 +16,24 @@ from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARAT
 from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
 STAGE_LABELS = {
-    "fetch": QT_TRANSLATE_NOOP("Pipeline", "Import"),
-    "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "Separate instruments"),
-    "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Sort the separated tracks"),
+    "fetch": QT_TRANSLATE_NOOP("Pipeline", "Download"),
+    "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "General separation"),
+    "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Recognize the instruments"),
     "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
-    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of the full mix"),
+    "analyze": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of the mix"),
     "analyze-track": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of a track"),
-    "analyze-tracks": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of the separated tracks"),
-    "chords": QT_TRANSLATE_NOOP("Pipeline", "Read the chords from the audio"),
-    "structure": QT_TRANSLATE_NOOP("Pipeline", "Find the song sections"),
-    "beats": QT_TRANSLATE_NOOP("Pipeline", "Detect the beat"),
-    "score": QT_TRANSLATE_NOOP("Pipeline", "Generate score"),
+    "analyze-tracks": QT_TRANSLATE_NOOP("Pipeline", "Spectrograms of the tracks"),
+    "chords": QT_TRANSLATE_NOOP("Pipeline", "Work out the chords"),
+    "structure": QT_TRANSLATE_NOOP("Pipeline", "Find verses and choruses"),
+    "beats": QT_TRANSLATE_NOOP("Pipeline", "Find the beat"),
+    "score": QT_TRANSLATE_NOOP("Pipeline", "Score"),
     "import-score": QT_TRANSLATE_NOOP("Pipeline", "Import score"),
-    "separate-vocals": QT_TRANSLATE_NOOP("Pipeline", "Separate the lead and backing vocals"),
+    "separate-vocals": QT_TRANSLATE_NOOP("Pipeline", "Fine separation: vocals"),
     "lyrics": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the lyrics"),
-    "separate-drums": QT_TRANSLATE_NOOP("Pipeline", "Separate the drum kit"),
+    "separate-drums": QT_TRANSLATE_NOOP("Pipeline", "Fine separation: drums"),
     "mix-proxy": QT_TRANSLATE_NOOP("Pipeline", "Optimize the mix"),
-    "separate-others": QT_TRANSLATE_NOOP("Pipeline", "Separate the other instruments"),
+    "separate-others": QT_TRANSLATE_NOOP("Pipeline", "Fine separation: the rest"),
     "transcribe-track": QT_TRANSLATE_NOOP("Pipeline", "Transcribe a part"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the notes"),
     "export-video": QT_TRANSLATE_NOOP("Pipeline", "Export video"),
@@ -68,24 +68,24 @@ STEP_IMPROVEMENTS = {
 
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
 ACTIVE_STAGE_LABELS = {
-    "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
-    "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Separating instruments"),
-    "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Sorting the separated tracks"),
+    "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Downloading"),
+    "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "General separation"),
+    "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Recognizing the instruments"),
     "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
-    "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of the full mix"),
+    "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of the mix"),
     "analyze-track": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of a track"),
-    "analyze-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrograms of the separated tracks"),
-    "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Reading the chords"),
-    "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the song sections"),
-    "beats": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the beat"),
+    "analyze-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrograms of the tracks"),
+    "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Working out the chords"),
+    "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding verses and choruses"),
+    "beats": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the beat"),
     "score": QT_TRANSLATE_NOOP("ActiveJobs", "Generating the score"),
     "import-score": QT_TRANSLATE_NOOP("ActiveJobs", "Importing the score"),
-    "separate-vocals": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the vocals"),
+    "separate-vocals": QT_TRANSLATE_NOOP("ActiveJobs", "Fine separation of the vocals"),
     "lyrics": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the lyrics"),
-    "separate-drums": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the drum kit"),
+    "separate-drums": QT_TRANSLATE_NOOP("ActiveJobs", "Fine separation of the drums"),
     "mix-proxy": QT_TRANSLATE_NOOP("ActiveJobs", "Optimizing the mix"),
-    "separate-others": QT_TRANSLATE_NOOP("ActiveJobs", "Separating the other instruments"),
+    "separate-others": QT_TRANSLATE_NOOP("ActiveJobs", "Fine separation of the rest"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the notes"),
     "export-video": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the video"),
     "export-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Exporting the audio"),
@@ -172,15 +172,60 @@ STEP_LABELS = {
     "write-beats": QT_TRANSLATE_NOOP("Steps", "Save the beats"),
 }
 
-# Rows the user sees: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
+# Protocol groups: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
 # a whole stage and take its label; these 4 are groups of their own.
-GROUP_LABELS = {
+STEP_GROUP_LABELS = {
     "download": QT_TRANSLATE_NOOP("Groups", "Download"),
     "read-file": QT_TRANSLATE_NOOP("Groups", "Read the file"),
     "read-score": QT_TRANSLATE_NOOP("Groups", "Read the score"),
-    "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
+    "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare the video"),
 }
-STAGE_GROUPS = frozenset({
+# The 4 stages the Steps panel, the import dialog and the Reprocess notice sort the pipeline into, in this order.
+GROUP_LABELS = {
+    "prepare": QT_TRANSLATE_NOOP("StageGroups", "Prepare"),
+    "separate": QT_TRANSLATE_NOOP("StageGroups", "Separate"),
+    "listen": QT_TRANSLATE_NOOP("StageGroups", "Listen"),
+    "transcribe": QT_TRANSLATE_NOOP("StageGroups", "Transcribe"),
+}
+STAGE_GROUPS = {
+    "fetch": "prepare",
+    "separate-stems": "separate",
+    "curate-stems": "separate",
+    "separate-vocals": "separate",
+    "separate-drums": "separate",
+    "separate-others": "separate",
+    "analyze": "listen",
+    "analyze-tracks": "listen",
+    "beats": "listen",
+    "chords": "listen",
+    "structure": "listen",
+    "transcribe-audio": "transcribe",
+    "transcribe-tracks": "transcribe",
+    "lyrics": "transcribe",
+    "score": "transcribe",
+}
+# One muted line under each step that says what it gives the user ("prepare-video" is the video preparation that the
+# download step reports as its own group).
+STAGE_DESCRIPTIONS = {
+    "fetch": QT_TRANSLATE_NOOP("StageDescriptions", "The audio and video of the work"),
+    "prepare-video": QT_TRANSLATE_NOOP("StageDescriptions", "So it plays smoothly at any speed"),
+    "separate-stems": QT_TRANSLATE_NOOP("StageDescriptions", "The vocals, the drums and each group of instruments"),
+    "curate-stems": QT_TRANSLATE_NOOP("StageDescriptions", "What plays in each track"),
+    "separate-vocals": QT_TRANSLATE_NOOP("StageDescriptions", "Lead vocals and backing vocals apart"),
+    "separate-drums": QT_TRANSLATE_NOOP("StageDescriptions", "Each piece of the kit in its own track"),
+    "separate-others": QT_TRANSLATE_NOOP("StageDescriptions",
+                                         "Winds, keys, accordion and more, each in its own track"),
+    "analyze": QT_TRANSLATE_NOOP("StageDescriptions", "The frequencies of the whole song"),
+    "analyze-tracks": QT_TRANSLATE_NOOP("StageDescriptions", "They appear as each track is separated"),
+    "beats": QT_TRANSLATE_NOOP("StageDescriptions", "Tempo and bars, for the metronome"),
+    "chords": QT_TRANSLATE_NOOP("StageDescriptions", "The chords of the whole song"),
+    "structure": QT_TRANSLATE_NOOP("StageDescriptions", "The parts of the song"),
+    "transcribe-audio": QT_TRANSLATE_NOOP("StageDescriptions", "The notes of the whole mix"),
+    "transcribe-tracks": QT_TRANSLATE_NOOP("StageDescriptions", "What each instrument plays"),
+    "lyrics": QT_TRANSLATE_NOOP("StageDescriptions", "Synchronized word by word"),
+    "score": QT_TRANSLATE_NOOP("StageDescriptions", "Made on demand, when you export or open it"),
+}
+WHOLE_STAGE_GROUPS = frozenset({
     "transcribe-audio", "analyze", "analyze-track", "analyze-tracks", "chords", "structure", "beats", "separate-stems",
     "curate-stems", "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
@@ -203,6 +248,23 @@ BYTE_UNITS = ((1_000_000_000, "GB"), (1_000_000, "MB"), (1_000, "KB"))
 
 def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def stage_group_label(group: str) -> str:
+    return QCoreApplication.translate("StageGroups", GROUP_LABELS[group])
+
+
+def stages_by_group(stages: list[str]) -> list[tuple[str, list[str]]]:
+    """These stages under their groups, in the order of GROUP_LABELS and, inside each, in the order given; a stage
+    without a group is left out."""
+    return [(group, members) for group in GROUP_LABELS
+            if (members := [stage for stage in stages if STAGE_GROUPS.get(stage) == group])]
+
+
+def stage_description(stage: str) -> str:
+    """The muted line under a step: what it gives the user, in the interface language."""
+    return QCoreApplication.translate("StageDescriptions", STAGE_DESCRIPTIONS[stage]) if stage in STAGE_DESCRIPTIONS \
+        else ""
 
 
 def step_improvement(stage: str) -> str:
@@ -228,9 +290,9 @@ def group_label(group: str, subject: dict | None = None) -> str:
     part of transcribe-tracks, the name of the part (with `subject`, the event that says which instrument it reads)."""
     if group.startswith(GROUP_PREFIX):
         return part_label(group.removeprefix(GROUP_PREFIX), subject or {})
-    if group in GROUP_LABELS:
-        return QCoreApplication.translate("Groups", GROUP_LABELS[group])
-    return stage_label(group) if group in STAGE_GROUPS else step_label(group)
+    if group in STEP_GROUP_LABELS:
+        return QCoreApplication.translate("Groups", STEP_GROUP_LABELS[group])
+    return stage_label(group) if group in WHOLE_STAGE_GROUPS else step_label(group)
 
 
 def part_label(key: str, subject: dict) -> str:
@@ -305,7 +367,7 @@ def engine_name(engine: str) -> str:
 
 def stage_row_label(stage: str) -> str:
     """Row of a pipeline step that has not sent its plan yet: the group that carries its name, or the step's."""
-    return group_label(stage) if stage in GROUP_LABELS else stage_label(stage)
+    return group_label(stage) if stage in STEP_GROUP_LABELS else stage_label(stage)
 
 
 def task_heading(stage: str, is_redo: bool) -> str:

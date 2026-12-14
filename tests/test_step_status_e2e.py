@@ -14,7 +14,7 @@ from test_work_actions_e2e import make_piano_work
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
-from zapada.app.tasks.step_labels import STEP_IMPROVEMENTS
+from zapada.app.tasks.step_labels import STAGE_DESCRIPTIONS, STEP_IMPROVEMENTS
 from zapada.app.ui import theme
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.work.reprocess_dialog import ReprocessDialog
@@ -158,7 +158,7 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
         dialog.show()
         seen["stages"] = list(dialog.checks)
         seen["all_checked"] = all(check.isChecked() for check in dialog.checks.values())
-        seen["line"] = dialog.findChildren(QLabel)[-1].text()
+        seen["lines"] = [label.text() for label in dialog.findChildren(QLabel)]
         click_check(dialog.checks[outdated[-1]])
         assert dialog.chosen_stages() == outdated[:-1]
         click_center(dialog.accept_button)
@@ -167,7 +167,8 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
     monkeypatch.setattr(ReprocessDialog, "exec", answer)
     click_center(toast.action_buttons[0])
     assert seen["stages"] == outdated and seen["all_checked"]
-    assert seen["line"] == STEP_IMPROVEMENTS[outdated[-1]]
+    for stage in outdated:
+        assert f"{STAGE_DESCRIPTIONS[stage]}\n{STEP_IMPROVEMENTS[stage]}" in seen["lines"]
     assert requests[-1].stages == tuple(outdated[:-1])
     assert [job.stage for job in requests[-1].enqueue()] == outdated[:-1]
 

@@ -29,9 +29,9 @@ PLAN = ["metadata", "download-video", "merge"]
 # what the curation decides is announced as pending until it ends.
 # The spectrogram of the full mix runs early (it only reads audio.wav); the spectrograms of the separated tracks come
 # after the separation steps; the score is made on demand, so it is not listed.
-IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Spectrogram of the full mix", "Detect the beat",
-               "Separate the lead and backing vocals", "Transcribe the lyrics", "Separate the drum kit",
-               "Separate the other instruments", "Spectrogram of the separated tracks", "Transcribe the notes"]
+IMPORT_ROWS = ["General separation", "Recognize the instruments", "Spectrogram of the mix", "Find the beat",
+               "Fine separation: vocals", "Transcribe the lyrics", "Fine separation: drums",
+               "Fine separation: the rest", "Spectrograms of the tracks", "Transcribe the notes"]
 IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 
 
@@ -93,7 +93,7 @@ def badges(dialog):
 
 def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job_queue):
     session = import_dialog.session
-    assert row_texts(import_dialog)[0] == "Import"
+    assert row_texts(import_dialog)[0] == "Download"
     start_job(job_queue, session.fetch_job)
     job_queue._consume(session.fetch_job, plan("metadata", "other-step-new", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "other-step-new", "Merge video and audio"]
