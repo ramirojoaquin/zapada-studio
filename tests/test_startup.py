@@ -84,6 +84,10 @@ def test_the_splash_names_the_author_with_the_shared_constant(qapp):
     assert SplashWindow.author_text().endswith(AUTHOR)
 
 
+def test_the_splash_says_the_app_is_made_in_argentina(qapp, english):
+    assert SplashWindow.made_in_text() == "Made in Argentina"
+
+
 def test_the_splash_paints_its_message_and_a_bar_that_grows(qtbot, english):
     splash = SplashWindow()
     qtbot.addWidget(splash)
@@ -146,20 +150,25 @@ def test_the_splash_fits_its_content_at_every_screen_scale_and_text_size(qtbot, 
     splash.layout_now = layout
     window = QRect(QPoint(0, 0), layout.size)
     metrics = QFontMetrics(theme.ui_font(theme.FONT_SIZE_TITLE))
-    for piece in (layout.logo, layout.text, layout.bar, layout.author):
+    for piece in (layout.logo, layout.text, layout.bar, layout.author, layout.made_in):
         assert window.contains(piece), (piece, window)
     for message in messages:
         needed = metrics.boundingRect(0, 0, layout.text.width(), 0, Qt.TextFlag.TextWordWrap, message)
         assert needed.height() <= layout.text.height() and needed.width() <= layout.text.width()
+    caption_metrics = QFontMetrics(theme.ui_font(theme.FONT_SIZE_CAPTION))
+    for caption in (SplashWindow.author_text(), SplashWindow.made_in_text()):
+        assert caption_metrics.horizontalAdvance(caption) <= layout.author.width(), caption
     assert layout.text.top() > layout.logo.bottom() and layout.bar.top() > layout.text.bottom()
     assert layout.author.top() > layout.bar.bottom()
+    assert layout.made_in.top() > layout.author.bottom(), "the two caption lines overlap"
 
     splash.message = LONGEST_MESSAGE
     image = QImage((layout.size * pixel_ratio), QImage.Format.Format_ARGB32)
     image.setDevicePixelRatio(pixel_ratio)
     splash.render(image)
     background = QColor(theme.BACKGROUND).rgb()
-    allowed = [area.adjusted(-2, -2, 2, 2) for area in (layout.logo, layout.text, layout.bar, layout.author)]
+    allowed = [area.adjusted(-2, -2, 2, 2)
+               for area in (layout.logo, layout.text, layout.bar, layout.author, layout.made_in)]
     scale = image.devicePixelRatio()
     for y in range(image.height()):
         for x in range(image.width()):
