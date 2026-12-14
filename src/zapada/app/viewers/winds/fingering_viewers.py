@@ -40,6 +40,7 @@ from zapada.app.viewers.winds.button_tablature import build_lane_notes, build_ri
 from zapada.app.viewers.winds.fingering_diagrams import (
     PanelContext,
     button_places,
+    direction_color,
     harmonica_text,
     paint_panel,
     valves_text,
@@ -50,6 +51,9 @@ from zapada.app.viewers.winds.fingering_lines import (
     BUTTON_VIEWERS,
     FINGERING_VIEWERS,
     HARMONICA_VIEWER,
+    HARMONICS_ON,
+    HARMONICS_VIEWERS,
+    OPTION_HARMONICS,
     OPTION_INSTRUMENT,
     OPTION_KEY,
     OPTION_PITCH,
@@ -68,6 +72,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     ButtonAccordionStep,
     FingeringLine,
     FingeringStep,
+    HarmonicaStep,
     WoodwindStep,
     build_bandoneon_line,
     build_brass_line,
@@ -166,25 +171,68 @@ def build_chip_lane_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> LaneNo
                      np.array(ends, dtype=np.float64), tuple(labels), tuple(colors))
 
 
+def roll_pitch(context: PanelContext, step) -> int:
+    """The height of a note in the roll: the pitch the viewer shows, written in Written pitch on the transposing
+    instruments."""
+    if isinstance(step, WoodwindStep | BrassStep) and context.pitch_mode == PITCH_WRITTEN:
+        return step.written
+    return step.shown
+
+
+def roll_label(viewer: str, context: PanelContext, step: FingeringStep) -> str:
+    """What is written inside the block: the lane text without the "?" of an uncovered note (empty block)."""
+    if isinstance(step, BrassStep | HarmonicaStep) and not step.is_covered:
+        return ""
+    return lane_label(viewer, context, step)
+
+
+def roll_harmonic(step: FingeringStep) -> int:
+    """The harmonic number of a brass note (the lip guide), 0 on the other instruments or uncovered notes."""
+    return step.fingering.partial if isinstance(step, BrassStep) and step.fingering is not None else 0
+
+
 def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> RollNotes:
-    """The notes of the part for the roll: one line per row (a tone of the part color each), with the sounding pitch
-    of each note; the chords of the button viewers add one note per button."""
-    starts, ends, pitches, lines = [], [], [], []
+    """The notes of the part for the roll: one line per row (a tone of the part color each, named as the row), at
+    the pitch the viewer shows and with the fingering of each note; the chords of the button viewers add one note per
+    button, with its number and, on the bandoneon, the color of the bellows direction."""
+    starts, ends, pitches, lines, labels, harmonics, colors = [], [], [], [], [], [], []
     for row_index, row in enumerate(rows):
         line = row.line
         if viewer in BUTTON_VIEWERS:
             notes = [note for step in line.steps for note in step.notes]
             starts.extend(line.note_starts)
             ends.extend(line.note_ends)
-            pitches.extend(note.sounding for note in notes)
+            pitches.extend(note.shown for note in notes)
             lines.extend([row_index] * len(notes))
+            if viewer == BANDONEON_VIEWER:
+                labels.extend(str(note.choice.chosen.number) for note in notes)
+                colors.extend(direction_color(note.choice.chosen.direction).rgba() for note in notes)
+            else:
+                labels.extend(str(note.button.number) for note in notes)
+                colors.extend([0] * len(notes))
+            harmonics.extend([0] * len(notes))
         else:
             starts.extend(line.starts)
             ends.extend(line.ends)
-            pitches.extend(step.sounding for step in line.steps)
+            pitches.extend(roll_pitch(row.context, step) for step in line.steps)
             lines.extend([row_index] * len(line.steps))
+            labels.extend(roll_label(viewer, row.context, step) for step in line.steps)
+            harmonics.extend(roll_harmonic(step) for step in line.steps)
+            colors.extend([0] * len(line.steps))
     tones = line_shades(rows[0].context.note_color, len(rows)) if rows else ()
-    return build_roll_lane_notes(starts, ends, pitches, lines, tones)
+    return build_roll_lane_notes(starts, ends, pitches, lines, tones, labels=labels, harmonics=harmonics,
+                                 colors=colors, titles=tuple(row.name for row in rows))
+
+
+def describe_fingering(viewer: str, label: str, _detail: str) -> str:
+    """The tooltip line of a fingering, in the words of each instrument."""
+    if viewer == VALVES_VIEWER:
+        return translate("RollLane", "Valves {fingering}").format(fingering=label)
+    if viewer == SLIDE_VIEWER:
+        return translate("RollLane", "Slide position {fingering}").format(fingering=label)
+    if viewer == HARMONICA_VIEWER:
+        return translate("RollLane", "Hole {fingering}").format(fingering=label)
+    return translate("RollLane", "Button {fingering}").format(fingering=label)
 
 
 class FingeringPanel:
@@ -251,6 +299,10 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         self.has_buttons = viewer in BUTTON_VIEWERS
         self.time_lane = TimeLane(viewer) if self.has_buttons else ChipLane(viewer)
         self.roll_lane = RollLane(viewer)
+        self.roll_lane.note_name = format_note
+        # The woodwinds write the note in the block: their fingering is the diagram of the panel.
+        if viewer != WOODWIND_VIEWER:
+            self.roll_lane.fingering_text = lambda label, detail: describe_fingering(viewer, label, detail)
         self.notes_mode = ""
         self._panels = [FingeringPanel(f"{viewer}.panel")]
         self.rings = ApproachRings(viewer) if self.has_buttons else None
@@ -259,13 +311,15 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         self._places: dict[tuple, tuple] = {}
         self._places_key: tuple | None = None
 
-    def set_line(self, line: FingeringLine, context: PanelContext, show_rings: bool = False) -> None:
+    def set_line(self, line: FingeringLine, context: PanelContext, show_rings: bool = False,
+                 show_harmonics: bool = False) -> None:
         self.line = line
         if context != self.context:
             for panel in self._panels:
                 panel.clear()
         self.context = context
         self.show_rings = show_rings and self.has_buttons
+        self.roll_lane.show_harmonics = show_harmonics and self.viewer in HARMONICS_VIEWERS
         if self.has_buttons:
             self.ring_targets = build_ring_targets(self.viewer, line, context)
         self._refresh_lane()
@@ -365,6 +419,9 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
             return self.layout()[0][1]
         panel_width = self._stacked_panel_width()
         return QRectF(panel_width, 0.0, float(self.width()) - panel_width, float(self.height()))
+
+    def roll_rect(self) -> QRectF:
+        return self.lane_rect()
 
     def panel_state(self, seconds: float) -> tuple[FingeringStep | None, bool]:
         return panel_state(self.viewer, self.line, seconds)
@@ -498,6 +555,18 @@ class FingeringOptions(QWidget):
             enable_reset_on_right_click(self.rings_chip, lambda: self.option_chosen.emit(OPTION_RINGS, ""),
                                         lambda: translate("FingeringViewers", "rings off"))
             layout.addWidget(self.rings_chip)
+        self.harmonics_chip: ChipButton | None = None
+        if viewer in HARMONICS_VIEWERS:
+            self.harmonics_chip = ChipButton(lambda: translate("FingeringViewers", "Harmonics"), "ph.waves", "", True)
+            explain(self.harmonics_chip, lambda: translate("FingeringViewers", "Harmonics"),
+                    lambda: translate("FingeringViewers", "Writes the harmonic of each note beside its fingering in "
+                                                          "Scroll (h3 is the third). The same fingering gives several "
+                                                          "notes: the harmonic tells how tight the lips go."))
+            self.harmonics_chip.clicked.connect(
+                lambda is_checked: self.option_chosen.emit(OPTION_HARMONICS, HARMONICS_ON if is_checked else ""))
+            enable_reset_on_right_click(self.harmonics_chip, lambda: self.option_chosen.emit(OPTION_HARMONICS, ""),
+                                        lambda: translate("FingeringViewers", "harmonics off"))
+            layout.addWidget(self.harmonics_chip)
         self.key_combo: QComboBox | None = None
         if viewer == HARMONICA_VIEWER:
             self.key_combo = FittedComboBox()
@@ -515,9 +584,12 @@ class FingeringOptions(QWidget):
             bind_call(self, self._apply_auto_key_text)
 
     def show_state(self, instrument_id: str, pitch_mode: str, key_choice: str, suggested_key: str,
-                   system: str = "", row_count: int = 0, show_rings: bool = False) -> None:
+                   system: str = "", row_count: int = 0, show_rings: bool = False,
+                   show_harmonics: bool = False) -> None:
         """Shows what is in use, without emitting: the instrument, the pitch mode, the key, the system and rows of
-        the button accordion and the rings."""
+        the button accordion, the rings and the harmonics."""
+        if self.harmonics_chip is not None:
+            self.harmonics_chip.setChecked(show_harmonics)
         if self.system_control is not None:
             self.system_control.set_current(system)
             self.rows_control.set_current(str(row_count))
@@ -548,6 +620,7 @@ class FingeringBuild:
     suggested_key: str
     is_auto_key: bool
     show_rings: bool = False
+    show_harmonics: bool = False
 
 
 def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: str, options: dict[str, str],
@@ -587,7 +660,8 @@ def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: s
                            row_count if is_buttons else 0)
     is_auto_key = viewer == HARMONICA_VIEWER and not options.get(OPTION_KEY) and len(sounding) > 0
     return FingeringBuild(line, context, resolved.is_suggested, suggested_key, is_auto_key,
-                          options.get(OPTION_RINGS) == RINGS_ON and viewer in BUTTON_VIEWERS)
+                          options.get(OPTION_RINGS) == RINGS_ON and viewer in BUTTON_VIEWERS,
+                          options.get(OPTION_HARMONICS) == HARMONICS_ON and viewer in HARMONICS_VIEWERS)
 
 
 @dataclass(frozen=True)
@@ -651,7 +725,7 @@ class FingeringViewers(QObject):
         self._applied[viewer] = key
         built = build_fingering(viewer, index, part_instrument, options, transpose, color)
         context, line = built.context, built.line
-        self.canvases[viewer].set_line(line, context, built.show_rings)
+        self.canvases[viewer].set_line(line, context, built.show_rings, built.show_harmonics)
         rows = []
         for name, notes in lines:
             line_options = {**options, OPTION_INSTRUMENT: context.instrument.id, OPTION_KEY: context.key_name}
@@ -660,7 +734,7 @@ class FingeringViewers(QObject):
         self.canvases[viewer].set_rows(tuple(rows))
         self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
                                                built.suggested_key or KEY_NAMES[0], context.system,
-                                               context.row_count, built.show_rings)
+                                               context.row_count, built.show_rings, built.show_harmonics)
         self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name)
                                             if built.is_suggested_instrument else "",
                                             context.key_name if built.is_auto_key else "", line.octave_shift,

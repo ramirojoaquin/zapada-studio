@@ -88,7 +88,12 @@ from zapada.app.viewers.strings.string_layout import (
     position_name,
 )
 from zapada.app.viewers.strings.string_panel import StringPanelScene
-from zapada.app.viewers.strings.tablature import DEFAULT_TAB_WINDOW_SECONDS
+from zapada.app.viewers.strings.tablature import (
+    DEFAULT_TAB_WINDOW_SECONDS,
+    describe_finger,
+    describe_fret,
+    string_roll_labels,
+)
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.bowed import FINGER_SEMITONES, POSITION_SHIFT_SEMITONES
@@ -182,11 +187,15 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.data_changed()
 
     def _refresh_roll(self) -> None:
+        """The roll: the fret of each note inside its block (the finger on the bowed strings)."""
         notes = self.scene.notes
+        labels, details = string_roll_labels(notes.strings, notes.fingers if self.is_bowed else notes.frets,
+                                             len(self.scene.tuning))
+        self.roll_lane.fingering_text = describe_finger if self.is_bowed else describe_fret
         self.roll_lane.set_notes(build_roll_lane_notes(notes.starts, notes.ends, notes.pitches,
                                                        np.zeros(len(notes), dtype=np.int32), (self.color,),
                                                        notes.velocities if len(notes.velocities) == len(notes)
-                                                       else None))
+                                                       else None, labels=labels, details=details))
 
     def set_labels(self, labels: str) -> None:
         self.labels = labels

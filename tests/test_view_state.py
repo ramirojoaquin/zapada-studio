@@ -6,11 +6,13 @@ import pytest
 from zapada.audio.click import ClickSettings
 from zapada.instruments.keyboard_geometry import ManualAlignment
 from zapada.works.view_state import (
+    LANE_ROLL_VIEWERS,
     StageSlot,
     StringViewerSettings,
     ViewSettings,
     ViewStateError,
     build_view_document,
+    default_notes_mode,
     read_view_file,
     resolve_voice_mode,
     song_viewer_option,
@@ -308,12 +310,24 @@ def test_the_notes_mode_of_each_viewer_round_trips(tmp_path, viewer):
     assert viewer_notes_mode(read_view_file(path).viewer_options, viewer) == "falling"
 
 
-def test_the_own_notes_mode_is_not_stored(tmp_path):
+def test_only_a_notes_mode_other_than_the_default_is_stored(tmp_path):
     path = tmp_path / "view.json"
-    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {"guitar": {"notes": "", "capo": 2}}}}),
-                    encoding="utf-8")
-    assert read_view_file(path).viewer_options == {"guitar": {"capo": 2}}
-    assert viewer_notes_mode({}, "guitar") == ""
+    path.write_text(json.dumps({"version": 1, "stage": {"viewer_options": {
+        "guitar": {"notes": "scroll", "capo": 2}, "valves": {"notes": ""}, "roll": {"notes": ""},
+        "drum-kit": {"notes": "scroll"}}}}), encoding="utf-8")
+    assert read_view_file(path).viewer_options == {"guitar": {"capo": 2}, "valves": {"notes": ""},
+                                                   "drum-kit": {"notes": "scroll"}}
+
+
+@pytest.mark.parametrize("viewer", LANE_ROLL_VIEWERS)
+def test_the_viewers_with_a_lane_start_in_the_scroll_roll(viewer):
+    assert default_notes_mode(viewer) == viewer_notes_mode({}, viewer) == "scroll"
+    assert viewer_notes_mode({viewer: {"notes": ""}}, viewer) == ""
+
+
+@pytest.mark.parametrize("viewer", ["roll", "drum-kit", "voice"])
+def test_the_other_viewers_start_in_their_own_representation(viewer):
+    assert default_notes_mode(viewer) == viewer_notes_mode({}, viewer) == ""
 
 
 @pytest.mark.parametrize("value", ["sideways", 3, True])

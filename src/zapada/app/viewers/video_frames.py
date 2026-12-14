@@ -197,8 +197,10 @@ def build_piano_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 
 def show_notes_mode(scene, viewer: str, notes: WorkNotes) -> None:
-    """Makes the scene draw the notes as the work chose for that viewer: its own representation, Scroll or Falling."""
+    """Makes the scene draw the notes as the work chose for that viewer: its own representation, Scroll or Falling,
+    with the bar grid of the work in the roll."""
     scene.set_notes_mode(viewer_notes_mode(notes.plan.viewer_options, viewer))
+    scene.set_measure_times(notes.measure_times())
 
 
 def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
@@ -241,7 +243,7 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
     built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
                             notes.plan.transpose, part_notes_color(part))
     scene = OffscreenFingering(viewer)
-    scene.set_line(built.line, built.context, built.show_rings)
+    scene.set_line(built.line, built.context, built.show_rings, built.show_harmonics)
     show_notes_mode(scene, viewer, notes)
     return QuadFrame(scene)
 

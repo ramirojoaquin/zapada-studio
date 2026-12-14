@@ -201,6 +201,15 @@ class AppSettings:
         self._set_flag("notices/no_gpu_seen", value)
 
     @property
+    def is_roll_help_seen(self) -> bool:
+        """Whether the person already pointed at a note of a roll: its first time hint is shown until then."""
+        return self._flag("notices/roll_help_seen")
+
+    @is_roll_help_seen.setter
+    def is_roll_help_seen(self, value: bool) -> None:
+        self._set_flag("notices/roll_help_seen", value)
+
+    @property
     def default_lookahead(self) -> float:
         return clamp_lookahead(self._float("view/default_lookahead", DEFAULT_LOOKAHEAD_SECONDS))
 

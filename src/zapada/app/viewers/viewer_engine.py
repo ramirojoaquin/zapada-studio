@@ -200,6 +200,28 @@ class RollLaneScene:
             self.roll_lane.set_mode(mode)
         self.update()
 
+    def roll_rect(self) -> QRectF | None:
+        """Where the roll is drawn, or None if the scene shows none now."""
+        raise NotImplementedError
+
+    def set_measure_times(self, times) -> None:
+        """The start of each bar of the work, for the bar and beat grid of the roll."""
+        self.roll_lane.set_measure_times(times)
+        self.update()
+
+    def set_roll_help(self, is_shown: bool) -> None:
+        """Shows or hides the first time hint of the roll."""
+        self.roll_lane.show_help = is_shown
+        self.update()
+
+    def hover_text_at(self, x: float, y: float) -> str:
+        """The tooltip of the roll note under (x, y): empty outside the roll, between notes or without the roll."""
+        rect = self.roll_rect() if self.notes_mode else None
+        if rect is None:
+            return ""
+        position = self.roll_lane.note_at_point(x, y, rect, self.clock.now(), self.window_seconds)
+        return self.roll_lane.tooltip_text(position) if position >= 0 else ""
+
 
 class OffscreenSurface:
     """Surface of an offscreen scene: the size and density of the asked frame and its own clock stopped at the time

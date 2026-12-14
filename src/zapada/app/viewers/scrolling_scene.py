@@ -1,11 +1,12 @@
 """What the viewers that scroll past a fixed playhead share (piano roll, tablature, strings, fingering, drums and
-voice): the time window with its zoom, the label column on the left and, on screen, click to seek and wheel to zoom.
+voice): the time window with its zoom, the label column on the left and, on screen, click to seek, wheel to zoom and
+the tooltip of the note under the pointer (`hover_text_at`, the roll notes of `viewer_engine.RollLaneScene`).
 The playhead sits at the same fraction of the width in all of them (`time_window.window_bounds`)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, QSize, Signal
 from PySide6.QtGui import QMouseEvent, QWheelEvent
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from zapada.app.ui.gpu import RhiCanvas
 from zapada.app.viewers.time_window import window_bounds
@@ -59,14 +60,37 @@ class ScrollingScene:
 
 
 class ScrollingCanvas(RhiCanvas):
-    """The QRhi widget of a scene with a time window: click to seek, wheel to zoom."""
+    """The QRhi widget of a scene with a time window: click to seek, wheel to zoom, and the tooltip of the note under
+    the pointer, announced with `note_hovered` (the roll hides its first time hint then)."""
 
     seek_requested = Signal(float)
+    note_hovered = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         RhiCanvas.__init__(self, parent)
         self.setMinimumHeight(120)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setMouseTracking(True)
+        self._hover_text = ""
+
+    def hover_text_at(self, x: float, y: float) -> str:
+        """What the tooltip says at (x, y): nothing, unless the scene has notes to describe."""
+        return ""
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        text = self.hover_text_at(event.position().x(), event.position().y())
+        if text == self._hover_text:
+            return
+        self._hover_text = text
+        if not text:
+            QToolTip.hideText()
+            return
+        QToolTip.showText(event.globalPosition().toPoint(), text, self)
+        self.note_hovered.emit()
+
+    def leaveEvent(self, event) -> None:
+        self._hover_text = ""
+        super().leaveEvent(event)
 
     def sizeHint(self) -> QSize:
         return QSize(880, 260)

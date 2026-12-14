@@ -214,6 +214,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._connect_signals()
         self.stage.set_floating_geometry(self.settings.floating_keyboard_geometry)
         self.transport.set_keyboard_placement(self.settings.fullscreen_keyboard)
+        self.stage.set_roll_help(not self.settings.is_roll_help_seen)
+        self.stage.roll_note_hovered.connect(self._on_roll_note_hovered)
 
         self.frame_timer = QTimer(self)
         self.frame_timer.setInterval(REFRESH_INTERVAL_MS)
@@ -241,6 +243,12 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         area.setFrameShape(QFrame.Shape.NoFrame)
         area.setWidget(panel)
         return area
+
+    def _on_roll_note_hovered(self) -> None:
+        """The first note described by its tooltip: the hint of the rolls is not shown again."""
+        if not self.settings.is_roll_help_seen:
+            self.settings.is_roll_help_seen = True
+            self.stage.set_roll_help(False)
 
     def _build_layout(self) -> None:
         panels = {"tracks": (self.mix.panel, lambda: translate("WorkView", "Tracks")),
