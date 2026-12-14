@@ -1,0 +1,172 @@
+"""Versions of the steps of the pipeline: what a step's processing is called today, what a work's outputs were made
+with, and from both whether a step is up to date (docs/formats.md, "Transcription/steps/").
+
+Each step has a version in `STEP_VERSIONS`, raised when its processing changes (a new model, a new algorithm, a fix
+that changes the result), together with a short line that says what improved. When a step finishes, the command line
+writes `steps/<step>.json` with the version it ran (`record_step_run`). An output without a record, or with the record
+of an older version, is outdated: there is no migration for works made before the records existed.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+from zapada.files import write_json_atomically
+from zapada.works import pipeline
+from zapada.works.media import MediaKind
+from zapada.works.pipeline import StageState, StageStatus
+from zapada.works.stages import (
+    ANALYZE_STAGE,
+    BEATS_STAGE,
+    CHORDS_STAGE,
+    CURATE_STEMS_STAGE,
+    LYRICS_STAGE,
+    SCORE_STAGE,
+    SEPARATE_DRUMS_STAGE,
+    SEPARATE_OTHERS_STAGE,
+    SEPARATE_STEMS_STAGE,
+    SEPARATE_VOCALS_STAGE,
+    STRUCTURE_STAGE,
+    TRACKS_TRANSCRIPTION_STAGE,
+    TRANSCRIBE_AUDIO_STAGE,
+)
+from zapada.works.work import WorkPaths
+
+LOGGER = logging.getLogger(__name__)
+
+RECORD_VERSION_KEY = "version"
+RECORD_ENGINE_KEY = "engine"
+# Why a done step is outdated besides what `pipeline` already says: its output was made by an older version of the step
+# (or by one that left no record).
+OUTDATED_STEP_VERSION = "step-version-changed"
+# Tolerance when comparing the date of an output with the start of the step: file systems round the dates.
+FILE_DATE_TOLERANCE_SECONDS = 2.0
+
+
+@dataclass(frozen=True)
+class StepVersion:
+    """`version` is raised when the processing of the step changes; `engine` is the name of the model or software
+    that does the work (shown as it is, a proper name; empty when the step is the app's own processing, which the
+    Work panel does not credit); `improvement` is one short line, in English, with what the
+    current version does better than the previous one (the app translates it, see app/tasks/step_labels.py)."""
+
+    version: int
+    engine: str
+    improvement: str
+
+
+# In the order of the pipeline. Fetch and the score import are not here: they bring the work in, they are not redone
+# to improve them.
+STEP_VERSIONS: dict[str, StepVersion] = {
+    SEPARATE_STEMS_STAGE: StepVersion(1, "BS-Roformer-SW", "Separates the 6 instruments with the current model."),
+    CURATE_STEMS_STAGE: StepVersion(1, "", "Sorts the separated tracks and tells a drum kit from percussion."),
+    SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
+    SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
+    SEPARATE_OTHERS_STAGE: StepVersion(1, "MVSep Mega 53", "Separates the other instruments into their own tracks."),
+    TRANSCRIBE_AUDIO_STAGE: StepVersion(1, "Transkun", "Transcribes the piano of the whole mix."),
+    ANALYZE_STAGE: StepVersion(1, "", "Draws the spectrogram with the current resolution."),
+    BEATS_STAGE: StepVersion(1, "Beat This!", "Detects the beats and downbeats of the song."),
+    LYRICS_STAGE: StepVersion(1, "WhisperX", "Transcribes the lyrics with their words and syllables."),
+    TRACKS_TRANSCRIPTION_STAGE: StepVersion(1, "",
+                                            "Transcribes each track with the engine that suits it."),
+    SCORE_STAGE: StepVersion(1, "", "Builds the score draft from the notes."),
+    CHORDS_STAGE: StepVersion(1, "Chordino", "Reads the chords of the song from the audio."),
+    STRUCTURE_STAGE: StepVersion(1, "", "Finds the sections of the song."),
+}
+
+
+@dataclass(frozen=True)
+class StepRecord:
+    version: int
+    engine: str
+
+
+@dataclass(frozen=True)
+class StepReport:
+    """What the Work panel shows of a step: its state (done, missing, outdated; never "not applicable", the steps that
+    do not apply are not listed), when it was made and with which engine, and why it is outdated."""
+
+    stage: str
+    status: StageStatus
+    produced_at: datetime | None
+    engine: str
+    outdated_reason: str
+    improvement: str
+
+    @property
+    def is_outdated_by_version(self) -> bool:
+        return self.status == StageStatus.OUTDATED and self.outdated_reason == OUTDATED_STEP_VERSION
+
+
+def read_step_record(paths: WorkPaths, stage: str) -> StepRecord | None:
+    """The record of the version a step ran, or None if there is none or it is unreadable (an unreadable record
+    counts as no record: the step shows as outdated and redoing it writes a new one)."""
+    path = paths.step_record_file(stage)
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        return StepRecord(int(document[RECORD_VERSION_KEY]), str(document.get(RECORD_ENGINE_KEY, "")))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        LOGGER.warning("Cannot read the record of the step %s in %s: %s", stage, paths.root, error)
+        return None
+
+
+def is_recorded_current(paths: WorkPaths, stage: str) -> bool:
+    record = read_step_record(paths, stage)
+    return record is not None and record.version >= STEP_VERSIONS[stage].version
+
+
+def was_written_since(paths: WorkPaths, stage: str, started_at: float) -> bool:
+    """Whether the step wrote any of its outputs after `started_at` (seconds since the epoch): a run that found its
+    work already done and wrote nothing did not make the outputs it leaves."""
+    outputs, _ = pipeline.stage_files(paths, stage)
+    return any(path.is_file() and path.stat().st_mtime >= started_at - FILE_DATE_TOLERANCE_SECONDS
+               for path in outputs)
+
+
+def record_step_run(root: Path, stage: str, started_at: float) -> bool:
+    """Writes the record of `stage` with its current version once it finished well; returns whether it did. A step that
+    is not versioned, or that wrote nothing since `started_at`, leaves no record. A write error is logged and does not
+    fail the step: its outputs are good and it only shows as outdated."""
+    if stage not in STEP_VERSIONS:
+        return False
+    paths = WorkPaths(root)
+    if not was_written_since(paths, stage, started_at):
+        return False
+    current = STEP_VERSIONS[stage]
+    try:
+        write_json_atomically(paths.step_record_file(stage), {
+            RECORD_VERSION_KEY: current.version, RECORD_ENGINE_KEY: current.engine,
+            "finished_at": datetime.fromtimestamp(time.time()).isoformat(timespec="seconds")})
+    except OSError as error:
+        LOGGER.warning("Cannot write the record of the step %s in %s: %s", stage, root, error)
+        return False
+    return True
+
+
+def report_step(paths: WorkPaths, state: StageState) -> StepReport:
+    current = STEP_VERSIONS[state.stage]
+    status, reason = state.status, state.outdated_reason or ("input-changed" if state.newer_input else "")
+    record = read_step_record(paths, state.stage) if state.status in (StageStatus.DONE, StageStatus.OUTDATED) else None
+    if status == StageStatus.DONE and (record is None or record.version < current.version):
+        status, reason = StageStatus.OUTDATED, OUTDATED_STEP_VERSION
+    return StepReport(state.stage, status, state.produced_at, record.engine if record and record.engine else "",
+                      reason, current.improvement)
+
+
+def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[StepReport]:
+    """The steps the Work panel lists, in pipeline order: the versioned ones that apply to this work. A step the work
+    cannot run (a MIDI has nothing to separate, a discarded track nothing to split) is not listed."""
+    states = pipeline.derive_stage_states(paths, kind)
+    return [report_step(paths, states[stage.id]) for stage in pipeline.STAGES
+            if stage.id in STEP_VERSIONS and states[stage.id].status != StageStatus.NOT_APPLICABLE]
+
+
+def outdated_by_version(reports: list[StepReport], active_stages: set[str]) -> list[StepReport]:
+    """The steps a work was made with an older version of, except those the queue is already running for it."""
+    return [report for report in reports if report.is_outdated_by_version and report.stage not in active_stages]

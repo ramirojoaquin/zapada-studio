@@ -62,14 +62,7 @@ class WorkHarmonyMixin(WorkViewHost):
         self.strings.options_changed.connect(self.sync_chord_sheet_capo)
         self.strings.chords_requested.connect(self.analyze_chords)
         self.controller.transpose_changed.connect(self.set_chord_sheet_transpose)
-        self.actions_panel.analyze_chords_requested.connect(self.analyze_chords)
-        self.actions_panel.find_sections_requested.connect(self.analyze_structure)
         self.actions_panel.chord_sheet_requested.connect(self.show_chord_sheet)
-        self.sidebar.page_changed.connect(self._refresh_harmony_buttons)
-
-    def _refresh_harmony_buttons(self) -> None:
-        """"Read the chords" becomes "Read again" once the work has them (checked when the panel is shown)."""
-        self.actions_panel.set_has_chords(self.paths is not None and self.paths.chords_file.is_file())
 
     def request_harmony_from_ruler(self, row_key: str) -> None:
         """A button or menu of the ruler asks to read the chords or to find the sections."""

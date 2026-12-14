@@ -1,0 +1,59 @@
+"""Dialog of the Reprocess notice: the steps whose output was made by an older version of the step, each with one line
+on what the current version does better, to pick all or some."""
+from __future__ import annotations
+
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+
+from zapada.app.tasks.step_labels import stage_label, step_improvement
+from zapada.app.ui import theme
+from zapada.app.ui.live_text import bind_call, translate
+
+CONTEXT = "ReprocessDialog"
+
+
+class ReprocessDialog(QDialog):
+    """A check per outdated step (all checked); `chosen_stages()` keeps the order they were given in."""
+
+    def __init__(self, stages: list[str], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("ReprocessDialog")
+        self.setMinimumWidth(460)
+        bind_call(self, lambda: self.setWindowTitle(translate(CONTEXT, "Reprocess")))
+        heading = QLabel(translate(CONTEXT, "Choose the steps to reprocess"))
+        heading.setObjectName("Title")
+        hint = QLabel(translate(
+            CONTEXT, "These steps were made by an older version. Reprocessing replaces their result; the previous one "
+                     "is copied to the backups folder first."))
+        hint.setObjectName("Caption")
+        hint.setWordWrap(True)
+        self.checks: dict[str, QCheckBox] = {}
+        layout = QVBoxLayout(self)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(heading)
+        layout.addWidget(hint)
+        for stage in stages:
+            check = QCheckBox(stage_label(stage))
+            check.setObjectName(f"ReprocessCheck-{stage}")
+            check.setChecked(True)
+            check.toggled.connect(self._update_accept)
+            improvement = QLabel(step_improvement(stage))
+            improvement.setObjectName("Caption")
+            improvement.setWordWrap(True)
+            improvement.setContentsMargins(theme.SPACE_6, 0, 0, 0)
+            self.checks[stage] = check
+            layout.addWidget(check)
+            layout.addWidget(improvement)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.accept_button = self.buttons.addButton(translate(CONTEXT, "Reprocess"),
+                                                    QDialogButtonBox.ButtonRole.AcceptRole)
+        self.accept_button.setObjectName("ReprocessAccept")
+        self.accept_button.setProperty("variant", "primary")
+        layout.addWidget(self.buttons)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+
+    def chosen_stages(self) -> list[str]:
+        return [stage for stage, check in self.checks.items() if check.isChecked()]
+
+    def _update_accept(self) -> None:
+        self.accept_button.setEnabled(bool(self.chosen_stages()))

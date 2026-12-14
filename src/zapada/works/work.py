@@ -26,6 +26,7 @@ VIDEO_DIR_NAME = "Video"
 TRANSCRIPTION_DIR_NAME = "Transcription"
 BACKUP_DIR_NAME = "backups"
 ANALYSIS_DIR_NAME = "analysis"
+STEPS_DIR_NAME = "steps"
 BEATS_FILE_NAME = "beats.json"
 AUDIO_FILE_NAME = "audio.wav"
 # Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the separated piano (Transkun
@@ -169,6 +170,14 @@ class WorkPaths:
     def structure_file(self) -> Path:
         """Song sections (intro, verse, chorus...) with the user's edits (docs/formats.md)."""
         return self.analysis_dir / "structure.json"
+
+    @property
+    def steps_dir(self) -> Path:
+        """Records of the version of every step that ran in the work (docs/formats.md, "steps/")."""
+        return self.transcription_dir / STEPS_DIR_NAME
+
+    def step_record_file(self, stage: str) -> Path:
+        return self.steps_dir / f"{stage}.json"
 
     @property
     def stems_dir(self) -> Path:

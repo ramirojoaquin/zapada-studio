@@ -1,0 +1,133 @@
+"""The steps of the open work in the Work panel: each pipeline step with its state (done, when and with which engine;
+missing; outdated) and a Do or Redo button that queues it (docs/app.md, "Work panel")."""
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+
+from zapada.app.tasks.pipeline_view import STAGE_ICONS, format_when
+from zapada.app.tasks.step_labels import stage_label, step_improvement
+from zapada.app.ui import theme
+from zapada.app.ui.icons import solid_icon
+from zapada.app.ui.live_text import on_language_change, translate
+from zapada.works.pipeline import OUTDATED_LYRICS_LANGUAGE, StageStatus
+from zapada.works.step_versions import OUTDATED_STEP_VERSION, StepReport
+
+CONTEXT = "StepsSection"
+MISSING_ICON = ("ph.circle-dashed", theme.TEXT_FAINT)
+QUEUED_ICON = ("ph.hourglass", theme.TEXT_MUTED)
+ICON_SIZE = 16
+
+
+def status_text(report: StepReport, is_active: bool) -> str:
+    """One line with the state of a step: what it is doing now, when it was made and with which engine, or why it is
+    outdated."""
+    if is_active:
+        return translate(CONTEXT, "In the queue or running")
+    if report.status == StageStatus.MISSING:
+        return translate(CONTEXT, "Missing")
+    when = format_when(report.produced_at) if report.produced_at else ""
+    if report.status == StageStatus.DONE:
+        if report.engine:
+            return translate(CONTEXT, "Done {when} with {engine}").format(when=when, engine=report.engine)
+        return translate(CONTEXT, "Done {when}").format(when=when)
+    if report.outdated_reason == OUTDATED_LYRICS_LANGUAGE:
+        return translate(CONTEXT, "Outdated: the lyrics language changed")
+    if report.outdated_reason == OUTDATED_STEP_VERSION:
+        if report.engine:
+            return translate(CONTEXT, "Outdated: made {when} with {engine}").format(when=when, engine=report.engine)
+        return translate(CONTEXT, "Outdated: made {when}").format(when=when)
+    return translate(CONTEXT, "Outdated: its input changed after it was made")
+
+
+def status_icon(report: StepReport, is_active: bool) -> tuple[str, object]:
+    if is_active:
+        return QUEUED_ICON
+    return MISSING_ICON if report.status == StageStatus.MISSING else STAGE_ICONS[report.status]
+
+
+class StepRow(QWidget):
+    """A step: the icon of its state, its name, a line with its state and the button that runs it."""
+
+    run_requested = Signal(str)
+
+    def __init__(self, report: StepReport, is_active: bool, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.stage = report.stage
+        self.setObjectName(f"StepRow-{report.stage}")
+        self._report, self._is_active = report, is_active
+        self.icon_label = QLabel()
+        self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
+        self.name_label = QLabel(stage_label(report.stage))
+        self.name_label.setWordWrap(True)
+        self.status_label = QLabel()
+        self.status_label.setObjectName("Caption")
+        self.status_label.setWordWrap(True)
+        self.button = QPushButton()
+        self.button.setProperty("size", "small")
+        self.button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.button.clicked.connect(lambda: self.run_requested.emit(self.stage))
+        texts = QVBoxLayout()
+        texts.setContentsMargins(0, 0, 0, 0)
+        texts.setSpacing(0)
+        texts.addWidget(self.name_label)
+        texts.addWidget(self.status_label)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, theme.SPACE_1, 0, theme.SPACE_1)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.icon_label, 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(texts, 1)
+        layout.addWidget(self.button, 0, Qt.AlignmentFlag.AlignTop)
+        self._render()
+        on_language_change(self, self._render)
+
+    def update_report(self, report: StepReport, is_active: bool) -> None:
+        self._report, self._is_active = report, is_active
+        self._render()
+
+    def _render(self) -> None:
+        report, is_active = self._report, self._is_active
+        name, color = status_icon(report, is_active)
+        self.icon_label.setPixmap(solid_icon(name, color).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
+        self.name_label.setText(stage_label(self.stage))
+        self.status_label.setText(status_text(report, is_active))
+        improvement = step_improvement(self.stage)
+        self.status_label.setToolTip(improvement if report.status == StageStatus.OUTDATED else "")
+        is_missing = report.status == StageStatus.MISSING
+        self.button.setText(translate(CONTEXT, "Do") if is_missing else translate(CONTEXT, "Redo"))
+        self.button.setToolTip(
+            translate(CONTEXT, "Runs this step") if is_missing else
+            translate(CONTEXT, "Runs this step again; what it replaces is copied to the backups folder first"))
+        self.button.setEnabled(not is_active)
+
+
+class StepsSection(QWidget):
+    """The list of steps; `set_steps` follows the disk and the queue."""
+
+    run_step_requested = Signal(str)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.rows: dict[str, StepRow] = {}
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._layout.setSpacing(0)
+
+    def set_steps(self, reports: list[StepReport], active_stages: set[str]) -> None:
+        """Shows these steps; rows are kept while the list of steps is the same, so a refresh does not take the focus
+        from a button."""
+        if list(self.rows) != [report.stage for report in reports]:
+            self._rebuild(reports)
+        for report in reports:
+            self.rows[report.stage].update_report(report, report.stage in active_stages)
+
+    def _rebuild(self, reports: list[StepReport]) -> None:
+        for row in self.rows.values():
+            self._layout.removeWidget(row)
+            row.deleteLater()
+        self.rows = {}
+        for report in reports:
+            row = StepRow(report, False, self)
+            row.run_requested.connect(self.run_step_requested)
+            self._layout.addWidget(row)
+            self.rows[report.stage] = row

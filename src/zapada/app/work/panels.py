@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidgetItem,
     QMessageBox,
-    QPushButton,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -41,12 +40,9 @@ from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.app.work.lyrics_language import LyricsLanguageSection
 from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.app.work.markers_store import MarkersDocument
+from zapada.app.work.steps_section import StepsSection
 from zapada.works.pipeline import RemainingPlan
-
-STEP_ICONS = {
-    "transcribe-audio": "ph.music-notes", "analyze": "ph.waves",
-}
-SINGLE_STEPS = tuple(STEP_ICONS)
+from zapada.works.step_versions import StepReport
 
 
 class DocumentListPanel(QWidget):
@@ -412,28 +408,20 @@ class WorkActionsPanel(QWidget):
     export_midi_requested = Signal()
     export_musicxml_requested = Signal()
     export_package_requested = Signal()
-    analyze_chords_requested = Signal()
-    find_sections_requested = Signal()
     chord_sheet_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._has_chords = False
         self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play",
                                            "primary")
         self._missing_plan = RemainingPlan()
         self._is_pipeline_running = False
-        self.step_buttons: dict[str, QPushButton] = {}
+        self.steps_section = StepsSection()
         layout = panel_layout(self)
         layout.addWidget(make_caption(lambda: self.tr("STEPS"), "SectionTitle"))
         layout.addWidget(self.pipeline_button)
         layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("SINGLE STEPS"), "SectionTitle"))
-        for step in SINGLE_STEPS:
-            button = make_button(lambda step=step: stage_label(step), "", STEP_ICONS[step])
-            self.step_buttons[step] = button
-            button.clicked.connect(lambda _checked=False, name=step: self.run_step_requested.emit(name))
-            layout.addWidget(button)
+        layout.addWidget(self.steps_section)
         self.separate_button = make_button(
             lambda: self.tr("Separate instruments"),
             lambda: self.tr("Separates the vocals, drums, bass, guitar, piano and the other instruments into their "
@@ -471,22 +459,11 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.import_button)
         layout.addWidget(self.tempo_button)
         layout.addWidget(self.convert_button)
-        layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("HARMONY"), "SectionTitle"))
-        self.analyze_chords_button = make_button(
-            self._analyze_chords_text,
-            lambda: self.tr("Detects the chords of the song in the audio, with no GPU. They show in the chords row of "
-                            "the multitrack ruler and in the chord sheet"), "ph.music-notes")
-        self.find_sections_button = make_button(
-            lambda: self.tr("Find the sections"),
-            lambda: self.tr("Finds the verses, choruses and other sections of the song and names them from the "
-                            "chords and the lyrics"), "ph.flag")
         self.chord_sheet_button = make_button(
             lambda: self.tr("Chord sheet..."),
             lambda: self.tr("The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)"),
             "ph.file-text")
-        for widget in (self.analyze_chords_button, self.find_sections_button, self.chord_sheet_button):
-            layout.addWidget(widget)
+        layout.addWidget(self.chord_sheet_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("EXPORT"), "SectionTitle"))
         self.export_video_button = make_button(
@@ -522,8 +499,6 @@ class WorkActionsPanel(QWidget):
         layout.addLayout(grid)
         layout.addWidget(self.include_audio_check)
         layout.addStretch(1)
-        self.analyze_chords_button.clicked.connect(self.analyze_chords_requested)
-        self.find_sections_button.clicked.connect(self.find_sections_requested)
         self.chord_sheet_button.clicked.connect(self.chord_sheet_requested)
         self.export_video_button.clicked.connect(self.export_video_requested)
         self.export_audio_button.clicked.connect(self.export_audio_requested)
@@ -535,6 +510,7 @@ class WorkActionsPanel(QWidget):
         self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
         self.separate_button.clicked.connect(self.separate_requested)
+        self.steps_section.run_step_requested.connect(self.run_step_requested)
         on_language_change(self, self._refresh_pipeline_tooltip)
 
     def set_missing_steps(self, plan: RemainingPlan, is_running: bool) -> None:
@@ -544,6 +520,9 @@ class WorkActionsPanel(QWidget):
         self._missing_plan, self._is_pipeline_running = plan, is_running
         self.pipeline_button.setEnabled(bool(plan.steps))
         self._refresh_pipeline_tooltip()
+
+    def set_steps(self, reports: list[StepReport], active_stages: set[str]) -> None:
+        self.steps_section.set_steps(reports, active_stages)
 
     def _refresh_pipeline_tooltip(self) -> None:
         plan = self._missing_plan
@@ -563,14 +542,6 @@ class WorkActionsPanel(QWidget):
 
     def is_audio_included(self) -> bool:
         return self.include_audio_check.isChecked()
-
-    def _analyze_chords_text(self) -> str:
-        return self.tr("Read the chords again") if self._has_chords else self.tr("Read the chords from the audio")
-
-    def set_has_chords(self, has_chords: bool) -> None:
-        """With the chords already read, the button offers to read them again."""
-        self._has_chords = has_chords
-        self.analyze_chords_button.setText(self._analyze_chords_text())
 
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)
