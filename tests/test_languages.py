@@ -90,7 +90,7 @@ def test_the_setting_accepts_system_and_every_available_language_only(tmp_path, 
         settings.language = value
         assert settings.language == value
     settings.language = "fr"
-    assert settings.language == "en"
+    assert settings.language == SYSTEM_LANGUAGE
 
 
 def test_the_settings_dialog_lists_system_then_each_language_and_saves_the_choice(qtbot, tmp_path, fake_translations):
