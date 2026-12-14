@@ -28,8 +28,11 @@ from zapada.app.tasks.jobs import (
 from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_row_label
 from zapada.app.ui.live_text import Text, resolve_text
+from zapada.audio.analyze_tracks import pending_tracks
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
+from zapada.works.stages import TRACKS_ANALYSIS_STAGE
+from zapada.works.work import WorkPaths
 
 if TYPE_CHECKING:
     from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -105,6 +108,8 @@ class TaskSession(QObject):
         self.on_finish: Callable[[], None] | None = None
         self.finishes_itself = False
         self.has_finished = False
+        # A step of this action added or rewrote separated tracks since its spectrogram step last listed them.
+        self.is_track_spectrogram_refresh_due = False
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
@@ -170,6 +175,35 @@ class TaskSession(QObject):
             return
         group = self.queue.enqueue_group(REMAINING_STEPS_LABEL, self.root, requests)
         self._replace(stale, group.jobs)
+
+    def refresh_track_spectrograms(self, job: Job) -> None:
+        """Keeps the spectrograms of the separated tracks following the separation
+        (pipeline.TRACK_SPECTROGRAM_TRIGGERS): when a step of this action that adds or rewrites tracks ends, the
+        spectrogram step of the action runs again once it is not active, for the tracks still missing or outdated
+        (analyze-tracks computes only those). A queued run sees the new tracks when it starts, so it is not run twice;
+        the new run takes the place of the old one in the list, which keeps a single row."""
+        if not self.owns(job) or job.is_active:
+            return
+        if job.stage in pipeline.TRACK_SPECTROGRAM_TRIGGERS and job.status == JobStatus.DONE:
+            self.is_track_spectrogram_refresh_due = True
+        analysis = next((other for other in reversed(self.jobs) if other.stage == TRACKS_ANALYSIS_STAGE), None)
+        if not self.is_track_spectrogram_refresh_due or analysis is None or analysis.is_active:
+            return
+        self.is_track_spectrogram_refresh_due = False
+        if analysis.status != JobStatus.DONE:
+            return
+        try:
+            if not pending_tracks(WorkPaths(self.root)):
+                return
+            request = self.runner.request(self.root, TRACKS_ANALYSIS_STAGE)
+        except (OSError, ValueError, CodedError) as error:
+            logger.error("Could not queue the spectrograms of the new tracks of %s: %s", self.root, error)
+            self.error = ErrorInfo.from_exception(error)
+            self.changed.emit()
+            return
+        old_group = self.queue.group_of(analysis)
+        group = self.queue.enqueue_group(old_group.label if old_group else REMAINING_STEPS_LABEL, self.root, [request])
+        self._replace([analysis], group.jobs)
 
     def _replace(self, stale: list[Job], fresh: list[Job]) -> None:
         first = min(self.jobs.index(job) for job in stale)

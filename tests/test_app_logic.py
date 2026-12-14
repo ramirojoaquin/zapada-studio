@@ -79,7 +79,7 @@ def test_loop_wraparound_detection():
 def test_import_steps_separate_every_recording():
     assert import_steps(MediaKind.VIDEO) == ["separate-stems", "curate-stems", "analyze", "beats"]
     assert import_steps(MediaKind.AUDIO) == ["separate-stems", "curate-stems", "analyze", "beats"]
-    assert import_steps(MediaKind.MIDI) == ["analyze", "score"]
+    assert import_steps(MediaKind.MIDI) == ["analyze"]
     assert import_steps(MediaKind.SCORE) == ["analyze"]
 
 

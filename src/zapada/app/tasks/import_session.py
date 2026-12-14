@@ -5,9 +5,11 @@ or ends. While the steps are not queued they show as pending in the dialog.
 
 A recording is separated first (pipeline.import_steps). When the curation of the separation (curate-stems) ends, what
 follows depends on which tracks stayed (pipeline.steps_after_separation): the vocals and their lyrics only with vocals,
-DrumSep only with a drum kit, "other" only if it stayed, then the notes of every track or, when a single instrument
-plays, of that one from the original mix (zapada.works.parts.solo_part), and the score. From the start the list shows
-those steps as pending (`expected_stages`); the curation replaces the announcement with the real ones.
+DrumSep only with a drum kit, "other" only if it stayed, then the spectrograms of the separated tracks (computed again
+as each separation ends, TaskSession.refresh_track_spectrograms) and the notes of every track or, when a single
+instrument plays, of that one from the original mix (zapada.works.parts.solo_part). The score is made on demand. From
+the start the list shows those steps as pending (`expected_stages`); the curation replaces the announcement with the
+real ones.
 """
 from __future__ import annotations
 

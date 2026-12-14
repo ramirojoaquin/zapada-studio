@@ -3,6 +3,7 @@ version or by none, and what the Work panel lists."""
 import json
 import os
 import time
+from dataclasses import replace
 
 import pytest
 from test_pipeline_state import imported_work, write_file
@@ -129,3 +130,18 @@ def test_the_command_line_records_a_step_that_finished_well(tmp_path, monkeypatc
     monkeypatch.setitem(cli.COMMANDS, "chords", cli.Command("chords <work-folder>", "", fake_run))
     assert cli.run_command("chords", [str(paths.root)]) == exit_code
     assert paths.step_record_file("chords").is_file() == is_recorded
+
+
+def test_the_track_spectrograms_are_a_versioned_step():
+    assert STEP_VERSIONS["analyze-tracks"].improvement == "Draws the spectrogram of each separated track."
+
+
+def test_an_on_demand_step_is_never_offered_for_reprocessing(tmp_path):
+    paths = chords_work(tmp_path)
+    states = pipeline.derive_stage_states(paths)
+    done_without_record = replace(states["score"], status=StageStatus.DONE)
+    score = step_versions.report_step(paths, done_without_record)
+    assert score.is_on_demand and score.is_outdated_by_version
+    chords = step_versions.report_step(paths, states["chords"])
+    assert not chords.is_on_demand
+    assert [report.stage for report in step_versions.outdated_by_version([score, chords], set())] == ["chords"]

@@ -76,12 +76,15 @@ OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
 @dataclass(frozen=True)
 class Stage:
     """A step of the pipeline; its id is the CLI command (zapada-studio). `needs_only_audio`: of `fetch` it only needs
-    audio.wav (the AUDIO_MILESTONE), not the whole work, so it can start while fetch goes on with the video."""
+    audio.wav (the AUDIO_MILESTONE), not the whole work, so it can start while fetch goes on with the video.
+    `is_on_demand`: it never runs by itself (not at import, not in "run what is missing"); the user asks for it where
+    its result is used, so while it is missing it is not pending work."""
 
     id: str
     requires: tuple[str, ...] = ()
     requires_any: tuple[str, ...] = ()
     is_in_remaining: bool = True
+    is_on_demand: bool = False
     weight: float = 1.0
     resource: Resource = Resource.CPU
     needs_only_audio: bool = False
@@ -101,6 +104,7 @@ STAGES: tuple[Stage, ...] = (
     # "run what is missing": the notes of a separated work come from transcribe-tracks.
     Stage(TRANSCRIBE_AUDIO_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=4, resource=Resource.GPU,
           needs_only_audio=True),
+    # The spectrogram of the full mix: it only reads audio.wav, so it can run before the separation.
     Stage(ANALYZE_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
     # The beats of the audio (Beat This), the one beat source of the metronome and the score: early among the remaining
     # steps, so the metronome follows the song soon and the score reuses them (until then the metronome offers
@@ -117,15 +121,19 @@ STAGES: tuple[Stage, ...] = (
     # The longest part of the separation goes last, so the lyrics arrive earlier.
     Stage(SEPARATE_OTHERS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=20, resource=Resource.GPU,
           needs_only_audio=True),
+    # The spectrogram of every separated track (docs/formats.md, "analysis/tracks/<track>/cqt.json"): CPU only,
+    # seconds. It computes only the tracks whose spectrogram is missing or was made from other audio, so it runs as
+    # soon as the curation gives the first tracks (alongside the next GPU separation), again after each step that adds
+    # or rewrites tracks (TRACK_SPECTROGRAM_TRIGGERS), and when a curation changes the tracks (see WorkView).
+    Stage(TRACKS_ANALYSIS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=2),
     Stage(TRACKS_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, weight=6, resource=Resource.GPU),
     # The separated piano alone, to redo it: the pipeline transcribes it inside transcribe-tracks, with the same
     # engine and the same files.
     Stage(PIANO_STEM_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=4,
           resource=Resource.GPU),
-    # The spectrogram of every kept track (docs/formats.md, "analysis/tracks/<track>/cqt.json"): CPU only, seconds,
-    # and it runs again when a curation changes the tracks (the app asks for it, see WorkView).
-    Stage(TRACKS_ANALYSIS_STAGE, requires=SEPARATION_STAGES, weight=2),
-    Stage(SCORE_STAGE, requires_any=(TRANSCRIBE_AUDIO_STAGE, TRACKS_TRANSCRIPTION_STAGE), weight=3),
+    # The score draft is made on demand: when the user opens the staff viewer or exports the score (ScoreActions).
+    Stage(SCORE_STAGE, requires_any=(TRANSCRIBE_AUDIO_STAGE, TRACKS_TRANSCRIPTION_STAGE), is_in_remaining=False,
+          is_on_demand=True, weight=3),
     Stage(IMPORT_SCORE_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=3),
     # Harmony and form from the audio (docs/formats.md, "analysis/chords.json" and "analysis/structure.json"): they are
     # cheap and do not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them).
@@ -135,6 +143,10 @@ STAGES: tuple[Stage, ...] = (
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
+# Steps that add or rewrite tracks of the mixer (the separation, and the section lines transcribe-tracks splits): when
+# one of them ends, the spectrograms of the new tracks are computed (analyze-tracks again, which only computes what is
+# missing or outdated; see TaskSession).
+TRACK_SPECTROGRAM_TRIGGERS = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE)
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
 # jobs panel once the queue had one of the work. The queue needs to know what they wait for: transcribing one track
 # (docs/formats.md, "Notes per track") reads the separated tracks; the mix proxy and the exports wait for nothing (they
@@ -180,21 +192,20 @@ def prerequisite_stages(stage: str) -> set[str]:
 
 def import_steps(kind: MediaKind) -> list[str]:
     """Steps queued when importing a work, besides fetch: a MIDI or score work already brings its notes, so nothing is
-    transcribed, and a score work already brings its score, so it is only analyzed. A recording is separated first
-    and its beat is detected right after `analyze`, so the metronome follows the song from the start and the score
-    reuses the same beats; what follows the curation of the separation is queued by the import according to its
-    result (`steps_after_separation`, ImportSession), not by this list."""
-    if kind == MediaKind.SCORE:
+    transcribed and only the spectrogram of its mix is made (the score is made on demand). A recording is separated
+    first; the spectrogram of the full mix and the beat only read audio.wav, so they run alongside, and the metronome
+    follows the song from the start. What follows the curation of the separation (the other separations and the
+    spectrograms of the separated tracks) is queued by the import according to its result (`steps_after_separation`,
+    ImportSession), not by this list."""
+    if kind in (MediaKind.SCORE, MediaKind.MIDI):
         return [ANALYZE_STAGE]
-    if kind == MediaKind.MIDI:
-        return [ANALYZE_STAGE, SCORE_STAGE]
     return [*MIX_SEPARATION_STEPS, ANALYZE_STAGE, BEATS_STAGE]
 
 
-# What the "Separate instruments" action runs on a work without separated tracks, in the order of an import.
+# What the "Separate instruments" action runs on a work without separated tracks, in the order of an import: the
+# spectrograms of the separated tracks come after the separation steps (and start with the first tracks).
 SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, LYRICS_STAGE,
-                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE,
-                    SCORE_STAGE)
+                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE)
 # What separates the mix; what follows depends on the curation (`steps_after_separation`).
 MIX_SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE)
 
@@ -216,17 +227,15 @@ def is_lyrics_wanted(document: dict) -> bool:
 
 def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
     """What follows curate-stems: splitting the vocals (and right after, their lyrics), the drums and "other" with its
-    curation, each only if its track stayed (a drum kit, for DrumSep); then transcribing the notes of every track (or
-    of the solo instrument, from the mix) and, last, the score. With the lyrics declined at import (`wants_lyrics`
-    false) they are not queued."""
+    curation, each only if its track stayed (a drum kit, for DrumSep); the spectrograms of the separated tracks
+    (they start with the tracks already there and are computed again as each separation ends); and transcribing the
+    notes of every track (or of the solo instrument, from the mix). The score is made on demand. With the lyrics
+    declined at import (`wants_lyrics` false) they are not queued."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
-                  SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE]
-    steps = [stage for stage in candidates
-             if derive_stage_state(paths, stage, snapshot=snapshot).status != StageStatus.NOT_APPLICABLE]
-    if TRACKS_TRANSCRIPTION_STAGE in steps:
-        steps.append(SCORE_STAGE)
-    return steps
+                  SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE]
+    return [stage for stage in candidates
+            if derive_stage_state(paths, stage, snapshot=snapshot).status != StageStatus.NOT_APPLICABLE]
 
 
 @dataclass(frozen=True)
@@ -715,6 +724,9 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
         raise CodedError("score-file-required")
     if stage == TRACKS_TRANSCRIPTION_STAGE and is_redo:
         return [stage, str(paths.root), "--redo"]
+    if stage == TRACKS_ANALYSIS_STAGE and is_redo and derive_stage_state(paths, stage).status == StageStatus.DONE:
+        # Redoing a complete batch recomputes every track; with tracks missing or outdated it computes only those.
+        return [stage, str(paths.root), "--force"]
     if stage == SCORE_STAGE and score_labels is not None:
         return [stage, str(paths.root), *score_labels.to_arguments()]
     return [stage, str(paths.root)]

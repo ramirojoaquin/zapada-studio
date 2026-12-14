@@ -190,3 +190,20 @@ def test_every_step_improvement_has_its_translatable_text():
     assert set(STEP_IMPROVEMENTS) == set(STEP_VERSIONS)
     for stage, version in STEP_VERSIONS.items():
         assert STEP_IMPROVEMENTS[stage] == version.improvement
+
+
+@needs_ffmpeg
+def test_the_score_is_on_demand_and_its_button_still_makes_it(opened, qtbot):
+    view, _queue, requests, notices, root = opened
+    record(root, "transcribe-audio", version=0)
+    open_and_show(view, qtbot, root)
+    row = view.actions_panel.steps_section.rows["score"]
+    assert row.status_label.text() == "On demand"
+    assert view.actions_panel.steps_section.rows["analyze"].status_label.text() == "Missing"
+    # The notice about older versions never offers the score.
+    outdated = [report.stage for report in step_versions.outdated_by_version(
+        step_versions.report_steps(WorkPaths(root), view.work_kind), set())]
+    assert "score" not in outdated and notices[-1][0] == f"{len(outdated)} step(s) made by an older version"
+    QTest.mouseClick(row.button, Qt.MouseButton.LeftButton)
+    assert requests[-1].stages == ("score",)
+    assert [job.stage for job in requests[-1].enqueue()] == ["score"]

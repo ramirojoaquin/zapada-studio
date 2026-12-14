@@ -202,7 +202,9 @@ def test_fetch_local_midi_imports_the_notes_and_renders_audio_when_possible(tmp_
 def test_the_import_of_a_video_or_audio_work_separates_analyzes_and_detects_the_beat():
     for kind in (MediaKind.VIDEO, MediaKind.AUDIO):
         assert pipeline.import_steps(kind) == ["separate-stems", "curate-stems", "analyze", "beats"]
-    assert pipeline.import_steps(MediaKind.MIDI) == ["analyze", "score"]
+    # The score is made on demand, also for a MIDI work.
+    assert pipeline.import_steps(MediaKind.MIDI) == ["analyze"]
+    assert pipeline.import_steps(MediaKind.SCORE) == ["analyze"]
 
 
 def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
@@ -219,6 +221,6 @@ def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
 def test_the_plan_of_a_video_work_is_fetch_separate_analyze_transcribe_and_score():
     assert [stage.id for stage in pipeline.STAGES] == [
         "fetch", "separate-stems", "transcribe-audio", "analyze", "beats", "curate-stems", "separate-vocals",
-        "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "transcribe-piano-stem", "score",
-        "import-score", "chords", "structure"]
+        "lyrics", "separate-drums", "separate-others", "analyze-tracks", "transcribe-tracks", "transcribe-piano-stem",
+        "score", "import-score", "chords", "structure"]
     assert pipeline.STAGES_BY_ID["score"].requires_any == ("transcribe-audio", "transcribe-tracks")

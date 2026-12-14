@@ -1,5 +1,5 @@
 """The steps of the open work in the Work panel: each pipeline step with its state (done, when and with which engine;
-missing; outdated) and a Do or Redo button that queues it (docs/app.md, "Work panel")."""
+missing; on demand; outdated) and a Do or Redo button that queues it (docs/app.md, "Work panel")."""
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
@@ -21,11 +21,11 @@ ICON_SIZE = 16
 
 def status_text(report: StepReport, is_active: bool) -> str:
     """One line with the state of a step: what it is doing now, when it was made and with which engine, or why it is
-    outdated."""
+    outdated. A step made on demand (the score) that was never asked for is not missing: it says so."""
     if is_active:
         return translate(CONTEXT, "In the queue or running")
     if report.status == StageStatus.MISSING:
-        return translate(CONTEXT, "Missing")
+        return translate(CONTEXT, "On demand") if report.is_on_demand else translate(CONTEXT, "Missing")
     when = format_when(report.produced_at) if report.produced_at else ""
     if report.status == StageStatus.DONE:
         if report.engine:
