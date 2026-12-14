@@ -1,10 +1,10 @@
-"""The spectrogram of one separated track, computed on request (docs/formats.md, "analysis/tracks/<track>/cqt.json").
+"""The spectrogram of each separated track (docs/formats.md, "analysis/tracks/<track>/cqt.json").
 
-The work's spectrogram (the `analyze` step) is that of the mix. The person can ask for the one of a single track from
-the piano viewer; the `analyze-track` step computes it with the same CQT and tiles and stores it per track, with the
-audio file it came from. It is reused while that file keeps its size and date: separating or curating again rewrites
-the track and the old spectrogram stops counting. The computation itself lives in `analyze_track`, so the app reads
-the state of a track without loading the CQT."""
+The work's spectrogram (the `analyze` step) is that of the mix. The `analyze-tracks` step of the pipeline computes the
+one of every kept track, with the same CQT and tiles, and stores it per track with the audio file it came from. It
+is reused while that file keeps its size and date: separating or curating again rewrites the track and the old
+spectrogram stops counting. The computation itself lives in `analyze_track`, so the app reads the state of a track
+without loading the CQT."""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,6 @@ from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.transcription.section_split import line_files, section_lines_of
 from zapada.transcription.track_notes import UNIT_SEPARATOR, read_tracks_manifest
-from zapada.works.stages import TRACK_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -96,8 +95,3 @@ def track_spectrogram_status(paths: WorkPaths, track: str,
     if not is_index_current(document, source_stamp(paths, audio_file)):
         return TrackSpectrogramStatus.OUTDATED
     return TrackSpectrogramStatus.READY
-
-
-def build_arguments(work_root: Path, track: str) -> list[str]:
-    """The CLI arguments of the step for one track."""
-    return [TRACK_ANALYSIS_STAGE, str(work_root), "--track", track]

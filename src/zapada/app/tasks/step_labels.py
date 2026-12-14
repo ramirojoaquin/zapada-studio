@@ -24,6 +24,7 @@ STAGE_LABELS = {
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Analyze spectrogram"),
     "analyze-track": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of a track"),
+    "analyze-tracks": QT_TRANSLATE_NOOP("Pipeline", "Analyze the spectrogram of each track"),
     "chords": QT_TRANSLATE_NOOP("Pipeline", "Read the chords from the audio"),
     "structure": QT_TRANSLATE_NOOP("Pipeline", "Find the song sections"),
     "beats": QT_TRANSLATE_NOOP("Pipeline", "Detect the beat"),
@@ -74,6 +75,7 @@ ACTIVE_STAGE_LABELS = {
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram"),
     "analyze-track": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of a track"),
+    "analyze-tracks": QT_TRANSLATE_NOOP("ActiveJobs", "Analyzing the spectrogram of each track"),
     "chords": QT_TRANSLATE_NOOP("ActiveJobs", "Reading the chords"),
     "structure": QT_TRANSLATE_NOOP("ActiveJobs", "Finding the song sections"),
     "beats": QT_TRANSLATE_NOOP("ActiveJobs", "Detecting the beat"),
@@ -179,7 +181,7 @@ GROUP_LABELS = {
     "prepare-video": QT_TRANSLATE_NOOP("Groups", "Prepare video"),
 }
 STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "analyze-track", "chords", "structure", "beats", "separate-stems",
+    "transcribe-audio", "analyze", "analyze-track", "analyze-tracks", "chords", "structure", "beats", "separate-stems",
     "curate-stems", "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })

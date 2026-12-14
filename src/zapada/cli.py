@@ -108,8 +108,12 @@ COMMANDS: dict[str, Command] = {
                                partial(engines.run_separation, "separate-others")),
     "analyze": module_command("analyze <work-folder>", "CQT spectrogram for the app", "zapada.audio.analyze"),
     "analyze-track": module_command("analyze-track <work-folder> --track <track> [--force]",
-                                    "CQT spectrogram of a separated track, on request (analysis/tracks/<track>)",
+                                    "CQT spectrogram of one separated track (analysis/tracks/<track>)",
                                     "zapada.audio.analyze_track"),
+    "analyze-tracks": module_command("analyze-tracks <work-folder> [--force] [--workers <n>]",
+                                     "CQT spectrograms of all the separated tracks, in parallel "
+                                     "(analysis/tracks/<track>)",
+                                     "zapada.audio.analyze_tracks"),
     "chords": module_command("chords <work-folder>",
                              "Chords of the audio (own engine process: NNLS Chroma and Chordino ported to NumPy) "
                              "in analysis/chords.json",

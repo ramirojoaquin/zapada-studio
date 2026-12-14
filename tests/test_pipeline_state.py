@@ -1,12 +1,19 @@
 """State of each pipeline step read from disk, what is left to run and the copy before redoing."""
+import io
 import json
 import nturl2path
 import os
+from dataclasses import replace
 from datetime import datetime
 from pathlib import PureWindowsPath
 
 import pytest
+from mix_work import make_mix_work, write_tone
 
+from zapada.audio.analyze_tracks import analyze_tracks, prune_track_spectrograms
+from zapada.audio.track_spectrogram import track_spectrogram_dir
+from zapada.progress import ProgressReporter
+from zapada.separation.stems import StemEntry, read_manifest, write_manifest
 from zapada.works import pipeline
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths
@@ -58,7 +65,8 @@ def test_the_remaining_steps_respect_their_dependencies(tmp_path):
     states = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(states, set())
     assert plan.steps == ["separate-stems", "analyze", "beats", "curate-stems", "separate-vocals", "lyrics",
-                          "separate-drums", "separate-others", "transcribe-tracks", "score", "chords", "structure"]
+                          "separate-drums", "separate-others", "transcribe-tracks", "analyze-tracks", "score", "chords",
+                          "structure"]
     queued = pipeline.plan_remaining(states, {"separate-stems"})
     assert queued.steps[:3] == ["analyze", "beats", "curate-stems"]
 
@@ -214,3 +222,42 @@ def test_chords_wait_for_the_whole_separation_and_follow_its_curated_tracks(tmp_
     assert state.status == StageStatus.OUTDATED and state.newer_input == paths.stem_file("piano")
     write_file(paths.stem_file("piano"), "x", 1000)
     assert pipeline.derive_stage_states(paths)["chords"].status == StageStatus.DONE
+
+
+def test_the_spectrograms_of_the_tracks_are_a_step_after_the_separation(tmp_path):
+    paths = make_mix_work(tmp_path / "work", seconds=1.0)
+    assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.MISSING
+    assert "analyze-tracks" in pipeline.SEPARATION_STEPS
+    assert "analyze-tracks" in pipeline.steps_after_separation(paths, wants_lyrics=False)
+    assert "analyze-tracks" not in pipeline.ON_DEMAND_STAGES
+
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.DONE
+
+    audio = paths.stems_dir / "bass.wav"
+    write_tone(audio, 55.0, 2.0)
+    later = audio.stat().st_mtime_ns + 1_000_000_000
+    os.utime(audio, ns=(later, later))
+    assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.OUTDATED
+
+
+def test_a_recuration_that_adds_a_track_leaves_the_step_missing_until_it_runs(tmp_path):
+    paths = make_mix_work(tmp_path / "work", seconds=1.0, tones={"vocals": 220.0, "bass": 110.0})
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    write_tone(paths.stems_dir / "piano.wav", 440.0, 1.0)
+    manifest = read_manifest(paths.stems_manifest_file)
+    write_manifest(paths.stems_manifest_file, replace(
+        manifest, stems=[*manifest.stems, StemEntry("piano", "piano.wav", "test", -20.0)]))
+    state = pipeline.derive_stage_state(paths, "analyze-tracks")
+    assert state.status != StageStatus.DONE
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.DONE
+    assert track_spectrogram_dir(paths, "piano").is_dir()
+
+
+def test_redoing_the_spectrograms_backs_nothing_up_and_a_discarded_track_loses_its_folder(tmp_path):
+    paths = make_mix_work(tmp_path / "work", seconds=1.0)
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    assert pipeline.redo_impact(paths, "analyze-tracks") == pipeline.RedoImpact((), ())
+    prune_track_spectrograms(paths, ["vocals", "bass"])
+    assert not track_spectrogram_dir(paths, "guitar").exists()

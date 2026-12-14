@@ -195,6 +195,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "score-render-failed": lambda: translate("Errors", "Could not draw the score {name}"),
     "score-thumbnail-failed": lambda: translate("Errors", "Could not make the thumbnail of the score {name}"),
     "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
+    "track-spectrogram-failed": lambda: translate("Errors", "Could not compute the spectrogram of {tracks}"),
     "track-audio-missing": lambda: translate("Errors", "This work has no audio for the track {track}"),
     "notes-version-unsupported": lambda: translate(
         "Errors", "The notes file {path} has an unsupported version ({version})"),

@@ -28,6 +28,7 @@ import psutil
 from zapada.runtime import device, locations
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks
 from zapada.runtime.processes import hidden_window_options
+from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 
 logger = logging.getLogger(__name__)
 
@@ -132,6 +133,9 @@ REDUCED_GPU_STEP_VRAM_MB: dict[str, int] = {
 NEEDED_VRAM_FALLBACK_MB = 4200
 # The rest of the steps (CPU): typical RAM and cores.
 CPU_STEP_COST = StepCost(ram_mb=1500, cores=CORES_PER_CPU_JOB)
+# analyze-tracks computes one track per worker process, as many as CPU threads (device.cpu_thread_count); each worker
+# peaked at about 600 MB with 8 minutes of stereo audio (8 tracks, docs/app.md, "Spectrogram of a track").
+TRACKS_ANALYSIS_WORKER_RAM_MB = 650
 # An AI step that runs on CPU: its threads (device.cpu_thread_count) and the RAM measured on CPU (docs/app.md).
 # Peak RAM measured for each AI step with ZAPADA_DEVICE=cpu (60 s excerpt)
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
@@ -296,6 +300,9 @@ def step_cost(stage: str, is_gpu_resource: bool, is_on_cpu: bool, pass_size: int
     on CPU (without GPU or with "CPU only"), where it asks for threads and RAM instead of VRAM; `is_reduced`: it runs
     its memory-saving way (`REDUCED_GPU_STEP_VRAM_MB`)."""
     if not is_gpu_resource:
+        if stage == TRACKS_ANALYSIS_STAGE:
+            workers = device.cpu_thread_count()
+            return StepCost(ram_mb=TRACKS_ANALYSIS_WORKER_RAM_MB * workers, cores=workers)
         return CPU_STEP_COST
     if not is_on_cpu:
         if stage not in GPU_STEP_COSTS:

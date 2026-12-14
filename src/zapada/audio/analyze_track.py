@@ -1,9 +1,10 @@
-"""Step analyze-track: the CQT spectrogram of one separated track, on request (docs/formats.md,
-"analysis/tracks/<track>/cqt.json").
+"""Step analyze-track: the CQT spectrogram of one separated track (docs/formats.md,
+"analysis/tracks/<track>/cqt.json"). The pipeline computes all the tracks with `analyze-tracks`; this one is for a
+single track by hand.
 
 `zapada-studio analyze-track <work> --track <track> [--force]` computes it like `analyze` does for the mix, in
 `analysis/tracks/<track>/`, and records in its cqt.json the audio file it came from. If that file has not changed
-since the last time, it does nothing (unless `--force`): the app asks for it every time the track is chosen.
+since the last time, it does nothing (unless `--force`).
 """
 from __future__ import annotations
 

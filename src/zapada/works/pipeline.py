@@ -38,8 +38,8 @@ from zapada.works.stages import (
     SEPARATE_STEMS_STAGE,
     SEPARATE_VOCALS_STAGE,
     STRUCTURE_STAGE,
-    TRACK_ANALYSIS_STAGE,
     TRACK_TRANSCRIPTION_STAGE,
+    TRACKS_ANALYSIS_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
     TRANSCRIBE_AUDIO_STAGE,
     Resource,
@@ -122,6 +122,9 @@ STAGES: tuple[Stage, ...] = (
     # engine and the same files.
     Stage(PIANO_STEM_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=4,
           resource=Resource.GPU),
+    # The spectrogram of every kept track (docs/formats.md, "analysis/tracks/<track>/cqt.json"): CPU only, seconds,
+    # and it runs again when a curation changes the tracks (the app asks for it, see WorkView).
+    Stage(TRACKS_ANALYSIS_STAGE, requires=SEPARATION_STAGES, weight=2),
     Stage(SCORE_STAGE, requires_any=(TRANSCRIBE_AUDIO_STAGE, TRACKS_TRANSCRIPTION_STAGE), weight=3),
     Stage(IMPORT_SCORE_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=3),
     # Harmony and form from the audio (docs/formats.md, "analysis/chords.json" and "analysis/structure.json"): they are
@@ -134,12 +137,11 @@ STAGES: tuple[Stage, ...] = (
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
 # jobs panel once the queue had one of the work. The queue needs to know what they wait for: transcribing one track
-# (docs/formats.md, "Notes per track") and the spectrogram of one track read the separated tracks; the mix proxy and
-# the exports wait for nothing (they use what the work already has).
+# (docs/formats.md, "Notes per track") reads the separated tracks; the mix proxy and the exports wait for nothing (they
+# use what the work already has).
 ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(MIX_PROXY_STAGE, is_in_remaining=False),
     Stage(TRACK_TRANSCRIPTION_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False, weight=2),
-    Stage(TRACK_ANALYSIS_STAGE, requires=SEPARATION_STAGES, is_in_remaining=False),
     Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
     Stage(EXPORT_AUDIO_STAGE, is_in_remaining=False),
     Stage(EXPORT_WORK_STAGE, is_in_remaining=False),
@@ -191,7 +193,8 @@ def import_steps(kind: MediaKind) -> list[str]:
 
 # What the "Separate instruments" action runs on a work without separated tracks, in the order of an import.
 SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, LYRICS_STAGE,
-                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, SCORE_STAGE)
+                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE,
+                    SCORE_STAGE)
 # What separates the mix; what follows depends on the curation (`steps_after_separation`).
 MIX_SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE)
 
@@ -218,7 +221,7 @@ def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[
     false) they are not queued."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
-                  SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE]
+                  SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE]
     steps = [stage for stage in candidates
              if derive_stage_state(paths, stage, snapshot=snapshot).status != StageStatus.NOT_APPLICABLE]
     if TRACKS_TRANSCRIPTION_STAGE in steps:
@@ -320,6 +323,8 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         # Its inputs are the 6 tracks and not stems.json, which separate-vocals and separate-drums rewrite after it.
         return ([paths.stems_dir / stem_curation.FEATURES_FILE_NAME, paths.curation_file],
                 [paths.audio_file, *(paths.stem_file(name) for name in stems.STEMS_FROM_MIX)])
+    if stage == TRACKS_ANALYSIS_STAGE:
+        return track_analysis_files(paths)
     if stage == TRACKS_TRANSCRIPTION_STAGE:
         # Imported here: the parts of a work come from the curation of the separation, whose modules load SciPy, and
         # reading the state of the steps (the app's jobs panel, every CLI step) must stay light.
@@ -347,6 +352,40 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     raise KeyError(f"Unknown step: {stage}")
 
 
+def track_analysis_files(paths: WorkPaths) -> tuple[list[Path], list[Path]]:
+    """(indexes, audio files) of the spectrograms of the tracks the work keeps. A broken tracks.json or curation.json
+    gives none (the step that reads them fails with its error)."""
+    # Imported here, like the parts of transcribe-tracks: the track list loads the curation's modules.
+    from zapada.audio.track_spectrogram import (
+        INDEX_FILE_NAME,
+        spectrogram_tracks,
+        track_audio_files,
+        track_spectrogram_dir,
+    )
+    try:
+        tracks = [node.id for node in spectrogram_tracks(paths)]
+        audio_files = track_audio_files(paths)
+    except CodedError as error:
+        LOGGER.warning("Cannot list the tracks of %s for their spectrograms: %s", paths.root, error)
+        return [], []
+    return ([track_spectrogram_dir(paths, track) / INDEX_FILE_NAME for track in tracks],
+            [audio_files[track] for track in tracks])
+
+
+def changed_track_audio(paths: WorkPaths) -> Path | None:
+    """The first track file whose spectrogram was made from other audio (its index keeps the size and date it read: a
+    track added later does not outdate the spectrograms of the others, which a comparison of dates would do)."""
+    from zapada.audio.track_spectrogram import TrackSpectrogramStatus, track_audio_files, track_spectrogram_status
+
+    try:
+        audio_files = track_audio_files(paths)
+    except CodedError as error:
+        LOGGER.warning("Cannot list the tracks of %s for their spectrograms: %s", paths.root, error)
+        return None
+    return next((file for track, file in audio_files.items()
+                 if track_spectrogram_status(paths, track, audio_files) == TrackSpectrogramStatus.OUTDATED), None)
+
+
 REASON_MIDI_NOTES = "midi-notes"
 REASON_MIDI_NO_AUDIO = "midi-no-audio"
 REASON_SCORE_NOTES = "score-notes"
@@ -367,8 +406,11 @@ REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 AUDIO_ANALYSIS_STAGES = (ANALYZE_STAGE, CHORDS_STAGE, STRUCTURE_STAGE, BEATS_STAGE)
 # Step that splits each parent track into its children, with the parent it splits.
 SPLIT_STAGES = {SEPARATE_VOCALS_STAGE: stems.VOCALS_STEM, SEPARATE_DRUMS_STAGE: stems.DRUMS_STEM}
+# Steps that read the tracks of a separated work: without any audible track there is nothing for them to do.
+TRACK_STAGES = (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE)
 # Steps that only exist in a separated work.
-SEPARATED_STAGES = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE, LYRICS_STAGE)
+SEPARATED_STAGES = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE, LYRICS_STAGE,
+                    TRACKS_ANALYSIS_STAGE)
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind, snapshot: WorkSnapshot | None = None) -> str:
@@ -406,7 +448,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
     if stage == LYRICS_STAGE:
         return lyrics_block_reason(manifest, curation)
     if curation is None:
-        return (REASON_NO_AUDIBLE_TRACKS if stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
+        return (REASON_NO_AUDIBLE_TRACKS if stage in TRACK_STAGES and paths.stems_manifest_file.is_file()
                 and not stage_files(paths, stage)[0] else "")
     if stage in SPLIT_STAGES:
         source = SPLIT_STAGES[stage]
@@ -417,8 +459,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
         return REASON_PIANO_DISCARDED
     if stage == SEPARATE_OTHERS_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.OTHERS_STEM):
         return REASON_OTHER_DISCARDED
-    if (stage == TRACKS_TRANSCRIPTION_STAGE and paths.stems_manifest_file.is_file()
-            and not stage_files(paths, stage)[0]):
+    if stage in TRACK_STAGES and paths.stems_manifest_file.is_file() and not stage_files(paths, stage)[0]:
         return REASON_NO_AUDIBLE_TRACKS
     return ""
 
@@ -478,7 +519,10 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
                           outputs=existing, note_source=source, is_provided=is_provided, reason=reason,
                           is_declined=is_declined)
     produced = min(path.stat().st_mtime for path in required_outputs)
-    newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
+    if stage == TRACKS_ANALYSIS_STAGE:
+        newer = changed_track_audio(paths)
+    else:
+        newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
     outdated_reason = ""
     if newer is None and stage == LYRICS_STAGE and is_lyrics_language_changed(paths, snapshot.document):
         newer, outdated_reason = paths.work_file, OUTDATED_LYRICS_LANGUAGE
@@ -501,7 +545,7 @@ def expected_output_count(stage: str, outputs: list[Path]) -> int:
     """How many of the first outputs must exist for the step to count as done: the first one, except in
     transcribe-tracks, which needs the notes of all its parts (and its date is the oldest one's), and curate-stems,
     which needs its envelopes and curation.json."""
-    return len(outputs) if stage in (TRACKS_TRANSCRIPTION_STAGE, CURATE_STEMS_STAGE) else 1
+    return len(outputs) if stage in (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE, CURATE_STEMS_STAGE) else 1
 
 
 def is_lyrics_language_changed(paths: WorkPaths, document: dict) -> bool:
@@ -602,6 +646,8 @@ def redo_impact(paths: WorkPaths, stage: str) -> RedoImpact:
         from zapada.transcription.tracks_transcription import expected_midi_files  # light import, see stage_files
         written = [path for path in (*expected_midi_files(paths), paths.tracks_manifest_file) if path.is_file()]
         return RedoImpact(tuple(existing + written), ())
+    if stage == TRACKS_ANALYSIS_STAGE:
+        return RedoImpact((), ())
     if stage == SEPARATE_OTHERS_STAGE:
         generated = tuple(sorted((paths.stems_dir / "heads").rglob("*.flac"))) + tuple(
             sorted((paths.stems_dir / "folded").glob("*.flac")))

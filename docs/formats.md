@@ -981,7 +981,7 @@ Each tile covers `tileSeconds` seconds (the last one can be shorter): width = `t
 
 ## analysis/tracks/<track>/cqt.json
 
-Spectrogram of a separated track (the vocals, the bass, a Mega unit...), computed only when the person asks for it from the piano bar; it is not computed for every track. `zapada-studio analyze-track <work> --track <track>` (`zapada.audio.analyze_track`) writes it with the same format as `analysis/cqt.json` and its `cqt-NNN.png` tiles in the same folder. The folder name is the key of the track with the slash of a curated unit as a hyphen (`bass`, `other-saxophone`); the audio comes from the same table the mixer uses (`mix_source_paths`: tracks of `stems.json`, units of the curation and section lines).
+Spectrogram of each kept track of a separated work (the vocals, the bass, a Mega unit...). The `analyze-tracks` step of the pipeline (`zapada-studio analyze-tracks <work> [--force] [--workers <n>]`, `zapada.audio.analyze_tracks`) computes all of them in a single process, after the separation, its curation and the notes of the tracks, with a pool of worker processes (one track each, as many as the CPU threads of Settings, `ZAPADA_CPU_THREADS`). Each one is written with the same format as `analysis/cqt.json` and its `cqt-NNN.png` tiles in the same folder; `zapada-studio analyze-track <work> --track <track>` (`zapada.audio.analyze_track`) does the same for one track by hand. The folder name is the key of the track with the slash of a curated unit as a hyphen (`bass`, `other-saxophone`); the audio comes from the same table the mixer uses (`mix_source_paths`: tracks of `stems.json`, units of the curation and section lines).
 
 The index adds 3 fields that say which audio it came from, like the peaks cache:
 
@@ -994,8 +994,10 @@ The index adds 3 fields that say which audio it came from, like the peaks cache:
 ```
 
 - `source`: the track's file, relative to `Transcription/`. `source_size` and `source_mtime_ns`: its size and its date when it was computed.
-- If the track's file changed (another separation or curation rewrote it, or the track now comes from another file), the index is stale: with that track chosen, the app asks for it again on its own. With the index up to date, `analyze-track` does nothing (steps `cqt` and `write-tiles` in `skip`) unless `--force`. A track that no longer has audio leaves the list and the spectrogram goes back to the mix; asking for it anyway through the CLI fails with `track-audio-missing`.
-- It is a cache: the whole `analysis/tracks/` folder can be deleted and it is recomputed on request.
+- If the track's file changed (another separation or curation rewrote it, or the track now comes from another file), the index is stale and `analyze-tracks` computes it again. With every index up to date, `analyze-tracks` does nothing (its step `cqt` in `skip`) unless `--force`; `analyze-track` of one track does the same (steps `cqt` and `write-tiles` in `skip`). A track that no longer has audio leaves the list and the spectrogram goes back to the mix; asking for it anyway through `analyze-track` fails with `track-audio-missing`.
+- `analyze-tracks` is done when every kept track has an index made from its current audio. The step is queued again by the app whenever a curation (sensitivity, a decision of the person) changes the tracks: it computes only the new or changed ones and deletes the folders of the tracks that are no longer part of the work (the curation discarded them). The app deletes those folders itself, without a job, as soon as the curation changes.
+- If some track fails, the others are still written and the step ends with the error `track-spectrogram-failed` (`tracks`: the failed ones).
+- It is a cache: the whole `analysis/tracks/` folder can be deleted and the step computes it again; redoing the step keeps no backup.
 
 ## analysis/chords.json
 
@@ -1108,7 +1110,8 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `lyrics <work-folder> [--provided \| --realign-verse <n> ...] [--replace-edited]` | Lyrics of the lead vocals with Whisper (GPU): verses, words and syllables |
 | `separate-others <work-folder>` | 53 head Mega on "other" and curation (GPU) |
 | `analyze <work-folder>` | CQT spectrogram for the app |
-| `analyze-track <work-folder> --track <track> [--force]` | CQT spectrogram of a separated track, on request (analysis/tracks/<track>) |
+| `analyze-track <work-folder> --track <track> [--force]` | CQT spectrogram of one separated track (analysis/tracks/<track>) |
+| `analyze-tracks <work-folder> [--force] [--workers <n>]` | CQT spectrograms of all the separated tracks, in parallel (analysis/tracks/<track>) |
 | `chords <work-folder>` | Chords of the audio (own engine process: NNLS Chroma and Chordino ported to NumPy) in analysis/chords.json |
 | `structure <work-folder> [--replace-edited]` | Sections of the song (novelty on the self-similarity per bar) in analysis/structure.json |
 | `beats <work-folder>` | Beats and downbeats of the audio (Beat This, GPU) in analysis/beats.json |
@@ -1164,7 +1167,7 @@ Events:
 
 Parallel steps: a command can have several steps running at once (fetch downloads the video and the audio together and prepares the video while the audio continues). The events of each step carry their `step`, so they interleave without trouble; a `start` does not close the previous step.
 
-Groups (`group` in the plan): each CLI declares which interface group each step belongs to; the app gathers them into a single row with the steps when it is unfolded (`src/zapada/app/tasks/step_groups.py` is the only place that decides it). A step without a group is a group of a single step. The groups are: `download` (metadata, download-video, download-audio, audio-wav, merge; its bar counts the bytes of both downloads together), `prepare-video` (proxy, thumbnail; `work-file` is internal and not shown, but it counts for the state of the group), `read-file` (fetch of a local file), `read-score` (the steps of `import-score`), `transcribe-audio`, `analyze`, `analyze-track` (the spectrogram of a track), `chords`, `structure`, `beats`, `separate-stems`, `curate-stems`, `transcribe-piano-stem`, `separate-vocals`, `lyrics`, `separate-drums`, `separate-others`, `transcribe-track` (all the steps of transcribing a track), `transcribe-tracks` and `track:<part>` in `transcribe-tracks` (one row per part: `track:bass`, `track:other/saxophone` for a curated unit; its steps are called `<part>:<step>`, for example `bass:transcribe`, and the app removes the prefix when showing them). The separation emitters send one `subject` per stage (`separate-mix`, `separate-vocals`, `separate-drums` with `tracks`; `separate-others` with `heads` on each pass) and `transcribe-tracks` one per part with `instrument`, as soon as it sends the plan. A step that fails shows its error in its group's row.
+Groups (`group` in the plan): each CLI declares which interface group each step belongs to; the app gathers them into a single row with the steps when it is unfolded (`src/zapada/app/tasks/step_groups.py` is the only place that decides it). A step without a group is a group of a single step. The groups are: `download` (metadata, download-video, download-audio, audio-wav, merge; its bar counts the bytes of both downloads together), `prepare-video` (proxy, thumbnail; `work-file` is internal and not shown, but it counts for the state of the group), `read-file` (fetch of a local file), `read-score` (the steps of `import-score`), `transcribe-audio`, `analyze`, `analyze-track` (the spectrogram of a track), `analyze-tracks` (the spectrograms of all the tracks; a single step), `chords`, `structure`, `beats`, `separate-stems`, `curate-stems`, `transcribe-piano-stem`, `separate-vocals`, `lyrics`, `separate-drums`, `separate-others`, `transcribe-track` (all the steps of transcribing a track), `transcribe-tracks` and `track:<part>` in `transcribe-tracks` (one row per part: `track:bass`, `track:other/saxophone` for a curated unit; its steps are called `<part>:<step>`, for example `bass:transcribe`, and the app removes the prefix when showing them). The separation emitters send one `subject` per stage (`separate-mix`, `separate-vocals`, `separate-drums` with `tracks`; `separate-others` with `heads` on each pass) and `transcribe-tracks` one per part with `instrument`, as soon as it sends the plan. A step that fails shows its error in its group's row.
 
 `audio` milestone (`ready`): fetch emits it when `Transcription/audio.wav` is complete (it is written to a temporary file and renamed, so its mere presence is not partial), both when it extracted it and when it already existed (`skip` branch). In a MIDI it is only emitted if `audio.wav` exists. From that moment transcribe-audio and analyze, which read nothing else from the fetch, can run while the video finishes downloading, is merged and prepared (`pipeline.Stage.needs_only_audio`). fetch writes `work.json` at the end, so those steps do not need it: the state of each step is derived from the disk, and during the video phase `fetch` appears as not done but `fetch_audio_is_ready` lets through the steps that only use the audio. The score still waits for the whole fetch.
 
@@ -1191,6 +1194,7 @@ Which steps have a real fraction:
 | transcribe-audio | transcribe (`segments`) | load-model, read-audio, write-notes, write-midi |
 | analyze | cqt (`blocks`), write-tiles (`tiles`) | read-audio |
 | analyze-track | cqt (`blocks`), write-tiles (`tiles`) | read-audio |
+| analyze-tracks | cqt (`tracks`, one per finished track) | |
 | transcribe-track | transcribe (`segments`); on the drums, read-audio and detect-hits (`tracks`) | load-model, find-notes, write-notes; read-audio of a pitched track |
 | transcribe-tracks | those of transcribe-track and transcribe-piano-stem, per part (`<part>:<step>`) | the same |
 | score | none | all; MuseScore does not report progress when saving; `engrave` is skipped without MuseScore |
@@ -1339,6 +1343,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `score-import-failed` | `exit_code` | The score import failed (exit code {exit_code}) |
 | `tile-encode-failed` | `tile` | Could not encode the image tile {tile} |
 | `track-audio-missing` | `track` | This work has no audio for the track {track} |
+| `track-spectrogram-failed` | `tracks` | Could not compute the spectrogram of {tracks} |
 | `notes-version-unsupported` | `path`, `version` | The notes file {path} has an unsupported version ({version}) |
 | `hands-version-unsupported` | `path`, `version` | The hands file {path} has an unsupported version ({version}) |
 | `hands-unreadable` | `path` | Could not read the hands file {path} |

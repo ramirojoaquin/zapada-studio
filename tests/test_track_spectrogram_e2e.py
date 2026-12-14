@@ -1,15 +1,18 @@
-"""The spectrogram of one separated track from the piano notes bar, with real clicks: the selector beside Spectrogram,
-the job it queues, the notice on the roll while it is computed or after it failed, the tiles of the track once ready,
-going back to the mix with a right click and computing it again when the track's audio changes."""
+"""The spectrogram of a separated track from the piano notes bar, with real clicks: the selector beside Spectrogram
+switching between the tracks the pipeline already computed, the batch it asks for in a work that lacks them, the notice
+on the roll while it is computed or after it failed, going back to the mix with a right click, computing it again when
+the track's audio changes and what a recuration does (missing ones for new tracks, none for discarded ones)."""
 from __future__ import annotations
 
 import io
+import json
 import os
+from dataclasses import replace
 
 import numpy as np
 import pytest
 from mix_player_double import FakeMixPlayer
-from mix_work import make_mix_work, write_tone
+from mix_work import make_mix_work, mark_separation_done, write_tone
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
@@ -18,11 +21,13 @@ from ui_clicks import click
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.audio import analyze, analyze_track
+from zapada.audio import analyze, analyze_tracks
 from zapada.audio.track_spectrogram import track_spectrogram_dir
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter
-from zapada.works.stages import TRACK_ANALYSIS_STAGE
+from zapada.separation.curation import CURATION_VERSION
+from zapada.separation.stems import StemEntry, read_manifest, write_manifest
+from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -34,6 +39,12 @@ LEFT = Qt.MouseButton.LeftButton
 def make_band_work(root) -> WorkPaths:
     """A separated band work (vocals, bass and piano) with the spectrogram of its mix."""
     paths = make_mix_work(root, seconds=SECONDS, tones={"vocals": 220.0, "bass": 110.0, "piano": 440.0})
+    mark_separation_done(paths)
+    paths.curation_file.write_text(json.dumps({"version": CURATION_VERSION, "heads": [], "units": [], "questions": [],
+                                               "discarded": [], "folds": [], "user_decisions": []}), encoding="utf-8")
+    manifest = read_manifest(paths.stems_manifest_file)
+    manifest.split_sources.extend(["vocals", "drums"])
+    write_manifest(paths.stems_manifest_file, manifest)
     write_tone(paths.audio_file, 220.0, SECONDS)
     analyze.write_tiles(np.zeros((264, int(SECONDS * analyze.PIXELS_PER_SECOND)), dtype=np.uint8),
                         paths.analysis_dir, SECONDS)
@@ -85,45 +96,38 @@ def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
     qtbot.waitUntil(lambda: combo.currentData() == value)
 
 
-def analysis_jobs(queue: JobQueue, track: str):
-    return [job for job in queue.jobs if job.stage == TRACK_ANALYSIS_STAGE and job.arguments[-1] == track]
+def analysis_jobs(queue: JobQueue):
+    return [job for job in queue.jobs if job.stage == TRACKS_ANALYSIS_STAGE]
 
 
-def run_job(queue: JobQueue, job, paths: WorkPaths) -> None:
-    """What the queue would run (the step itself, in this process) and its end."""
-    analyze_track.analyze_track(paths, job.arguments[-1], ProgressReporter(io.StringIO()))
+def run_batch(paths: WorkPaths) -> None:
+    """What the queue would run: the step itself, in this process, with its pool."""
+    analyze_tracks.analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=2)
+
+
+def finish_batch(queue: JobQueue, job, paths: WorkPaths) -> None:
+    run_batch(paths)
     queue._finish(job, JobStatus.DONE, exit_code=0)
 
 
-def test_a_track_spectrogram_is_computed_on_request_and_replaces_the_mix_when_ready(opened, qtbot):
+def test_the_tracks_the_pipeline_computed_are_shown_as_they_are_chosen(opened, qtbot):
     view, queue, paths = opened
+    run_batch(paths)
     toolbar = view.stage.roll_toolbar
     combo = toolbar.spectrogram_track_combo
-    notice = view.stage.spectrogram_notice
     assert combo.isHidden()
     click(toolbar.spectrogram_check)
     assert combo.isVisible()
     assert [combo.itemText(index) for index in range(combo.count())] == ["Mix", "Vocals", "Bass", "Piano"]
     assert combo.currentData() == ""
-    assert queue.jobs == []
-
-    choose_in_combo(qtbot, combo, "bass")
-    [job] = analysis_jobs(queue, "bass")
-    assert job.label == "Spectrogram of Bass"
-    assert notice.isVisible()
-    assert notice.text() == "Computing the spectrogram of Bass. Meanwhile it shows the mix."
     assert view.roll.spectrogram.directory == paths.analysis_dir
 
-    run_job(queue, job, paths)
-    qtbot.waitUntil(lambda: view.roll.spectrogram.directory == track_spectrogram_dir(paths, "bass"))
-    assert view.falling.spectrogram is view.roll.spectrogram
-    assert notice.isHidden()
-
-    # Choosing it again reuses it: nothing new is queued.
-    choose_in_combo(qtbot, combo, "")
-    choose_in_combo(qtbot, combo, "bass")
-    assert len(analysis_jobs(queue, "bass")) == 1
-    assert view.roll.spectrogram.directory == track_spectrogram_dir(paths, "bass")
+    for track in ("bass", "vocals", "piano"):
+        choose_in_combo(qtbot, combo, track)
+        qtbot.waitUntil(lambda track=track: view.roll.spectrogram.directory == track_spectrogram_dir(paths, track))
+        assert view.falling.spectrogram is view.roll.spectrogram
+        assert view.stage.spectrogram_notice.isHidden()
+    assert queue.jobs == []
 
     # Hiding the spectrogram hides its selector; a right click on the selector goes back to the mix.
     click(toolbar.spectrogram_check)
@@ -134,12 +138,39 @@ def test_a_track_spectrogram_is_computed_on_request_and_replaces_the_mix_when_re
     assert view.roll.spectrogram.directory == paths.analysis_dir
 
 
+def test_a_work_without_them_asks_for_the_batch_once_and_shows_the_track_when_it_is_ready(opened, qtbot):
+    view, queue, paths = opened
+    toolbar = view.stage.roll_toolbar
+    combo = toolbar.spectrogram_track_combo
+    notice = view.stage.spectrogram_notice
+    click(toolbar.spectrogram_check)
+    assert queue.jobs == []
+
+    choose_in_combo(qtbot, combo, "bass")
+    [job] = analysis_jobs(queue)
+    assert job.label == "Analyze the spectrogram of each track"
+    assert notice.isVisible()
+    assert notice.text() == "Computing the spectrogram of Bass. Meanwhile it shows the mix."
+    assert view.roll.spectrogram.directory == paths.analysis_dir
+
+    choose_in_combo(qtbot, combo, "vocals")
+    assert len(analysis_jobs(queue)) == 1
+    assert notice.text() == "Computing the spectrogram of Vocals. Meanwhile it shows the mix."
+
+    finish_batch(queue, job, paths)
+    qtbot.waitUntil(lambda: view.roll.spectrogram.directory == track_spectrogram_dir(paths, "vocals"))
+    assert notice.isHidden()
+    choose_in_combo(qtbot, combo, "bass")
+    qtbot.waitUntil(lambda: view.roll.spectrogram.directory == track_spectrogram_dir(paths, "bass"))
+    assert len(analysis_jobs(queue)) == 1
+
+
 def test_a_track_whose_audio_changed_is_computed_again(opened, qtbot):
     view, queue, paths = opened
+    run_batch(paths)
     toolbar = view.stage.roll_toolbar
     click(toolbar.spectrogram_check)
     choose_in_combo(qtbot, toolbar.spectrogram_track_combo, "bass")
-    run_job(queue, analysis_jobs(queue, "bass")[0], paths)
     qtbot.waitUntil(lambda: view.roll.spectrogram.directory == track_spectrogram_dir(paths, "bass"))
 
     # The separation is redone: the track and the manifest are written again.
@@ -149,39 +180,62 @@ def test_a_track_whose_audio_changed_is_computed_again(opened, qtbot):
     for path in (audio, paths.stems_manifest_file):
         os.utime(path, (later, later))
     view._poll_files()
-    qtbot.waitUntil(lambda: len(analysis_jobs(queue, "bass")) == 2)
+    qtbot.waitUntil(lambda: len(analysis_jobs(queue)) == 1)
     assert view.roll.spectrogram.directory == paths.analysis_dir
     assert view.stage.spectrogram_notice.text().startswith("Computing the spectrogram of Bass")
 
 
-def test_a_failed_track_spectrogram_says_why_and_retries_when_chosen_again(opened, qtbot):
+def test_a_failed_batch_says_why_and_retries_when_a_track_is_chosen_again(opened, qtbot):
     view, queue, paths = opened
     toolbar = view.stage.roll_toolbar
     combo = toolbar.spectrogram_track_combo
     click(toolbar.spectrogram_check)
     choose_in_combo(qtbot, combo, "vocals")
-    [job] = analysis_jobs(queue, "vocals")
-    job.error = ErrorInfo("track-audio-missing", {"track": "vocals"})
+    [job] = analysis_jobs(queue)
+    job.error = ErrorInfo("track-spectrogram-failed", {"tracks": "vocals"})
     queue._finish(job, JobStatus.FAILED, exit_code=1)
     notice = view.stage.spectrogram_notice
     qtbot.waitUntil(lambda: notice.text().startswith("Could not compute the spectrogram of Vocals"))
-    assert "This work has no audio for the track vocals" in notice.text()
+    assert "Could not compute the spectrogram of vocals" in notice.text()
     assert view.roll.spectrogram.directory == paths.analysis_dir
 
     choose_in_combo(qtbot, combo, "")
     assert notice.isHidden()
     choose_in_combo(qtbot, combo, "vocals")
-    assert len(analysis_jobs(queue, "vocals")) == 2
+    assert len(analysis_jobs(queue)) == 2
     assert notice.text() == "Computing the spectrogram of Vocals. Meanwhile it shows the mix."
 
 
-def test_a_cancelled_track_spectrogram_goes_back_to_the_mix(opened, qtbot):
+def test_a_cancelled_batch_goes_back_to_the_mix(opened, qtbot):
     view, queue, _paths = opened
     toolbar = view.stage.roll_toolbar
     combo = toolbar.spectrogram_track_combo
     click(toolbar.spectrogram_check)
     choose_in_combo(qtbot, combo, "bass")
-    queue.cancel(analysis_jobs(queue, "bass")[0])
+    queue.cancel(analysis_jobs(queue)[0])
     qtbot.waitUntil(lambda: combo.currentData() == "")
     assert view.stage.spectrogram_notice.isHidden()
-    assert len(analysis_jobs(queue, "bass")) == 1
+    assert len(analysis_jobs(queue)) == 1
+
+
+def test_a_recuration_asks_for_the_new_tracks_and_drops_the_discarded_ones(opened, qtbot):
+    view, queue, paths = opened
+    run_batch(paths)
+    (paths.stems_dir / "piano.wav").unlink()
+    paths.stems_manifest_file.write_text(
+        paths.stems_manifest_file.read_text(encoding="utf-8").replace('"piano"', '"piano-discarded"'), encoding="utf-8")
+    view._on_curation_changed()
+    qtbot.waitUntil(lambda: not track_spectrogram_dir(paths, "piano").exists())
+    assert track_spectrogram_dir(paths, "bass").is_dir()
+    assert analysis_jobs(queue) == []
+
+    write_tone(paths.stems_dir / "guitar.wav", 330.0, SECONDS)
+    manifest = read_manifest(paths.stems_manifest_file)
+    write_manifest(paths.stems_manifest_file, replace(
+        manifest, stems=[*manifest.stems, StemEntry("guitar", "guitar.wav", "test", -20.0)]))
+    view._on_curation_changed()
+    [job] = analysis_jobs(queue)
+    finish_batch(queue, job, paths)
+    assert track_spectrogram_dir(paths, "guitar").is_dir()
+    view._on_curation_changed()
+    assert len(analysis_jobs(queue)) == 1
