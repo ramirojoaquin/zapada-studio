@@ -24,7 +24,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "no-audio-track": lambda: translate("Errors", "The file has no audio track"),
     "no-video-track": lambda: translate("Errors", "The file has no video track"),
     "js-runtime-missing": lambda: translate(
-        "Errors", "YouTube needs a JavaScript runtime (Deno or Node) and none is installed"),
+        "Errors", "YouTube links need an extra component that is not installed yet"),
     "download-report-missing": lambda: translate("Errors", "The download finished without reporting its file"),
     "download-file-missing": lambda: translate("Errors", "The downloaded {stream} file is missing: {path}"),
     "download-incomplete": lambda: translate(
@@ -46,8 +46,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "spotify-track-unreadable": lambda: translate("Errors", "Could not read the Spotify track information"),
     "midi-invalid": lambda: translate("Errors", "{name} is not a valid MIDI file"),
     "midi-no-piano-notes": lambda: translate("Errors", "{name} has no piano notes"),
-    "fluidsynth-missing": lambda: translate("Errors", "FluidSynth is not installed"),
-    "soundfont-missing": lambda: translate("Errors", "No General MIDI soundfont is installed"),
+    "fluidsynth-missing": lambda: translate("Errors", "The sound engine for MIDI files is not available"),
+    "soundfont-missing": lambda: translate("Errors", "The piano sounds for MIDI files are not available"),
     "fluidsynth-failed": lambda: translate("Errors", "FluidSynth failed (exit code {exit_code})"),
     "sfizz-failed": lambda: translate("Errors", "sfizz failed to render the instrument (exit code {exit_code})"),
     "midi-render-source-missing": lambda: translate("Errors", "{path} does not exist: this source has no MIDI file"),
@@ -57,7 +57,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "render-parts-failed": lambda: translate(
         "Errors", "Could not render the MIDI of the parts (exit code {exit_code})"),
     "live-piano-library-missing": lambda: translate(
-        "Errors", "The live piano is not installed (libsfizz is missing): playing the rendered audio instead"),
+        "Errors", "The live piano is not available: playing the rendered audio instead"),
     "live-piano-library-unloadable": lambda: translate(
         "Errors", "Could not load the live piano library {path}: playing the rendered audio instead"),
     "live-piano-sfz-missing": lambda: translate(
@@ -233,7 +233,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "view-field-invalid": lambda: translate("Errors", "The view file has an invalid value in {field}: {value}"),
     "view-invalid": lambda: translate("Errors", "The view file is not valid"),
     "view-unreadable": lambda: translate("Errors", "Could not read {path}"),
-    "view-not-object": lambda: translate("Errors", "{path} does not contain a JSON object"),
+    "view-not-object": lambda: translate("Errors", "The file {path} is not valid"),
     "view-unsaveable": lambda: translate("Errors", "Could not save {path}"),
     "markers-version-unsupported": lambda: translate(
         "Errors", "The markers file has an unsupported version ({version})"),

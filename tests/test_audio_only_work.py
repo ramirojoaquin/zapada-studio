@@ -7,9 +7,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import Qt
 from work_view_support import wait_for_notes
 
 from zapada.app.library.work_dialogs import NewWorkDialog
+from zapada.app.ui.toasts import Toast
 from zapada.works import library
 from zapada.works.media import MediaKind
 
@@ -62,6 +64,25 @@ def test_midi_work_without_rendered_audio_still_shows_its_notes_and_explains(qtb
     wait_for_notes(qtbot, view)
     assert any("no rendered audio" in message for message in messages)
     assert "midi" in library.list_available_sources(view.paths)
+
+
+def test_audio_work_without_its_audio_offers_to_redo_the_import(qtbot, view, tmp_path):
+    work = make_media_work(tmp_path / "audio", "audio", has_audio=False)
+    notices: list[tuple[str, str, list]] = []
+    requests: list = []
+    view.notice_posted.connect(lambda text, kind, actions: notices.append((text, kind, actions)))
+    view.task_requested.connect(requests.append)
+    view.open_work(work)
+    wait_for_notes(qtbot, view)
+    text, kind, actions = notices[0]
+    assert text == "The audio of this work is missing. Redo the Import step to get it again."
+    assert "zapada-studio" not in text
+    toast = Toast(text, kind, view, actions=actions)
+    qtbot.addWidget(toast)
+    assert [button.text() for button in toast.action_buttons] == ["Redo Import"]
+    qtbot.mouseClick(toast.action_buttons[0], Qt.MouseButton.LeftButton)
+    assert len(requests) == 1
+    assert requests[0].root == work
 
 
 def test_library_entry_of_an_audio_work_has_no_video(tmp_path):

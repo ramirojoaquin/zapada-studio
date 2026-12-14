@@ -189,7 +189,7 @@ def test_if_the_live_piano_fails_it_says_so_once_and_the_wav_goes_on(qtbot, tmp_
     try:
         view.live_piano.start_loading()
         qtbot.waitUntil(lambda: view.live_piano.error is not None, timeout=5000)
-        assert len([message for message in messages if "libsfizz" in message]) == 1
+        assert len([message for message in messages if "live piano is not available" in message]) == 1
         assert not view.controller.is_live_piano_ready()
         assert view.controller.listening_gains() == (1.0, 0.0)
     finally:

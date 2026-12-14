@@ -71,6 +71,7 @@ from zapada.score.score_reliability import find_unreliable_reason
 from zapada.works import library
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.parts import MIX_PART
+from zapada.works.stages import FETCH_STAGE
 from zapada.works.view_state import (
     DEFAULT_PARTS_VISIBLE,
     NOTES_OWN,
@@ -907,7 +908,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         if kind in (MediaKind.MIDI, MediaKind.SCORE):
             self._explain_missing_audio()
         else:
-            self.message_posted.emit(self.tr("The audio of this work was not found. Run zapada-studio fetch again."))
+            self._post_missing_media_notice(
+                self.tr("The audio of this work is missing. Redo the Import step to get it again."))
         return None
 
     def _resolve_video(self, paths: WorkPaths, document: dict) -> Path | None:
@@ -916,19 +918,27 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         video = playback_video(paths, document)
         proxy = document.get("proxy", "")
         if video is None:
-            self.message_posted.emit(self.tr("The video of this work was not found (proxy {proxy}). "
-                                             "Run zapada-studio fetch again.").format(proxy=proxy))
-            logger.error("No proxy nor original for %s", paths.root)
+            self._post_missing_media_notice(
+                self.tr("The video of this work is missing. Redo the Import step to get it again."))
+            logger.error("No proxy nor original for %s (proxy %r)", paths.root, proxy)
         elif video != declared_proxy(document):
             self.message_posted.emit(self.tr("The editing proxy is missing: playing the original "
                                              "(frame steps will not be instant)."))
             logger.warning("No proxy %s, playing the original %s", proxy, video)
         return video
 
+    def _post_missing_media_notice(self, text: str) -> None:
+        """Says the media of the work is gone and offers to redo the Import step, as the Redo button of the Jobs panel
+        does."""
+        self.notice_posted.emit(text, "error", [(self.tr("Redo Import"), self._redo_import)])
+
+    def _redo_import(self) -> None:
+        if self.paths is not None:
+            self.task_requested.emit(self.runner.stage_task(self.paths.root, FETCH_STAGE, self.work_title()))
+
     def _explain_missing_audio(self) -> None:
         self.message_posted.emit(self.tr("This work has no rendered audio: the notes are shown but there is no "
-                                         "sound. Install fluidsynth and a General MIDI soundfont, then import "
-                                         "the file again."))
+                                         "sound. Import the file again to try to make it."))
 
     def _is_live_piano_expected(self) -> bool:
         return self.live_piano.is_ready() or self.live_piano.is_loading()
