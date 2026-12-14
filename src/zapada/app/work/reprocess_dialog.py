@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBo
 
 from zapada.app.tasks.step_labels import stage_label, step_improvement
 from zapada.app.ui import theme
+from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.live_text import bind_call, translate
 
 CONTEXT = "ReprocessDialog"
@@ -51,6 +52,7 @@ class ReprocessDialog(QDialog):
         layout.addWidget(self.buttons)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
+        self.content_height = ContentHeight(self)
 
     def chosen_stages(self) -> list[str]:
         return [stage for stage, check in self.checks.items() if check.isChecked()]

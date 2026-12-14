@@ -131,7 +131,6 @@ class HelpPopover(QFrame):
             self.rows.addWidget(name)
             self.rows.addWidget(text)
         self.rows.addStretch(1)
-        self.body.setFixedWidth(HELP_WIDTH - 2)
         self.scroll.setFixedHeight(min(HELP_MAX_HEIGHT, self.rows.totalHeightForWidth(HELP_WIDTH - 2) + 2))
 
     def show_below(self, anchor: QWidget) -> None:

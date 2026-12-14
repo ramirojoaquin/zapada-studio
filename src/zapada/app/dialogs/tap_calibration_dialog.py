@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.audio_output import SoundDeviceOutput
@@ -109,6 +110,7 @@ class TapCalibrationDialog(QDialog):
         layout.addWidget(self.progress_label)
         layout.addWidget(self.result_label)
         layout.addWidget(buttons)
+        self.content_height = ContentHeight(self)
 
     def start(self) -> None:
         """Starts the click and listens to the chosen source. A failure opening the speaker or the microphone is

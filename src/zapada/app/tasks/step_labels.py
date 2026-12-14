@@ -197,7 +197,8 @@ IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 
-BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
+# Decimal units, like the sizes the AI engine window announces and the ones the systems show for files.
+BYTE_UNITS = ((1_000_000_000, "GB"), (1_000_000, "MB"), (1_000, "KB"))
 
 
 def stage_label(stage: str) -> str:
@@ -264,8 +265,9 @@ def format_subject(subject: dict) -> str:
 
 
 def download_name(item: str) -> str:
-    """What a `downloads` item is called to a person: a wheel file (`torch-2.9.0-cp312-...whl`) is its package, a
-    first start item (`kind:name`, docs/formats.md) the model, Whisper, language or program it downloads."""
+    """What a `downloads` item is called to a person: a first start item (`kind:name`, docs/formats.md) is the model,
+    Whisper, language or program it downloads. A wheel file of the engine (`torch-2.9.0-cp312-...whl`) means nothing to
+    a musician: it has no name here and its package goes only to the job log."""
     kind, _, name = item.partition(":")
     if kind == first_start_downloads.MODEL:
         model = model_downloads.load_models().get(name)
@@ -278,15 +280,16 @@ def download_name(item: str) -> str:
         return addons.DISPLAY_NAMES.get(name, name)
     if kind == first_start_downloads.SOUND:
         return translate("Jobs", "Instrument sounds")
-    return item.split("-", 1)[0].replace("_", "-")
+    return ""
 
 
 MAX_NAMED_DOWNLOADS = 3
 
 
 def format_downloads(items: list[str]) -> str:
-    """The names of what a download step has in flight, the first few and how many more ("torch, numpy, scipy +2")."""
-    names = [download_name(item) for item in items]
+    """The names of what a download step has in flight, the first few and how many more ("Whisper large-v3, MuseScore,
+    Audiveris +2"); the items without a name (the engine's wheels) are left out."""
+    names = [name for name in map(download_name, items) if name]
     shown = names[:MAX_NAMED_DOWNLOADS]
     hidden = len(names) - len(shown)
     if hidden <= 0:
@@ -331,6 +334,19 @@ def format_bytes(count: float, scale: tuple[int, str] | None = None) -> str:
 
 def byte_scale(count: float) -> tuple[int, str]:
     return next(((divisor, name) for divisor, name in BYTE_UNITS if count >= divisor), (1, "B"))
+
+
+def format_download_progress(done: float, total: float | None, rate: float | None) -> str:
+    """'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s': the bytes done of the total in the total's unit, and the speed."""
+    if total is None:
+        amount = translate("Jobs", "Downloading {amount}").format(amount=format_bytes(done))
+    else:
+        divisor, unit = byte_scale(total)
+        done_figure, total_figure = (f"{count / divisor:.1f}" if divisor > 1 else f"{count:.0f}"
+                                     for count in (done, total))
+        amount = translate("Jobs", "Downloading {done} of {total} {unit}").format(
+            done=done_figure, total=total_figure, unit=unit)
+    return f"{amount}  ·  {format_bytes(rate)}/s" if rate else amount
 
 
 def format_progress_detail(done: float | None, total: float | None, unit: str, rate: float | None,

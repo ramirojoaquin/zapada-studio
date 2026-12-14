@@ -3,9 +3,10 @@ everything the first song needs (models, Whisper, the alignment models of the in
 Audiveris) download and take on disk, and starts the download on its own (zapada.runtime.engine_setup, as a job of the
 queue), with one progress bar. An app that already has the engine only downloads what is missing, in this same window.
 
-Under the bar it says what is being downloaded right now (the names of the files or items in flight), the bytes done of
-the total of that step, the speed and the time left. The job keeps a readable log on disk (`<data>/logs`), and a failure
-shows where it is.
+Under the bar it says which step runs ("Download the AI engine") and, under it, the amount downloaded of the step's
+total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"). The names of the packages
+go only to the readable log the job keeps on disk (`<data>/logs`), and a failure shows where it is. The window grows
+with these lines and shrinks back (`ContentHeight`), so no line is cut at any scale or in any language.
 
 "Later" stops the download (what was downloaded stays and the next start resumes it); "Hide" closes the window and the
 job goes on in the Jobs panel. Without disk space it says so and does not start. When the job ends the window closes by
@@ -36,8 +37,9 @@ from zapada.app import i18n
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus, StepProgress
-from zapada.app.tasks.step_labels import format_downloads, format_progress_detail, format_remaining, step_label
+from zapada.app.tasks.step_labels import format_download_progress, format_remaining, step_label
 from zapada.app.ui import theme
+from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.workers import LatestTask
 from zapada.runtime import (
     addons,
@@ -162,6 +164,7 @@ class EngineSetupDialog(QDialog):
         layout.addWidget(self.advanced_button)
         layout.addWidget(self.advanced_panel)
         layout.addLayout(buttons)
+        self.content_height = ContentHeight(self)
         self.queue.job_changed.connect(self._on_job_changed)
         self.queue.job_finished.connect(self._on_job_finished)
         self.plan_task = LatestTask("plan the AI engine download", self)
@@ -297,7 +300,7 @@ class EngineSetupDialog(QDialog):
         self._show_detail(job)
 
     def _show_detail(self, job: Job) -> None:
-        """What the job is doing now, in 2 lines: the step (with the names being downloaded) and its figures."""
+        """What the job is doing now, in 2 lines: the step and its figures."""
         step = job.current_step
         if step is None or not job.is_active:
             self.detail.hide()
@@ -306,12 +309,12 @@ class EngineSetupDialog(QDialog):
         self.detail.show()
 
     def detail_text(self, step: StepProgress, job_remaining: float | None) -> str:
-        names = format_downloads(step.subject.get("items") or []) if step.subject.get("kind") == "downloads" else ""
-        activity = f"{step_label(step.id)}: {names}" if names else step_label(step.id)
+        """'Download the AI engine' over 'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left'. The names of the
+        packages in flight go only to the job log."""
         remaining = job_remaining if job_remaining is not None else step.remaining_at(self.queue.clock())
-        figures = [format_progress_detail(step.done, step.total, step.unit, step.rate, True)
-                   if step.unit == "bytes" else "", format_remaining(remaining)]
-        return "\n".join(line for line in (activity, "  ·  ".join(part for part in figures if part)) if line)
+        figures = [format_download_progress(step.done, step.total, step.rate)
+                   if step.unit == "bytes" and step.done is not None else "", format_remaining(remaining)]
+        return "\n".join(line for line in (step_label(step.id), "  ·  ".join(part for part in figures if part)) if line)
 
     def _on_job_finished(self, job: Job) -> None:
         if job is not self.job:
