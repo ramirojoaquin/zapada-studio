@@ -81,6 +81,7 @@ def test_clicking_export_package_and_export_midi_suggest_the_standard_folders(qt
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(record))
     click(view.actions_panel.export_package_button)
     click(view.actions_panel.export_midi_button)
+    click(view.midi_export_dialog.export_button)
     assert len(suggested) == 2
     assert Path(suggested[0]).parent == standard_folders[StandardLocation.DocumentsLocation]
     assert Path(suggested[0]).suffix == ".zapada"

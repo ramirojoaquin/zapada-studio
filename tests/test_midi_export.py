@@ -85,3 +85,31 @@ def test_cancelling_an_export_removes_its_temporary(tmp_path, monkeypatch):
     finally:
         signal.signal(signal.SIGTERM, previous)
     assert code == 1 and list(destination.parent.iterdir()) == []
+
+
+def test_only_the_chosen_tracks_go_in_the_midi(tmp_path):
+    from zapada.works import export_job
+
+    paths = make_sample_work(tmp_path / "work")
+    destination = tmp_path / "bass.mid"
+    arguments = [str(paths.root), "--format", "midi", "--output", str(destination), "--track", "bass"]
+    assert export_job.main(arguments) == 0
+    midi = mido.MidiFile(str(destination))
+    names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
+    assert names == ["bass"]
+
+
+def test_choosing_tracks_without_notes_is_a_coded_error(tmp_path):
+    paths = make_sample_work(tmp_path / "work")
+    with pytest.raises(ExportError) as error:
+        export_work_midi(paths.root, tmp_path / "none.mid", tracks=["vocals"])
+    assert error.value.info.code == "export-no-notes"
+
+
+def test_the_midi_tree_marks_the_parts_with_notes(tmp_path):
+    from zapada.works.midi_export import midi_tracks
+
+    paths = make_sample_work(tmp_path / "work")
+    tracks = midi_tracks(paths.root)
+    assert [node.id for node in tracks.tree] == ["drums", "bass"]
+    assert tracks.with_notes == {"drums", "bass"}

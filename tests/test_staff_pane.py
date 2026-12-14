@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QToolButton
 
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
@@ -120,11 +121,17 @@ def test_note_controls_stay_with_the_roll_when_the_staff_is_visible(qtbot, windo
     assert score_view.zoom_in_button.isVisible()
 
 
-def test_staff_close_button_hides_the_pane(qtbot, window, tmp_path):
+def test_staff_has_no_close_button_of_its_own(qtbot, window, tmp_path):
+    """Like the other parts, the staff is shown and hidden by its toggle; the only X is the one of the viewer's bar."""
     open_work(qtbot, window, make_work(tmp_path / "work"))
     click_header(window, "score")
-    QTest.mouseClick(window.work_view.score_view.close_button, LEFT_BUTTON)
+    score_view = window.work_view.score_view
+    assert not hasattr(score_view, "close_button")
+    assert not score_view.findChildren(QToolButton, "PanelCloseButton")
+    QTest.mouseClick(window.work_view.stage.panes["staff"].bar.close_button, LEFT_BUTTON)
     assert not shown(window)["score"]
+    click_header(window, "score")
+    assert shown(window)["score"]
 
 
 def test_all_three_panes_with_the_staff_following_playback(qtbot, window, tmp_path):

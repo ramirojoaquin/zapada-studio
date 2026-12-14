@@ -171,7 +171,6 @@ class Stage(QWidget):
         self.floating_keyboard.reset_requested.connect(self.reset_floating_geometry)
         self.floating_keyboard.geometry_committed.connect(self._on_floating_committed)
         self.video_frame.close_requested.connect(lambda: self.close_requested.emit("video"))
-        self.score_view.close_requested.connect(lambda: self.viewer_close_requested.emit(STAFF_VIEWER))
         self.piano_splitter = ThemedSplitter(Qt.Orientation.Vertical)
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:

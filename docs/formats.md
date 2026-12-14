@@ -418,9 +418,9 @@ A zip that takes a work to another machine. `zapada-studio export-work <work-fol
 
 ## Export MIDI
 
-`zapada-studio export-work <work-folder> --format midi|package --output <file> [--no-audio] [--part-name <track>=<name> ...]`, queue job `export-work` (step `write-midi` or `write-package`).
+`zapada-studio export-work <work-folder> --format midi|package --output <file> [--no-audio] [--part-name <track>=<name> ...] [--track <track> ...]`, queue job `export-work` (step `write-midi` or `write-package`).
 
-- MIDI (`works/midi_export.py`): type 1, a tempo track (name of the work, estimated tempo from `score/<source>.tempo.json` or 120, and a `marker` meta event per marker) and a track per part with notes (the drums on channel 10), named by `--part-name` (the app passes the name of each part in the person's language, as its Part menu shows it) or else by the curated unit's name or the track id. Without any part with notes it is `export-no-notes`; an unreadable notes file, `export-notes-unreadable`; a destination without permission, `export-unwritable`.
+- MIDI (`works/midi_export.py`): type 1, a tempo track (name of the work, estimated tempo from `score/<source>.tempo.json` or 120, and a `marker` meta event per marker) and a track per part with notes (only the `--track` ones if any are given, which the app does with the checked tracks of the Export MIDI dialog; the drums on channel 10), named by `--part-name` (the app passes the name of each part in the person's language, as its Part menu shows it) or else by the curated unit's name or the track id. Without any part with notes it is `export-no-notes`; an unreadable notes file, `export-notes-unreadable`; a destination without permission, `export-unwritable`.
 - MusicXML of all the parts: it is the score's (`score/<source>.musicxml`), exported by "Export score".
 
 ## Video export (`export-video`)

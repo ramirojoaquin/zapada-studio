@@ -17,7 +17,6 @@ from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QComboBox,
-    QFrame,
     QGraphicsRectItem,
     QGraphicsScene,
     QLabel,
@@ -31,7 +30,7 @@ from PySide6.QtWidgets import (
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ChipButton, IconButton, PanelCloseButton, SegmentedControl, set_property
+from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
@@ -85,8 +84,6 @@ MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # pages of the viewer stack
 # X and the vertical separator before it.
 NOTES_BAR_MARGIN = 16
 NOTES_BAR_TOP = 12
-NOTES_CLOSE_SIZE = 32
-BAR_SEPARATOR_HEIGHT = 20
 
 
 @dataclass
@@ -105,7 +102,6 @@ class ScoreView(QWidget):
 
     seek_requested = Signal(float)
     generate_requested = Signal()
-    close_requested = Signal()
     layout_chosen = Signal(str)  # only when the person presses Notes, Pages or Strip (not when restoring the view)
     analyze_chords_requested = Signal()
     chord_options_changed = Signal(str, str, bool)
@@ -182,9 +178,6 @@ class ScoreView(QWidget):
         self.notes_view.key_changed.connect(self.key_changed)
         self.notes_view.analyze_chords_requested.connect(self.analyze_chords_requested)
         self.notes_view.chord_options_changed.connect(self.chord_options_changed)
-        self.bar_separator = QFrame()
-        self.bar_separator.setFixedSize(1, BAR_SEPARATOR_HEIGHT)
-        theme.bind_style_sheet(self.bar_separator, lambda: f"background: {theme.BORDER.name()};")
         self._build_sync_chip()
         bar = ScoreBar(self.layout_control, self.sync_chip, self.sync_label)
         self.bar_layout = bar.bar_layout
@@ -197,12 +190,6 @@ class ScoreView(QWidget):
         self.bar_layout.addWidget(bar.more_button)
         self.bar_layout.addWidget(self.notes_view.header_controls)
         bar.register_overflow([self.zoom_out_button, self.zoom_in_button, self.notes_view.header_controls])
-        self.bar_layout.addSpacing(theme.SPACE_1)
-        self.bar_layout.addWidget(self.bar_separator)
-        self.bar_layout.addSpacing(theme.SPACE_1)
-        self.close_button = PanelCloseButton(lambda: self.tr("Hide the staff"), "toggle_score")
-        self.close_button.clicked.connect(self.close_requested)
-        self.bar_layout.addWidget(self.close_button)
         enable_reset_on_right_click(self.part_selector, lambda: self.set_part(None), lambda: self.tr("All instruments"))
         self.scene = QGraphicsScene(self)
         self.view = ScoreGraphicsView(self.scene)
@@ -306,16 +293,13 @@ class ScoreView(QWidget):
         self._arrange_bar(is_notes)
 
     def _arrange_bar(self, is_notes: bool) -> None:
-        """In Notes the bar carries the key, the separator and the big X, and the whole panel goes over the surface;
+        """In Notes the bar carries the key, and the whole panel goes over the surface;
         in Pages and Strip the usual compact bar remains."""
         self.notes_view.header_controls.setVisible(is_notes)
-        self.bar_separator.setVisible(is_notes)
         if is_notes:
             self.bar_layout.setContentsMargins(NOTES_BAR_MARGIN, NOTES_BAR_TOP, NOTES_BAR_MARGIN, NOTES_BAR_TOP)
         else:
             self.bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
-        size = NOTES_CLOSE_SIZE if is_notes else PanelCloseButton.SIZE
-        self.close_button.setFixedSize(size, size)
         set_property(self, "layout", self.layout_name)
 
     @property
