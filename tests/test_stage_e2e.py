@@ -220,6 +220,8 @@ def test_the_drums_go_to_their_viewer_and_the_pitched_viewers_are_disabled(qtbot
 
 def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, window, tmp_path):
     root = make_band_work(tmp_path / "band")
+    # Tall enough for both viewers to have room to move the handle: at their minimum heights it would not move.
+    window.resize(window.width(), 1400)
     open_work(qtbot, window, root)
     open_lane_part(qtbot, window, "piano")
     view, stage = window.work_view, window.work_view.stage
@@ -233,8 +235,9 @@ def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, wi
     QTest.mousePress(handle, LEFT, Qt.KeyboardModifier.NoModifier, start)
     QTest.mouseMove(handle, start + QPoint(0, 120))
     QTest.mouseRelease(handle, LEFT, Qt.KeyboardModifier.NoModifier, start + QPoint(0, 120))
+    QApplication.processEvents()
     top, bottom = stage.split_sizes()
-    assert top > bottom
+    assert top > bottom + 60
     view_file = root / "Transcription" / VIEW_FILE_NAME
     qtbot.waitUntil(lambda: read_view_file(view_file).split_sizes == (top, bottom), timeout=3000)
     click(bar(window, "staff").close_button)
