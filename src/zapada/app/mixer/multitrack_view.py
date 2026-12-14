@@ -49,6 +49,7 @@ from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_togg
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton, ToggleSwitch
+from zapada.app.ui.expand_caret import ExpandCaret
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.panel_widgets import make_caption
@@ -73,6 +74,8 @@ LANE_HEIGHT_SLIDER_WIDTH = 110
 OPEN_BUTTON_HEIGHT = 20
 # With little height (the jobs panel open) the strip shrinks down to these lanes and scrolls.
 STRIP_MIN_LANES = 1
+# How far a child lane's header goes in under its family's.
+FAMILY_INDENT = 14
 
 
 class LaneHeader(QFrame):
@@ -87,6 +90,7 @@ class LaneHeader(QFrame):
     clicked = Signal(str)
     texts_changed = Signal()
     read_as_requested = Signal(str, QPoint)  # "View as" of a part: its track and the global point under the button
+    family_toggled = Signal(str, bool)  # the caret of a family lane: its track and whether it opens
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -159,7 +163,16 @@ class LaneHeader(QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
         layout.setSpacing(theme.SPACE_2)
+        # A family lane carries its caret; its children go indented under it, like the mixer's rows.
+        self.caret: ExpandCaret | None = None
+        if lane.is_family:
+            self.caret = ExpandCaret(lambda: translate("Multitrack", "Show or hide its parts"), True)
+            self.caret.toggled.connect(lambda is_open: self.family_toggled.emit(self.track, is_open))
+        if lane.families:
+            layout.addSpacing(FAMILY_INDENT * len(lane.families))
         layout.addWidget(self.color_bar)
+        if self.caret is not None:
+            layout.addWidget(self.caret)
         layout.addWidget(self.icon_label)
         layout.addLayout(self.lines, 1)
         layout.setAlignment(self.lines, Qt.AlignmentFlag.AlignVCenter)
@@ -218,7 +231,9 @@ class LaneHeader(QFrame):
         second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
                   + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
                   + 5 * theme.SPACE_1)
-        return (COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
+        tree_width = FAMILY_INDENT * len(self.lane.families) + (
+            self.caret.width() + theme.SPACE_2 if self.caret is not None else 0)
+        return (tree_width + COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
                 + max(first_line, second))
 
     def set_layout_mode(self, height: int, is_strip: bool) -> None:
@@ -231,8 +246,10 @@ class LaneHeader(QFrame):
         self.lines.setDirection(QBoxLayout.Direction.LeftToRight if is_compact or is_strip
                                 else QBoxLayout.Direction.TopToBottom)
         self.instrument_label.setVisible(not is_strip and not is_compact)
-        self.open_button.setVisible(not is_strip)
-        self.read_as_button.setVisible(not is_strip)
+        self.open_button.setVisible(not is_strip and not self.lane.is_family)
+        self.read_as_button.setVisible(not is_strip and not self.lane.is_family)
+        if self.caret is not None:
+            self.caret.setVisible(not is_strip)
         for widget in (self.mine_switch, self.mine_label):
             widget.setVisible(not is_strip)
         # The strip keeps M, S and a small volume: they are the same controls and the same mix as the lane's.
@@ -276,7 +293,7 @@ class LaneHeader(QFrame):
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and not self.is_strip:
+        if event.button() == Qt.MouseButton.LeftButton and not self.is_strip and not self.lane.is_family:
             self.open_requested.emit(self.track)
             return
         super().mouseDoubleClickEvent(event)
@@ -326,6 +343,9 @@ class MultitrackView(QWidget):
         self.setObjectName("MultitrackView")
         self.canvas = MultitrackCanvas(clock)
         self.headers: dict[str, LaneHeader] = {}
+        # Every lane in the tree's order and the families the person closed (the canvas only gets the open ones).
+        self.all_lanes: list[LaneContent] = []
+        self.closed_families: set[str] = set()
         self._is_height_fitted = True
         self._key: Key | None = None
         self.top_bar = self._build_top_bar()
@@ -376,7 +396,7 @@ class MultitrackView(QWidget):
         self.canvas.annotation_requested.connect(self.annotation_requested)
         self.canvas.annotation_add_requested.connect(self.annotation_add_requested)
         self.canvas.harmony_requested.connect(self.harmony_requested)
-        self.canvas.open_requested.connect(self.open_requested)
+        self.canvas.open_requested.connect(self._open_lane)
         self.canvas.transcribe_requested.connect(self.transcribe_requested)
         self.canvas.selection_changed.connect(self._refresh_highlights)
         self.scroll_bar.valueChanged.connect(lambda value: self.canvas.set_scroll(float(value)))
@@ -576,7 +596,9 @@ class MultitrackView(QWidget):
     def set_lanes(self, lanes: Sequence[LaneContent]) -> None:
         """With the same lanes (each `refresh_work`) the headers are reused and the chosen height is kept; with another
         set they are rebuilt and, if the height was still shared automatically, it is shared again."""
-        self.canvas.lanes = list(lanes)
+        self.all_lanes = list(lanes)
+        self.closed_families &= {lane.track for lane in lanes if lane.is_family}
+        self.canvas.lanes = self._open_lanes()
         self._refresh_corner()
         if [lane.track for lane in lanes] == list(self.headers):
             for lane in lanes:
@@ -601,10 +623,34 @@ class MultitrackView(QWidget):
         header.mine_toggled.connect(self.mine_toggled)
         header.open_requested.connect(self.open_requested)
         header.read_as_requested.connect(self.read_as_requested)
+        header.family_toggled.connect(self.set_family_open)
         header.clicked.connect(self._on_header_clicked)
         header.texts_changed.connect(self._fit_header_width)
         header.show()
         return header
+
+    def _open_lanes(self) -> list[LaneContent]:
+        return [lane for lane in self.all_lanes if not self.closed_families.intersection(lane.families)]
+
+    def set_family_open(self, track: str, is_open: bool) -> None:
+        """Opens or closes a family lane: closed, its children's lanes leave the canvas and their headers hide."""
+        if is_open:
+            self.closed_families.discard(track)
+        else:
+            self.closed_families.add(track)
+        header = self.headers.get(track)
+        if header is not None and header.caret is not None:
+            header.caret.setChecked(is_open)
+        self.canvas.lanes = self._open_lanes()
+        self._refresh_corner()
+        self._relayout()
+        self.updateGeometry()
+
+    def _open_lane(self, track: str) -> None:
+        """A double click on a lane opens its part; a family lane has no part of its own."""
+        lane = next((lane for lane in self.all_lanes if lane.track == track), None)
+        if lane is not None and not lane.is_family:
+            self.open_requested.emit(track)
 
     def _fit_header_width(self) -> None:
         """The headers do not clip texts: the column takes the width the longest asks for, never less than the mockup's.
@@ -803,6 +849,9 @@ class MultitrackView(QWidget):
 
     def place_headers(self) -> None:
         height = self.canvas.row_height()
+        shown = {lane.track for lane in self.canvas.lanes}
+        for track, header in self.headers.items():
+            header.setVisible(track in shown)
         for position, lane in enumerate(self.canvas.lanes):
             header = self.headers.get(lane.track)
             if header is not None:

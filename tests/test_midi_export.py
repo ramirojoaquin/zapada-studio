@@ -22,6 +22,19 @@ def test_the_midi_has_one_track_per_part_with_notes_and_the_markers(tmp_path):
     assert {message.channel for message in drums if message.type == "note_on"} == {9}
 
 
+def test_the_midi_tracks_take_the_names_the_app_passes(tmp_path):
+    """The app names each part in the person's language (`export-work --part-name track=name`)."""
+    from zapada.works import export_job
+
+    paths = make_sample_work(tmp_path / "work")
+    destination = tmp_path / "work.mid"
+    arguments = [str(paths.root), "--format", "midi", "--output", str(destination), "--part-name", "bass=Bajo"]
+    assert export_job.main(arguments) == 0
+    midi = mido.MidiFile(str(destination))
+    names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
+    assert names == ["drums", "Bajo"]
+
+
 def test_the_midi_opens_in_music21_with_one_part_per_track(tmp_path):
     from music21 import converter
     paths = make_sample_work(tmp_path / "work")

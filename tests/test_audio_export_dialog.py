@@ -5,15 +5,18 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, default_name
+from zapada.audio.track_tree import TrackNode
 
 APP = QApplication.instance() or QApplication([])
 
 
 def make_context(tmp_path, **changes) -> AudioExportContext:
-    values = {"work_root": tmp_path, "title": "My song / live", "tracks": ("bass", "vocals"), "loop": (1.0, 3.0),
+    values = {"work_root": tmp_path, "title": "My song / live", "tracks": (TrackNode("bass"), TrackNode("vocals")),
+              "loop": (1.0, 3.0),
               "speed_percent": 80, "transpose": -2, "is_coupled": False, "gains": {"bass": 1.0},
               "output_folder": tmp_path / "audio"}
     values.update(changes)
+    values["tracks"] = tuple(TrackNode(track) if isinstance(track, str) else track for track in values["tracks"])
     return AudioExportContext(**values)
 
 

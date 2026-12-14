@@ -1,7 +1,10 @@
 """Export audio dialog: the current mix and/or separated tracks, as 24-bit WAV, FLAC or MP3, of the whole
 work or of the A-B loop, in a folder and with a name. The mix audio is the current one (I play, volumes, mutes, pan and
-equalizer) with the view's speed and transposition; the dialog says so and does not change it. On accept,
-`request()` builds the `export-audio` job request (zapada.works.audio_export)."""
+equalizer) with the view's speed and transposition; the dialog says so and does not change it. The tracks are the
+mixer's tree (zapada.audio.track_tree): a family (Vocals, Drums, Other) exports its whole track and opens with its caret
+to its children (lead vocal and backing vocals, the drum pieces, the instruments taken out of Other), each exported
+alone. On accept, `request()` builds the `export-audio` job request (zapada.works.audio_export), with each track's
+name in the person's language for its file name."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -30,10 +33,12 @@ from zapada.app.dialogs.export_common import (
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
-from zapada.app.ui.data_names import track_name
+from zapada.app.ui.expand_caret import CARET_SIZE, ExpandCaret
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.track_visuals import node_label
 from zapada.audio.equalizer import EqChain
+from zapada.audio.track_tree import TrackNode, walk
 from zapada.works.audio_export import AUDIO_FORMATS, DEFAULT_FORMAT, AudioExportRequest
 
 RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
@@ -42,11 +47,11 @@ RANGE_WHOLE, RANGE_LOOP = "whole", "loop"
 @dataclass(frozen=True)
 class AudioExportContext:
     """What the work view knows now and the export honors. `gains` are the track mix gains (None: the original
-    plays); `tracks` are the separated tracks that can be exported one by one."""
+    plays); `tracks` is the tree of separated tracks and `with_audio`, those that have their own file (None: all)."""
 
     work_root: Path
     title: str
-    tracks: tuple[str, ...]
+    tracks: tuple[TrackNode, ...]
     loop: tuple[float, float] | None
     speed_percent: int
     transpose: int
@@ -56,6 +61,7 @@ class AudioExportContext:
     equalizers: dict[str, EqChain] = field(default_factory=dict)
     fine_semitones: float = 0.0
     output_folder: Path = field(default_factory=music_folder)
+    with_audio: frozenset[str] | None = None
 
 
 def default_name(title: str, folder: Path, audio_format: str = DEFAULT_FORMAT) -> str:
@@ -85,17 +91,17 @@ class AudioExportDialog(ValidatedDialog):
         bind_text(self.mix_check, lambda: translate("AudioExportDialog", "The current mix"))
         self.mix_check.setChecked(True)
         self.track_checks: dict[str, QCheckBox] = {}
+        self.track_rows: dict[str, QWidget] = {}
+        self.track_carets: dict[str, ExpandCaret] = {}
         tracks_box = QWidget()
         tracks_layout = QVBoxLayout(tracks_box)
         tracks_layout.setContentsMargins(0, 0, 0, 0)
         tracks_layout.setSpacing(theme.SPACE_1)
         tracks_layout.addWidget(self.mix_check)
-        for track in context.tracks:
-            check = QCheckBox()
-            bind_text(check, lambda track=track: track_name(track))
-            self.track_checks[track] = check
-            check.toggled.connect(self.validate)
-            tracks_layout.addWidget(check)
+        has_families = any(node.children for node in context.tracks)
+        for node in walk(context.tracks):
+            tracks_layout.addWidget(self._track_row(node, has_families))
+        self._refresh_track_rows()
         self.format = SegmentedControl()
         for key in AUDIO_FORMATS:
             self.format.add_option(key, key.upper())
@@ -157,6 +163,35 @@ class AudioExportDialog(ValidatedDialog):
         bind_call(self, self.validate)
         self._enable_resets()
 
+    def _track_row(self, node: TrackNode, has_families: bool) -> QWidget:
+        """A track: its caret if it is a family, and its check (off if it has no file of its own)."""
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(theme.SPACE_5 * node.depth(), 0, 0, 0)
+        layout.setSpacing(theme.SPACE_1)
+        if node.children:
+            caret = ExpandCaret(lambda: translate("AudioExportDialog", "Show or hide its parts"))
+            caret.toggled.connect(lambda _is_open: self._refresh_track_rows())
+            self.track_carets[node.id] = caret
+            layout.addWidget(caret)
+        elif has_families:
+            layout.addSpacing(CARET_SIZE + theme.SPACE_1)
+        check = QCheckBox()
+        bind_text(check, lambda node=node: node_label(node))
+        with_audio = self.context.with_audio
+        check.setEnabled(with_audio is None or node.id in with_audio)
+        check.toggled.connect(self.validate)
+        self.track_checks[node.id] = check
+        layout.addWidget(check, 1)
+        self.track_rows[node.id] = row
+        return row
+
+    def _refresh_track_rows(self) -> None:
+        """Each child shows while all its families are open."""
+        open_ids = {track for track, caret in self.track_carets.items() if caret.isChecked()}
+        for node in walk(self.context.tracks):
+            self.track_rows[node.id].setHidden(not open_ids.issuperset(node.ancestors))
+
     def _enable_resets(self) -> None:
         enable_reset_on_right_click(self.mix_check, lambda: self.mix_check.setChecked(True),
                                     lambda: translate("AudioExportDialog", "on"))
@@ -217,7 +252,9 @@ class AudioExportDialog(ValidatedDialog):
         return path
 
     def selected_tracks(self) -> tuple[str, ...]:
-        return tuple(track for track, check in self.track_checks.items() if check.isChecked())
+        """The checked tracks, in the tree's order: a family is its whole track, a child that child alone (a closed
+        family keeps the children checked before closing it)."""
+        return tuple(track for track, check in self.track_checks.items() if check.isChecked() and check.isEnabled())
 
     def problem(self) -> str:
         """Why it cannot be exported yet (empty if it can)."""
@@ -243,7 +280,12 @@ class AudioExportDialog(ValidatedDialog):
             start_seconds=start_seconds, end_seconds=end_seconds,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose,
             fine_semitones=context.fine_semitones, is_coupled=context.is_coupled, gains=context.gains,
-            pans=context.pans or None, equalizers=context.equalizers or None, is_original_audio=context.gains is None)
+            pans=context.pans or None, equalizers=context.equalizers or None, is_original_audio=context.gains is None,
+            track_names=self._track_file_names() or None)
+
+    def _track_file_names(self) -> dict[str, str]:
+        """The name each chosen track takes in its file name: the one the dialog shows."""
+        return {track: self.track_checks[track].text() for track in self.selected_tracks()}
 
 
 def audio_job_label(title: str) -> str:

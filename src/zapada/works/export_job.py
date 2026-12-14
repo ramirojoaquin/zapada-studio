@@ -12,6 +12,7 @@ from pathlib import Path
 
 from zapada.errors import ErrorInfo
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
+from zapada.works.audio_export import parse_track_name
 from zapada.works.midi_export import export_work_midi
 from zapada.works.package import export_package
 
@@ -23,9 +24,10 @@ FORMATS = (FORMAT_MIDI, FORMAT_PACKAGE)
 STEP_BY_FORMAT = {FORMAT_MIDI: "write-midi", FORMAT_PACKAGE: "write-package"}
 
 
-def export_work(work_root: Path, export_format: str, output: Path, include_audio: bool = True) -> None:
+def export_work(work_root: Path, export_format: str, output: Path, include_audio: bool = True,
+                part_names: dict[str, str] | None = None) -> None:
     if export_format == FORMAT_MIDI:
-        export_work_midi(work_root, output)
+        export_work_midi(work_root, output, part_names)
     else:
         export_package(work_root, output, include_audio)
 
@@ -36,6 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--format", dest="export_format", choices=FORMATS, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--no-audio", action="store_true", help="without the audio nor the separated tracks")
+    parser.add_argument("--part-name", action="append", default=[], type=parse_track_name,
+                        help="track=name: the name of a part's MIDI track")
     return parser
 
 
@@ -47,7 +51,8 @@ def main(arguments: list[str] | None = None) -> int:
 
     def export() -> None:
         reporter.start(step)
-        export_work(parsed.work_dir, parsed.export_format, parsed.output, not parsed.no_audio)
+        export_work(parsed.work_dir, parsed.export_format, parsed.output, not parsed.no_audio,
+                    dict(parsed.part_name))
         reporter.done(step)
         logger.info("Exported: %s", parsed.output)
 

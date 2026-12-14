@@ -20,6 +20,7 @@ from zapada.works.audio_export import (
     AudioExportRequest,
     build_arguments,
     export_audio,
+    exportable_tracks,
     output_path,
     plan_outputs,
     request_from_arguments,
@@ -152,9 +153,55 @@ def test_file_names_are_safe(tmp_path):
     assert output_path(request, "bass").parent == tmp_path / "output"
 
 
+def test_a_track_file_takes_the_name_the_app_shows(tmp_path):
+    paths = make_work(tmp_path)
+    request = make_request(paths, tmp_path, tracks=("bass", "vocals"), track_names={"bass": "Bajo / eléctrico"})
+    assert output_path(request, "bass").name == "song - Bajo   eléctrico.wav"
+    assert output_path(request, "vocals").name == "song - vocals.wav"
+
+
+def test_two_tracks_with_the_same_name_keep_apart_by_their_id(tmp_path):
+    paths = make_work(tmp_path)
+    request = make_request(paths, tmp_path, tracks=("bass", "vocals"), track_names={"bass": "Low", "vocals": "Low"})
+    assert [output.path.name for output in plan_outputs(request)] == [
+        "song.wav", "song - Low.wav", "song - Low (vocals).wav"]
+
+
+def test_the_exportable_tracks_are_the_mixer_tree_with_the_files_on_disk(tmp_path):
+    """Vocals with its 2 voices, Drums with its pieces and Other: each family once, its children under it. A track
+    whose file is missing stays in the tree, without audio."""
+    tones = {name: 110.0 + 20.0 * index for index, name in enumerate(
+        ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "bass", "other"))}
+    paths = make_work(tmp_path, tones)
+    (paths.stems_dir / "snare.wav").unlink()
+    tracks = exportable_tracks(paths)
+    assert [(node.id, [child.id for child in node.children]) for node in tracks.tree] == [
+        ("vocals", ["lead_vocals", "backing_vocals"]), ("drums", ["kick", "snare"]), ("bass", []), ("other", [])]
+    assert tracks.with_audio == frozenset(tones) - {"snare"}
+
+
+def test_the_curated_units_of_other_are_exportable_children(tmp_path):
+    from curated_work import write_curation
+
+    paths = make_work(tmp_path, {"bass": 110.0, "other": 330.0})
+    write_curation(paths, SECONDS)
+    tracks = exportable_tracks(paths)
+    other = tracks.tree[-1]
+    assert other.id == "other"
+    assert [child.id for child in other.children] == ["other/wind", "other/organ", "other/accordion"]
+    assert {"other", "other/wind", "other/trumpet", "other/saxophone"} <= tracks.with_audio
+
+
+def test_a_work_without_separation_has_no_exportable_tracks(tmp_path):
+    paths = make_work(tmp_path)
+    paths.stems_manifest_file.unlink()
+    assert exportable_tracks(paths).tree == ()
+
+
 def test_the_arguments_round_trip(tmp_path):
     paths = make_work(tmp_path)
     request = make_request(paths, tmp_path, audio_format="mp3", tracks=("bass", "vocals"), start_seconds=1.0,
+                           track_names={"bass": "Bajo = grave", "vocals": "Voces"},
                            end_seconds=2.5, speed=0.8, pitch_semitones=-2, is_coupled=True,
                            gains={"bass": 0.5}, pans={"bass": -0.25},
                            equalizers={"bass": non_flat(EqSettings(high_db=4.0))})

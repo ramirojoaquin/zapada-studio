@@ -70,6 +70,30 @@ def test_the_dialog_starts_with_the_mix_in_wav_and_the_tracks_of_the_work(qtbot,
     assert "100% speed" in dialog.mix_label.text() and dialog.export_button.isEnabled()
 
 
+def test_the_tracks_are_a_tree_of_families_each_listed_once(qtbot, window, band_work):
+    """Vocals and Drums show closed, once each; their caret opens the children. The family exports its whole track
+    and a child only itself, with the name the dialog shows in the file name."""
+    open_band_work(qtbot, window, band_work)
+    dialog = open_dialog_from_work_panel(qtbot, window)
+    shown = [track for track, check in dialog.track_checks.items() if check.isVisibleTo(dialog)]
+    assert shown == ["vocals", "drums", "bass", "guitar", "piano", "other"]
+    names = [dialog.track_checks[track].text() for track in shown]
+    assert names == ["Vocals", "Drums", "Bass", "Guitar", "Piano", "Other"]
+    click(dialog.track_carets["vocals"])
+    assert dialog.track_checks["lead_vocals"].isVisibleTo(dialog)
+    assert dialog.track_checks["backing_vocals"].text() == "Backing vocals"
+    assert not dialog.track_checks["kick"].isVisibleTo(dialog)
+    tick(dialog.track_checks["lead_vocals"])
+    click(dialog.track_carets["drums"])
+    tick(dialog.track_checks["drums"])
+    tick(dialog.track_checks["snare"])
+    request = dialog.request()
+    assert request.tracks == ("lead_vocals", "drums", "snare")
+    assert request.track_names == {"lead_vocals": "Lead vocals", "drums": "Drums", "snare": "Snare"}
+    click(dialog.track_carets["vocals"])
+    assert not dialog.track_checks["lead_vocals"].isVisibleTo(dialog)
+
+
 def test_cancel_enqueues_nothing(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     dialog = open_dialog_from_work_panel(qtbot, window)
@@ -131,7 +155,7 @@ def test_export_the_mix_and_a_track_as_flac_runs_the_job_and_writes_the_files(qt
     assert [arguments[index + 1] for index, item in enumerate(arguments) if item == "--track"] == ["bass"]
     qtbot.waitUntil(lambda: job.status in (JobStatus.DONE, JobStatus.FAILED), timeout=120000)
     assert job.status == JobStatus.DONE, job.log[-2000:]
-    assert sorted(path.name for path in out.iterdir()) == ["song - bass.flac", "song.flac"]
+    assert sorted(path.name for path in out.iterdir()) == ["song - Bass.flac", "song.flac"]
     assert soundfile.info(str(out / "song.flac")).duration == pytest.approx(20.0, abs=0.2)
 
 

@@ -51,8 +51,10 @@ class PartNotes:
         return PERCUSSION_CHANNEL if self.is_drums else 0
 
 
-def collect_part_notes(work_root: Path) -> list[PartNotes]:
-    """The work's parts that have notes, with their notes in seconds. With none, `export-no-notes`."""
+def collect_part_notes(work_root: Path, part_names: dict[str, str] | None = None) -> list[PartNotes]:
+    """The work's parts that have notes, with their notes in seconds and their name (the one of `part_names`, which
+    the app passes in the person's language; otherwise the curated unit's or the track id). With none,
+    `export-no-notes`."""
     paths = WorkPaths(Path(work_root))
     collected = []
     for part in available_parts(paths.root):
@@ -64,7 +66,8 @@ def collect_part_notes(work_root: Path) -> list[PartNotes]:
         except CodedError as error:
             raise ExportError("export-notes-unreadable", str(error), path=str(notes_path)) from error
         if notes:
-            collected.append(PartNotes(part, part.name or part.track, notes, pedal))
+            name = (part_names or {}).get(part.track) or part.name or part.track
+            collected.append(PartNotes(part, name, notes, pedal))
     if not collected:
         raise ExportError("export-no-notes", path=str(paths.root))
     return collected
@@ -94,8 +97,8 @@ def read_marker_times(work_root: Path) -> list[tuple[float, str]]:
     return sorted((float(entry["time"]), str(entry.get("label", ""))) for entry in document.get("markers", []))
 
 
-def build_work_midi(work_root: Path) -> mido.MidiFile:
-    parts = collect_part_notes(work_root)
+def build_work_midi(work_root: Path, part_names: dict[str, str] | None = None) -> mido.MidiFile:
+    parts = collect_part_notes(work_root, part_names)
     bpm = estimate_tempo(work_root, parts[0].part.notes_source)
     tempo_map = TempoMap([(0.0, bpm)])
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
@@ -116,9 +119,9 @@ def build_work_midi(work_root: Path) -> mido.MidiFile:
     return midi
 
 
-def export_work_midi(work_root: Path, destination: Path) -> int:
+def export_work_midi(work_root: Path, destination: Path, part_names: dict[str, str] | None = None) -> int:
     """Writes the MIDI of all the parts to `destination` (atomic) and returns how many part tracks it carries."""
-    midi = build_work_midi(work_root)
+    midi = build_work_midi(work_root, part_names)
     try:
         with atomic_destination(destination) as temporary:
             midi.save(str(temporary))

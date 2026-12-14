@@ -40,6 +40,7 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.viewer_menus import (
     PartMenu,
     PartRowState,
+    PartTitleState,
     ReadAsMenu,
     StagePartChoice,
     ViewerMenu,
@@ -51,8 +52,9 @@ from zapada.app.viewers.viewer_menus import (
 )
 from zapada.app.work.stage import PIANO_PARTS, Stage
 from zapada.audio.instrument_sounds import missing_sound_pack
+from zapada.audio.track_tree import TreeRow, tree_rows
 from zapada.errors import CodedError, ErrorInfo
-from zapada.works.parts import Part, available_parts, mix_part
+from zapada.works.parts import Part, available_parts, mix_part, part_tree_rows
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.view_state import DEFAULT_STAGE_SLOTS, MAX_STAGE_SLOTS, StageSlot
 from zapada.works.work import WorkPaths
@@ -108,6 +110,8 @@ class StageSlots(QObject):
         # View as: track -> instrument id (view.json `stage.read_as`).
         self.read_as: dict[str, str] = {}
         self.parts: list[Part] = []
+        # The parts in the tree of the Tracks panel, as the Part menu lists them (read with the parts).
+        self.part_tree: tuple[TreeRow, ...] = ()
         # The part opened from the multitrack: the top viewer carries the breadcrumb "All parts › Part".
         self.open_part_track = ""
         # True while the app (not the person) changes the viewers: it must not bring the stage up.
@@ -165,6 +169,7 @@ class StageSlots(QObject):
         else:
             try:
                 self.parts = available_parts(self.work_root)
+                self.part_tree = part_tree_rows(self.work_root, self.parts)
             except CodedError as error:
                 logger.error("Could not read the parts of %s: %s", self.work_root, error)
                 self.message_posted.emit(self.tr("Could not read the parts of this work: {error}").format(
@@ -430,10 +435,17 @@ class StageSlots(QObject):
         parts = ["video", *(PIANO_PARTS if self._menu_viewer == PIANO_VIEWER else ())]
         return tuple(StagePartChoice(part, self.stage.visible_parts[part]) for part in parts)
 
-    def part_rows(self, viewer: str | None) -> list[PartRowState]:
+    def part_rows(self, viewer: str | None) -> list[PartRowState | PartTitleState]:
+        """The rows of the Part menu: every part in the tree of the Tracks panel, with the families that are not parts
+        as titles."""
         current = self.part_of(viewer) if viewer else None
-        return [PartRowState(part, current is not None and part.track == current.track,
-                             self._is_transcribing(part)) for part in self.parts]
+        by_track = {part.track: part for part in self.parts}
+        tree = self.part_tree
+        if {row.track for row in tree if not row.is_title} != set(by_track):
+            tree = tree_rows((), list(by_track))
+        return [PartTitleState(row.track, row.depth) if row.is_title else
+                PartRowState(by_track[row.track], current is not None and row.track == current.track,
+                             self._is_transcribing(by_track[row.track]), row.depth) for row in tree]
 
     def show_part_menu(self, viewer: str | None = None, anchor: QWidget | None = None) -> None:
         self._menu_viewer = viewer if viewer is not None else (self.slots[0].viewer if self.slots else None)

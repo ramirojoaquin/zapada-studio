@@ -22,6 +22,7 @@ from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.track_visuals import node_color, node_icon, node_label
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
 from zapada.app.viewers.note_index import HandNoteIndex
@@ -41,16 +42,20 @@ from zapada.separation.stems import LEAD_VOCALS_STEM
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import (
+    DEFAULT_RANGE,
     DRAWING_DRUMS,
     DRAWING_GUITAR,
+    DRAWING_MELODIC,
     DRAWING_VOICE,
     ChordSpan,
     Lane,
+    LaneRow,
     Strums,
     build_lanes,
     chord_moments,
     find_strums,
     is_multitrack,
+    lane_rows,
     read_chord_spans,
     read_work_chords,
 )
@@ -262,23 +267,29 @@ class MultitrackSection(QObject):
             return
         try:
             self.lanes = build_lanes(self.paths.root, self.stage_slots.parts)
+            rows = lane_rows(self.paths.root, self.lanes)
         except CodedError as error:
             logger.error("Work %s: could not build the lanes: %s", self.paths.root, error)
             self.lanes = []
-        self.contents = {lane.track: self._build_content(lane) for lane in self.lanes}
+            rows = []
+        lanes = {lane.track: lane for lane in self.lanes}
+        self.contents = {row.track: self._build_content(lanes[row.track], row) if not row.is_family
+                         else self._build_family_content(row) for row in rows}
+        played = [self.contents[lane.track] for lane in self.lanes]
         self.view.set_lanes(list(self.contents.values()))
-        self.dock.set_lanes(list(self.contents.values()))
-        self.mix.chips.set_lanes(tuple(self.contents))
+        self.dock.set_lanes(played)
+        self.mix.chips.set_lanes(tuple(lanes))
         self._apply_timeline()
         self.refresh_transcriptions()
-        for lane in self.lanes:
-            stamp = audio_stamp(lane.audio_file)
-            cached = self._peaks.get(lane.track)
+        audio_files = {row.track: lanes[row.track].audio_file if not row.is_family else row.audio_file
+                       for row in rows}
+        for track, audio_file in audio_files.items():
+            stamp = audio_stamp(audio_file)
+            cached = self._peaks.get(track)
             if cached is not None and cached[0] == stamp:
-                self.contents[lane.track].peaks = cached[1]
-            elif lane.audio_file is not None:
-                self.peaks_tasks.submit((lane.track, stamp), load_track_peaks, self.paths, lane.track,
-                                        lane.audio_file)
+                self.contents[track].peaks = cached[1]
+            elif audio_file is not None:
+                self.peaks_tasks.submit((track, stamp), load_track_peaks, self.paths, track, audio_file)
         self.notes_task.start(load_lanes_notes, self.paths, list(self.lanes))
         if self.mix.is_available():
             self._on_mix_state_changed(self.mix.player.mix_state())
@@ -300,13 +311,25 @@ class MultitrackSection(QObject):
         self.view.set_chords([], None)
         self.view.set_sections([])
 
-    def _build_content(self, lane: Lane) -> LaneContent:
+    def _build_content(self, lane: Lane, row: LaneRow) -> LaneContent:
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
         instrument = lane.instrument
         return LaneContent(lane.track, lambda: part_name(part), lambda: instrument_name(instrument), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
-                                                           else LaneNotes.MISSING))
+                                                           else LaneNotes.MISSING),
+                           families=row.families)
+
+    @staticmethod
+    def _build_family_content(row: LaneRow) -> LaneContent:
+        """The lane of a family (Vocals, Other, Winds): its whole track's waveform above its children's lanes."""
+        node = row.node
+        count = len(node.children)
+        return LaneContent(row.track, lambda: node_label(node),
+                           lambda: translate("Multitrack", "%n parts", "", count), node_color(node), node_icon(node),
+                           DRAWING_MELODIC, *DEFAULT_RANGE, can_transcribe=False,
+                           transcription=LaneTranscription(LaneNotes.HAS_NOTES), families=row.families,
+                           is_family=True)
 
     # Tiempo ----------------------------------------------------------------------------------------------------
 

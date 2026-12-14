@@ -234,7 +234,10 @@ class WorkLayoutMixin(WorkViewHost):
         self.stage.setVisible(not is_multitrack or is_open or is_awaiting_context)
         self.stage.set_awaiting_render_context(is_awaiting_context)
         self.stage.set_video_collapsed(is_open and not self.has_video)
-        self.mix.panel.set_lane_tracks(frozenset(section.contents) if is_multitrack else frozenset())
+        # Only the lanes of a single track take its M, S and volume off its row: a family (Vocals, Other) keeps them
+        # in the Tracks panel, where its children fold, besides its own lane.
+        self.mix.panel.set_lane_tracks(frozenset(lane.track for lane in section.lanes) if is_multitrack
+                                       else frozenset())
         self._apply_mixer_layout()
         self._repaint_visuals()
 

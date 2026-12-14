@@ -9,7 +9,7 @@ Tracks panel and the Play along one use.
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from zapada.audio.mix_state import MixPreset, MixState, TrackSettings
@@ -151,6 +151,34 @@ def walk(tree: tuple[TrackNode, ...]) -> Iterator[TrackNode]:
         yield from node.nodes()
 
 
+def visible_nodes(tree: tuple[TrackNode, ...], open_ids) -> tuple[TrackNode, ...]:
+    """The tracks a selector shows with the families `open_ids` open: every top-level track and each child whose
+    mothers are all open, each mother before her daughters."""
+    opened = set(open_ids)
+    return tuple(node for node in walk(tree) if all(ancestor in opened for ancestor in node.ancestors))
+
+
+
+@dataclass(frozen=True)
+class TreeRow:
+    """A row of a track selector: the track, how many of its families it goes in under and whether it is only the
+    title of a family the selector does not offer as a choice (Vocals, when the Part menu offers its lead and backing
+    instead)."""
+
+    track: str
+    depth: int
+    is_title: bool = False
+
+
+def tree_rows(tree: tuple[TrackNode, ...], tracks: Sequence[str]) -> tuple[TreeRow, ...]:
+    """The `tracks` of a selector in the tree's order, each child under its family: a family that is not one of them
+    but has some of its children comes as a title; tracks the tree does not know go last, at the top."""
+    offered = set(tracks)
+    shown = {node.id for node in walk(tree) if any(track in offered for track in node.ids())}
+    rows = [TreeRow(node.id, sum(ancestor in shown for ancestor in node.ancestors), node.id not in offered)
+            for node in walk(tree) if node.id in shown]
+    return (*rows, *(TreeRow(track, 0) for track in tracks if track not in shown))
+
 # Play along needs something left to play over: at least this many tracks the curation kept (in any mode).
 MIN_PLAY_ALONG_TRACKS = 2
 
@@ -169,18 +197,10 @@ def can_play_along(tree: tuple[TrackNode, ...]) -> bool:
 
 
 def selectable_parts(tree: tuple[TrackNode, ...]) -> tuple[str, ...]:
-    """Tracks that are chosen as "my part": Voices is chosen as lead or choirs if they are separated; Drums whole;
-    Others and, after it, each curated unit (a family and its instruments); each line of a section after it."""
-    parts = []
-    for node in tree:
-        if node.id == VOCALS and node.children and not node.children[0].line:
-            parts.extend(child_id for child in node.children for child_id in child.ids())
-        elif node.id == OTHER:
-            parts.extend(node.ids())
-        else:
-            parts.append(node.id)
-            parts.extend(child.id for child in node.children if child.line)
-    return tuple(parts)
+    """Tracks that are chosen as "my part", in the tree's order: each family and then its children (Vocals, then lead
+    and choirs; Drums, then its pieces; Other, then each curated unit; a section, then its lines). Choosing a family
+    is choosing its whole track; choosing a child, that child alone."""
+    return tuple(node.id for node in walk(tree))
 
 
 def find_node(tree: tuple[TrackNode, ...], track: str) -> TrackNode | None:

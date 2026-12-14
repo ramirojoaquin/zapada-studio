@@ -28,6 +28,7 @@ from zapada.works.multitrack import (
     find_strums,
     instrument_drawing,
     is_multitrack,
+    lane_rows,
     read_chord_spans,
     read_work_chords,
     snap_to_measure,
@@ -80,6 +81,34 @@ def test_with_curation_other_and_families_with_children_are_not_lanes(tmp_path):
     organ = lanes[-1]
     assert (organ.name, organ.drawing) == ("Organ", DRAWING_KEYS)
     assert organ.audio_file is not None and organ.audio_file.is_file()
+
+
+def test_lane_rows_put_each_family_above_its_children_once(tmp_path):
+    make_work(tmp_path, {**BAND, "piano": -70.0})
+    rows = lane_rows(tmp_path, build_lanes(tmp_path))
+    assert [(row.track, row.depth, row.is_family) for row in rows] == [
+        ("vocals", 0, True), ("lead_vocals", 1, False), ("backing_vocals", 1, False), ("drums", 0, False),
+        ("bass", 0, False), ("guitar", 0, False), ("other", 0, False)]
+    assert rows[0].audio_file == WorkPaths(tmp_path).stems_dir / "vocals.flac"
+
+
+def test_lane_rows_nest_the_curated_families_of_other(tmp_path):
+    paths = make_work(tmp_path, {"bass": -16.0, "piano": -30.0, "other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    rows = lane_rows(tmp_path, build_lanes(tmp_path))
+    assert [(row.track, row.families, row.is_family) for row in rows] == [
+        ("bass", (), False), ("piano", (), False), ("other", (), True), ("other/wind", ("other",), True),
+        ("other/trumpet", ("other/wind", "other"), False), ("other/saxophone", ("other/wind", "other"), False),
+        ("other/organ", ("other",), False)]
+    assert len({row.track for row in rows}) == len(rows)
+
+
+def test_without_families_the_lane_rows_are_the_lanes(tmp_path):
+    make_work(tmp_path, {"piano": -20.0, "bass": -18.0})
+    rows = lane_rows(tmp_path, build_lanes(tmp_path))
+    assert all(not row.is_family and row.depth == 0 for row in rows)
+    assert [row.track for row in rows] == [lane.track for lane in build_lanes(tmp_path)]
+    assert lane_rows(tmp_path / "plain", []) == []
 
 
 def test_one_instrument_or_no_separation_is_not_multitrack(tmp_path):

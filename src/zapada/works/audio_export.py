@@ -19,11 +19,13 @@ from pathlib import Path
 
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline
-from zapada.audio.mix_proxy import add_mix_options, mix_arguments, write_mix_range
+from zapada.audio.mix_proxy import add_mix_options, mix_arguments, mix_source_paths, write_mix_range
 from zapada.audio.track_mix import open_sources
+from zapada.audio.track_tree import TrackNode, build_track_tree
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
+from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
@@ -72,6 +74,8 @@ class AudioExportRequest:
     pans: dict[str, float] | None = None
     equalizers: dict[str, EqChain] | None = None
     is_original_audio: bool = False
+    # Name of each track in its file name, in the person's language (the app passes them); without one, the id.
+    track_names: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -87,19 +91,36 @@ def safe_name(name: str) -> str:
     return UNSAFE_NAME.sub(" ", name).strip(" .") or "zapada"
 
 
-def available_tracks(paths: WorkPaths) -> tuple[str, ...]:
-    """The work's separated tracks that are on disk (the ones that can be exported one by one)."""
+@dataclass(frozen=True)
+class ExportableTracks:
+    """The tracks Export audio offers: the work's track tree (the mixer's, `build_track_tree`: each family with its
+    children) and which of them have their own file on disk. A family exports its whole track; a child, itself."""
+
+    tree: tuple[TrackNode, ...] = ()
+    with_audio: frozenset[str] = frozenset()
+
+
+def exportable_tracks(paths: WorkPaths) -> ExportableTracks:
+    """The work's tracks for Export audio; empty if it was not separated. A broken curation.json leaves only the
+    tracks of stems.json (logged)."""
     manifest = read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
-        return ()
-    return tuple(stem.name for stem in manifest.stems if (paths.stems_dir / stem.file).is_file())
+        return ExportableTracks()
+    curated: CuratedTracks | None = None
+    try:
+        curated = read_curated_tracks(paths.curation_file)
+    except CodedError as error:
+        logger.warning("Export audio lists the tracks of %s without its curation: %s", paths.root, error)
+    files = mix_source_paths(paths, manifest, curated)
+    return ExportableTracks(build_track_tree(manifest, curated=curated), frozenset(files))
 
 
 def output_path(request: AudioExportRequest, track: str | None = None) -> Path:
-    """`<folder>/<name>.<ext>` for the mix and `<folder>/<name> - <track>.<ext>` for a track."""
+    """`<folder>/<name>.<ext>` for the mix and `<folder>/<name> - <track name>.<ext>` for a track."""
     extension = AUDIO_FORMATS[request.audio_format].extension
     base = safe_name(request.name)
-    stem = base if track is None else f"{base} - {safe_name(track)}"
+    label = None if track is None else (request.track_names or {}).get(track, track)
+    stem = base if label is None else f"{base} - {safe_name(label)}"
     return request.output_dir / f"{stem}{extension}"
 
 
@@ -125,7 +146,11 @@ def plan_outputs(request: AudioExportRequest) -> list[AudioOutput]:
         for track in request.tracks:
             if track not in sources.source_paths:
                 raise CodedError("audio-export-track-missing", track=track)
-            outputs.append(AudioOutput(output_path(request, track), replace(
+            path = output_path(request, track)
+            if any(output.path == path for output in outputs):
+                # 2 tracks with the same name (or one named like the mix) keep apart by their id.
+                path = path.with_stem(f"{path.stem} ({safe_name(track)})")
+            outputs.append(AudioOutput(path, replace(
                 sources, source_paths={track: sources.source_paths[track]}, gains={track: 1.0}, pans={track: 0.0},
                 equalizers={})))
     return outputs
@@ -188,6 +213,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--format", choices=tuple(AUDIO_FORMATS), default=DEFAULT_FORMAT, dest="audio_format")
     parser.add_argument("--mix", action="store_true", help="the current mix in one file")
     parser.add_argument("--track", action="append", default=[], help="a separated track in its own file")
+    parser.add_argument("--track-name", action="append", default=[], type=parse_track_name,
+                        help="track=name: the name of a track in its file name")
     parser.add_argument("--start", type=float)
     parser.add_argument("--end", type=float)
     add_mix_options(parser, is_export=True)
@@ -202,7 +229,15 @@ def request_from_arguments(arguments: list[str] | None = None) -> AudioExportReq
         start_seconds=options.start, end_seconds=options.end, speed=options.speed, pitch_semitones=options.pitch,
         fine_semitones=options.fine, is_coupled=options.coupled, gains=dict(options.gain) if options.gain else None,
         pans=dict(options.pan) if options.pan else None, equalizers=dict(options.eq) if options.eq else None,
-        is_original_audio=options.original_audio)
+        is_original_audio=options.original_audio, track_names=dict(options.track_name) or None)
+
+
+def parse_track_name(text: str) -> tuple[str, str]:
+    """A `track=name` of --track-name."""
+    track, separator, name = text.partition("=")
+    if not separator or not track or not name.strip():
+        raise argparse.ArgumentTypeError(f"invalid value: {text!r} (expected track=name)")
+    return track, name
 
 
 def build_arguments(request: AudioExportRequest) -> list[str]:
@@ -213,6 +248,9 @@ def build_arguments(request: AudioExportRequest) -> list[str]:
         arguments.append("--mix")
     for track in request.tracks:
         arguments += ["--track", track]
+        name = (request.track_names or {}).get(track)
+        if name:
+            arguments += ["--track-name", f"{track}={name}"]
     numbers = (("--start", request.start_seconds), ("--end", request.end_seconds))
     arguments += [item for flag, value in numbers if value is not None for item in (flag, repr(float(value)))]
     return arguments + mix_arguments(request.speed, str(request.pitch_semitones), request.is_coupled, request.gains,

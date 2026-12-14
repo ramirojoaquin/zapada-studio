@@ -200,7 +200,8 @@ def test_a_band_opens_in_the_multitrack_and_every_lane_control_works_with_clicks
     lanes = multitrack(window)
     assert lanes.isVisible() and not view.stage.isVisible()
     assert {"drums", "bass", "guitar", "piano"} <= set(lanes.headers)
-    assert view.mix.panel.lane_tracks == frozenset(lanes.headers)
+    assert view.mix.panel.lane_tracks == frozenset(track for track, header in lanes.headers.items()
+                                                   if not header.lane.is_family)
     assert lanes.canvas.time_view.duration > SECONDS - 1
 
     # M, S and volume: the same mix as the player, with right click to go back to the default value.
@@ -699,3 +700,56 @@ def test_the_strip_keeps_mute_solo_and_volume_on_every_lane_with_the_same_mix_as
     assert not is_muted(window, "bass") and not is_soloed(window, "drums")
     assert "guitar" not in state(window).tracks or state(window).tracks["guitar"].volume_percent == 100
     assert header(window, "guitar").volume.slider.value() == 100
+
+
+def test_the_lanes_are_a_tree_of_families_and_the_caret_folds_the_children(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    lanes = multitrack(window)
+    tracks = [lane.track for lane in lanes.canvas.lanes]
+    # Vocals comes once, as a family lane above its 2 children, indented under it; no lane is repeated.
+    assert tracks.index("vocals") + 1 == tracks.index("lead_vocals")
+    assert tracks.index("lead_vocals") + 1 == tracks.index("backing_vocals")
+    assert len(tracks) == len(set(tracks))
+    family, child = header(window, "vocals"), header(window, "lead_vocals")
+    assert family.caret is not None and family.caret.isChecked() and child.caret is None
+    assert not family.open_button.isVisible() and child.open_button.isVisible()
+    assert child.color_bar.x() > family.color_bar.x()
+    assert window.work_view.multitrack.is_multitrack()
+
+    # The caret closes the family: its children leave the canvas and their headers hide; it opens them again.
+    click(family.caret)
+    assert [lane.track for lane in lanes.canvas.lanes] == [track for track in tracks
+                                                          if track not in ("lead_vocals", "backing_vocals")]
+    assert not child.isVisible() and family.isVisible()
+    # A double click on the family lane opens no part (it has none of its own).
+    QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "vocals", 2.0))
+    assert lanes.canvas.is_strip is False
+    click(family.caret)
+    assert [lane.track for lane in lanes.canvas.lanes] == tracks and child.isVisible()
+
+    # The family's M mutes its whole track, as in the Tracks panel.
+    click(family.mute_button)
+    assert is_muted(window, "vocals")
+
+
+def test_the_part_menu_lists_the_tree_and_a_click_on_a_child_shows_it(qtbot, window, band_work):
+    from test_stage_e2e import click_in_popup
+
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    click(header(window, "bass").open_button)
+    qtbot.waitUntil(lambda: view.is_part_open(), timeout=3000)
+    part_button = bar(window).part_button
+    click(part_button)
+    menu = view.stage_slots.part_menu
+    qtbot.waitUntil(menu.isVisible, timeout=3000)
+    # Vocals is not a part when it is split: it is the title of its lead and backing, which go indented under it.
+    assert list(menu.family_titles) == ["vocals"]
+    order = [menu.rows_layout.itemAt(index).widget().track for index in range(menu.rows_layout.count())]
+    assert order[:3] == ["vocals", "lead_vocals", "backing_vocals"]
+    lead, drums = menu.rows["lead_vocals"], menu.rows["drums"]
+    assert lead.icon_label.mapTo(menu, QPoint()).x() > drums.icon_label.mapTo(menu, QPoint()).x()
+    assert menu.family_titles["vocals"].name_label.text() == "Vocals"
+    click_in_popup(lead)
+    qtbot.waitUntil(lambda: view.stage_slots.slots[0].part == "lead_vocals", timeout=3000)
+    assert not menu.isVisible()

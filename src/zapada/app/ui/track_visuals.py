@@ -7,30 +7,13 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.ui import theme
-from zapada.app.ui.data_names import discarded_name, unit_name
+from zapada.app.ui.data_names import discarded_name, track_name, unit_name
 from zapada.app.ui.instrument_icons import instrument_icon
 from zapada.audio.track_tree import PERCUSSION, TRACK_INSTRUMENTS, CatalogInstrument, TrackNode, find_node
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 from zapada.separation.curated_tracks import DiscardedHead, FoldedHead
 from zapada.separation.stem_curation import stem_of_key
 
-TRACK_LABELS = {
-    "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
-    "lead_vocals": QT_TRANSLATE_NOOP("Tracks", "Lead vocals"),
-    "backing_vocals": QT_TRANSLATE_NOOP("Tracks", "Backing vocals"),
-    "drums": QT_TRANSLATE_NOOP("Tracks", "Drums"),
-    "kick": QT_TRANSLATE_NOOP("Tracks", "Kick"),
-    "snare": QT_TRANSLATE_NOOP("Tracks", "Snare"),
-    "toms": QT_TRANSLATE_NOOP("Tracks", "Toms"),
-    "hi_hat": QT_TRANSLATE_NOOP("Tracks", "Hi-hat"),
-    "ride": QT_TRANSLATE_NOOP("Tracks", "Ride cymbal"),
-    "crash": QT_TRANSLATE_NOOP("Tracks", "Crash cymbal"),
-    "bass": QT_TRANSLATE_NOOP("Tracks", "Bass"),
-    "guitar": QT_TRANSLATE_NOOP("Tracks", "Guitar"),
-    "piano": QT_TRANSLATE_NOOP("Tracks", "Piano"),
-    "other": QT_TRANSLATE_NOOP("Tracks", "Other"),
-    "percussion": QT_TRANSLATE_NOOP("Tracks", "Percussion"),
-}
 FAMILY_LABELS = {
     "keyboard": QT_TRANSLATE_NOOP("Tracks", "Keyboards"),
     "fretted": QT_TRANSLATE_NOOP("Tracks", "Fretted strings"),
@@ -44,10 +27,6 @@ FAMILY_LABELS = {
 }
 # The 9 catalog families, in their order (that of zapada.instruments.model.FAMILIES).
 FAMILIES = tuple(FAMILY_LABELS)
-
-
-def track_label(track: str) -> str:
-    return QCoreApplication.translate("Tracks", TRACK_LABELS.get(track, track))
 
 
 def family_label(family: str) -> str:
@@ -73,7 +52,7 @@ def discarded_label(head: DiscardedHead | FoldedHead) -> str:
     """The name of something in Discarded: a mix track ("mix/vocals") with the name of its row, an Other head with
     the curation one."""
     stem = stem_of_key(head.key)
-    return track_label(stem) if stem is not None else discarded_name(head)
+    return track_name(stem) if stem is not None else discarded_name(head)
 
 
 @cache
@@ -87,12 +66,20 @@ def node_label(node: TrackNode) -> str:
     """Name of a tree track: that of the curated unit (curation data or the user's answer) or that of the separated
     track. A line carries its section's name and its number ("Choirs 1")."""
     if node.line:
-        section = unit_name(node.section_unit) if node.section_unit is not None else track_label(node.parent)
+        section = unit_name(node.section_unit) if node.section_unit is not None else track_name(node.parent)
         return f"{section} {node.line}"
     if node.is_percussion:
-        return track_label(PERCUSSION)
-    return unit_name(node.unit) if node.unit is not None else track_label(node.id)
+        return track_name(PERCUSSION)
+    return unit_name(node.unit) if node.unit is not None else track_name(node.id)
 
+
+# What a child goes in under its family in a combo, whose items are plain text: an em space per level.
+COMBO_INDENT = "\u2003"
+
+
+def indented_label(label: str, depth: int) -> str:
+    """The name of a track in a combo that lists the tree of tracks, indented under its families."""
+    return COMBO_INDENT * depth + label
 
 def node_color(node: TrackNode) -> QColor:
     """Color of a track: a curated unit carries that of its catalog family."""
@@ -116,4 +103,4 @@ def node_icon(node: TrackNode) -> QIcon:
 def part_label(tree: tuple[TrackNode, ...], track: str) -> str:
     """Name of a tree track by its id (an I play part can be a curated unit)."""
     node = find_node(tree, track)
-    return node_label(node) if node is not None else track_label(track)
+    return node_label(node) if node is not None else track_name(track)

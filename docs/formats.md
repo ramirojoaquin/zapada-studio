@@ -418,9 +418,9 @@ A zip that takes a work to another machine. `zapada-studio export-work <work-fol
 
 ## Export MIDI
 
-`zapada-studio export-work <work-folder> --format midi|package --output <file> [--no-audio]`, queue job `export-work` (step `write-midi` or `write-package`).
+`zapada-studio export-work <work-folder> --format midi|package --output <file> [--no-audio] [--part-name <track>=<name> ...]`, queue job `export-work` (step `write-midi` or `write-package`).
 
-- MIDI (`works/midi_export.py`): type 1, a tempo track (name of the work, estimated tempo from `score/<source>.tempo.json` or 120, and a `marker` meta event per marker) and a track per part with notes (the drums on channel 10). Without any part with notes it is `export-no-notes`; an unreadable notes file, `export-notes-unreadable`; a destination without permission, `export-unwritable`.
+- MIDI (`works/midi_export.py`): type 1, a tempo track (name of the work, estimated tempo from `score/<source>.tempo.json` or 120, and a `marker` meta event per marker) and a track per part with notes (the drums on channel 10), named by `--part-name` (the app passes the name of each part in the person's language, as its Part menu shows it) or else by the curated unit's name or the track id. Without any part with notes it is `export-no-notes`; an unreadable notes file, `export-notes-unreadable`; a destination without permission, `export-unwritable`.
 - MusicXML of all the parts: it is the score's (`score/<source>.musicxml`), exported by "Export score".
 
 ## Video export (`export-video`)
@@ -454,12 +454,12 @@ A job on request (`zapada.works.audio_export`): it writes the current mix and/or
 
 ```
 zapada-studio export-audio <work-folder> --output-dir <folder> --name <name> [--format wav|flac|mp3]
-    [--mix] [--track vocals ...] [--start 12.5] [--end 40] [--speed 0.8] [--pitch -2] [--fine 0.0] [--coupled]
+    [--mix] [--track vocals ...] [--track-name vocals=Voces ...] [--start 12.5] [--end 40] [--speed 0.8] [--pitch -2] [--fine 0.0] [--coupled]
     [--gain vocals=0.3 ... | --original-audio] [--pan guitar=-0.5 ...] [--eq bass=<json> ...]
 ```
 
 - Formats (`--format`): `wav` (24-bit PCM, the default), `flac` (24 bits) and `mp3` (MPEG layer III). All stereo and at the sample rate of the work's tracks.
-- Files: `--mix` writes `<folder>/<name>.<ext>` with the current mix and each `--track <track>` writes `<folder>/<name> - <track>.<ext>`. Without `--mix` or `--track` it is `audio-export-nothing`; a track the work does not have is `audio-export-track-missing`; a format outside the list, `audio-export-format-unsupported`. Folder separators and control characters in the name are replaced by a space.
+- Files: `--mix` writes `<folder>/<name>.<ext>` with the current mix and each `--track <track>` writes `<folder>/<name> - <track name>.<ext>`, where the track name is the one `--track-name` gives (the app passes the name it shows, in the person's language) or else the track id; 2 tracks with the same name keep apart with the id in parentheses. A track is any key of the mixer's sources: a family (`vocals`, `drums`, `other`) exports its whole stem, and a child (`lead_vocals`, `snare`, a curated unit like `other/saxophone`) only itself. Without `--mix` or `--track` it is `audio-export-nothing`; a track the work does not have is `audio-export-track-missing`; a format outside the list, `audio-export-format-unsupported`. Folder separators and control characters in the name are replaced by a space.
 - The mix sounds with the same computation as live, in the Optimize proxy and in the video export (`MixPipeline` and `write_mix_range`): volumes, M and S, Play along, pan, equalizer, `--speed`, `--pitch`, `--fine` and `--coupled`. Without `--gain` or `--original-audio`, the state comes from the `mix` block of `work.json` (as in `export-video`); if that state is the original, `Transcription/audio.wav` plays.
 - A separated track comes out as it was separated, without volume, pan or equalizer, with the same speed and transposition.
 - Range: `--start` and `--end` in seconds of the work (by default the whole work; the app sends the A-B loop if chosen). An empty range or one outside the work is `export-range-invalid`.
