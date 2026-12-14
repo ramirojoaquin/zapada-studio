@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
+### Added
+
+- Sort the library by recently added, recently opened, title, artist or length; the choice is remembered.
+- High contrast mode for low vision, which works with either color palette.
+- File dialogs open in the last folder used for each kind of file, or else in the system Videos, Music or Documents folder.
+- The splash screen names the author.
+
+### Changed
+
+- The app follows the system language by default.
+- The window opens maximized, stays inside the screen and fits screens from 1280x720 up.
+- Settings is easier to read: segmented controls, sliders and a help line for each setting, and it adapts to narrow screens.
+- Notices about missing audio or video offer a button to redo the import instead of naming terminal commands.
+
+### Fixed
+
+- Reopening a work shows the viewer and part it was left in, also when the viewer was chosen with a shortcut, the command palette or the viewer menu.
+- Exported videos use the colorblind palette and high contrast when they are on.
+
 ## [0.3.0] - 2026-12-14
 
 First public release.
