@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-14
+
+### Added
+
+- Every viewer bar explains its controls: each one has a tooltip, and a "?" button lists them all.
+
+### Changed
+
+- Each track chooses whether it plays its recording or its MIDI, in the mixer and in the Tracks panel. The global balance between the original and MIDI is gone; the Audio panel sets all the tracks at once.
+- The parts of the piano viewer (keyboard and notes) are toggle buttons in its bar instead of close buttons.
+- The A shortcut switches all the tracks between their recording and their MIDI.
+- The side panels are a little wider.
+
+### Fixed
+
+- Optimize and the audio and video exports play each track from the source chosen for it.
+- When the MIDI of a track cannot be rendered, only that track plays its recording, and the choice is kept.
+
 ## [0.3.1] - 2026-12-14
 
 ### Added
