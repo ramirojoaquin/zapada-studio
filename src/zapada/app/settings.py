@@ -348,6 +348,13 @@ class AppSettings:
     def tuner_instrument(self, value: str) -> None:
         self.store.setValue("tuner/instrument", value)
 
+    def last_folder(self, kind: str) -> str:
+        """The last folder a file dialog of that kind used (`folders/<kind>`); empty if none was remembered."""
+        return str(self.store.value(f"folders/{kind}", ""))
+
+    def set_last_folder(self, kind: str, folder: str) -> None:
+        self.store.setValue(f"folders/{kind}", folder)
+
     def forget_work(self, root: Path) -> None:
         """Deletes what was remembered about the work (position, speed, pitch and tempo mode, and tuning)."""
         self.store.remove(f"works/{work_key(root)}")

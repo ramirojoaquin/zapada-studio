@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import QMarginsF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPageLayout, QPageSize, QPainter, QPaintEvent
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
-from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from zapada.app.dialogs.chord_sheet_paint import (
     FOOTER_TEXT,
@@ -22,8 +22,10 @@ from zapada.app.dialogs.chord_sheet_paint import (
     paint_rows,
     row_at_line,
 )
-from zapada.app.dialogs.export_common import documents_folder, safe_file_stem, suggested_file
+from zapada.app.dialogs.export_common import safe_file_stem
+from zapada.app.dialogs.file_folders import FileKind, ask_save_file
 from zapada.app.mixer.section_names import section_text
+from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ChipButton, SegmentedControl, Stepper
 from zapada.app.ui.live_text import Text, bind_call, translate
@@ -103,8 +105,9 @@ class ChordSheetDialog(QDialog):
     capo_chosen = Signal(int)
     analyze_requested = Signal()
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, settings: AppSettings, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.settings = settings
         self.setObjectName("ChordSheetDialog")
         self.setModal(False)
         self.source = SheetSource()
@@ -382,11 +385,10 @@ class ChordSheetDialog(QDialog):
                           ".cho", self.export_chordpro)
 
     def _export_with(self, caption: str, name_filter: str, suffix: str, write: Callable[[Path], None]) -> None:
-        suggested = suggested_file(documents_folder(), safe_file_stem(self.source.title, "chords") + suffix)
-        name, _filter = QFileDialog.getSaveFileName(self, caption, suggested, name_filter)
-        if not name:
+        path = ask_save_file(self, self.settings, FileKind.DOCUMENT, caption,
+                             safe_file_stem(self.source.title, "chords") + suffix, name_filter)
+        if path is None:
             return
-        path = Path(name)
         if not path.suffix:
             path = path.with_suffix(suffix)
         try:

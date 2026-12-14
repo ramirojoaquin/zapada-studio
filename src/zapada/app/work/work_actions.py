@@ -166,7 +166,7 @@ class WorkActionsMixin(WorkViewHost):
     def import_score(self) -> None:
         if self.paths is None:
             return
-        score_file = ask_score_file(self)
+        score_file = ask_score_file(self, self.settings)
         if score_file is not None:
             self.task_requested.emit(self.runner.stage_task(self.paths.root, IMPORT_SCORE_STAGE, self.work_title(),
                                                             score_file=score_file))

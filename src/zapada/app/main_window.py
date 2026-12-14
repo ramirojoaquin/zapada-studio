@@ -9,11 +9,12 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QFile, QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent, QGuiApplication, QKeySequence, QWindowStateChangeEvent
-from PySide6.QtWidgets import QApplication, QDockWidget, QFileDialog, QMainWindow, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QDockWidget, QMainWindow, QMessageBox, QVBoxLayout, QWidget
 
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
 from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog, interface_languages
+from zapada.app.dialogs.file_folders import FileKind, ask_open_file
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
@@ -623,18 +624,17 @@ class MainWindow(QMainWindow):
         self._ask_new_work(is_url=True)
 
     def start_open_local(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Open local file"), str(Path.home()),
-                                                    media_file_filters())
-        if path:
-            self._ask_new_work(is_url=False, source=path)
+        path = ask_open_file(self, self.settings, FileKind.MEDIA, self.tr("Open local file"), media_file_filters())
+        if path is not None:
+            self._ask_new_work(is_url=False, source=str(path))
 
     def start_import_package(self) -> None:
         """Import a `.zapada` package: creates the work in the library and, if it came without audio,
         downloads the audio from the saved link with the usual fetch step."""
-        path, _filter = QFileDialog.getOpenFileName(self, self.tr("Import work package"), str(Path.home()),
-                                                    self.tr("Zapada work package (*.zapada)"))
-        if path:
-            self.import_package_file(Path(path))
+        path = ask_open_file(self, self.settings, FileKind.DOCUMENT, self.tr("Import work package"),
+                             self.tr("Zapada work package (*.zapada)"))
+        if path is not None:
+            self.import_package_file(path)
 
     def bring_to_front(self) -> None:
         """Brings the window up from wherever it is (minimized, behind others, another desktop)."""

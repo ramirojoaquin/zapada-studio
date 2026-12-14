@@ -155,7 +155,7 @@ class WorkHarmonyMixin(WorkViewHost):
         if self.paths is None:
             return
         if self.chord_sheet_dialog is None:
-            dialog = ChordSheetDialog(self.window())
+            dialog = ChordSheetDialog(self.settings, self.window())
             dialog.position_provider = self.controller.current_time
             dialog.style_chosen.connect(lambda style, is_simplified: self.on_chord_options_chosen(
                 self.view_settings.chord_source, style, is_simplified))

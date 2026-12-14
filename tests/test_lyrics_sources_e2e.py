@@ -214,7 +214,7 @@ def test_opening_an_lrc_queues_it_with_its_times(qtbot, opened, tmp_path, monkey
     view, paths, enqueued = opened()
     lrc = tmp_path / "song.lrc"
     lrc.write_text("[00:01.00]hello\n[00:02.00]world\n", encoding="utf-8")
-    monkeypatch.setattr("zapada.app.work.work_lyrics.QFileDialog.getOpenFileName",
+    monkeypatch.setattr("zapada.app.dialogs.file_folders.QFileDialog.getOpenFileName",
                         lambda *_arguments: (str(lrc), ""))
     choose_source(qtbot, view.actions_panel.lyrics_source, "file")
     assert enqueued.calls == [("lyrics", ("--provided",))]
@@ -226,7 +226,8 @@ def test_a_file_without_lyrics_warns_and_queues_nothing(qtbot, opened, tmp_path,
     view, _paths, enqueued = opened()
     empty = tmp_path / "empty.lrc"
     empty.write_text("\n\n", encoding="utf-8")
-    monkeypatch.setattr("zapada.app.work.work_lyrics.QFileDialog.getOpenFileName", lambda *_arguments: (str(empty), ""))
+    monkeypatch.setattr("zapada.app.dialogs.file_folders.QFileDialog.getOpenFileName",
+                        lambda *_arguments: (str(empty), ""))
     with qtbot.waitSignal(view.message_posted, timeout=3000) as message:
         choose_source(qtbot, view.actions_panel.lyrics_source, "file")
     assert message.args[0].startswith("Lyrics: ") and enqueued.calls == []

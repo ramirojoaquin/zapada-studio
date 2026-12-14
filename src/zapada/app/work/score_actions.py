@@ -16,9 +16,9 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QFileDialog, QWidget
+from PySide6.QtWidgets import QWidget
 
-from zapada.app.dialogs.export_common import documents_folder, music_folder, suggested_file
+from zapada.app.dialogs.file_folders import FileKind, ask_save_file
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job
@@ -172,9 +172,9 @@ class ScoreActions(QObject):
             self.message_posted.emit(translate("ScoreActions", "The system could not open {path}").format(path=pdf),
                                      "error")
 
-    def _suggest_path(self, title: str, extension: str, suffix: str = "") -> str:
-        folder = music_folder() if extension == "mid" else documents_folder()
-        return suggested_file(folder, f"{library.sanitize_work_name(title)}{suffix}.{extension}")
+    @staticmethod
+    def _suggest_name(title: str, extension: str, suffix: str = "") -> str:
+        return f"{library.sanitize_work_name(title)}{suffix}.{extension}"
 
     def _save_copy(self, paths: WorkPaths, title: str, score_format: ScoreFormat) -> None:
         source = self.score_file(paths, score_format)
@@ -182,7 +182,7 @@ class ScoreActions(QObject):
             self.message_posted.emit(translate("ScoreActions", "The score has no {format} file yet.").format(
                 format=FORMAT_NAMES[score_format]), "error")
             return
-        self._copy_to_chosen(source, self._suggest_path(title, score_format.value), score_format)
+        self._copy_to_chosen(source, self._suggest_name(title, score_format.value), score_format)
 
     def _export_midi(self, root: Path, title: str) -> None:
         paths = WorkPaths(root)
@@ -191,13 +191,14 @@ class ScoreActions(QObject):
             self.message_posted.emit(translate("ScoreActions", "There are no transcribed notes to export yet."),
                                      "info")
             return
-        self._copy_to_chosen(paths.midi_file(source), self._suggest_path(title, "mid", f"-{source}"),
+        self._copy_to_chosen(paths.midi_file(source), self._suggest_name(title, "mid", f"-{source}"),
                              ScoreFormat.MIDI)
 
-    def _copy_to_chosen(self, source: Path, suggested: str, score_format: ScoreFormat) -> None:
-        target, _filter = QFileDialog.getSaveFileName(self.parent(), translate("ScoreActions", "Export score"),
-                                                      suggested, format_filter(score_format))
-        if not target:
+    def _copy_to_chosen(self, source: Path, file_name: str, score_format: ScoreFormat) -> None:
+        kind = FileKind.MIDI if score_format is ScoreFormat.MIDI else FileKind.SCORE
+        target = ask_save_file(self.parent(), self.settings, kind, translate("ScoreActions", "Export score"),
+                               file_name, format_filter(score_format))
+        if target is None:
             return
         try:
             shutil.copyfile(source, target)

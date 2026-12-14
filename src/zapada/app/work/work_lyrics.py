@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtWidgets import QFileDialog, QInputDialog
+from PySide6.QtWidgets import QInputDialog
 
 from zapada.app.dialogs.command_palette import PaletteCommand
+from zapada.app.dialogs.file_folders import FileKind, ask_open_file
 from zapada.app.dialogs.lyrics_source_dialogs import LrclibSearchDialog, PasteLyricsDialog
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobStatus
@@ -127,13 +127,12 @@ class WorkLyricsMixin(WorkViewHost):
     def open_lyrics_file(self) -> None:
         if self.paths is None:
             return
-        chosen, _filter = QFileDialog.getOpenFileName(
-            self, translate("WorkView", "Open lyrics file"), "",
-            translate("WorkView", "Lyrics (*.lrc *.txt);;All files (*)"))
-        if not chosen:
+        chosen = ask_open_file(self, self.settings, FileKind.DOCUMENT, translate("WorkView", "Open lyrics file"),
+                               translate("WorkView", "Lyrics (*.lrc *.txt);;All files (*)"))
+        if chosen is None:
             return
         try:
-            provided = read_lrc_file(Path(chosen))
+            provided = read_lrc_file(chosen)
         except CodedError as error:
             self._report_lyrics_error(error)
             return

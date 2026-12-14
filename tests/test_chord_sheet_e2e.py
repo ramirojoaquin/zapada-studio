@@ -15,7 +15,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_multitrack_e2e import band_work, open_band_work, window  # noqa: F401
 
-from zapada.app.dialogs import chord_sheet_dialog
+from zapada.app.dialogs import file_folders
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.structure.document import Section, StructureDocument, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
@@ -63,7 +63,7 @@ def open_sheet(qtbot, window, root: Path, with_lyrics: bool = True):
 
 
 def choose_file(monkeypatch, path: Path) -> None:
-    monkeypatch.setattr(chord_sheet_dialog.QFileDialog, "getSaveFileName",
+    monkeypatch.setattr(file_folders.QFileDialog, "getSaveFileName",
                         staticmethod(lambda *_arguments: (str(path), "")))
 
 
@@ -164,7 +164,7 @@ def test_a_work_without_lyrics_shows_the_chords_by_bar(qtbot, window, band_work,
 
 def test_cancelling_the_file_dialog_writes_nothing(qtbot, window, band_work, tmp_path, monkeypatch):
     dialog = open_sheet(qtbot, window, band_work)
-    monkeypatch.setattr(chord_sheet_dialog.QFileDialog, "getSaveFileName", staticmethod(lambda *_arguments: ("", "")))
+    monkeypatch.setattr(file_folders.QFileDialog, "getSaveFileName", staticmethod(lambda *_arguments: ("", "")))
     QTest.mouseClick(dialog.text_button, LEFT)
     assert list(tmp_path.glob("*.txt")) == [] and dialog.status_label.text() == ""
 

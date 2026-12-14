@@ -3,16 +3,12 @@ part, MusicXML and the `.zapada` package. Each one asks where to save and runs a
 job of the queue."""
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import asdict
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtWidgets import QFileDialog
-
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, audio_job_label
-from zapada.app.dialogs.export_common import documents_folder, music_folder, suggested_file
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
+from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
 from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.ui.live_text import translate
 from zapada.app.work.score_actions import ScoreFormat
@@ -73,10 +69,12 @@ class WorkExportMixin(WorkViewHost):
             roll_mode=self.stage.roll_mode, lookahead_seconds=self.falling.lookahead(),
             piano_sizes=(sizes[2], sizes[3]) if sizes else None, split_sizes=self.view_settings.split_sizes,
             tablature_instrument=self.tablature_instrument_id, sources=tuple(self._shown_sources()),
-            language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style))
+            language=self.settings.language, karaoke_style=asdict(self.settings.karaoke_style),
+            output_folder=start_folder(self.settings, FileKind.VIDEO_EXPORT))
 
     def _enqueue_export(self) -> None:
         request = self.export_dialog.request()
+        remember_folder(self.settings, FileKind.VIDEO_EXPORT, request.output.parent)
         self.queue.enqueue(video_job_label(self.work_title()), export_arguments(request), self.paths.root,
                            EXPORT_VIDEO_STAGE, work_title=self.work_title())
         self.message_posted.emit(translate(
@@ -97,13 +95,15 @@ class WorkExportMixin(WorkViewHost):
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones,
             is_coupled=controller.is_coupled, gains=None if is_original else controller.current_source_gains(),
             pans={} if is_original else controller.current_source_pans(),
-            equalizers={} if is_original else controller.current_source_eqs())
+            equalizers={} if is_original else controller.current_source_eqs(),
+            output_folder=start_folder(self.settings, FileKind.AUDIO_EXPORT))
         self.audio_export_dialog = AudioExportDialog(context, self)
         self.audio_export_dialog.accepted.connect(self._enqueue_audio_export)
         self.audio_export_dialog.open()
 
     def _enqueue_audio_export(self) -> None:
         request = self.audio_export_dialog.request()
+        remember_folder(self.settings, FileKind.AUDIO_EXPORT, request.output_dir)
         self.queue.enqueue(audio_job_label(self.work_title()), audio_export_arguments(request), self.paths.root,
                            EXPORT_AUDIO_STAGE, work_title=self.work_title())
         self.message_posted.emit(translate(
@@ -111,7 +111,7 @@ class WorkExportMixin(WorkViewHost):
 
     def export_midi(self) -> None:
         self._export_work(FORMAT_MIDI, MIDI_EXTENSION, translate("WorkView", "Export MIDI of all the parts"),
-                          translate("WorkView", "MIDI files (*.mid)"), music_folder)
+                          translate("WorkView", "MIDI files (*.mid)"), FileKind.MIDI)
 
     def export_musicxml(self) -> None:
         self.export_score(ScoreFormat.MUSICXML.value)
@@ -121,18 +121,17 @@ class WorkExportMixin(WorkViewHost):
         if is_audio_included is None:
             is_audio_included = self.actions_panel.is_audio_included()
         self._export_work(FORMAT_PACKAGE, PACKAGE_EXTENSION, translate("WorkView", "Export work package"),
-                          translate("WorkView", "Zapada work package (*.zapada)"), documents_folder,
+                          translate("WorkView", "Zapada work package (*.zapada)"), FileKind.DOCUMENT,
                           is_audio_included)
 
     def _export_work(self, export_format: str, extension: str, title: str, file_filter: str,
-                     default_folder: Callable[[], Path], is_audio_included: bool = True) -> None:
+                     kind: FileKind, is_audio_included: bool = True) -> None:
         if self.paths is None:
             return
-        suggested = suggested_file(default_folder(), f"{library.sanitize_work_name(self.work_title())}{extension}")
-        target, _filter = QFileDialog.getSaveFileName(self, title, suggested, file_filter)
-        if not target:
+        file_name = f"{library.sanitize_work_name(self.work_title())}{extension}"
+        destination = ask_save_file(self, self.settings, kind, title, file_name, file_filter)
+        if destination is None:
             return
-        destination = Path(target)
         if destination.suffix.lower() != extension:
             destination = destination.with_name(destination.name + extension)
         arguments = ["export-work", str(self.paths.root), "--format", export_format, "--output", str(destination)]

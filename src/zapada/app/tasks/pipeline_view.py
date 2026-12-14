@@ -8,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from zapada.app.dialogs.file_folders import FileKind, ask_open_file
+from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.tasks.import_quality import read_quality
 from zapada.app.tasks.job_widgets import LogView, StepList, make_label
@@ -47,11 +49,10 @@ STAGE_ICONS = {
 }
 
 
-def ask_score_file(parent: QWidget) -> Path | None:
+def ask_score_file(parent: QWidget, settings: AppSettings) -> Path | None:
     """Asks for the file of a score (printed or in digital notation) for import-score."""
-    path, _filter = QFileDialog.getOpenFileName(parent, translate("PipelineView", "Import score"), str(Path.home()),
-                                                score_file_filters())
-    return Path(path) if path else None
+    return ask_open_file(parent, settings, FileKind.SCORE, translate("PipelineView", "Import score"),
+                         score_file_filters())
 
 
 def format_when(moment: datetime, today: datetime | None = None) -> str:
@@ -723,7 +724,7 @@ class PipelineView(QWidget):
             return
         score_file = None
         if stage == IMPORT_SCORE_STAGE:
-            score_file = ask_score_file(self)
+            score_file = ask_score_file(self, self.runner.settings)
             if score_file is None:
                 return
         self.task_requested.emit(self.runner.stage_task(self.root, stage, self.title, score_file=score_file))
