@@ -196,3 +196,21 @@ def test_a_windows_file_uri_keeps_its_drive_or_share(monkeypatch, uri, expected)
     monkeypatch.setattr(pipeline, "Path", PureWindowsPath)
     path = pipeline.local_source({"source_url": uri})
     assert path == PureWindowsPath(expected) and path.is_absolute()
+
+
+def test_chords_wait_for_the_whole_separation_and_follow_its_curated_tracks(tmp_path):
+    assert set(pipeline.SEPARATION_STAGES) <= pipeline.prerequisite_stages("chords")
+    order = [stage.id for stage in pipeline.STAGES]
+    assert order.index("chords") > max(order.index(stage) for stage in pipeline.SEPARATION_STAGES)
+    paths = imported_work(tmp_path)
+    plan = pipeline.plan_remaining(pipeline.derive_stage_states(paths), set())
+    assert plan.steps.index("chords") > plan.steps.index("separate-others")
+    assert pipeline.missing_requirements("chords", pipeline.derive_stage_states(paths), set()) == list(
+        pipeline.SEPARATION_STAGES)
+    write_file(paths.chords_file, "{}", 3000)
+    write_file(paths.stem_file("piano"), "x", 4000)
+    write_file(paths.stem_file("drums"), "x", 5000)
+    state = pipeline.derive_stage_states(paths)["chords"]
+    assert state.status == StageStatus.OUTDATED and state.newer_input == paths.stem_file("piano")
+    write_file(paths.stem_file("piano"), "x", 1000)
+    assert pipeline.derive_stage_states(paths)["chords"].status == StageStatus.DONE
