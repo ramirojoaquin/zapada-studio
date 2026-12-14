@@ -104,9 +104,9 @@ def test_each_pane_toggles_with_real_clicks(qtbot, window, tmp_path):
 
 def test_the_last_visible_pane_cannot_be_hidden(qtbot, window, tmp_path):
     open_work(qtbot, window, make_work(tmp_path / "work"))
-    for part in ("keyboard", "roll", "video"):
+    for part in ("keyboard", "video", "roll"):
         click_header(window, part)
-    assert shown(window) == {"video": True, "keyboard": False, "roll": False, "score": False}
+    assert shown(window) == {"video": False, "keyboard": False, "roll": True, "score": False}
 
 
 def test_note_controls_stay_with_the_roll_when_the_staff_is_visible(qtbot, window, tmp_path):

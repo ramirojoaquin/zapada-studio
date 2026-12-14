@@ -35,6 +35,10 @@ class ResetOnRightClick(QObject):
         self.refresh_hint()
         on_language_change(self, self.refresh_hint)
 
+    def covers(self, widget: QWidget) -> bool:
+        """Whether the hint is kept on the tooltip of `widget`."""
+        return widget in self._widgets
+
     def refresh_hint(self) -> None:
         """Puts the hint back at the end of the tooltip; it also works when the control changed its tooltip on its
         own."""

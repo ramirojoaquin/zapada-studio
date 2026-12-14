@@ -9,6 +9,7 @@ from typing import Protocol
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
+from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -46,14 +47,21 @@ class NotesModeOptions(QWidget):
         super().__init__(parent)
         self.viewer = viewer
         self.control = SegmentedControl()
-        tip = lambda: translate("NotesModeOptions", "How the notes are drawn: the viewer's own, or the piano roll")
+        tip = lambda: translate("NotesModeOptions", "The notes drawn the way this viewer does it")
         self.control.add_option(NOTES_OWN, lambda: translate("NotesModeOptions", OWN_LABELS[viewer]), tip)
         self.control.add_option(SCROLL, lambda: translate("NotesModeOptions", "Scroll"),
-                                lambda: translate("NotesModeOptions", "Piano roll scrolling sideways"), "painted.roll")
+                                lambda: translate("NotesModeOptions", "The notes as a piano roll that moves sideways"),
+                                "painted.roll")
         self.control.add_option(FALLING, lambda: translate("NotesModeOptions", "Falling"),
-                                lambda: translate("NotesModeOptions", "Piano roll falling toward the instrument"),
+                                lambda: translate("NotesModeOptions",
+                                                  "The notes as a piano roll that falls toward the instrument"),
                                 "painted.falling")
         self.control.selected.connect(self.mode_chosen)
+        explain(self.control, lambda: translate("NotesModeOptions", "How the notes are drawn"),
+                lambda: translate("NotesModeOptions",
+                                  "Choose the drawing of this viewer, or the piano roll in Scroll (moves sideways) or "
+                                  "Falling (drops toward the instrument). Use the roll if you read notes better "
+                                  "there."))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.control)

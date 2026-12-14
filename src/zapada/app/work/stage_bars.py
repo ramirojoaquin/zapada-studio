@@ -7,7 +7,9 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget
 
 from zapada.app.player.transport import shortcut_tip as tip
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.ui import theme
+from zapada.app.ui.bar_help import HelpButton, explain
 from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
 from zapada.app.ui.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name
@@ -139,7 +141,6 @@ class RollToolbar(CompactBar):
 
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
-    close_requested = Signal()
     score_view_requested = Signal()
     score_export_requested = Signal(str)
 
@@ -174,9 +175,10 @@ class RollToolbar(CompactBar):
         self.spectrogram_track_combo.hide()
         self.has_spectrogram_tracks = False
         self.view_mode = SegmentedControl()
-        self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tip("toggle_roll_view"), "painted.roll")
-        self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tip("toggle_roll_view"),
-                                  "painted.falling")
+        self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tooltip_with_keys(
+            self.tr("Notes move sideways, above the keyboard"), SHORTCUTS_BY_ID["toggle_roll_view"]), "painted.roll")
+        self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tooltip_with_keys(
+            self.tr("Notes fall onto the keyboard"), SHORTCUTS_BY_ID["toggle_roll_view"]), "painted.falling")
         self.lookahead_caption = QLabel()
         bind_text(self.lookahead_caption, lambda: self.tr("Lookahead"))
         self.lookahead_caption.setObjectName("Caption")
@@ -214,8 +216,7 @@ class RollToolbar(CompactBar):
         self.menu_button = IconButton("ph.dots-three-vertical", lambda: self.tr("Notes options"), size=30)
         self.menu_button.clicked.connect(
             lambda: self.menu.exec(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height()))))
-        self.close_button = PanelCloseButton(lambda: self.tr("Hide the notes"), "toggle_roll")
-        self.close_button.clicked.connect(self.close_requested)
+        self.help_button = HelpButton(self)
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
                        self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -237,7 +238,8 @@ class RollToolbar(CompactBar):
             layout.addWidget(widget)
         layout.addSpacing(theme.SPACE_1)
         layout.addWidget(self.menu_button)
-        layout.addWidget(self.close_button)
+        layout.addWidget(self.help_button)
+        self._explain_controls()
         self.spectrogram_check.toggled.connect(lambda _checked: self._show_spectrogram_controls())
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
         enable_reset_on_right_click(
@@ -257,11 +259,54 @@ class RollToolbar(CompactBar):
             lambda: self.view_mode.button(DEFAULT_ROLL_MODE).text())
         self.set_view_mode(DEFAULT_ROLL_MODE)
 
+    def _explain_controls(self) -> None:
+        """What each control of the bar is for: its tooltip and its line in the help of the bar."""
+        explain(self.source_combo, lambda: self.tr("Notes source"),
+                lambda: self.tr("Which transcription the notes come from. Change it if the notes of one source look "
+                                "wrong, or to hear and see another version."), "cycle_source")
+        explain(self.compare_check, lambda: self.tr("Compare"),
+                lambda: self.tr("Draws a second set of notes over the first. Use it to see where two sources agree "
+                                "and where they differ."), "toggle_compare")
+        explain(self.compare_combo, lambda: self.tr("Compare with"),
+                lambda: self.tr("The second set of notes to compare against. It works while Compare is on."))
+        explain(self.notes_check, lambda: self.tr("Notes"),
+                lambda: self.tr("Shows or hides the notes. Turn them off to look only at the spectrogram."),
+                "toggle_notes")
+        explain(self.fingering_check, lambda: self.tr("Fingers"),
+                lambda: self.tr("Writes the finger number on each note. It needs each note to have a hand."),
+                is_tooltip=False)
+        bind_call(self.fingering_check, lambda: self.fingering_check.setToolTip(self._fingering_tooltip()))
+        explain(self.spectrogram_check, lambda: self.tr("Spectrogram"),
+                lambda: self.tr("Paints the sound behind the notes: brighter is louder. Use it to check the notes "
+                                "against what you hear."), "toggle_spectrogram")
+        explain(self.spectrogram_slider, lambda: self.tr("Spectrogram opacity"),
+                lambda: self.tr("How strong the spectrogram looks over the notes."))
+        explain(self.spectrogram_track_combo, lambda: self.tr("Spectrogram audio"),
+                lambda: self.tr("Which audio the spectrogram shows: the mix or one separated track. A track is "
+                                "computed the first time you choose it."))
+        explain(self.score_button, lambda: self.tr("Score"),
+                lambda: self.tr("Opens the score of this work, or exports it as PDF, MusicXML or MIDI."))
+        explain(self.view_mode, lambda: self.tr("Scroll or Falling"),
+                lambda: self.tr("Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the "
+                                "keyboard, like a tutorial video."))
+        explain(self.lookahead_slider, lambda: self.tr("Lookahead"),
+                lambda: self.tr("How many seconds of upcoming notes Falling shows. More seconds show further ahead "
+                                "but make the notes smaller. Ctrl and the wheel on the notes does the same."))
+        explain(self.zoom_out_button, lambda: self.tr("Zoom"),
+                lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
+                                "out to see the whole shape."), "zoom_out")
+        explain(self.zoom_in_button, lambda: self.tr("Zoom"),
+                lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
+                                "out to see the whole shape."), "zoom_in")
+        explain(self.menu_button, lambda: self.tr("Notes options"),
+                lambda: self.tr("More options of the notes, such as the statistics bar under them."))
+
     def _fingering_tooltip(self) -> str:
         if self.is_fingering_blocked:
             return self.tr("The notes have no hand assigned, so there are no fingers to show. "
                            "Select notes and press 1 (left) or 2 (right).")
-        return tip("toggle_fingering")
+        return tooltip_with_keys(self.tr("Writes the finger number on each note. It needs each note to have a hand."),
+                                 SHORTCUTS_BY_ID["toggle_fingering"])
 
     def set_has_hands(self, has_hands: bool) -> None:
         """The Fingers chip turns off with its reason when no note has a hand: without a hand there are no fingers to
@@ -388,9 +433,10 @@ class ViewerBar(CompactBar):
         self.split_button = IconButton("ph.rows", lambda: tip("toggle_split"), is_checkable=True, size=30)
         self.split_button.clicked.connect(self.split_requested)
         self.close_button = IconButton("ph.x", size=PanelCloseButton.SIZE)
-        bind_call(self, self._refresh_close_tooltip)
         self.close_button.setObjectName("PanelCloseButton")
         self.close_button.clicked.connect(self._on_close_clicked)
+        self.help_button = HelpButton(self)
+        self._explain_controls()
         row = self.controls_row = QHBoxLayout()
         row.setSpacing(theme.SPACE_2)
         for widget in (self.all_parts_button, self.crumb_separator, self.part_button, self.in_label,
@@ -400,12 +446,40 @@ class ViewerBar(CompactBar):
         row.addWidget(self.options)
         row.addWidget(self.more_button)
         row.addWidget(self.back_button)
+        row.addWidget(self.help_button)
         row.addWidget(self.split_button)
         row.addWidget(self.close_button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(0)
         layout.addLayout(row)
+
+    def _explain_controls(self) -> None:
+        """What each control of the bar is for: its tooltip and its line in the help of the bar."""
+        explain(self.all_parts_button, lambda: self.tr("All parts"),
+                lambda: self.tr("Goes back to the list of all the parts. Use it after opening one part from there."))
+        explain(self.part_button, lambda: self.tr("Part"),
+                lambda: self.tr("The part this viewer shows, for example Lead vocals or Piano. Click to see another "
+                                "part of the work."), "choose_part")
+        explain(self.viewer_button, lambda: self.tr("Viewer"),
+                lambda: self.tr("How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to "
+                                "choose another way of seeing it."), "choose_viewer")
+        explain(self.read_as_button, lambda: self.tr("View as"),
+                lambda: self.tr("Reads this part as another instrument, for example a melody as a flute or a violin, "
+                                "so the notes fit what that instrument can play."))
+        explain(self.back_button, lambda: self.tr("Back to my part"),
+                lambda: self.tr("Returns to the part you play, after looking at another one."), "back_to_my_part")
+        explain(self.split_button, lambda: self.tr("Split"),
+                lambda: self.tr("Shows 2 viewers at once, one above the other. Use it to follow the same part in "
+                                "2 ways, or to watch 2 parts together."), "toggle_split")
+        explain(self.more_button, lambda: self.tr("More"),
+                lambda: self.tr("Holds the controls that do not fit in the bar. Make the window wider to see them "
+                                "all."))
+        explain(self.close_button, lambda: self.tr("Close"), self._close_text)
+
+    def _close_text(self) -> str:
+        return (self.tr("Closes the part and goes back to all of them (Escape).") if self.is_crumbs
+                else self.tr("Closes this viewer. You can open it again from the Viewer menu."))
 
     def compact_row(self) -> QHBoxLayout:
         return self.controls_row
@@ -466,12 +540,8 @@ class ViewerBar(CompactBar):
         self.is_crumbs = is_crumbs
         for widget in (self.all_parts_button, self.crumb_separator):
             widget.setVisible(is_crumbs)
-        self._refresh_close_tooltip()
+        self.close_button.setToolTip(self._close_text())
         self.refresh_soon()
-
-    def _refresh_close_tooltip(self) -> None:
-        self.close_button.setToolTip(self.tr("Close the part and go back to all of them (Escape)") if self.is_crumbs
-                                     else self.tr("Close this viewer"))
 
     def _on_close_clicked(self) -> None:
         if self.is_crumbs:
@@ -502,6 +572,55 @@ class ViewerBar(CompactBar):
         self.split_button.setChecked(is_split)
 
 
+class PianoPartsOptions(QWidget):
+    """The parts of the piano viewer, one toggle each: the keyboard and the notes. The one that is left alone cannot
+    be turned off, so the viewer always shows something."""
+
+    part_clicked = Signal(str)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.chips = {
+            "keyboard": ChipButton(lambda: self.tr("Keyboard"), "painted.keyboard", "", True),
+            "roll": ChipButton(lambda: self.tr("Note roll"), "painted.roll", "", True),
+        }
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(theme.SPACE_2)
+        for part, chip in self.chips.items():
+            chip.setChecked(True)
+            chip.clicked.connect(lambda _checked=False, name=part: self.part_clicked.emit(name))
+            layout.addWidget(chip)
+        self._texts = {
+            "keyboard": lambda: self.tr("Shows or hides the piano keyboard. Use it to see which keys play."),
+            "roll": lambda: self.tr("Shows or hides the notes, with their bar of options. Use it to follow the notes "
+                                    "as they come."),
+        }
+        self._only_texts = {
+            "keyboard": lambda: self.tr("The keyboard is the only part left, so it stays on. Show the notes to be "
+                                        "able to hide it."),
+            "roll": lambda: self.tr("The notes are the only part left, so they stay on. Show the keyboard to be able "
+                                    "to hide them."),
+        }
+        names = {"keyboard": lambda: self.tr("Keyboard"), "roll": lambda: self.tr("Note roll")}
+        for part, chip in self.chips.items():
+            explain(chip, names[part], self._texts[part], is_tooltip=False)
+        bind_call(self, self.refresh_tooltips)
+
+    def refresh_tooltips(self) -> None:
+        for part, chip in self.chips.items():
+            texts = self._texts if chip.isEnabled() else self._only_texts
+            chip.setToolTip(tooltip_with_keys(texts[part](), SHORTCUTS_BY_ID[f"toggle_{part}"]))
+
+    def sync(self, visible_parts: dict[str, bool]) -> None:
+        """The toggles show which parts are visible; the last one visible is disabled."""
+        is_single = sum(visible_parts[part] for part in self.chips) <= 1
+        for part, chip in self.chips.items():
+            chip.setChecked(visible_parts[part])
+            chip.setEnabled(not (is_single and visible_parts[part]))
+        self.refresh_tooltips()
+
+
 class TablatureOptions(QWidget):
     """Options of the tablature: the instrument it is read with (the fretted string profiles) and the zoom."""
 
@@ -510,7 +629,9 @@ class TablatureOptions(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.instrument_combo = FittedComboBox()
-        bind_tooltip(self.instrument_combo, lambda: self.tr("Instrument the part is read on"))
+        explain(self.instrument_combo, lambda: self.tr("Instrument"),
+                lambda: self.tr("The instrument this part is read on. Pick the one you play, so the fingering fits "
+                                "it."))
         for instrument in load_instrument_catalog().by_family("fretted"):
             self.instrument_combo.addItem(instrument.name, instrument.id)
         relabel_combo(self, self.instrument_combo, instrument_name)

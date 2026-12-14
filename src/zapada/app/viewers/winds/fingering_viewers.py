@@ -23,10 +23,11 @@ from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
-from zapada.app.ui.live_text import bind_call, bind_tooltip, on_language_change, relabel_combo, translate
+from zapada.app.ui.live_text import bind_call, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
@@ -402,7 +403,9 @@ class FingeringOptions(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
         self.instrument_combo = FittedComboBox()
-        bind_tooltip(self.instrument_combo, lambda: translate("FingeringViewers", "Instrument the part is read on"))
+        explain(self.instrument_combo, lambda: translate("FingeringViewers", "Instrument"),
+                lambda: translate("FingeringViewers", "The instrument this part is read on. Pick the one you play, "
+                                                      "so the fingering fits it."))
         for instrument in viewer_instruments(viewer):
             self.instrument_combo.addItem(instrument.name, instrument.id)
         relabel_combo(self, self.instrument_combo, instrument_name)
@@ -421,6 +424,9 @@ class FingeringOptions(QWidget):
             self.pitch_mode.add_option(PITCH_CONCERT, lambda: translate("FingeringViewers", "Concert"),
                                        lambda: translate("FingeringViewers", "Show the note as it sounds"))
             self.pitch_mode.selected.connect(lambda mode: self.option_chosen.emit(OPTION_PITCH, mode))
+            explain(self.pitch_mode, lambda: translate("FingeringViewers", "Written or Concert"),
+                    lambda: translate("FingeringViewers", "Written shows the notes as the player of this instrument "
+                                                          "reads them. Concert shows the notes as they sound."))
             enable_reset_on_right_click(self.pitch_mode, lambda: self.option_chosen.emit(OPTION_PITCH, ""),
                                         lambda: translate("FingeringViewers", "Written"))
             layout.addWidget(self.pitch_mode)
@@ -435,6 +441,9 @@ class FingeringOptions(QWidget):
                     lambda system=system: translate("FingeringViewers", "Layout of the buttons: system {system}"
                                                     ).format(system=system))
             self.system_control.selected.connect(lambda system: self.option_chosen.emit(OPTION_SYSTEM, system))
+            explain(self.system_control, lambda: translate("FingeringViewers", "System"),
+                    lambda: translate("FingeringViewers", "How the buttons of your accordion are laid out. Pick the "
+                                                          "system that matches your instrument."))
             enable_reset_on_right_click(self.system_control, lambda: self.option_chosen.emit(OPTION_SYSTEM, ""),
                                         lambda: translate("FingeringViewers", "the button system"))
             layout.addWidget(self.system_control)
@@ -444,14 +453,18 @@ class FingeringOptions(QWidget):
                     str(rows), lambda rows=rows: translate("FingeringViewers", "%n rows", None, rows),
                     lambda rows=rows: translate("FingeringViewers", "Keyboard with %n rows of buttons", None, rows))
             self.rows_control.selected.connect(lambda rows: self.option_chosen.emit(OPTION_ROWS, rows))
+            explain(self.rows_control, lambda: translate("FingeringViewers", "Rows"),
+                    lambda: translate("FingeringViewers", "How many rows of buttons your keyboard has. Pick the "
+                                                          "number that matches your instrument."))
             enable_reset_on_right_click(self.rows_control, lambda: self.option_chosen.emit(OPTION_ROWS, ""),
                                         lambda: translate("FingeringViewers", "the number of rows"))
             layout.addWidget(self.rows_control)
         self.rings_chip: ChipButton | None = None
         if viewer in BUTTON_VIEWERS:
-            self.rings_chip = ChipButton(lambda: translate("FingeringViewers", "Rings"), "ph.target",
-                                         lambda: translate("FingeringViewers", "Rings that shrink onto the button "
-                                                                               "about to be pressed"), True)
+            self.rings_chip = ChipButton(lambda: translate("FingeringViewers", "Rings"), "ph.target", "", True)
+            explain(self.rings_chip, lambda: translate("FingeringViewers", "Rings"),
+                    lambda: translate("FingeringViewers", "Draws a ring that shrinks onto the button about to be "
+                                                          "pressed. Use it to get ready before each note."))
             self.rings_chip.clicked.connect(
                 lambda is_checked: self.option_chosen.emit(OPTION_RINGS, RINGS_ON if is_checked else ""))
             enable_reset_on_right_click(self.rings_chip, lambda: self.option_chosen.emit(OPTION_RINGS, ""),
@@ -460,7 +473,9 @@ class FingeringOptions(QWidget):
         self.key_combo: QComboBox | None = None
         if viewer == HARMONICA_VIEWER:
             self.key_combo = FittedComboBox()
-            bind_tooltip(self.key_combo, lambda: translate("FingeringViewers", "Key of the harmonica"))
+            explain(self.key_combo, lambda: translate("FingeringViewers", "Key"),
+                    lambda: translate("FingeringViewers", "The key of your harmonica. Leave it on automatic to use "
+                                                          "the key that fits the song best."))
             self.key_combo.addItem("", "")
             for key_name in KEY_NAMES:
                 self.key_combo.addItem(key_name, key_name)

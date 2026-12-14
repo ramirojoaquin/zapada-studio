@@ -318,7 +318,7 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     # Open in the header; the X of the breadcrumb goes back.
     click(header(window, "guitar").open_button)
     assert view.requested_part_track == "guitar" and view.stage.isVisible()
-    assert bar(window).close_button.toolTip() == "Close the part and go back to all of them (Escape)"
+    assert bar(window).close_button.toolTip() == "Closes the part and goes back to all of them (Escape)."
     click(bar(window).close_button)
     assert not view.is_part_open() and lanes.top_bar.isVisible()
 

@@ -1,13 +1,13 @@
-"""Showing again what was closed with its X, with real clicks on the whole window: the video and, in the piano viewer,
-the keyboard and the notes come back with the Viewer menu (checkable, with their shortcut) and with the strip at the
-edge where they were; a closed viewer comes back with the "Show a viewer" strip. The state is saved in view.json as
-always."""
+"""Showing again what was closed, with real clicks on the whole window: the video comes back with the Viewer menu and
+the strip at its edge; the parts of the piano viewer (keyboard and notes) are toggle buttons in its bar, the last one
+cannot be hidden and the state is saved in view.json and restored; a closed viewer comes back with the "Show a viewer"
+strip."""
 from __future__ import annotations
 
 import pytest
 from curated_work import write_curation
-from PySide6.QtCore import QPoint
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from test_mix_ui_e2e import make_piano_solo_work
 from test_stage_e2e import (
     HEADER,
@@ -21,7 +21,6 @@ from test_stage_e2e import (
     window,
 )
 
-from zapada.app.i18n import install_language
 from zapada.works.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
 from zapada.works.work import WorkPaths
 
@@ -29,11 +28,7 @@ pytestmark = pytest.mark.usefixtures("process_pool")
 
 __all__ = ["english", "window"]
 
-PIANO_PART_TEXTS = {"keyboard": {"en": "Show the keyboard", "es": "Mostrar el teclado"},
-                    "roll": {"en": "Show the notes", "es": "Mostrar las notas"}}
 SHORTCUTS = {"keyboard": "Ctrl+2", "roll": "Ctrl+3"}
-CLOSE_BUTTONS = {"keyboard": lambda stage: stage.keyboard_strip.close_button,
-                 "roll": lambda stage: stage.roll_toolbar.close_button}
 
 
 def click_close_video(qtbot, stage) -> None:
@@ -62,82 +57,74 @@ def open_viewer_menu(qtbot, window):
     return menu
 
 
-@pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize("part", ["keyboard", "roll"])
-def test_a_part_of_the_piano_viewer_comes_back_with_its_strip_and_the_viewer_menu(qtbot, window, tmp_path, part,
-                                                                                language):
-    root, view = open_piano(qtbot, window, tmp_path)
-    install_language(language)
-    stage = view.stage
-    button = stage.restore_buttons[part]
-    assert not button.isVisible()
+def chip_of(stage, part):
+    return stage.piano_parts_options.chips[part]
 
-    click(CLOSE_BUTTONS[part](stage))
-    assert not stage.visible_parts[part] and button.isVisible()
-    assert button.text() == PIANO_PART_TEXTS[part][language]
-    assert button.toolTip().endswith(f"({SHORTCUTS[part]})")
+
+def open_viewer_menu_part(qtbot, window, part):
+    menu = open_viewer_menu(qtbot, window)
+    return menu, menu.part_action_for(part)
+
+
+@pytest.mark.parametrize("part", ["keyboard", "roll"])
+def test_a_part_of_the_piano_viewer_is_a_toggle_in_its_bar_and_the_state_is_saved(qtbot, window, tmp_path, part):
+    root, view = open_piano(qtbot, window, tmp_path)
+    stage = view.stage
+    chip = chip_of(stage, part)
+    other = "roll" if part == "keyboard" else "keyboard"
+    assert chip.isVisible() and chip.isChecked() and chip.isEnabled()
+    assert chip.toolTip().endswith(f"({SHORTCUTS[part]})")
+
+    click(chip)
+    assert not stage.visible_parts[part] and not chip.isChecked()
+    assert stage.visible_parts[other] and not chip_of(stage, other).isEnabled()
     qtbot.waitUntil(lambda: saved_panels(root)[part] is False, timeout=3000)
 
-    click(button)
-    assert stage.visible_parts[part] and not button.isVisible()
+    click(chip)
+    assert stage.visible_parts[part] and chip.isChecked()
+    assert chip_of(stage, other).isEnabled()
     qtbot.waitUntil(lambda: saved_panels(root)[part] is True, timeout=3000)
 
-    click(CLOSE_BUTTONS[part](stage))
-    assert button.isVisible()
-    menu = open_viewer_menu(qtbot, window)
-    action = menu.part_action_for(part)
+    click(chip)
+    menu, action = open_viewer_menu_part(qtbot, window, part)
     assert action is not None and action.isCheckable() and not action.isChecked()
     assert action.text().endswith("\t" + SHORTCUTS[part])
-    other = "roll" if part == "keyboard" else "keyboard"
-    assert menu.part_action_for(other).isChecked()
     click_menu_action(qtbot, menu, action)
-    assert stage.visible_parts[part] and not button.isVisible()
-    qtbot.waitUntil(lambda: saved_panels(root)[part] is True, timeout=3000)
-
-    menu = open_viewer_menu(qtbot, window)
-    assert menu.part_action_for(part).isChecked()
-    menu.hide()
+    assert stage.visible_parts[part] and chip.isChecked()
 
 
-def test_the_strips_stay_at_the_edge_of_each_part_in_scroll_and_falling(qtbot, window, tmp_path):
+def test_the_last_visible_part_of_the_piano_viewer_cannot_be_hidden(qtbot, window, tmp_path):
+    root, view = open_piano(qtbot, window, tmp_path)
+    stage = view.stage
+    click(chip_of(stage, "keyboard"))
+    last = chip_of(stage, "roll")
+    assert not last.isEnabled() and last.isChecked()
+    QTest.mouseClick(last, Qt.MouseButton.LeftButton)
+    assert stage.visible_parts["roll"] and stage.shown_viewers() == ("piano",)
+    menu, action = open_viewer_menu_part(qtbot, window, "roll")
+    click_menu_action(qtbot, menu, action)
+    assert stage.visible_parts["roll"] and stage.shown_viewers() == ("piano",)
+    assert saved_panels(root)["roll"] is True
+
+
+def test_the_hidden_parts_are_restored_when_the_work_is_opened_again(qtbot, window, tmp_path):
+    root, view = open_piano(qtbot, window, tmp_path)
+    click(chip_of(view.stage, "keyboard"))
+    qtbot.waitUntil(lambda: saved_panels(root)["keyboard"] is False, timeout=3000)
+    open_work(qtbot, window, root)
+    stage = window.work_view.stage
+    qtbot.waitUntil(lambda: stage.shown_viewers() == ("piano",), timeout=15000)
+    assert not stage.visible_parts["keyboard"] and stage.visible_parts["roll"]
+    assert not chip_of(stage, "keyboard").isChecked() and not chip_of(stage, "roll").isEnabled()
+    click(chip_of(stage, "keyboard"))
+    assert stage.visible_parts["keyboard"]
+
+
+def test_no_part_of_the_piano_viewer_has_a_close_button_or_a_restore_strip(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
-    splitter_top = lambda: stage.piano_splitter.mapToGlobal(QPoint(0, 0)).y()
-
-    def close_and_restore(part: str, is_above: bool) -> None:
-        click(CLOSE_BUTTONS[part](stage))
-        QApplication.processEvents()
-        top = stage.restore_buttons[part].mapToGlobal(QPoint(0, 0)).y()
-        assert (top < splitter_top()) == is_above, (part, top, splitter_top())
-        click(stage.restore_buttons[part])
-        assert stage.visible_parts[part]
-
-    assert stage.roll_mode == "scroll"
-    close_and_restore("keyboard", True)
-    close_and_restore("roll", False)
-    view.set_roll_mode("falling")
-    QApplication.processEvents()
-    close_and_restore("roll", True)
-    close_and_restore("keyboard", False)
-
-
-def test_hiding_the_last_part_removes_the_piano_and_the_menu_brings_it_back_with_both_parts(qtbot, window, tmp_path):
-    _root, view = open_piano(qtbot, window, tmp_path)
-    stage = view.stage
-    click(stage.keyboard_strip.close_button)
-    menu = open_viewer_menu(qtbot, window)
-    click_menu_action(qtbot, menu, menu.part_action_for("roll"))
-    assert not stage.visible_parts["roll"] and stage.shown_viewers() == ()
-    assert stage.viewer_restore_button.isVisible()
-    for part in ("keyboard", "roll"):
-        assert not stage.restore_buttons[part].isVisible()
-    click(stage.viewer_restore_button)
-    menu = view.stage_slots.viewer_menu
-    qtbot.waitUntil(menu.isVisible)
-    click_menu_action(qtbot, menu, menu.action_for("piano"))
-    assert stage.shown_viewers() == ("piano",)
-    assert stage.visible_parts["keyboard"] and stage.visible_parts["roll"]
-    assert not stage.viewer_restore_button.isVisible()
+    assert not hasattr(stage.keyboard_strip, "close_button") and not hasattr(stage.roll_toolbar, "close_button")
+    assert set(stage.restore_buttons) == {"video"}
 
 
 def test_the_closed_video_comes_back_with_its_strip_and_the_viewer_menu(qtbot, window, tmp_path):
@@ -191,14 +178,10 @@ def test_an_organ_track_in_the_piano_viewer_also_comes_back(qtbot, window, tmp_p
     stage = view.stage
     assert stage.shown_viewers()[0] == "piano" and view.stage_slots.part_of("piano").track == organ.track
     for part in ("keyboard", "roll"):
-        click(CLOSE_BUTTONS[part](stage))
-        assert stage.restore_buttons[part].isVisible()
-        click(stage.restore_buttons[part])
-        assert stage.visible_parts[part] and not stage.restore_buttons[part].isVisible()
-    click(stage.roll_toolbar.close_button)
-    menu = open_viewer_menu(qtbot, window)
-    click_menu_action(qtbot, menu, menu.part_action_for("roll"))
-    assert stage.visible_parts["roll"]
+        click(chip_of(stage, part))
+        assert not stage.visible_parts[part]
+        click(chip_of(stage, part))
+        assert stage.visible_parts[part]
 
 
 @pytest.mark.parametrize("viewer", [viewer for viewer in VIEWERS if viewer != "drum-kit"])

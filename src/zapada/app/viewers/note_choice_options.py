@@ -20,6 +20,7 @@ from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import JobQueue
 from zapada.app.tasks.step_labels import ENGINE_NAMES
 from zapada.app.ui import theme
+from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import ChipButton, FittedComboBox
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -136,9 +137,12 @@ class NoteChoiceOptions(QWidget):
         self.value_label = QLabel(sensitivity_text(DEFAULT_SENSITIVITY))
         self.value_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
         self.value_label.setMinimumWidth(24)
-        for widget in (self.sensitivity_caption, self.slider, self.value_label):
-            bind_tooltip(widget, lambda: self.tr(
-                "Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut"))
+        sensitivity_text_tip = lambda: self.tr(
+            "How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). "
+            "0 is the cut measured for this part.")
+        explain(self.slider, lambda: self.tr("Sensitivity"), sensitivity_text_tip)
+        for widget in (self.sensitivity_caption, self.value_label):
+            bind_tooltip(widget, sensitivity_text_tip)
         group_layout = QHBoxLayout(self.sensitivity_group)
         group_layout.setContentsMargins(0, 0, 0, 0)
         group_layout.setSpacing(theme.SPACE_1)
@@ -154,9 +158,11 @@ class NoteChoiceOptions(QWidget):
         self.engine_caption.setObjectName("Caption")
         bind_text(self.engine_caption, lambda: self.tr("Engine"))
         self.engine_combo = FittedComboBox()
-        for widget in (self.engine_caption, self.engine_combo):
-            bind_tooltip(widget, lambda: self.tr(
-                "The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel"))
+        engine_tip = lambda: self.tr(
+            "The engine that turned the audio into notes. Try another if these notes are wrong; one marked "
+            "(transcribe) is transcribed in the Jobs panel.")
+        explain(self.engine_combo, lambda: self.tr("Engine"), engine_tip)
+        bind_tooltip(self.engine_caption, engine_tip)
         engine_layout = QHBoxLayout(self.engine_group)
         engine_layout.setContentsMargins(0, 0, 0, 0)
         engine_layout.setSpacing(theme.SPACE_1)
@@ -166,8 +172,10 @@ class NoteChoiceOptions(QWidget):
             lambda index: self.engine_chosen.emit(self.engine_combo.itemData(index)))
         enable_reset_on_right_click(self.engine_group, self._choose_recommended,
                                     lambda: translate("NoteChoiceOptions", "the recommended engine"))
-        self.retranscribe_button = ChipButton(lambda: self.tr("Transcribe again"), "ph.arrow-clockwise",
-                                              lambda: self.tr("Transcribe this part again to adjust its notes"))
+        self.retranscribe_button = ChipButton(lambda: self.tr("Transcribe again"), "ph.arrow-clockwise")
+        explain(self.retranscribe_button, lambda: self.tr("Transcribe again"),
+                lambda: self.tr("Transcribes this part again so its notes can be adjusted with Sensitivity and "
+                                "Engine."))
         self.retranscribe_button.clicked.connect(self.retranscribe_requested)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)

@@ -174,20 +174,16 @@ def test_the_timeline_repaints_only_if_the_playhead_changes_pixel(qtbot, monkeyp
     assert updates == [1]
 
 
-def test_each_stage_part_closes_with_its_button(qtbot):
+def test_the_video_closes_with_its_button(qtbot):
     from zapada.app.work.stage import Stage
     stage = Stage(video_stand_in(), PlaybackClock())
     qtbot.addWidget(stage)
     stage.show()
-    buttons = {"video": stage.video_frame.close_button, "keyboard": stage.keyboard_strip.close_button,
-               "roll": stage.roll_toolbar.close_button}
-    for part, button in buttons.items():
-        with qtbot.waitSignal(stage.close_requested) as signal:
-            button.click()
-        assert signal.args == [part]
+    with qtbot.waitSignal(stage.close_requested) as signal:
+        stage.video_frame.close_button.click()
+    assert signal.args == ["video"]
     stage.set_fullscreen(True, "below")
     assert not stage.video_frame.close_button.isVisible()
-    assert not stage.keyboard_strip.close_button.isVisible()
 
 
 def test_the_close_buttons_hide_the_panel_and_sync_the_shortcut(qtbot):
@@ -196,7 +192,7 @@ def test_the_close_buttons_hide_the_panel_and_sync_the_shortcut(qtbot):
     qtbot.addWidget(window)
     window.show()
     vista = window.work_view
-    for part in ("video", "keyboard", "roll"):
+    for part in ("video",):
         assert vista.checked_state(f"toggle_{part}") is True
         with qtbot.waitSignal(vista.state_changed):
             vista.stage.close_requested.emit(part)

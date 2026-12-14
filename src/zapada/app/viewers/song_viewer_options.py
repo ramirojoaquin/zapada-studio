@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
+from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -46,6 +47,10 @@ class ZoomOptions(QWidget):
         layout.setSpacing(theme.SPACE_1)
         layout.addWidget(self.zoom_out_button)
         layout.addWidget(self.zoom_in_button)
+        zoom_text = lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
+                                    "out to see the whole shape.")
+        explain(self.zoom_out_button, lambda: self.tr("Zoom"), zoom_text, "zoom_out")
+        explain(self.zoom_in_button, lambda: self.tr("Zoom"), zoom_text, "zoom_in")
 
 
 class DrumOptions(QWidget):
@@ -64,11 +69,16 @@ class DrumOptions(QWidget):
                                        lambda: self.tr("The hits on a drum staff"), "ph.music-notes")
         self.layout_control.set_current(DRUM_LAYOUT_LANES)
         self.layout_control.selected.connect(self.layout_chosen)
+        explain(self.layout_control, lambda: self.tr("Lanes or Staff"),
+                lambda: self.tr("Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a "
+                                "drum staff, to read them as sheet music."))
         enable_reset_on_right_click(self.layout_control, lambda: self._reset_layout(), lambda: self.tr("Lanes"))
         self.kit_button = ChipButton(lambda: self.tr("Kit"), "ph.disc",
                                      lambda: self.tr("Show the drum kit lighting up with each hit"), is_checkable=True)
         self.kit_button.setChecked(True)
         self.kit_button.toggled.connect(self.kit_toggled)
+        explain(self.kit_button, lambda: self.tr("Kit"),
+                lambda: self.tr("Shows a drum kit that lights up with each hit. Use it to learn which piece to hit."))
         enable_reset_on_right_click(self.kit_button, lambda: self.kit_button.setChecked(True), lambda: self.tr("On"))
         self.pieces_menu = QMenu(self)
         self.lane_actions: dict[str, QAction] = {}
@@ -83,6 +93,9 @@ class DrumOptions(QWidget):
                                         lambda: self.tr("Choose which pieces to show"))
         self.pieces_button.setMenu(self.pieces_menu)
         self.pieces_button.setPopupMode(ChipButton.ToolButtonPopupMode.InstantPopup)
+        explain(self.pieces_button, lambda: self.tr("Pieces"),
+                lambda: self.tr("Chooses which pieces of the kit are drawn. Hide the ones you do not need to read "
+                                "a simpler pattern."))
         enable_reset_on_right_click(self.pieces_button, lambda: self._reset_pieces(), lambda: self.tr("All pieces"))
         self.zoom = ZoomOptions()
         layout = QHBoxLayout(self)
@@ -142,18 +155,26 @@ class VoiceOptions(QWidget):
                                      "ph.columns")
         self.mode_control.set_current("both")
         self.mode_control.selected.connect(self.mode_chosen)
+        explain(self.mode_control, lambda: self.tr("Roll, Karaoke or Both"),
+                lambda: self.tr("Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line "
+                                "by line. Both shows them side by side."))
         enable_reset_on_right_click(self.mode_control, lambda: self.mode_chosen.emit(VOICE_MODE_AUTOMATIC),
                                     lambda: self.tr("Both with lyrics, Roll without"))
         self.lyrics_button = ChipButton(lambda: self.tr("Lyrics"), "ph.quotes",
                                         lambda: self.tr("Show the lyrics on the bars"), is_checkable=True)
         self.lyrics_button.setChecked(True)
         self.lyrics_button.toggled.connect(self.lyrics_toggled)
+        explain(self.lyrics_button, lambda: self.tr("Lyrics"),
+                lambda: self.tr("Writes the words on the bars of the roll, so you know what to sing on each note."))
         enable_reset_on_right_click(self.lyrics_button, lambda: self.lyrics_button.setChecked(True),
                                     lambda: self.tr("On"))
         self.curve_button = ChipButton(lambda: self.tr("Original curve"), "ph.activity",
                                        lambda: self.tr("Show the pitch of the original voice"), is_checkable=True)
         self.curve_button.setChecked(True)
         self.curve_button.toggled.connect(self.curve_toggled)
+        explain(self.curve_button, lambda: self.tr("Original curve"),
+                lambda: self.tr("Draws the exact pitch of the original singer over the bars. Use it to hear the "
+                                "slides and vibrato you want to copy."))
         enable_reset_on_right_click(self.curve_button, lambda: self.curve_button.setChecked(True),
                                     lambda: self.tr("On"))
         self.is_my_voice_blocked = False
@@ -163,6 +184,9 @@ class VoiceOptions(QWidget):
         self.my_voice_button.setProperty(COLLAPSES_LAST_PROPERTY, True)
         self.my_voice_button.toggled.connect(self.my_voice_toggled)
         self.my_voice_button.clicked.connect(self._on_my_voice_clicked)
+        explain(self.my_voice_button, lambda: self.tr("My voice"),
+                lambda: self.tr("Listens to your microphone and draws your pitch over the bars. Use it to check "
+                                "if you are in tune."), is_tooltip=False)
         self._my_voice_reset = enable_reset_on_right_click(
             self.my_voice_button, lambda: self.my_voice_button.setChecked(False), lambda: self.tr("Off"))
         self.zoom = ZoomOptions()
@@ -204,7 +228,8 @@ class VoiceOptions(QWidget):
                            "and turn it on.")
         if self.is_karaoke_only:
             return self.tr("My voice needs the roll: choose Roll or Both.")
-        return self.tr("Sing into the microphone and see your pitch over the bars")
+        return self.tr("Listens to your microphone and draws your pitch over the bars. Use it to check if you are "
+                       "in tune.")
 
     def _refresh_my_voice_tooltip(self) -> None:
         self.my_voice_button.setToolTip(self._my_voice_tooltip())
@@ -230,6 +255,9 @@ class StaffPitchOptions(QWidget):
         self.pitch_control.add_option(STAFF_PITCH_CONCERT, lambda: self.tr("Concert"), self._concert_tooltip)
         self.pitch_control.set_current(STAFF_PITCH_WRITTEN)
         self.pitch_control.selected.connect(self.pitch_chosen)
+        explain(self.pitch_control, lambda: self.tr("Written or Concert"),
+                lambda: self.tr("For instruments that sound higher or lower than they are written, such as the "
+                                "clarinet. Written shows what the player reads; Concert shows the sounding notes."))
         enable_reset_on_right_click(self.pitch_control, lambda: self.pitch_control.choose(STAFF_PITCH_WRITTEN),
                                     lambda: self.tr("Written"))
         layout = QHBoxLayout(self)
@@ -238,13 +266,13 @@ class StaffPitchOptions(QWidget):
 
     def _written_tooltip(self) -> str:
         if not self._is_transposing:
-            return self.tr("This instrument sounds as written")
-        return self.tr("The notes as the player of this instrument reads them")
+            return self.tr("This instrument sounds as written, so Written and Concert look the same.")
+        return self.tr("Written: the notes as the player of this instrument reads them.")
 
     def _concert_tooltip(self) -> str:
         if not self._is_transposing:
-            return self.tr("This instrument sounds as written")
-        return self.tr("The notes as they sound (concert pitch)")
+            return self.tr("This instrument sounds as written, so Written and Concert look the same.")
+        return self.tr("Concert: the notes as they sound, in concert pitch.")
 
     def set_state(self, pitch: str, is_transposing: bool) -> None:
         self._is_transposing = is_transposing
@@ -262,6 +290,9 @@ class KaraokeOptions(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.settings_button = IconButton("ph.sliders-horizontal", lambda: tip("karaoke_settings"), size=30)
+        explain(self.settings_button, lambda: self.tr("Karaoke settings"),
+                lambda: self.tr("Changes the colors and size of the lyrics. Use it if the karaoke is hard to read."),
+                "karaoke_settings")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.settings_button)

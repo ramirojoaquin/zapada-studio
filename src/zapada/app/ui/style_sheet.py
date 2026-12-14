@@ -109,6 +109,8 @@ QLabel#StatisticsMessage[tone="danger"] {{ color: {danger}; }}
 /* Text */
 QLabel#Title {{ font-size: {title}px; font-weight: 600; }}
 QLabel#SectionTitle {{ font-size: {small}px; font-weight: 600; color: {muted}; }}
+QLabel#HelpName {{ font-size: {small}px; font-weight: 700; color: {text}; }}
+QLabel#HelpText {{ font-size: {small}px; color: {muted}; }}
 QLabel#PanelTitle {{ font-size: {title}px; font-weight: 600; }}
 QLabel#Muted, QLabel#muted {{ color: {muted}; }}
 QLabel#Caption {{ color: {muted}; font-size: {caption}px; }}

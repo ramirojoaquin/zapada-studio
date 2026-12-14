@@ -202,7 +202,6 @@ class KeyboardStrip(QWidget):
     mode_requested = Signal(str)
     align_toggled = Signal(bool)
     reset_requested = Signal()
-    close_requested = Signal()
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -236,16 +235,11 @@ class KeyboardStrip(QWidget):
         self.menu_button.clicked.connect(
             lambda: self.show_menu(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height())))
         )
-        self.close_button = PanelCloseButton(lambda: self.tr("Hide the keyboard"), "toggle_keyboard", 26, self)
-        self.close_button.clicked.connect(self.close_requested)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.keyboard)
         self.setMinimumHeight(48)
         self.set_mode("full")
-
-    def set_closable(self, is_closable: bool) -> None:
-        self.close_button.setVisible(is_closable)
 
     def show_menu(self, position: QPoint) -> None:
         self.menu.exec(position)
@@ -260,7 +254,5 @@ class KeyboardStrip(QWidget):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.close_button.move(self.width() - self.close_button.width() - theme.SPACE_1, theme.SPACE_1)
-        self.menu_button.move(self.close_button.x() - self.menu_button.width() - theme.SPACE_1, theme.SPACE_1)
-        self.close_button.raise_()
+        self.menu_button.move(self.width() - self.menu_button.width() - theme.SPACE_1, theme.SPACE_1)
         self.menu_button.raise_()

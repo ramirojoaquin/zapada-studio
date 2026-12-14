@@ -363,6 +363,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         """What shows in each slot of the stage, the parts of the work and the mixer that chooses them."""
         self.stage.close_requested.connect(self.close_part)
         self.stage.restore_requested.connect(self.show_part)
+        self.stage.part_toggle_requested.connect(self.toggle_part)
         self.stage.splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.piano_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         slots = self.stage_slots
@@ -1048,20 +1049,18 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
 
     def toggle_part(self, part: str) -> None:
         """The video, or the keyboard or the notes of the piano viewer. Without the piano on the stage, it adds it
-        with that part alone; hiding the last shown part of the piano takes it off the stage."""
+        with that part alone; the last shown part of the piano cannot be hidden (the viewer is closed from its own
+        X)."""
+        if part in PIANO_PARTS and PIANO_VIEWER in self.stage.shown_viewers() and self.stage.visible_parts[part] and (
+                not any(self.stage.visible_parts[name] for name in PIANO_PARTS if name != part)):
+            return
         self._save_splitter_sizes()
         self._reveal_stage_of_multitrack()
         if part in PIANO_PARTS and PIANO_VIEWER not in self.stage.shown_viewers():
             self.stage.set_parts_visible({name: name == part for name in PIANO_PARTS})
             self.stage_slots.show_viewer(PIANO_VIEWER)
             return
-        is_visible = not self.stage.visible_parts[part]
-        if part in PIANO_PARTS and not is_visible and not any(
-                self.stage.visible_parts[name] for name in PIANO_PARTS if name != part):
-            self.stage.set_parts_visible({part: False})
-            self.stage_slots.close_viewer(PIANO_VIEWER)
-            return
-        self.stage.set_parts_visible({part: is_visible})
+        self.stage.set_parts_visible({part: not self.stage.visible_parts[part]})
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self._repaint_visuals()
         self._save_view_settings()

@@ -17,6 +17,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
@@ -132,17 +133,25 @@ class StringViewerOptions(QWidget):
         self.kind = STRING_VIEWER_KINDS[viewer]
         self.settings = StringViewerSettings()
         is_fretted = self.kind != BOWED_KIND
-        self.instrument_combo = self._combo(lambda: self.tr("Instrument the part is read on"))
+        self.instrument_combo = self._combo(
+            lambda: self.tr("Instrument"),
+            lambda: self.tr("The instrument this part is read on. Pick the one you play, so the fingering fits it."))
         for instrument in string_viewer_instruments(viewer):
             self.instrument_combo.addItem(instrument.name, instrument.id)
         relabel_combo(self, self.instrument_combo, instrument_name)
         self.instrument_combo.activated.connect(
             lambda index: self._emit(instrument=self.instrument_combo.itemData(index), tuning=""))
-        self.tuning_combo = self._combo(lambda: self.tr("Tuning"))
+        self.tuning_combo = self._combo(
+            lambda: self.tr("Tuning"),
+            lambda: self.tr("How the strings are tuned. Change it if your instrument is tuned differently, for "
+                            "example a lower tuning."))
         self.tuning_combo.activated.connect(lambda index: self._emit(tuning=self.tuning_combo.itemData(index)))
         self.tuning_combo.setVisible(is_fretted)
         relabel_combo(self, self.tuning_combo, tuning_name)
-        self.capo_combo = self._combo(lambda: self.tr("Capo: moves the whole neck"))
+        self.capo_combo = self._combo(
+            lambda: self.tr("Capo"),
+            lambda: self.tr("The fret where the capo clamps the strings. It moves the whole neck, so the shapes "
+                            "get easier or harder."))
         bind_call(self, self._fill_capo)
         self.capo_combo.activated.connect(lambda index: self._emit(capo=index))
         self.capo_combo.setVisible(self.kind in (GUITAR_KIND, UKULELE_KIND))
@@ -153,31 +162,50 @@ class StringViewerOptions(QWidget):
         self.suggest_capo_button.setCursor(Qt.CursorShape.PointingHandCursor)
         bind_text(self.suggest_capo_button, lambda: self.tr("Suggest capo"))
         self.suggest_capo_hint = ""
+        explain(self.suggest_capo_button, lambda: self.tr("Suggest capo"), self._capo_text, is_tooltip=False)
         bind_tooltip(self.suggest_capo_button, self._capo_tooltip)
         self.suggest_capo_button.clicked.connect(self.capo_suggestion_requested)
         self.suggest_capo_button.setVisible(self.kind in (GUITAR_KIND, UKULELE_KIND))
-        self.position_combo = self._combo(lambda: self.tr("Where on the neck the fingering is built"))
+        self.position_combo = self._combo(
+            lambda: self.tr("Position"),
+            lambda: self.tr("Where on the neck the fingering is built. Leave it on automatic, or pick a position to "
+                            "play the part higher up the neck."))
         bind_call(self, self._fill_positions)
         self.position_combo.activated.connect(lambda index: self._emit(position=index))
         self.label_modes = label_modes_of(self.kind)
         self.labels_control = SegmentedControl()
-        self.labels_control.add_option(FINGERS, lambda: self.tr("Fingers"), lambda: self.tr("Finger in each dot"))
-        self.labels_control.add_option(NOTES, lambda: self.tr("Notes"), lambda: self.tr("Note name in each dot"))
+        self.labels_control.add_option(FINGERS, lambda: self.tr("Fingers"),
+                                       lambda: self.tr("Writes the finger to use inside each dot"))
+        self.labels_control.add_option(NOTES, lambda: self.tr("Notes"),
+                                       lambda: self.tr("Writes the name of the note inside each dot"))
         if INTERVALS in self.label_modes:
             self.labels_control.add_option(INTERVALS, lambda: self.tr("Intervals"),
-                                           lambda: self.tr("Degree in the chord in each dot"))
+                                           lambda: self.tr("Writes the degree in the chord inside each dot"))
         self.labels_control.selected.connect(lambda key: self._emit(labels=key))
+        explain(self.labels_control, lambda: self.tr("Dot labels"),
+                lambda: self.tr("What is written inside each dot of the neck: the finger, the note name or, for "
+                                "chords, the interval. Use Fingers to learn the shape, Notes to learn the neck."))
         self.lane_control = SegmentedControl()
-        self.lane_control.add_option(STRUM_LANE, lambda: self.tr("Strum"), lambda: self.tr("Suggested strumming"))
-        self.lane_control.add_option(TABLATURE_LANE, lambda: self.tr("Tablature"), lambda: self.tr("Tablature lane"))
+        self.lane_control.add_option(STRUM_LANE, lambda: self.tr("Strum"),
+                                     lambda: self.tr("Shows the suggested strumming under the neck"))
+        self.lane_control.add_option(TABLATURE_LANE, lambda: self.tr("Tablature"),
+                                     lambda: self.tr("Shows the tablature under the neck"))
         self.lane_control.selected.connect(lambda key: self._emit(lane=key))
+        explain(self.lane_control, lambda: self.tr("Strum or Tablature"),
+                lambda: self.tr("What runs under the neck: the strumming to play with the chords, or the tablature of "
+                                "the notes."))
         self.lane_control.setVisible(self.kind == UKULELE_KIND)
-        self.pattern_combo = self._combo(lambda: self.tr("Strumming pattern"))
+        self.pattern_combo = self._combo(
+            lambda: self.tr("Strumming pattern"),
+            lambda: self.tr("How the chords are strummed. Use the suggested pattern, or keep it simple with down "
+                            "strokes only."))
         bind_call(self, self._fill_patterns)
         self.pattern_combo.activated.connect(lambda index: self._emit(pattern=STRUM_PATTERNS[index]))
         self.pattern_combo.setVisible(self.kind == UKULELE_KIND)
-        self.compact_button = IconButton("ph.arrows-in", lambda: self.tr("Compact: only the neck"), is_checkable=True,
-                                         size=30)
+        self.compact_button = IconButton("ph.arrows-in", is_checkable=True, size=30)
+        explain(self.compact_button, lambda: self.tr("Compact"),
+                lambda: self.tr("Shows only the neck, without the lane below it. Use it when the viewer is short of "
+                                "room."))
         self.compact_button.clicked.connect(lambda is_checked: self._emit(is_compact=is_checked))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -196,10 +224,12 @@ class StringViewerOptions(QWidget):
         for widget, values in resets:
             enable_reset_on_right_click(widget, lambda values=values: self._emit(**values))
 
+    def _capo_text(self) -> str:
+        return self.tr("Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords "
+                       "are not read yet, they are read from the audio first.")
+
     def _capo_tooltip(self) -> str:
-        return self.suggest_capo_hint or self.tr(
-            "Suggest the capo fret that leaves the most chords of the song in open shapes. "
-            "If the chords are not read yet, they are read from the audio first.")
+        return self.suggest_capo_hint or self._capo_text()
 
     def show_capo_suggestion(self, suggestion: CapoSuggestion | None) -> None:
         """Leaves in the button tooltip which shapes remain with the suggested capo; without chords, the button asks
@@ -212,9 +242,9 @@ class StringViewerOptions(QWidget):
                 fret=suggestion.fret, shapes=" ".join(suggestion.shapes[:8]), open=suggestion.open_count)
         self.suggest_capo_button.setToolTip(self._capo_tooltip())
 
-    def _combo(self, tooltip) -> FittedComboBox:
+    def _combo(self, name, text) -> FittedComboBox:
         combo = FittedComboBox()
-        bind_tooltip(combo, tooltip)
+        explain(combo, name, text)
         return combo
 
     def _fill_capo(self) -> None:

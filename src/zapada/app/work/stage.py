@@ -43,7 +43,14 @@ from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_panel import VoicePanel
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
-from zapada.app.work.stage_bars import RollToolbar, SelectionBar, SpectrogramNotice, TablatureOptions, ViewerBar
+from zapada.app.work.stage_bars import (
+    PianoPartsOptions,
+    RollToolbar,
+    SelectionBar,
+    SpectrogramNotice,
+    TablatureOptions,
+    ViewerBar,
+)
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import ManualAlignment, VideoRect, fit_video_rect
@@ -97,6 +104,7 @@ class Stage(QWidget):
     parts_changed = Signal()
     floating_geometry_changed = Signal(object)
     close_requested = Signal(str)
+    part_toggle_requested = Signal(str)
     viewer_close_requested = Signal(str)
     part_menu_requested = Signal(str)
     viewer_menu_requested = Signal(str)
@@ -151,8 +159,6 @@ class Stage(QWidget):
         self.floating_keyboard.reset_requested.connect(self.reset_floating_geometry)
         self.floating_keyboard.geometry_committed.connect(self._on_floating_committed)
         self.video_frame.close_requested.connect(lambda: self.close_requested.emit("video"))
-        self.keyboard_strip.close_requested.connect(lambda: self.close_requested.emit("keyboard"))
-        self.roll_toolbar.close_requested.connect(lambda: self.close_requested.emit("roll"))
         self.score_view.close_requested.connect(lambda: self.viewer_close_requested.emit(STAFF_VIEWER))
         self.piano_splitter = QSplitter(Qt.Orientation.Vertical)
         self.piano_splitter.setChildrenCollapsible(False)
@@ -160,23 +166,15 @@ class Stage(QWidget):
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:
             self.piano_splitter.addWidget(self._piano_widgets[name])
-        # The strips to show the keyboard or the notes again go outside the splitter (their saved heights do not
-        # change), at the edge where each part was.
-        self.restore_buttons = {
-            "video": RestorePartButton(lambda: self.tr("Show the video"), "toggle_video"),
-            "keyboard": RestorePartButton(lambda: self.tr("Show the keyboard"), "toggle_keyboard"),
-            "roll": RestorePartButton(lambda: self.tr("Show the notes"), "toggle_roll"),
-        }
+        # The strip to show the video again goes outside the splitters (their saved heights do not change). The
+        # keyboard and the notes are not closed: each is a toggle of the piano viewer bar.
+        self.restore_buttons = {"video": RestorePartButton(lambda: self.tr("Show the video"), "toggle_video")}
         self.viewer_restore_button = RestorePartButton(lambda: self.tr("Show a viewer"), "choose_viewer")
         for part, button in self.restore_buttons.items():
             button.clicked.connect(lambda _checked=False, name=part: self.restore_requested.emit(name))
         self.viewer_restore_button.clicked.connect(self.viewer_restore_requested)
-        self.piano_body = QWidget()
-        self.piano_body_layout = QVBoxLayout(self.piano_body)
-        self.piano_body_layout.setContentsMargins(0, 0, 0, 0)
-        self.piano_body_layout.setSpacing(0)
-        self.piano_body_layout.addWidget(self.piano_splitter, 1)
-        self._place_piano_restore_buttons("scroll")
+        self.piano_parts_options = PianoPartsOptions()
+        self.piano_parts_options.part_clicked.connect(self._on_piano_part_clicked)
         self.roll_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
         self.drum_options = DrumOptions()
@@ -191,11 +189,12 @@ class Stage(QWidget):
         self.song_canvases = {DRUM_VIEWER: self.drums, VOICE_VIEWER: self.voice, KARAOKE_VIEWER: self.karaoke}
         song_option_widgets = {DRUM_VIEWER: self.drum_options, VOICE_VIEWER: self.voice_options,
                                KARAOKE_VIEWER: self.karaoke_options, STAFF_VIEWER: self.staff_pitch_options}
-        bodies = {PIANO_VIEWER: self.piano_body, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
+        bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
                   TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
                   **self.song_canvases, VOICE_VIEWER: self.voice_panel}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.add_options(self.roll_options)
+        self.panes[PIANO_VIEWER].bar.add_options(self.piano_parts_options)
         self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
@@ -302,17 +301,13 @@ class Stage(QWidget):
         self.roll_toolbar.set_view_mode(mode)
         for position, name in enumerate(PIANO_PART_ORDER[mode]):
             self.piano_splitter.insertWidget(position, self._piano_widgets[name])
-        self._place_piano_restore_buttons(mode)
         self.update_video_rect()
 
-    def _place_piano_restore_buttons(self, mode: str) -> None:
-        """Each show-again strip stays at the edge where its part is: the first one of the mode on top, the second one
-        below."""
-        first, second = PIANO_PART_ORDER[mode]
-        self.piano_body_layout.removeWidget(self.restore_buttons[first])
-        self.piano_body_layout.removeWidget(self.restore_buttons[second])
-        self.piano_body_layout.insertWidget(0, self.restore_buttons[first])
-        self.piano_body_layout.addWidget(self.restore_buttons[second])
+    def _on_piano_part_clicked(self, part: str) -> None:
+        """A toggle of the piano viewer bar: the view decides (the last part cannot go) and the toggles show the
+        result."""
+        self.part_toggle_requested.emit(part)
+        self.piano_parts_options.sync(self.visible_parts)
 
     # Viewers: which slot shows each one.
 
@@ -439,18 +434,15 @@ class Stage(QWidget):
         self.floating_keyboard.setVisible(floating)
         self.video_frame.floating_keyboard = self.floating_keyboard if floating else None
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
-        self.keyboard_strip.set_closable(not self.is_fullscreen)
+        self.piano_parts_options.sync(self.visible_parts)
         self.update_video_rect()
 
     def _apply_restore_buttons_visibility(self) -> None:
         """The show-again strips: only out of full screen and only for what was closed (the video of a work without
         video is not offered; without any viewer, the strip opens the Viewer menu)."""
         can_restore = not self.is_fullscreen
-        has_piano = PIANO_VIEWER in self.shown_viewers()
         self.restore_buttons["video"].setVisible(
             can_restore and not self.visible_parts["video"] and not self.is_video_collapsed and bool(self.slots))
-        for part in PIANO_PARTS:
-            self.restore_buttons[part].setVisible(can_restore and has_piano and not self.visible_parts[part])
         self.viewer_restore_button.setVisible(can_restore and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
