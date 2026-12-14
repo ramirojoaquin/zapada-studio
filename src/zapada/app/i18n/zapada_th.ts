@@ -414,24 +414,46 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="349"/>
-        <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation>เลือก MIDI หรือ ทั้งสอง ในแถบด้านล่างเพื่อฟังแหล่งเสียงที่เลือก</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="354"/>
-        <source>Original</source>
-        <translation>ต้นฉบับ</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="356"/>
-        <source>MIDI</source>
-        <translation>MIDI</translation>
+        <location filename="../work/panels.py" line="353"/>
+        <source>The original audio is playing.</source>
+        <translation>กำลังเล่นเสียงต้นฉบับ</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="358"/>
-        <source>BALANCE IN BOTH</source>
-        <translation>สมดุลของทั้งสอง</translation>
+        <source>ALL TRACKS</source>
+        <translation>ทุกแทร็ก</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="362"/>
+        <source>Sets every track at once to its recording or to its MIDI. To choose track by track, use the MIDI button of each track in the mixer.</source>
+        <translation>ตั้งทุกแทร็กพร้อมกันให้เล่นเสียงที่บันทึกหรือเล่นเป็น MIDI หากต้องการเลือกทีละแทร็ก ให้ใช้ปุ่ม MIDI ของแต่ละแทร็กในมิกเซอร์</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="365"/>
+        <source>STATUS</source>
+        <translation>สถานะ</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="368"/>
+        <source>The MIDI of each track is rendered with the sound of its instrument the first time you ask for it.</source>
+        <translation>MIDI ของแต่ละแทร็กจะถูกเรนเดอร์ด้วยเสียงของเครื่องดนตรีนั้นเมื่อคุณขอครั้งแรก</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="386"/>
+        <source>Every track plays its recording.</source>
+        <translation>ทุกแทร็กเล่นเสียงที่บันทึกของตัวเอง</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="388"/>
+        <source>Every track plays as MIDI.</source>
+        <translation>ทุกแทร็กเล่นเป็น MIDI</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="390"/>
+        <source>%n track(s) play as MIDI; the rest play their recording.</source>
+        <translation>
+            <numerusform>%n แทร็กเล่นเป็น MIDI ส่วนที่เหลือเล่นเสียงที่บันทึกของตัวเอง</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2413,53 +2435,75 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="61"/>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
+        <location filename="../viewers/song_viewer_options.py" line="66"/>
+        <location filename="../viewers/song_viewer_options.py" line="75"/>
         <source>Lanes</source>
         <translation>เลน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>One lane per piece of the kit</source>
         <translation>หนึ่งเลนต่อหนึ่งชิ้นของชุดกลอง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Staff</source>
         <translation>บรรทัดห้าเส้น</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>The hits on a drum staff</source>
         <translation>จังหวะตีบนบรรทัดกลอง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <source>Lanes or Staff</source>
+        <translation>เลนหรือบรรทัดห้าเส้น</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <source>Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a drum staff, to read them as sheet music.</source>
+        <translation>เลนวาดหนึ่งแถวต่อชิ้นส่วนของกลองแต่ละชิ้น ตามได้ง่าย บรรทัดห้าเส้นเขียนจังหวะตีลงบนบรรทัดห้าเส้นของกลองเพื่อให้อ่านเหมือนโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="76"/>
+        <location filename="../viewers/song_viewer_options.py" line="80"/>
         <source>Kit</source>
         <translation>ชุดกลอง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="77"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>แสดงชุดกลองที่สว่างขึ้นทุกครั้งที่ตี</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="81"/>
+        <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
+        <translation>แสดงชุดกลองที่สว่างขึ้นทุกครั้งที่ตี ใช้เรียนรู้ว่าต้องตีชิ้นไหน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>On</source>
         <translation>เปิด</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="92"/>
+        <location filename="../viewers/song_viewer_options.py" line="96"/>
         <source>Pieces</source>
         <translation>ชิ้น</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="93"/>
         <source>Choose which pieces to show</source>
         <translation>เลือกชิ้นที่จะแสดง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="86"/>
+        <location filename="../viewers/song_viewer_options.py" line="97"/>
+        <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
+        <translation>เลือกว่าจะวาดชิ้นส่วนใดของชุดกลอง ซ่อนชิ้นที่ไม่ต้องการเพื่ออ่านแพตเทิร์นที่ง่ายขึ้น</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="99"/>
         <source>All pieces</source>
         <translation>ทุกชิ้น</translation>
     </message>
@@ -4158,117 +4202,158 @@
         <translation>หุบเข้า</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
-        <source>Instrument the part is read on</source>
-        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="406"/>
+        <source>Instrument</source>
+        <translation>เครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="407"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้ เลือกเครื่องที่คุณเล่นเพื่อให้การวางนิ้วตรงกัน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="415"/>
         <source>the instrument of the part</source>
         <translation>เครื่องดนตรีของส่วนนี้</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="431"/>
         <source>Written</source>
         <translation>ตามที่เขียน</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as written for this instrument</source>
         <translation>แสดงโน้ตตามที่เขียนสำหรับเครื่องดนตรีนี้</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="424"/>
         <source>Concert</source>
         <translation>คอนเสิร์ต</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Show the note as it sounds</source>
         <translation>แสดงโน้ตตามเสียงจริง</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="427"/>
+        <source>Written or Concert</source>
+        <translation>ตามที่เขียนหรือคอนเสิร์ต</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="428"/>
+        <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
+        <translation>ตามที่เขียนแสดงโน้ตอย่างที่ผู้เล่นเครื่องดนตรีนี้อ่าน คอนเสิร์ตแสดงโน้ตอย่างที่ได้ยินจริง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>System {system}</source>
         <translation>ระบบ {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="441"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>การจัดวางปุ่ม: ระบบ {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <source>System</source>
+        <translation>ระบบ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
+        <translation>การจัดวางปุ่มของแอคคอร์เดียนของคุณ เลือกระบบที่ตรงกับเครื่องดนตรีของคุณ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the button system</source>
         <translation>ระบบปุ่ม</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n แถว</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>คีย์บอร์ดที่มีปุ่ม %n แถว</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="456"/>
+        <source>Rows</source>
+        <translation>แถว</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="457"/>
+        <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
+        <translation>คีย์บอร์ดของคุณมีปุ่มกี่แถว เลือกจำนวนที่ตรงกับเครื่องดนตรีของคุณ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="460"/>
         <source>the number of rows</source>
         <translation>จำนวนแถว</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="465"/>
         <source>Rings</source>
         <translation>วงแหวน</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings that shrink onto the button about to be pressed</source>
-        <translation>วงแหวนที่หดเข้าหาปุ่มที่กำลังจะถูกกด</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="466"/>
+        <source>Draws a ring that shrinks onto the button about to be pressed. Use it to get ready before each note.</source>
+        <translation>วาดวงแหวนที่หดเข้าหาปุ่มที่กำลังจะถูกกด ใช้เตรียมตัวก่อนโน้ตแต่ละตัว</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="476"/>
+        <source>Key</source>
+        <translation>คีย์</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="477"/>
+        <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
+        <translation>คีย์ของฮาร์โมนิกาของคุณ ปล่อยเป็นอัตโนมัติเพื่อใช้คีย์ที่เหมาะกับเพลงที่สุด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
         <source>rings off</source>
         <translation>ปิดวงแหวน</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
-        <source>Key of the harmonica</source>
-        <translation>คีย์ของฮาร์โมนิกา</translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="485"/>
         <source>the suggested key</source>
         <translation>คีย์ที่แนะนำ</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
         <source>Auto ({key})</source>
         <translation>อัตโนมัติ ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="676"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} ที่แนะนำตามช่วงเสียง (คำนวณมา อาจมีข้อผิดพลาด)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="679"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>ฮาร์โมนิกาใน {key} ที่แนะนำ (คำนวณมา อาจมีข้อผิดพลาด)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="682"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>เลื่อนอ็อกเทฟ {octaves:+d}: บางโน้ตไม่พอดีกับเครื่องดนตรีนี้</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="685"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n โน้ตที่ไม่มีนิ้วกด</numerusform>
@@ -4368,11 +4453,27 @@
     </message>
 </context>
 <context>
+    <name>HelpButton</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="148"/>
+        <source>What each control of this bar does</source>
+        <translation>ตัวควบคุมแต่ละอย่างของแถบนี้ทำอะไร</translation>
+    </message>
+</context>
+<context>
     <name>HelpDialog</name>
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
         <translation>ปุ่มลัด</translation>
+    </message>
+</context>
+<context>
+    <name>HelpPopover</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="121"/>
+        <source>What each control does</source>
+        <translation>ตัวควบคุมแต่ละอย่างทำอะไร</translation>
     </message>
 </context>
 <context>
@@ -4655,64 +4756,77 @@
     </message>
 </context>
 <context>
-    <name>KaraokeSettingsDialog</name>
+    <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="272"/>
-        <source>Sung part of the line</source>
-        <translation>ส่วนของบรรทัดที่ร้องแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
-        <source>Not sung yet</source>
-        <translation>ยังไม่ได้ร้อง</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
-        <source>Lines already sung</source>
-        <translation>บรรทัดที่ร้องแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
-        <source>Next lines</source>
-        <translation>บรรทัดถัดไป</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
-        <source>Background</source>
-        <translation>พื้นหลัง</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="324"/>
+        <location filename="../viewers/song_viewer_options.py" line="293"/>
         <source>Karaoke settings</source>
         <translation>การตั้งค่าคาราโอเกะ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="329"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
+        <translation>เปลี่ยนสีและขนาดของเนื้อเพลง ใช้เมื่อคาราโอเกะอ่านยาก</translation>
+    </message>
+</context>
+<context>
+    <name>KaraokeSettingsDialog</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <source>Sung part of the line</source>
+        <translation>ส่วนของบรรทัดที่ร้องแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <source>Not sung yet</source>
+        <translation>ยังไม่ได้ร้อง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <source>Lines already sung</source>
+        <translation>บรรทัดที่ร้องแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <source>Next lines</source>
+        <translation>บรรทัดถัดไป</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <source>Background</source>
+        <translation>พื้นหลัง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <source>Karaoke settings</source>
+        <translation>การตั้งค่าคาราโอเกะ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Lines before the current one</source>
         <translation>บรรทัดก่อนบรรทัดปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Lines after the current one</source>
         <translation>บรรทัดหลังบรรทัดปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Size of the current line</source>
         <translation>ขนาดของบรรทัดปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="363"/>
         <source>Size of the other lines</source>
         <translation>ขนาดของบรรทัดอื่น</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="391"/>
         <source>Reset</source>
         <translation>รีเซ็ต</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="392"/>
         <source>Back to the factory values</source>
         <translation>กลับเป็นค่าจากโรงงาน</translation>
     </message>
@@ -4904,34 +5018,29 @@
 <context>
     <name>KeyboardStrip</name>
     <message>
-        <location filename="../work/video_frame.py" line="215"/>
+        <location filename="../work/video_frame.py" line="214"/>
         <source>Full width</source>
         <translation>เต็มความกว้าง</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="216"/>
+        <location filename="../work/video_frame.py" line="215"/>
         <source>Manual alignment</source>
         <translation>จัดแนวด้วยมือ</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="227"/>
+        <location filename="../work/video_frame.py" line="226"/>
         <source>Align keyboard</source>
         <translation>จัดแนวคีย์บอร์ด</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="232"/>
+        <location filename="../work/video_frame.py" line="231"/>
         <source>Reset alignment</source>
         <translation>รีเซ็ตการจัดแนว</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="234"/>
+        <location filename="../work/video_frame.py" line="233"/>
         <source>Keyboard options</source>
         <translation>ตัวเลือกคีย์บอร์ด</translation>
-    </message>
-    <message>
-        <location filename="../work/video_frame.py" line="239"/>
-        <source>Hide the keyboard</source>
-        <translation>ซ่อนคีย์บอร์ด</translation>
     </message>
 </context>
 <context>
@@ -5683,70 +5792,65 @@
 <context>
     <name>Listening</name>
     <message>
-        <location filename="../player/listening.py" line="23"/>
+        <location filename="../player/listening.py" line="22"/>
         <source>Original</source>
         <translation>ต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../player/listening.py" line="24"/>
+        <location filename="../player/listening.py" line="23"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
-    </message>
-    <message>
-        <location filename="../player/listening.py" line="25"/>
-        <source>Both</source>
-        <translation>ทั้งสอง</translation>
     </message>
 </context>
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="178"/>
+        <location filename="../work/panels.py" line="180"/>
         <source>Save current loop</source>
         <translation>บันทึกช่วงวนซ้ำปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="179"/>
+        <location filename="../work/panels.py" line="181"/>
         <source>Save the current A-B loop with a name</source>
         <translation>บันทึกช่วงวนซ้ำ A-B ปัจจุบันพร้อมตั้งชื่อ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="182"/>
+        <location filename="../work/panels.py" line="184"/>
         <source>Play</source>
         <translation>เล่น</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="183"/>
+        <location filename="../work/panels.py" line="185"/>
         <source>Rename</source>
         <translation>เปลี่ยนชื่อ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="184"/>
+        <location filename="../work/panels.py" line="186"/>
         <source>Delete</source>
         <translation>ลบ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="188"/>
+        <location filename="../work/panels.py" line="190"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
         <translation>ไม่มีช่วงวนซ้ำที่บันทึกไว้ กำหนด A และ B {keys} แล้วบันทึกไว้ที่นี่</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="214"/>
+        <location filename="../work/panels.py" line="216"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} ถึง {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="216"/>
+        <location filename="../work/panels.py" line="218"/>
         <source>(untitled)</source>
         <translation>(ไม่มีชื่อ)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Rename loop</source>
         <translation>เปลี่ยนชื่อช่วงวนซ้ำ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Name:</source>
         <translation>ชื่อ:</translation>
     </message>
@@ -6359,72 +6463,72 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="81"/>
+        <location filename="../work/panels.py" line="83"/>
         <source>Add here</source>
         <translation>เพิ่มตรงนี้</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="82"/>
+        <location filename="../work/panels.py" line="84"/>
         <source>Marker at the current position</source>
         <translation>มาร์กเกอร์ที่ตำแหน่งปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="84"/>
+        <location filename="../work/panels.py" line="86"/>
         <source>Rename</source>
         <translation>เปลี่ยนชื่อ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="85"/>
+        <location filename="../work/panels.py" line="87"/>
         <source>Delete</source>
         <translation>ลบ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="88"/>
+        <location filename="../work/panels.py" line="90"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>ยังไม่มีมาร์กเกอร์ กด M ขณะเล่นเพื่อปักมาร์กเกอร์</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="97"/>
+        <location filename="../work/panels.py" line="99"/>
         <source>Double click a marker to jump to it.</source>
         <translation>ดับเบิลคลิกที่มาร์กเกอร์เพื่อข้ามไปตรงนั้น</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="99"/>
+        <location filename="../work/panels.py" line="101"/>
         <source>BARS</source>
         <translation>ห้อง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
-        <location filename="../work/panels.py" line="160"/>
+        <location filename="../work/panels.py" line="104"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>Clear bars</source>
         <translation>ล้างห้อง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
+        <location filename="../work/panels.py" line="104"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>ลบห้องที่ทำเครื่องหมายทั้งหมด (B ทำเครื่องหมายหนึ่งห้อง Shift+B เลิกทำ)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="118"/>
+        <location filename="../work/panels.py" line="120"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>ทำเครื่องหมาย %n ห้อง</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="163"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>ลบ %n ห้องที่ทำเครื่องหมายหรือไม่?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Rename marker</source>
         <translation>เปลี่ยนชื่อมาร์กเกอร์</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Name:</source>
         <translation>ชื่อ:</translation>
     </message>
@@ -6432,42 +6536,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="384"/>
+        <location filename="../mixer/mix_view.py" line="388"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>งานนี้มีแทร็กเดียว: แยกเครื่องดนตรีในแผงงานเพื่อใช้มิกเซอร์และเล่นประกอบ</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="409"/>
+        <location filename="../mixer/mix_view.py" line="413"/>
         <source>Choose your part first.</source>
         <translation>เลือกส่วนของคุณก่อน</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="460"/>
+        <location filename="../mixer/mix_view.py" line="464"/>
         <source>Mixer change undone</source>
         <translation>เลิกทำการเปลี่ยนมิกเซอร์แล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="466"/>
+        <location filename="../mixer/mix_view.py" line="470"/>
         <source>Mixer change redone</source>
         <translation>ทำซ้ำการเปลี่ยนมิกเซอร์แล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="483"/>
+        <location filename="../mixer/mix_view.py" line="487"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>การปรับให้เหมาะสมใช้กับแทร็กที่บันทึกไว้: สลับเป็นต้นฉบับเพื่อใช้</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="486"/>
+        <location filename="../mixer/mix_view.py" line="490"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>ไม่มีอะไรให้ปรับ: กำลังเล่นการบันทึกต้นฉบับอยู่</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="488"/>
+        <location filename="../mixer/mix_view.py" line="492"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>แทร็กยังโหลดไม่เสร็จ: ลองปรับให้เหมาะสมอีกครั้งในอีกสักครู่</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="494"/>
+        <location filename="../mixer/mix_view.py" line="498"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>มิกซ์เปลี่ยนไป: ไฟล์ที่ปรับแล้วไม่ตรงกันอีกต่อไป</translation>
     </message>
@@ -6574,82 +6678,82 @@
         <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="199"/>
         <source>flat</source>
         <translation>ราบเรียบ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="229"/>
+        <location filename="../mixer/mixer_dock.py" line="237"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="230"/>
+        <location filename="../mixer/mixer_dock.py" line="238"/>
         <source>Equalizer of this track</source>
         <translation>อีควอไลเซอร์ของแทร็กนี้</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Low</source>
         <translation>ต่ำ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Mid</source>
         <translation>กลาง</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>Mid Hz</source>
         <translation>กลาง Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>High</source>
         <translation>สูง</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
+        <location filename="../mixer/mixer_dock.py" line="241"/>
         <source>High-pass</source>
         <translation>ไฮพาส</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="339"/>
+        <location filename="../mixer/mixer_dock.py" line="351"/>
         <source>Master</source>
         <translation>หลัก</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="343"/>
+        <location filename="../mixer/mixer_dock.py" line="355"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="379"/>
+        <location filename="../mixer/mixer_dock.py" line="392"/>
         <source>Close the mixer</source>
         <translation>ปิดมิกเซอร์</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="396"/>
+        <location filename="../mixer/mixer_dock.py" line="409"/>
         <source>Metronome</source>
         <translation>เมโทรนอม</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="426"/>
+        <location filename="../mixer/mixer_dock.py" line="439"/>
         <source>restored</source>
         <translation>คืนค่าแล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="430"/>
+        <location filename="../mixer/mixer_dock.py" line="443"/>
         <source>Mixer</source>
         <translation>มิกเซอร์</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Restore the mixer</source>
         <translation>คืนค่ามิกเซอร์</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Maximize the mixer</source>
         <translation>ขยายมิกเซอร์</translation>
     </message>
@@ -6657,25 +6761,25 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="145"/>
+        <location filename="../mixer/mixer_dock.py" line="149"/>
         <location filename="../mixer/multitrack_view.py" line="118"/>
         <source>Open</source>
         <translation>เปิด</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="224"/>
+        <location filename="../mixer/mixer_dock.py" line="232"/>
         <location filename="../mixer/multitrack_view.py" line="201"/>
         <source>I play</source>
         <translation>ฉันเล่น</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="225"/>
+        <location filename="../mixer/mixer_dock.py" line="233"/>
         <location filename="../mixer/multitrack_view.py" line="202"/>
         <source>I play this part</source>
         <translation>ฉันเล่นส่วนนี้</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="227"/>
+        <location filename="../mixer/mixer_dock.py" line="235"/>
         <location filename="../mixer/multitrack_view.py" line="206"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>เปิดในตัวแสดงผลของมัน (ดับเบิลคลิกที่เลน)</translation>
@@ -7033,17 +7137,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="375"/>
+        <location filename="../viewers/note_choice_options.py" line="383"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>กำลังถอดเสียง {part} ด้วย {engine}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="397"/>
+        <location filename="../viewers/note_choice_options.py" line="405"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>เปลี่ยนโน้ตของส่วนไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="430"/>
+        <location filename="../viewers/note_choice_options.py" line="438"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>เปิดส่วนที่ถอดแยกต่างหากในตัวแสดงผลเพื่อปรับโน้ต</translation>
     </message>
@@ -7051,127 +7155,140 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="104"/>
+        <location filename="../viewers/note_choice_options.py" line="105"/>
         <source>{engine} (recommended)</source>
         <translation>{engine} (แนะนำ)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="106"/>
+        <location filename="../viewers/note_choice_options.py" line="107"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine} (ถอดเสียง)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="130"/>
+        <location filename="../viewers/note_choice_options.py" line="131"/>
+        <location filename="../viewers/note_choice_options.py" line="143"/>
         <source>Sensitivity</source>
         <translation>ความไว</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
-        <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation>ขวาแสดงโน้ตมากขึ้น ซ้ายซ่อนโน้ตที่ไม่แน่ใจ (โน้ตผี) 0 คือค่าตัดที่วัดได้</translation>
+        <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
+        <translation>จำนวนโน้ตที่เก็บไว้ เลื่อนไปทางขวาเพื่อแสดงโน้ตมากขึ้น เลื่อนไปทางซ้ายเพื่อซ่อนโน้ตที่น่าสงสัย (โน้ตผี) ค่า 0 คือเกณฑ์ที่วัดได้สำหรับส่วนนี้</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="155"/>
+        <location filename="../viewers/note_choice_options.py" line="162"/>
+        <source>The engine that turned the audio into notes. Try another if these notes are wrong; one marked (transcribe) is transcribed in the Jobs panel.</source>
+        <translation>เอนจินที่แปลงเสียงเป็นโน้ต ลองตัวอื่นหากโน้ตผิด ตัวที่มีเครื่องหมาย (ถอดโน้ต) จะถูกถอดโน้ตในแผงงาน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="177"/>
+        <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
+        <translation>ถอดโน้ตส่วนนี้ใหม่เพื่อให้ปรับโน้ตได้ด้วยความไวและเอนจิน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="159"/>
+        <location filename="../viewers/note_choice_options.py" line="164"/>
         <source>Engine</source>
         <translation>เอนจิน</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="159"/>
-        <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation>เอนจินที่ถอดโน้ต อันที่ระบุ (ถอดเสียง) จะถอดในแผงงาน</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="168"/>
+        <location filename="../viewers/note_choice_options.py" line="174"/>
         <source>the recommended engine</source>
         <translation>เอนจินที่แนะนำ</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="169"/>
+        <location filename="../viewers/note_choice_options.py" line="175"/>
+        <location filename="../viewers/note_choice_options.py" line="176"/>
         <source>Transcribe again</source>
         <translation>ถอดเสียงใหม่</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="170"/>
-        <source>Transcribe this part again to adjust its notes</source>
-        <translation>ถอดส่วนนี้ใหม่เพื่อปรับโน้ต</translation>
     </message>
 </context>
 <context>
     <name>NotesModeOptions</name>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
+        <location filename="../viewers/notes_modes.py" line="21"/>
         <source>Roll</source>
         <translation>พิอาโนโรล</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
+        <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Tab</source>
         <translation>แท็บ</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Strum</source>
         <translation>สตรัม</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
+        <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Chips</source>
         <translation>ชิป</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="27"/>
+        <location filename="../viewers/notes_modes.py" line="28"/>
         <source>Holes</source>
         <translation>ช่อง</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
+        <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Buttons</source>
         <translation>ปุ่ม</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Lanes</source>
         <translation>เลน</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Bars</source>
         <translation>แท่ง</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="49"/>
-        <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation>วิธีวาดโน้ต: แบบของตัวแสดงผลเอง หรือพิอาโนโรล</translation>
+        <location filename="../viewers/notes_modes.py" line="50"/>
+        <source>The notes drawn the way this viewer does it</source>
+        <translation>โน้ตที่วาดแบบเฉพาะของตัวแสดงนี้</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="51"/>
+        <location filename="../viewers/notes_modes.py" line="53"/>
+        <source>The notes as a piano roll that moves sideways</source>
+        <translation>โน้ตเป็นพิอาโนโรลที่เคลื่อนไปด้านข้าง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="56"/>
+        <source>The notes as a piano roll that falls toward the instrument</source>
+        <translation>โน้ตเป็นพิอาโนโรลที่ตกลงสู่เครื่องดนตรี</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="60"/>
+        <source>How the notes are drawn</source>
+        <translation>วิธีวาดโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="61"/>
+        <source>Choose the drawing of this viewer, or the piano roll in Scroll (moves sideways) or Falling (drops toward the instrument). Use the roll if you read notes better there.</source>
+        <translation>เลือกภาพวาดของตัวแสดงนี้ หรือพิอาโนโรลแบบเลื่อน (เคลื่อนไปด้านข้าง) หรือตกลง (ตกลงสู่เครื่องดนตรี) ใช้โรลหากคุณอ่านที่นั่นได้ดีกว่า</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Scroll</source>
         <translation>เลื่อน</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="52"/>
-        <source>Piano roll scrolling sideways</source>
-        <translation>พิอาโนโรลเลื่อนไปด้านข้าง</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="53"/>
+        <location filename="../viewers/notes_modes.py" line="55"/>
         <source>Falling</source>
         <translation>ตกลง</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="54"/>
-        <source>Piano roll falling toward the instrument</source>
-        <translation>พิอาโนโรลตกลงมาหาเครื่องดนตรี</translation>
     </message>
 </context>
 <context>
@@ -7185,6 +7302,41 @@
         <location filename="../viewers/score/notes_view.py" line="140"/>
         <source>Use {key}</source>
         <translation>ใช้ {key}</translation>
+    </message>
+</context>
+<context>
+    <name>PianoPartsOptions</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="584"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Keyboard</source>
+        <translation>คีย์บอร์ด</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="585"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Note roll</source>
+        <translation>โรลโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="595"/>
+        <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
+        <translation>แสดงหรือซ่อนคีย์บอร์ดเปียโน ใช้ดูว่าคีย์ไหนกำลังดัง</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="596"/>
+        <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
+        <translation>แสดงหรือซ่อนโน้ตพร้อมแถบตัวเลือก ใช้ตามโน้ตที่กำลังมา</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="600"/>
+        <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
+        <translation>คีย์บอร์ดเป็นส่วนเดียวที่เหลืออยู่ จึงเปิดค้างไว้ แสดงโน้ตเพื่อให้ซ่อนคีย์บอร์ดได้</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="602"/>
+        <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
+        <translation>โน้ตเป็นส่วนเดียวที่เหลืออยู่ จึงเปิดค้างไว้ แสดงคีย์บอร์ดเพื่อให้ซ่อนโน้ตได้</translation>
     </message>
 </context>
 <context>
@@ -7829,63 +7981,63 @@
     </message>
     <message>
         <location filename="../player/click_control.py" line="116"/>
-        <location filename="../player/controller.py" line="338"/>
-        <location filename="../player/controller.py" line="470"/>
-        <location filename="../player/controller.py" line="480"/>
+        <location filename="../player/controller.py" line="336"/>
+        <location filename="../player/controller.py" line="468"/>
+        <location filename="../player/controller.py" line="478"/>
         <source>Could not play: {error}</source>
         <translation>เล่นไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="290"/>
-        <location filename="../player/controller.py" line="298"/>
+        <location filename="../player/controller.py" line="288"/>
+        <location filename="../player/controller.py" line="296"/>
         <source>Could not load the video: {error}</source>
         <translation>โหลดวิดีโอไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="330"/>
-        <location filename="../player/controller.py" line="335"/>
+        <location filename="../player/controller.py" line="328"/>
+        <location filename="../player/controller.py" line="333"/>
         <source>Could not pause: {error}</source>
         <translation>หยุดชั่วคราวไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="353"/>
-        <location filename="../player/mix_control.py" line="763"/>
+        <location filename="../player/controller.py" line="351"/>
+        <location filename="../player/mix_control.py" line="836"/>
         <source>Could not seek: {error}</source>
         <translation>ข้ามไปยังตำแหน่งไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="368"/>
+        <location filename="../player/controller.py" line="366"/>
         <source>Could not step a frame: {error}</source>
         <translation>เลื่อนทีละเฟรมไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="430"/>
+        <location filename="../player/controller.py" line="428"/>
         <source>Could not change the speed: {error}</source>
         <translation>เปลี่ยนความเร็วไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="438"/>
+        <location filename="../player/controller.py" line="436"/>
         <source>Could not set the loop: {error}</source>
         <translation>ตั้งช่วงวนซ้ำไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="523"/>
+        <location filename="../player/controller.py" line="521"/>
         <source>Could not add the transcription: {error}</source>
         <translation>เพิ่มการถอดเสียงไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="563"/>
-        <location filename="../player/controller.py" line="577"/>
+        <location filename="../player/controller.py" line="558"/>
+        <location filename="../player/controller.py" line="572"/>
         <source>Could not change what you hear: {error}</source>
         <translation>เปลี่ยนสิ่งที่ได้ยินไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="592"/>
+        <location filename="../player/controller.py" line="587"/>
         <source>Could not change the volume: {error}</source>
         <translation>เปลี่ยนระดับเสียงไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="613"/>
+        <location filename="../player/controller.py" line="608"/>
         <source>Could not mute: {error}</source>
         <translation>ปิดเสียงไม่ได้: {error}</translation>
     </message>
@@ -7893,62 +8045,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="275"/>
+        <location filename="../work/panels.py" line="277"/>
         <source>Starting speed</source>
         <translation>ความเร็วเริ่มต้น</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="276"/>
+        <location filename="../work/panels.py" line="278"/>
         <source>Increase each time</source>
         <translation>เพิ่มทุกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="277"/>
+        <location filename="../work/panels.py" line="279"/>
         <source>Repetitions per step</source>
         <translation>จำนวนรอบต่อขั้น</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="282"/>
+        <location filename="../work/panels.py" line="284"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>ฝึกซ้อมแบบก้าวหน้า</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="284"/>
+        <location filename="../work/panels.py" line="286"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>ความเร็วเพิ่มขึ้นหนึ่งขั้นทุก N รอบของช่วงวนซ้ำจนถึง 100 %</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="318"/>
+        <location filename="../work/panels.py" line="320"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>กำหนดช่วงวนซ้ำ A-B ก่อน (กดปุ่ม L สองครั้ง) หรือเลือกช่วงที่บันทึกไว้</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Stop practice  (P)</source>
         <translation>หยุดฝึกซ้อม  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Start practice  (P)</source>
         <translation>เริ่มฝึกซ้อม  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="326"/>
+        <location filename="../work/panels.py" line="328"/>
         <source>Ready to start.</source>
         <translation>พร้อมเริ่ม</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="327"/>
+        <location filename="../work/panels.py" line="329"/>
         <source>Set an A-B loop {keys} and start.</source>
         <translation>กำหนดช่วงวนซ้ำ A-B {keys} แล้วเริ่ม</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="330"/>
+        <location filename="../work/panels.py" line="332"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>ฝึกซ้อมเสร็จแล้ว: คุณทำครบทุกรอบที่ 100 %</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="334"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>ความเร็ว {speed} %  ·  รอบที่ {current} จาก {total}</translation>
     </message>
@@ -8205,113 +8357,219 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="153"/>
+        <location filename="../work/stage_bars.py" line="154"/>
+        <location filename="../work/stage_bars.py" line="267"/>
         <source>Compare</source>
         <translation>เปรียบเทียบ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="156"/>
-        <location filename="../work/stage_bars.py" line="223"/>
+        <location filename="../work/stage_bars.py" line="157"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="272"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="159"/>
+        <location filename="../work/stage_bars.py" line="160"/>
+        <location filename="../work/stage_bars.py" line="275"/>
         <source>Fingers</source>
         <translation>นิ้ว</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="161"/>
+        <location filename="../work/stage_bars.py" line="162"/>
+        <location filename="../work/stage_bars.py" line="279"/>
         <source>Spectrogram</source>
         <translation>สเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="167"/>
+        <location filename="../work/stage_bars.py" line="168"/>
+        <location filename="../work/stage_bars.py" line="282"/>
         <source>Spectrogram opacity</source>
         <translation>ความทึบของสเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="172"/>
+        <location filename="../work/stage_bars.py" line="173"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>เสียงที่สเปกโทรแกรมแสดง: มิกซ์หรือหนึ่งแทร็กที่แยกแล้ว (คำนวณเมื่อเลือกครั้งแรก)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="177"/>
+        <location filename="../work/stage_bars.py" line="178"/>
         <source>Scroll</source>
         <translation>เลื่อน</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="178"/>
+        <location filename="../work/stage_bars.py" line="179"/>
+        <source>Notes move sideways, above the keyboard</source>
+        <translation>โน้ตเคลื่อนไปด้านข้างเหนือคีย์บอร์ด</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="180"/>
         <source>Falling</source>
         <translation>ตกลง</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
+        <source>Notes fall onto the keyboard</source>
+        <translation>โน้ตตกลงบนคีย์บอร์ด</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="183"/>
+        <location filename="../work/stage_bars.py" line="292"/>
         <source>Lookahead</source>
         <translation>มองล่วงหน้า</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="186"/>
+        <location filename="../work/stage_bars.py" line="188"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>วินาทีของโน้ตที่กำลังจะมา  (Ctrl+ล้อเมาส์บนโน้ต)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="192"/>
+        <location filename="../work/stage_bars.py" line="287"/>
         <source>Score</source>
         <translation>โน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="191"/>
+        <location filename="../work/stage_bars.py" line="193"/>
         <source>View or export the score of this work</source>
         <translation>ดูหรือส่งออกโน้ตเพลงของงานนี้</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="195"/>
+        <location filename="../work/stage_bars.py" line="197"/>
         <source>View score</source>
         <translation>ดูโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
+        <location filename="../work/stage_bars.py" line="203"/>
         <source>Export {format}...</source>
         <translation>ส่งออก {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="209"/>
+        <location filename="../work/stage_bars.py" line="211"/>
         <source>Statistics bar</source>
         <translation>แถบสถิติ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="212"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>โน้ต มือ ช่วงเสียง และความยาว ใต้โน้ต</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="214"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Notes options</source>
         <translation>ตัวเลือกโน้ต</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="217"/>
-        <source>Hide the notes</source>
-        <translation>ซ่อนโน้ต</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="244"/>
+        <location filename="../work/stage_bars.py" line="246"/>
         <source>shown</source>
         <translation>แสดง</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="246"/>
+        <location filename="../work/stage_bars.py" line="248"/>
         <source>hidden</source>
         <translation>ซ่อน</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="251"/>
         <source>Statistics bar shown</source>
         <translation>แสดงแถบสถิติ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="262"/>
+        <location filename="../work/stage_bars.py" line="264"/>
+        <source>Notes source</source>
+        <translation>แหล่งโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="265"/>
+        <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
+        <translation>โน้ตมาจากการถอดโน้ตชุดไหน เปลี่ยนหากโน้ตของแหล่งหนึ่งดูผิด หรือเพื่อฟังและดูอีกเวอร์ชัน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="268"/>
+        <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
+        <translation>วาดชุดโน้ตที่สองทับชุดแรก ใช้ดูว่าสองแหล่งตรงกันและต่างกันตรงไหน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="270"/>
+        <source>Compare with</source>
+        <translation>เปรียบเทียบกับ</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="271"/>
+        <source>The second set of notes to compare against. It works while Compare is on.</source>
+        <translation>ชุดโน้ตที่สองที่ใช้เปรียบเทียบ ทำงานเมื่อเปิดเปรียบเทียบ</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
+        <translation>แสดงหรือซ่อนโน้ต ปิดเพื่อดูเฉพาะสเปกโทรแกรม</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="276"/>
+        <location filename="../work/stage_bars.py" line="308"/>
+        <source>Writes the finger number on each note. It needs each note to have a hand.</source>
+        <translation>เขียนหมายเลขนิ้วบนโน้ตแต่ละตัว ต้องให้โน้ตแต่ละตัวมีมือกำกับ</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="280"/>
+        <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
+        <translation>ระบายสีเสียงที่อยู่หลังโน้ต ยิ่งสว่างยิ่งดัง ใช้ตรวจโน้ตกับสิ่งที่คุณได้ยิน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="283"/>
+        <source>How strong the spectrogram looks over the notes.</source>
+        <translation>สเปกโทรแกรมมองเห็นได้ชัดเพียงใดเหนือโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="284"/>
+        <source>Spectrogram audio</source>
+        <translation>เสียงของสเปกโทรแกรม</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
+        <translation>สเปกโทรแกรมแสดงเสียงไหน: มิกซ์หรือแทร็กที่แยกออกมาหนึ่งแทร็ก แทร็กจะถูกคำนวณเมื่อเลือกครั้งแรก</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="288"/>
+        <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
+        <translation>เปิดโน้ตเพลงของผลงานนี้ หรือส่งออกเป็น PDF, MusicXML หรือ MIDI</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="289"/>
+        <source>Scroll or Falling</source>
+        <translation>เลื่อนหรือตกลง</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="290"/>
+        <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
+        <translation>เลื่อนทำให้โน้ตเคลื่อนไปด้านข้างเหนือแถบคีย์บอร์ด ตกลงทำให้โน้ตตกลงบนคีย์บอร์ดเหมือนวิดีโอสอน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="293"/>
+        <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
+        <translation>ตกลงแสดงโน้ตที่กำลังมาล่วงหน้ากี่วินาที ยิ่งมากวินาทียิ่งเห็นไกล แต่โน้ตจะเล็กลง กด Ctrl แล้วหมุนล้อเมาส์เหนือโน้ตก็ได้ผลเหมือนกัน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="295"/>
+        <location filename="../work/stage_bars.py" line="298"/>
+        <source>Zoom</source>
+        <translation>ซูม</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="299"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>ทำให้โน้ตกว้างขึ้นหรือแคบลงตามเวลา ซูมเข้าเพื่ออ่านท่อนเร็ว ซูมออกเพื่อดูภาพรวม</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="302"/>
+        <source>More options of the notes, such as the statistics bar under them.</source>
+        <translation>ตัวเลือกเพิ่มเติมของโน้ต เช่น แถบสถิติใต้โน้ต</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="306"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>โน้ตยังไม่ได้กำหนดมือ จึงไม่มีนิ้วให้แสดง เลือกโน้ตแล้วกด 1 (ซ้าย) หรือ 2 (ขวา)</translation>
     </message>
@@ -8648,22 +8906,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="54"/>
+        <location filename="../work/stage_bars.py" line="56"/>
         <source>Left</source>
         <translation>ซ้าย</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="55"/>
+        <location filename="../work/stage_bars.py" line="57"/>
         <source>Right</source>
         <translation>ขวา</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="56"/>
+        <location filename="../work/stage_bars.py" line="58"/>
         <source>Swap</source>
         <translation>สลับ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="86"/>
+        <location filename="../work/stage_bars.py" line="88"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>เลือกแล้ว %n (ซ้าย {left} ขวา {right})</numerusform>
@@ -10010,52 +10268,52 @@ Existing works are not moved.</source>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="229"/>
-        <location filename="../viewers/song_viewer_options.py" line="234"/>
+        <location filename="../viewers/song_viewer_options.py" line="254"/>
+        <location filename="../viewers/song_viewer_options.py" line="262"/>
         <source>Written</source>
         <translation>ตามที่เขียน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
         <source>Concert</source>
         <translation>คอนเสิร์ต</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="241"/>
-        <location filename="../viewers/song_viewer_options.py" line="246"/>
-        <source>This instrument sounds as written</source>
-        <translation>เครื่องดนตรีนี้ออกเสียงตามที่เขียน</translation>
+        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <source>Written or Concert</source>
+        <translation>ตามที่เขียนหรือคอนเสิร์ต</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <source>The notes as the player of this instrument reads them</source>
-        <translation>โน้ตตามที่ผู้เล่นเครื่องดนตรีนี้อ่าน</translation>
+        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
+        <translation>สำหรับเครื่องดนตรีที่เสียงสูงหรือต่ำกว่าที่เขียน เช่น คลาริเน็ต ตามที่เขียนแสดงสิ่งที่ผู้เล่นอ่าน คอนเสิร์ตแสดงโน้ตที่ได้ยินจริง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
-        <source>The notes as they sound (concert pitch)</source>
-        <translation>โน้ตตามเสียงจริง (คอนเสิร์ตพิตช์)</translation>
+        <location filename="../viewers/song_viewer_options.py" line="269"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <source>This instrument sounds as written, so Written and Concert look the same.</source>
+        <translation>เครื่องดนตรีนี้เสียงตรงตามที่เขียน ตามที่เขียนและคอนเสิร์ตจึงดูเหมือนกัน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <source>Written: the notes as the player of this instrument reads them.</source>
+        <translation>ตามที่เขียน: โน้ตอย่างที่ผู้เล่นเครื่องดนตรีนี้อ่าน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <source>Concert: the notes as they sound, in concert pitch.</source>
+        <translation>คอนเสิร์ต: โน้ตอย่างที่ได้ยินจริง ที่ระดับเสียงคอนเสิร์ต</translation>
     </message>
 </context>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="166"/>
+        <location filename="../work/stage.py" line="171"/>
         <source>Show the video</source>
         <translation>แสดงวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="167"/>
-        <source>Show the keyboard</source>
-        <translation>แสดงคีย์บอร์ด</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="168"/>
-        <source>Show the notes</source>
-        <translation>แสดงโน้ต</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="170"/>
+        <location filename="../work/stage.py" line="172"/>
         <source>Show a viewer</source>
         <translation>แสดงตัวแสดงผล</translation>
     </message>
@@ -10667,134 +10925,185 @@ Existing works are not moved.</source>
 <context>
     <name>StringViewerOptions</name>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
-        <source>Instrument the part is read on</source>
-        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Tuning</source>
         <translation>การจูน</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
-        <source>Capo: moves the whole neck</source>
-        <translation>คาโป้: ย้ายทั้งคอ</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="163"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Suggest capo</source>
         <translation>แนะนำคาโป้</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
-        <source>Where on the neck the fingering is built</source>
-        <translation>ตำแหน่งบนคอที่สร้างนิ้วกด</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="177"/>
         <source>Fingers</source>
         <translation>นิ้ว</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
-        <source>Finger in each dot</source>
-        <translation>นิ้วในแต่ละจุด</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
-        <source>Note name in each dot</source>
-        <translation>ชื่อโน้ตในแต่ละจุด</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
         <source>Intervals</source>
         <translation>ช่วงเสียง</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
-        <source>Degree in the chord in each dot</source>
-        <translation>ขั้นในคอร์ดในแต่ละจุด</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="189"/>
         <source>Strum</source>
         <translation>สตรัม</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
-        <source>Suggested strumming</source>
-        <translation>การสตรัมที่แนะนำ</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="191"/>
         <source>Tablature</source>
         <translation>แท็บ</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
-        <source>Tablature lane</source>
-        <translation>เลนแท็บ</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="199"/>
         <source>Strumming pattern</source>
         <translation>แพตเทิร์นการสตรัม</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
-        <source>Compact: only the neck</source>
-        <translation>กะทัดรัด: เฉพาะคอ</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="137"/>
+        <source>Instrument</source>
+        <translation>เครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
-        <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation>แนะนำเฟร็ตคาโป้ที่ทำให้คอร์ดของเพลงส่วนใหญ่เป็นคอร์ดสายเปล่า หากยังไม่ได้อ่านคอร์ด จะอ่านจากเสียงก่อน</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="138"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้ เลือกเครื่องที่คุณเล่นเพื่อให้การวางนิ้วตรงกัน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="146"/>
+        <source>How the strings are tuned. Change it if your instrument is tuned differently, for example a lower tuning.</source>
+        <translation>สายถูกจูนอย่างไร เปลี่ยนหากเครื่องดนตรีของคุณจูนต่างออกไป เช่น ต่ำลง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="152"/>
+        <source>Capo</source>
+        <translation>คาโป้</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="153"/>
+        <source>The fret where the capo clamps the strings. It moves the whole neck, so the shapes get easier or harder.</source>
+        <translation>เฟรตที่คาโป้หนีบสาย คาโป้เลื่อนคอทั้งคอ ทำให้คอร์ดง่ายขึ้นหรือยากขึ้น</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="170"/>
+        <source>Position</source>
+        <translation>ตำแหน่ง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <source>Where on the neck the fingering is built. Leave it on automatic, or pick a position to play the part higher up the neck.</source>
+        <translation>การวางนิ้วถูกสร้างตรงไหนของคอ ปล่อยเป็นอัตโนมัติ หรือเลือกตำแหน่งเพื่อเล่นส่วนนี้สูงขึ้นบนคอ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="178"/>
+        <source>Writes the finger to use inside each dot</source>
+        <translation>เขียนนิ้วที่ต้องใช้ไว้ในแต่ละจุด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="180"/>
+        <source>Writes the name of the note inside each dot</source>
+        <translation>เขียนชื่อโน้ตไว้ในแต่ละจุด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
+        <source>Writes the degree in the chord inside each dot</source>
+        <translation>เขียนลำดับขั้นในคอร์ดไว้ในแต่ละจุด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
+        <source>Dot labels</source>
+        <translation>ป้ายกำกับจุด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="186"/>
+        <source>What is written inside each dot of the neck: the finger, the note name or, for chords, the interval. Use Fingers to learn the shape, Notes to learn the neck.</source>
+        <translation>สิ่งที่เขียนในแต่ละจุดบนคอ: นิ้ว ชื่อโน้ต หรือสำหรับคอร์ดคือช่วงเสียง ใช้นิ้วเพื่อเรียนรู้รูปทรง ใช้โน้ตเพื่อเรียนรู้คอ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="190"/>
+        <source>Shows the suggested strumming under the neck</source>
+        <translation>แสดงจังหวะสตรัมที่แนะนำใต้คอ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="192"/>
+        <source>Shows the tablature under the neck</source>
+        <translation>แสดงแท็บใต้คอ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="194"/>
+        <source>Strum or Tablature</source>
+        <translation>สตรัมหรือแท็บ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="195"/>
+        <source>What runs under the neck: the strumming to play with the chords, or the tablature of the notes.</source>
+        <translation>สิ่งที่แสดงใต้คอ: จังหวะสตรัมสำหรับเล่นกับคอร์ด หรือแท็บของโน้ต</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="200"/>
+        <source>How the chords are strummed. Use the suggested pattern, or keep it simple with down strokes only.</source>
+        <translation>วิธีสตรัมคอร์ด ใช้แพตเทิร์นที่แนะนำ หรือทำให้ง่ายด้วยการสตรัมลงอย่างเดียว</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="206"/>
+        <source>Compact</source>
+        <translation>กะทัดรัด</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="207"/>
+        <source>Shows only the neck, without the lane below it. Use it when the viewer is short of room.</source>
+        <translation>แสดงเฉพาะคอ ไม่มีเลนด้านล่าง ใช้เมื่อตัวแสดงมีพื้นที่น้อย</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="228"/>
+        <source>Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
+        <translation>แนะนำเฟรตคาโป้ที่ทำให้คอร์ดของเพลงส่วนใหญ่ยังเป็นรูปเปิด หากยังไม่ได้อ่านคอร์ด จะอ่านจากเสียงก่อน</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>คาโป้ {fret}: {shapes} (คอร์ดสายเปล่า {open} จาก %n)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="252"/>
         <source>No capo</source>
         <translation>ไม่ใช้คาโป้</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
         <source>Capo {fret}</source>
         <translation>คาโป้ {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="259"/>
         <source>Automatic position</source>
         <translation>ตำแหน่งอัตโนมัติ</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="265"/>
         <source>Position {fret}</source>
         <translation>ตำแหน่ง {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Suggested pattern</source>
         <translation>แพตเทิร์นที่แนะนำ</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down only</source>
         <translation>ลงอย่างเดียว</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down and up</source>
         <translation>ลงและขึ้น</translation>
     </message>
@@ -10802,9 +11111,14 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <source>Instrument the part is read on</source>
-        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้</translation>
+        <location filename="../work/stage_bars.py" line="632"/>
+        <source>Instrument</source>
+        <translation>เครื่องดนตรี</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="633"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>เครื่องดนตรีที่ใช้อ่านส่วนนี้ เลือกเครื่องที่คุณเล่นเพื่อให้การวางนิ้วตรงกัน</translation>
     </message>
 </context>
 <context>
@@ -11118,17 +11432,17 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="258"/>
+        <location filename="../mixer/tracks_panel.py" line="276"/>
         <source>Show or hide the instruments found in Other</source>
         <translation>แสดงหรือซ่อนเครื่องดนตรีที่พบใน อื่น ๆ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/tracks_panel.py" line="277"/>
         <source>Show or hide its pieces</source>
         <translation>แสดงหรือซ่อนชิ้นของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="281"/>
         <source>I play</source>
         <translation>ฉันเล่น</translation>
     </message>
@@ -11136,7 +11450,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="135"/>
+        <location filename="../mixer/tracks_panel.py" line="136"/>
         <source>Volume: {percent} %</source>
         <translation>ระดับเสียง: {percent} %</translation>
     </message>
@@ -11264,248 +11578,265 @@ Click to try again.</source>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
-        <location filename="../mixer/mixer_dock.py" line="119"/>
+        <location filename="../mixer/mixer_dock.py" line="121"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
-        <location filename="../mixer/tracks_panel.py" line="198"/>
+        <location filename="../mixer/tracks_panel.py" line="208"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="56"/>
-        <location filename="../mixer/mixer_dock.py" line="185"/>
-        <location filename="../mixer/mixer_dock.py" line="187"/>
-        <location filename="../mixer/mixer_dock.py" line="189"/>
+        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="193"/>
+        <location filename="../mixer/mixer_dock.py" line="195"/>
         <location filename="../mixer/multitrack_view.py" line="180"/>
         <location filename="../mixer/multitrack_view.py" line="182"/>
         <location filename="../mixer/multitrack_view.py" line="184"/>
-        <location filename="../mixer/tracks_panel.py" line="250"/>
-        <location filename="../mixer/tracks_panel.py" line="252"/>
+        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <source>off</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="120"/>
+        <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="127"/>
-        <location filename="../mixer/tracks_panel.py" line="199"/>
+        <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>Mute this track</source>
         <translation>ปิดเสียงแทร็กนี้</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="121"/>
+        <location filename="../mixer/mixer_dock.py" line="123"/>
         <location filename="../mixer/multitrack_view.py" line="128"/>
-        <location filename="../mixer/tracks_panel.py" line="200"/>
+        <location filename="../mixer/tracks_panel.py" line="210"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="122"/>
+        <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="129"/>
-        <location filename="../mixer/tracks_panel.py" line="201"/>
+        <location filename="../mixer/tracks_panel.py" line="211"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>โซโล: ฟังเฉพาะแทร็กที่โซโล</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="209"/>
+        <location filename="../mixer/mixer_dock.py" line="197"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
+        <source>Original</source>
+        <translation>ต้นฉบับ</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="153"/>
+        <source>MIDI</source>
+        <comment>track source</comment>
+        <translation>MIDI</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="154"/>
+        <source>Play this track as MIDI instead of its recording</source>
+        <translation>เล่นแทร็กนี้เป็น MIDI แทนเสียงที่บันทึก</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="220"/>
         <source>What was found in Other</source>
         <translation>สิ่งที่พบใน อื่น ๆ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="345"/>
-        <location filename="../mixer/tracks_panel.py" line="355"/>
+        <location filename="../mixer/tracks_panel.py" line="365"/>
+        <location filename="../mixer/tracks_panel.py" line="375"/>
         <source>All</source>
         <translation>ทั้งหมด</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="346"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>ทุกอย่างมีเสียง: การบันทึกต้นฉบับ โดยปิดเล่นประกอบ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="349"/>
+        <location filename="../mixer/tracks_panel.py" line="369"/>
         <source>Without my part</source>
         <translation>ไม่มีส่วนของฉัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="351"/>
+        <location filename="../mixer/tracks_panel.py" line="371"/>
         <source>Only my part</source>
         <translation>เฉพาะส่วนของฉัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="371"/>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Optimize</source>
         <translation>ปรับให้เหมาะสม</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="432"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>เปิดเล่นประกอบ: ส่วนของคุณจะเงียบเพื่อให้คุณเล่นเอง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="413"/>
+        <location filename="../mixer/tracks_panel.py" line="433"/>
         <source>Only your part sounds, to learn it</source>
         <translation>ได้ยินเฉพาะส่วนของคุณ เพื่อเรียนรู้</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="527"/>
-        <location filename="../mixer/tracks_panel.py" line="528"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Confirm: it is {name}</source>
         <translation>ยืนยัน: คือ {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="531"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Remove: leave it inside {track}</source>
         <translation>เอาออก: ปล่อยไว้ใน {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="532"/>
+        <location filename="../mixer/tracks_panel.py" line="553"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>เอา {name} ออก: ปล่อยไว้ใน {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="536"/>
+        <location filename="../mixer/tracks_panel.py" line="557"/>
         <source>Return {name} to Other</source>
         <translation>คืน {name} ไปที่ อื่น ๆ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="539"/>
+        <location filename="../mixer/tracks_panel.py" line="560"/>
         <source>Add {name} back to {track}</source>
         <translation>เพิ่ม {name} กลับเข้า {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="553"/>
+        <location filename="../mixer/tracks_panel.py" line="574"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: คือ {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="556"/>
+        <location filename="../mixer/tracks_panel.py" line="577"/>
         <source>Recover {name}</source>
         <translation>กู้คืน {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="579"/>
+        <location filename="../mixer/tracks_panel.py" line="600"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>เรนเดอร์มิกซ์ ความเร็ว และระดับเสียงปัจจุบันเป็นไฟล์แล้วเล่นไฟล์นั้น: ใช้เมื่อการเล่นกระตุก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="585"/>
+        <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Low guide, {percent} %</source>
         <translation>เสียงนำทางเบา {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="587"/>
+        <location filename="../mixer/tracks_panel.py" line="608"/>
         <source>Muted: you play it</source>
         <translation>ปิดเสียง: คุณเล่นเอง</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="591"/>
+        <location filename="../mixer/tracks_panel.py" line="612"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n ชิ้น</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="593"/>
+        <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Lead and backing</source>
         <translation>ร้องนำและร้องประสาน</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="596"/>
-        <location filename="../mixer/tracks_panel.py" line="615"/>
+        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n เครื่องดนตรี</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="599"/>
+        <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>{gain} dB from Other</source>
         <translation>{gain} dB จาก อื่น ๆ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="603"/>
+        <location filename="../mixer/tracks_panel.py" line="624"/>
         <source>Notes ready</source>
         <translation>โน้ตพร้อมแล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="611"/>
+        <location filename="../mixer/tracks_panel.py" line="632"/>
         <source>Doubtful: see below</source>
         <translation>ไม่แน่ใจ: ดูด้านล่าง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="613"/>
+        <location filename="../mixer/tracks_panel.py" line="634"/>
         <source>Not confirmed</source>
         <translation>ยังไม่ยืนยัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Recovered by you</source>
         <translation>กู้คืนโดยคุณ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="619"/>
+        <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Also in {tracks}</source>
         <translation>อยู่ใน {tracks} ด้วย</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="625"/>
+        <location filename="../mixer/tracks_panel.py" line="646"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>แต่ละส่วนที่มีโน้ตจะเล่น MIDI ด้วยเสียงของเครื่องดนตรีนั้น M, S และระดับเสียงของแต่ละส่วนอยู่ที่เลนของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="628"/>
+        <location filename="../mixer/tracks_panel.py" line="649"/>
         <source>Playing the original recording</source>
         <translation>กำลังเล่นการบันทึกต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="630"/>
+        <location filename="../mixer/tracks_panel.py" line="651"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>กำลังเล่นมิกซ์ของแทร็ก M, S และระดับเสียงของแต่ละแทร็กอยู่ที่เลนของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="654"/>
         <source>Playing the mix of the tracks</source>
         <translation>กำลังเล่นมิกซ์ของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="657"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>กำลังมิกซ์สด ถ้าการเล่นกระตุก การปรับให้เหมาะสมจะเล่นไฟล์ที่เรนเดอร์แล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Optimizing...</source>
         <translation>กำลังปรับให้เหมาะสม...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Rendering the mix to a file.</source>
         <translation>กำลังเรนเดอร์มิกซ์เป็นไฟล์</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Optimized</source>
         <translation>ปรับให้เหมาะสมแล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>กำลังเล่นไฟล์ที่เรนเดอร์แล้ว: โปรเซสเซอร์ได้พัก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Optimize again</source>
         <translation>ปรับให้เหมาะสมอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Mixing live.</source>
         <translation>กำลังมิกซ์สด</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="644"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>มิกซ์ ความเร็ว หรือระดับเสียงเปลี่ยนไป: ไฟล์ที่ปรับแล้วไม่ตรงกันอีกต่อไป และแทร็กจะถูกมิกซ์สดอีกครั้ง</translation>
     </message>
@@ -11568,12 +11899,12 @@ Click to try again.</source>
         <translation>ความเร็วตามการเปลี่ยนคีย์ขณะที่ระดับเสียงและจังหวะเชื่อมกัน แยกออกจากกันเพื่อกำหนดอย่างอิสระ</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="288"/>
+        <location filename="../player/transport.py" line="292"/>
         <source>Piano: {placement} ▾</source>
         <translation>เปียโน: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="290"/>
+        <location filename="../player/transport.py" line="294"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>คีย์บอร์ดในโหมดเต็มหน้าจอ: {placement}  ({keys})</translation>
     </message>
@@ -11787,44 +12118,111 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="346"/>
+        <location filename="../work/stage_bars.py" line="391"/>
+        <location filename="../work/stage_bars.py" line="459"/>
         <source>All parts</source>
         <translation>ทุกส่วน</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="347"/>
+        <location filename="../work/stage_bars.py" line="392"/>
         <source>Back to all the parts (Escape)</source>
         <translation>กลับไปที่ทุกส่วน (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="361"/>
+        <location filename="../work/stage_bars.py" line="406"/>
         <source>in</source>
         <translation>ใน</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="367"/>
+        <location filename="../work/stage_bars.py" line="412"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>ดูพาร์ตนี้เป็นเครื่องดนตรีใดก็ได้ (ฟลูต ไวโอลิน ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="381"/>
+        <location filename="../work/stage_bars.py" line="426"/>
         <source>More options of this viewer</source>
         <translation>ตัวเลือกเพิ่มเติมของตัวแสดงผลนี้</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="384"/>
+        <location filename="../work/stage_bars.py" line="429"/>
+        <location filename="../work/stage_bars.py" line="470"/>
         <source>Back to my part</source>
         <translation>กลับไปที่ส่วนของฉัน</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="473"/>
-        <source>Close the part and go back to all of them (Escape)</source>
-        <translation>ปิดส่วนนี้แล้วกลับไปที่ทุกส่วน (Escape)</translation>
+        <location filename="../work/stage_bars.py" line="460"/>
+        <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
+        <translation>กลับไปที่รายการทุกส่วน ใช้หลังเปิดส่วนหนึ่งจากที่นั่น</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="474"/>
-        <source>Close this viewer</source>
-        <translation>ปิดตัวแสดงผลนี้</translation>
+        <location filename="../work/stage_bars.py" line="461"/>
+        <source>Part</source>
+        <translation>ส่วน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="462"/>
+        <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
+        <translation>ส่วนที่ตัวแสดงนี้แสดง เช่น เสียงร้องนำหรือเปียโน คลิกเพื่อดูอีกส่วนของผลงาน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="464"/>
+        <source>Viewer</source>
+        <translation>ตัวแสดง</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="465"/>
+        <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
+        <translation>วิธีวาดส่วนนี้: เป็นเปียโน คอกีตาร์ กลอง บรรทัดห้าเส้น และอื่น ๆ คลิกเพื่อเลือกวิธีดูอื่น</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="467"/>
+        <source>View as</source>
+        <translation>ดูเป็น</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="468"/>
+        <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
+        <translation>อ่านส่วนนี้เป็นเครื่องดนตรีอื่น เช่น ทำนองเป็นขลุ่ยหรือไวโอลิน เพื่อให้โน้ตตรงกับที่เครื่องดนตรีนั้นเล่นได้</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="471"/>
+        <source>Returns to the part you play, after looking at another one.</source>
+        <translation>กลับไปที่ส่วนที่คุณเล่น หลังดูส่วนอื่น</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="472"/>
+        <source>Split</source>
+        <translation>แบ่ง</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
+        <translation>แสดงตัวแสดง 2 ตัวพร้อมกัน ตัวหนึ่งอยู่เหนืออีกตัว ใช้ตามส่วนเดียวกันได้ 2 แบบ หรือดู 2 ส่วนด้วยกัน</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="475"/>
+        <source>More</source>
+        <translation>เพิ่มเติม</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
+        <translation>เก็บตัวควบคุมที่ไม่พอดีกับแถบ ขยายหน้าต่างเพื่อดูทั้งหมด</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="478"/>
+        <source>Close</source>
+        <translation>ปิด</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="481"/>
+        <source>Closes the part and goes back to all of them (Escape).</source>
+        <translation>ปิดส่วนนี้และกลับไปที่ทุกส่วน (Esc)</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="482"/>
+        <source>Closes this viewer. You can open it again from the Viewer menu.</source>
+        <translation>ปิดตัวแสดงนี้ คุณเปิดใหม่ได้จากเมนูตัวแสดง</translation>
     </message>
 </context>
 <context>
@@ -12032,276 +12430,300 @@ Click to try again.</source>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="134"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Roll</source>
         <translation>โรล</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>โน้ตบนตารางระดับเสียงพร้อมคีย์บอร์ด</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="137"/>
+        <location filename="../viewers/song_viewer_options.py" line="150"/>
         <source>Karaoke</source>
         <translation>คาราโอเกะ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="151"/>
         <source>The lyrics, karaoke style</source>
         <translation>เนื้อเพลงแบบคาราโอเกะ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="140"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Both</source>
         <translation>ทั้งสอง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>The roll with the karaoke beside it</source>
         <translation>โรลพร้อมคาราโอเกะข้าง ๆ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="146"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <source>Roll, Karaoke or Both</source>
+        <translation>โรล คาราโอเกะ หรือทั้งสอง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <source>Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line by line. Both shows them side by side.</source>
+        <translation>โรลแสดงระดับเสียงของเสียงร้องบนตารางคีย์บอร์ด คาราโอเกะแสดงเนื้อเพลงทีละบรรทัด ทั้งสองแสดงเคียงข้างกัน</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>Both with lyrics, Roll without</source>
         <translation>ทั้งสองมีเนื้อเพลง โรลไม่มี</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Lyrics</source>
         <translation>เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="164"/>
         <source>Show the lyrics on the bars</source>
         <translation>แสดงเนื้อเพลงบนแท่ง</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="152"/>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
+        <translation>เขียนเนื้อร้องบนแท่งของโรล เพื่อให้รู้ว่าต้องร้องอะไรในโน้ตแต่ละตัว</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="170"/>
+        <location filename="../viewers/song_viewer_options.py" line="179"/>
         <source>On</source>
         <translation>เปิด</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
+        <location filename="../viewers/song_viewer_options.py" line="175"/>
         <source>Original curve</source>
         <translation>เส้นโค้งต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="172"/>
         <source>Show the pitch of the original voice</source>
         <translation>แสดงระดับเสียงของเสียงร้องต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="161"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
+        <translation>วาดระดับเสียงที่แน่นอนของนักร้องต้นฉบับเหนือแท่ง ใช้ฟังกลิสซันโดและวิบราโตที่คุณอยากเลียนแบบ</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="182"/>
+        <location filename="../viewers/song_viewer_options.py" line="187"/>
         <source>My voice</source>
         <translation>เสียงของฉัน</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
+        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
+        <translation>ฟังไมโครโฟนของคุณและวาดระดับเสียงของคุณเหนือแท่ง ใช้ตรวจว่าคุณร้องตรงเสียงหรือไม่</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="191"/>
         <source>Off</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="203"/>
+        <location filename="../viewers/song_viewer_options.py" line="227"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>เสียงของฉันถูกวาดบนแท่ง ไม่ใช่บนเปียโนโรล คลิกเพื่อกลับไปที่แท่งและเปิด</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="206"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>เสียงของฉันต้องใช้โรล: เลือก โรล หรือ ทั้งสอง</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
-        <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation>ร้องใส่ไมโครโฟนแล้วดูระดับเสียงของคุณบนแท่ง</translation>
     </message>
 </context>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="400"/>
+        <location filename="../work/panels.py" line="428"/>
         <source>STEPS</source>
         <translation>ขั้นตอน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="403"/>
+        <location filename="../work/panels.py" line="431"/>
         <source>SINGLE STEPS</source>
         <translation>ขั้นตอนเดี่ยว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="410"/>
+        <location filename="../work/panels.py" line="438"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="411"/>
+        <location filename="../work/panels.py" line="439"/>
         <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
         <translation>แยกเสียงร้อง กลอง เบส กีตาร์ เปียโน และเครื่องดนตรีอื่นออกเป็นแทร็กของตัวเอง และถอดโน้ตแต่ละชิ้นด้วยเอนจินที่เหมาะกับมัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="419"/>
+        <location filename="../work/panels.py" line="447"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>ในการบันทึกนี้มีเครื่องดนตรีเล่นเพียงชิ้นเดียว: โน้ตของมันถอดจากเสียงต้นฉบับด้วยเอนจินที่เหมาะกับมัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="431"/>
+        <location filename="../work/panels.py" line="459"/>
         <source>SCORE</source>
         <translation>โน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="432"/>
+        <location filename="../work/panels.py" line="460"/>
         <source>Import score...</source>
         <translation>นำเข้าโน้ตเพลง...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
+        <location filename="../work/panels.py" line="461"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>อ่านโน้ตเพลงที่พิมพ์หรือสแกน (PDF หรือภาพ) ด้วยการรู้จำด้วยแสง หรือโน้ตเพลงดิจิทัล (MusicXML, MuseScore, MEI, ABC, Humdrum) เป็น MusicXML และ MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="437"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Tempo...</source>
         <translation>จังหวะ...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="438"/>
+        <location filename="../work/panels.py" line="466"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>เปลี่ยนจังหวะการเล่นของโน้ตเพลงนี้ (บีตต่อนาที) และเรนเดอร์โน้ตกับเสียงใหม่</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="442"/>
+        <location filename="../work/panels.py" line="470"/>
         <source>Convert to project...</source>
         <translation>แปลงเป็นโปรเจกต์...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="447"/>
+        <location filename="../work/panels.py" line="475"/>
         <source>HARMONY</source>
         <translation>ฮาร์โมนี</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="450"/>
+        <location filename="../work/panels.py" line="478"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
         <translation>ตรวจจับคอร์ดของเพลงจากเสียง โดยไม่ใช้ GPU คอร์ดจะแสดงในแถวคอร์ดของไม้บรรทัดมัลติแทร็กและในชีตคอร์ด</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="453"/>
+        <location filename="../work/panels.py" line="481"/>
         <source>Find the sections</source>
         <translation>หาท่อน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="454"/>
+        <location filename="../work/panels.py" line="482"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
         <translation>หาท่อนร้อง ท่อนฮุก และท่ออื่น ๆ ของเพลง และตั้งชื่อจากคอร์ดและเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="457"/>
+        <location filename="../work/panels.py" line="485"/>
         <source>Chord sheet...</source>
         <translation>ชีตคอร์ด...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="458"/>
+        <location filename="../work/panels.py" line="486"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
         <translation>คอร์ดและเนื้อเพลงในหน้าเดียวสำหรับอ่าน พิมพ์ หรือส่งออก  (Ctrl+Shift+C)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="463"/>
+        <location filename="../work/panels.py" line="491"/>
         <source>EXPORT</source>
         <translation>ส่งออก</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="465"/>
+        <location filename="../work/panels.py" line="493"/>
         <source>Video...</source>
         <translation>วิดีโอ...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="466"/>
+        <location filename="../work/panels.py" line="494"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>สร้างวิดีโอ MP4 พร้อมตัวแสดงผลและมิกซ์ ความเร็ว และการเปลี่ยนคีย์ปัจจุบัน เช่น คาราโอเกะที่ไม่มีเครื่องดนตรีของคุณ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="469"/>
+        <location filename="../work/panels.py" line="497"/>
         <source>Audio...</source>
         <translation>เสียง...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="470"/>
+        <location filename="../work/panels.py" line="498"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
         <translation>บันทึกมิกซ์ปัจจุบันและ/หรือแทร็กที่แยกไว้เป็นไฟล์ WAV, FLAC หรือ MP3 ด้วยความเร็วและการเปลี่ยนคีย์ปัจจุบัน</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="473"/>
+        <location filename="../work/panels.py" line="501"/>
         <source>MIDI...</source>
         <translation>MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="474"/>
+        <location filename="../work/panels.py" line="502"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
         <translation>ไฟล์ MIDI เดียวที่มีหนึ่งแทร็กต่อหนึ่งส่วนที่มีโน้ต พร้อมจังหวะและมาร์กเกอร์</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>MusicXML...</source>
         <translation>MusicXML...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>The score of all the parts as MusicXML</source>
         <translation>โน้ตเพลงของทุกส่วนเป็น MusicXML</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="507"/>
         <source>Work package...</source>
         <translation>แพ็กเกจงาน...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="480"/>
+        <location filename="../work/panels.py" line="508"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
         <translation>ไฟล์ .zapada ที่มีมิกเซอร์ ช่วงวนซ้ำ มาร์กเกอร์ บันทึกย่อ โน้ต เนื้อเพลง คอร์ด และโครงสร้าง เพื่อเปิดงานนี้ใน Zapada Studio เครื่องอื่น</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="483"/>
+        <location filename="../work/panels.py" line="511"/>
         <source>Include the audio</source>
         <translation>รวมเสียงด้วย</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="484"/>
+        <location filename="../work/panels.py" line="512"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
         <translation>รวมเสียงและสเต็มไว้ในแพ็กเกจ หากไม่รวม แพ็กเกจจะเล็ก และ Zapada Studio จะดาวน์โหลดเสียงอีกครั้งจากลิงก์ตอนนำเข้า</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="523"/>
+        <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
         <translation>ทำงานตามลำดับ: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="526"/>
+        <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>ไม่มีอะไรต้องทำเพิ่ม: ขั้นตอนที่ขาดอยู่ในแผงงานแล้ว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="529"/>
+        <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>ตอนนี้ไม่มีอะไรทำงานได้: {steps} รอขั้นตอนที่ทำงานไม่ได้ (ดูแผงงาน)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="533"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>ไม่มีอะไรขาด: ทุกขั้นตอนของงานนี้เสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
         <translation>อ่านคอร์ดอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="590"/>
         <source>Solo instrument: {instrument}</source>
         <translation>เครื่องดนตรีเดี่ยว: {instrument}</translation>
     </message>
@@ -12309,34 +12731,34 @@ Click to try again.</source>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="151"/>
+        <location filename="../mixer/mix_view.py" line="154"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n แทร็ก</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="154"/>
+        <location filename="../mixer/mix_view.py" line="157"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>การบันทึกที่ไม่ได้แยก: แยกเครื่องดนตรีในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="156"/>
+        <location filename="../mixer/mix_view.py" line="159"/>
         <source>Notes: {parts}</source>
         <translation>โน้ต: {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="157"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>Tracks with transcribed notes</source>
         <translation>แทร็กที่มีโน้ตถอดเสียง</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="158"/>
+        <location filename="../mixer/mix_view.py" line="161"/>
         <source>Score</source>
         <translation>โน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="159"/>
+        <location filename="../mixer/mix_view.py" line="162"/>
         <source>Show the staff</source>
         <translation>แสดงบรรทัดห้าเส้น</translation>
     </message>
@@ -12485,32 +12907,32 @@ Details: {detail}</source>
         <translation>กำลังส่งออกวิดีโอไปที่ {path}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="111"/>
+        <location filename="../work/work_export.py" line="110"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>กำลังส่งออกเสียงไปที่ {path}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="115"/>
+        <location filename="../work/work_export.py" line="114"/>
         <source>Export MIDI of all the parts</source>
         <translation>ส่งออก MIDI ของทุกส่วน</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="116"/>
+        <location filename="../work/work_export.py" line="115"/>
         <source>MIDI files (*.mid)</source>
         <translation>ไฟล์ MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="125"/>
+        <location filename="../work/work_export.py" line="124"/>
         <source>Export work package</source>
         <translation>ส่งออกแพ็กเกจงาน</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="126"/>
+        <location filename="../work/work_export.py" line="125"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>แพ็กเกจงาน Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="143"/>
+        <location filename="../work/work_export.py" line="142"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>กำลังส่งออกไปที่ {path}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
@@ -12535,49 +12957,55 @@ Details: {detail}</source>
         <translation>คีย์บอร์ดเต็มหน้าจอ: {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="54"/>
+        <location filename="../work/work_listening.py" line="66"/>
+        <location filename="../work/work_listening.py" line="89"/>
         <source>Playing the original audio.</source>
         <translation>กำลังเล่นเสียงต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="64"/>
+        <location filename="../work/work_listening.py" line="103"/>
         <source>Listening: {mode}</source>
         <translation>กำลังฟัง: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="94"/>
+        <location filename="../work/work_listening.py" line="134"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>กำลังเล่นโน้ตของ &quot;{source}&quot; ด้วยเปียโนสด</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="104"/>
+        <location filename="../work/work_listening.py" line="144"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>กำลังเรนเดอร์ MIDI ของ &quot;{source}&quot; ด้วย FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="112"/>
+        <location filename="../work/work_listening.py" line="152"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI ของ &quot;{source}&quot; พร้อมแล้ว ({file} ในแคชของงาน)</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="126"/>
+        <location filename="../work/work_listening.py" line="166"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>กำลังเรนเดอร์ MIDI ของแต่ละส่วนด้วยเสียงของเครื่องดนตรีนั้น...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="139"/>
+        <location filename="../work/work_listening.py" line="179"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>กำลังเรนเดอร์ MIDI ของแต่ละส่วน: {done} จาก {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="150"/>
+        <location filename="../work/work_listening.py" line="190"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>ส่วนใน MIDI: {count} แต่ละส่วนเล่นในเลนมิกเซอร์ของมัน</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="164"/>
+        <location filename="../work/work_listening.py" line="203"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>ไม่มีแหล่งโน้ตให้ฟัง: ถอดเสียงก่อน</translation>
+    </message>
+    <message>
+        <location filename="../work/work_listening.py" line="238"/>
+        <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
+        <translation>ไม่สามารถเรนเดอร์ MIDI ของแทร็กเหล่านี้ได้ จึงเล่นเสียงที่บันทึกไปก่อน: {names}</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="79"/>
@@ -12691,54 +13119,68 @@ Details: {detail}</source>
         <translation>งาน</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="545"/>
         <source>Notes of {track} on the stage</source>
         <translation>โน้ตของ {track} บนเวที</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="780"/>
+        <location filename="../work/work_view.py" line="781"/>
         <source>Could not read the saved view: {error}</source>
         <translation>อ่านมุมมองที่บันทึกไว้ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="857"/>
+        <location filename="../work/work_view.py" line="858"/>
         <source>Could not save the view: {error}</source>
         <translation>บันทึกมุมมองไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="912"/>
+        <location filename="../work/work_view.py" line="913"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>ไม่พบเสียงของผลงานนี้ ทำขั้นตอน นำเข้า ซ้ำเพื่อรับกลับมา</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="922"/>
+        <location filename="../work/work_view.py" line="923"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>ไม่พบวิดีโอของผลงานนี้ ทำขั้นตอน นำเข้า ซ้ำเพื่อรับกลับมา</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="933"/>
+        <location filename="../work/work_view.py" line="934"/>
         <source>Redo Import</source>
         <translation>ทำการนำเข้าซ้ำ</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="940"/>
+        <location filename="../work/work_view.py" line="941"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>ผลงานนี้ไม่มีเสียงที่เรนเดอร์แล้ว: จะเห็นโน้ตแต่ไม่มีเสียง นำเข้าไฟล์อีกครั้งเพื่อลองสร้าง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="925"/>
+        <location filename="../work/work_view.py" line="926"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>ไม่มีพร็อกซีสำหรับตัดต่อ: กำลังเล่นต้นฉบับ (การข้ามทีละเฟรมจะไม่ทันที)</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1125"/>
+        <location filename="../work/work_view.py" line="1124"/>
         <source>Keyboard: full width</source>
         <translation>คีย์บอร์ด: เต็มความกว้าง</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1126"/>
+        <location filename="../work/work_view.py" line="1125"/>
         <source>Keyboard: manual alignment</source>
         <translation>คีย์บอร์ด: จัดแนวเอง</translation>
+    </message>
+</context>
+<context>
+    <name>ZoomOptions</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="50"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>ทำให้โน้ตกว้างขึ้นหรือแคบลงตามเวลา ซูมเข้าเพื่ออ่านท่อนเร็ว ซูมออกเพื่อดูภาพรวม</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="52"/>
+        <location filename="../viewers/song_viewer_options.py" line="53"/>
+        <source>Zoom</source>
+        <translation>ซูม</translation>
     </message>
 </context>
 </TS>

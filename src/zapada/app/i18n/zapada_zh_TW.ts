@@ -414,24 +414,46 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="349"/>
-        <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation>在下方列中選擇 MIDI 或兩者，以聆聽所選音源。</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="354"/>
-        <source>Original</source>
-        <translation>原始</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="356"/>
-        <source>MIDI</source>
-        <translation>MIDI</translation>
+        <location filename="../work/panels.py" line="353"/>
+        <source>The original audio is playing.</source>
+        <translation>正在播放原始音訊。</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="358"/>
-        <source>BALANCE IN BOTH</source>
-        <translation>兩者的平衡</translation>
+        <source>ALL TRACKS</source>
+        <translation>所有音軌</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="362"/>
+        <source>Sets every track at once to its recording or to its MIDI. To choose track by track, use the MIDI button of each track in the mixer.</source>
+        <translation>一次將所有音軌設為播放其錄音或其 MIDI。若要逐一音軌選擇,請使用混音器中每條音軌的 MIDI 按鈕。</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="365"/>
+        <source>STATUS</source>
+        <translation>狀態</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="368"/>
+        <source>The MIDI of each track is rendered with the sound of its instrument the first time you ask for it.</source>
+        <translation>每條音軌的 MIDI 會在你第一次要求時,以其樂器的音色算繪。</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="386"/>
+        <source>Every track plays its recording.</source>
+        <translation>每條音軌都播放其錄音。</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="388"/>
+        <source>Every track plays as MIDI.</source>
+        <translation>每條音軌都以 MIDI 播放。</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="390"/>
+        <source>%n track(s) play as MIDI; the rest play their recording.</source>
+        <translation>
+            <numerusform>%n 條音軌以 MIDI 播放,其餘播放其錄音。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2413,53 +2435,75 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="61"/>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
+        <location filename="../viewers/song_viewer_options.py" line="66"/>
+        <location filename="../viewers/song_viewer_options.py" line="75"/>
         <source>Lanes</source>
         <translation>音道</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>One lane per piece of the kit</source>
         <translation>套鼓的每個部件一條音道</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Staff</source>
         <translation>五線譜</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>The hits on a drum staff</source>
         <translation>鼓譜上的敲擊</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <source>Lanes or Staff</source>
+        <translation>軌道或五線譜</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <source>Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a drum staff, to read them as sheet music.</source>
+        <translation>軌道為鼓組的每個部件畫一行,方便跟隨。五線譜把擊打寫在鼓譜上,讓你像讀樂譜一樣閱讀。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="76"/>
+        <location filename="../viewers/song_viewer_options.py" line="80"/>
         <source>Kit</source>
         <translation>鼓組</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="77"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>讓鼓組隨每次敲擊亮起</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="81"/>
+        <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
+        <translation>顯示一套鼓組,每次擊打時亮起。用它來學習該敲哪個部件。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>On</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="92"/>
+        <location filename="../viewers/song_viewer_options.py" line="96"/>
         <source>Pieces</source>
         <translation>部件</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="93"/>
         <source>Choose which pieces to show</source>
         <translation>選擇要顯示的部件</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="86"/>
+        <location filename="../viewers/song_viewer_options.py" line="97"/>
+        <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
+        <translation>選擇繪製鼓組的哪些部件。隱藏不需要的,以讀到更簡單的節奏型。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="99"/>
         <source>All pieces</source>
         <translation>所有部件</translation>
     </message>
@@ -4158,117 +4202,158 @@
         <translation>推合</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
-        <source>Instrument the part is read on</source>
-        <translation>該聲部所採用的樂器</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="406"/>
+        <source>Instrument</source>
+        <translation>樂器</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="407"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>用來讀取此聲部的樂器。選擇你演奏的樂器,讓指法與之相符。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="415"/>
         <source>the instrument of the part</source>
         <translation>該聲部的樂器</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="431"/>
         <source>Written</source>
         <translation>記譜音</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as written for this instrument</source>
         <translation>按該樂器的記譜方式顯示音符</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="424"/>
         <source>Concert</source>
         <translation>實際音高</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Show the note as it sounds</source>
         <translation>按實際發聲顯示音符</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="427"/>
+        <source>Written or Concert</source>
+        <translation>記譜音或實際音高</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="428"/>
+        <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
+        <translation>記譜音依此樂器演奏者讀譜的方式顯示音符。實際音高依實際發聲顯示音符。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>System {system}</source>
         <translation>{system} 系統</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="441"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>按鍵配置：{system} 系統</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <source>System</source>
+        <translation>系統</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
+        <translation>你的手風琴按鈕的排列方式。選擇與你的樂器相符的系統。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the button system</source>
         <translation>按鍵系統</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n 排</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>%n 排按鍵的鍵盤</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="456"/>
+        <source>Rows</source>
+        <translation>排數</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="457"/>
+        <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
+        <translation>你的鍵盤有多少排按鈕。選擇與你的樂器相符的數量。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="460"/>
         <source>the number of rows</source>
         <translation>排數</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="465"/>
         <source>Rings</source>
         <translation>光環</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings that shrink onto the button about to be pressed</source>
-        <translation>光環向即將按下的按鍵收縮</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="466"/>
+        <source>Draws a ring that shrinks onto the button about to be pressed. Use it to get ready before each note.</source>
+        <translation>畫出一個圓環,收縮到即將按下的按鈕上。用它在每個音符前做好準備。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="476"/>
+        <source>Key</source>
+        <translation>調</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="477"/>
+        <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
+        <translation>你的口琴的調。保持自動,以使用最適合這首歌的調。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
         <source>rings off</source>
         <translation>光環已關閉</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
-        <source>Key of the harmonica</source>
-        <translation>口琴調性</translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="485"/>
         <source>the suggested key</source>
         <translation>建議的調</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
         <source>Auto ({key})</source>
         <translation>自動（{key}）</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="676"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>根據音區建議的樂器：{instrument}（計算得出，可能有誤）</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="679"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>建議使用 {key} 調口琴（計算得出，可能有誤）</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="682"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>八度移位 {octaves:+d}：有些音不在此樂器的音域內</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="685"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n 個音沒有指法</numerusform>
@@ -4368,11 +4453,27 @@
     </message>
 </context>
 <context>
+    <name>HelpButton</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="148"/>
+        <source>What each control of this bar does</source>
+        <translation>此列中每個控制項的作用</translation>
+    </message>
+</context>
+<context>
     <name>HelpDialog</name>
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
         <translation>鍵盤快速鍵</translation>
+    </message>
+</context>
+<context>
+    <name>HelpPopover</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="121"/>
+        <source>What each control does</source>
+        <translation>每個控制項的作用</translation>
     </message>
 </context>
 <context>
@@ -4655,64 +4756,77 @@
     </message>
 </context>
 <context>
-    <name>KaraokeSettingsDialog</name>
+    <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="272"/>
-        <source>Sung part of the line</source>
-        <translation>該行已唱的部分</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
-        <source>Not sung yet</source>
-        <translation>尚未唱到</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
-        <source>Lines already sung</source>
-        <translation>已唱過的行</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
-        <source>Next lines</source>
-        <translation>接下來的行</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
-        <source>Background</source>
-        <translation>背景</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="324"/>
+        <location filename="../viewers/song_viewer_options.py" line="293"/>
         <source>Karaoke settings</source>
         <translation>卡拉 OK 設定</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="329"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
+        <translation>變更歌詞的顏色和大小。卡拉 OK 難以閱讀時使用。</translation>
+    </message>
+</context>
+<context>
+    <name>KaraokeSettingsDialog</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <source>Sung part of the line</source>
+        <translation>該行已唱的部分</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <source>Not sung yet</source>
+        <translation>尚未唱到</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <source>Lines already sung</source>
+        <translation>已唱過的行</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <source>Next lines</source>
+        <translation>接下來的行</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <source>Background</source>
+        <translation>背景</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <source>Karaoke settings</source>
+        <translation>卡拉 OK 設定</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Lines before the current one</source>
         <translation>目前行之前的行數</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Lines after the current one</source>
         <translation>目前行之後的行數</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Size of the current line</source>
         <translation>目前行的大小</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="363"/>
         <source>Size of the other lines</source>
         <translation>其他行的大小</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="391"/>
         <source>Reset</source>
         <translation>重設</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="392"/>
         <source>Back to the factory values</source>
         <translation>恢復原廠值</translation>
     </message>
@@ -4904,34 +5018,29 @@
 <context>
     <name>KeyboardStrip</name>
     <message>
-        <location filename="../work/video_frame.py" line="215"/>
+        <location filename="../work/video_frame.py" line="214"/>
         <source>Full width</source>
         <translation>全寬</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="216"/>
+        <location filename="../work/video_frame.py" line="215"/>
         <source>Manual alignment</source>
         <translation>手動對齊</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="227"/>
+        <location filename="../work/video_frame.py" line="226"/>
         <source>Align keyboard</source>
         <translation>對齊鍵盤</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="232"/>
+        <location filename="../work/video_frame.py" line="231"/>
         <source>Reset alignment</source>
         <translation>重設對齊</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="234"/>
+        <location filename="../work/video_frame.py" line="233"/>
         <source>Keyboard options</source>
         <translation>鍵盤選項</translation>
-    </message>
-    <message>
-        <location filename="../work/video_frame.py" line="239"/>
-        <source>Hide the keyboard</source>
-        <translation>隱藏鍵盤</translation>
     </message>
 </context>
 <context>
@@ -5683,70 +5792,65 @@
 <context>
     <name>Listening</name>
     <message>
-        <location filename="../player/listening.py" line="23"/>
+        <location filename="../player/listening.py" line="22"/>
         <source>Original</source>
         <translation>原始</translation>
     </message>
     <message>
-        <location filename="../player/listening.py" line="24"/>
+        <location filename="../player/listening.py" line="23"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
-    </message>
-    <message>
-        <location filename="../player/listening.py" line="25"/>
-        <source>Both</source>
-        <translation>兩者</translation>
     </message>
 </context>
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="178"/>
+        <location filename="../work/panels.py" line="180"/>
         <source>Save current loop</source>
         <translation>儲存目前的循環</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="179"/>
+        <location filename="../work/panels.py" line="181"/>
         <source>Save the current A-B loop with a name</source>
         <translation>為目前的 A-B 循環命名並儲存</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="182"/>
+        <location filename="../work/panels.py" line="184"/>
         <source>Play</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="183"/>
+        <location filename="../work/panels.py" line="185"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="184"/>
+        <location filename="../work/panels.py" line="186"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="188"/>
+        <location filename="../work/panels.py" line="190"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
         <translation>沒有已儲存的循環。請設定 A 和 B {keys}，然後儲存在這裡。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="214"/>
+        <location filename="../work/panels.py" line="216"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} 至 {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="216"/>
+        <location filename="../work/panels.py" line="218"/>
         <source>(untitled)</source>
         <translation>（未命名）</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Rename loop</source>
         <translation>重新命名循環</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Name:</source>
         <translation>名稱：</translation>
     </message>
@@ -6359,72 +6463,72 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="81"/>
+        <location filename="../work/panels.py" line="83"/>
         <source>Add here</source>
         <translation>在此新增</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="82"/>
+        <location filename="../work/panels.py" line="84"/>
         <source>Marker at the current position</source>
         <translation>目前位置的標記</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="84"/>
+        <location filename="../work/panels.py" line="86"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="85"/>
+        <location filename="../work/panels.py" line="87"/>
         <source>Delete</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="88"/>
+        <location filename="../work/panels.py" line="90"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>還沒有標記。播放時按 M 即可新增一個。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="97"/>
+        <location filename="../work/panels.py" line="99"/>
         <source>Double click a marker to jump to it.</source>
         <translation>按兩下標記即可跳轉。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="99"/>
+        <location filename="../work/panels.py" line="101"/>
         <source>BARS</source>
         <translation>小節</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
-        <location filename="../work/panels.py" line="160"/>
+        <location filename="../work/panels.py" line="104"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>Clear bars</source>
         <translation>清除小節</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
+        <location filename="../work/panels.py" line="104"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>刪除所有已標記的小節（B 標記一個，Shift+B 復原）</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="118"/>
+        <location filename="../work/panels.py" line="120"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>已標記 %n 個小節</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="163"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>要刪除這 %n 個已標記的小節嗎？</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Rename marker</source>
         <translation>重新命名標記</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Name:</source>
         <translation>名稱：</translation>
     </message>
@@ -6432,42 +6536,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="384"/>
+        <location filename="../mixer/mix_view.py" line="388"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>此作品只有一條音軌：請在「作品」面板中分離樂器，以使用混音器和跟奏。</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="409"/>
+        <location filename="../mixer/mix_view.py" line="413"/>
         <source>Choose your part first.</source>
         <translation>請先選擇你的聲部。</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="460"/>
+        <location filename="../mixer/mix_view.py" line="464"/>
         <source>Mixer change undone</source>
         <translation>已復原混音器變更</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="466"/>
+        <location filename="../mixer/mix_view.py" line="470"/>
         <source>Mixer change redone</source>
         <translation>已重做混音器變更</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="483"/>
+        <location filename="../mixer/mix_view.py" line="487"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>「最佳化」針對已錄製的音軌：請切換到「原始」才能使用。</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="486"/>
+        <location filename="../mixer/mix_view.py" line="490"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>沒有可最佳化的內容：正在播放原始錄音。</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="488"/>
+        <location filename="../mixer/mix_view.py" line="492"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>音軌仍在載入：請稍後再試「最佳化」。</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="494"/>
+        <location filename="../mixer/mix_view.py" line="498"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>混音已改變：最佳化後的檔案已不再相符。</translation>
     </message>
@@ -6574,82 +6678,82 @@
         <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="199"/>
         <source>flat</source>
         <translation>平直</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="229"/>
+        <location filename="../mixer/mixer_dock.py" line="237"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="230"/>
+        <location filename="../mixer/mixer_dock.py" line="238"/>
         <source>Equalizer of this track</source>
         <translation>此音軌的等化器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Low</source>
         <translation>低頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Mid</source>
         <translation>中頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>Mid Hz</source>
         <translation>中頻 Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>High</source>
         <translation>高頻</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
+        <location filename="../mixer/mixer_dock.py" line="241"/>
         <source>High-pass</source>
         <translation>高通</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="339"/>
+        <location filename="../mixer/mixer_dock.py" line="351"/>
         <source>Master</source>
         <translation>主控</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="343"/>
+        <location filename="../mixer/mixer_dock.py" line="355"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="379"/>
+        <location filename="../mixer/mixer_dock.py" line="392"/>
         <source>Close the mixer</source>
         <translation>關閉混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="396"/>
+        <location filename="../mixer/mixer_dock.py" line="409"/>
         <source>Metronome</source>
         <translation>節拍器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="426"/>
+        <location filename="../mixer/mixer_dock.py" line="439"/>
         <source>restored</source>
         <translation>已還原</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="430"/>
+        <location filename="../mixer/mixer_dock.py" line="443"/>
         <source>Mixer</source>
         <translation>混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Restore the mixer</source>
         <translation>還原混音器</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Maximize the mixer</source>
         <translation>最大化混音器</translation>
     </message>
@@ -6657,25 +6761,25 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="145"/>
+        <location filename="../mixer/mixer_dock.py" line="149"/>
         <location filename="../mixer/multitrack_view.py" line="118"/>
         <source>Open</source>
         <translation>開啟</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="224"/>
+        <location filename="../mixer/mixer_dock.py" line="232"/>
         <location filename="../mixer/multitrack_view.py" line="201"/>
         <source>I play</source>
         <translation>我來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="225"/>
+        <location filename="../mixer/mixer_dock.py" line="233"/>
         <location filename="../mixer/multitrack_view.py" line="202"/>
         <source>I play this part</source>
         <translation>我來彈這個聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="227"/>
+        <location filename="../mixer/mixer_dock.py" line="235"/>
         <location filename="../mixer/multitrack_view.py" line="206"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>在其檢視器中開啟（按兩下音道）</translation>
@@ -7033,17 +7137,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="375"/>
+        <location filename="../viewers/note_choice_options.py" line="383"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>正在以 {engine} 轉寫 {part}：請在「任務」面板中查看進度</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="397"/>
+        <location filename="../viewers/note_choice_options.py" line="405"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>無法變更該聲部的音符：{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="430"/>
+        <location filename="../viewers/note_choice_options.py" line="438"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>在檢視器中開啟單獨轉寫的聲部，即可調整其音符</translation>
     </message>
@@ -7051,127 +7155,140 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="104"/>
+        <location filename="../viewers/note_choice_options.py" line="105"/>
         <source>{engine} (recommended)</source>
         <translation>{engine}（建議）</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="106"/>
+        <location filename="../viewers/note_choice_options.py" line="107"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine}（轉寫）</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="130"/>
+        <location filename="../viewers/note_choice_options.py" line="131"/>
+        <location filename="../viewers/note_choice_options.py" line="143"/>
         <source>Sensitivity</source>
         <translation>靈敏度</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
-        <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation>往右顯示更多音符，往左隱藏存疑的音符（幽靈音）；0 為實測的切點</translation>
+        <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
+        <translation>保留多少音符。向右滑動顯示更多音符,向左滑動隱藏可疑的音符(幽靈音符)。0 是為此聲部量測到的門檻。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="155"/>
+        <location filename="../viewers/note_choice_options.py" line="162"/>
+        <source>The engine that turned the audio into notes. Try another if these notes are wrong; one marked (transcribe) is transcribed in the Jobs panel.</source>
+        <translation>將音訊轉成音符的引擎。如果這些音符不對,可以試試別的;標有(轉錄)的會在工作面板中轉錄。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="177"/>
+        <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
+        <translation>重新轉錄此聲部,以便用靈敏度和引擎調整其音符。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="159"/>
+        <location filename="../viewers/note_choice_options.py" line="164"/>
         <source>Engine</source>
         <translation>引擎</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="159"/>
-        <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation>轉寫音符所用的引擎；標有（轉寫）的會在「任務」面板中轉寫</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="168"/>
+        <location filename="../viewers/note_choice_options.py" line="174"/>
         <source>the recommended engine</source>
         <translation>建議的引擎</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="169"/>
+        <location filename="../viewers/note_choice_options.py" line="175"/>
+        <location filename="../viewers/note_choice_options.py" line="176"/>
         <source>Transcribe again</source>
         <translation>重新轉寫</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="170"/>
-        <source>Transcribe this part again to adjust its notes</source>
-        <translation>重新轉寫此聲部以調整其音符</translation>
     </message>
 </context>
 <context>
     <name>NotesModeOptions</name>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
+        <location filename="../viewers/notes_modes.py" line="21"/>
         <source>Roll</source>
         <translation>捲簾</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
+        <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Tab</source>
         <translation>TAB</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Strum</source>
         <translation>掃弦</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
+        <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Chips</source>
         <translation>色塊</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="27"/>
+        <location filename="../viewers/notes_modes.py" line="28"/>
         <source>Holes</source>
         <translation>孔位</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
+        <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Buttons</source>
         <translation>按鍵</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Lanes</source>
         <translation>音道</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Bars</source>
         <translation>長條</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="49"/>
-        <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation>音符的繪製方式：檢視器自己的方式，或鋼琴捲簾</translation>
+        <location filename="../viewers/notes_modes.py" line="50"/>
+        <source>The notes drawn the way this viewer does it</source>
+        <translation>以此檢視器自己的方式繪製的音符</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="51"/>
+        <location filename="../viewers/notes_modes.py" line="53"/>
+        <source>The notes as a piano roll that moves sideways</source>
+        <translation>以橫向移動的鋼琴捲簾顯示音符</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="56"/>
+        <source>The notes as a piano roll that falls toward the instrument</source>
+        <translation>以朝樂器落下的鋼琴捲簾顯示音符</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="60"/>
+        <source>How the notes are drawn</source>
+        <translation>音符的繪製方式</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="61"/>
+        <source>Choose the drawing of this viewer, or the piano roll in Scroll (moves sideways) or Falling (drops toward the instrument). Use the roll if you read notes better there.</source>
+        <translation>選擇此檢視器的繪製方式,或選擇捲動(橫向移動)或下落(朝樂器落下)的鋼琴捲簾。如果在捲簾中讀得更清楚,就用捲簾。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Scroll</source>
         <translation>捲動</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="52"/>
-        <source>Piano roll scrolling sideways</source>
-        <translation>鋼琴捲簾向旁邊捲動</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="53"/>
+        <location filename="../viewers/notes_modes.py" line="55"/>
         <source>Falling</source>
         <translation>落下</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="54"/>
-        <source>Piano roll falling toward the instrument</source>
-        <translation>鋼琴捲簾向樂器落下</translation>
     </message>
 </context>
 <context>
@@ -7185,6 +7302,41 @@
         <location filename="../viewers/score/notes_view.py" line="140"/>
         <source>Use {key}</source>
         <translation>使用 {key}</translation>
+    </message>
+</context>
+<context>
+    <name>PianoPartsOptions</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="584"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Keyboard</source>
+        <translation>鍵盤</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="585"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Note roll</source>
+        <translation>音符捲簾</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="595"/>
+        <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
+        <translation>顯示或隱藏鋼琴鍵盤。用它查看哪些琴鍵在發聲。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="596"/>
+        <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
+        <translation>顯示或隱藏音符及其選項列。用它跟隨即將到來的音符。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="600"/>
+        <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
+        <translation>鍵盤是僅剩的部分,因此保持開啟。顯示音符後才能隱藏它。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="602"/>
+        <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
+        <translation>音符是僅剩的部分,因此保持開啟。顯示鍵盤後才能隱藏它。</translation>
     </message>
 </context>
 <context>
@@ -7829,63 +7981,63 @@
     </message>
     <message>
         <location filename="../player/click_control.py" line="116"/>
-        <location filename="../player/controller.py" line="338"/>
-        <location filename="../player/controller.py" line="470"/>
-        <location filename="../player/controller.py" line="480"/>
+        <location filename="../player/controller.py" line="336"/>
+        <location filename="../player/controller.py" line="468"/>
+        <location filename="../player/controller.py" line="478"/>
         <source>Could not play: {error}</source>
         <translation>無法播放：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="290"/>
-        <location filename="../player/controller.py" line="298"/>
+        <location filename="../player/controller.py" line="288"/>
+        <location filename="../player/controller.py" line="296"/>
         <source>Could not load the video: {error}</source>
         <translation>無法載入影片：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="330"/>
-        <location filename="../player/controller.py" line="335"/>
+        <location filename="../player/controller.py" line="328"/>
+        <location filename="../player/controller.py" line="333"/>
         <source>Could not pause: {error}</source>
         <translation>無法暫停：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="353"/>
-        <location filename="../player/mix_control.py" line="763"/>
+        <location filename="../player/controller.py" line="351"/>
+        <location filename="../player/mix_control.py" line="836"/>
         <source>Could not seek: {error}</source>
         <translation>無法跳轉：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="368"/>
+        <location filename="../player/controller.py" line="366"/>
         <source>Could not step a frame: {error}</source>
         <translation>無法逐格前進：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="430"/>
+        <location filename="../player/controller.py" line="428"/>
         <source>Could not change the speed: {error}</source>
         <translation>無法變更速度：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="438"/>
+        <location filename="../player/controller.py" line="436"/>
         <source>Could not set the loop: {error}</source>
         <translation>無法設定循環：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="523"/>
+        <location filename="../player/controller.py" line="521"/>
         <source>Could not add the transcription: {error}</source>
         <translation>無法新增轉寫：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="563"/>
-        <location filename="../player/controller.py" line="577"/>
+        <location filename="../player/controller.py" line="558"/>
+        <location filename="../player/controller.py" line="572"/>
         <source>Could not change what you hear: {error}</source>
         <translation>無法變更你聽到的內容：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="592"/>
+        <location filename="../player/controller.py" line="587"/>
         <source>Could not change the volume: {error}</source>
         <translation>無法變更音量：{error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="613"/>
+        <location filename="../player/controller.py" line="608"/>
         <source>Could not mute: {error}</source>
         <translation>無法靜音：{error}</translation>
     </message>
@@ -7893,62 +8045,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="275"/>
+        <location filename="../work/panels.py" line="277"/>
         <source>Starting speed</source>
         <translation>起始速度</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="276"/>
+        <location filename="../work/panels.py" line="278"/>
         <source>Increase each time</source>
         <translation>每次增加</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="277"/>
+        <location filename="../work/panels.py" line="279"/>
         <source>Repetitions per step</source>
         <translation>每階重複次數</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="282"/>
+        <location filename="../work/panels.py" line="284"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>漸進式練習</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="284"/>
+        <location filename="../work/panels.py" line="286"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>每循環 N 遍，速度提高一階，直到 100 %。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="318"/>
+        <location filename="../work/panels.py" line="320"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>請先設定 A-B 循環（按 L 鍵兩次），或選擇一個已儲存的循環。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Stop practice  (P)</source>
         <translation>停止練習  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Start practice  (P)</source>
         <translation>開始練習  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="326"/>
+        <location filename="../work/panels.py" line="328"/>
         <source>Ready to start.</source>
         <translation>準備開始。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="327"/>
+        <location filename="../work/panels.py" line="329"/>
         <source>Set an A-B loop {keys} and start.</source>
         <translation>設定 A-B 循環 {keys} 然後開始。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="330"/>
+        <location filename="../work/panels.py" line="332"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>練習結束：你已在 100 % 速度下完成所有重複。</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="334"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>速度 {speed} %  ·  第 {current} / {total} 次重複</translation>
     </message>
@@ -8205,113 +8357,219 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="153"/>
+        <location filename="../work/stage_bars.py" line="154"/>
+        <location filename="../work/stage_bars.py" line="267"/>
         <source>Compare</source>
         <translation>比較</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="156"/>
-        <location filename="../work/stage_bars.py" line="223"/>
+        <location filename="../work/stage_bars.py" line="157"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="272"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="159"/>
+        <location filename="../work/stage_bars.py" line="160"/>
+        <location filename="../work/stage_bars.py" line="275"/>
         <source>Fingers</source>
         <translation>手指</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="161"/>
+        <location filename="../work/stage_bars.py" line="162"/>
+        <location filename="../work/stage_bars.py" line="279"/>
         <source>Spectrogram</source>
         <translation>頻譜圖</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="167"/>
+        <location filename="../work/stage_bars.py" line="168"/>
+        <location filename="../work/stage_bars.py" line="282"/>
         <source>Spectrogram opacity</source>
         <translation>頻譜圖不透明度</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="172"/>
+        <location filename="../work/stage_bars.py" line="173"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>頻譜圖顯示哪個音訊：混音或某一條分離出的音軌（第一次選擇時才會計算）</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="177"/>
+        <location filename="../work/stage_bars.py" line="178"/>
         <source>Scroll</source>
         <translation>捲動</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="178"/>
+        <location filename="../work/stage_bars.py" line="179"/>
+        <source>Notes move sideways, above the keyboard</source>
+        <translation>音符在鍵盤上方橫向移動</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="180"/>
         <source>Falling</source>
         <translation>落下</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
+        <source>Notes fall onto the keyboard</source>
+        <translation>音符落到鍵盤上</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="183"/>
+        <location filename="../work/stage_bars.py" line="292"/>
         <source>Lookahead</source>
         <translation>預視</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="186"/>
+        <location filename="../work/stage_bars.py" line="188"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>即將到來的音符的秒數  （在音符上按 Ctrl+滾輪）</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="192"/>
+        <location filename="../work/stage_bars.py" line="287"/>
         <source>Score</source>
         <translation>樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="191"/>
+        <location filename="../work/stage_bars.py" line="193"/>
         <source>View or export the score of this work</source>
         <translation>檢視或匯出此作品的樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="195"/>
+        <location filename="../work/stage_bars.py" line="197"/>
         <source>View score</source>
         <translation>檢視樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
+        <location filename="../work/stage_bars.py" line="203"/>
         <source>Export {format}...</source>
         <translation>匯出 {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="209"/>
+        <location filename="../work/stage_bars.py" line="211"/>
         <source>Statistics bar</source>
         <translation>統計列</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="212"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>音符下方的音符數、雙手、音域和時長</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="214"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Notes options</source>
         <translation>音符選項</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="217"/>
-        <source>Hide the notes</source>
-        <translation>隱藏音符</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="244"/>
+        <location filename="../work/stage_bars.py" line="246"/>
         <source>shown</source>
         <translation>顯示中</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="246"/>
+        <location filename="../work/stage_bars.py" line="248"/>
         <source>hidden</source>
         <translation>已隱藏</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="251"/>
         <source>Statistics bar shown</source>
         <translation>統計列已顯示</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="262"/>
+        <location filename="../work/stage_bars.py" line="264"/>
+        <source>Notes source</source>
+        <translation>音符來源</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="265"/>
+        <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
+        <translation>音符來自哪一份轉錄。如果某個來源的音符看起來不對,或想聽看另一個版本,就更換它。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="268"/>
+        <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
+        <translation>在第一組音符上方再畫一組音符。用它查看兩個來源在哪裡一致、哪裡不同。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="270"/>
+        <source>Compare with</source>
+        <translation>比較對象</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="271"/>
+        <source>The second set of notes to compare against. It works while Compare is on.</source>
+        <translation>用於比較的第二組音符。比較開啟時生效。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
+        <translation>顯示或隱藏音符。關閉後只看頻譜圖。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="276"/>
+        <location filename="../work/stage_bars.py" line="308"/>
+        <source>Writes the finger number on each note. It needs each note to have a hand.</source>
+        <translation>在每個音符上寫出手指編號。需要每個音符都有指定的手。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="280"/>
+        <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
+        <translation>為音符後面的聲音上色:越亮越大聲。用它對照你聽到的核對音符。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="283"/>
+        <source>How strong the spectrogram looks over the notes.</source>
+        <translation>頻譜圖在音符上方顯示的強度。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="284"/>
+        <source>Spectrogram audio</source>
+        <translation>頻譜圖音訊</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
+        <translation>頻譜圖顯示哪個音訊:混音或某條分離出的音軌。音軌在你首次選擇時計算。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="288"/>
+        <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
+        <translation>開啟此作品的樂譜,或匯出為 PDF、MusicXML 或 MIDI。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="289"/>
+        <source>Scroll or Falling</source>
+        <translation>捲動或下落</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="290"/>
+        <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
+        <translation>捲動讓音符在鍵盤條上方橫向移動。下落讓它們落到鍵盤上,就像教學影片。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="293"/>
+        <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
+        <translation>下落顯示多少秒的即將到來的音符。秒數越多看得越遠,但音符越小。在音符上按 Ctrl 加滾輪效果相同。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="295"/>
+        <location filename="../work/stage_bars.py" line="298"/>
+        <source>Zoom</source>
+        <translation>縮放</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="299"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>在時間上加寬或縮窄音符。放大以讀取快速樂句,縮小以看全貌。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="302"/>
+        <source>More options of the notes, such as the statistics bar under them.</source>
+        <translation>音符的更多選項,例如其下方的統計列。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="306"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>音符尚未指定左右手，因此沒有可顯示的手指。請選取音符，然後按 1（左手）或 2（右手）。</translation>
     </message>
@@ -8648,22 +8906,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="54"/>
+        <location filename="../work/stage_bars.py" line="56"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="55"/>
+        <location filename="../work/stage_bars.py" line="57"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="56"/>
+        <location filename="../work/stage_bars.py" line="58"/>
         <source>Swap</source>
         <translation>對調</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="86"/>
+        <location filename="../work/stage_bars.py" line="88"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>已選 %n 個（左手 {left}、右手 {right}）</numerusform>
@@ -10010,52 +10268,52 @@ Existing works are not moved.</source>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="229"/>
-        <location filename="../viewers/song_viewer_options.py" line="234"/>
+        <location filename="../viewers/song_viewer_options.py" line="254"/>
+        <location filename="../viewers/song_viewer_options.py" line="262"/>
         <source>Written</source>
         <translation>記譜音</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
         <source>Concert</source>
         <translation>實際音高</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="241"/>
-        <location filename="../viewers/song_viewer_options.py" line="246"/>
-        <source>This instrument sounds as written</source>
-        <translation>此樂器的發聲與記譜相同</translation>
+        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <source>Written or Concert</source>
+        <translation>記譜音或實際音高</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <source>The notes as the player of this instrument reads them</source>
-        <translation>依此樂器演奏者的讀譜方式顯示音符</translation>
+        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
+        <translation>適用於發聲比記譜更高或更低的樂器,例如單簧管。記譜音顯示演奏者讀到的內容;實際音高顯示實際發聲的音符。</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
-        <source>The notes as they sound (concert pitch)</source>
-        <translation>依實際發聲顯示音符（實音）</translation>
+        <location filename="../viewers/song_viewer_options.py" line="269"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <source>This instrument sounds as written, so Written and Concert look the same.</source>
+        <translation>此樂器依記譜發聲,因此記譜音和實際音高看起來相同。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <source>Written: the notes as the player of this instrument reads them.</source>
+        <translation>記譜音:依此樂器演奏者讀譜方式顯示的音符。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <source>Concert: the notes as they sound, in concert pitch.</source>
+        <translation>實際音高:依實際發聲顯示的音符,即音樂會音高。</translation>
     </message>
 </context>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="166"/>
+        <location filename="../work/stage.py" line="171"/>
         <source>Show the video</source>
         <translation>顯示影片</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="167"/>
-        <source>Show the keyboard</source>
-        <translation>顯示鍵盤</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="168"/>
-        <source>Show the notes</source>
-        <translation>顯示音符</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="170"/>
+        <location filename="../work/stage.py" line="172"/>
         <source>Show a viewer</source>
         <translation>顯示檢視器</translation>
     </message>
@@ -10667,134 +10925,185 @@ Existing works are not moved.</source>
 <context>
     <name>StringViewerOptions</name>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
-        <source>Instrument the part is read on</source>
-        <translation>該聲部所採用的樂器</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Tuning</source>
         <translation>調弦</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
-        <source>Capo: moves the whole neck</source>
-        <translation>變調夾：移動整個琴頸</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="163"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Suggest capo</source>
         <translation>建議變調夾</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
-        <source>Where on the neck the fingering is built</source>
-        <translation>指法所建立在琴頸的位置</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="177"/>
         <source>Fingers</source>
         <translation>手指</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
-        <source>Finger in each dot</source>
-        <translation>每個點上的手指</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
-        <source>Note name in each dot</source>
-        <translation>每個點上的音名</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
         <source>Intervals</source>
         <translation>音程</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
-        <source>Degree in the chord in each dot</source>
-        <translation>每個點上和弦中的級數</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="189"/>
         <source>Strum</source>
         <translation>掃弦</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
-        <source>Suggested strumming</source>
-        <translation>建議的掃弦方式</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="191"/>
         <source>Tablature</source>
         <translation>TAB 譜</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
-        <source>Tablature lane</source>
-        <translation>TAB 譜音道</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="199"/>
         <source>Strumming pattern</source>
         <translation>掃弦節奏型</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
-        <source>Compact: only the neck</source>
-        <translation>精簡：只顯示琴頸</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="137"/>
+        <source>Instrument</source>
+        <translation>樂器</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
-        <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation>建議能讓歌曲中最多和弦使用空弦把位的變調夾品位。如果尚未辨識和弦，會先從音訊中辨識。</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="138"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>用來讀取此聲部的樂器。選擇你演奏的樂器,讓指法與之相符。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="146"/>
+        <source>How the strings are tuned. Change it if your instrument is tuned differently, for example a lower tuning.</source>
+        <translation>琴弦的定弦方式。如果你的樂器定弦不同,例如更低,請變更。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="152"/>
+        <source>Capo</source>
+        <translation>變調夾</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="153"/>
+        <source>The fret where the capo clamps the strings. It moves the whole neck, so the shapes get easier or harder.</source>
+        <translation>變調夾夾住琴弦的品位。它會移動整個琴頸,讓和弦更容易或更難按。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="170"/>
+        <source>Position</source>
+        <translation>把位</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <source>Where on the neck the fingering is built. Leave it on automatic, or pick a position to play the part higher up the neck.</source>
+        <translation>指法建立在琴頸的哪個位置。保持自動,或選擇一個把位,在琴頸更高處演奏此聲部。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="178"/>
+        <source>Writes the finger to use inside each dot</source>
+        <translation>在每個圓點內寫出要用的手指</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="180"/>
+        <source>Writes the name of the note inside each dot</source>
+        <translation>在每個圓點內寫出音名</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
+        <source>Writes the degree in the chord inside each dot</source>
+        <translation>在每個圓點內寫出和弦中的音級</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
+        <source>Dot labels</source>
+        <translation>圓點標籤</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="186"/>
+        <source>What is written inside each dot of the neck: the finger, the note name or, for chords, the interval. Use Fingers to learn the shape, Notes to learn the neck.</source>
+        <translation>琴頸每個圓點內寫的內容:手指、音名,對和弦則是音程。用手指來學習指型,用音符來學習琴頸。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="190"/>
+        <source>Shows the suggested strumming under the neck</source>
+        <translation>在琴頸下方顯示建議的掃弦</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="192"/>
+        <source>Shows the tablature under the neck</source>
+        <translation>在琴頸下方顯示指法譜</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="194"/>
+        <source>Strum or Tablature</source>
+        <translation>掃弦或指法譜</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="195"/>
+        <source>What runs under the neck: the strumming to play with the chords, or the tablature of the notes.</source>
+        <translation>琴頸下方顯示的內容:搭配和弦演奏的掃弦,或音符的指法譜。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="200"/>
+        <source>How the chords are strummed. Use the suggested pattern, or keep it simple with down strokes only.</source>
+        <translation>和弦的掃法。使用建議的節奏型,或保持簡單,只用下掃。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="206"/>
+        <source>Compact</source>
+        <translation>精簡</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="207"/>
+        <source>Shows only the neck, without the lane below it. Use it when the viewer is short of room.</source>
+        <translation>只顯示琴頸,不顯示其下的軌道。檢視器空間不足時使用。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="228"/>
+        <source>Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
+        <translation>建議讓這首歌最多和弦保持開放指型的變調夾品位。如果尚未辨識和弦,會先從音訊中辨識。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>變調夾 {fret} 品：{shapes}（%n 個和弦中有 {open} 個為空弦把位）</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="252"/>
         <source>No capo</source>
         <translation>不用變調夾</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
         <source>Capo {fret}</source>
         <translation>變調夾 {fret} 品</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="259"/>
         <source>Automatic position</source>
         <translation>自動把位</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="265"/>
         <source>Position {fret}</source>
         <translation>把位 {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Suggested pattern</source>
         <translation>建議的節奏型</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down only</source>
         <translation>只下刷</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down and up</source>
         <translation>下刷與上刷</translation>
     </message>
@@ -10802,9 +11111,14 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <source>Instrument the part is read on</source>
-        <translation>該聲部所採用的樂器</translation>
+        <location filename="../work/stage_bars.py" line="632"/>
+        <source>Instrument</source>
+        <translation>樂器</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="633"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>用來讀取此聲部的樂器。選擇你演奏的樂器,讓指法與之相符。</translation>
     </message>
 </context>
 <context>
@@ -11118,17 +11432,17 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="258"/>
+        <location filename="../mixer/tracks_panel.py" line="276"/>
         <source>Show or hide the instruments found in Other</source>
         <translation>顯示或隱藏在「其他」中找到的樂器</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/tracks_panel.py" line="277"/>
         <source>Show or hide its pieces</source>
         <translation>顯示或隱藏其組成部分</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="281"/>
         <source>I play</source>
         <translation>我來彈</translation>
     </message>
@@ -11136,7 +11450,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="135"/>
+        <location filename="../mixer/tracks_panel.py" line="136"/>
         <source>Volume: {percent} %</source>
         <translation>音量：{percent} %</translation>
     </message>
@@ -11264,248 +11578,265 @@ Click to try again.</source>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
-        <location filename="../mixer/mixer_dock.py" line="119"/>
+        <location filename="../mixer/mixer_dock.py" line="121"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
-        <location filename="../mixer/tracks_panel.py" line="198"/>
+        <location filename="../mixer/tracks_panel.py" line="208"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="56"/>
-        <location filename="../mixer/mixer_dock.py" line="185"/>
-        <location filename="../mixer/mixer_dock.py" line="187"/>
-        <location filename="../mixer/mixer_dock.py" line="189"/>
+        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="193"/>
+        <location filename="../mixer/mixer_dock.py" line="195"/>
         <location filename="../mixer/multitrack_view.py" line="180"/>
         <location filename="../mixer/multitrack_view.py" line="182"/>
         <location filename="../mixer/multitrack_view.py" line="184"/>
-        <location filename="../mixer/tracks_panel.py" line="250"/>
-        <location filename="../mixer/tracks_panel.py" line="252"/>
+        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <source>off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="120"/>
+        <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="127"/>
-        <location filename="../mixer/tracks_panel.py" line="199"/>
+        <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>Mute this track</source>
         <translation>將此音軌靜音</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="121"/>
+        <location filename="../mixer/mixer_dock.py" line="123"/>
         <location filename="../mixer/multitrack_view.py" line="128"/>
-        <location filename="../mixer/tracks_panel.py" line="200"/>
+        <location filename="../mixer/tracks_panel.py" line="210"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="122"/>
+        <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="129"/>
-        <location filename="../mixer/tracks_panel.py" line="201"/>
+        <location filename="../mixer/tracks_panel.py" line="211"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>獨奏：只聽見被獨奏的音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="209"/>
+        <location filename="../mixer/mixer_dock.py" line="197"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
+        <source>Original</source>
+        <translation>原始</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="153"/>
+        <source>MIDI</source>
+        <comment>track source</comment>
+        <translation>MIDI</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="154"/>
+        <source>Play this track as MIDI instead of its recording</source>
+        <translation>以 MIDI 播放此音軌,而不是其錄音</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="220"/>
         <source>What was found in Other</source>
         <translation>在「其他」中找到的內容</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="345"/>
-        <location filename="../mixer/tracks_panel.py" line="355"/>
+        <location filename="../mixer/tracks_panel.py" line="365"/>
+        <location filename="../mixer/tracks_panel.py" line="375"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="346"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>所有聲音都播放：原始錄音，「跟奏」為關閉</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="349"/>
+        <location filename="../mixer/tracks_panel.py" line="369"/>
         <source>Without my part</source>
         <translation>沒有我的聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="351"/>
+        <location filename="../mixer/tracks_panel.py" line="371"/>
         <source>Only my part</source>
         <translation>只有我的聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="371"/>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Optimize</source>
         <translation>最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="432"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>開啟「跟奏」：你的聲部會靜音，讓你自己來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="413"/>
+        <location filename="../mixer/tracks_panel.py" line="433"/>
         <source>Only your part sounds, to learn it</source>
         <translation>只播放你的聲部，方便學習</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="527"/>
-        <location filename="../mixer/tracks_panel.py" line="528"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Confirm: it is {name}</source>
         <translation>確認：它是 {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="531"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Remove: leave it inside {track}</source>
         <translation>移除：保留在 {track} 裡</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="532"/>
+        <location filename="../mixer/tracks_panel.py" line="553"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>移除 {name}：保留在 {track} 裡</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="536"/>
+        <location filename="../mixer/tracks_panel.py" line="557"/>
         <source>Return {name} to Other</source>
         <translation>將 {name} 放回「其他」</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="539"/>
+        <location filename="../mixer/tracks_panel.py" line="560"/>
         <source>Add {name} back to {track}</source>
         <translation>將 {name} 加回 {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="553"/>
+        <location filename="../mixer/tracks_panel.py" line="574"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}：它是 {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="556"/>
+        <location filename="../mixer/tracks_panel.py" line="577"/>
         <source>Recover {name}</source>
         <translation>找回 {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="579"/>
+        <location filename="../mixer/tracks_panel.py" line="600"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>將目前的混音、速度和音高算繪成檔案並播放該檔案：播放出現卡頓時請使用</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="585"/>
+        <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Low guide, {percent} %</source>
         <translation>低音導引，{percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="587"/>
+        <location filename="../mixer/tracks_panel.py" line="608"/>
         <source>Muted: you play it</source>
         <translation>已靜音：由你來彈</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="591"/>
+        <location filename="../mixer/tracks_panel.py" line="612"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n 個部分</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="593"/>
+        <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Lead and backing</source>
         <translation>主唱與和聲</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="596"/>
-        <location filename="../mixer/tracks_panel.py" line="615"/>
+        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n 種樂器</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="599"/>
+        <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>{gain} dB from Other</source>
         <translation>比「其他」多 {gain} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="603"/>
+        <location filename="../mixer/tracks_panel.py" line="624"/>
         <source>Notes ready</source>
         <translation>音符已就緒</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="611"/>
+        <location filename="../mixer/tracks_panel.py" line="632"/>
         <source>Doubtful: see below</source>
         <translation>有疑問：請見下方</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="613"/>
+        <location filename="../mixer/tracks_panel.py" line="634"/>
         <source>Not confirmed</source>
         <translation>未確認</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Recovered by you</source>
         <translation>由你找回</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="619"/>
+        <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Also in {tracks}</source>
         <translation>同時也在 {tracks} 中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="625"/>
+        <location filename="../mixer/tracks_panel.py" line="646"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>每個有音符的聲部都會以其樂器的音色播放 MIDI。每個聲部的 M、S 和音量在它的音道中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="628"/>
+        <location filename="../mixer/tracks_panel.py" line="649"/>
         <source>Playing the original recording</source>
         <translation>正在播放原始錄音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="630"/>
+        <location filename="../mixer/tracks_panel.py" line="651"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>播放各音軌的混音。每個音軌的 M、S 和音量在它的音道中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="654"/>
         <source>Playing the mix of the tracks</source>
         <translation>正在播放各音軌的混音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="657"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>即時混音中。如果播放卡頓，「最佳化」會改播放已算繪的檔案。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Optimizing...</source>
         <translation>最佳化中...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Rendering the mix to a file.</source>
         <translation>正在將混音算繪成檔案。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Optimized</source>
         <translation>已最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>正在播放已算繪的檔案：處理器得以休息。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Optimize again</source>
         <translation>重新最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Mixing live.</source>
         <translation>即時混音中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="644"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>混音、速度或音高已變更：最佳化的檔案不再相符，各音軌會改回即時混音。</translation>
     </message>
@@ -11568,12 +11899,12 @@ Click to try again.</source>
         <translation>音高與速度連動時，速度會跟隨移調。解除連動後才能自由設定。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="288"/>
+        <location filename="../player/transport.py" line="292"/>
         <source>Piano: {placement} ▾</source>
         <translation>鋼琴：{placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="290"/>
+        <location filename="../player/transport.py" line="294"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>全螢幕鍵盤：{placement}  ({keys})</translation>
     </message>
@@ -11787,44 +12118,111 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="346"/>
+        <location filename="../work/stage_bars.py" line="391"/>
+        <location filename="../work/stage_bars.py" line="459"/>
         <source>All parts</source>
         <translation>所有聲部</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="347"/>
+        <location filename="../work/stage_bars.py" line="392"/>
         <source>Back to all the parts (Escape)</source>
         <translation>回到所有聲部 (Esc)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="361"/>
+        <location filename="../work/stage_bars.py" line="406"/>
         <source>in</source>
         <translation>在</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="367"/>
+        <location filename="../work/stage_bars.py" line="412"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>將此聲部顯示為任意樂器(長笛、小提琴等)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="381"/>
+        <location filename="../work/stage_bars.py" line="426"/>
         <source>More options of this viewer</source>
         <translation>此檢視器的更多選項</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="384"/>
+        <location filename="../work/stage_bars.py" line="429"/>
+        <location filename="../work/stage_bars.py" line="470"/>
         <source>Back to my part</source>
         <translation>回到我的聲部</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="473"/>
-        <source>Close the part and go back to all of them (Escape)</source>
-        <translation>關閉此聲部並回到所有聲部 (Esc)</translation>
+        <location filename="../work/stage_bars.py" line="460"/>
+        <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
+        <translation>返回所有聲部的清單。從那裡開啟某個聲部後使用。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="474"/>
-        <source>Close this viewer</source>
-        <translation>關閉此檢視器</translation>
+        <location filename="../work/stage_bars.py" line="461"/>
+        <source>Part</source>
+        <translation>聲部</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="462"/>
+        <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
+        <translation>此檢視器顯示的聲部,例如主唱或鋼琴。按一下可查看作品的另一個聲部。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="464"/>
+        <source>Viewer</source>
+        <translation>檢視器</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="465"/>
+        <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
+        <translation>聲部的繪製方式:鋼琴、吉他琴頸、鼓、五線譜等。按一下選擇另一種檢視方式。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="467"/>
+        <source>View as</source>
+        <translation>顯示為</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="468"/>
+        <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
+        <translation>將此聲部當作另一種樂器來讀,例如把旋律當作長笛或小提琴,讓音符符合該樂器能演奏的內容。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="471"/>
+        <source>Returns to the part you play, after looking at another one.</source>
+        <translation>查看過另一個聲部後,返回你演奏的聲部。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="472"/>
+        <source>Split</source>
+        <translation>分割</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
+        <translation>同時顯示 2 個檢視器,一上一下。用它以 2 種方式跟隨同一聲部,或同時查看 2 個聲部。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="475"/>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
+        <translation>包含列中放不下的控制項。加寬視窗可查看全部。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="478"/>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="481"/>
+        <source>Closes the part and goes back to all of them (Escape).</source>
+        <translation>關閉此聲部並返回全部聲部(Esc)。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="482"/>
+        <source>Closes this viewer. You can open it again from the Viewer menu.</source>
+        <translation>關閉此檢視器。你可以從檢視器選單再次開啟。</translation>
     </message>
 </context>
 <context>
@@ -12032,276 +12430,300 @@ Click to try again.</source>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="134"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Roll</source>
         <translation>鋼琴捲簾</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>音符顯示在帶有鍵盤的音高格線上</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="137"/>
+        <location filename="../viewers/song_viewer_options.py" line="150"/>
         <source>Karaoke</source>
         <translation>卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="151"/>
         <source>The lyrics, karaoke style</source>
         <translation>歌詞，卡拉 OK 風格</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="140"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Both</source>
         <translation>兩者</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>The roll with the karaoke beside it</source>
         <translation>鋼琴捲簾，旁邊附上卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="146"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <source>Roll, Karaoke or Both</source>
+        <translation>捲簾、卡拉 OK 或兩者</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <source>Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line by line. Both shows them side by side.</source>
+        <translation>捲簾在鍵盤格線上顯示人聲的音高。卡拉 OK 逐行顯示歌詞。兩者並排顯示。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>Both with lyrics, Roll without</source>
         <translation>「兩者」含歌詞，「鋼琴捲簾」不含歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Lyrics</source>
         <translation>歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="164"/>
         <source>Show the lyrics on the bars</source>
         <translation>在音條上顯示歌詞</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="152"/>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
+        <translation>把歌詞寫在捲簾的音條上,讓你知道每個音符唱什麼。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="170"/>
+        <location filename="../viewers/song_viewer_options.py" line="179"/>
         <source>On</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
+        <location filename="../viewers/song_viewer_options.py" line="175"/>
         <source>Original curve</source>
         <translation>原唱曲線</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="172"/>
         <source>Show the pitch of the original voice</source>
         <translation>顯示原唱的音高</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="161"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
+        <translation>在音條上方畫出原唱的準確音高。用它聽出你想模仿的滑音和顫音。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="182"/>
+        <location filename="../viewers/song_viewer_options.py" line="187"/>
         <source>My voice</source>
         <translation>我的聲音</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
+        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
+        <translation>監聽你的麥克風,在音條上方畫出你的音高。用它檢查你唱得準不準。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="191"/>
         <source>Off</source>
         <translation>關</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="203"/>
+        <location filename="../viewers/song_viewer_options.py" line="227"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>我的聲音畫在音條上，而不是鋼琴捲簾上。點擊以回到「音條」並開啟。</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="206"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>「我的聲音」需要鋼琴捲簾：請選擇「鋼琴捲簾」或「兩者」。</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
-        <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation>對著麥克風唱歌，並在音條上看到你的音高</translation>
     </message>
 </context>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="400"/>
+        <location filename="../work/panels.py" line="428"/>
         <source>STEPS</source>
         <translation>步驟</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="403"/>
+        <location filename="../work/panels.py" line="431"/>
         <source>SINGLE STEPS</source>
         <translation>單一步驟</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="410"/>
+        <location filename="../work/panels.py" line="438"/>
         <source>Separate instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="411"/>
+        <location filename="../work/panels.py" line="439"/>
         <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
         <translation>將人聲、鼓組、貝斯、吉他、鋼琴和其他樂器分離成各自的音軌，並用適合每件樂器的引擎分別轉寫</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="419"/>
+        <location filename="../work/panels.py" line="447"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>這段錄音中只有一件樂器在演奏：它的音符用適合它的引擎從原始音訊轉錄</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="431"/>
+        <location filename="../work/panels.py" line="459"/>
         <source>SCORE</source>
         <translation>樂譜</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="432"/>
+        <location filename="../work/panels.py" line="460"/>
         <source>Import score...</source>
         <translation>匯入樂譜...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
+        <location filename="../work/panels.py" line="461"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>以光學辨識讀取印刷或掃描的樂譜（PDF 或圖片），或數位樂譜（MusicXML、MuseScore、MEI、ABC、Humdrum），轉成 MusicXML 和 MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="437"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Tempo...</source>
         <translation>速度...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="438"/>
+        <location filename="../work/panels.py" line="466"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>變更此樂譜的播放速度（每分鐘拍數），並重新算繪音符和音訊</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="442"/>
+        <location filename="../work/panels.py" line="470"/>
         <source>Convert to project...</source>
         <translation>轉換為專案...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="447"/>
+        <location filename="../work/panels.py" line="475"/>
         <source>HARMONY</source>
         <translation>和聲</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="450"/>
+        <location filename="../work/panels.py" line="478"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
         <translation>從音訊偵測歌曲的和弦，不需要 GPU。和弦會顯示在多軌尺規的和弦列和和弦譜中</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="453"/>
+        <location filename="../work/panels.py" line="481"/>
         <source>Find the sections</source>
         <translation>尋找段落</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="454"/>
+        <location filename="../work/panels.py" line="482"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
         <translation>找出歌曲的主歌、副歌和其他段落，並依和弦和歌詞為它們命名</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="457"/>
+        <location filename="../work/panels.py" line="485"/>
         <source>Chord sheet...</source>
         <translation>和弦譜...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="458"/>
+        <location filename="../work/panels.py" line="486"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
         <translation>將和弦和歌詞排在一頁上，可閱讀、列印或匯出  (Ctrl+Shift+C)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="463"/>
+        <location filename="../work/panels.py" line="491"/>
         <source>EXPORT</source>
         <translation>匯出</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="465"/>
+        <location filename="../work/panels.py" line="493"/>
         <source>Video...</source>
         <translation>影片...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="466"/>
+        <location filename="../work/panels.py" line="494"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>以檢視器和目前的混音、速度與移調製作 MP4 影片，例如沒有你那件樂器的卡拉 OK</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="469"/>
+        <location filename="../work/panels.py" line="497"/>
         <source>Audio...</source>
         <translation>音訊...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="470"/>
+        <location filename="../work/panels.py" line="498"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
         <translation>將目前的混音和（或）分離的音軌儲存為 WAV、FLAC 或 MP3 檔案，套用目前的速度和移調</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="473"/>
+        <location filename="../work/panels.py" line="501"/>
         <source>MIDI...</source>
         <translation>MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="474"/>
+        <location filename="../work/panels.py" line="502"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
         <translation>一個 MIDI 檔案，每個有音符的聲部各一軌，另含速度和標記</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>MusicXML...</source>
         <translation>MusicXML...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>The score of all the parts as MusicXML</source>
         <translation>所有聲部的樂譜，格式為 MusicXML</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="507"/>
         <source>Work package...</source>
         <translation>作品封裝...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="480"/>
+        <location filename="../work/panels.py" line="508"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
         <translation>一個 .zapada 檔案，包含混音器、循環、標記、註記、音符、歌詞、和弦和結構，可在另一台 Zapada Studio 中開啟此作品</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="483"/>
+        <location filename="../work/panels.py" line="511"/>
         <source>Include the audio</source>
         <translation>包含音訊</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="484"/>
+        <location filename="../work/panels.py" line="512"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
         <translation>將音訊和分軌放進封裝中。不含音訊時封裝很小，匯入時 Zapada Studio 會從連結重新下載音訊</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="523"/>
+        <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
         <translation>依序執行：{steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="526"/>
+        <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>沒有其他要執行的了：缺少的步驟已在「任務」面板中</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="529"/>
+        <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>目前無法執行任何步驟：{steps} 在等待一個無法執行的步驟（請見「任務」面板）</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="533"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>沒有缺少的步驟：此作品的每個步驟都已完成</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
         <translation>重新讀取和弦</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
         <translation>從音訊讀取和弦</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="590"/>
         <source>Solo instrument: {instrument}</source>
         <translation>獨奏樂器：{instrument}</translation>
     </message>
@@ -12309,34 +12731,34 @@ Click to try again.</source>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="151"/>
+        <location filename="../mixer/mix_view.py" line="154"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n 個音軌</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="154"/>
+        <location filename="../mixer/mix_view.py" line="157"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>未分離的錄音：請在「作品」面板中使用「分離樂器」</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="156"/>
+        <location filename="../mixer/mix_view.py" line="159"/>
         <source>Notes: {parts}</source>
         <translation>音符：{parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="157"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>Tracks with transcribed notes</source>
         <translation>已轉寫音符的音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="158"/>
+        <location filename="../mixer/mix_view.py" line="161"/>
         <source>Score</source>
         <translation>樂譜</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="159"/>
+        <location filename="../mixer/mix_view.py" line="162"/>
         <source>Show the staff</source>
         <translation>顯示五線譜</translation>
     </message>
@@ -12485,32 +12907,32 @@ Details: {detail}</source>
         <translation>正在將影片匯出到 {path}：可在「任務」面板中查看進度</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="111"/>
+        <location filename="../work/work_export.py" line="110"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>正在將音訊匯出到 {path}：可在「任務」面板中查看進度</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="115"/>
+        <location filename="../work/work_export.py" line="114"/>
         <source>Export MIDI of all the parts</source>
         <translation>匯出所有聲部的 MIDI</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="116"/>
+        <location filename="../work/work_export.py" line="115"/>
         <source>MIDI files (*.mid)</source>
         <translation>MIDI 檔案 (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="125"/>
+        <location filename="../work/work_export.py" line="124"/>
         <source>Export work package</source>
         <translation>匯出作品封裝</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="126"/>
+        <location filename="../work/work_export.py" line="125"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada 作品封裝 (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="143"/>
+        <location filename="../work/work_export.py" line="142"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>正在匯出到 {path}：可在「任務」面板中查看進度</translation>
     </message>
@@ -12535,49 +12957,55 @@ Details: {detail}</source>
         <translation>全螢幕鍵盤：{placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="54"/>
+        <location filename="../work/work_listening.py" line="66"/>
+        <location filename="../work/work_listening.py" line="89"/>
         <source>Playing the original audio.</source>
         <translation>正在播放原始音訊。</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="64"/>
+        <location filename="../work/work_listening.py" line="103"/>
         <source>Listening: {mode}</source>
         <translation>聆聽：{mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="94"/>
+        <location filename="../work/work_listening.py" line="134"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>正在以即時鋼琴播放「{source}」的音符。</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="104"/>
+        <location filename="../work/work_listening.py" line="144"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>正在用 FluidSynth 算繪「{source}」的 MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="112"/>
+        <location filename="../work/work_listening.py" line="152"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>「{source}」的 MIDI 已就緒（{file}，位於作品快取中）。</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="126"/>
+        <location filename="../work/work_listening.py" line="166"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>正在以各聲部樂器的音色算繪每個聲部的 MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="139"/>
+        <location filename="../work/work_listening.py" line="179"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>正在算繪各聲部的 MIDI：{done} / {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="150"/>
+        <location filename="../work/work_listening.py" line="190"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>MIDI 聲部：{count}。每個都在其混音器音道中播放。</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="164"/>
+        <location filename="../work/work_listening.py" line="203"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>沒有可聆聽的音符來源：請先執行轉寫。</translation>
+    </message>
+    <message>
+        <location filename="../work/work_listening.py" line="238"/>
+        <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
+        <translation>這些音軌的 MIDI 無法算繪,目前播放其錄音:{names}。</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="79"/>
@@ -12691,54 +13119,68 @@ Details: {detail}</source>
         <translation>作品</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="545"/>
         <source>Notes of {track} on the stage</source>
         <translation>{track} 在舞台上的音符</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="780"/>
+        <location filename="../work/work_view.py" line="781"/>
         <source>Could not read the saved view: {error}</source>
         <translation>無法讀取已儲存的檢視：{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="857"/>
+        <location filename="../work/work_view.py" line="858"/>
         <source>Could not save the view: {error}</source>
         <translation>無法儲存檢視：{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="912"/>
+        <location filename="../work/work_view.py" line="913"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>這部作品的音訊遺失。請重做「匯入」步驟以重新取得。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="922"/>
+        <location filename="../work/work_view.py" line="923"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>這部作品的影片遺失。請重做「匯入」步驟以重新取得。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="933"/>
+        <location filename="../work/work_view.py" line="934"/>
         <source>Redo Import</source>
         <translation>重做匯入</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="940"/>
+        <location filename="../work/work_view.py" line="941"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>這部作品沒有已算繪的音訊：會顯示音符，但沒有聲音。請重新匯入檔案以嘗試產生。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="925"/>
+        <location filename="../work/work_view.py" line="926"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>缺少編輯用代理檔：將播放原始檔（逐格切換不會即時）。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1125"/>
+        <location filename="../work/work_view.py" line="1124"/>
         <source>Keyboard: full width</source>
         <translation>鍵盤：全寬</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1126"/>
+        <location filename="../work/work_view.py" line="1125"/>
         <source>Keyboard: manual alignment</source>
         <translation>鍵盤：手動對齊</translation>
+    </message>
+</context>
+<context>
+    <name>ZoomOptions</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="50"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>在時間上加寬或縮窄音符。放大以讀取快速樂句,縮小以看全貌。</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="52"/>
+        <location filename="../viewers/song_viewer_options.py" line="53"/>
+        <source>Zoom</source>
+        <translation>縮放</translation>
     </message>
 </context>
 </TS>

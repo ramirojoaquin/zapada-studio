@@ -415,24 +415,47 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="349"/>
-        <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
-        <translation>Choisissez MIDI ou Les deux dans la barre ci-dessous pour entendre la source sélectionnée.</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="354"/>
-        <source>Original</source>
-        <translation>Original</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="356"/>
-        <source>MIDI</source>
-        <translation>MIDI</translation>
+        <location filename="../work/panels.py" line="353"/>
+        <source>The original audio is playing.</source>
+        <translation>L&apos;audio original est en cours de lecture.</translation>
     </message>
     <message>
         <location filename="../work/panels.py" line="358"/>
-        <source>BALANCE IN BOTH</source>
-        <translation>ÉQUILIBRE DANS LES DEUX</translation>
+        <source>ALL TRACKS</source>
+        <translation>TOUTES LES PISTES</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="362"/>
+        <source>Sets every track at once to its recording or to its MIDI. To choose track by track, use the MIDI button of each track in the mixer.</source>
+        <translation>Règle toutes les pistes d&apos;un coup sur leur enregistrement ou sur leur MIDI. Pour choisir piste par piste, utilisez le bouton MIDI de chaque piste dans la table de mixage.</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="365"/>
+        <source>STATUS</source>
+        <translation>ÉTAT</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="368"/>
+        <source>The MIDI of each track is rendered with the sound of its instrument the first time you ask for it.</source>
+        <translation>Le MIDI de chaque piste est généré avec le son de son instrument la première fois que vous le demandez.</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="386"/>
+        <source>Every track plays its recording.</source>
+        <translation>Toutes les pistes jouent leur enregistrement.</translation>
+    </message>
+    <message>
+        <location filename="../work/panels.py" line="388"/>
+        <source>Every track plays as MIDI.</source>
+        <translation>Toutes les pistes jouent en MIDI.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/panels.py" line="390"/>
+        <source>%n track(s) play as MIDI; the rest play their recording.</source>
+        <translation>
+            <numerusform>%n piste est jouée en MIDI ; les autres jouent leur enregistrement.</numerusform>
+            <numerusform>%n pistes sont jouées en MIDI ; les autres jouent leur enregistrement.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2417,53 +2440,75 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="61"/>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
+        <location filename="../viewers/song_viewer_options.py" line="66"/>
+        <location filename="../viewers/song_viewer_options.py" line="75"/>
         <source>Lanes</source>
         <translation>Lignes</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="62"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
         <source>One lane per piece of the kit</source>
         <translation>Une ligne par élément de la batterie</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="63"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>Staff</source>
         <translation>Portée</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="64"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>The hits on a drum staff</source>
         <translation>Les frappes sur une portée de batterie</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <source>Lanes or Staff</source>
+        <translation>Lignes ou Portée</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <source>Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a drum staff, to read them as sheet music.</source>
+        <translation>Lignes dessine une rangée par élément de la batterie, facile à suivre. Portée écrit les frappes sur une portée de batterie, pour les lire comme une partition.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="76"/>
+        <location filename="../viewers/song_viewer_options.py" line="80"/>
         <source>Kit</source>
         <translation>Batterie</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="77"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>Afficher la batterie s&apos;allumer à chaque frappe</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="81"/>
+        <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
+        <translation>Affiche une batterie qui s&apos;allume à chaque frappe. Utilisez-la pour apprendre quel élément frapper.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="92"/>
+        <location filename="../viewers/song_viewer_options.py" line="96"/>
         <source>Pieces</source>
         <translation>Éléments</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
+        <location filename="../viewers/song_viewer_options.py" line="93"/>
         <source>Choose which pieces to show</source>
         <translation>Choisissez les éléments à afficher</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="86"/>
+        <location filename="../viewers/song_viewer_options.py" line="97"/>
+        <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
+        <translation>Choisit quels éléments de la batterie sont dessinés. Masquez ceux dont vous n&apos;avez pas besoin pour lire un rythme plus simple.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="99"/>
         <source>All pieces</source>
         <translation>Tous les éléments</translation>
     </message>
@@ -4166,53 +4211,78 @@
         <translation>Fermeture</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="405"/>
-        <source>Instrument the part is read on</source>
-        <translation>Instrument sur lequel la partie est lue</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="406"/>
+        <source>Instrument</source>
+        <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="412"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="407"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>L&apos;instrument sur lequel cette partie est lue. Choisissez celui dont vous jouez, pour que le doigté lui convienne.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="415"/>
         <source>the instrument of the part</source>
         <translation>l&apos;instrument de la partie</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="418"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="431"/>
         <source>Written</source>
         <translation>Écrite</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="419"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
         <source>Show the note as written for this instrument</source>
         <translation>Afficher la note telle qu&apos;elle est écrite pour cet instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="424"/>
         <source>Concert</source>
         <translation>Réelle</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
         <source>Show the note as it sounds</source>
         <translation>Afficher la note telle qu&apos;elle sonne</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="433"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="427"/>
+        <source>Written or Concert</source>
+        <translation>Écrite ou Réelle</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="428"/>
+        <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
+        <translation>Écrite affiche les notes comme les lit le joueur de cet instrument. Réelle affiche les notes telles qu&apos;elles sonnent.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
         <source>System {system}</source>
         <translation>Système {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="435"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="441"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Disposition des boutons : système {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <source>System</source>
+        <translation>Système</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
+        <translation>La disposition des boutons de votre accordéon. Choisissez le système qui correspond à votre instrument.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
         <source>the button system</source>
         <translation>le système de boutons</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n rangée</numerusform>
@@ -4220,7 +4290,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Clavier de %n rangée de boutons</numerusform>
@@ -4228,57 +4298,73 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="456"/>
+        <source>Rows</source>
+        <translation>Rangées</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="457"/>
+        <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
+        <translation>Le nombre de rangées de boutons de votre clavier. Choisissez le nombre qui correspond à votre instrument.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="460"/>
         <source>the number of rows</source>
         <translation>le nombre de rangées</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="452"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="465"/>
         <source>Rings</source>
         <translation>Anneaux</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
-        <source>Rings that shrink onto the button about to be pressed</source>
-        <translation>Anneaux qui se resserrent sur le bouton sur le point d&apos;être pressé</translation>
+        <location filename="../viewers/winds/fingering_viewers.py" line="466"/>
+        <source>Draws a ring that shrinks onto the button about to be pressed. Use it to get ready before each note.</source>
+        <translation>Dessine un anneau qui se rétrécit sur le bouton sur le point d&apos;être pressé. Utilisez-le pour vous préparer avant chaque note.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="458"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="476"/>
+        <source>Key</source>
+        <translation>Tonalité</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="477"/>
+        <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
+        <translation>La tonalité de votre harmonica. Laissez-la en automatique pour utiliser celle qui convient le mieux au morceau.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
         <source>rings off</source>
         <translation>anneaux désactivés</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="463"/>
-        <source>Key of the harmonica</source>
-        <translation>Tonalité de l&apos;harmonica</translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="470"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="485"/>
         <source>the suggested key</source>
         <translation>la tonalité suggérée</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="494"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
         <source>Auto ({key})</source>
         <translation>Auto ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="661"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="676"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} suggéré selon le registre (calculé, peut comporter des erreurs)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="664"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="679"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>Harmonica en {key} suggéré (calculé, peut comporter des erreurs)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="667"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="682"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Décalage d&apos;octave {octaves:+d} : certaines notes ne rentrent pas sur cet instrument</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="670"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="685"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n note sans doigté</numerusform>
@@ -4379,11 +4465,27 @@
     </message>
 </context>
 <context>
+    <name>HelpButton</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="148"/>
+        <source>What each control of this bar does</source>
+        <translation>Ce que fait chaque contrôle de cette barre</translation>
+    </message>
+</context>
+<context>
     <name>HelpDialog</name>
     <message>
         <location filename="../dialogs/help_dialog.py" line="50"/>
         <source>Keyboard shortcuts</source>
         <translation>Raccourcis clavier</translation>
+    </message>
+</context>
+<context>
+    <name>HelpPopover</name>
+    <message>
+        <location filename="../ui/bar_help.py" line="121"/>
+        <source>What each control does</source>
+        <translation>Ce que fait chaque contrôle</translation>
     </message>
 </context>
 <context>
@@ -4667,64 +4769,77 @@
     </message>
 </context>
 <context>
-    <name>KaraokeSettingsDialog</name>
+    <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="272"/>
-        <source>Sung part of the line</source>
-        <translation>Partie chantée de la ligne</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="273"/>
-        <source>Not sung yet</source>
-        <translation>Pas encore chantée</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
-        <source>Lines already sung</source>
-        <translation>Lignes déjà chantées</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
-        <source>Next lines</source>
-        <translation>Lignes suivantes</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="276"/>
-        <source>Background</source>
-        <translation>Arrière-plan</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="324"/>
+        <location filename="../viewers/song_viewer_options.py" line="293"/>
         <source>Karaoke settings</source>
         <translation>Réglages du karaoké</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="329"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
+        <translation>Change les couleurs et la taille des paroles. Utilisez-le si le karaoké est difficile à lire.</translation>
+    </message>
+</context>
+<context>
+    <name>KaraokeSettingsDialog</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <source>Sung part of the line</source>
+        <translation>Partie chantée de la ligne</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <source>Not sung yet</source>
+        <translation>Pas encore chantée</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <source>Lines already sung</source>
+        <translation>Lignes déjà chantées</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <source>Next lines</source>
+        <translation>Lignes suivantes</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <source>Background</source>
+        <translation>Arrière-plan</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <source>Karaoke settings</source>
+        <translation>Réglages du karaoké</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="360"/>
         <source>Lines before the current one</source>
         <translation>Lignes avant la ligne actuelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="330"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Lines after the current one</source>
         <translation>Lignes après la ligne actuelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="331"/>
+        <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Size of the current line</source>
         <translation>Taille de la ligne actuelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="332"/>
+        <location filename="../viewers/song_viewer_options.py" line="363"/>
         <source>Size of the other lines</source>
         <translation>Taille des autres lignes</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="391"/>
         <source>Reset</source>
         <translation>Réinitialiser</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="392"/>
         <source>Back to the factory values</source>
         <translation>Revenir aux valeurs d&apos;usine</translation>
     </message>
@@ -4916,34 +5031,29 @@
 <context>
     <name>KeyboardStrip</name>
     <message>
-        <location filename="../work/video_frame.py" line="215"/>
+        <location filename="../work/video_frame.py" line="214"/>
         <source>Full width</source>
         <translation>Pleine largeur</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="216"/>
+        <location filename="../work/video_frame.py" line="215"/>
         <source>Manual alignment</source>
         <translation>Alignement manuel</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="227"/>
+        <location filename="../work/video_frame.py" line="226"/>
         <source>Align keyboard</source>
         <translation>Aligner le clavier</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="232"/>
+        <location filename="../work/video_frame.py" line="231"/>
         <source>Reset alignment</source>
         <translation>Réinitialiser l&apos;alignement</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="234"/>
+        <location filename="../work/video_frame.py" line="233"/>
         <source>Keyboard options</source>
         <translation>Options du clavier</translation>
-    </message>
-    <message>
-        <location filename="../work/video_frame.py" line="239"/>
-        <source>Hide the keyboard</source>
-        <translation>Masquer le clavier</translation>
     </message>
 </context>
 <context>
@@ -5697,70 +5807,65 @@
 <context>
     <name>Listening</name>
     <message>
-        <location filename="../player/listening.py" line="23"/>
+        <location filename="../player/listening.py" line="22"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../player/listening.py" line="24"/>
+        <location filename="../player/listening.py" line="23"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
-    </message>
-    <message>
-        <location filename="../player/listening.py" line="25"/>
-        <source>Both</source>
-        <translation>Les deux</translation>
     </message>
 </context>
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="178"/>
+        <location filename="../work/panels.py" line="180"/>
         <source>Save current loop</source>
         <translation>Enregistrer la boucle actuelle</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="179"/>
+        <location filename="../work/panels.py" line="181"/>
         <source>Save the current A-B loop with a name</source>
         <translation>Enregistrer la boucle A-B actuelle avec un nom</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="182"/>
+        <location filename="../work/panels.py" line="184"/>
         <source>Play</source>
         <translation>Lire</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="183"/>
+        <location filename="../work/panels.py" line="185"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="184"/>
+        <location filename="../work/panels.py" line="186"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="188"/>
+        <location filename="../work/panels.py" line="190"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
         <translation>Aucune boucle enregistrée. Définissez A et B {keys} et enregistrez-la ici.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="214"/>
+        <location filename="../work/panels.py" line="216"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} à {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="216"/>
+        <location filename="../work/panels.py" line="218"/>
         <source>(untitled)</source>
         <translation>(sans titre)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Rename loop</source>
         <translation>Renommer la boucle</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="237"/>
+        <location filename="../work/panels.py" line="239"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
@@ -6374,53 +6479,53 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="81"/>
+        <location filename="../work/panels.py" line="83"/>
         <source>Add here</source>
         <translation>Ajouter ici</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="82"/>
+        <location filename="../work/panels.py" line="84"/>
         <source>Marker at the current position</source>
         <translation>Repère à la position actuelle</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="84"/>
+        <location filename="../work/panels.py" line="86"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="85"/>
+        <location filename="../work/panels.py" line="87"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="88"/>
+        <location filename="../work/panels.py" line="90"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>Aucun repère pour l&apos;instant. Appuyez sur M pendant la lecture pour en poser un.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="97"/>
+        <location filename="../work/panels.py" line="99"/>
         <source>Double click a marker to jump to it.</source>
         <translation>Double-cliquez sur un repère pour y aller.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="99"/>
+        <location filename="../work/panels.py" line="101"/>
         <source>BARS</source>
         <translation>MESURES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
-        <location filename="../work/panels.py" line="160"/>
+        <location filename="../work/panels.py" line="104"/>
+        <location filename="../work/panels.py" line="162"/>
         <source>Clear bars</source>
         <translation>Effacer les mesures</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="102"/>
+        <location filename="../work/panels.py" line="104"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>Supprimer toutes les mesures marquées (B en marque une, Maj+B annule)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="118"/>
+        <location filename="../work/panels.py" line="120"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>%n mesure marquée</numerusform>
@@ -6428,7 +6533,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="163"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>Supprimer %n mesure marquée ?</numerusform>
@@ -6436,12 +6541,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Rename marker</source>
         <translation>Renommer le repère</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="152"/>
+        <location filename="../work/panels.py" line="154"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
@@ -6449,42 +6554,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="384"/>
+        <location filename="../mixer/mix_view.py" line="388"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>Cette œuvre n&apos;a qu&apos;une seule piste : Séparez les instruments dans le panneau Œuvre pour avoir le mixeur et Je joue.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="409"/>
+        <location filename="../mixer/mix_view.py" line="413"/>
         <source>Choose your part first.</source>
         <translation>Choisissez d&apos;abord votre partie.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="460"/>
+        <location filename="../mixer/mix_view.py" line="464"/>
         <source>Mixer change undone</source>
         <translation>Modification du mixeur annulée</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="466"/>
+        <location filename="../mixer/mix_view.py" line="470"/>
         <source>Mixer change redone</source>
         <translation>Modification du mixeur rétablie</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="483"/>
+        <location filename="../mixer/mix_view.py" line="487"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>Optimiser agit sur les pistes enregistrées : passez à Original pour l&apos;utiliser.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="486"/>
+        <location filename="../mixer/mix_view.py" line="490"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>Rien à optimiser : l&apos;enregistrement original est en cours de lecture.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="488"/>
+        <location filename="../mixer/mix_view.py" line="492"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>Les pistes sont encore en cours de chargement : réessayez Optimiser dans un instant.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="494"/>
+        <location filename="../mixer/mix_view.py" line="498"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>Le mixage a changé : le fichier optimisé ne correspond plus.</translation>
     </message>
@@ -6591,82 +6696,82 @@
         <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="199"/>
         <source>flat</source>
         <translation>plat</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="229"/>
+        <location filename="../mixer/mixer_dock.py" line="237"/>
         <source>EQ</source>
         <translation>ÉQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="230"/>
+        <location filename="../mixer/mixer_dock.py" line="238"/>
         <source>Equalizer of this track</source>
         <translation>Égaliseur de cette piste</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Low</source>
         <translation>Graves</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="231"/>
+        <location filename="../mixer/mixer_dock.py" line="239"/>
         <source>Mid</source>
         <translation>Médiums</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>Mid Hz</source>
         <translation>Médiums Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
+        <location filename="../mixer/mixer_dock.py" line="240"/>
         <source>High</source>
         <translation>Aigus</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
+        <location filename="../mixer/mixer_dock.py" line="241"/>
         <source>High-pass</source>
         <translation>Passe-haut</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="339"/>
+        <location filename="../mixer/mixer_dock.py" line="351"/>
         <source>Master</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="343"/>
+        <location filename="../mixer/mixer_dock.py" line="355"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="379"/>
+        <location filename="../mixer/mixer_dock.py" line="392"/>
         <source>Close the mixer</source>
         <translation>Fermer le mixeur</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="396"/>
+        <location filename="../mixer/mixer_dock.py" line="409"/>
         <source>Metronome</source>
         <translation>Métronome</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="426"/>
+        <location filename="../mixer/mixer_dock.py" line="439"/>
         <source>restored</source>
         <translation>rétabli</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="430"/>
+        <location filename="../mixer/mixer_dock.py" line="443"/>
         <source>Mixer</source>
         <translation>Mixeur</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Restore the mixer</source>
         <translation>Restaurer le mixeur</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="449"/>
         <source>Maximize the mixer</source>
         <translation>Agrandir le mixeur</translation>
     </message>
@@ -6674,25 +6779,25 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="145"/>
+        <location filename="../mixer/mixer_dock.py" line="149"/>
         <location filename="../mixer/multitrack_view.py" line="118"/>
         <source>Open</source>
         <translation>Ouvrir</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="224"/>
+        <location filename="../mixer/mixer_dock.py" line="232"/>
         <location filename="../mixer/multitrack_view.py" line="201"/>
         <source>I play</source>
         <translation>Je joue</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="225"/>
+        <location filename="../mixer/mixer_dock.py" line="233"/>
         <location filename="../mixer/multitrack_view.py" line="202"/>
         <source>I play this part</source>
         <translation>Je joue cette partie</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="227"/>
+        <location filename="../mixer/mixer_dock.py" line="235"/>
         <location filename="../mixer/multitrack_view.py" line="206"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Ouvrir dans son visualiseur (double-cliquez sur la piste)</translation>
@@ -7051,17 +7156,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="375"/>
+        <location filename="../viewers/note_choice_options.py" line="383"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>Transcription de {part} avec {engine} : suivez-la dans le panneau Tâches</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="397"/>
+        <location filename="../viewers/note_choice_options.py" line="405"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>Impossible de changer les notes de la partie : {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="430"/>
+        <location filename="../viewers/note_choice_options.py" line="438"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>Ouvrez dans un visualiseur une partie transcrite séparément pour ajuster ses notes</translation>
     </message>
@@ -7069,127 +7174,140 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="104"/>
+        <location filename="../viewers/note_choice_options.py" line="105"/>
         <source>{engine} (recommended)</source>
         <translation>{engine} (recommandé)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="106"/>
+        <location filename="../viewers/note_choice_options.py" line="107"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine} (transcrire)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="130"/>
+        <location filename="../viewers/note_choice_options.py" line="131"/>
+        <location filename="../viewers/note_choice_options.py" line="143"/>
         <source>Sensitivity</source>
         <translation>Sensibilité</translation>
     </message>
     <message>
         <location filename="../viewers/note_choice_options.py" line="141"/>
-        <source>Right shows more notes, left hides the doubtful ones (ghost notes); 0 is the measured cut</source>
-        <translation>À droite, plus de notes ; à gauche, cache les douteuses (notes fantômes) ; 0 est la coupure mesurée</translation>
+        <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
+        <translation>Combien de notes sont conservées. Glissez à droite pour afficher plus de notes, à gauche pour masquer les douteuses (notes fantômes). 0 est le seuil mesuré pour cette partie.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="155"/>
+        <location filename="../viewers/note_choice_options.py" line="162"/>
+        <source>The engine that turned the audio into notes. Try another if these notes are wrong; one marked (transcribe) is transcribed in the Jobs panel.</source>
+        <translation>Le moteur qui a transformé l&apos;audio en notes. Essayez-en un autre si ces notes sont fausses ; un moteur marqué (transcrire) est transcrit dans le panneau Tâches.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="177"/>
+        <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
+        <translation>Transcrit à nouveau cette partie pour pouvoir ajuster ses notes avec Sensibilité et Moteur.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="159"/>
+        <location filename="../viewers/note_choice_options.py" line="164"/>
         <source>Engine</source>
         <translation>Moteur</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="159"/>
-        <source>The engine that transcribed the notes; one marked (transcribe) is transcribed in the Jobs panel</source>
-        <translation>Le moteur qui a transcrit les notes ; celui marqué (transcrire) est transcrit dans le panneau Tâches</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="168"/>
+        <location filename="../viewers/note_choice_options.py" line="174"/>
         <source>the recommended engine</source>
         <translation>le moteur recommandé</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="169"/>
+        <location filename="../viewers/note_choice_options.py" line="175"/>
+        <location filename="../viewers/note_choice_options.py" line="176"/>
         <source>Transcribe again</source>
         <translation>Retranscrire</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="170"/>
-        <source>Transcribe this part again to adjust its notes</source>
-        <translation>Retranscrivez cette partie pour ajuster ses notes</translation>
     </message>
 </context>
 <context>
     <name>NotesModeOptions</name>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
+        <location filename="../viewers/notes_modes.py" line="21"/>
         <source>Roll</source>
         <translation>Piano roll</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="20"/>
         <location filename="../viewers/notes_modes.py" line="21"/>
         <location filename="../viewers/notes_modes.py" line="22"/>
+        <location filename="../viewers/notes_modes.py" line="23"/>
         <source>Tab</source>
         <translation>Tab</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Strum</source>
         <translation>Strum</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="24"/>
         <source>Notes</source>
         <translation>Notes</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="24"/>
         <location filename="../viewers/notes_modes.py" line="25"/>
         <location filename="../viewers/notes_modes.py" line="26"/>
+        <location filename="../viewers/notes_modes.py" line="27"/>
         <source>Chips</source>
         <translation>Pastilles</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="27"/>
+        <location filename="../viewers/notes_modes.py" line="28"/>
         <source>Holes</source>
         <translation>Trous</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="28"/>
         <location filename="../viewers/notes_modes.py" line="29"/>
+        <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Lanes</source>
         <translation>Lignes</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
         <source>Bars</source>
         <translation>Barres</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="49"/>
-        <source>How the notes are drawn: the viewer&apos;s own, or the piano roll</source>
-        <translation>Comment les notes sont dessinées : celles du visualiseur, ou le piano roll</translation>
+        <location filename="../viewers/notes_modes.py" line="50"/>
+        <source>The notes drawn the way this viewer does it</source>
+        <translation>Les notes dessinées à la manière de ce visualiseur</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="51"/>
+        <location filename="../viewers/notes_modes.py" line="53"/>
+        <source>The notes as a piano roll that moves sideways</source>
+        <translation>Les notes en piano roll qui défile sur le côté</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="56"/>
+        <source>The notes as a piano roll that falls toward the instrument</source>
+        <translation>Les notes en piano roll qui tombe vers l&apos;instrument</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="60"/>
+        <source>How the notes are drawn</source>
+        <translation>Comment les notes sont dessinées</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="61"/>
+        <source>Choose the drawing of this viewer, or the piano roll in Scroll (moves sideways) or Falling (drops toward the instrument). Use the roll if you read notes better there.</source>
+        <translation>Choisissez le dessin de ce visualiseur, ou le piano roll en Défilement (se déplace sur le côté) ou en Chute (tombe vers l&apos;instrument). Utilisez le piano roll si vous lisez mieux les notes ainsi.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="52"/>
         <source>Scroll</source>
         <translation>Défilement</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="52"/>
-        <source>Piano roll scrolling sideways</source>
-        <translation>Piano roll qui défile latéralement</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="53"/>
+        <location filename="../viewers/notes_modes.py" line="55"/>
         <source>Falling</source>
         <translation>Chute</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="54"/>
-        <source>Piano roll falling toward the instrument</source>
-        <translation>Piano roll qui tombe vers l&apos;instrument</translation>
     </message>
 </context>
 <context>
@@ -7203,6 +7321,41 @@
         <location filename="../viewers/score/notes_view.py" line="140"/>
         <source>Use {key}</source>
         <translation>Utiliser {key}</translation>
+    </message>
+</context>
+<context>
+    <name>PianoPartsOptions</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="584"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Keyboard</source>
+        <translation>Clavier</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="585"/>
+        <location filename="../work/stage_bars.py" line="605"/>
+        <source>Note roll</source>
+        <translation>Piano roll des notes</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="595"/>
+        <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
+        <translation>Affiche ou masque le clavier du piano. Utilisez-le pour voir quelles touches sonnent.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="596"/>
+        <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
+        <translation>Affiche ou masque les notes, avec leur barre d&apos;options. Utilisez-le pour suivre les notes à mesure qu&apos;elles arrivent.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="600"/>
+        <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
+        <translation>Le clavier est la seule partie restante, il reste donc affiché. Affichez les notes pour pouvoir le masquer.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="602"/>
+        <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
+        <translation>Les notes sont la seule partie restante, elles restent donc affichées. Affichez le clavier pour pouvoir les masquer.</translation>
     </message>
 </context>
 <context>
@@ -7848,63 +8001,63 @@
     </message>
     <message>
         <location filename="../player/click_control.py" line="116"/>
-        <location filename="../player/controller.py" line="338"/>
-        <location filename="../player/controller.py" line="470"/>
-        <location filename="../player/controller.py" line="480"/>
+        <location filename="../player/controller.py" line="336"/>
+        <location filename="../player/controller.py" line="468"/>
+        <location filename="../player/controller.py" line="478"/>
         <source>Could not play: {error}</source>
         <translation>Impossible de lancer la lecture : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="290"/>
-        <location filename="../player/controller.py" line="298"/>
+        <location filename="../player/controller.py" line="288"/>
+        <location filename="../player/controller.py" line="296"/>
         <source>Could not load the video: {error}</source>
         <translation>Impossible de charger la vidéo : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="330"/>
-        <location filename="../player/controller.py" line="335"/>
+        <location filename="../player/controller.py" line="328"/>
+        <location filename="../player/controller.py" line="333"/>
         <source>Could not pause: {error}</source>
         <translation>Impossible de mettre en pause : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="353"/>
-        <location filename="../player/mix_control.py" line="763"/>
+        <location filename="../player/controller.py" line="351"/>
+        <location filename="../player/mix_control.py" line="836"/>
         <source>Could not seek: {error}</source>
         <translation>Impossible de se déplacer dans la lecture : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="368"/>
+        <location filename="../player/controller.py" line="366"/>
         <source>Could not step a frame: {error}</source>
         <translation>Impossible d&apos;avancer d&apos;une image : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="430"/>
+        <location filename="../player/controller.py" line="428"/>
         <source>Could not change the speed: {error}</source>
         <translation>Impossible de changer la vitesse : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="438"/>
+        <location filename="../player/controller.py" line="436"/>
         <source>Could not set the loop: {error}</source>
         <translation>Impossible de définir la boucle : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="523"/>
+        <location filename="../player/controller.py" line="521"/>
         <source>Could not add the transcription: {error}</source>
         <translation>Impossible d&apos;ajouter la transcription : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="563"/>
-        <location filename="../player/controller.py" line="577"/>
+        <location filename="../player/controller.py" line="558"/>
+        <location filename="../player/controller.py" line="572"/>
         <source>Could not change what you hear: {error}</source>
         <translation>Impossible de changer ce que vous entendez : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="592"/>
+        <location filename="../player/controller.py" line="587"/>
         <source>Could not change the volume: {error}</source>
         <translation>Impossible de changer le volume : {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="613"/>
+        <location filename="../player/controller.py" line="608"/>
         <source>Could not mute: {error}</source>
         <translation>Impossible de couper le son : {error}</translation>
     </message>
@@ -7912,62 +8065,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="275"/>
+        <location filename="../work/panels.py" line="277"/>
         <source>Starting speed</source>
         <translation>Vitesse de départ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="276"/>
+        <location filename="../work/panels.py" line="278"/>
         <source>Increase each time</source>
         <translation>Augmenter à chaque fois</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="277"/>
+        <location filename="../work/panels.py" line="279"/>
         <source>Repetitions per step</source>
         <translation>Répétitions par palier</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="282"/>
+        <location filename="../work/panels.py" line="284"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>PRATIQUE PROGRESSIVE</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="284"/>
+        <location filename="../work/panels.py" line="286"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>La vitesse monte d&apos;un palier toutes les N passes de la boucle jusqu&apos;à atteindre 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="318"/>
+        <location filename="../work/panels.py" line="320"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>Définissez d&apos;abord une boucle A-B (touche L, deux fois) ou choisissez-en une enregistrée.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Stop practice  (P)</source>
         <translation>Arrêter la pratique  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="322"/>
+        <location filename="../work/panels.py" line="324"/>
         <source>Start practice  (P)</source>
         <translation>Démarrer la pratique  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="326"/>
+        <location filename="../work/panels.py" line="328"/>
         <source>Ready to start.</source>
         <translation>Prêt à démarrer.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="327"/>
+        <location filename="../work/panels.py" line="329"/>
         <source>Set an A-B loop {keys} and start.</source>
         <translation>Définissez une boucle A-B {keys} et démarrez.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="330"/>
+        <location filename="../work/panels.py" line="332"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>Pratique terminée : vous avez fait toutes les répétitions à 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="334"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>Vitesse {speed} %  ·  répétition {current} sur {total}</translation>
     </message>
@@ -8224,113 +8377,219 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="153"/>
+        <location filename="../work/stage_bars.py" line="154"/>
+        <location filename="../work/stage_bars.py" line="267"/>
         <source>Compare</source>
         <translation>Comparer</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="156"/>
-        <location filename="../work/stage_bars.py" line="223"/>
+        <location filename="../work/stage_bars.py" line="157"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="272"/>
         <source>Notes</source>
         <translation>Notes</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="159"/>
+        <location filename="../work/stage_bars.py" line="160"/>
+        <location filename="../work/stage_bars.py" line="275"/>
         <source>Fingers</source>
         <translation>Doigts</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="161"/>
+        <location filename="../work/stage_bars.py" line="162"/>
+        <location filename="../work/stage_bars.py" line="279"/>
         <source>Spectrogram</source>
         <translation>Spectrogramme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="167"/>
+        <location filename="../work/stage_bars.py" line="168"/>
+        <location filename="../work/stage_bars.py" line="282"/>
         <source>Spectrogram opacity</source>
         <translation>Opacité du spectrogramme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="172"/>
+        <location filename="../work/stage_bars.py" line="173"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Quel audio montre le spectrogramme : le mixage ou une piste séparée (calculé la première fois que vous la choisissez)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="177"/>
+        <location filename="../work/stage_bars.py" line="178"/>
         <source>Scroll</source>
         <translation>Défilement</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="178"/>
+        <location filename="../work/stage_bars.py" line="179"/>
+        <source>Notes move sideways, above the keyboard</source>
+        <translation>Les notes défilent sur le côté, au-dessus du clavier</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="180"/>
         <source>Falling</source>
         <translation>Chute</translation>
     </message>
     <message>
         <location filename="../work/stage_bars.py" line="181"/>
+        <source>Notes fall onto the keyboard</source>
+        <translation>Les notes tombent sur le clavier</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="183"/>
+        <location filename="../work/stage_bars.py" line="292"/>
         <source>Lookahead</source>
         <translation>Anticipation</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="186"/>
+        <location filename="../work/stage_bars.py" line="188"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Secondes de notes à venir  (Ctrl+molette sur les notes)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="192"/>
+        <location filename="../work/stage_bars.py" line="287"/>
         <source>Score</source>
         <translation>Partition</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="191"/>
+        <location filename="../work/stage_bars.py" line="193"/>
         <source>View or export the score of this work</source>
         <translation>Voir ou exporter la partition de cette œuvre</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="195"/>
+        <location filename="../work/stage_bars.py" line="197"/>
         <source>View score</source>
         <translation>Voir la partition</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
+        <location filename="../work/stage_bars.py" line="203"/>
         <source>Export {format}...</source>
         <translation>Exporter en {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="209"/>
+        <location filename="../work/stage_bars.py" line="211"/>
         <source>Statistics bar</source>
         <translation>Barre de statistiques</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="212"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Notes, mains, tessiture et durée sous les notes</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="214"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Notes options</source>
         <translation>Options des notes</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="217"/>
-        <source>Hide the notes</source>
-        <translation>Masquer les notes</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="244"/>
+        <location filename="../work/stage_bars.py" line="246"/>
         <source>shown</source>
         <translation>affichées</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="246"/>
+        <location filename="../work/stage_bars.py" line="248"/>
         <source>hidden</source>
         <translation>masquées</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="251"/>
         <source>Statistics bar shown</source>
         <translation>Barre de statistiques affichée</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="262"/>
+        <location filename="../work/stage_bars.py" line="264"/>
+        <source>Notes source</source>
+        <translation>Source des notes</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="265"/>
+        <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
+        <translation>De quelle transcription viennent les notes. Changez-la si les notes d&apos;une source semblent fausses, ou pour entendre et voir une autre version.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="268"/>
+        <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
+        <translation>Dessine un second jeu de notes par-dessus le premier. Utilisez-le pour voir où deux sources concordent et où elles diffèrent.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="270"/>
+        <source>Compare with</source>
+        <translation>Comparer avec</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="271"/>
+        <source>The second set of notes to compare against. It works while Compare is on.</source>
+        <translation>Le second jeu de notes à comparer. Il fonctionne tant que Comparer est activé.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
+        <translation>Affiche ou masque les notes. Désactivez-les pour ne regarder que le spectrogramme.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="276"/>
+        <location filename="../work/stage_bars.py" line="308"/>
+        <source>Writes the finger number on each note. It needs each note to have a hand.</source>
+        <translation>Écrit le numéro du doigt sur chaque note. Il faut que chaque note ait une main.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="280"/>
+        <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
+        <translation>Peint le son derrière les notes : plus c&apos;est clair, plus c&apos;est fort. Utilisez-le pour vérifier les notes par rapport à ce que vous entendez.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="283"/>
+        <source>How strong the spectrogram looks over the notes.</source>
+        <translation>L&apos;intensité du spectrogramme par-dessus les notes.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="284"/>
+        <source>Spectrogram audio</source>
+        <translation>Audio du spectrogramme</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
+        <translation>Quel audio le spectrogramme affiche : le mixage ou une piste séparée. Une piste est calculée la première fois que vous la choisissez.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="288"/>
+        <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
+        <translation>Ouvre la partition de cette œuvre, ou l&apos;exporte en PDF, MusicXML ou MIDI.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="289"/>
+        <source>Scroll or Falling</source>
+        <translation>Défilement ou Chute</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="290"/>
+        <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
+        <translation>Défilement déplace les notes sur le côté au-dessus d&apos;une bande de clavier. Chute les fait tomber sur le clavier, comme dans une vidéo tutoriel.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="293"/>
+        <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
+        <translation>Combien de secondes de notes à venir Chute affiche. Plus de secondes montrent plus loin mais rendent les notes plus petites. Ctrl et la molette sur les notes font la même chose.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="295"/>
+        <location filename="../work/stage_bars.py" line="298"/>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="299"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>Rend les notes plus larges ou plus étroites dans le temps. Zoomez pour lire un passage rapide, dézoomez pour voir l&apos;ensemble.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="302"/>
+        <source>More options of the notes, such as the statistics bar under them.</source>
+        <translation>Plus d&apos;options pour les notes, comme la barre de statistiques en dessous.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="306"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Les notes n&apos;ont pas de main attribuée, il n&apos;y a donc pas de doigts à montrer. Sélectionnez des notes et appuyez sur 1 (gauche) ou 2 (droite).</translation>
     </message>
@@ -8668,22 +8927,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="54"/>
+        <location filename="../work/stage_bars.py" line="56"/>
         <source>Left</source>
         <translation>Gauche</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="55"/>
+        <location filename="../work/stage_bars.py" line="57"/>
         <source>Right</source>
         <translation>Droite</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="56"/>
+        <location filename="../work/stage_bars.py" line="58"/>
         <source>Swap</source>
         <translation>Échanger</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="86"/>
+        <location filename="../work/stage_bars.py" line="88"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>%n sélectionnée ({left} à gauche, {right} à droite)</numerusform>
@@ -10032,52 +10291,52 @@ Les œuvres existantes ne sont pas déplacées.</translation>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="229"/>
-        <location filename="../viewers/song_viewer_options.py" line="234"/>
+        <location filename="../viewers/song_viewer_options.py" line="254"/>
+        <location filename="../viewers/song_viewer_options.py" line="262"/>
         <source>Written</source>
         <translation>Écrite</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
         <source>Concert</source>
         <translation>Réelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="241"/>
-        <location filename="../viewers/song_viewer_options.py" line="246"/>
-        <source>This instrument sounds as written</source>
-        <translation>Cet instrument sonne comme écrit</translation>
+        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <source>Written or Concert</source>
+        <translation>Écrite ou Réelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="242"/>
-        <source>The notes as the player of this instrument reads them</source>
-        <translation>Les notes telles que les lit le joueur de cet instrument</translation>
+        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
+        <translation>Pour les instruments qui sonnent plus haut ou plus bas que ce qui est écrit, comme la clarinette. Écrite affiche ce que lit le musicien ; Réelle affiche les notes qui sonnent.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="247"/>
-        <source>The notes as they sound (concert pitch)</source>
-        <translation>Les notes telles qu&apos;elles sonnent (hauteur réelle)</translation>
+        <location filename="../viewers/song_viewer_options.py" line="269"/>
+        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <source>This instrument sounds as written, so Written and Concert look the same.</source>
+        <translation>Cet instrument sonne comme il est écrit, donc Écrite et Réelle sont identiques.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <source>Written: the notes as the player of this instrument reads them.</source>
+        <translation>Écrite : les notes comme les lit le joueur de cet instrument.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <source>Concert: the notes as they sound, in concert pitch.</source>
+        <translation>Réelle : les notes telles qu&apos;elles sonnent, à la hauteur réelle.</translation>
     </message>
 </context>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="166"/>
+        <location filename="../work/stage.py" line="171"/>
         <source>Show the video</source>
         <translation>Afficher la vidéo</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="167"/>
-        <source>Show the keyboard</source>
-        <translation>Afficher le clavier</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="168"/>
-        <source>Show the notes</source>
-        <translation>Afficher les notes</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="170"/>
+        <location filename="../work/stage.py" line="172"/>
         <source>Show a viewer</source>
         <translation>Afficher un visualiseur</translation>
     </message>
@@ -10689,97 +10948,148 @@ Les œuvres existantes ne sont pas déplacées.</translation>
 <context>
     <name>StringViewerOptions</name>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="135"/>
-        <source>Instrument the part is read on</source>
-        <translation>Instrument sur lequel la partie est lue</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
         <source>Tuning</source>
         <translation>Accordage</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="145"/>
-        <source>Capo: moves the whole neck</source>
-        <translation>Capodastre : déplace tout le manche</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="154"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="163"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
         <source>Suggest capo</source>
         <translation>Suggérer un capodastre</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="159"/>
-        <source>Where on the neck the fingering is built</source>
-        <translation>Où sur le manche le doigté est construit</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="177"/>
         <source>Fingers</source>
         <translation>Doigts</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="164"/>
-        <source>Finger in each dot</source>
-        <translation>Doigt dans chaque point</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
         <source>Notes</source>
         <translation>Notes</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="165"/>
-        <source>Note name in each dot</source>
-        <translation>Nom de la note dans chaque point</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="167"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
         <source>Intervals</source>
         <translation>Intervalles</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
-        <source>Degree in the chord in each dot</source>
-        <translation>Degré dans l&apos;accord dans chaque point</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="189"/>
         <source>Strum</source>
         <translation>Strum</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
-        <source>Suggested strumming</source>
-        <translation>Grattage suggéré</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="191"/>
         <source>Tablature</source>
         <translation>Tablature</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="172"/>
-        <source>Tablature lane</source>
-        <translation>Piste de tablature</translation>
-    </message>
-    <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="199"/>
         <source>Strumming pattern</source>
         <translation>Motif de grattage</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="179"/>
-        <source>Compact: only the neck</source>
-        <translation>Compact : seulement le manche</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="137"/>
+        <source>Instrument</source>
+        <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
-        <source>Suggest the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
-        <translation>Suggère la case de capodastre qui laisse le plus d&apos;accords du morceau en positions à vide. Si les accords ne sont pas encore lus, ils sont d&apos;abord lus depuis l&apos;audio.</translation>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="138"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>L&apos;instrument sur lequel cette partie est lue. Choisissez celui dont vous jouez, pour que le doigté lui convienne.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="146"/>
+        <source>How the strings are tuned. Change it if your instrument is tuned differently, for example a lower tuning.</source>
+        <translation>L&apos;accord des cordes. Changez-le si votre instrument est accordé autrement, par exemple plus grave.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="152"/>
+        <source>Capo</source>
+        <translation>Capodastre</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="153"/>
+        <source>The fret where the capo clamps the strings. It moves the whole neck, so the shapes get easier or harder.</source>
+        <translation>La case où le capodastre serre les cordes. Il déplace tout le manche, ce qui rend les positions plus faciles ou plus difficiles.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="170"/>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="171"/>
+        <source>Where on the neck the fingering is built. Leave it on automatic, or pick a position to play the part higher up the neck.</source>
+        <translation>À quel endroit du manche le doigté est construit. Laissez-la en automatique, ou choisissez une position pour jouer la partie plus haut sur le manche.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="178"/>
+        <source>Writes the finger to use inside each dot</source>
+        <translation>Écrit le doigt à utiliser dans chaque point</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="180"/>
+        <source>Writes the name of the note inside each dot</source>
+        <translation>Écrit le nom de la note dans chaque point</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
+        <source>Writes the degree in the chord inside each dot</source>
+        <translation>Écrit le degré dans l&apos;accord dans chaque point</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
+        <source>Dot labels</source>
+        <translation>Étiquettes des points</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="186"/>
+        <source>What is written inside each dot of the neck: the finger, the note name or, for chords, the interval. Use Fingers to learn the shape, Notes to learn the neck.</source>
+        <translation>Ce qui est écrit dans chaque point du manche : le doigt, le nom de la note ou, pour les accords, l&apos;intervalle. Utilisez Doigts pour apprendre la forme, Notes pour apprendre le manche.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="190"/>
+        <source>Shows the suggested strumming under the neck</source>
+        <translation>Affiche le strum suggéré sous le manche</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="192"/>
+        <source>Shows the tablature under the neck</source>
+        <translation>Affiche la tablature sous le manche</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="194"/>
+        <source>Strum or Tablature</source>
+        <translation>Strum ou Tablature</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="195"/>
+        <source>What runs under the neck: the strumming to play with the chords, or the tablature of the notes.</source>
+        <translation>Ce qui défile sous le manche : le strum à jouer avec les accords, ou la tablature des notes.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="200"/>
+        <source>How the chords are strummed. Use the suggested pattern, or keep it simple with down strokes only.</source>
+        <translation>La façon de gratter les accords. Utilisez le motif suggéré, ou restez simple avec des coups vers le bas seulement.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="206"/>
+        <source>Compact</source>
+        <translation>Compact</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="207"/>
+        <source>Shows only the neck, without the lane below it. Use it when the viewer is short of room.</source>
+        <translation>Affiche seulement le manche, sans la ligne en dessous. Utilisez-le quand le visualiseur manque de place.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="228"/>
+        <source>Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
+        <translation>Suggère la case de capodastre qui laisse le plus d&apos;accords du morceau en positions ouvertes. Si les accords ne sont pas encore lus, ils sont d&apos;abord lus depuis l&apos;audio.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>Capodastre {fret} : {shapes} ({open} accord à vide sur %n)</numerusform>
@@ -10787,37 +11097,37 @@ Les œuvres existantes ne sont pas déplacées.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="222"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="252"/>
         <source>No capo</source>
         <translation>Sans capodastre</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="224"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
         <source>Capo {fret}</source>
         <translation>Capodastre {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="229"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="259"/>
         <source>Automatic position</source>
         <translation>Position automatique</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="235"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="265"/>
         <source>Position {fret}</source>
         <translation>Position {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Suggested pattern</source>
         <translation>Motif suggéré</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down only</source>
         <translation>Vers le bas seulement</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Down and up</source>
         <translation>Vers le bas et vers le haut</translation>
     </message>
@@ -10825,9 +11135,14 @@ Les œuvres existantes ne sont pas déplacées.</translation>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <source>Instrument the part is read on</source>
-        <translation>Instrument sur lequel la partie est lue</translation>
+        <location filename="../work/stage_bars.py" line="632"/>
+        <source>Instrument</source>
+        <translation>Instrument</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="633"/>
+        <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
+        <translation>L&apos;instrument sur lequel cette partie est lue. Choisissez celui dont vous jouez, pour que le doigté lui convienne.</translation>
     </message>
 </context>
 <context>
@@ -11142,17 +11457,17 @@ Cliquez pour réessayer.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="258"/>
+        <location filename="../mixer/tracks_panel.py" line="276"/>
         <source>Show or hide the instruments found in Other</source>
         <translation>Afficher ou masquer les instruments trouvés dans Autres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/tracks_panel.py" line="277"/>
         <source>Show or hide its pieces</source>
         <translation>Afficher ou masquer ses éléments</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="281"/>
         <source>I play</source>
         <translation>Je joue</translation>
     </message>
@@ -11160,7 +11475,7 @@ Cliquez pour réessayer.</translation>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="135"/>
+        <location filename="../mixer/tracks_panel.py" line="136"/>
         <source>Volume: {percent} %</source>
         <translation>Volume : {percent} %</translation>
     </message>
@@ -11288,143 +11603,160 @@ Cliquez pour réessayer.</translation>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
-        <location filename="../mixer/mixer_dock.py" line="119"/>
+        <location filename="../mixer/mixer_dock.py" line="121"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
-        <location filename="../mixer/tracks_panel.py" line="198"/>
+        <location filename="../mixer/tracks_panel.py" line="208"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="56"/>
-        <location filename="../mixer/mixer_dock.py" line="185"/>
-        <location filename="../mixer/mixer_dock.py" line="187"/>
-        <location filename="../mixer/mixer_dock.py" line="189"/>
+        <location filename="../mixer/mixer_dock.py" line="191"/>
+        <location filename="../mixer/mixer_dock.py" line="193"/>
+        <location filename="../mixer/mixer_dock.py" line="195"/>
         <location filename="../mixer/multitrack_view.py" line="180"/>
         <location filename="../mixer/multitrack_view.py" line="182"/>
         <location filename="../mixer/multitrack_view.py" line="184"/>
-        <location filename="../mixer/tracks_panel.py" line="250"/>
-        <location filename="../mixer/tracks_panel.py" line="252"/>
+        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <source>off</source>
         <translation>désactivé</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="120"/>
+        <location filename="../mixer/mixer_dock.py" line="122"/>
         <location filename="../mixer/multitrack_view.py" line="127"/>
-        <location filename="../mixer/tracks_panel.py" line="199"/>
+        <location filename="../mixer/tracks_panel.py" line="209"/>
         <source>Mute this track</source>
         <translation>Couper cette piste</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="121"/>
+        <location filename="../mixer/mixer_dock.py" line="123"/>
         <location filename="../mixer/multitrack_view.py" line="128"/>
-        <location filename="../mixer/tracks_panel.py" line="200"/>
+        <location filename="../mixer/tracks_panel.py" line="210"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="122"/>
+        <location filename="../mixer/mixer_dock.py" line="124"/>
         <location filename="../mixer/multitrack_view.py" line="129"/>
-        <location filename="../mixer/tracks_panel.py" line="201"/>
+        <location filename="../mixer/tracks_panel.py" line="211"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo : n&apos;entendre que les pistes en solo</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="209"/>
+        <location filename="../mixer/mixer_dock.py" line="197"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
+        <source>Original</source>
+        <translation>Original</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="153"/>
+        <source>MIDI</source>
+        <comment>track source</comment>
+        <translation>MIDI</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="154"/>
+        <source>Play this track as MIDI instead of its recording</source>
+        <translation>Jouer cette piste en MIDI au lieu de son enregistrement</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="220"/>
         <source>What was found in Other</source>
         <translation>Ce qui a été trouvé dans Autres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="345"/>
-        <location filename="../mixer/tracks_panel.py" line="355"/>
+        <location filename="../mixer/tracks_panel.py" line="365"/>
+        <location filename="../mixer/tracks_panel.py" line="375"/>
         <source>All</source>
         <translation>Tout</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="346"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Tout sonne : l&apos;enregistrement original, avec Je joue désactivé</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="349"/>
+        <location filename="../mixer/tracks_panel.py" line="369"/>
         <source>Without my part</source>
         <translation>Sans ma partie</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="351"/>
+        <location filename="../mixer/tracks_panel.py" line="371"/>
         <source>Only my part</source>
         <translation>Seulement ma partie</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="371"/>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Optimize</source>
         <translation>Optimiser</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="432"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Active Je joue : votre partie se tait pour que vous la jouiez</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="413"/>
+        <location filename="../mixer/tracks_panel.py" line="433"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Seule votre partie sonne, pour l&apos;apprendre</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="527"/>
-        <location filename="../mixer/tracks_panel.py" line="528"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Confirm: it is {name}</source>
         <translation>Confirmer : c&apos;est {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="531"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Retirer : le laisser dans {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="532"/>
+        <location filename="../mixer/tracks_panel.py" line="553"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Retirer {name} : le laisser dans {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="536"/>
+        <location filename="../mixer/tracks_panel.py" line="557"/>
         <source>Return {name} to Other</source>
         <translation>Remettre {name} dans Autres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="539"/>
+        <location filename="../mixer/tracks_panel.py" line="560"/>
         <source>Add {name} back to {track}</source>
         <translation>Remettre {name} dans {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="553"/>
+        <location filename="../mixer/tracks_panel.py" line="574"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name} : c&apos;est {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="556"/>
+        <location filename="../mixer/tracks_panel.py" line="577"/>
         <source>Recover {name}</source>
         <translation>Récupérer {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="579"/>
+        <location filename="../mixer/tracks_panel.py" line="600"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Rend le mixage, la vitesse et la hauteur actuels dans un fichier et lit ce fichier : utilisez-le si la lecture saccade</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="585"/>
+        <location filename="../mixer/tracks_panel.py" line="606"/>
         <source>Low guide, {percent} %</source>
         <translation>Guide discret, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="587"/>
+        <location filename="../mixer/tracks_panel.py" line="608"/>
         <source>Muted: you play it</source>
         <translation>En sourdine : vous la jouez</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="591"/>
+        <location filename="../mixer/tracks_panel.py" line="612"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n élément</numerusform>
@@ -11432,13 +11764,13 @@ Cliquez pour réessayer.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="593"/>
+        <location filename="../mixer/tracks_panel.py" line="614"/>
         <source>Lead and backing</source>
         <translation>Voix principale et chœurs</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="596"/>
-        <location filename="../mixer/tracks_panel.py" line="615"/>
+        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -11446,92 +11778,92 @@ Cliquez pour réessayer.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="599"/>
+        <location filename="../mixer/tracks_panel.py" line="620"/>
         <source>{gain} dB from Other</source>
         <translation>{gain} dB depuis Autres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="603"/>
+        <location filename="../mixer/tracks_panel.py" line="624"/>
         <source>Notes ready</source>
         <translation>Notes prêtes</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="611"/>
+        <location filename="../mixer/tracks_panel.py" line="632"/>
         <source>Doubtful: see below</source>
         <translation>Douteux : voir ci-dessous</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="613"/>
+        <location filename="../mixer/tracks_panel.py" line="634"/>
         <source>Not confirmed</source>
         <translation>Non confirmé</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="617"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Recovered by you</source>
         <translation>Récupéré par vous</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="619"/>
+        <location filename="../mixer/tracks_panel.py" line="640"/>
         <source>Also in {tracks}</source>
         <translation>Aussi dans {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="625"/>
+        <location filename="../mixer/tracks_panel.py" line="646"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Chaque partie avec des notes joue son MIDI avec le son de son instrument. M, S et le volume de chaque partie sont dans sa piste.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="628"/>
+        <location filename="../mixer/tracks_panel.py" line="649"/>
         <source>Playing the original recording</source>
         <translation>Lecture de l&apos;enregistrement original</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="630"/>
+        <location filename="../mixer/tracks_panel.py" line="651"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Le mixage des pistes est lu. M, S et le volume de chaque piste sont dans sa piste.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="654"/>
         <source>Playing the mix of the tracks</source>
         <translation>Lecture du mixage des pistes</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="657"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Mixage en direct. Si la lecture saccade, Optimiser lit un fichier rendu.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Optimizing...</source>
         <translation>Optimisation...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>Rendering the mix to a file.</source>
         <translation>Rendu du mixage dans un fichier.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Optimized</source>
         <translation>Optimisé</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Lecture du fichier rendu : le processeur se repose.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Optimize again</source>
         <translation>Optimiser à nouveau</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
         <source>Mixing live.</source>
         <translation>Mixage en direct.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="644"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Le mixage, la vitesse ou la hauteur ont changé : le fichier optimisé ne correspond plus et les pistes sont à nouveau mixées en direct.</translation>
     </message>
@@ -11594,12 +11926,12 @@ Cliquez pour réessayer.</translation>
         <translation>La vitesse suit la transposition tant que la hauteur et le tempo sont liés. Séparez-les pour la régler librement.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="288"/>
+        <location filename="../player/transport.py" line="292"/>
         <source>Piano: {placement} ▾</source>
         <translation>Piano : {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="290"/>
+        <location filename="../player/transport.py" line="294"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>Clavier en plein écran : {placement}  ({keys})</translation>
     </message>
@@ -11813,44 +12145,111 @@ Cliquez pour réessayer.</translation>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="346"/>
+        <location filename="../work/stage_bars.py" line="391"/>
+        <location filename="../work/stage_bars.py" line="459"/>
         <source>All parts</source>
         <translation>Toutes les parties</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="347"/>
+        <location filename="../work/stage_bars.py" line="392"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Retour à toutes les parties (Échap)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="361"/>
+        <location filename="../work/stage_bars.py" line="406"/>
         <source>in</source>
         <translation>dans</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="367"/>
+        <location filename="../work/stage_bars.py" line="412"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Voir cette partie comme n&apos;importe quel instrument (flûte, violon, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="381"/>
+        <location filename="../work/stage_bars.py" line="426"/>
         <source>More options of this viewer</source>
         <translation>Plus d&apos;options de ce visualiseur</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="384"/>
+        <location filename="../work/stage_bars.py" line="429"/>
+        <location filename="../work/stage_bars.py" line="470"/>
         <source>Back to my part</source>
         <translation>Retour à ma partie</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="473"/>
-        <source>Close the part and go back to all of them (Escape)</source>
-        <translation>Fermer la partie et revenir à toutes (Échap)</translation>
+        <location filename="../work/stage_bars.py" line="460"/>
+        <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
+        <translation>Revient à la liste de toutes les parties. Utilisez-le après avoir ouvert une partie depuis celle-ci.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="474"/>
-        <source>Close this viewer</source>
-        <translation>Fermer ce visualiseur</translation>
+        <location filename="../work/stage_bars.py" line="461"/>
+        <source>Part</source>
+        <translation>Partie</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="462"/>
+        <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
+        <translation>La partie que ce visualiseur affiche, par exemple Voix principale ou Piano. Cliquez pour voir une autre partie de l&apos;œuvre.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="464"/>
+        <source>Viewer</source>
+        <translation>Visualiseur</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="465"/>
+        <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
+        <translation>Comment la partie est dessinée : en piano, en manche de guitare, en batterie, en portée, etc. Cliquez pour choisir une autre façon de la voir.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="467"/>
+        <source>View as</source>
+        <translation>Voir comme</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="468"/>
+        <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
+        <translation>Lit cette partie comme un autre instrument, par exemple une mélodie à la flûte ou au violon, pour que les notes conviennent à ce que cet instrument peut jouer.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="471"/>
+        <source>Returns to the part you play, after looking at another one.</source>
+        <translation>Revient à la partie que vous jouez, après en avoir regardé une autre.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="472"/>
+        <source>Split</source>
+        <translation>Diviser</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
+        <translation>Affiche 2 visualiseurs à la fois, l&apos;un au-dessus de l&apos;autre. Utilisez-le pour suivre la même partie de 2 façons, ou regarder 2 parties ensemble.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="475"/>
+        <source>More</source>
+        <translation>Plus</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
+        <translation>Contient les contrôles qui ne tiennent pas dans la barre. Agrandissez la fenêtre pour les voir tous.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="478"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="481"/>
+        <source>Closes the part and goes back to all of them (Escape).</source>
+        <translation>Ferme la partie et revient à toutes les parties (Échap).</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="482"/>
+        <source>Closes this viewer. You can open it again from the Viewer menu.</source>
+        <translation>Ferme ce visualiseur. Vous pouvez le rouvrir depuis le menu Visualiseur.</translation>
     </message>
 </context>
 <context>
@@ -12058,276 +12457,300 @@ Cliquez pour réessayer.</translation>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="134"/>
+        <location filename="../viewers/song_viewer_options.py" line="147"/>
         <source>Roll</source>
         <translation>Piano roll</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>Les notes sur une grille de hauteurs avec le clavier</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="137"/>
+        <location filename="../viewers/song_viewer_options.py" line="150"/>
         <source>Karaoke</source>
         <translation>Karaoké</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="151"/>
         <source>The lyrics, karaoke style</source>
         <translation>Les paroles, façon karaoké</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="140"/>
+        <location filename="../viewers/song_viewer_options.py" line="153"/>
         <source>Both</source>
         <translation>Les deux</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="141"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>The roll with the karaoke beside it</source>
         <translation>Le piano roll avec le karaoké à côté</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="146"/>
+        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <source>Roll, Karaoke or Both</source>
+        <translation>Piano roll, Karaoké ou Les deux</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <source>Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line by line. Both shows them side by side.</source>
+        <translation>Piano roll affiche la hauteur de la voix sur une grille de clavier. Karaoké affiche les paroles ligne par ligne. Les deux les affiche côte à côte.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="162"/>
         <source>Both with lyrics, Roll without</source>
         <translation>Les deux avec paroles, Piano roll sans</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
+        <location filename="../viewers/song_viewer_options.py" line="167"/>
         <source>Lyrics</source>
         <translation>Paroles</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="164"/>
         <source>Show the lyrics on the bars</source>
         <translation>Afficher les paroles sur les barres</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="152"/>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
+        <translation>Écrit les mots sur les barres du piano roll, pour savoir quoi chanter sur chaque note.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="170"/>
+        <location filename="../viewers/song_viewer_options.py" line="179"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
+        <location filename="../viewers/song_viewer_options.py" line="175"/>
         <source>Original curve</source>
         <translation>Courbe originale</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="172"/>
         <source>Show the pitch of the original voice</source>
         <translation>Afficher la hauteur de la voix originale</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="161"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
+        <translation>Dessine la hauteur exacte du chanteur original sur les barres. Utilisez-le pour entendre les glissandos et le vibrato que vous voulez imiter.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="182"/>
+        <location filename="../viewers/song_viewer_options.py" line="187"/>
         <source>My voice</source>
         <translation>Ma voix</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
+        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
+        <translation>Écoute votre microphone et dessine votre hauteur sur les barres. Utilisez-le pour vérifier que vous chantez juste.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="191"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="203"/>
+        <location filename="../viewers/song_viewer_options.py" line="227"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>Ma voix est dessinée sur les barres, pas sur le piano roll. Cliquez pour revenir à Barres et l&apos;activer.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="206"/>
+        <location filename="../viewers/song_viewer_options.py" line="230"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>Ma voix a besoin du piano roll : choisissez Piano roll ou Les deux.</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="207"/>
-        <source>Sing into the microphone and see your pitch over the bars</source>
-        <translation>Chantez dans le microphone et voyez votre hauteur sur les barres</translation>
     </message>
 </context>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="400"/>
+        <location filename="../work/panels.py" line="428"/>
         <source>STEPS</source>
         <translation>ÉTAPES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="403"/>
+        <location filename="../work/panels.py" line="431"/>
         <source>SINGLE STEPS</source>
         <translation>ÉTAPES UNIQUES</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="410"/>
+        <location filename="../work/panels.py" line="438"/>
         <source>Separate instruments</source>
         <translation>Séparer les instruments</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="411"/>
+        <location filename="../work/panels.py" line="439"/>
         <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
         <translation>Sépare la voix, la batterie, la basse, la guitare, le piano et les autres instruments en pistes distinctes et transcrit chacun avec le moteur qui lui convient</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="419"/>
+        <location filename="../work/panels.py" line="447"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>Un seul instrument joue dans cet enregistrement : ses notes sont transcrites depuis l&apos;audio original avec le moteur qui lui convient</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="431"/>
+        <location filename="../work/panels.py" line="459"/>
         <source>SCORE</source>
         <translation>PARTITION</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="432"/>
+        <location filename="../work/panels.py" line="460"/>
         <source>Import score...</source>
         <translation>Importer la partition...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
+        <location filename="../work/panels.py" line="461"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Lit une partition imprimée ou numérisée (PDF ou image) par reconnaissance optique, ou une partition numérique (MusicXML, MuseScore, MEI, ABC, Humdrum), en MusicXML et MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="437"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="438"/>
+        <location filename="../work/panels.py" line="466"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Change le tempo de lecture de cette partition (battements par minute) et recalcule les notes et l&apos;audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="442"/>
+        <location filename="../work/panels.py" line="470"/>
         <source>Convert to project...</source>
         <translation>Convertir en projet...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="447"/>
+        <location filename="../work/panels.py" line="475"/>
         <source>HARMONY</source>
         <translation>HARMONIE</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="450"/>
+        <location filename="../work/panels.py" line="478"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
         <translation>Détecte les accords du morceau dans l&apos;audio, sans GPU. Ils s&apos;affichent dans la rangée d&apos;accords de la règle multipiste et dans la grille d&apos;accords</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="453"/>
+        <location filename="../work/panels.py" line="481"/>
         <source>Find the sections</source>
         <translation>Trouver les sections</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="454"/>
+        <location filename="../work/panels.py" line="482"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
         <translation>Trouve les couplets, refrains et autres sections du morceau et les nomme d&apos;après les accords et les paroles</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="457"/>
+        <location filename="../work/panels.py" line="485"/>
         <source>Chord sheet...</source>
         <translation>Grille d&apos;accords...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="458"/>
+        <location filename="../work/panels.py" line="486"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
         <translation>Les accords et les paroles sur une page à lire, imprimer ou exporter  (Ctrl+Maj+C)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="463"/>
+        <location filename="../work/panels.py" line="491"/>
         <source>EXPORT</source>
         <translation>EXPORTER</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="465"/>
+        <location filename="../work/panels.py" line="493"/>
         <source>Video...</source>
         <translation>Vidéo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="466"/>
+        <location filename="../work/panels.py" line="494"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>Crée une vidéo MP4 avec les visualiseurs et le mixage, la vitesse et la transposition actuels, par exemple un karaoké sans votre instrument</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="469"/>
+        <location filename="../work/panels.py" line="497"/>
         <source>Audio...</source>
         <translation>Audio...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="470"/>
+        <location filename="../work/panels.py" line="498"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
         <translation>Enregistre le mixage actuel et/ou les pistes séparées en fichiers WAV, FLAC ou MP3, avec la vitesse et la transposition actuelles</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="473"/>
+        <location filename="../work/panels.py" line="501"/>
         <source>MIDI...</source>
         <translation>MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="474"/>
+        <location filename="../work/panels.py" line="502"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
         <translation>Un fichier MIDI avec une piste par partie ayant des notes, plus le tempo et les repères</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>MusicXML...</source>
         <translation>MusicXML...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="477"/>
+        <location filename="../work/panels.py" line="505"/>
         <source>The score of all the parts as MusicXML</source>
         <translation>La partition de toutes les parties en MusicXML</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="507"/>
         <source>Work package...</source>
         <translation>Paquet d&apos;œuvre...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="480"/>
+        <location filename="../work/panels.py" line="508"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
         <translation>Un fichier .zapada avec le mixeur, les boucles, repères, annotations, notes, paroles, accords et structure, pour ouvrir cette œuvre dans un autre Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="483"/>
+        <location filename="../work/panels.py" line="511"/>
         <source>Include the audio</source>
         <translation>Inclure l&apos;audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="484"/>
+        <location filename="../work/panels.py" line="512"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
         <translation>Inclut l&apos;audio et les stems dans le paquet. Sans eux le paquet est léger et Zapada Studio retélécharge l&apos;audio depuis son lien à l&apos;importation</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="523"/>
+        <location filename="../work/panels.py" line="551"/>
         <source>Runs in order: {steps}</source>
         <translation>S&apos;exécute dans l&apos;ordre : {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="526"/>
+        <location filename="../work/panels.py" line="554"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>Rien d&apos;autre à exécuter : les étapes manquantes sont déjà dans le panneau Tâches</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="529"/>
+        <location filename="../work/panels.py" line="557"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Rien ne peut s&apos;exécuter maintenant : {steps} attendent une étape qui ne peut pas s&apos;exécuter (voir le panneau Tâches)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="533"/>
+        <location filename="../work/panels.py" line="561"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>Rien ne manque : toutes les étapes de cette œuvre sont faites</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords again</source>
         <translation>Relire les accords</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="540"/>
+        <location filename="../work/panels.py" line="568"/>
         <source>Read the chords from the audio</source>
         <translation>Lire les accords depuis l&apos;audio</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="562"/>
+        <location filename="../work/panels.py" line="590"/>
         <source>Solo instrument: {instrument}</source>
         <translation>Instrument soliste : {instrument}</translation>
     </message>
@@ -12335,7 +12758,7 @@ Cliquez pour réessayer.</translation>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="151"/>
+        <location filename="../mixer/mix_view.py" line="154"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n piste</numerusform>
@@ -12343,27 +12766,27 @@ Cliquez pour réessayer.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="154"/>
+        <location filename="../mixer/mix_view.py" line="157"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>Enregistrement sans séparation : Séparer les instruments dans le panneau Œuvre</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="156"/>
+        <location filename="../mixer/mix_view.py" line="159"/>
         <source>Notes: {parts}</source>
         <translation>Notes : {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="157"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>Tracks with transcribed notes</source>
         <translation>Pistes avec notes transcrites</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="158"/>
+        <location filename="../mixer/mix_view.py" line="161"/>
         <source>Score</source>
         <translation>Partition</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="159"/>
+        <location filename="../mixer/mix_view.py" line="162"/>
         <source>Show the staff</source>
         <translation>Afficher la portée</translation>
     </message>
@@ -12512,32 +12935,32 @@ Détails : {detail}</translation>
         <translation>Exportation de la vidéo vers {path} : suivez-la dans le panneau Tâches</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="111"/>
+        <location filename="../work/work_export.py" line="110"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>Exportation de l&apos;audio vers {path} : suivez-la dans le panneau Tâches</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="115"/>
+        <location filename="../work/work_export.py" line="114"/>
         <source>Export MIDI of all the parts</source>
         <translation>Exporter le MIDI de toutes les parties</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="116"/>
+        <location filename="../work/work_export.py" line="115"/>
         <source>MIDI files (*.mid)</source>
         <translation>Fichiers MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="125"/>
+        <location filename="../work/work_export.py" line="124"/>
         <source>Export work package</source>
         <translation>Exporter le paquet d&apos;œuvre</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="126"/>
+        <location filename="../work/work_export.py" line="125"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Paquet d&apos;œuvre Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="143"/>
+        <location filename="../work/work_export.py" line="142"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>Exportation vers {path} : suivez-la dans le panneau Tâches</translation>
     </message>
@@ -12562,49 +12985,55 @@ Détails : {detail}</translation>
         <translation>Clavier en plein écran : {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="54"/>
+        <location filename="../work/work_listening.py" line="66"/>
+        <location filename="../work/work_listening.py" line="89"/>
         <source>Playing the original audio.</source>
         <translation>Lecture de l&apos;audio original.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="64"/>
+        <location filename="../work/work_listening.py" line="103"/>
         <source>Listening: {mode}</source>
         <translation>Écoute : {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="94"/>
+        <location filename="../work/work_listening.py" line="134"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>Lecture des notes de « {source} » avec le piano en direct.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="104"/>
+        <location filename="../work/work_listening.py" line="144"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>Rendu du MIDI de « {source} » avec FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="112"/>
+        <location filename="../work/work_listening.py" line="152"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI de « {source} » prêt ({file}, dans le cache de l&apos;œuvre).</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="126"/>
+        <location filename="../work/work_listening.py" line="166"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>Rendu du MIDI de chaque partie avec le son de son instrument...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="139"/>
+        <location filename="../work/work_listening.py" line="179"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>Rendu du MIDI de chaque partie : {done} sur {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="150"/>
+        <location filename="../work/work_listening.py" line="190"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>Parties en MIDI : {count}. Chacune joue dans sa piste du mixeur.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="164"/>
+        <location filename="../work/work_listening.py" line="203"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>Il n&apos;y a pas de source de notes à écouter : lancez d&apos;abord une transcription.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_listening.py" line="238"/>
+        <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
+        <translation>Le MIDI de ces pistes n&apos;a pas pu être généré et elles jouent leur enregistrement pour le moment : {names}.</translation>
     </message>
     <message>
         <location filename="../work/work_lyrics.py" line="79"/>
@@ -12718,54 +13147,68 @@ Détails : {detail}</translation>
         <translation>Œuvre</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="544"/>
+        <location filename="../work/work_view.py" line="545"/>
         <source>Notes of {track} on the stage</source>
         <translation>Notes de {track} sur la scène</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="780"/>
+        <location filename="../work/work_view.py" line="781"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Impossible de lire la vue enregistrée : {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="857"/>
+        <location filename="../work/work_view.py" line="858"/>
         <source>Could not save the view: {error}</source>
         <translation>Impossible d&apos;enregistrer la vue : {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="912"/>
+        <location filename="../work/work_view.py" line="913"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>L&apos;audio de cette œuvre est manquant. Refaites l&apos;étape Importer pour le récupérer.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="922"/>
+        <location filename="../work/work_view.py" line="923"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>La vidéo de cette œuvre est manquante. Refaites l&apos;étape Importer pour la récupérer.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="933"/>
+        <location filename="../work/work_view.py" line="934"/>
         <source>Redo Import</source>
         <translation>Refaire Importer</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="940"/>
+        <location filename="../work/work_view.py" line="941"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>Cette œuvre n&apos;a pas d&apos;audio rendu : les notes s&apos;affichent mais il n&apos;y a pas de son. Importez à nouveau le fichier pour essayer de le générer.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="925"/>
+        <location filename="../work/work_view.py" line="926"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Le proxy de montage est absent : lecture de l&apos;original (les pas d&apos;image ne seront pas instantanés).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1125"/>
+        <location filename="../work/work_view.py" line="1124"/>
         <source>Keyboard: full width</source>
         <translation>Clavier : pleine largeur</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1126"/>
+        <location filename="../work/work_view.py" line="1125"/>
         <source>Keyboard: manual alignment</source>
         <translation>Clavier : alignement manuel</translation>
+    </message>
+</context>
+<context>
+    <name>ZoomOptions</name>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="50"/>
+        <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
+        <translation>Rend les notes plus larges ou plus étroites dans le temps. Zoomez pour lire un passage rapide, dézoomez pour voir l&apos;ensemble.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="52"/>
+        <location filename="../viewers/song_viewer_options.py" line="53"/>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
     </message>
 </context>
 </TS>
