@@ -215,7 +215,8 @@ codesign --force --sign "$IDENTITY" --entitlements "$REPOSITORY/packaging/macos/
 codesign --verify --deep --strict "$APP"
 
 # Every Mach-O file of the app must run on the minimum macOS version the app declares (LSMinimumSystemVersion): the
-# binaries are built on macos-15, so a file built for a newer system would not load on the declared one. minos is the
+# Qt for Python wheels (PySide6 6.12) are built with minos 26.0 although their tag says 14.0, so the app declares 26.0; a
+# file built for a newer system than the declared one fails the build. minos is the
 # platform version of LC_BUILD_VERSION, or the version of LC_VERSION_MIN_MACOSX in older builds.
 DECLARED_MINIMUM=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist")
 too_new_files=()

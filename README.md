@@ -150,7 +150,7 @@ folders are offered under "Advanced" in the first start window of the app.
 
 ### macOS (Apple Silicon)
 
-Requires macOS 15 or later on Apple Silicon.
+Requires macOS 26 or later on Apple Silicon (every Apple Silicon Mac can install it).
 
 In Terminal, a single line (it copies the app to Applications and macOS asks for nothing else):
 
