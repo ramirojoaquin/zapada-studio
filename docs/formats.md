@@ -1,0 +1,1416 @@
+# Zapada Studio file format contract
+
+Every piece (fetch, transcription, desktop app) reads and writes these files. If a format changes, it is changed here first.
+
+## Locations and configuration
+
+No folder is hard-coded: they all come from `zapada.runtime.locations`, which uses `platformdirs` to give the default value of each system (Linux, Windows and macOS). Each location can be changed with a `ZAPADA_*` environment variable and with the `config.toml` file of the configuration folder. Priority: the variable, then the file, then the default value.
+
+**Folders chosen at install or first start.** The library (`library`) and temporary files (`cache`) folders can be chosen before using the app: the Windows MSI has an "Advanced" page and runs `zapada-studio configure-paths --library <folder> --cache <folder>` after copying the files (only if the page was used, `CUSTOMDATAFOLDERS=1`; a silent `msiexec /qn` keeps the defaults unless the command line sets `CUSTOMDATAFOLDERS=1 LIBRARYFOLDER=... CACHEFOLDER=...`), and the first start window offers the same two under "Advanced" (`zapada.runtime.data_folders`). Both write these two keys in `[paths]` and keep the others; a folder equal to its default removes its key; choosing the library folder also removes `projects` and `quick`, so new works go to the chosen folder; nothing is created or moved. The first start window does not offer them again once `library` or `cache` exist in `config.toml` or in their variables.
+
+**Configuration folder** (`ZAPADA_CONFIG_DIR`; by default the application's folder in the system, see the table below). It contains `config.toml`:
+
+```toml
+[paths]
+library = "/path/to/my/library"
+models = "/path/to/the/weights"
+```
+
+Only the `[paths]` table exists; each key is a location and its value an absolute path (`~` is expanded). An unknown key, a value that is not text or a relative path is ignored and a warning goes to the log. A file that cannot be read is ignored with a warning. Writing it (the settings dialog) rewrites the whole table atomically.
+
+| Key | Variable | Default | What it holds |
+|---|---|---|---|
+| `library` | `ZAPADA_LIBRARY_DIR` | `Documents/Zapada Studio` (see the table per system) | The library of works |
+| `projects` | `ZAPADA_PROJECTS_DIR` | `<library>/Projects` | Works with a project (one folder per work) |
+| `quick` | `ZAPADA_QUICK_DIR` | `<library>/Quick` | Quick works, without a project |
+| `data` | `ZAPADA_DATA_DIR` | the system's data folder | Root of what is downloaded or installed |
+| `cache` | `ZAPADA_CACHE_DIR` | the system's cache folder | Root of what can be regenerated |
+| `sounds` | `ZAPADA_SOUNDS_DIR` | `<data>/sounds` | Sound libraries (`<family>/<library>/...`, `gm/`) |
+| `piano` | `ZAPADA_PIANO_ROOT` | `<sounds>/piano` | Open piano installed by `install-piano-sound` |
+| `models` | `ZAPADA_SEPARATOR_MODELS` | `<data>/models/separation` | Separation and YourMT3 weights |
+| `align_models` | `ZAPADA_ALIGN_MODELS` | `<data>/models/align` | Lyrics alignment models |
+| `torch_home` | `ZAPADA_TORCH_HOME` | `<data>/models/torch` | `TORCH_HOME` of the engines |
+| `hf_home` | `ZAPADA_HF_HOME` | `<data>/models/huggingface` | `HF_HOME` of the engines |
+| `proxies` | `ZAPADA_PROXY_ROOT` | `<cache>/proxies` | Editing and Optimize proxies |
+| `omr_work` | `ZAPADA_OMR_WORK` | `<cache>/omr-work` | Temporary work of the score recognition |
+| `observed_costs` | `ZAPADA_OBSERVED_COSTS` | `<cache>/observed-costs.json` | Observed costs per step (a file) |
+| `bin` | `ZAPADA_BIN_DIR` | `<data>/bin` | Programs the installation leaves (sfizz_render, MuseScore) |
+| `lib` | `ZAPADA_LIB_DIR` | `<data>/lib` | Libraries the installation leaves (libsfizz) |
+| `engines` | `ZAPADA_ENGINES_DIR` | `<data>/engines` | AI engine of the installed app (see "AI engine of the installed app") |
+| `logs` | `ZAPADA_LOGS_DIR` | `<data>/logs` | Readable logs of the long jobs (see "AI engine of the installed app") |
+| `vendor` | `ZAPADA_VENDOR_DIR` | `<data>/vendor` | Third-party programs installed with 1 click: `audiveris/`, `tessdata/`, `musescore/` |
+| `omr_state` | `ZAPADA_OMR_STATE_DIR` | `<cache>/omr-state` | What Audiveris, the JVM, Qt and MuseScore write while the score engine runs |
+
+Other environment variables (not locations):
+
+| Variable | Read by | What it does |
+| --- | --- | --- |
+| `ZAPADA_REPORTS_URL` | `zapada.project` | Base of the "Report a problem" receiver (by default `https://zapada.studio/api`; tests and forks point it to another server) |
+| `ZAPADA_NO_UPDATE_CHECK` | `runtime/updates.py` | Any non-empty value turns off the release check for the installation (see "New release notice") |
+| `ZAPADA_LRCLIB_URL` | `lyrics/lrclib.py` | Base of the LRCLIB lyrics service (tests point it to a fake server) |
+| `ZAPADA_DEVICE` | `runtime/device.py` | Processor of the engines: `auto`, `cpu` or a pinned backend (`cuda`, `rocm`, `xpu`, `mps`); the app sets it from Settings |
+| `ZAPADA_SEPARATION_QUALITY`, `ZAPADA_MEMORY_PROFILE`, `ZAPADA_CPU_THREADS` | `runtime/engine_options.py` | Engine options the app sets from Settings (see "Curation", "Engine options") |
+| `ZAPADA_MEGA_PASS_SIZE` | `runtime/resource_budget.py` | Heads per pass of the Mega (`separate-others`): the queue sets it when the step starts (`JobQueue._base_launch_sizes`), in manual mode to 8 and in automatic mode from the free VRAM |
+| `ZAPADA_TRACK_PARTS` | `transcription/tracks_transcription.py` | CPU parts of `transcribe-tracks` at once; the queue sets it in automatic mode (`runtime/resource_budget.py`) |
+| `ZAPADA_GPU_LOCK` | `runtime/resource_budget.py` | GPU lock file; by default `<cache>/gpu.lock` |
+| `ZAPADA_PARENT_PID` | `runtime/processes.py` | Process id of the app, passed to every CLI step it launches; the step removes it from its environment and ends when the app ends |
+| `ZAPADA_ENGINE_PYTHON` | `runtime/engines.py` | Interpreter the engine scripts run with; by default the app's own Python |
+| `ZAPADA_ENGINE_MANIFESTS` | `runtime/engine_setup.py` | Folder of the AI engine manifests (tests and development); by default the bundle's `share/engines` |
+| `ZAPADA_BUNDLE_DIR` | `runtime/bundle.py` | Install folder, exported by the native launcher of the installed app (`python/`, `app/src/`, `app/engines/`, `bin/`, `lib/`, `share/`); without it (a checkout) nothing is redirected |
+| `ZAPADA_LIBSFIZZ` and the other `ZAPADA_LIB*` | `runtime/bundle.py`, `runtime/installers.py` | Path of a shared library the app opens with ctypes; the installed app points them to its `lib/` |
+| `ZAPADA_AUDIO_DEVICE` | `audio/audio_output.py`, `app/player/mpv_video.py` | Audio output: empty means the system default, `null` no output (tests), otherwise a PortAudio device name |
+| `ZAPADA_MUSESCORE_BIN` | `runtime/addons.py` | MuseScore 4 executable (see [omr.md](omr.md)) |
+| `ZAPADA_OMR_PDF_DPI` | `engines/omr` | Resolution a PDF is rasterized at before the score engine (300 by default) |
+| `ZAPADA_RENDER_PARTS`, `ZAPADA_PIANO_SFZ` | `audio/` | Parts rendered at once, and the SFZ of the open piano (see [app.md](app.md)) |
+| `ZAPADA_UPDATE_*` | `runtime/update_install.py` | Values handed to the update installer process (see "New release notice") |
+| `ZAPADA_RELEASES_URL` | `packaging/install/install-*.sh` | Base the one-line installers download from (by default the latest GitHub release) |
+
+Default values on each system (given by `platformdirs`; each system names the folder as it usually does: lowercase with a hyphen on Linux, the product name on Windows and macOS):
+
+| System | Application folder | Data (`data`) | Configuration (`config.toml`) | Cache (`cache`) | Library (`library`) |
+|---|---|---|---|---|---|
+| Linux | `zapada-studio` | `~/.local/share/zapada-studio` | `~/.config/zapada-studio` | `~/.cache/zapada-studio` | `~/Documents/Zapada Studio` |
+| Windows | `Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio` | `%LOCALAPPDATA%\Zapada Studio\Cache` | `%USERPROFILE%\Documents\Zapada Studio` |
+| macOS | `Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Application Support/Zapada Studio` | `~/Library/Caches/Zapada Studio` | `~/Documents/Zapada Studio` |
+
+On Linux the documents folder follows `XDG_DOCUMENTS_DIR` if it is set. `bin` and `lib` hang from the data folder (`<data>/bin`, `<data>/lib`) on all three systems.
+
+The derived keys (`projects`, `quick`, `sounds`, `piano`, `models`...) follow the location they hang from: changing `library` moves `projects` and `quick` unless they are set. The engines run in separate processes: the process that launches them passes each location already resolved in its `ZAPADA_*` variable (and `HF_HOME` and `TORCH_HOME`, unless the environment already brings its own), so they read the same configuration without reading the file.
+
+## AI engine of the installed app
+
+**Windows bundle size.** The MSI pays for every file it installs, so `scripts/build-bundle.py` (`prune_windows`, `zip_modules`) leaves out the Tcl/Tk files, pip, the tests of every package, the Qt Quick and QML libraries nobody imports, the type stubs, the C headers and import libraries and the Verovio fonts that are never selected (it keeps Bravura and Leipzig), and puts the standard library in `python/python312.zip` (only `Lib/os.py` stays loose, it marks the folder as the standard library) and every package made only of `.py` files in `python/Lib/site-packages/zapada-packages.zip`, which `zapada-app.pth` adds to `sys.path`. Extension modules, Qt plugins, data files, the packages that read their own files by path (`ZIP_EXCLUDED_PACKAGES`) and every `.dist-info` stay as files. The archives hold the sources and their bytecode uncompressed (the MSI cabinets compress them). The build starts the bundled Python after zipping and fails if the layout does not import.
+
+The installed app (AppImage, `.app` or MSI) does not bring PyTorch: on the first start it downloads the AI engine for the machine (`install-engines`, `zapada.runtime.engine_setup`). In a development copy none of this exists and everything comes from the `.venv`.
+
+The same window leaves the rest of the first song's downloads ready (`zapada.runtime.first_start_downloads`), as one step (`download-models`) with one total: every model of `separation_models.json` (each in the folder its engine reads it from: `models` for the separation and transcription ones, `<torch_home>/beat_this` for Beat This), Whisper large-v3 (`zapada.runtime.whisper_model`: the `Systran/faster-whisper-large-v3` repository at a pinned revision, with the sha256 of each file, in the plain folder `<hf_home>/faster-whisper-large-v3--<revision>` that the lyrics engine hands to WhisperX, so it never reaches the network), the lyrics alignment model of the interface language and the English one (`align_models`), the MuseScore and Audiveris add-ons of the system (`addons`, with the Audiveris tessdata) and the woodwinds sound pack (`sound_downloads`, 984 files of VSCO 2 CE, VCSL and MTG SoloSax listed in `sound_libraries.json` with their sha256, size and URL at a pinned commit, written into the `sounds` folder at the same relative path the SFZ table reads; the brass, strings and keys-and-mallets packs come with `zapada-studio install-sounds <pack>`, which the app queues from the offer notice or from Settings and which reports one step, `download-sounds`, with the bytes of the files still missing). The models and Whisper are required: if one fails, the installation fails and the next start continues it. An alignment model, an add-on or a sound pack that fails does not fail it: the engine stays usable, the failure goes to `failed_downloads` of `state.json` and the window names it. Every file is skipped when it is already there and verified.
+
+`install-engines [--variant V] [--languages es,en] [--top-up] [--plan]`: `--languages` are the interface languages (the app passes the setting, or the system's when it follows it); English is always added. With `--top-up` (an app whose engine is installed for the manifest it brings) only the downloads of that step run: nothing of the engine is reinstalled, and `--plan` prints `{ "mode": "top-up", "download_bytes", "installed_bytes", "disk_bytes", "free_bytes", "has_space" }` (the installation one has `"mode": "install"` and the card). Both count everything pending in `download_bytes`.
+
+Only one process installs at a time: `install-engines` takes the lock `<engines>/.install.lock` (`filelock`) before downloading or installing, a second one prints that it waits and, once it gets the lock, leaves if the first one finished the job. The wheels download several at a time (up to 6 files, and no more than 24 connections in the whole process, largest file first), each with its `.part` that resumes and its sha256; `download-engine` and `download-models` send a `downloads` subject with the files in flight.
+
+The `install-engines` job also writes a readable log in `<logs>/install-engines-<YYYYmmdd-HHMMSS>.log` (the 10 newest are kept): the command, the output of the process, each step starting, ending or failing, the downloads in flight, the progress every 10 seconds and how the job ended. The first start window shows its path when the job fails.
+
+`engines` folder (see the locations table):
+
+- `site-packages/`: the engine's packages (`uv pip install --target`, without an index or network). It goes last in the app's `sys.path` and in the engines' `PYTHONPATH` (`zapada.runtime.engine_environment`).
+- `wheels/`: the wheels while they download (`<wheel>.part` is resumed); deleted at the end.
+- `state.json`: `{ "version": 1, "status": "installed", "variant": "cuda", "backend": "cuda", "gpu_name": "NVIDIA GeForce RTX 3070", "driver": "620.73.04", "gfx": "", "fallback_reason": "", "fallback_detail": "", "manifest_sha256": "...", "python": "3.12", "device": "cuda", "failed_downloads": [{ "kind": "addon", "name": "musescore", "code": "model-download" }] }`. `failed_downloads` (optional) lists the optional downloads (`kind` `align` with the language in `name`, `addon` or `sound`) that could not be downloaded at the last start; they are tried again at the next one. `status` is `incomplete` while it installs (the next start runs the installation again). `variant` is the installed manifest (`cpu`, `cuda`, `cuda13`, `rocm`, `xpu` or `mps`). `fallback_reason` says why the CPU was chosen when there is a card: `old-driver`, `old-gpu`, `no-kfd-access`, `unsupported-gfx` (decided by `gpu_probe` before downloading) or `check-failed` (the card did not answer `check-engines`; the text stays in `fallback_detail`). If `manifest_sha256` does not match the manifest the app brings (a new version), the engine is installed again.
+
+Engine manifest (`<installation>/share/engines/<system>-<variant>.json`, built by `scripts/build-engine-manifests.py` from `uv.lock`): `{ "format": 1, "platform": "linux", "variant": "cuda", "python": "3.12", "lock_sha256": "...", "download_size": 3770000000, "wheels": [{ "name", "version", "filename", "url", "sha256", "size", "gfx" }] }`. It lists the wheels of the `engines` extra plus the variant's, without the packages the app already brings. `gfx` is only in the wheels of one AMD GPU family (`rocm-sdk-device-gfx1100`): only the card's one is downloaded.
+
+1-click add-ons (`install-addon`, `zapada.runtime.addons`): each one in `<vendor>/<addon>/` with `addon.json` = `{ "addon": "audiveris", "version": "5.11.0", "executable": "bin/Audiveris" }` (the executable, relative to that folder). The full Audiveris tessdata goes in `<vendor>/tessdata/eng.traineddata`. A development copy also reads `engines/omr/vendor/` (ignored by git).
+
+## New release notice
+
+The installed app reads, on start and once a day, `latest.json`, a file each release publishes next to its installers on GitHub Releases (`zapada.project.LATEST_RELEASE_URL`, `zapada.runtime.updates`). It sends nothing about the machine. Format (written by `scripts/write-latest-json.py`): `{ "version": "1.2.0", "page": "<release page>", "notes": "<what changed, from CHANGELOG.md>", "assets": { "linux-x86_64": { "key": "linux-x86_64", "url", "sha256", "size" }, "windows-x86_64": {...}, "macos-arm64": {...} } }`, with each installer on its own line because the one-line installers (`install-linux.sh`, `install-macos.sh`) read it with `grep` and `sed`. `notes` (written by `scripts/extract-release-notes.py` from the version's section of `CHANGELOG.md`, which is also the body of the GitHub release; the release fails if the section is missing) is covered by the signature, and the app shows it with "What's new" before installing. If the version is higher and there is an installer for the system, it offers "Download", which opens the release page (Notify only) or downloads and installs it (Automatic, below).
+
+Next to it the release publishes `latest.json.sig`: one line with the base64 of the Ed25519 signature (64 bytes, RFC 8032) of the exact bytes of `latest.json`. `scripts/sign-latest-json.py` writes it in the release workflow with the private key of the repository secret `ZAPADA_UPDATE_SIGNING_KEY` (base64 of a 32 byte seed, made once by `scripts/generate-update-key.py`) and checks it against `UPDATE_PUBLIC_KEY` of `zapada.project`, the public key embedded in the app. The app verifies it with `zapada.runtime.ed25519` (plain Python). An update whose signature is missing, malformed or wrong is only announced ("Download" opens the release page) and never installed by the app; with no embedded key nothing is accepted.
+
+Setting `updates/mode` (QSettings): `automatic` (default), `notify` or `off`. Automatic downloads the installer of the system from the signed `latest.json` into `<cache>/updates/` (size and sha256 checked, older installers there deleted), shows "Restart to update" and, if it is not clicked, applies the update when the app quits; size and sha256 are checked again right before applying. Only an installed bundle updates itself (the AppImage in `$APPIMAGE`, the per-user MSI, the macOS `.app`); a checkout, an installation by the system package manager or `ZAPADA_NO_UPDATE_CHECK` stay in Notify only. The `.deb` and `.rpm` carry a file `system-package` ("apt" or "dnf") in the install folder (`/opt/zapada-studio`); with it the app only announces the new version, without a button, and says that the system's package manager updates it (`update_install.system_package_manager`). What each system does after the app ends (`zapada.runtime.update_install`):
+
+- An update is never silent. "Restart to update" opens a window that checks the installer and then says what happens next ("Zapada Studio will close now, install version X and open again") before the app closes; each system then shows its own progress.
+- Linux: the running AppImage file is replaced by an atomic rename of the new one (copied next to it, mode 755) while the app is still open; if the person restarted, a shell waits for the app and starts the new file.
+- Windows: a hidden PowerShell (started with `-EncodedCommand`, no script file, so the execution policy and quoting cannot get in the way; the values travel in `ZAPADA_UPDATE_*` environment variables) waits for the app, runs `msiexec /i "<file>" /passive /norestart /L*v "<log>"` (the per-user MSI upgrades the installation in place; `/passive` shows msiexec's progress bar and asks nothing; error 1618, another installation running, is retried every 10 s up to 12 times) and starts `Zapada Studio.exe` again if the person restarted, also when the installation failed (the old app). The app's Job Object allows this process to break away; if it does not, the process starts inside it instead of not starting.
+- macOS: a shell waits for the app, shows a window with the text "Installing the update" (`osascript`), mounts the dmg read-only with `hdiutil`, copies its `.app` next to the installed one with `ditto`, swaps the names (the old one comes back if a step fails), detaches the image and opens the app if the person restarted.
+- Logs and failures: every step is appended to `<logs>/update-<installer name>.log`; msiexec's verbose log is `<logs>/update-<installer name>-installer.log`. A failed installation writes `<logs>/update-result.json` (`{"status": "failed", "version", "reason", "exit_code" (Windows), "log"}`); the next start tells it once (a notice with "Show the log") and deletes the file. A successful one deletes it.
+
+## Work folder
+
+Each work with a project lives in `<projects>/<Name of the work>/` (example: `<projects>/Artist - Work/`), where `<projects>` is the `projects` location (above). A quick work (without a project) lives in `<quick>/<id>/` (location `quick`) with the same structure; "Convert to project" moves it whole to `<projects>/<name>/`.
+
+```
+<work>/
+  Video/original.mkv            Original in maximum quality (video + audio without re-encoding); original.<extension>
+                                for an audio, MIDI or score work ("Kinds of work")
+  Video/.download/, .info.json  Streams and metadata of a download in progress (deleted when it ends)
+  Transcription/
+    work.json                   Metadata of the work (below)
+    markers.json                Markers and loops, edited by the app
+    view.json                   View settings of the work (below)
+    audio.wav                   16-bit PCM, 44.1 kHz, stereo, aligned with t=0 of the video
+    midi/<source>.mid           MIDI per source: audio, piano-stem, omr, notation, midi
+    midi/<source>.notes.json    The same notes in JSON for the app
+    midi/track-<track>.notes.json  Notes of a separated track, transcribed on request (below)
+    midi/tracks.json            Manifest of the transcribed tracks (below)
+    midi/<source>.hands.json    Hand split per note, if it was separated
+    midi/track-<track>.<engine>.candidates.json  Candidates of a track (below)
+    midi/renders/               Rendered audio of the parts (below)
+    score/<source>.musicxml     Score (a draft if it comes from a transcription)
+    score/<source>.pdf
+    score/<source>.parts.json   Parts of the full score (below)
+    score/<source>.tempo.json   Tempo map the draft was built with (below)
+    score/<source>.sync.json    Anchors that sync the score with the audio (below)
+    score/<source>.report.json  Report of the score import (below)
+    stems/<track>.flac          Tracks separated per instrument (below)
+    stems/stems.json            Manifest of the tracks (below)
+    stems/curation.json         Curation of the 6 tracks and of "other" (below); stems/heads, folded and lines keep their tracks
+    lyrics/lyrics.json          Timed lyrics (below); lyrics/provided.json, lyrics pasted or brought from another source
+    annotations.json            Annotations of the work (below)
+    analysis/beats.json         Beats and downbeats of the song (Beat This), for the metronome and the score
+    analysis/cqt.json           Index of the CQT spectrogram for the app
+    analysis/cqt-NNN.png        Spectrogram tiles
+    analysis/chords.json        Chords of the audio (below)
+    analysis/structure.json     Sections of the song (below)
+    analysis/thumb.jpg          Library thumbnail (app cache, below)
+    analysis/peaks/<track>.npz  Waveform peaks of each track for the multitrack view (app cache, below)
+    analysis/tracks/<track>/    Spectrogram of a separated track, on request: cqt.json and tiles (below)
+    backups/<date>-<step>/      Copies of what a step redone from the app replaced (below)
+    .<file>.lock                Inter-process lock of work.json and midi/tracks.json (below, "Writes")
+```
+
+The folder and file names `Transcription`, `work.json` and `Video` are part of the format.
+
+Readers resolve every stored path with `zapada.works.work.resolve_work_path`, which also accepts backslashes.
+
+### Writes
+
+Everything written to the work folder (and the exports to the folder the person chooses) goes through `zapada.files`: the content goes to a hidden temporary file in the same folder, `.<name>.<8 random hex>.part<extension>`, with `fsync`, and is renamed over the destination only once it finishes well; an error or an interruption (SIGTERM) deletes the temporary file and leaves the previous file as it was. The random name keeps 2 processes from sharing a temporary file. On Windows, where a file another handle holds for a moment (an antivirus, a file watcher) cannot be replaced, the rename is retried for up to 2 seconds before the write fails. A temporary file left by an abrupt interruption is never read and the `.zapada` package does not carry it.
+
+`work.json` has a single owner, `zapada.works.work`: `read_work_document` reads it and validates that it is a JSON object (if not, `work-file-unreadable`; without the file, an empty document) and `update_work_document` reads it, applies the change and writes it with the lock `Transcription/.work.json.lock` held (`filelock`), so that the app (mixer, edit work, lyrics language) and the steps (`fetch`) do not overwrite each other's changes. `midi/tracks.json` is updated the same way with `.tracks.json.lock`. The locks are empty files that stay in the folder; the package does not carry them.
+
+Editing proxy (can be regenerated, no backup): `<proxies>/<id>-<path>-720-intra.mp4` (location `proxies`), with the same `<id>-<path>` prefix as the Optimize proxy (`work.mix_proxy_owner`: two works with the same `id` never share it; a `work.json` without `proxy`, such as one imported from a package, gets a new one the next time `fetch` runs), all-intra H.264 (`-g 1`), 720p, `+faststart`, original audio copied when it is Opus, AAC, MP3, AC-3, E-AC-3, FLAC or ALAC (any other codec becomes AAC at 192 kbit/s). The app plays it (libmpv).
+
+Every path in `work.json` and `midi/tracks.json` that points inside the work is relative to the work folder, with forward slashes on every system (`zapada.works.work.relative_work_path`); the proxy goes with an absolute path.
+
+## work.json
+
+```json
+{
+  "version": 1,
+  "id": "abc123XYZ_0",
+  "title": "Artist - Work",
+  "artist": "",
+  "source_url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+  "uploader": "Example channel",
+  "kind": "video",
+  "duration": 586.0,
+  "fps": 25.0,
+  "width": 1920,
+  "height": 1080,
+  "original": "Video/original.mkv",
+  "proxy": "/path/to/proxies/abc123XYZ_0-1a2b3c4d5e-720-intra.mp4",
+  "audio": "Transcription/audio.wav",
+  "created": "2026-11-26T01:48:00-03:00"
+}
+```
+
+`lyrics_language` (optional) sets the language of the lyrics with a Whisper code ("es", "en"; the list is in `zapada.lyrics.language.WHISPER_LANGUAGES`); without it, Whisper detects the language. The `lyrics` stage reads it (docs/formats.md, "Lyrics") and the selector of the Work panel writes it (`pipeline.record_lyrics_language`). The `lyrics` stage becomes out of date if `lyrics.json` does not match this value: a set language other than the `language` of the lyrics, or the key missing for lyrics with `language_source: fixed`. Setting the language that had been detected does not make it out of date.
+
+`is_video_wanted` and `is_lyrics_wanted` (optional, booleans, `true` if missing) record what was asked to be processed on import ("New work" dialog), so that running the missing steps, "Recreate" and "Separate instruments" respect the choice without asking again. `fetch` writes them (`zapada-studio fetch <source> <work> [--audio-only] [--no-lyrics]`) and `pipeline.stage_arguments` forwards them when `fetch` is redone.
+- `is_video_wanted: false` (flag `--audio-only`): a source with video is imported as an audio-only work. The video is not downloaded, neither the proxy nor the video thumbnail is generated, `kind` is `audio` and `proxy` stays empty. A URL downloads only the audio (`Video/original.<audio ext>`); a local video file copies its audio track without re-encoding to `Video/original.mka`. To get the video later the work has to be recreated with the video.
+- `is_lyrics_wanted: false` (flag `--no-lyrics`): the `lyrics` step is not queued on import, nor when running the missing steps (`StageState.is_declined`), nor in "Separate instruments". It stays available in the Work panel like any missing step: asking for it does not change the record. It does not apply to a MIDI or a score (there is no recording) nor to a work whose curation discarded the vocals.
+
+`artist` (text, empty if the site does not give it): the artist of the yt-dlp entry (`artist`, otherwise `artists` joined with a comma, otherwise `creator`; never the channel or the `uploader`, which go separately). With an artist and `track` in the entry, `title` is the `track` (so a SoundCloud or Bandcamp song is named after its song and not after the page). The name the person types on import wins over the site's title. The "Edit work" dialog changes title and artist (`library.rename_work`); a work without `artist` reads as empty.
+
+`id` is the id of the video on its site (YouTube or another yt-dlp site), `spotify-<track id>` for a Spotify song, or a slug of the file name if the source is local.
+
+Redoing `fetch` (`--force`) only updates what the import produces (`version`, `id`, `source_url`, `uploader`, `duration`, `fps`, `width`, `height`, `kind`, `original`, `proxy`, `audio`) and keeps the rest (`title`, `artist`, `created`, `mix`, `lyrics_language`, `is_*_wanted`). An `work.json` that cannot be read is replaced whole (redoing `fetch` is how it is repaired; the step has already saved the copy in `backups/`).
+
+### Works without separated tracks
+
+A work with `midi/audio.notes.json` and no `stems.json` keeps its notes of the mix; its separation stages are pending until
+they run ("Separate instruments" queues them). A separated work lists its tracks and units of "other": `transcribe-tracks`
+reads them, and a solo piano keeps its notes as the `audio` source of `transcribe-audio`.
+
+### Solo instrument
+
+A separated work is of a solo instrument when a single part has sound, or when one part carries almost the whole mix
+and the others only leak (rule and measurements in docs/app.md, "Instrument separation and solo instrument";
+`zapada.works.parts.solo_part`, read from `stems.json`, `curation.json` and `midi/tracks.json`, nothing is stored for
+it). That part is transcribed from `audio.wav` instead of its separated track:
+
+- a piano, with Transkun through `transcribe-audio`: its notes are the `audio` source (`midi/audio.notes.json`,
+  `midi/audio.mid`) and `transcribe-piano-stem` stays "n/a" with `solo-uses-mix`;
+- any other instrument, with its family's engine through `transcribe-tracks` or `transcribe-track`: its notes keep the
+  usual `track-<track>` files and its entry in `tracks.json` records the origin `mix` (see "Notes per track").
+
+`transcribe-tracks` transcribes only that part, and is done when its notes exist. A drum kit keeps its DrumSep pieces.
+
+### Separated tracks (`Transcription/stems/`)
+
+Five stages write to this folder, in this order (`pipeline.SEPARATION_STAGES`), in every recording; `stems.json` is the only list of the BS-Roformer-SW, vocals and drums tracks, and `curation.json` says which ones stay and what was found in "other":
+
+- `separate-stems` writes one FLAC track per instrument (BS-Roformer-SW on the whole audio) and `stems.json`, which is written at the end and atomically: its presence is what marks the stage as done.
+- `curate-stems` (needs `separate-stems`; CPU, a few seconds) measures the 6 tracks against the mix (`audio.wav`), saves their envelopes in `features.npz`, decides which ones go to Discarded (empty or leakage, see "Curation") and, if the drums stayed, whether they are a drum kit or orchestral percussion (EfficientAT, see below). It writes the SW part of `curation.json` (atomically, under its lock). Done when `features.npz` and `curation.json` are not older than the 6 SW tracks.
+- `separate-vocals` (needs `curate-stems`) separates `vocals` into lead and backing vocals with the karaoke model and adds its tracks, model and time to the same `stems.json` (to a temporary file that is renamed).
+- `separate-drums` (needs `curate-stems`) separates `drums` into its 6 pieces with DrumSep.
+- The done mark of each one is its parent track in the `"split"` list of `stems.json` (`"vocals"` or `"drums"`). If the curation discarded the parent, or the drums are percussion or doubtful without an answer, the model does not run, it stays in `skipped_models` with the reason and the parent still goes into `split`. The stage becomes pending again if that reason stops holding (the user recovered the track or answered that it is a drum kit). Redoing `separate-stems` rewrites `stems.json` without `split` and both become pending again.
+- `separate-others` (needs `curate-stems`; the queue leaves it for the end, after `lyrics`) separates "other" with the 53-head Mega and writes `heads/`, `heads/features.npz`, `folded/` and the Mega part of `curation.json` (see "Curation"). If the curation discarded `other` it stays "n/a" with the reason `other-discarded`. Done when `curation.json` has the Mega part (`heads`).
+
+"n/a" reasons of the separation (`pipeline.not_applicable_reason`): `vocals-discarded` (`separate-vocals` without vocals to separate), `drums-not-split` (`separate-drums` with the drums discarded, percussion or doubtful), `other-discarded`, `piano-discarded` (`transcribe-piano-stem` with the piano discarded), `notes-from-tracks` (`transcribe-audio` in a recording whose notes come from its separated tracks: every one except a solo piano) and `solo-uses-mix` (`transcribe-piano-stem` of a solo piano).
+
+Drums or percussion (`stem_curation.classify_drums`): EfficientAT `mn10_as` (AudioSet, MIT, on the CPU with 4 threads) listens to the `drums` track in 10 s windows at 32 kHz and averages the probability of 7 classes (`Drum kit`, `Snare drum`, `Bass drum`, `Hi-hat`, `Cymbal`, `Timpani`, `Silence`). If `Silence` exceeds 0.4 or the track is more than 60 dB below the mix, it is empty and goes to Discarded. Otherwise, it is drums if the strongest drum class is at least `Timpani`, and percussion if not. It is doubtful if the strongest one does not reach 0.02 or does not double the other: the Tracks panel asks whether it is a drum kit or percussion (an `answer` decision on `mix/drums`). Percussion is a single track, it is called Percussion, uses the `timpani` data entry and does not go through DrumSep. The drum tracks are only classified if they are at -60 dB or more relative to the mix.
+
+No stage that reads notes of a separated track (`transcribe-tracks`, `transcribe-piano-stem`, `transcribe-track`) starts before the 5 finish: the three ask for them in their `requires` and the queue makes them wait (`pipeline.prerequisite_stages`). That way the GPU is not shared between separating and transcribing, and each track is read only once, already with what the curation of "other" folds into it.
+
+Final paths:
+
+```
+Transcription/stems/
+  stems.json                  tracks of separate-stems, separate-vocals and separate-drums (version 1)
+  <track>.flac                vocals, drums, bass, guitar, piano, other, lead_vocals, backing_vocals, kick, ...
+  curation.json               curation of the 6 tracks (curate-stems) and of "other" (separate-others), version 1
+  features.npz                envelopes of the 6 SW tracks (curate-stems)
+  heads/features.npz          envelopes of the saved Mega heads (separate-others)
+  heads/other/<head>.flac     saved Mega heads (those above -30 dB relative to "other")
+  folded/<track>.flac         SW track with what was folded from "other" added (the original is not touched)
+```
+
+- Instruments (BS-Roformer-SW on the whole audio): `vocals`, `drums`, `bass`, `guitar`, `piano`, `other`.
+- Vocals (karaoke model on `vocals`, only if `vocals` sounds): `lead_vocals`, `backing_vocals`.
+- Drums (DrumSep on `drums`, only if `drums` sounds): `kick`, `snare`, `toms`, `hi_hat`, `ride`, `crash`.
+
+```json
+{
+  "version": 1,
+  "sample_rate": 44100,
+  "format": "flac",
+  "stems": [ { "name": "piano", "file": "piano.flac", "model": "BS-Roformer-SW.ckpt", "rms_dbfs": -27.96 } ],
+  "models": { "BS-Roformer-SW.ckpt": "vocals,drums,bass,guitar,piano,other" },
+  "timings_seconds": { "separate-mix": 51.2, "separate-vocals": 142.0 },
+  "versions": { "audio-separator": "0.49.1" },
+  "peak_vram_mb": 4107.0,
+  "split": ["vocals", "drums"],
+  "skipped_models": { "MDX23C-DrumSep-aufr33-jarredou.ckpt": "discarded-drums" }
+}
+```
+
+`skipped_models` (model to reason) says which models of `separate-vocals` or `separate-drums` did not run: `discarded-vocals` or `discarded-drums` (the curation sent the track to Discarded), `percussion` (the drums are orchestral percussion) or `doubtful-drums` (EfficientAT was unsure and nobody has answered yet); that way the interface can say "no drums". `split` lists the parent tracks already split (see above) The fields `split` and `skipped_models` are optional and the format is version 1.
+
+`rms_dbfs` is the RMS level of the track. The 6 SW tracks do not use an absolute threshold: they stay or go to Discarded according to the curation, relative to the mix (`stem_curation.is_stem_kept`, with the user's decisions). The child tracks (lead vocals, backing vocals and the 6 drum pieces) keep the -50 dBFS one (`stems.is_child_stem_audible`, `SILENT_STEM_DBFS`). `separate-stems`, `separate-vocals` and `separate-drums` need the free VRAM given by `resource_budget.py` (docs/app.md, "Resources per step"), at the start and before each pass (`separation-low-memory` if there is not enough).
+
+### Curation (`Transcription/stems/curation.json`, version 1)
+
+A sibling file, `curation.json`, holds the curation, apart from `stems.json`. 2 stages write it, each one its own part without touching the other, always atomically (a temporary file that is renamed) and under the lock `.curation.json.lock`, the same one the app uses when it saves a decision or curates again: `curate-stems` the SW part and `separate-others` the Mega part. If `separate-stems` is redone, `curate-stems` deletes a Mega part measured on the previous `other` (its envelopes are older than the track). A work without `curation.json` is read without that section.
+
+SW part (`curate-stems`):
+
+- `mix`: `{ "input_db": -14.2, "stems": [{ "key": "mix/piano", "stem": "piano", "level_db": -19.0, "file": "piano.flac" }], "discarded": [...] }`. `input_db` is the level of `audio.wav` and `level_db` that of each track relative to it. `discarded` has the same shape as the heads one (below), with `key` `mix/<track>`, `stem` `mix` and `kind` `empty` or `leak`; `thresholds` are the thresholds of the SW tracks it was curated with (their scale, below).
+- `drums`: what EfficientAT heard in the drums, `{ "level_db", "model", "scores": { "Drum kit": 0.61, ..., "Timpani": 0.01, "Silence": 0.01 }, "windows": 24 }`, or `null` if the drums were more than 60 dB below the mix (not classified). The verdict (drums, percussion, empty or doubtful) is not saved: it is computed on reading with `classify_drums`, so a change of rule applies to works already curated.
+- `sensitivity`: the sensitivity it was curated with (`normal`, `high`, `very-high` or `highest`; `normal` by default).
+
+Mega part (`separate-others`):
+
+- `version`: 1 (the only version read).
+- `source`: the `stems.json` track that was separated (`other`), its `input_db` and `extra_stems` (extra sources, development only). `checkpoint`: `model` (`mvsep_mega_model_bs_roformer_53_stems_v1.ckpt`) and `sha256`, verified before using it.
+- `heads`: Mega heads saved to disk (only those above -30 dB relative to the input): `{ "key": "other/organ", "head": "organ", "stem": "other", "level_db": -5.2, "input_db": -20.1, "file": "heads/other/organ.flac" }`. The others are not written and appear in `discarded` as `empty`. -30 dB is below the empty threshold of the most permissive sensitivity (-28 dB), so everything a sensitivity can keep has its audio saved.
+- `measured`: every head the Mega measured, saved or not, with `key`, `head`, `stem`, `level_db` and `input_db`: curating again starts from here.
+- `units`: new tracks of "other", each one with `key` (main head), `name` (visible name), `head`, `family`, `family_name`, `level_db`, `active_seconds`, `active_pct`, `doubtful` (boolean), `question` (an object, see below) and `candidates` (only if doubtful; names stored in English, the interface translates them), `aliases` (`[{ "head", "similarity" }]`, heads that sound the same), `also_in` (stems where the same instrument appears), `alternative_family` (if the unit is the child of a family that can be shown in its place) and `children` (only if it is a family with children; each child has the same shape).
+- `folds`: folds of "other" into an SW track, one per SW track. Each one is `{ "target": "guitar", "file": "folded/guitar.flac", "heads": ["other/electric-guitar"], "before_db": -28.8, "after_db": -27.71, "delta_db": 1.09, "gain_db": -0.18 }`. `file` is the SW track with the folded content added (the original is not touched); `heads` the heads added (the aliases of a head are not added again). `before_db` and `after_db` are the RMS level of the SW track before and after adding, and `delta_db` their difference: the added gain the app shows (for example guitar +1.1 dB or bass +0.3 dB). `gain_db` is the reduction applied afterwards to the whole written track so that its peak does not exceed 0.98 (0 if it was not needed); it does not enter `delta_db`. The absolute level of a folded head is `input_db` + `level_db` of its entry in `heads`. `curation.fold_into` does the sum.
+- `discarded`: discarded heads with `kind` (`empty`, `leak`, `redundant`, `minor`), `head`, `stem`, `level_db` and `reason` as text (for example `"level -18.0 dB under the input (minimum -15 dB)"`); `leak` and `redundant` carry `of` or `into`.
+- `reference_heads`: guitar heads requested only as a hidden reference. They serve the leakage rule. Note: if the SW guitar track is silent, the curation treats them like any head.
+- `question`: the question as data, never as a sentence (the interface builds the sentence in its language with the translated names of the heads): `{ "type", "head", "mixed_with" }`. `type` is `ambiguous-head` (the head `head` is in `AMBIGUOUS` and the question is which of its candidates it is), `indistinguishable-head` (the model does not tell `head` from other instruments) or `text` (`{ "type": "text", "text" }`, a free sentence shown as is). `mixed_with` lists the heads (ids) of other families that detected the same sound.
+- `questions`: doubtful ones with a question and candidates, in the same format as `units` (answered from the app).
+- `user_decisions`: what the user decided from the Tracks panel, shared by the 2 parts. The stages do not overwrite it (a new Mega only deletes the decisions about the previous one's heads) and the app fills it with `curated_tracks.record_curation_decision` (under the lock: read, change and write to a temporary file that is renamed, without touching the rest of the file). Each decision is `{ "key": "other/viola", "action": "recover", "at": "2026-12-02T21:30:00" }`, with `key` the head or the SW track (`mix/piano`):
+  - `recover` of an SW track (`mix/<track>`): it comes back as a mixer track; `remove` sends it to Discarded again. `answer` on `mix/drums` with `choice` `"Drum kit"` or `"Percussion"`, answers the drums question.
+  - `recover`: a discarded one comes back as a unit of Other. It is only possible with the heads that have a file in `heads` (those above -30 dB); the others did not save audio. If its head is one of the ambiguous ones, it comes back doubtful with its question (a discarded viola asks whether it is a viola or a violin); otherwise it comes back already confirmed.
+  - `remove`: a unit (or a recovered one) goes to discarded with the type `removed` ("you removed it", with no curation reason); its sound stays inside Other. Removing a family also removes its children.
+  - `unfold` and `fold`: return to Other a head folded into an SW track, and fold it again (`key` is the head in `folds[].heads`).
+  - `answer`: the answer to a doubtful one, with `choice` (the chosen candidate, for example `"Bandoneon"`) and `instrument` (the id of the catalog entry with that name, or `null` if the catalog does not have it). The unit takes that name, its icon and its data entry. Answering also confirms it.
+  - `confirm`: the user confirmed what was found; the unit stops showing the notice.
+
+  Suggested instrument of a unit (Play along): the one of the answer if there is one; otherwise, the data entries of its head (`curated_tracks.HEAD_INSTRUMENTS`, for example `saxophone` gives `alto-sax` and then tenor, soprano and baritone) or the catalog entry with its name. The first one is the one proposed.
+
+  Per head, the last of each pair holds (`recover` or `remove`, `unfold` or `fold`) and the last `answer`; saving a decision deletes the previous one of the same pair, so the list does not grow. An unknown action is an error (`curation-unreadable`). The decisions do not change thresholds or curate again: they are applied on reading (`curated_tracks.read_curated_tracks`), and they still hold after curating again with another sensitivity.
+- `thresholds`: the thresholds it was curated with, those of its `sensitivity`.
+
+Engine options (environment of every engine process, set by `JobQueue._start` from Settings): `ZAPADA_SEPARATION_QUALITY` (`fast`, `balanced` or `maximum`; missing or invalid means `maximum`) caps the overlap passes of the separation models (`fast` 1, `balanced` 2 at most, `maximum` the model's own); `ZAPADA_MEMORY_PROFILE` (`auto`, the default, or `reduced`; the Fast quality implies it) asks the GPU engines for their memory-saving way from the start, and `ZAPADA_MEGA_PASS_SIZE` is only a ceiling for the heads per pass of the Mega; `ZAPADA_CPU_THREADS` (a whole number from 1; missing, invalid or below 1 means no limit) caps the CPU threads of the engines at the available CPUs. Settings keys: `processing/separation_quality` and `processing/cpu_thread_limit` (0 means no limit), and the flag `notices/no_gpu_seen`.
+
+Model weights: the manifest `src/zapada/runtime/separation_models.json` sets, for each file, the origin URLs, the sha256 and the size. The folder is the `models` location (`ZAPADA_SEPARATOR_MODELS`, `config.toml` or `<data>/models/separation`, see "Locations and configuration"); `ZAPADA_MEGA_MODELS` sets only the Mega 53 one. If a file is missing, the `download-model` step downloads it to `<file>.part` with 8 parallel connections, resumes what was downloaded, verifies the sha256 and only then renames it. Each run verifies by sha256 the files it uses. Mega 53: checkpoint `c62820893bbf86d4e734f966bd142d9157cfc8bb8e79e9d8f9ea553f3ff3519f`, YAML `7e198062a251587088adb91215a4f44ab59e67bd62fcc805cf54d6e7dfc51103` (the `digest` values GitHub publishes for those assets).
+
+**Sensitivity and curating again** (`recuration.recurate_work`). The 4 levels change only the empty and leakage thresholds; the merging of redundant heads, the families and the folds do not change. The SW tracks and the Mega heads have different scales, because SW is measured against the mix and the Mega against its pass.
+
+Mega heads (`stem_curation.thresholds_for`, `SENSITIVITY_OVERRIDES`; dB relative to "other"):
+
+| Level | Empty (dB below the input) | Active at least | Activity floor | Leakage (containment, dB lower) |
+| --- | --- | --- | --- | --- |
+| `normal` (default, the usual `Thresholds()`) | -15 | 3 % | 20 dB | 0.90, 3 dB |
+| `high` | -22 | 1 % | 20 dB | 0.90, 3 dB |
+| `very-high` | -28 | 1 % | 28 dB | 0.90, 3 dB |
+| `highest` | -28 | 1 % | 28 dB | 0.97, 6 dB |
+
+SW tracks (`stem_curation.stem_thresholds_for`; dB relative to the mix). Measured without listening on 10 works, the real tracks are between -4 and -24 dB (a guitar at -15 and drums at -17 in a quintet, a guitar at -24 in a film work) and the clearly empty ones below -45 (-47 to -111). Normal hides little: empty only below -30 dB or with almost no activity, and leakage (the shadow of a stronger track, with the Mega thresholds of the same level) only for what is below -15 dB (`STEM_LEAK_CEILING_DB`). Each level lowers the floor and never discards a track the previous one keeps:
+
+| Level | Empty (dB below the mix) | Active at least | Activity floor | Leakage, only below -15 dB |
+| --- | --- | --- | --- | --- |
+| `normal` (default) | -30 | 1 % | 40 dB | 0.90, 3 dB |
+| `high` | -40 | 0.5 % | 50 dB | 0.90, 3 dB |
+| `very-high` | -50 | 0.5 % | 60 dB | 0.90, 3 dB |
+| `highest` | -60 | 0.5 % | 70 dB | 0.97, 6 dB |
+
+Curating again reads `curation.json`, `stems.json` and the envelopes (`features.npz` and `heads/features.npz`: RMS every 0.1 s and power per band of each track or head, compressed float32), never the audio or a model, and writes the whole file: new units, discarded ones, questions and folds (the folds are added again in `folded/`). Extra space per work, measured with 4 min of synthetic audio: `features.npz` 495 KB (about 83 KB per track) and about 83 KB per saved Mega head in `heads/features.npz`; no extra audio.
+
+Invariant: every processed head appears in `units` (or inside its `children`), `folds`, `questions`, `discarded` or `reference_heads`. None disappears.
+
+A `curation.json` (or a `features.npz`) that cannot be read, has another version or lacks a field is an explicit error (`curation-unreadable`): the Tracks panel goes on with the tracks of `stems.json` and says so.
+
+**How they sound in the mixer** (`mix_state.source_gains` with `CuratedMix`). The units are children of Other (and those of a family, children of their family: for example Other > Winds > Trumpet and Sax; Other > Organ). Each head is a component of "other" (the Mega applies masks to its spectrum), so the mixer uses them by difference: `other.flac` sounds with the gain of Other and each unit adds its file with the difference between its gain and its parent's (`E(unit) - E(parent)`). While all of them stay at their default value the difference is 0, the unit is not even read and the parent's file sounds, as with Vocals and Drums; muting Sax subtracts only the sax; S on a unit lets only that one sound; M on Other silences everything inside. What a family does not explain (the part of Winds that is neither trumpet nor sax) keeps sounding with the family. A family is a parent like Vocals or Drums and its children always have their own values: M on Trumpet subtracts it from Winds, S on Trumpet lets only that one sound, M on Winds silences the children, S on Winds lets the whole family sound and its volume multiplies the children's. The family's arrow only folds or unfolds the panel rows and does not change the sound. Since the gain of its file does not say how much is heard, the meter of each unit uses its total gain (its volume times its parents', `mix_state.meter_gains`). Measured on a band work: "other" minus the sax goes down from -25.9 to -27.2 dBFS, and Winds minus trumpet and sax leaves a remainder 13 dB below Winds.
+
+Folds in the mixer: the SW track sounds with its original file and the folded head is added separately with the difference between the gain of the SW track and that of Other (with both at their value, 0: it is not read). That way muting Guitar also silences the guitar that was in "other" and muting Other does not touch it. `folded/<track>.flac` stays on disk (to listen to it or export it) but the mixer does not use it: with the separate sum there is no need to compensate its `gain_db` and, with everything at its value, one file fewer is read. The row shows `delta_db` ("+1.1 dB from Other"). A returned fold (`unfold`) leaves the head inside Other.
+
+### Kinds of work (`kind`)
+
+`kind` says what the work contains; it is `video` by default.
+
+| `kind` | Origin | `Video/original.*` | `proxy` | `width`/`height`/`fps` | Notes |
+|---|---|---|---|---|---|
+| `video` | URL of any yt-dlp site or a local video | `original.mkv` | proxy in the `proxies` folder | real | full pipeline |
+| `audio` | a local audio (mp3, wav, flac, m4a, aac, ogg, opus, wma, aiff, alac...), an audio-only site or a Spotify song | `original.<audio extension>` | `""` | `0` | no proxy or thumbnail |
+| `midi` | a local `.mid` or `.midi` | `original.mid` | `""` | `0` | the notes are imported as the `midi` source (`midi/midi.notes.json` and `midi/midi.mid`) and the audio is generated with the open piano (see "Piano sound" in docs/app.md); the audio transcription is "n/a" |
+| `score` | a local score file (see below) | `original.<score extension>` | `""` | `0` | the notes come from the score as the `omr` source (printed or scanned) or `notation` (digital notation); `score/<source>.musicxml` and `score/<source>.pdf`; the audio is generated with the open piano from `midi/<source>.mid`; the audio transcription and the score draft are "n/a" |
+
+Score extensions. Printed or scanned (Audiveris, `omr` source): `.pdf .png .jpg .jpeg .tif .tiff`. Digital notation (no recognition, `notation` source): `.musicxml .xml .mxl` (MusicXML is kept as is), `.mscz .mscx` (MuseScore 4) and `.mei .abc .krn` (music21). An `.xml` that is not MusicXML is read by music21. Each extension in the list was verified by converting a real file; `.musx`, `.mus` (MuseScore 4.7.7 does not open them), `.cap`, `.capx` and the Guitar Pro ones were left out for lack of an engine or a free sample. The MIDI files of the `notation` and `omr` sources carry the score's tempo (a constant, see below). The right hand is the first staff and the left hand the others; a score with a single staff leaves `hand` as `null`.
+
+ffprobe decides the kind of a local file (with a real video track, not counting the cover of an mp3, it is video; otherwise, audio); the MIDI, by its extension. A Spotify song is not downloaded (it has DRM): the title, artist and duration are read from the public embed page, the track is searched on YouTube Music and YouTube, the match is chosen by duration (no live versions or remixes) and only the audio is downloaded; the work is titled "Artist - Song". A link to several songs (a Spotify album or playlist) is rejected with a clear message: only one song at a time is imported. Without any renderer (neither the open piano nor FluidSynth with a soundfont), a MIDI work still opens with its notes and a notice.
+
+### Mixer state (`mix`)
+
+Optional block of `work.json` with the state of this work's track mixer: volumes, M and S per track, expanded families in the list, and Play along. `mix_state.save_mix_state` writes it with `update_work_document` (with the lock and without touching the rest of the document, see "Writes"). A block with another shape (not an object, `tracks` or `your_part` are not objects, `expanded` is not a list) is `mix-state-invalid`. Without the block, the work starts with the default state. Version of this block: `1`.
+
+```json
+"mix": {
+  "version": 1,
+  "tracks": {
+    "vocals": {"volume": 60, "muted": false, "soloed": false},
+    "bass": {"volume": 100, "muted": false, "soloed": true, "pan": -30}
+  },
+  "expanded": ["drums", "other"],
+  "your_part": {"enabled": true, "track": "other", "mode": "guide", "guide_percent": 35, "instrument": "alto-sax"}
+}
+```
+
+- `tracks`: only the tracks that were changed, with the track name in `stems.json` (`vocals`, `kick`, `bass`...) or the key of a curated unit of Other (`other/saxophone`, see "Curation"). `volume` from 0 to 100 (percentage of the track's volume): an integer or a decimal of up to 4 decimals (the mixer fader goes down to -60 dB without jumps between 0 and 1 %); integers are valid. `muted` and `soloed` booleans. `eq` (optional, absent if everything is flat): equalizer of the track, `{"low": dB, "mid": dB, "mid_hz": Hz, "high": dB, "high_pass": Hz}` with lows, mids and highs from -12 to 12 dB, `mid_hz` from 200 to 5000, `high_pass` from 20 to 500 Hz (0 turns it off); what is missing takes the default and a value out of range is `mix-state-invalid`. `pan` (optional, default 0): pan, an integer from -100 (fully left) to 100 (fully right), 0 is the center; a file without `pan` opens centered. A child adds its pan to its parent's (clipped to ±100). With a pan other than 0 the original audio does not play: it is mixed by tracks with a constant power law (`mix_state.source_pans`). When the work opens, tracks that no longer exist (a unit that was removed) are ignored.
+- `expanded`: the families open in the Tracks section (`vocals`, `drums`, `other`). It only changes what is shown. A curated family (Winds) comes unfolded and its folding is not saved.
+- `your_part.enabled`: the Play along switch (off by default). `track`: the musician's track or `null`. `mode`: `silenced` (the musician's track is muted, the default; `PartMode.MUTED` in the code) or `guide` (the track plays at `guide_percent`; `PartMode.GUIDE`). `guide_percent` an integer from 5 to 50, default 20. `instrument` (optional, default `null`): the catalog instrument the musician chose when it is not the track itself (a sax that sounds inside `other`); the interface uses it to name the part and say where it sounds. It does not change the sound.
+- Families: `vocals` and `drums` are parents of their children (`lead_vocals`, `backing_vocals`; `kick`, `snare`, `toms`, `hi_hat`, `ride`, `crash`). While all the children are at their default value the parent's file plays; if one changes (or is the Play along part) the children play with the parent's volume multiplied. M on the parent silences the children and S on the parent lets them play (`mix_state.source_gains`). Other is the parent of its curated units, which play by difference (see "How they sound in the mixer" in the curation).
+- Lines of a section (`backing_vocals~1`, `other/trumpet~2`; see "Lines of a section"): they play by difference with their section, like a curated unit with its parent: their gain is the section's times their volume (if they, the section and the section's parents sound; S on a line lets only that line sound) and their file adds that gain minus the section's. A pan of their own adds the section's and subtracts the section separately (`#base`). Play along on a clean line silences it (or leaves it as a guide) like any track; on a line that is not clean (`is_clean` false) it silences (or leaves as a guide) the whole section and the other lines play with their MIDI audio (`<line>#midi`) at the gain they would play with, even if the recorded tracks are heard (`mix_state.line_fallback_gains`).
+- Without any change that alters the sound (all the tracks at their default value and Play along off or without a chosen track) the original audio of the work (`Transcription/audio.wav`) plays through the mixer, not the sum of tracks (`mix_state.is_original_mix`).
+- A value out of range, an unknown `mode` or a `version` other than `1` is an error (`mix-state-invalid`); it is not corrected silently. A work without `work.json` does not save state (`work-file-missing`).
+
+### Optimize proxy (`<id>-<path>-mix-<key>.flac`)
+
+The mix of the current configuration rendered to FLAC (24 bits, stereo, the tracks' sample rate) in the proxies folder (location `proxies`), as `<id>-<path>-mix-<key>.flac`: the `id` of `work.json` (or the name of the work folder, without `id`; any character other than a letter, a digit, `_`, `.` or `-` becomes `-`), the first 10 hexadecimal characters of the SHA-1 of the absolute path of the work folder (`work.mix_proxy_owner`: two works with the same `id`, imported from the same file in different folders, do not share proxies) and a key of 12 hexadecimal characters (`mix_proxy.proxy_key`: SHA-1 of the gains of each file rounded to 4 decimals, the pans that are not centered, the equalizers that are not flat, the speed, the transposition, the coupled mode and the date of `stems.json`). It lasts the work's duration divided by the speed: frame `p` of the proxy is sample `p * speed` of the work. The `mix-proxy` CPU job writes it (`zapada-studio mix-proxy <work-folder> --output <file> --speed 0.8 --pitch 0 [--coupled] --gain vocals=0.3 ...`, progress protocol with the `render-mix` step in seconds of the work) with the atomic write of `zapada.files` (a hidden temporary file renamed at the end); cancelled (SIGTERM), it deletes the temporary file. Activating a proxy deletes the others of the same work; deleting the work sends its proxies to the trash.
+## Annotations (`Transcription/annotations.json`)
+
+Text notes anchored to an instant or a range, with an author and an optional part. The app writes them (Annotations panel and the multitrack ruler) with `works/annotations.py` (atomic read and write: a temporary file plus `os.replace`). It does not exist until the first annotation.
+
+```json
+{"version": 1, "updated": "2026-12-08T10:00:00-03:00",
+ "annotations": [{"id": "a-1765200000000", "start": 12.5, "end": 18.0, "text": "Watch the ending",
+                  "author": "Ana", "part": "drums", "created": "...", "updated": "..."}]}
+```
+
+- `start` and `end` in seconds of the work; `end` equal to `start` is a note of an instant. `part` is the track (`track`) of the part, empty means the whole work. `id` is `a-<milliseconds>`. They are saved sorted by `start`.
+- A version other than `1` is `annotations-version-unsupported`; an unreadable file, `annotations-unreadable`; one that cannot be written, `annotations-unsaveable`.
+
+## Work package (`.zapada`)
+
+A zip that takes a work to another machine. `zapada-studio export-work <work-folder> --format package --output work.zapada [--no-audio]` writes it (so does the "Export work package" button of the Work panel, as a queue job, with its "Include the audio" switch) and the "Import package" button of the library opens it (`works/package.py`, `export_package` and `import_package`).
+
+- `package.json` (first entry): `{"version": 1, "title", "source_url", "includes_audio", "created", "app_version", "files"}`.
+- The rest are the paths of the work folder, relative to it: all of `Transcription/` except `backups/`, `midi/renders/`, the caches of `analysis/` (everything in it but `analysis/chords.json` and `analysis/structure.json`, which go in with the user's edits), the `.tmp` files and the temporary files and locks of "Writes" (metadata, `view.json` with the mixer, `markers.json` with loops and markers, `annotations.json`, notes, lyrics, chords, structure, score and tempo). The `work.json` of the package carries an empty `proxy` (the proxy path belongs to this machine), and both it and `package.json` carry an empty `source_url` when the source was a local file (`file://`, a path of this machine).
+- With audio (the default) it adds `Video/original.*`, `Transcription/audio.wav` and the separated tracks (`Transcription/stems/*.flac`); without audio the package is small and brings `stems.json` without the files.
+- Importing creates the folder in `projects` with the sanitized title (if it exists it adds a number), through a staging folder and `os.replace`. Before writing anything it checks that the package has at most 100000 entries (`package-too-many-entries`) and that the sizes its entries declare, plus a margin of 256 MB, fit in the free space of the library (`package-no-space`). A package without audio leaves the work with its `source_url` and the app queues the `fetch` step to download it (not for a `file://` source); the `fetch` of a video work without `proxy` makes a new one. An entry with an absolute path or with `..` is `package-unsafe-entry` and nothing is opened; a zip without `package.json` or with another version, `package-unreadable` and `package-version-unsupported`.
+
+## Export MIDI
+
+`zapada-studio export-work <work-folder> --format midi|package --output <file> [--no-audio]`, queue job `export-work` (step `write-midi` or `write-package`).
+
+- MIDI (`works/midi_export.py`): type 1, a tempo track (name of the work, estimated tempo from `score/<source>.tempo.json` or 120, and a `marker` meta event per marker) and a track per part with notes (the drums on channel 10). Without any part with notes it is `export-no-notes`; an unreadable notes file, `export-notes-unreadable`; a destination without permission, `export-unwritable`.
+- MusicXML of all the parts: it is the score's (`score/<source>.musicxml`), exported by "Export score".
+
+## Video export (`export-video`)
+
+An MP4 built outside the live view: H.264 (`h264_nvenc` if the NVIDIA GPU accepts it, otherwise `libx264`, or `libopenh264` in an FFmpeg without x264, as the LGPL one of the installers), 4:2:0 BT.709 limited range, with stereo AAC audio at 192 kbit/s at the mix's sample rate and `+faststart`. The `export-video` CPU job writes it, queueable from the "Export video" dialog of the work view or on its own:
+
+```
+zapada-studio export-video <work-folder> --output work.mp4 [--orientation landscape|portrait] [--fps 30|60]
+    [--viewer piano] [--viewer tablature:bass] [--split-sizes 3,2] [--roll-mode falling] [--lookahead 4]
+    [--piano-sizes 300,104] [--source piano-stem] [--compare audio] [--tablature-instrument ukulele]
+    [--play-along-track bass] [--background-video] [--start 12.5] [--end 40]
+    [--speed 0.8] [--pitch -2] [--coupled] [--gain vocals=0.3 ... | --original-audio]
+    [--encoder auto|nvenc|libx264] [--workers 3] [--language es] [--karaoke current_size=32 ...] [--no-viewers] [--fine N] [--pan track=N ...] [--eq track=<json> ...]
+```
+
+- `--no-viewers`: only the original video, without viewers. `--fine N`: fine adjustment of the transposition in semitones (decimal, 0 by default). `--pan track=N` (repeatable): pan of a track. `--eq track=<json>` (repeatable): the equalization chain of a track, in JSON (the same one `mix` saves).
+- `--output`: the final MP4 (the folder is created if missing). It is written to `.<name>.part.mp4` in the same folder and renamed at the end; the intermediates `.<name>.video.mp4` (image only) and `.<name>.audio.wav` (the mix) live next to it and are deleted at the end, on failure or on cancel (SIGTERM). The app proposes `<Movies>/<title>.mp4` (the system's Movies folder) and never the root of the home folder.
+- Size: `landscape` is 1920 x 1080 (the default) and `portrait` 1080 x 1920. `--fps` 30 (the default) or 60.
+- Viewers (`--viewer viewer[:part]`, from 0 to 2, top to bottom, like `stage.slots` of view.json): the id of the catalog viewer and the track of the part (empty means the user's part: `--play-along-track` or the Play along one saved in `mix`, or the piano). Without `--viewer` those of view.json apply. Every catalog viewer can be exported; an id that is not a viewer is `export-viewer-unavailable`, and one that does not suit the part (the drums on the piano) is `export-viewer-unsuitable`. `--split-sizes` is the proportion of the 2 viewers (by default the one in view.json); `--piano-sizes` that of the 2 parts of the piano viewer in the order of the mode (scroll: keyboard and notes; falling: notes and keyboard; by default 104 and 300 for keyboard and notes, the app's). `--roll-mode`, `--lookahead` and `--tablature-instrument` default to what view.json has. The string, fingering, drum and voice viewers and the staff are drawn with the options of `stage.viewer_options` in view.json (data entry, tuning, capo, Written or Concert pitch, Lanes or Staff, hidden pieces, lyrics and voice curve, ...); the staff, in its Notes view with the key of `staff_key` (Pages and Strip have no offscreen frame). `--karaoke name=value` (repeatable) is the look of the karaoke, which belongs to the app and not to the work: `lines_before`, `lines_after`, `current_size` and `other_size` (integers, brought into their range) and `fill_color`, `unsung_color`, `past_color`, `upcoming_color` and `background_color` (`#rrggbb`; an invalid one changes nothing); what is missing takes the factory value. The app sends the one from its settings. `--source` and `--compare` are the piano note sources for the main part (Source and Compare); by default the first source the work has in the usual order (`piano-stem`, `audio`, `midi`).
+- `--background-video`: the original video (the proxy of `work.json` if it exists, otherwise `Video/original.*`) goes on top, in a band of 40 % of the height with the whole video centered on the background, and the viewers below, like the stage on screen. Off by default; on a work without video it is `export-no-video`.
+- Range: `--start` and `--end` in seconds of the work (by default the whole work; the app sends the A-B loop if chosen). An empty range or one outside the work is `export-range-invalid`.
+- Audio: the mix with the same computation as the Optimize proxy (`MixPipeline`, the same stretcher, with `--speed`, `--pitch`, `--coupled` and the gain of each file from `mix_state.source_gains`, which already brings Play along, volumes, M and S). Without `--gain` or `--original-audio`, the gains come from the `mix` block of `work.json`; if that state is the original (`is_original_mix`) or the work has no tracks, `Transcription/audio.wav` plays through the same pipeline. A work without audio is `export-no-audio`.
+- Time: frame `i` shows the instant `start + i / fps * speed` of the work (the real speed: the user's, or the one that comes from the transposition in coupled mode), so the video lasts `(end - start) / speed` and has `round(duration * fps)` frames; the audio lasts the same (it is cut or padded with silence to that length). The transposition shifts the notes of every viewer as on screen.
+- Progress (protocol below): `prepare-export` (chooses the encoder, reads the parts and starts the drawing processes, indeterminate), `render-audio` (seconds of the work) and `render-frames` (`frames`) in parallel, and `mux-video` (joins image and audio, indeterminate).
+- Errors: `export-no-audio`, `export-no-video`, `export-range-invalid`, `export-nothing-to-show` (no viewers or video), `export-viewer-unavailable` (`viewer`), `export-viewer-unsuitable` (`viewer`, `part`), `export-part-missing` (`part`), `export-encoder-failed` (`encoder`; detail: the end of ffmpeg's stderr), `export-render-failed` (a drawing process crashed; detail: its error) and `export-write-failed` (`path`).
+
+## Audio export (`export-audio`)
+
+A job on request (`zapada.works.audio_export`): it writes the current mix and/or separated tracks as audio files. It adds nothing to the work folder: the output goes to the folder requested.
+
+```
+zapada-studio export-audio <work-folder> --output-dir <folder> --name <name> [--format wav|flac|mp3]
+    [--mix] [--track vocals ...] [--start 12.5] [--end 40] [--speed 0.8] [--pitch -2] [--fine 0.0] [--coupled]
+    [--gain vocals=0.3 ... | --original-audio] [--pan guitar=-0.5 ...] [--eq bass=<json> ...]
+```
+
+- Formats (`--format`): `wav` (24-bit PCM, the default), `flac` (24 bits) and `mp3` (MPEG layer III). All stereo and at the sample rate of the work's tracks.
+- Files: `--mix` writes `<folder>/<name>.<ext>` with the current mix and each `--track <track>` writes `<folder>/<name> - <track>.<ext>`. Without `--mix` or `--track` it is `audio-export-nothing`; a track the work does not have is `audio-export-track-missing`; a format outside the list, `audio-export-format-unsupported`. Folder separators and control characters in the name are replaced by a space.
+- The mix sounds with the same computation as live, in the Optimize proxy and in the video export (`MixPipeline` and `write_mix_range`): volumes, M and S, Play along, pan, equalizer, `--speed`, `--pitch`, `--fine` and `--coupled`. Without `--gain` or `--original-audio`, the state comes from the `mix` block of `work.json` (as in `export-video`); if that state is the original, `Transcription/audio.wav` plays.
+- A separated track comes out as it was separated, without volume, pan or equalizer, with the same speed and transposition.
+- Range: `--start` and `--end` in seconds of the work (by default the whole work; the app sends the A-B loop if chosen). An empty range or one outside the work is `export-range-invalid`.
+- Each file is written to `.<name>.<8 hexadecimal characters>.part<extension>` in the same folder and renamed at the end: an error or an interruption (SIGTERM) leaves no half-written files and does not overwrite an earlier one. The folder is created if missing; a file that already exists is replaced (the app proposes a free name).
+- Progress (protocol below): a single step, `write-audio` (seconds of the work, added across all the files).
+- Errors: `export-no-audio`, `export-range-invalid`, `audio-export-nothing`, `audio-export-track-missing` (`track`), `audio-export-format-unsupported` (`format`) and `audio-export-write-failed` (`path`).
+
+## Lyrics (`Transcription/lyrics/lyrics.json`)
+
+The `lyrics` stage writes it (as soon as `separate-vocals` leaves the lead vocals; it runs before `separate-drums`) from the `lead_vocals` track. It is the only file the karaoke viewer reads. Its presence marks the stage as done; it is written to a temporary file and renamed. The example lyrics are in Spanish, the language the syllable rules below are written for.
+
+The import queues `lyrics` together with `separate-vocals`, before knowing whether the lead vocals have sound. When it runs, the engine asks the planner's own rule (`pipeline.not_applicable_reason`): if the lead vocals came out silent or missing, or the vocals went to Discarded, it emits `skip` for every step of its plan, writes nothing and exits with 0. The app derives the "n/a" and its reason from the disk (`lead-vocals-silent`, `no-lead-vocals` or `vocals-discarded`), as for a stage it never queued. The `lyrics` command only requires `stems.json`; the `lyrics-lead-vocals-silent` error remains for `--provided` and `--realign-verse`.
+
+```json
+{
+  "version": 1,
+  "source": "whisper",
+  "lrclib_id": null,
+  "is_edited": false,
+  "language": "es",
+  "language_source": "detected",
+  "language_confidence": 0.577,
+  "model": "large-v3",
+  "compute_type": "int8_float16",
+  "duration_seconds": 306.5,
+  "alignment": "word",
+  "align_model": "jonatasgrosman/wav2vec2-large-xlsr-53-spanish",
+  "verses": [
+    {
+      "start": 36.25,
+      "end": 46.6,
+      "words": [
+        {
+          "text": "Me", "start": 36.25, "end": 36.39, "score": 0.653,
+          "syllables": [ { "text": "Me", "start": 36.25, "end": 36.5, "interpolated": false } ]
+        },
+        {
+          "text": "dice", "start": 36.6, "end": 36.9, "score": 0.81,
+          "syllables": [
+            { "text": "di", "start": 36.6, "end": 36.78, "interpolated": false },
+            { "text": "ce", "start": 36.78, "end": 36.9, "interpolated": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `source`: where the lyrics come from: `whisper` (transcribed from the vocals, the default), `lrclib` (LRCLIB, on request), `pasted` (pasted text) or `lrc` (an `.lrc` file). With a source other than `whisper` the text was not transcribed: it was aligned with the vocals (`model` stays `provided` and `compute_type` empty). `lrclib_id`: the id of the LRCLIB record if `source` is `lrclib`, `null` otherwise.
+- `is_edited`: `true` as soon as the user corrects something in the editor (text, times, joining or splitting verses). Redoing the `lyrics` stage with `is_edited` set to `true` asks first and leaves a copy in `backups/`. Any run of the stage sets it back to `false`.
+- `needs_realign` (per verse, only if it is `true`): the text of the verse changed and its words have a time spread by number of letters, not aligned with the vocals; `lyrics --realign-verse N` removes it when aligning it.
+- `language`: language code (the one set in `work.json` with `lyrics_language`, or the detected one). `language_source`: `fixed` or `detected`. `language_confidence`: for a detection, the average over the 8 windows of the winning language (sum of probabilities); `null` if it was set.
+- `model` and `compute_type` say which model made it. `duration_seconds`: duration of the vocals track.
+- `alignment`: `word` if the words and their letters were aligned with the language's free model, whose Hugging Face repository goes in `align_model` (single table in `zapada.lyrics.align_models`); `verse` if the language has no model with a free license and the lyrics come out by verses with Whisper's times (`align_model: null`). A file without `alignment` is `word`.
+- By verses (`alignment: verse`): each Whisper segment is cut into verses with the same punctuation and length rules (without pauses, because there is no time per word) and its time is spread among those verses by number of letters. `start` and `end` of the verse are that time; the words carry `start`, `end` and `score` as `null` and their syllables `start` and `end` as `null` with `interpolated: true`.
+- `verses`: in order. A verse ends at the strong punctuation Whisper returns (`.`, `!`, `?`, `…`, skipping closing quotes and parentheses) or at a real pause of 1.0 s or more between words. A verse of more than 12 words is split at its longest pause (the most central one if tied), and never inside a word. A verse of 1 or 2 words without closing punctuation is joined to the next verse if the pause is under 3 s; otherwise, to the previous one if the pause before it is under 3 s (it is the last one of a stanza). It stays loose only if no pause is under 3 s, or if it ends in strong punctuation ("¡Original!", "Original."). `start` and `end` are the start of the first word with a time and the end of the last one; `null` if none has a time.
+- `words`: words in order, with `text` (punctuation included), `start` and `end` (from their aligned letters, or from Whisper if no letter has a time), and `score` (confidence from 0 to 1 of the alignment; `null` if there is none).
+- `syllables` (per word): in Spanish, our own syllabification by the RAE rules (diphthongs, hiatuses, consonant clusters and `qu`/`gu`); in other languages, the whole word is a single syllable. Each syllable takes the start of its first letter with a time. `end` is the fill until the start of the next syllable of the verse, at most 1.5 s after its start (`min(max(next, start + 0.05 s), start + 1.5 s)`); the last syllable of the verse lasts until the end of its letters, with a minimum of 0.12 s. `interpolated: true` marks a syllable without letters with a time, which gets the span of the word spread by number of letters.
+- The time fields are seconds from the start of the track with 3 decimals. If a word has no time at all, its syllables keep `start` and `end` as `null`.
+- How the karaoke and voice viewers read it (`lyrics/timeline.py`): a verse without a time goes from the end of the previous verse to the start of the next one (or lasts 3 s); the syllables without a time of a stretch share by letters the span between the previous syllable with a time (or the start of the verse) and the next one (or the end of the verse), so lyrics by verses are painted continuously along each verse; a syllable without an end lasts until the next one, at most 1.5 s. A file that cannot be understood is the error `lyrics-unreadable`; the file is not touched.
+- Lines to show (a single rule, `lyrics.timeline.arrange_lines`, used the same way by the karaoke, the voice viewer, the multitrack and the video export; `lyrics.json` does not change). The numbers live as constants of the same module:
+  - A tiny verse (up to 2 words, or under 0.6 s) is joined to the neighbor with the smaller gap if that gap is under 0.35 s. It is not joined backwards with a verse that ended in a period, `!`, `?` or `…`, nor forwards if it ends that way itself. First it joins, then it splits.
+  - A line of more than 9 words, or of more than 4.5 s with at least 6 words, is split (and each half is evaluated again). The cut goes at the most central comma, `;`, `:` or period that leaves at least 2 words on each side; without punctuation, at the biggest gap between words that leaves at least a third of the words on each side (the most central if tied). Never inside a word.
+  - Example (Whisper cut "My" alone and a line of 12 words): "My" (5.756 s) + "boat crossed the river like a lighthouse far away, for all that" becomes "My boat crossed the river" / "like a lighthouse far away," / "for all that".
+
+### Chosen lyrics (`Transcription/lyrics/provided.json`)
+
+The app writes it before queuing `lyrics --provided`, with the lyrics the user chose, and the engine reads it. No viewer consumes it.
+
+```json
+{ "version": 1, "source": "lrclib", "lrclib_id": 12345,
+  "lines": [ { "text": "Hello says the sea", "start": 36.2 }, { "text": "and the wind answers", "start": null } ] }
+```
+
+- `source` (`lrclib`, `pasted` or `lrc`) and `lrclib_id` go as they are to `lyrics.json`. `lines`: one verse per line, with `start` in seconds if the source brings times (`[mm:ss.xx]` from an `.lrc` or from LRCLIB) or `null`. It is written atomically (see "Writes"). Another `version` is treated as missing lyrics (`lyrics-provided-missing`).
+- With every line having a `start`, each verse is aligned in its window, from its mark to the next verse's (the last one, 10 s); if any lacks one, the whole text is aligned as a single segment over the whole vocals, and the audio goes to the model in 30 s windows so that the GPU memory does not grow with the duration. The verses of the result are the user's, with the words aligned.
+- Command line of the stage: `zapada-studio lyrics <work>` (Whisper), `lyrics <work> --provided` (aligns `provided.json`; it needs a language already set in `work.json` or written in the lyrics already there, or it fails with `lyrics-language-required`), `lyrics <work> [--provided] --replace-edited` (without this flag, the engine does not overwrite a `lyrics.json` with `is_edited`: it exits with `lyrics-edited-protected`; the app adds it when queuing after asking the user) and `lyrics <work> --realign-verse N` (aligns again verse `N`, from 0, of `lyrics.json` in a window of its time plus 1 s on each side; it keeps `is_edited`). Both use the `align-words` step of the progress protocol.
+
+## markers.json
+
+```json
+{
+  "version": 1,
+  "updated": "2026-11-26T02:10:00.123-03:00",
+  "markers": [
+    { "id": "m-1732600000000", "time": 12.48, "label": "Theme A" }
+  ],
+  "loops": [
+    { "id": "l-1732600000500", "start": 12.48, "end": 31.2, "label": "Intro" }
+  ],
+  "downbeats": [
+    { "id": "d-1732600000000", "time": 12.48 },
+    { "id": "d-1732600001000", "time": 14.9 }
+  ]
+}
+```
+
+- Times in seconds (float) on the timeline of the original video.
+- `markers` sorted by `time`. `label` can be empty.
+- `downbeats` (optional): downbeats marked by hand in the app, sorted by `time`. Each one is the start of a bar and the first one is bar 1. Without this field the list is empty. `score` uses them when there are 2 or more (see `omr.md`).
+- Whoever writes updates `updated` (ISO 8601 with milliseconds) and writes atomically (temporary file + rename).
+- The app reloads when the file's mtime changes (for example, if it is edited by hand). The last write wins.
+
+## view.json
+
+View settings per work written by the app (atomic write, like `markers.json`). If it does not exist, the default values apply.
+
+```json
+{
+  "version": 1,
+  "keyboard": {
+    "mode": "full",
+    "manual": { "left_x": 0.0, "right_x": 1.0, "left_pitch": 21, "right_pitch": 108 }
+  },
+  "roll": { "mode": "falling", "lookahead_seconds": 4.0, "notes_visible": true, "fingering_visible": false, "statistics_visible": true },
+  "panels": { "spectrogram": true },
+  "score_layout": "notes",
+  "staff_key": "E minor",
+  "chords": { "source": "audio", "style": "names", "simplified": false },
+  "click": { "enabled": false, "volume": 80, "muted": false, "count_in": 0, "bpm": null },
+  "stage": {
+    "slots": [ { "viewer": "staff", "part": "" }, { "viewer": "tablature", "part": "bass" } ],
+    "split_sizes": [ 420, 300 ],
+    "tablature_instrument": "ukulele",
+    "viewer_options": {
+      "woodwind": { "instrument": "tenor-sax", "pitch": "concert" },
+      "harmonica": { "key": "G" },
+      "button-accordion": { "system": "B", "rows": "3", "rings": "on" },
+      "bandoneon": { "rings": "on" },
+      "guitar": { "tuning": "Drop D", "capo": 2, "labels": "notes" },
+      "drum-kit": { "layout": "staff", "hidden_lanes": [ "ride" ], "kit": false },
+      "voice": { "original_curve": false },
+      "staff": { "pitch": "concert" },
+      "valves": { "notes": "falling" }
+    },
+    "read_as": { "other": "flute" },
+    "multitrack": { "open_part": "guitar", "mixer": { "open": true, "height": 260, "maximized": false } }
+  }
+}
+```
+
+- `roll.notes_visible`: whether the roll (in Scroll and in Falling) draws the notes; `false` leaves only the grid and the spectrogram if it is on. Default `true`.
+- `roll.fingering_visible`: whether the Piano viewer draws the suggested finger (1 to 5) on the notes and the keys ("Fingers" option). Default `false`; a value that is not a boolean is a format error.
+- `roll.statistics_visible`: whether the statistics bar below the roll is shown ("Statistics bar" option of the notes panel menu). Default `true`; a value that is not a boolean is a format error.
+- `keyboard.mode`: `full` (the 88 keys fill the width) or `manual` (according to `keyboard.manual`; without references it falls back to `full`). Default `full`.
+- `keyboard.manual` (optional): two references in coordinates normalized to the width of the video (0 to 1). `left_x` is the left edge of the key `left_pitch` and `right_x` the right edge of `right_pitch`; by default A0 (21) and C8 (108). They can be any two keys.
+- `roll.mode`: `scroll` (horizontal piano roll) or `falling` (waterfall); default `scroll`.
+- `roll.lookahead_seconds`: how much of the future is seen in the waterfall, from 1 to 12 (default 4); clamped on reading.
+- `panels`: visibility of panels by name (`true` or `false`); `video`, `keyboard`, `roll` and `score` (staff; hidden if missing).
+- `score_layout`: view of the score, `notes` (a fixed staff of the notes that sound), `pages` or `strip`; default `notes`. If the saved view does not apply to the work (audio or MIDI played live), it opens in `notes` and the file is not touched until the person chooses another one.
+- `staff_key`: key chosen to write the notes, with the label of `Key.label()` (`C major`, `E minor`, `F# major`, `Bb major`, in English and untranslated); empty or absent means no key. It is validated with `find_key`.
+- `chords`: the chords of the Notes view: `source` where they come from (`audio`, those of `analysis/chords.json`, or `notes`, those from the notes; default `audio`, and without `chords.json` the notes are read), `style` how they are written (`names`, `degrees` in Roman numerals, or `both`) and `simplified` whether each chord is reduced to its triad. A value outside those is `view-field-invalid`.
+- `chords.capo` (an integer from 0 to 12, 0 if missing): the work's capo. The chord sheet, the guitar and the ukulele share it.
+- `stage.slots`: the viewers of the stage, top to bottom (0, 1 or 2; with 2 the stage is split). `viewer` is the id of the viewer's entry in the instrument catalog: `piano` (keyboard with the roll or the waterfall), `staff` (staff), `roll` (generic roll), `tablature`, one of the string ones (`guitar`, `bass-4-string`, `ukulele` or `violin`, after the entries of the guitar, the 4-string bass, the ukulele and the violin), one of the fingering ones: `woodwind` (keys), `valves` (valves), `slide` (slide), `harmonica`, `bandoneon` or `button-accordion`, or one of the song viewers: `drum-kit` (drums), `voice` (voice) or `karaoke` (the lyrics of the work). The same viewer is not repeated. `part` is the track of the part it shows (`mix`, `piano`, `bass`, ...; see "Notes per track"); empty means the user's part (the Play along one or, without it, the piano one). Without `stage` there is a single `piano` slot. An empty list is the stage without viewers (only the video).
+- `stage.split_sizes`: relative heights of the 2 viewers when the stage is split, remembered even if one is closed; non-negative integers that do not add up to 0. Default `[1, 1]`.
+- `stage.tablature_instrument`: id of the fretted string entry the tablature reads the part with (`guitar`, `ukulele`, `bass-4-string`, ...); empty or absent means the part's if it is a fretted string instrument and, otherwise, `guitar`. If the entry is no longer in the catalog it is read as empty.
+- `stage.viewer_options`: the options chosen in the bar of each viewer, by viewer id (the string ones, the fingering ones, the drums, the voice and the staff; see docs/app.md). The karaoke has no options per work: its look belongs to the whole app (`karaoke/...` in the settings). Each viewer is an object with only the options that are not the default, each one with its type; a viewer without chosen options does not appear. A viewer that is not in `stage.slots` still keeps its own. Options of the button viewers: `rings` (`"on"`; absent means no rings) in `bandoneon` and `button-accordion`, and in `button-accordion` also `system` (`"C"` or `"B"`) and `rows` (`"3"` or `"5"`).
+  - Fingering viewers (`woodwind`, `valves`, `slide`, `harmonica`, `bandoneon`), all text (empty means the default). `instrument`: id of the entry the part is read with (among those that viewer reads; empty or absent means the part's if that viewer reads it and otherwise the suggested one, the sax by register in `woodwind`, or the default: B-flat trumpet, tenor trombone, 10-hole diatonic and bandoneon). `pitch` (only `woodwind` and `valves`): `written` or `concert`; default `written`. `key` (only `harmonica`): the key of the harmonica (`C`, `G`, `D`, `A`, `E`, `B`, `F#`, `Db`, `Ab`, `Eb`, `Bb` or `F`); empty or absent means the one suggested by the notes. An entry that is no longer in the catalog is read as empty.
+  - String viewers (`guitar`, `bass-4-string`, `ukulele`, `violin`):
+    - `instrument` (text): id of the entry the viewer reads the part with (from its group: guitars in `guitar`, basses in `bass-4-string`, ukuleles, mandolin, charango and other small plucked strings in `ukulele`, bowed strings in `violin`); empty means the part's if it belongs to the group and, otherwise, that of the viewer's id. An entry that is no longer in the catalog or does not belong to the group is read as empty.
+    - `tuning` (text): name of the entry's tuning (as stored in the data entry, for example `Standard` for standard or `Drop D`); empty or one the entry does not have means the first one.
+    - `capo` (integer): fret of the capo, from 0 (no capo, the default) to 12. Fretted strings only.
+    - `position` (integer): area of the neck where the fingering is built: 0 is automatic (the default); on fretted strings, the fret of finger 1 (1 to 12); on bowed strings, the fixed position (1 to 7).
+    - `labels` (text): what is written on each dot, `fingers` (the default), `notes` or `intervals` (the latter only guitar and ukulele).
+    - `lane` (text): bottom lane of the ukulele, `strum` (strumming, the default) or `tablature`.
+    - `pattern` (text): strumming pattern, `suggested` (the one that comes from the attacks, the default), `down` (all down) or `alternate` (down and up alternating).
+    - `compact` (boolean): `true` leaves only the fretboard; default `false`.
+  - Drums (`drum-kit`): `layout` (text), `lanes` (lanes per piece, the default) or `staff` (drum staff); `hidden_lanes` (list of texts), the lanes not shown (`kick`, `snare`, `toms`, `hihat`, `ride`, `crash`; an unknown one is ignored when drawing), by default none (an empty list, which is not written); `kit` (boolean), whether the drawing of the drum kit is shown to the left of the lanes, default `true` (only `false` is written).
+  - Voice (`voice`): `lyrics` and `original_curve` (booleans), whether the voice viewer shows the lyrics and the curve of the original voice; default `true`.
+  - Voice, mode (`voice.mode`, text): `roll` (only the roll with its keyboard), `karaoke` (only the lyrics, those of the Karaoke viewer with the app's settings) or `both` (the roll and the karaoke on the side, the roll with 62 % of the width). Empty or absent means the default, which depends on the work: `both` if it has lyrics and `roll` if not. A value that is not one of those 3 is `view-field-invalid`. The video export respects it.
+  - Staff (`staff`): `pitch` (text), `written` (the written pitch of the part's instrument: an alto sax looks 9 semitones higher than it sounds, the default) or `concert` (the real pitch); it only changes something on a part of a track with a transposing instrument, never on the piano or the mix.
+  - Notes (`notes`, text, in every viewer with a timeline: `roll`, `tablature`, the string ones, the fingering and button ones, `drum-kit` and `voice`): how the notes that pass the playhead are drawn. Empty or absent means the viewer's own representation (tablature or strumming lane, charts, bars per button, lanes per piece, roll with a vertical keyboard); `scroll` is the horizontal roll of the piano viewer and `falling` the waterfall, both with their own pitch axis (a small keyboard, limited to the part's range with a margin), instead of the time lane; the instrument panel does not change. A section in lines (Trumpet 1, 2, 3) is a single roll with the lines in shades of the part's color. On the drums (without pitches) `scroll` is the usual and `falling` drops the pieces as columns towards the kit. A value that is not one of those 3 is `view-field-invalid`; empty is discarded on reading. The video export respects it. Example: `"valves": { "notes": "falling" }`.
+  - An unknown viewer, an option of the wrong type (a boolean is not valid as an integer) or a value out of range is a `view-field-invalid` error. A string, drum, voice or staff option that has the default value (in `voice.mode`, empty) is discarded on reading; an unknown option name in those viewers is ignored.
+- `stage.read_as`: the "View as" choice of each track (object, `track` to instrument id, e.g. `{"other": "flute"}`): the part opens in the own viewer of that instrument, read with its sheet (the viewer's `instrument` option is set to it). Absent or empty means every track is read as its own instrument. Both keys and values must be non-empty texts, otherwise it is a `view-field-invalid` error; an id that is not an instrument of the catalog is ignored when the work opens.
+- `stage.multitrack`: the multitrack view of a work with more than 1 instrument (docs/app.md). `open_part` (text) is the part open below the strip, seen in the viewers of `stage.slots`; empty or absent means the view of all the parts. A part that is no longer a lane of the work is read as empty. A value that is not text is a `view-field-invalid` error. A work with 1 instrument ignores this object. `mixer` (optional) is the docked mixer below the multitrack: `open` (boolean, default `false`), `height` (an integer of pixels greater than or equal to 0; 0 is the default height) and `maximized` (boolean: it takes the whole work area). A file without `mixer` opens with the mixer closed; a value of another type is `view-field-invalid`. The lane height, the zoom and following the playhead are not saved: each work opens with the whole work across, the height shared and following the playhead.
+- `panels.keyboard` and `panels.roll` are the parts of the piano viewer (the keyboard and the notes).
+- `click` (optional object): the work's click (metronome) and count-in. `enabled` (boolean, default `false`), `volume` (integer 0 to 100, default 80), `muted` (boolean, default `false`), `count_in` (bars of count-in, an integer 0 to 2, default 0) and `bpm` (a fixed tempo from 20 to 300, or `null`, the default, to follow the work's bars). A file without `click` or with keys missing takes those defaults; a value of another type is `view-field-invalid`; numbers out of range are brought into it. It is saved every time one of them changes.
+- An unknown mode value or an invalid JSON is an explicit error, not silently ignored.
+
+## <source>.notes.json
+
+```json
+{
+  "version": 1,
+  "source": "audio",
+  "notes": [
+    { "pitch": 60, "start": 1.234, "end": 1.5, "velocity": 80, "hand": null, "score_id": "n1a2b3" }
+  ],
+  "pedal": [ { "start": 0.9, "end": 2.1 } ]
+}
+```
+
+- `pitch`: MIDI number (21 to 108). `start` and `end` in seconds on the timeline of the video.
+- `velocity`: 1 to 127, or `null` if the source does not know it.
+- `hand`: `"L"`, `"R"` or `null`.
+- `score_id` (optional): only in the `omr` and `notation` sources. Id of the note's element in Verovio (with `-rendN` at the end in the repeated passes of a repeat). The app's staff lights up and jumps to the notes by this id. A note tied to the previous one has no entry of its own: it carries the id of the first one. It is an optional field, so it does not change `version`. `score_notes.py` reads it (see docs/omr.md).
+- `pedal`: stretches of the sustain pedal (CC64). An empty list if the source does not detect it.
+- Notes sorted by `start`, then by `pitch`.
+
+Sources: `audio` (Transkun on the original audio), `piano-stem` (Transkun on the separated piano; it is the preferred one when it exists, because it does not mix in the other instruments), `omr` (printed or scanned score, recognized), `notation` (score in digital notation) and `midi` (the imported file).
+
+## Notes per track (`midi/track-<track>.notes.json` and `midi/tracks.json`)
+
+The `transcribe-track` stage transcribes a separated track on request, from its row or from the Part menu. It is not part of the pipeline (it is not in `pipeline.STAGES` nor among the missing steps): the app queues it with `JobQueue.enqueue_track_transcription`, which before starting copies to `backups/<date>-transcribe-track-<track>/` the previous notes of that track, its `.mid` and `tracks.json`. It runs on the CPU (SwiftF0 and Basic Pitch with ONNX Runtime and the hit detector do not use the GPU), except when the engine requested with `--engine` is Transkun or YourMT3, which take the queue's GPU slot (`track_notes.transcription_resource`; on the CPU if there is no GPU or only CPU was requested). The guitar goes with Basic Pitch. Two jobs of the same work run one at a time.
+
+```
+zapada-studio transcribe-track <work> --track <track> --instrument <entry-id> [--engine <engine>]
+```
+
+`--engine` asks for an engine other than the entry's recommended one ("Engine" in the part's viewer): `swift-f0` only in the monophonic entries, `yourmt3` only in the bowed strings (violin, viola, cello and double bass, although the cello and the double bass go with SwiftF0 by default), `basic-pitch` and `transkun` in every entry with pitch (`track_notes.available_engines`); the drums have no other. An engine the entry does not accept is the error `engine-not-available`. Without `--engine`, the recommended one. The transcribed engine stays active, with the sensitivity the track already had; the candidates of the other engines are not touched.
+
+`<track>` is the name of the track in `stems.json` (`bass`, `guitar`, `lead_vocals`, `snare`, ...), `drums` or the key of a curated unit of Other (`other/saxophone`, `other/organ`, the family `other/wind`; see "Curation"), which is transcribed from its file in `curation.json` as the curation left it (if the file is not there, `track-missing`; with the drums entry, `instrument-not-transcribable`), and `<entry-id>` the id of an instrument data entry (docs/instruments.md). The entry decides how it is transcribed (`mode`):
+
+| Mode | Entries | How |
+| --- | --- | --- |
+| `monophonic` | bowed strings, woodwinds, brass, harmonica, voices (except choir), basses (`bass-*`, `fretless-bass`), timpani | The engine of its family (below) and then a single voice: of two notes that start less than 30 ms apart the stronger one stays, and a note that starts cuts the one that was sounding (if it is much weaker and falls inside the previous one, it is a harmonic and is discarded). |
+| `polyphonic` | guitars and other plucked strings, keyboards, pitched percussion, choir, generic | The engine of its family, as is. |
+| `drum-hits` | `drum-kit` on `drums` or one of its 6 tracks | Hits per piece (below). |
+
+The engine (`engine` in `tracks.json`) comes from a single table per family, `track_notes.ENGINE_BY_FAMILY`, chosen by the measurement in docs/app.md ("Transcription quality per family"). The family is the entry's, except the basses (`bass-*`, `fretless-bass`: `bass`) and the guitars (`guitar`, `guitar-7-string`, `guitar-12-string`: `guitar`), which are `fretted` in the catalog:
+
+| Family | Engine (`engine`) | Environment |
+|---|---|---|
+| `voice`, `bass`, `brass`, and the cello and double bass of `bowed` | `swift-f0`: SwiftF0 plus its segmentation into notes, looking for the pitch only within the entry's range (with half a semitone of margin) and with notes from confidence 0.3 (`pitch_tracking.NOTE_VOICING_THRESHOLD`; the curve of the voices, from 0.5). Only in the monophonic entries: the choir goes with Basic Pitch | `engines/pitch` (CPU) |
+| violin and viola (`bowed`) | `yourmt3`: YourMT3 (Apache-2.0), on the GPU slot of the queue | `engines/yourmt3` |
+| the saxophones (soprano, alto, tenor and baritone) | `swift-f0` (`track_notes.ENGINE_BY_INSTRUMENT`) | `engines/pitch` (CPU) |
+| the rest (guitars, woodwinds, harmonica, plucked strings, keyboards, pitched percussion, choir, generic) | `basic-pitch` | `engines/pitch` (CPU) |
+
+Notes outside the entry's range (in concert pitch, `range_low` and `range_high`) are discarded and counted in `dropped_out_of_range`; an entry without a range (generic, choir) is only limited to 21 to 108. An SW track the curation sent to Discarded, or a child below -50 dBFS RMS (`stems.is_child_stem_audible`), fails with `track-silent`. The drums the curation took for percussion are transcribed as a pitched track, with the `timpani` entry.
+
+Presence threshold (`zapada.transcription.note_presence`, step `check-presence`): on pitched tracks, a note is only written if its track sounds there, it is not an echo of another track and it has a pitch of its own. The track is analyzed in mono at 22.05 kHz, in 23 ms frames (RMS level in dBFS and a 4096-point spectrum). 1) Active stretches: the threshold of each frame is the highest of -60 dBFS, the local floor (10th percentile of the level over 10 s) plus 10 dB, without going past the local peak (8 s) minus 25 dB, and the local peak minus 35 dB; it opens with that threshold and closes 6 dB lower. The track also cannot be 30 dB or more below the mix (`Transcription/audio.wav`). Gaps of up to 0.25 s are closed and stretches shorter than 0.12 s (voices, bowed strings and winds) or 0.08 s (the rest) are discarded. A note has to overlap the stretches by 0.05 s (or half its length); the others are counted in `dropped_silent`. 2) Bleed: in the harmonic bands of the note (fundamental and up to 8 harmonics, 50 cents on each side), the backing vocals against the lead vocals (`BLEED_SOURCES`) and each curated unit of Other against `stems/other.flac`; if the note is 15 dB (backing vocals) or 20 dB (units) or more below that track, it is an echo and is counted in `dropped_bleed`. 3) Noise: the bands have to stand out 3 dB from the neighboring bins (up to 2 semitones), the spectrum cannot be flat (flatness below -3 dB) and the pitch has to stand out in 40 % of the note's frames; otherwise it counts in `dropped_noise`. The numbers and their measurement on 2 works are in docs/app.md ("Presence threshold"). That cut is the one of sensitivity 0: each note is scored instead of being discarded and saved in the candidates (below), so the person moves the threshold without transcribing again. The drums do not go through this threshold (their hit detector already discards the echo between pieces), nor does the piano of the piano stage (`piano-stem`).
+
+Drums: with `--track drums` all the pieces come out in a single file; with a DrumSep track (`--track snare`) only that piece comes out. In both cases the 6 tracks are read, because each one brings an echo of the others and comparing them is needed to discard it (`src/zapada/transcription/drum_hits.py`). The notes are General MIDI percussion (kick 36, snare 38, toms 45, 47 and 50, closed hi-hat 42 and open 46, ride 51, crash 49). The toms are told apart by the fundamental of each hit: with 3 different toms they are 45, 47 and 50 from low to high; with 2, 45 and 50; with 1, 47. The hi-hat is open (46) if its high band keeps sounding 150 ms after the hit, with `velocity` according to the intensity of the hit relative to the strong hits of its piece, `end` until the next hit of the same piece (at most 0.1 s) and `hand` as `null`. A DrumSep track without strong hits (below -40 dBFS) contributes no notes. Without the DrumSep tracks (`separate-drums` is missing, or the drums do not sound) it fails with `drums-not-separated`.
+
+### Notes of every track (`transcribe-tracks` stage)
+
+```
+zapada-studio transcribe-tracks <work> [--redo]
+```
+
+A stage of the band pipeline (`pipeline.TRACKS_TRANSCRIPTION_STAGE`) that needs the 5 separation stages (`pipeline.SEPARATION_STAGES`) and goes before `score`. It transcribes each part the Part menu lists (`zapada.works.parts`) that can be transcribed, with that part's entry and its family's engine: the piano with Transkun and the usual notes (`piano-stem.notes.json` and `piano-stem.mid`, those the score reads), the drums with `drum-hits` on their 6 pieces (`track-drums.*`) and the rest with SwiftF0, Transkun, YourMT3 or Basic Pitch in `track-<track>.*` plus its entry in `tracks.json`, the same as `transcribe-track`. The curated units of Other (`other/<unit>`) replace the `other` track; without curation the whole `other` is transcribed. Without separation there are no parts and the stage stays "n/a".
+
+It is done when the notes of all its parts exist. Without `--redo` a part that already has notes is skipped (`skip` event of its steps). The GPU parts (Transkun) run one at a time; the CPU ones run side by side in 3 threads (`CPU_PARALLEL_PARTS`). If a part fails, the others go on and the stage exits with an error at the end, and the score does not start: it waits for the notes of all of them.
+
+### `track-<track>.notes.json` and `track-<track>.mid`
+
+The format of `<source>.notes.json` with the source `track-<track>` (for example `track-bass`, `track-drums`). In a curated unit the slash of its key becomes a hyphen, because the source is also the file name: `other/saxophone` gives `track-other-saxophone.notes.json` (and its backup, `backups/<date>-transcribe-track-other-saxophone/`). `velocity` comes from the amplitude the engine gives (1 to 127: Basic Pitch's, Transkun's intensity or, in SwiftF0, the level of the note's strongest frame against that of the strongest note of the track, with a 40 dB range) or from the intensity of the hit. `pedal` is empty. Next to each notes file `track-<track>.mid` is written with the same notes, in the format of `<source>.mid` (a fixed tempo of 120 quarter notes per minute, everything in track 1); the drums go on General MIDI channel 10 (9 counting from 0) and the rest on channel 1. The stage writes it and the backup taken before redoing it copies it; the app does not read it. The library and the pipeline do not use them as notes of the work (`NOTE_SOURCE_ORDER` does not change): each part's viewer shows them.
+
+Optional field `pitch_curve`, only in the voices: the continuous pitch of the voice for the viewer, in MIDI with decimals (60.5 is a quarter tone above middle C), a point every `step` seconds from `start`, `null` where there is no voice. With SwiftF0 it is one point per frame of the tracker (`step` 0.016) and there is voice from confidence 0.5; with Basic Pitch, one every 0.0232 s from its contour. It does not change `version`. The voice viewer reads it (`app/viewers/voice/voice_viewer.read_pitch_curve`) once per file date; one that cannot be understood is the error `notes-curve-unreadable`.
+
+```json
+{
+  "version": 1,
+  "source": "track-lead_vocals",
+  "notes": [ { "pitch": 62, "start": 12.43, "end": 12.91, "velocity": 71, "hand": null } ],
+  "pedal": [],
+  "pitch_curve": { "start": 0.0, "step": 0.0232, "midi": [ null, 61.84, 62.03, null ] }
+}
+```
+
+### Candidates per engine (`track-<track>.<engine>.candidates.json`)
+
+Each pitched transcription saves, next to the active notes, every note its engine gave (already filtered by the entry's range, before leaving a single voice) with its presence score, in `Transcription/midi/track-<track>.<engine>.candidates.json` (for example `track-guitar.basic-pitch.candidates.json`). There is one per transcribed engine and none is deleted when transcribing with another: that way changing engine or sensitivity is instant and no transcription is lost. The drums have no candidates. `transcribe-track` writes it (`zapada.transcription.note_choices.write_candidates`) and the app and `note_choices.apply_note_choice` read it; one that cannot be understood is the error `note-candidates-unreadable`.
+
+```json
+{
+  "version": 1,
+  "source": "track-guitar",
+  "engine": "basic-pitch",
+  "engine_version": "0.4.0",
+  "instrument": "guitar",
+  "mode": "polyphonic",
+  "dropped_out_of_range": 12,
+  "seconds": 21.4,
+  "created": "2026-12-05T10:15:00",
+  "notes": [ { "pitch": 52, "start": 12.43, "end": 12.91, "velocity": 71, "hand": null, "presence": [ 4, 10, -2 ] } ],
+  "discarded": [ [ -11, 10, 3 ] ],
+  "pitch_curve": { "start": 0.0, "step": 0.016, "midi": [ null, 61.84 ] }
+}
+```
+
+- `presence`: the score of the note in the 3 tests of the threshold, in order: active stretches, bleed and noise. Each number is the highest strictness level at which the note still passes that test, from -10 (much more permissive) to 10 (much stricter); -11 means it does not pass even the most permissive one. Level 0 is exactly the measured presence threshold cut. Each level moves its test one step: the threshold of the stretches and the range against the mix 1.5 dB, the bleed 1 dB, the ratio of the bands to their neighbors 0.5 dB, the flatness 0.5 dB and the share of stable frames 4 points (`note_presence.*_PER_LEVEL`).
+- A note is shown with sensitivity `s` (from -10 to 10, 0 by default; more sensitivity, more notes) if its 3 scores reach level `-s`. Otherwise, it counts in `dropped_silent`, `dropped_bleed` or `dropped_noise` by the first test it fails, in that order (the same as the presence threshold).
+- `notes`: only those shown at some sensitivity (their 3 scores at -10 or more). `discarded`: the scores of the others, without the note, so that the counts of discarded notes stay exact.
+- `pitch_curve`: the voice's, the same as in `notes.json`, if the engine gave it.
+- `dropped_out_of_range`, `engine_version`, `seconds` and `created`: those of that engine's transcription.
+
+The active file (`track-<track>.notes.json` and its `.mid`) is still "the notes of the track" everyone reads: changing the sensitivity or the engine in the viewer rewrites it from the candidates (with the entry's range already applied, and a single voice in the monophonic ones after the sensitivity, as before) and updates its entry in `tracks.json`.
+
+### `tracks.json`
+
+Manifest of the transcribed tracks: where each notes file came from. It is rewritten whole and atomically (to a temporary file that is renamed) each time a track finishes, with the lock `.tracks.json.lock` held (the app and the transcription subprocesses update it at the same time); the other entries do not change.
+
+```json
+{
+  "version": 1,
+  "tracks": {
+    "bass": {
+      "source": "track-bass",
+      "file": "Transcription/midi/track-bass.notes.json",
+      "instrument": "bass-4-string",
+      "instrument_choice": "suggested",
+      "mode": "monophonic",
+      "engine": "swift-f0",
+      "engine_version": "0.3.0",
+      "stems": [ "bass" ],
+      "origin": { "kind": "stem", "files": [ "Transcription/stems/bass.flac" ] },
+      "notes": 812,
+      "dropped_out_of_range": 37,
+      "dropped_silent": 3,
+      "dropped_bleed": 0,
+      "dropped_noise": 1,
+      "seconds": 4.1,
+      "created": "2026-12-02T10:15:00"
+    }
+  }
+}
+```
+
+- The key is the requested track (`--track`). `file` is relative to the work folder.
+- `engine`: `swift-f0`, `basic-pitch`, `transkun`, `yourmt3` (each with its `engine_version`) or `drum-hits` (our own detector; `engine_version` is the version of its rule, which separates the open hi-hat and the toms by their fundamental).
+- `instrument_choice`: who chose `instrument`: `user` (the person, on purpose: it is kept when transcribing again) or `suggested` (the automatic suggestion of that time: the Part menu replaces it with the current suggestion, for example the curation's). `transcribe-track` receives it with `--instrument-choice user|suggested` (by default `user`, because whoever types `--instrument` by hand chooses it). See docs/app.md, "Part menu".
+- `stems`: the tracks that were read (the 6 DrumSep ones for the drums, the unit's key in a curated unit).
+- `origin`: where the audio came from. `kind` is `stem` (a track of `stems.json`), `drum-pieces` (the 6 pieces of the drums), `curated-unit` (a curated unit of Other) or `mix` (the original audio, read in place of the track of a solo instrument, see "Solo instrument"), and `files` its files, relative to the work folder. A `mix` origin adds `track`, the origin of the separated track it stands for: `{"kind": "mix", "files": ["Transcription/audio.wav"], "track": {"kind": "curated-unit", "files": [...], "unit": "other/violin", "name": "Violin"}}`. A curated unit adds `unit` (its key) and `name` (its name, the curation's or the user's answer, stored in English): `{"kind": "curated-unit", "files": ["Transcription/stems/heads/other/saxophone.flac"], "unit": "other/saxophone", "name": "Saxophone"}`.
+- `dropped_silent`, `dropped_bleed` and `dropped_noise`: notes discarded by the presence threshold, for falling where the track does not sound, for being an echo of another track and for being noise or separation artifacts (above). Only on pitched tracks transcribed with the presence threshold; nobody requires them on reading.
+- `seconds`: how long the job took. `created`: local date, ISO 8601 without a zone.
+- On pitched tracks: `recommended_engine` (the entry's engine, `track_notes.transcription_engine`), `sensitivity` (the chosen sensitivity, from -10 to 10; 0 is the presence threshold cut) and `candidates`, an object with one record per transcribed engine: `{"basic-pitch": {"file": "Transcription/midi/track-guitar.basic-pitch.candidates.json", "engine_version": "0.4.0", "seconds": 21.4, "created": "2026-12-05T10:15:00"}}`. `engine` is the active engine (the one that gave the notes in `file`) and `notes` and `dropped_*` are those of the chosen sensitivity. If the track is transcribed again with another entry, `candidates` starts again and `sensitivity` goes back to 0.
+
+### Lines of a section (`<track>~<n>`)
+
+A section is a track with several voices of the same timbre: the backing vocals, 3 trumpets in a curated head. After transcribing a track whose entry is voice, brass, woodwind or bowed strings (`section_split.is_section_instrument`; never the drums, the keyboards, the guitars or a curated family with children), `transcribe-track` and `transcribe-tracks` count its lines with the active notes (`section_lines.count_lines`, without the high overtones of `section_polyphony.drop_high_overtones`): 1 if less than 25 % of the time with notes has 2 voices or more (`SECTION_SHARE`); otherwise, the smallest number k (up to 4) such that less than 5 % of the time has more than k voices (`LINE_OVERFLOW_SHARE`). With 2 or more, the track is split into lines (step `split-lines`); with 1, any lines it had are deleted. Transcribing the section again splits it again. Changing its sensitivity or engine keeps the lines of the last transcription.
+
+Each line `<n>` (1 the highest) is a child track of the section with the key `<track>~<n>` (`backing_vocals~1`, `other/trumpet~2`); the `~` separates it from the parent, because a curated unit already carries a slash. Its notes source is the parent's with the same suffix (`track-other-trumpet~2.notes.json` and `.mid`, the usual format) and its audio, `Transcription/stems/lines/<track with the slash as a hyphen>/line-<n>.flac` (stereo, at the section's rate), with the harmonic mask of `zapada.transcription.line_audio`; what no line explains stays in `rest.flac` of the same folder (it is not a track: it is there to listen to). The lines plus the rest add up to the audio of the section.
+
+In `tracks.json` the section's entry adds `lines` (how many) and `voices` (the share of the time with notes that has 1, 2, 3, 4 and 5 or more voices); each line has its entry, with the parent's data entry and an `origin` of kind `section-line`:
+
+```json
+"other/trumpet~1": {
+  "source": "track-other-trumpet~1",
+  "file": "Transcription/midi/track-other-trumpet~1.notes.json",
+  "instrument": "trumpet-bb",
+  "instrument_choice": "suggested",
+  "mode": "monophonic",
+  "stems": [ "other/trumpet" ],
+  "origin": { "kind": "section-line", "files": [ "Transcription/stems/lines/other-trumpet/line-1.flac" ],
+              "section": "other/trumpet", "line": 1 },
+  "engine": "basic-pitch",
+  "notes": 134,
+  "conflict_share": 0.094,
+  "is_clean": true,
+  "seconds": 21.3,
+  "created": "2026-12-07T02:10:00"
+}
+```
+
+- `conflict_share`: the share of the line's energy in bins that another line also claims (at least half of its weight); `is_clean` is `conflict_share` at most 0.15 (`line_audio.CLEAN_CONFLICT_SHARE`, measured in docs/app.md, "Sections: lines").
+- A line is not transcribed on its own (the Part menu shows it without "Transcribe") nor is it a lane of the multitrack: the lane is the section, which shows its lines stacked.
+- In the mixer a line sounds like a curated unit relative to its parent: with everything at its value it adds nothing, and lowering or muting it subtracts its audio from the section (see "Mixer state"). If the line chosen in Play along is not clean, the whole section is muted and the other lines play with their MIDI audio (`<track>~<n>#midi`).
+
+Note engines per track, each one in its environment, with the same output: they emit the progress protocol (steps `load-model`, `read-audio`, `transcribe` and `find-notes`) and write the raw events (`{"engine", "engine_version", "events": [{"pitch", "start", "end", "amplitude"}], "pitch_curve": ...}`, amplitude from 0 to 1). It is an intermediate file in a temporary folder: the range filter, the single voice and the intensity are applied by `src/zapada/transcription/track_transcription.py`, which chooses the engine and builds the command (`engine_command`).
+
+- `engines/pitch/transcribe_pitch.py <audio> <output.json> [--engine basic-pitch|swift-f0] [--curve] [--low N] [--high N]`: Basic Pitch (the default) or SwiftF0; `--low` and `--high` are the entry's MIDI range, where SwiftF0 looks for the pitch. The models are the `nmp.onnx` that the `basic-pitch` package brings and the `model.onnx` that `swift-f0` brings, verified by sha256 before loading them (`pitch-model-invalid` if they do not match).
+- `engines/transkun/transcribe_events.py <audio> <output.json>`: Transkun with the functions of `transcribe_audio.py`, on the GPU if there is one; the amplitude is its intensity over 127 and the pedal is not used.
+- `engines/yourmt3/transcribe_events.py <audio> <output.json>`: YourMT3 (YPTF.MoE+Multi, noPS) on the GPU if there is one, with the code of `engines/yourmt3/vendor_yourmt3` (Apache-2.0) and the weights `last.ckpt` (561544628 bytes), downloaded at the first start (or on first use in a development copy) by `model_downloads` from `separation_models.json` (entry `yourmt3-moe-multi`, a fixed commit and a verified sha256). It gives no note probability or intensity: the amplitude is constant (0.5) and the drum notes and those with zero duration are discarded. `engine` is `yourmt3`.
+
+## <source>.hands.json
+
+Manual corrections of the hand of the notes of a source, in `Transcription/midi/<source>.hands.json`. The file only exists while there are corrections (if they are all undone, it is deleted).
+
+```json
+{"version": 1, "overrides": [{"pitch": 60, "start": 1.234, "hand": "L"}]}
+```
+
+- `pitch`: MIDI note 0 to 127. `start`: start in seconds, rounded to 3 decimals. `hand`: `"L"` or `"R"`.
+- They are applied after splitting the hands (`assign_hands`) when reading the source. Each correction applies to a single note: the closest one with the same `pitch` within 0.05 s that no other correction has taken.
+- A correction without a note (the transcription changed and that note is no longer there) is kept in the file and does nothing; if the note comes back, it is applied.
+- It survives reopening the work, splitting the hands again and transcribing again, as long as the note still matches.
+- Each time the app saves the file it rewrites `<source>.mid` with those hands (track 2 = left), keeping the date of the `.mid`, because the sound does not change and the audio already rendered is still valid. Every MIDI export uses the corrected hands.
+
+## Full score: score/<source>.musicxml and score/<source>.parts.json
+
+`score` builds a single score with **all** the instruments of the work. `<source>` is the usual one (`piano-stem`, `audio` or `midi`, the first that exists; `piano-stem` if the work only has the tracks of a band): that way whoever reads `score/<source>.tempo.json` or the PDF always finds the same names. A work without transcribed tracks (a piano solo, a MIDI) gives the piano score; passing it a source by hand (`zapada-studio score <work> audio`) does too.
+
+The texts the score writes go in the app's language: the composer (`Automatic draft`) and the name of the staff of each hand of a keyboard (`{part}, right hand` and `{part}, left hand`, where `{part}` is the name of the part). The app passes them with `--composer`, `--right-hand` and `--left-hand` (`zapada.works.pipeline.ScoreDraftLabels`); without those options, as when running `zapada-studio score` by hand, they stay in English.
+
+The parts come from `zapada.score.score_parts.select_score_parts`: one per track of `parts.available_parts` that has notes (`midi/track-<track>.notes.json`, or `piano-stem` for the piano) and is not muted. A track without notes or muted does not go in. The order, defined only once in `SCORE_FAMILY_ORDER`, is the score order: winds (woodwinds, harmonicas and brass), percussion (pitched before the drums), voice, keyboards, plucked strings, bass and bowed strings; within each group, the catalog order and then the track.
+
+| Family | Staff | Clef | Pitch |
+|---|---|---|---|
+| keyboard (piano, organ, harp, accordions) | grand, one part per hand (`hand` of the notes, with the corrections of `<track>.hands.json`) | treble and bass | concert |
+| guitar | one | treble 8vb | concert |
+| bass | one | bass 8vb | concert |
+| drums | percussion, one line per piece according to `percussion_pieces.toml` (x note head on cymbals and hi-hat, x with a circle for the open hi-hat) | percussion | |
+| voice | one, with the lyrics of `lyrics/lyrics.json` on the lead vocals (`lead_vocals`, or `vocals`) | treble (8vb if the entry asks for it, like the tenor) | concert |
+| the rest | one | by the entry's written range: treble, bass; the viola, alto | see below |
+
+The transposition is that of the catalog entry (sounding minus written). If it is by octaves (guitar, bass, tenor: -12; piccolo: +12) the notes stay at their real pitch and the octave goes in the clef. If not (B-flat clarinet -2, saxes, horn), the part is written in its key: the notes and the key signature shifted, and the MusicXML carries `<transpose>`.
+
+`score` writes `score/<source>.parts.json` next to the MusicXML and the viewer reads it to show a single part:
+
+```json
+{ "version": 1, "source": "piano-stem",
+  "parts": [ { "track": "lead_vocals", "name": "Tenor", "instrument": "tenor", "family": "voice",
+               "staff": "single", "clef": "G-1", "transposition": 0, "notes": 653, "parts": [1] },
+             { "track": "piano", "name": "Piano", "staff": "grand", "parts": [2, 3] } ] }
+```
+
+- `parts` of each entry: the indices (from 0, in order) of its `<part>` elements in the MusicXML; a keyboard carries two.
+- The syllables of the lyrics go on the note that starts closest to their start (a 0.35 s window, one per note); those that fall on none are reported on stderr.
+- The `score` step depends on `midi/<source>.notes.json`, `midi/<source>.hands.json`, every `midi/track-*.notes.json` and `midi/track-*.hands.json`, and `lyrics/lyrics.json`: transcribing a track again leaves the score out of date.
+
+## score/<source>.tempo.json
+
+`score` writes it each time it builds a draft: the tempo map used to quantize.
+
+```json
+{
+  "version": 1,
+  "source": "alignment",
+  "span": [5.03, 552.75],
+  "beats": [5.03, 6.12, 7.2],
+  "measures": [ { "number": 1, "time": 5.03, "start_beat": 0, "beats": 4 } ],
+  "alignment": { "reference": "score/omr.musicxml", "score_events": 2160, "performance_events": 2526,
+                 "matched_events": 1879, "path_cost": 0.167, "released_measures": [] },
+  "downbeats_used": 0,
+  "placeholder_measures": [23, 25]
+}
+```
+
+- `source`: `alignment` (OMR score), `alignment+downbeats` (the same, corrected with the downbeats of `markers.json`), `downbeats` (marked downbeats and Beat This beats), `beat_this` (Beat This only) or `fixed` (an estimated fixed tempo, without audio).
+- `beats`: seconds of each beat of the draft (a quarter note of the written meter); the last one is the end of the last bar.
+- `measures`: per bar, its number, the start second, the index of its first beat in `beats` and how many beats it has (numerator in quarter notes).
+- `span`: stretch in seconds the draft covers; notes with an attack outside it are left out. `null` with `beat_this` and `fixed`, which cover all the notes.
+- `alignment`: only with alignment (otherwise `null`); `matched_events` are the score events that stayed as anchors of the map. `released_measures`: bars the alignment piled up and that were left without anchors, spread at the neighboring tempo. `placeholder_measures`: bars the OMR lost and that were put back empty (only with alignment).
+- With `downbeats`, also `tracked_measures_after_downbeats`: bars that continue with the Beat This downbeats after the last marked one. With `beat_this` and `fixed`, `typical_measure_beats`.
+
+## <source>.mid
+
+MIDI type 1, PPQ 480, fixed tempo 120 BPM (1 beat = 0.5 s), so ticks translate to seconds without a tempo map. Track 0: tempo. Track 1: right hand, or everything if there are no hands. Track 2: left hand if it exists. Pedal as CC64 on track 1. Exception: `omr.mid` and `notation.mid` carry the score's tempo (metronome mark, tempo word, 120 or the manual one; see docs/omr.md), with ticks = quarter notes times 480 and a `set_tempo` for each tempo change of the score (track 0 can have several).
+
+## Renders of the parts (`midi/renders/<source>.<key>.flac`)
+
+Cache of the MIDI audio of each part with the sound of its data entry (`src/zapada/audio/part_audio.py`, `zapada-studio render-parts`; docs/app.md, "Sound of each instrument"). One per part with notes, where `<source>` is the notes source of the lane (`track-bass`, `track-other-violin`).
+
+- **Audio**: 16-bit PCM FLAC, stereo, at the rate of `stems.json` (44.1 kHz without a manifest) and of the exact length of its lane's track, so that the mixer adds it like one more source (`<track>#midi`). Level matched in RMS to the track's, with a peak of -1 dBFS at most.
+- **Key**: the first 16 hexadecimal characters of the SHA-256 of the render version (`RENDER_VERSION`), the sound (`sfz:<path>` or `gm:<program>` or `gm:percussion`), the size and date of the SFZ and of the soundfont, the rate, size and date of the track's audio and the bytes of the part's `.notes.json`. Changing the Sensitivity or the Engine rewrites the notes, so the key changes; installing an SFZ or changing the entry does too.
+- **Invalidation**: a render is only used if its key is the current one; writing a new one deletes those of the same source with another key. It is written first to a temporary folder inside `midi/renders/` and moved to the final name, so there is never a half-written one with a valid name. Deleting the folder is safe: it is rendered again.
+- **Command output**: one line `<track>\t<path>` per up-to-date render; the progress goes through the progress protocol (step `render-parts`, unit `tracks`). It exits with 1 if any part failed (the others are rendered anyway).
+
+## analysis/beats.json
+
+The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio; the import of a recording queues it right after `analyze`, and it is part of the remaining steps, right after `analyze`). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
+
+```json
+{ "version": 1, "source": "beat_this", "beats": [0.52, 1.01, 1.5], "downbeats": [0.52, 2.49] }
+```
+
+- `beats`, `downbeats`: seconds, ascending; the downbeats are a subset of the beats.
+- It is the raw output of the tracker. The metronome and the score step read it through the beat map (`src/zapada/score/beat_map.py`), which repairs the tracker's mistakes section by section (a doubled or half-time stretch, a missing beat), smooths the interval of neighboring beats with a local fit and takes the accents from the downbeats with a meter per section. Nothing of that is written: the map is computed from this file and from `analysis/structure.json` when it is needed.
+- The `score` step reuses it as long as it is newer than `audio.wav` and writes it when it has to track.
+- Errors: `beats-audio-missing` (no `audio.wav`, run the fetch), `beats-not-found` (Beat This found no beats) and `beats-unreadable` (the file is not valid).
+
+## score/<source>.sync.json
+
+The sync anchors of the score with the recording. The app writes it (`src/zapada/score/score_sync.py`) each time the person taps a bar, drags or removes an anchor, builds the table or empties it, and the score viewer reads it when opening the score. No CLI command writes it.
+
+```json
+{
+  "version": 1,
+  "measure_count": 4,
+  "anchors": [
+    { "measure": 0, "seconds": 0.0, "origin": "manual" },
+    { "measure": 1, "seconds": 3.0, "origin": "manual" },
+    { "measure": 3, "seconds": 9.0, "origin": "auto" }
+  ]
+}
+```
+
+- `measure_count`: how many bars Verovio counts in the score that was synced. If the score being opened counts a different number (it was imported again, for example), the file is ignored and logged; the next edit replaces it.
+- `anchors`: sorted by `measure`. `measure` is the index from 0 in the order of Verovio's timemap (not the printed bar number) and `seconds` the second of the recording at which that bar starts (4 decimals). `origin` is `auto` if it came from building the table from the detected beats and `manual` if the person tapped or dragged it.
+- With 2 or more increasing anchors (bar and seconds), the score's time comes from them: between two anchors the time runs linearly in quarter notes and outside them it follows the slope of the closest stretch. With fewer, the score follows the usual tempo (`tempo.json`, the MIDI or 120 quarter notes per minute) and the notes of `notes.json`. With anchors, the time of the notes comes from the anchors and not from `notes.json`.
+- Building: with the table empty, "Sync the score with the recording" builds one anchor per bar from `<source>.tempo.json` (`measures[].start_beat` on `beats`) if it counts the same bars as the score and, if not, from the downbeats of `markers.json` (the first one is bar 1).
+- Atomic write (see "Writes"). An anchor out of order with its neighbors is ignored on reading; those that no longer fit (a tap that crosses others) are removed when writing.
+
+## score/<source>.report.json
+
+`import-score` writes it next to the MusicXML (`omr` or `notation`) and `set-tempo` updates it.
+
+```json
+{
+  "tempo": { "bpm": 55.0, "source": "word", "word": "adagio" },
+  "repair": { "measures_repaired": 13, "tuplets_inferred": 13, "tuplets_completed": 1, "notes_cut": 49 }
+}
+```
+
+- `tempo.bpm`: initial quarter notes per minute of the MIDI and of notes.json (the later changes of the score are in the MIDI). `tempo.source`: `metronome`, `word` (with `word`), `default` (120) or `manual` (set by the user with `set-tempo`, between 20 and 300).
+- `repair`: what the repair of the MusicXML read from an image did; `null` in digital notation. `notes_cut` are the discarded notes (it gives the notice when the work opens). If the file is missing, the app treats it as empty.
+
+The rendered audio of a score is `audio.wav` at the root of the work (there is no `midi/<source>.wav`).
+
+## analysis/cqt.json
+
+```json
+{
+  "version": 1,
+  "duration": 586.0,
+  "pixelsPerSecond": 40,
+  "tileSeconds": 60,
+  "minPitch": 21,
+  "maxPitch": 108,
+  "binsPerSemitone": 3,
+  "tiles": ["cqt-000.png", "cqt-001.png"]
+}
+```
+
+Each tile covers `tileSeconds` seconds (the last one can be shorter): width = `tileSeconds * pixelsPerSecond`, height = `(maxPitch - minPitch + 1) * binsPerSemitone`. The bottom row is the lowest note. Grayscale in normalized dB (black = silence). Rewriting the spectrogram deletes the `cqt-NNN.png` tiles the new index no longer names.
+
+## analysis/tracks/<track>/cqt.json
+
+Spectrogram of a separated track (the vocals, the bass, a Mega unit...), computed only when the person asks for it from the piano bar; it is not computed for every track. `zapada-studio analyze-track <work> --track <track>` (`zapada.audio.analyze_track`) writes it with the same format as `analysis/cqt.json` and its `cqt-NNN.png` tiles in the same folder. The folder name is the key of the track with the slash of a curated unit as a hyphen (`bass`, `other-saxophone`); the audio comes from the same table the mixer uses (`mix_source_paths`: tracks of `stems.json`, units of the curation and section lines).
+
+The index adds 3 fields that say which audio it came from, like the peaks cache:
+
+```json
+{
+  "source": "stems/bass.flac",
+  "source_size": 10485760,
+  "source_mtime_ns": 1765380000000000000
+}
+```
+
+- `source`: the track's file, relative to `Transcription/`. `source_size` and `source_mtime_ns`: its size and its date when it was computed.
+- If the track's file changed (another separation or curation rewrote it, or the track now comes from another file), the index is stale: with that track chosen, the app asks for it again on its own. With the index up to date, `analyze-track` does nothing (steps `cqt` and `write-tiles` in `skip`) unless `--force`. A track that no longer has audio leaves the list and the spectrogram goes back to the mix; asking for it anyway through the CLI fails with `track-audio-missing`.
+- It is a cache: the whole `analysis/tracks/` folder can be deleted and it is recomputed on request.
+
+## analysis/chords.json
+
+Chords read from the audio with NNLS Chroma and Chordino ported to NumPy (`zapada.chords`); the `chords` stage writes it (`zapada-studio chords <work>`), which only needs `audio.wav` and the CPU. The analysis runs only in that subprocess (`zapada.chords.analyze`, `nnls_chroma` and `chordino`); the app reads and writes this file and never imports those modules. It is among the missing steps that run on their own (it is cheap and does not use the GPU) and can also be requested from the chord panel. Atomic write.
+
+```json
+{
+  "version": 1,
+  "engine": "chordino",
+  "key": "C major",
+  "tuning_hz": 440.31,
+  "chords": [ { "start": 0.0, "end": 3.71, "symbol": "C", "root": 0, "bass": null, "suffix": "" },
+              { "start": 3.71, "end": 7.43, "symbol": "Am7/G", "root": 9, "bass": 7, "suffix": "m7" } ]
+}
+```
+
+- `key`: key of the whole audio, with the label of `Key.label()`; `null` if the audio is silence.
+- `tuning_hz`: estimated tuning (A4) of the audio.
+- `chords`: stretches sorted and without overlap, in seconds of the audio. `symbol` is the symbol written with the app's harmony (`zapada.score.harmony`), the same as the chords from the notes; `root` and `bass` are pitch classes (C = 0; `bass` is `null` without an inversion) and `suffix` the type (`m7`, `dim`, `maj7`...). The stretches without a chord (`N`) are not written.
+- A different version or a damaged JSON is `chords-unreadable`.
+
+## analysis/structure.json
+
+Sections of the song, with our own algorithm without a model (`zapada.structure`): novelty over the self-similarity per bar (chroma and timbre, grid of `score/<source>.tempo.json` if there is one and, if not, beat tracking or fixed 2 s bars), and labels by repetition of the harmony (`chords.json`, if it exists) and of the lyrics (`lyrics.json`, if it exists). The `structure` stage writes it (`zapada-studio structure <work> [--replace-edited]`), which depends on `chords` and is also among the missing steps.
+
+```json
+{
+  "version": 1,
+  "engine": "zapada-self-similarity",
+  "is_edited": false,
+  "sections": [ { "start": 0.0, "end": 8.0, "label": "intro", "group": "A", "number": 0 },
+                { "start": 8.0, "end": 24.0, "label": "verse", "group": "B", "number": 1 } ]
+}
+```
+
+- `sections`: contiguous stretches that cover the whole work (the `start` of each one is the `end` of the previous one).
+- `label`: `intro`, `verse`, `chorus`, `bridge`, `solo` or `outro`, or the free name the person gave when renaming. The app translates the 6 ids.
+- `group`: letter of the music (`A`, `B`, ... `AA`); two sections with the same letter sound the same.
+- `number`: occurrence of that name (verse 1, verse 2); 0 if the name appears only once.
+- `is_edited`: `true` if the person renamed a section or moved a boundary; redoing the stage does not overwrite it without `--replace-edited` (error `structure-edited-protected`; the app adds the flag after asking).
+- A different version or a damaged JSON is `structure-unreadable`.
+
+## analysis/thumb.jpg
+
+Thumbnail of the work's card in the library: a frame of the video (proxy, or the original if there is no proxy) at 20 % of the duration, 480 px wide, JPEG. An audio-only work brought from a URL uses the site's cover (the `thumbnail` of the yt-dlp entry, only `http` and `https`), scaled to the same width by the `thumbnail` step of `fetch`; if it cannot be downloaded the step does not fail the import and the card stays without a cover. The `thumbnail` step of `fetch` generates it on import and, if it is missing, the app does with ffmpeg the first time it shows the work, with the atomic write of `zapada.files` (a hidden temporary file renamed once it finishes well). It is a cache: it can be deleted and it is regenerated.
+
+## analysis/peaks/<track>.npz
+
+Waveform peaks of each separated track, to draw it faintly in its lane of the multitrack view. It is an app cache: it can be deleted and it is regenerated in the background the next time the work opens. The name is the key of the track with the slash of a curated unit as a hyphen (`lead_vocals.npz`, `other-saxophone.npz`).
+
+A numpy `.npz` file (without pickle) with 2 arrays:
+
+- `peaks` (`uint8`, one per stretch): the absolute peak of the stretch (the highest of the channels), from 0 to 255, scaled to the peak of the whole track (255 is the track's peak).
+- `header` (JSON text, a 0-dimensional array):
+
+```json
+{
+  "version": 1,
+  "peaks_per_second": 200,
+  "peak_level": 0.83,
+  "source": "stems/lead_vocals.flac",
+  "source_size": 31457280,
+  "source_mtime_ns": 1764770000000000000
+}
+```
+
+- `peaks_per_second`: stretches per second of audio; stretch `i` covers from `i / peaks_per_second` to `(i + 1) / peaks_per_second`.
+- `peak_level`: the peak of the track on a linear scale (1 is the digital maximum), so that the app can compare tracks with each other.
+- `source`, `source_size` and `source_mtime_ns`: the audio file they came from (relative to `Transcription/`), its size in bytes and its modification date in nanoseconds. If the file changed (another size or another date, for example when the separation is redone) or the version is not the current one, the peaks are not valid and are recomputed.
+
+## Transcription/backups/
+
+When the app redoes a step that was already done ("Redo" button of the jobs panel, or the full pipeline on a work with results), before starting it copies what that step is going to replace to `Transcription/backups/<YYYYmmdd-HHMMSS>-<step>/`, with the same paths relative to the work folder (for example `backups/20261127-101500-transcribe-audio/Transcription/midi/audio.notes.json`). If there was nothing to copy the folder is not created; if the copy fails, the job fails without running the step.
+
+The text files and the tiles are copied. When redoing `fetch` only `work.json` is copied: not the original video, `audio.wav` or the proxy, because fetch takes them again from the source and replaces them only once it finished well (it writes to a temporary file). The app never deletes these copies; they can be deleted by hand.
+
+## Commands
+
+Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); `zapada-studio` alone lists them. `src/zapada/cli.py` maps each command to its module or engine, and `src/zapada/runtime/engines.py` says with which interpreter and script an engine runs. The steps the app queues report with the progress protocol (below).
+
+| Usage | What it does |
+| --- | --- |
+| `fetch <url\|file> <work-folder> [--title T] [--force] [--audio-only] [--no-lyrics]` | Imports a URL or a local file: original, proxy, audio.wav and work.json (`--audio-only` and `--no-lyrics` in "work.json") |
+| `build-stretch` | Builds the pitch and tempo library from `native/stretch` (development) |
+| `app` | Opens the desktop app (library, player, piano roll) |
+| `transcribe-audio <work-folder>` | Audio to MIDI (Transkun, GPU) |
+| `transcribe-piano-stem <work-folder>` | Transkun on the separated piano track (GPU) |
+| `separate-stems <work-folder>` | Separates the instruments into Transcription/stems (GPU) |
+| `curate-stems <work-folder>` | Curates the 6 separated tracks and tells a drum kit from percussion (CPU) |
+| `separate-vocals <work-folder>` | Splits the vocals into lead and backing vocals (GPU) |
+| `separate-drums <work-folder>` | Splits the drums into their 6 pieces (GPU) |
+| `lyrics <work-folder> [--provided \| --realign-verse <n>] [--replace-edited]` | Lyrics of the lead vocals with Whisper (GPU): verses, words and syllables |
+| `separate-others <work-folder>` | 53 head Mega on "other" and curation (GPU) |
+| `analyze <work-folder>` | CQT spectrogram for the app |
+| `analyze-track <work-folder> --track <track> [--force]` | CQT spectrogram of a separated track, on request (analysis/tracks/<track>) |
+| `chords <work-folder>` | Chords of the audio (own engine process: NNLS Chroma and Chordino ported to NumPy) in analysis/chords.json |
+| `structure <work-folder> [--replace-edited]` | Sections of the song (novelty on the self-similarity per bar) in analysis/structure.json |
+| `beats <work-folder>` | Beats and downbeats of the audio (Beat This, GPU) in analysis/beats.json |
+| `import-score <file> <output-folder>` | Score (PDF, image or digital notation) to MusicXML and MIDI |
+| `set-tempo <work-folder> <quarter-notes-per-minute>` | Changes the tempo of a score work and renders its audio again |
+| `score <work-folder> [source]` | MIDI to MusicXML and PDF (draft) |
+| `mix-proxy <work-folder> --output <file> [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Renders the current track mix to a proxy (Optimize) |
+| `transcribe-track <work-folder> --track <track> --instrument <id> [--engine <engine>] [--instrument-choice user\|suggested]` | Notes of a separated track for its instrument |
+| `transcribe-tracks <work-folder> [--redo]` | Notes of every separated track, after the whole separation |
+| `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--no-viewers] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--background-video] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
+| `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
+| `export-work <work-folder> --format midi\|package --output <file> [--no-audio]` | MIDI of every part or .zapada package of the work |
+| `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
+| `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |
+| `install-sounds [woodwinds\|brass\|strings\|keys-and-mallets]` | Downloads the instrument sound libraries (all of them without arguments) |
+| `install-tessdata` | Installs the full text model of Audiveris (tessdata) |
+| `install-desktop` | Installs the launcher in the applications menu (Linux only) |
+| `install-addon <audiveris\|musescore>` | Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder |
+| `configure-paths [--library FOLDER] [--cache FOLDER]` | Saves the library and temporary files folders chosen in the Windows installer |
+| `install-engines [--variant auto\|cpu\|cuda\|cuda13\|rocm\|xpu\|mps] [--plan] [--languages L] [--top-up]` | Downloads and installs the AI engine of the installed app (first start) |
+| `check-engines [--variant V]` | Checks that PyTorch computes on the device and every engine imports |
+| `self-test [--show-first-start] [--unpack-sample <installer>]` | Checks an installed app without a window: Qt, its native libraries, the external programs, the steps, the engines and the add-on unpackers (see CONTRIBUTING.md) |
+| `update-translations` | Extracts the interface texts to a .ts per language and compiles the finished ones (development) |
+
+## Progress protocol
+
+Every `zapada-studio` command (fetch, transcribe-audio, separate-*, lyrics, analyze, chords, score, import-score, export-*, ...) reports its progress on stdout with lines that start with the fixed prefix `@@zapada-progress ` followed by a JSON object on a single line. The rest of the output is plain text the app saves in the job's log. A single module emits it, `src/zapada/progress.py` (class `ProgressReporter`, standard library only, so the `engines/` environments import it too). If stdout is a terminal, the same emitter writes readable lines instead of JSON.
+
+```
+@@zapada-progress {"event": "plan", "steps": [{"id": "metadata", "weight": 2, "group": "download"}, {"id": "download-video", "weight": 30, "group": "download"}]}
+@@zapada-progress {"event": "start", "step": "download-video"}
+@@zapada-progress {"event": "progress", "step": "download-video", "done": 5964364, "total": 11764448, "unit": "bytes", "rate": 4686524.252, "remaining": 1.2}
+@@zapada-progress {"event": "done", "step": "download-video"}
+@@zapada-progress {"event": "fail", "step": "proxy", "error": {"code": "command-failed", "params": {"operation": "proxy", "exit_code": 1}, "detail": "ffmpeg: Invalid data found"}}
+@@zapada-progress {"event": "ready", "milestone": "audio"}
+@@zapada-progress {"event": "device", "step": "transcribe", "device": "cpu"}
+```
+
+Events:
+
+| Event | Fields | What it says |
+| --- | --- | --- |
+| `plan` | `steps`: list of `{id, weight, group?}` | The steps of the job in order, with a relative weight for the overall bar and, if there is one, the interface group they belong to (see below). It goes first. |
+| `start` | `step` | A step starts. |
+| `progress` | `step`, `done`, `total`, `unit`, `rate`, `remaining` | Progress of the current step. |
+| `done` | `step` | The step finished well. |
+| `skip` | `step` | The step was not needed (for example, the audio already came in the local file). |
+| `fail` | `step`, `error` | The step failed; `error` is an object `{code, params, detail}` (see "Errors"). A plain text is read as `detail`. |
+| `error` | `error` | The process ends with this error outside any step (`zapada.errors.run_cli`, on an exception nobody handled). Without `step`. A `CodedError` carries its code; any other exception, `unexpected-error` with its type and the first line of its message in `detail`, and the full traceback goes to stderr (the job's log). If a step already reported `fail`, the app shows that one. |
+| `ready` | `milestone` | A partial result was ready before the command finished. Without `step`. Only `audio` exists (see below). |
+| `device` | `step`, `device` | Which processor the step runs on: `gpu` or `cpu`. The interface shows it next to the progress ("on GPU", "on CPU (slower)"). The transcription engines Transkun (`transcribe-audio`, `transcribe-piano-stem`) and YourMT3 emit it for `transcribe`, the separation (`separate-stems`, `separate-vocals`, `separate-drums`, `separate-others`) for each of its steps and the lyrics for `load-models` and, if the alignment runs on another processor (AMD and Intel transcribe on the CPU and align on the GPU), for `align-words`; it does not change the state of the step. |
+| `subject` | `step`, `kind`, `items`, `pass?`, `passes?`, `engine?` | What the step extracts or reads, so that the row names it; it does not change the state of the step. `kind` is `tracks` (tracks it separates: `items` are track names), `heads` (Mega heads in a pass, with `pass` and `passes`), `downloads` (what a download step has in flight, replaced each time it changes: wheel file names in `download-engine`, and `kind:name` items in `download-models`, with `kind` `model`, `whisper`, `align`, `addon` or `sound`) or `instrument` (the entry it transcribes, in `items[0]`, and `engine`: `transkun`, `swift-f0`, `basic-pitch`, `yourmt3` or `drum-hits`). The app translates the names with `data_names` and the last subject of the group stays in its row. |
+
+Parallel steps: a command can have several steps running at once (fetch downloads the video and the audio together and prepares the video while the audio continues). The events of each step carry their `step`, so they interleave without trouble; a `start` does not close the previous step.
+
+Groups (`group` in the plan): each CLI declares which interface group each step belongs to; the app gathers them into a single row with the steps when it is unfolded (`src/zapada/app/tasks/step_groups.py` is the only place that decides it). A step without a group is a group of a single step. The groups are: `download` (metadata, download-video, download-audio, audio-wav, merge; its bar counts the bytes of both downloads together), `prepare-video` (proxy, thumbnail; `work-file` is internal and not shown, but it counts for the state of the group), `read-file` (fetch of a local file), `read-score` (the steps of `import-score`), `transcribe-audio`, `analyze`, `analyze-track` (the spectrogram of a track), `chords`, `structure`, `beats`, `separate-stems`, `curate-stems`, `transcribe-piano-stem`, `separate-vocals`, `lyrics`, `separate-drums`, `separate-others`, `transcribe-track` (all the steps of transcribing a track), `transcribe-tracks` and `track:<part>` in `transcribe-tracks` (one row per part: `track:bass`, `track:other/saxophone` for a curated unit; its steps are called `<part>:<step>`, for example `bass:transcribe`, and the app removes the prefix when showing them). The separation emitters send one `subject` per stage (`separate-mix`, `separate-vocals`, `separate-drums` with `tracks`; `separate-others` with `heads` on each pass) and `transcribe-tracks` one per part with `instrument`, as soon as it sends the plan. A step that fails shows its error in its group's row.
+
+`audio` milestone (`ready`): fetch emits it when `Transcription/audio.wav` is complete (it is written to a temporary file and renamed, so its mere presence is not partial), both when it extracted it and when it already existed (`skip` branch). In a MIDI it is only emitted if `audio.wav` exists. From that moment transcribe-audio and analyze, which read nothing else from the fetch, can run while the video finishes downloading, is merged and prepared (`pipeline.Stage.needs_only_audio`). fetch writes `work.json` at the end, so those steps do not need it: the state of each step is derived from the disk, and during the video phase `fetch` appears as not done but `fetch_audio_is_ready` lets through the steps that only use the audio. The score still waits for the whole fetch.
+
+Fields of `progress`:
+
+- `done` and `total` in the unit `unit`. `total` is `null` when it cannot be known (the bar stays indeterminate, a fraction is never invented).
+- `unit`: `bytes`, `seconds` (seconds of media processed by ffmpeg), `frames`, `segments`, `blocks`, `tiles`, `sheets` or `tracks` (drum tracks read or analyzed).
+- `rate`: units per second, exponential moving average (factor 0.3) measured from the first point with `done` greater than zero, so that the tool's startup does not count as pace; `null` until there are two points.
+- `remaining`: seconds left for the step, `(total - done) / rate`, or `null`.
+
+Rules of the emitter: at most one line every 0.2 s per step, except the first one (which makes the bar determinate) and the one that reaches the total; a line that repeats the last `done` is omitted.
+
+The step ids are stable (`download-video`, `proxy`, `transcribe`, `cqt`, `tempo-map`, `engrave`, ...): the CLI never sends visible texts, the app translates them (`src/zapada/app/tasks/step_labels.py`). A new id needs its text there.
+
+There is no separate verify step: decoding errors are detected in ffmpeg's stderr when generating the proxy and when extracting the audio-wav (`raise_on_decode_errors`), and they fail that step.
+
+From bash it is emitted with the same module: `python -m zapada.progress start|done|skip|fail <step> [error-code [detail]]`.
+
+Which steps have a real fraction:
+
+| Command | With a total (unit) | Indeterminate |
+| --- | --- | --- |
+| fetch | downloads (`bytes`); merge, remux, proxy and audio-wav (`seconds`, from ffmpeg's `out_time` over the work's duration; without a known duration they stay indeterminate) | metadata, probe-source, thumbnail, work-file |
+| transcribe-audio | transcribe (`segments`) | load-model, read-audio, write-notes, write-midi |
+| analyze | cqt (`blocks`), write-tiles (`tiles`) | read-audio |
+| analyze-track | cqt (`blocks`), write-tiles (`tiles`) | read-audio |
+| transcribe-track | transcribe (`segments`); on the drums, read-audio and detect-hits (`tracks`) | load-model, find-notes, write-notes; read-audio of a pitched track |
+| transcribe-tracks | those of transcribe-track and transcribe-piano-stem, per part (`<part>:<step>`) | the same |
+| score | none | all; MuseScore does not report progress when saving; `engrave` is skipped without MuseScore |
+| import-score (printed or scanned) | audiveris (`sheets`) | extract, repair, write-midi, engrave |
+| import-score (digital notation) | none | convert-score, write-midi, engrave |
+
+`fetch` of a score announces these steps in its plan (group `read-score`, plus `engrave` and `render-midi` on their own) and forwards the engine's events as they are. MuseScore is an optional add-on: if it is not installed, `engrave` ends with a `skip` event, no PDF is written (`score/<source>.pdf` does not exist) and the engine exits with code 0. If MuseScore is installed and fails (any other error), the engine exits with code 2, the notes are there and only the PDF failed: the `fail` event of `engrave` has already gone out and the fetch goes on. The same `skip` is what the `score` command reports for its `engrave` step. The app offers to install MuseScore when the user asks to view or export the PDF and there is none, and builds it afterwards.
+
+### Errors
+
+The background processes do not build text for the user: they report a structured error (`zapada.errors.ErrorInfo`, standard library only).
+
+- `code`: stable identifier in `kebab-case` (empty if there is only a detail).
+- `params`: values (text or number) that complete the sentence, for example `path`, `exit_code`.
+- `detail`: raw output of an external tool (yt-dlp, ffmpeg, Transkun, Audiveris). It is not translated: the app shows it as is, in a secondary tone, below the message.
+
+Inside the process, `CodedError` (a `RuntimeError`) carries an `ErrorInfo` and can be serialized between processes. The app is the only owner of the text: `src/zapada/app/tasks/error_messages.py` has the catalog (an English sentence with `{param}`, translated in the `zapada_<language>.ts` catalogs, context `Errors`). The views show it with `live_text`, so an error already on screen follows the language change. An unknown or missing code shows "The step failed" plus the detail; if parameters of the sentence are missing, it also falls back to the generic one. If the process ends badly without reporting `fail` or `error` (it died without going through `run_cli`), the app uses `unexpected-error` with the useful line of its log: the exception line of its last traceback, or else the last line with letters or digits (never a `^` line), and writes the traceback to the app's log. Log messages, the detail of an error and stderr are in English and are not translated.
+
+Standalone CLI: without the app, `python -m zapada.progress fail <step> <code> [detail]` emits the object and in a terminal writes a readable `code: detail`, untranslated.
+
+Codes (the sentences are the English ones of the catalog; `command-failed` uses the `operation` parameter to choose the sentence: metadata, thumbnail, youtube-search, probe, proxy, audio-wav, merge, remux, download-video, download-audio; `decode-errors` uses `media`: audio or video):
+
+| Code | Parameters | Message |
+| --- | --- | --- |
+| `command-failed` | `operation`, `exit_code` | One sentence per `operation`, for example "Could not build the editing video (exit code {exit_code})" for `proxy` |
+| `decode-errors` | `media` | The audio has decoding errors (`media` `audio`), The video has decoding errors (`video`) |
+| `invalid-work-id` | `name` | The work folder name "{name}" is not valid |
+| `invalid-frame-rate` | `value` | The video frame rate "{value}" is not valid |
+| `command-not-run` | `tool` | Could not run {tool} |
+| `no-audio-track` | - | The file has no audio track |
+| `no-video-track` | - | The file has no video track |
+| `js-runtime-missing` | - | YouTube needs a JavaScript runtime (Deno or Node) and none is installed |
+| `download-report-missing` | - | The download finished without reporting its file |
+| `download-file-missing` | `stream`, `path` | The downloaded {stream} file is missing: {path} |
+| `download-incomplete` | `stream`, `actual_bytes`, `expected_bytes` | The downloaded {stream} is incomplete ({actual_bytes} of {expected_bytes} bytes) |
+| `source-invalid` | `source` | "{source}" is not a link or a file that can be imported |
+| `collection-unsupported` | - | Only one song at a time can be imported: use the link of a single song |
+| `youtube-match-missing` | `track` | No YouTube video was found for "{track}" |
+| `thumbnail-download-failed` | `url` | Could not download the thumbnail {url} |
+| `spotify-track-invalid` | `source` | "{source}" is not a Spotify track |
+| `spotify-audio-missing` | - | The Spotify track has no audio to download |
+| `audio-input-unavailable` | - | Audio input is not available on this computer |
+| `audio-input-device-failed` | - | Could not open the microphone |
+| `latency-not-heard` | - | The microphone did not pick up the calibration clicks: raise the volume or move it closer |
+| `tap-latency-few-taps` | - | Too few regular taps: tap along with every click, and try again |
+| `tap-latency-implausible` | - | The taps came before the click or too long after it: tap exactly with the click |
+| `no-streams` | - | The file has no audio or video streams |
+| `unreadable-media` | `name` | Could not read {name} |
+| `spotify-page-empty` | - | Spotify returned an empty page |
+| `spotify-page-unreadable` | - | Could not read the Spotify page |
+| `spotify-title-missing` | - | The Spotify page has no title |
+| `spotify-response-unreadable` | - | Could not read the Spotify response |
+| `host-unreachable` | `host` | Could not reach {host} |
+| `spotify-track-unreadable` | - | Could not read the Spotify track information |
+| `midi-invalid` | `name` | {name} is not a valid MIDI file |
+| `midi-no-piano-notes` | `name` | {name} has no piano notes |
+| `fluidsynth-missing` | - | FluidSynth is not installed |
+| `soundfont-missing` | - | No General MIDI soundfont is installed |
+| `fluidsynth-failed` | `exit_code` | FluidSynth failed (exit code {exit_code}) |
+| `sfizz-failed` | `exit_code` | sfizz failed to render the instrument (exit code {exit_code}) |
+| `midi-render-source-missing` | `path` | {path} does not exist: this source has no MIDI file |
+| `midi-render-normalize-failed` | - | Could not normalize the rendered audio |
+| `midi-render-write-failed` | `path` | Could not save the rendered audio in {path} |
+| `notes-load-failed` | - | Could not load the notes of the work |
+| `render-parts-failed` | `exit_code` | Could not render the MIDI of the parts (exit code {exit_code}) |
+| `live-piano-library-missing` | - | The live piano is not installed (libsfizz is missing): playing the rendered audio instead |
+| `live-piano-library-unloadable` | `path` | Could not load the live piano library {path}: playing the rendered audio instead |
+| `live-piano-sfz-missing` | - | The open piano is not installed: playing the rendered audio instead |
+| `live-piano-load-failed` | `path` | The live piano could not load {path}: playing the rendered audio instead |
+| `live-piano-start-failed` | - | The live piano could not start: playing the rendered audio instead |
+| `live-piano-device-failed` | - | Could not open the audio output for the live piano: playing the rendered audio instead |
+| `live-piano-process-ended` | - | The live piano stopped unexpectedly: playing the rendered audio instead |
+| `title-empty` | - | The title cannot be empty |
+| `title-save-failed` | `path` | Could not save the title in {path} |
+| `name-empty` | - | The name cannot be empty |
+| `project-exists` | `path` | A project already exists at {path} |
+| `not-quick-work` | `path`, `quick_root` | {path} is not a quick work inside {quick_root} |
+| `work-file-missing` | `path` | The work file is missing: {path} |
+| `target-exists` | `path` | {path} already exists |
+| `trash-failed` | `path` | Could not move {path} to the trash |
+| `score-file-required` | - | Importing a score needs the score file |
+| `separation-no-gpu` | - | Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only) |
+| `separation-low-memory` | `free_mb`, `needed_mb` | The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU |
+| `gpu-out-of-memory` | - | The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry, or run this step on the CPU |
+| `separation-failed` | - | The separation did not produce all the instrument tracks |
+| `separation-bad-source` | - | An extra separation source is not written as track=file |
+| `model-missing` | `path`, `origin` | The model file {path} is missing (official origin: {origin}) |
+| `model-hash` | `path`, `origin` | The model file {path} is not the official one (its checksum does not match the published one at {origin}) |
+| `model-download` | `name`, `url` | Could not download the model file {name} from {url}: check the internet connection and try again |
+| `model-write-failed` | `name`, `path` | Could not save the model file {name} in {path}: check that the disk has free space and can be written |
+| `model-no-space` | `path`, `needed_mb`, `free_mb` | There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free |
+| `lyrics-no-gpu` | - | Transcribing the lyrics needs a GPU that reports its free memory, and none is available |
+| `lyrics-low-memory` | `free_mb`, `needed_mb` | The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU |
+| `lyrics-bad-language` | - | The lyrics language set in the work is not a valid language code |
+| `lyrics-no-lead-vocals` | - | The lead vocals track is missing, so there are no lyrics to transcribe |
+| `unexpected-error` | - | The step ended with an unexpected error |
+| `lyrics-lead-vocals-silent` | - | The lead vocals track is silent, so there are no lyrics to transcribe |
+| `lyrics-align-model-download` | `url` | Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again |
+| `lyrics-align-model-hash` | `path`, `origin` | The model file {path} is not the official one (its checksum does not match the model at {origin}) |
+| `lyrics-edited-protected` | `path` | The lyrics in {path} were corrected by hand and are not replaced unless you ask for it |
+| `lyrics-unreadable` | `path` | Could not read the lyrics file {path} |
+| `lyrics-text-empty` | - | The lyrics text has no lines |
+| `lyrics-file-unreadable` | `path` | Could not read the lyrics file {path}: it must be a text or .lrc file |
+| `lyrics-provided-missing` | `path` | The chosen lyrics are missing or damaged ({path}): choose them again |
+| `chords-failed` | - | Could not read the chords from the audio |
+| `chords-unreadable` | `path` | Could not read the chords file {path} |
+| `structure-failed` | - | Could not find the song sections |
+| `structure-unreadable` | `path` | Could not read the song sections file {path} |
+| `structure-edited-protected` | `path` | The song sections in {path} were corrected by hand and are not replaced unless you ask for it |
+| `lyrics-lrclib-busy` | `seconds` | LRCLIB asked to wait: try again in {seconds} s |
+| `lyrics-lrclib-unreachable` | `url` | Could not reach LRCLIB at {url}: check the internet connection and try again |
+| `lyrics-lrclib-bad-response` | - | LRCLIB answered something that is not a list of lyrics |
+| `lyrics-text-needs-timing` | `language` | Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model |
+| `lyrics-language-required` | - | Pick the language of the lyrics before using your own text |
+| `notes-curve-unreadable` | `path` | Could not read the pitch of the voice in {path} |
+| `tempo-out-of-range` | `minimum`, `maximum` | The tempo must be between {minimum} and {maximum} beats per minute |
+| `score-musicxml-missing` | `path` | The score has no MusicXML file yet: {path} |
+| `score-render-failed` | `name` | Could not draw the score {name} |
+| `stems-unreadable` | `path` | Could not read the separated instrument tracks: {path} |
+| `mix-stem-unreadable` | `path` | Could not read the instrument track {path}: playing the original audio instead |
+| `mix-stem-rate` | `path` | The instrument track {path} has a different sample rate from the others: playing the original audio instead |
+| `mix-stretch-unavailable` | - | The pitch and tempo engine is not available: playing the original audio instead |
+| `mix-device-failed` | - | Could not open the audio output for the track mix: playing the original audio instead |
+| `mix-process-ended` | - | The track mixer stopped unexpectedly: playing the original audio instead |
+| `mix-state-invalid` | - | The saved track mix of this work is invalid: starting from the default mix |
+| `curation-unreadable` | `path` | Could not read the instruments found in Other ({path}): showing the separated tracks only |
+| `mix-proxy-write-failed` | `path` | Could not save the optimized mix in {path} |
+| `export-no-audio` | - | This work has no audio to put in the video |
+| `export-no-video` | - | This work has no original video to show above the viewers |
+| `export-range-invalid` | `start`, `end` | The range from {start} s to {end} s is not inside the work |
+| `export-nothing-to-show` | - | Choose at least one viewer or the original video for the video |
+| `export-viewer-unavailable` | `viewer` | There is no viewer called {viewer} |
+| `export-viewer-unsuitable` | `viewer`, `part` | The {viewer} viewer cannot show the part {part} |
+| `export-part-missing` | `part` | This work has no part {part} |
+| `export-encoder-failed` | `encoder` | The video encoder ({encoder}) failed |
+| `export-render-failed` | - | Drawing the video frames failed |
+| `export-write-failed` | `path` | Could not save the video in {path} |
+| `audio-export-nothing` | - | Choose the mix or at least one track to export |
+| `audio-export-track-missing` | `track` | This work has no track {track} |
+| `audio-export-format-unsupported` | `format` | The audio format {format} is not supported |
+| `audio-export-write-failed` | `path` | Could not save the audio in {path} |
+| `score-unreadable` | `name` | Could not read the score {name} |
+| `score-no-notes` | `name` | The score {name} has no piano notes |
+| `score-format-unsupported` | `suffix` | The score format {suffix} is not supported |
+| `score-thumbnail-failed` | `name` | Could not make the thumbnail of the score {name} |
+| `score-import-failed` | `exit_code` | The score import failed (exit code {exit_code}) |
+| `tile-encode-failed` | `tile` | Could not encode the image tile {tile} |
+| `track-audio-missing` | `track` | This work has no audio for the track {track} |
+| `notes-version-unsupported` | `path`, `version` | The notes file {path} has an unsupported version ({version}) |
+| `hands-version-unsupported` | `path`, `version` | The hands file {path} has an unsupported version ({version}) |
+| `hands-unreadable` | `path` | Could not read the hands file {path} |
+| `downbeats-not-list` | `path` | The downbeats in {path} are not a list |
+| `tempo-map-not-increasing` | - | The tempo map times do not increase |
+| `downbeats-too-few` | - | There are too few downbeats to build a tempo map |
+| `beats-missing` | - | The beats file is missing |
+| `beats-too-few` | - | There are too few beats to build the grid |
+| `downbeats-missing` | - | The downbeats are missing |
+| `no-notes-for-tempo` | - | There are no notes to measure the tempo |
+| `beats-unreadable` | `path` | Could not read the beats file {path} |
+| `beats-audio-missing` | `path` | This work has no audio to find the beat in: {path} |
+| `beats-not-found` | - | No beat was found in the audio of this work |
+| `notes-missing` | `directory` | No notes file was found in {directory} |
+| `notes-empty` | `source` | The notes of {source} are empty |
+| `notes-outside-tempo-span` | - | The notes fall outside the span of the tempo map |
+| `musescore-missing` | `path` | MuseScore is not installed ({path}) |
+| `musescore-timeout` | `seconds` | MuseScore did not finish in {seconds} s |
+| `musescore-failed` | `exit_code` | MuseScore failed (exit code {exit_code}) |
+| `audiveris-missing` | `path` | Audiveris is not installed ({path}) |
+| `audiveris-failed` | `exit_code` | Audiveris failed (exit code {exit_code}) |
+| `addon-unsupported` | `addon`, `platform` | {addon} cannot be installed on {platform} |
+| `addon-unpack-failed` | - | Could not unpack the downloaded program |
+| `engine-manifest-unreadable` | `path` | Could not read the AI engine list {path} |
+| `engine-install-failed` | `tool` | Could not install the AI engine ({tool}) |
+| `engine-check-failed` | - | The AI engine was installed but does not work on this computer |
+| `engine-no-space` | `path`, `needed_mb`, `free_mb` | There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free |
+| `view-version-unsupported` | `version` | The view file has an unsupported version ({version}) |
+| `view-field-invalid` | `field`, `value` | The view file has an invalid value in {field}: {value} |
+| `view-invalid` | - | The view file is not valid |
+| `view-unreadable` | `path` | Could not read {path} |
+| `view-not-object` | `path` | {path} does not contain a JSON object |
+| `view-unsaveable` | `path` | Could not save {path} |
+| `markers-version-unsupported` | `version` | The markers file has an unsupported version ({version}) |
+| `markers-unreadable` | `path` | Could not read the markers in {path} |
+| `markers-unsaveable` | `path` | Could not save the markers in {path} |
+| `annotations-version-unsupported` | `version` | The annotations file has an unsupported version ({version}) |
+| `annotations-unreadable` | `path` | Could not read the annotations in {path} |
+| `annotations-unsaveable` | `path` | Could not save the annotations in {path} |
+| `export-no-notes` | | The work has no notes to export yet: transcribe a part first |
+| `export-notes-unreadable` | `path` | Could not read the notes in {path} |
+| `export-unwritable` | `path` | Could not write the file {path} |
+| `package-unreadable` | `path` | {path} is not a valid Zapada package |
+| `package-version-unsupported` | `version` | The package has an unsupported version ({version}): update Zapada Studio |
+| `package-unsafe-entry` | `path`, `entry` | The package has an unsafe entry ({entry}) and was not opened |
+| `package-too-many-entries` | `count` | The package has too many files ({count}) and was not opened |
+| `package-no-space` | `path`, `needed_mb`, `free_mb` | There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free |
+| `package-unwritable` | `path` | Could not create the work in {path} |
+| `work-file-unreadable` | `path` | Could not read the work file {path} |
+| `tempo-map-unreadable` | `path` | Could not read the tempo map {path} |
+| `score-sync-unreadable` | `path` | Could not read the score sync in {path} |
+| `score-sync-unsaveable` | `path` | Could not save the score sync in {path} |
+| `write-midi-failed` | - | Transkun could not write the MIDI file |
+| `step-not-run` | - | Not run: a step it needs failed |
+| `start-failed` | `script` | Could not start {script} |
+| `backup-failed` | - | Could not back up the previous results |
+| `audio-missing` | - | The work has no audio to transcribe |
+| `track-missing` | `track` | The work has no separated track "{track}" |
+| `track-is-line` | `track` | "{track}" is a line of its section: it is transcribed when the section is transcribed |
+| `notes-unreadable` | `path` | Could not read the notes {path} |
+| `track-silent` | `track` | The track "{track}" is silent: there is nothing to transcribe |
+| `instrument-unknown` | `instrument` | There is no instrument "{instrument}" |
+| `instrument-not-transcribable` | `instrument`, `track` | The instrument "{instrument}" cannot be transcribed from the track "{track}" |
+| `drums-not-separated` | - | The drum kit is not separated into its pieces yet: separate vocals and drums first |
+| `pitch-engine-failed` | `exit_code` | The note transcription failed (exit code {exit_code}) |
+| `pitch-model-invalid` | `path` | The note transcription model {path} is damaged or is not the expected one |
+| `tracks-manifest-unreadable` | `path` | Could not read the list of transcribed parts {path} |
+| `engine-not-available` | `engine`, `instrument` | The {engine} engine cannot transcribe {instrument} |
+| `note-candidates-unreadable` | `path` | Could not read the saved transcriptions of a part {path} |
+
+Lack of GPU memory: an engine that ends because the GPU ran out of memory (`torch.OutOfMemoryError`, or the
+codes `gpu-out-of-memory`, `separation-low-memory` and `lyrics-low-memory`) exits with exit code 75
+(`EXIT_GPU_MEMORY`, EX_TEMPFAIL) besides emitting the `fail` event with its code and torch's raw text in `detail`.
+The app's queue recognizes the code (never the text): if the step shared the GPU with another, it queues it again without
+marking it failed and runs it alone (the only AI step running, with the 8 base heads if it is the Mega); if it fails
+again while alone, it retries it once more at a smaller size (the Mega with half its heads, the memory-saving way; the learned costs ignore these runs), and if that fails too it shows the human message of `gpu-out-of-memory` and leaves the raw text in the detail.
+
+## Observed costs (`<cache>/observed-costs.json`)
+
+The app's queue records the real VRAM and RAM peak of each AI step on the GPU (what its process and the ones it
+launched use, read from `nvidia-smi` and `/proc` every 1.5 s) when it finishes well, and admits the following steps with the higher of
+`resource_budget.GPU_STEP_COSTS` and what was observed. Path: the `observed_costs` location (`ZAPADA_OBSERVED_COSTS`, `config.toml` or
+`<cache>/observed-costs.json` by default, see "Locations and configuration"). It is rewritten whole with an atomic
+replacement under a lock (`observed-costs.lock`); an unreadable file is ignored with a warning in the log.
+
+```json
+{"version": 1,
+ "steps": {"separate-others": {"vram_mb": 4279, "ram_mb": 2458, "audio_seconds": 180.0, "samples": 3}}}
+```
+
+`vram_mb` and `ram_mb` are the highest seen for the step; `audio_seconds`, the duration of the work's audio with which the
+highest VRAM was seen; `samples`, how many runs were recorded. The Mega records its peak with the 8 base heads (the extra slots
+are added separately according to the heads per pass of each run).
+
+## Instrument data entries
+
+The data of each instrument (range, transposition, strings, valves, holes, sources and licenses) lives in
+`src/zapada/instruments/data/` as TOML. Its format and fields are in [docs/instruments.md](instruments.md).

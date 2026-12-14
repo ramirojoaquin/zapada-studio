@@ -1,0 +1,46 @@
+# Entries of the generic family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "staff"
+name = "Staff"
+family = "generic"
+description = "Clef and transposition come from the sheet"
+icon = "assets/instruments/staff.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "tablature"
+name = "Tablature"
+family = "generic"
+description = "For parts with a strings sheet"
+icon = "assets/instruments/tablature.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "roll"
+name = "Roll"
+family = "generic"
+description = "Bars in time, without an instrument"
+icon = "assets/instruments/roll.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]

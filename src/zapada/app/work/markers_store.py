@@ -1,0 +1,160 @@
+"""Markers and loops of the open work: the state in memory, saved to `markers.json` and reloaded when the file changes
+from outside. The file format lives in zapada.works.markers."""
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal
+
+from zapada.works.markers import (
+    Downbeat,
+    Marker,
+    MarkersData,
+    MarkersError,
+    SavedLoop,
+    build_identifier,
+    identifier_stamp,
+    read_markers_file,
+    write_markers_file,
+)
+
+logger = logging.getLogger(__name__)
+
+RELOAD_DELAY_MS = 120
+
+
+class MarkersDocument(QObject):
+    """State of markers and loops, saved to disk and watching its file."""
+
+    changed = Signal()
+    error_occurred = Signal(object)
+
+    def __init__(self, path: Path, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.path = path
+        self.data = MarkersData()
+        self._last_signature: tuple[int, int] | None = None
+        self._watcher = QFileSystemWatcher(self)
+        self._reload_timer = QTimer(self)
+        self._reload_timer.setSingleShot(True)
+        self._reload_timer.setInterval(RELOAD_DELAY_MS)
+        self._reload_timer.timeout.connect(self.reload_if_modified)
+        self._watcher.fileChanged.connect(self._schedule_reload)
+        self._watcher.directoryChanged.connect(self._schedule_reload)
+        self.reload_if_modified()
+        self._refresh_watches()
+
+    def _signature(self) -> tuple[int, int] | None:
+        try:
+            stat = self.path.stat()
+        except FileNotFoundError:
+            return None
+        return (stat.st_mtime_ns, stat.st_size)
+
+    def _refresh_watches(self) -> None:
+        """An atomic rename replaces the inode and Qt stops watching the file: it is added again."""
+        directory = str(self.path.parent)
+        if self.path.parent.is_dir() and directory not in self._watcher.directories():
+            self._watcher.addPath(directory)
+        if self.path.is_file() and str(self.path) not in self._watcher.files():
+            self._watcher.addPath(str(self.path))
+
+    def _schedule_reload(self, _path: str) -> None:
+        self._reload_timer.start()
+
+    def reload_if_modified(self) -> bool:
+        """Reloads if the file changed since the last own read or write."""
+        self._refresh_watches()
+        signature = self._signature()
+        if signature == self._last_signature:
+            return False
+        try:
+            self.data = read_markers_file(self.path)
+        except MarkersError as error:
+            logger.error("Reloading the markers failed: %s", error)
+            self.error_occurred.emit(error.info)
+            self._last_signature = signature
+            return False
+        self._last_signature = signature
+        self.changed.emit()
+        return True
+
+    def save(self) -> None:
+        try:
+            write_markers_file(self.path, self.data)
+        except MarkersError as error:
+            logger.error("%s", error)
+            self.error_occurred.emit(error.info)
+            return
+        self._last_signature = self._signature()
+        self._refresh_watches()
+        self.changed.emit()
+
+    def add_marker(self, at_seconds: float, label: str = "") -> Marker:
+        taken = {marker.id for marker in self.data.markers}
+        marker = Marker(id=build_identifier("m", taken), time=max(0.0, at_seconds), label=label)
+        self.data.markers.append(marker)
+        self.data.markers.sort(key=lambda entry: entry.time)
+        self.save()
+        return marker
+
+    def rename_marker(self, marker_id: str, label: str) -> None:
+        for marker in self.data.markers:
+            if marker.id == marker_id:
+                marker.label = label
+                self.save()
+                return
+
+    def delete_marker(self, marker_id: str) -> None:
+        self.data.markers = [marker for marker in self.data.markers if marker.id != marker_id]
+        self.save()
+
+    def add_loop(self, start: float, end: float, label: str = "") -> SavedLoop:
+        taken = {loop.id for loop in self.data.loops}
+        loop = SavedLoop(id=build_identifier("l", taken), start=min(start, end), end=max(start, end), label=label)
+        self.data.loops.append(loop)
+        self.save()
+        return loop
+
+    def rename_loop(self, loop_id: str, label: str) -> None:
+        for loop in self.data.loops:
+            if loop.id == loop_id:
+                loop.label = label
+                self.save()
+                return
+
+    def delete_loop(self, loop_id: str) -> None:
+        self.data.loops = [loop for loop in self.data.loops if loop.id != loop_id]
+        self.save()
+
+    def add_downbeat(self, at_seconds: float) -> Downbeat:
+        """First beat of a bar tapped by hand; the list stays sorted by time."""
+        taken = {downbeat.id for downbeat in self.data.downbeats}
+        downbeat = Downbeat(id=build_identifier("d", taken), time=max(0.0, at_seconds))
+        self.data.downbeats.append(downbeat)
+        self.data.downbeats.sort(key=lambda entry: entry.time)
+        self.save()
+        return downbeat
+
+    def undo_downbeat(self) -> Downbeat | None:
+        """Removes the last tapped bar (the one with the newest id, not the latest time)."""
+        if not self.data.downbeats:
+            return None
+        latest = max(self.data.downbeats, key=lambda downbeat: identifier_stamp(downbeat.id))
+        self.data.downbeats.remove(latest)
+        self.save()
+        return latest
+
+    def clear_downbeats(self) -> None:
+        if self.data.downbeats:
+            self.data.downbeats = []
+            self.save()
+
+    def previous_marker_time(self, at_seconds: float) -> float | None:
+        earlier = [marker.time for marker in self.data.markers if marker.time < at_seconds - 0.5]
+        return earlier[-1] if earlier else None
+
+    def next_marker_time(self, at_seconds: float) -> float | None:
+        later = [marker.time for marker in self.data.markers if marker.time > at_seconds + 0.05]
+        return later[0] if later else None

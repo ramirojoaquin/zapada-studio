@@ -1,0 +1,164 @@
+<!--
+  Per-user MSI of Zapada Studio (WiX Toolset v7): installs into %LOCALAPPDATA%\Programs\Zapada Studio without asking
+  for administrator rights, with a Start menu shortcut. The app folder comes from scripts/build-bundle.py and is
+  listed by scripts/generate-windows-files.py:
+  python scripts/generate-windows-files.py <folder> app-files.wxs
+  wix build -d BundleDir=<folder> -d Version=<x.y.z> -o Zapada-Studio-<x.y.z>.msi zapada.wxs app-files.wxs
+  The window is the installer's own (WixToolset.UI.wixext supplies the shared dialogs and text styles): a welcome page with "Install"
+  (one click, the defaults) and "Advanced", which asks for the install folder, the projects folder and the temporary
+  files folder. Only after "Advanced" (CUSTOMDATAFOLDERS=1) are the last two written to the app's config.toml, by
+  the `configure-paths` command of the installed launcher; a silent install (`msiexec /qn`) keeps every default unless the command
+  line passes CUSTOMDATAFOLDERS=1 LIBRARYFOLDER="..." CACHEFOLDER="...".
+  Uninstalling removes the program; the AI engine and the models stay in the data folder (Settings removes them).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Zapada Studio" Manufacturer="Ramiro Gómez Massetti" Version="$(Version)" Scope="perUser"
+           UpgradeCode="6f5f0a3e-5b0c-4d43-9a5e-2b7f8f0d1a6c" Language="1033" Codepage="65001" Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer Zapada Studio is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="ZapadaIcon" SourceFile="$(BundleDir)\zapada.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ZapadaIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/ramirojoaquin/zapada-studio" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Zapada Studio" />
+      </Directory>
+    </StandardDirectory>
+
+    <!-- The app's files come from the fragment scripts/generate-windows-files.py writes (AppFiles, one component per
+         folder). -->
+
+    <!-- Public properties of the Advanced page (a Directory id in capitals can be set on the command line). The
+         defaults are the app's own (Documents and the per-user cache), shown in the fields and written only when
+         the person went through "Advanced". -->
+    <StandardDirectory Id="PersonalFolder">
+      <Directory Id="LIBRARYFOLDER" Name="Zapada Studio" />
+    </StandardDirectory>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="CACHEFOLDER" Name="Zapada Studio Cache" />
+    </StandardDirectory>
+    <Property Id="CUSTOMDATAFOLDERS" Secure="yes" />
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="3c8f0a52-7c1e-4f0e-8a51-6e0f6a2d9b41">
+        <Shortcut Id="ZapadaShortcut" Name="Zapada Studio" Description="Learn songs by ear"
+                  Target="[INSTALLFOLDER]Zapada Studio.exe" WorkingDirectory="INSTALLFOLDER" Icon="ZapadaIcon" />
+        <RegistryValue Root="HKCU" Key="Software\Zapada Studio" Name="StartMenuShortcut" Type="integer" Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <!-- The trailing "." keeps a path that ends in a backslash from escaping the closing quote; Python normalizes it. -->
+    <CustomAction Id="ConfigureDataFolders" Directory="INSTALLFOLDER" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]Zapada Studio.exe&quot; --cli configure-paths --library &quot;[LIBRARYFOLDER].&quot; --cache &quot;[CACHEFOLDER].&quot;" />
+    <!-- Started only by the Finish button of the exit dialog (below), after the files are copied and the folders
+         written; never from a sequence, so a silent install does not start the app either. -->
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Zapada Studio.exe&quot;"
+                  Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="ConfigureDataFolders" After="InstallFinalize"
+              Condition="NOT Installed AND CUSTOMDATAFOLDERS = &quot;1&quot;" />
+    </InstallExecuteSequence>
+
+    <!-- Exit dialog: the standard optional check box, checked by default (WixUI shows it only on a new install). -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Zapada Studio" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+
+    <UI Id="ZapadaInstallerUI">
+      <UIRef Id="WixUI_Common" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="BrowseDlg" />
+      <DialogRef Id="DiskCostDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+
+      <Dialog Id="ZapadaWelcomeDlg" Width="370" Height="270" Title="Zapada Studio Setup">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="30" Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Title}Install Zapada Studio" />
+        <Control Id="Description" Type="Text" X="20" Y="60" Width="330" Height="60" Transparent="yes" NoPrefix="yes"
+                 Text="Zapada Studio installs for your user, without administrator rights, in the default folders. Choose Advanced to pick the install folder, where your projects go and where temporary files go." />
+        <Control Id="Advanced" Type="PushButton" X="20" Y="243" Width="70" Height="17" Text="Advanced" />
+        <Control Id="Install" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Install" />
+        <Control Id="Cancel" Type="PushButton" X="300" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="ZapadaAdvancedDlg" Width="370" Height="270" Title="Zapada Studio Setup">
+        <Control Id="Title" Type="Text" X="20" Y="15" Width="330" Height="20" Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Title}Advanced" />
+        <Control Id="InstallLabel" Type="Text" X="20" Y="50" Width="330" Height="12" Transparent="yes" Text="Install folder" />
+        <Control Id="InstallEdit" Type="PathEdit" X="20" Y="64" Width="260" Height="15" Property="INSTALLFOLDER" />
+        <Control Id="InstallBrowse" Type="PushButton" X="286" Y="63" Width="64" Height="17" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="INSTALLFOLDER" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+        <Control Id="LibraryLabel" Type="Text" X="20" Y="95" Width="330" Height="12" Transparent="yes" Text="Projects folder" />
+        <Control Id="LibraryEdit" Type="PathEdit" X="20" Y="109" Width="260" Height="15" Property="LIBRARYFOLDER" />
+        <Control Id="LibraryBrowse" Type="PushButton" X="286" Y="108" Width="64" Height="17" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="LIBRARYFOLDER" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+        <Control Id="CacheLabel" Type="Text" X="20" Y="140" Width="330" Height="12" Transparent="yes" Text="Temporary files folder" />
+        <Control Id="CacheEdit" Type="PathEdit" X="20" Y="154" Width="260" Height="15" Property="CACHEFOLDER" />
+        <Control Id="CacheBrowse" Type="PushButton" X="286" Y="153" Width="64" Height="17" Text="Browse...">
+          <Publish Property="_BrowseProperty" Value="CACHEFOLDER" Order="1" />
+          <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Back" />
+        <Control Id="Install" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Install" />
+        <Control Id="Cancel" Type="PushButton" X="300" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="ZapadaWelcomeDlg" Control="Advanced" Event="NewDialog" Value="ZapadaAdvancedDlg" />
+      <Publish Dialog="ZapadaWelcomeDlg" Control="Install" Event="EndDialog" Value="Return" />
+      <Publish Dialog="ZapadaAdvancedDlg" Control="Back" Event="NewDialog" Value="ZapadaWelcomeDlg" />
+      <Publish Dialog="ZapadaAdvancedDlg" Control="Install" Property="CUSTOMDATAFOLDERS" Value="1" Order="1" />
+      <Publish Dialog="ZapadaAdvancedDlg" Control="Install" Event="EndDialog" Value="Return" Order="2" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp" Order="1"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+      <!-- What the progress page says for each step. Without these rows the page showed Windows Installer's own
+           template, "Copying new files File: [1], Directory: [9], Size: [6]", with the placeholders unreplaced; the
+           descriptions have no template, so nothing is left to fill in and the bar keeps moving. -->
+      <ProgressText Action="InstallInitialize" Message="Preparing the installation" />
+      <ProgressText Action="InstallValidate" Message="Checking the disk space" />
+      <ProgressText Action="RemoveExistingProducts" Message="Removing the previous version" />
+      <ProgressText Action="RemoveFiles" Message="Removing files" />
+      <ProgressText Action="RemoveFolders" Message="Removing folders" />
+      <ProgressText Action="CreateFolders" Message="Creating folders" />
+      <ProgressText Action="InstallFiles" Message="Copying files" />
+      <ProgressText Action="CreateShortcuts" Message="Creating shortcuts" />
+      <ProgressText Action="RemoveShortcuts" Message="Removing shortcuts" />
+      <ProgressText Action="WriteRegistryValues" Message="Writing the settings" />
+      <ProgressText Action="RemoveRegistryValues" Message="Removing the settings" />
+      <ProgressText Action="RegisterProduct" Message="Registering the program" />
+      <ProgressText Action="PublishFeatures" Message="Publishing features" />
+      <ProgressText Action="PublishProduct" Message="Publishing the program" />
+      <ProgressText Action="UnpublishFeatures" Message="Removing features" />
+      <ProgressText Action="InstallFinalize" Message="Finishing the installation" />
+
+      <InstallUISequence>
+        <!-- The referenced dialogs bring their own Show rows (PrepareDlg, ProgressDlg, ExitDialog, FatalError,
+             UserExit); only the welcome page is added, right before the progress dialog, so the installation window
+             goes from the welcome page straight to the progress page. -->
+        <Show Dialog="ZapadaWelcomeDlg" Before="ProgressDlg" Condition="NOT Installed" />
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>

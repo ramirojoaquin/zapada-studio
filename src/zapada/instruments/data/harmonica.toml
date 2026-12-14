@@ -1,0 +1,79 @@
+# Entries of the harmonica family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "diatonic-harmonica"
+name = "10-hole diatonic harmonica"
+family = "harmonica"
+description = "Richter tuning; one per key; bent notes"
+icon = "assets/instruments/diatonic-harmonica.svg"
+range_low = "C4"
+range_high = "C7"
+transposition = 0
+holes = 10
+harmonica_kind = "diatonic"
+layout = "harmonica_richter_c"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (hole layout, bends and slide)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]
+
+[[instrument]]
+id = "chromatic-harmonica-12"
+name = "12-hole chromatic harmonica"
+family = "harmonica"
+description = "Solo tuning; side slide for the semitone"
+icon = "assets/instruments/chromatic-harmonica-12.svg"
+range_low = "C4"
+range_high = "C#7"
+transposition = 0
+holes = 12
+harmonica_kind = "chromatic"
+layout = "harmonica_solo_c12"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (hole layout, bends and slide)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]
+
+[[instrument]]
+id = "chromatic-harmonica-16"
+name = "16-hole chromatic harmonica"
+family = "harmonica"
+description = "Solo tuning; side slide; from C3 to C#7"
+icon = "assets/instruments/chromatic-harmonica-16.svg"
+range_low = "C3"
+range_high = "C#7"
+transposition = 0
+holes = 16
+harmonica_kind = "chromatic"
+layout = "harmonica_solo_c16"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description", "holes", "harmonica_kind"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (hole layout, bends and slide)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["layout"]

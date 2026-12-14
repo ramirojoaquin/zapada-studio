@@ -1,0 +1,132 @@
+"""Notes and spectrogram as independent layers: the notes switch in both views, saving it per work, the right click
+and the shortcut."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from gpu_raster import render_scene
+from PySide6.QtGui import QColor
+from ui_clicks import right_click
+from work_view_support import wait_for_notes
+
+from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
+from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.piano.falling_roll import FallingRollWidget
+from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
+from zapada.app.work.stage_bars import RollToolbar
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file
+
+pytestmark = pytest.mark.usefixtures("process_pool")
+
+NOTES = [{"pitch": 60, "start": 2.0, "end": 3.0, "velocity": 100, "hand": "R"}]
+
+
+def count_lit_pixels(image) -> int:
+    return sum(1 for y in range(0, image.height(), 3) for x in range(0, image.width(), 3)
+               if image.pixelColor(x, y).red() > 150)
+
+
+def make_scroll() -> PianoRollWidget:
+    clock = PlaybackClock()
+    clock.duration = 30.0
+    roll = PianoRollWidget(clock)
+    roll.resize(1000, 400)
+    roll.set_layers([RollLayer("audio", HandNoteIndex(NOTES), QColor(240, 80, 80))])
+    clock.jump(2.5)
+    return roll
+
+
+def test_the_scroll_view_hides_the_notes_without_losing_the_layers(qtbot):
+    roll = make_scroll()
+    with_notes = render_scene(roll)
+    roll.set_notes_visible(False)
+    without_notes = render_scene(roll)
+    assert len(roll.layers) == 1
+    assert with_notes != without_notes
+    roll.set_notes_visible(True)
+    assert render_scene(roll) == with_notes
+
+
+def test_the_falling_view_hides_the_notes_without_losing_the_source(qtbot):
+    roll = FallingRollWidget()
+    roll.resize(1040, 400)
+    roll.set_geometry_mode("full")
+    roll.set_notes(HandNoteIndex(NOTES))
+    roll.set_lookahead(4)
+    roll.set_time(0.0)
+    with_notes = render_scene(roll)
+    roll.set_notes_visible(False)
+    without_notes = render_scene(roll)
+    assert count_lit_pixels(with_notes) > count_lit_pixels(without_notes)
+    assert len(roll._index) == 1
+    roll.set_notes_visible(True)
+    assert render_scene(roll) == with_notes
+
+
+def test_with_both_layers_off_only_the_grid_is_left(qtbot):
+    for roll in (make_scroll(), FallingRollWidget()):
+        roll.resize(800, 300)
+        roll.set_notes_visible(False)
+        roll.set_spectrogram_visible(False)
+        assert not render_scene(roll).isNull()
+
+
+def test_the_notes_switch_starts_on_and_right_click_resets_it(qtbot):
+    bar = RollToolbar()
+    qtbot.addWidget(bar)
+    assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
+    bar.notes_check.setChecked(False)
+    right_click(bar.notes_check)
+    assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
+    assert "Right click: reset" in bar.notes_check.toolTip()
+
+
+def test_shortcut_of_the_notes_switch():
+    assert SHORTCUTS_BY_ID["toggle_notes"].keys == ("N",)
+    assert len([spec for spec in SHORTCUTS if spec.keys == ("N",)]) == 1
+
+
+def test_view_json_saves_and_reads_the_visible_notes(tmp_path):
+    path = tmp_path / "view.json"
+    assert read_view_file(path).is_notes_visible is True
+    write_view_file(path, ViewSettings(is_notes_visible=False))
+    assert json.loads(path.read_text())["roll"]["notes_visible"] is False
+    assert read_view_file(path).is_notes_visible is False
+    path.write_text(json.dumps({"version": 1, "roll": {"notes_visible": "no"}}))
+    with pytest.raises(ViewStateError):
+        read_view_file(path)
+
+
+def make_work(root: Path) -> Path:
+    transcription = root / "Transcription"
+    (transcription / "midi").mkdir(parents=True)
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
+    (transcription / "midi" / "audio.notes.json").write_text(
+        json.dumps({"version": 1, "notes": NOTES, "pedal": []}), encoding="utf-8")
+    return root
+
+
+@pytest.fixture
+def view(work_view_factory):
+    return work_view_factory()
+
+
+def test_the_work_remembers_the_notes_off_and_both_views_follow(qtbot, view, tmp_path):
+    root = make_work(tmp_path / "work")
+    view.open_work(root)
+    wait_for_notes(qtbot, view)
+    assert view.checked_state("toggle_notes") is True
+    view.callbacks()["toggle_notes"]()
+    assert view.checked_state("toggle_notes") is False
+    assert view.roll.is_notes_visible is False and view.falling.is_notes_visible is False
+    assert len(view.roll.layers) == 1
+    assert read_view_file(root / "Transcription" / "view.json").is_notes_visible is False
+
+    view.close_work()
+    view.open_work(root)
+    wait_for_notes(qtbot, view)
+    assert view.notes_check.isChecked() is False
+    assert view.roll.is_notes_visible is False and view.falling.is_notes_visible is False

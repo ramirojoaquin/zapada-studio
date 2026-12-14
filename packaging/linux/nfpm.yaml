@@ -1,0 +1,89 @@
+# The .deb and .rpm of Zapada Studio, made by scripts/build-linux-packages.sh with nfpm from the same app folder as the
+# AppImage. The whole folder goes to /opt/zapada-studio; the launcher is linked in /usr/bin. The variables come from
+# the script: VERSION, APPDIR (the app folder), PACKAGE_MARKER (the "system-package" file, which tells the app that the
+# system package manager updates it) and RPM_KEY_FILE (the private key that signs the .rpm; empty leaves it unsigned).
+name: zapada-studio
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: sound
+priority: optional
+maintainer: Zapada Studio <noreply@zapada.studio>
+description: |
+  Learn songs by ear: notes, separated instruments, lyrics and practice at any speed and key.
+  Open a video, an audio, a MIDI, a song or a score; Zapada Studio shows the notes, separates the instruments, writes
+  down the lyrics and lets you practice at the speed and in the key you want. It brings its own Python, media tools
+  and libraries in /opt/zapada-studio.
+vendor: Zapada Studio
+homepage: https://zapada.studio
+license: GPL-3.0-or-later
+contents:
+  - src: ${APPDIR}/
+    dst: /opt/zapada-studio/
+    type: tree
+  - src: ${PACKAGE_MARKER}
+    dst: /opt/zapada-studio/system-package
+  - src: /opt/zapada-studio/AppRun
+    dst: /usr/bin/zapada-studio
+    type: symlink
+  - src: ${APPDIR}/io.github.ramirojoaquin.ZapadaStudio.desktop
+    dst: /usr/share/applications/io.github.ramirojoaquin.ZapadaStudio.desktop
+  - src: ${APPDIR}/usr/share/metainfo/io.github.ramirojoaquin.ZapadaStudio.appdata.xml
+    dst: /usr/share/metainfo/io.github.ramirojoaquin.ZapadaStudio.metainfo.xml
+  - src: ${APPDIR}/zapada.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/zapada.svg
+  - src: ${APPDIR}/.DirIcon
+    dst: /usr/share/icons/hicolor/256x256/apps/zapada.png
+overrides:
+  deb:
+    depends:
+      - libegl1
+      - libgl1
+      - libopengl0
+      - libxkbcommon0
+      - libfontconfig1
+      - libdbus-1-3
+      - libharfbuzz0b
+      - libglib2.0-0 | libglib2.0-0t64
+      - libasound2 | libasound2t64
+      - libxkbcommon-x11-0
+      - libxcb-cursor0
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxcb-xkb1
+      - libxcb-util1
+      - libxcb-render0
+      - libwayland-cursor0
+      - libwayland-egl1
+  rpm:
+    depends:
+      - mesa-libEGL
+      - mesa-libGL
+      - libglvnd-opengl
+      - libxkbcommon
+      - fontconfig
+      - dbus-libs
+      - harfbuzz
+      - glib2
+      - alsa-lib
+      - libxkbcommon-x11
+      - xcb-util-cursor
+      - xcb-util-wm
+      - xcb-util-image
+      - xcb-util-keysyms
+      - xcb-util-renderutil
+      - xcb-util
+      - libxcb
+      - libwayland-cursor
+      - libwayland-egl
+deb:
+  compression: zstd
+rpm:
+  compression: zstd
+  group: Applications/Multimedia
+  signature:
+    key_file: ${RPM_KEY_FILE}

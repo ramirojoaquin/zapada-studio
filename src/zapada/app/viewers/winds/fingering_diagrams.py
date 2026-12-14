@@ -1,0 +1,838 @@
+"""QPainter drawing of the panel of the fingering viewers (keys, valves, slide, harmonica and bandoneon): on the left
+the big note with its concert or written pitch and what must be played, on the right the diagram of the instrument with
+what is pressed lit.
+
+The panel only changes when the note changes, so the scene paints it into an image (once per note and size) and
+uploads it to the GPU; what moves on each frame (the notes lane) goes as rectangles of the scene. The same is drawn
+offscreen, so the video export comes from this code.
+"""
+from __future__ import annotations
+
+import math
+import statistics
+from dataclasses import dataclass
+from functools import cache
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
+
+from zapada.app.ui import theme
+from zapada.app.ui.data_names import fingering_text, instrument_name
+from zapada.app.ui.live_text import translate
+from zapada.app.viewers.winds.fingering_lines import (
+    BANDONEON_VIEWER,
+    BUTTON_ACCORDION_VIEWER,
+    HARMONICA_VIEWER,
+    PITCH_CONCERT,
+    SLIDE_VIEWER,
+    VALVES_VIEWER,
+    WOODWIND_VIEWER,
+    BandoneonStep,
+    BrassStep,
+    ButtonAccordionStep,
+    HarmonicaStep,
+    WoodwindStep,
+)
+from zapada.instruments import bandoneon, button_accordion
+from zapada.instruments.bandoneon import DIRECTION_OPEN
+from zapada.instruments.brass import BrassFingering
+from zapada.instruments.catalog import load_fingering_table
+from zapada.instruments.harmonica import HarmonicaOption, harmonica_symbol, key_offset, load_harmonica_layout
+from zapada.instruments.model import Instrument
+from zapada.instruments.notes import format_note
+
+PANEL_PADDING = 16
+INFO_MIN_WIDTH = 180
+INFO_MAX_WIDTH = 300
+INFO_WIDTH_FRACTION = 0.3
+# Colors of the bellows direction: not those of the hands (amber and light blue), which on the bandoneon already tell
+# the keyboards.
+OPENING_COLOR = theme.SUCCESS
+CLOSING_COLOR = theme.VIOLET
+DOUBT_COLOR = theme.ACCENT
+UNCOVERED_COLOR = theme.DANGER
+BEND_MARK = "'"
+# Provisional convention for the chromatic slide button (the one for harmonica signs is still open).
+SLIDE_MARK = "<"
+# Size in the coordinates of the tables and of the bandoneon layout.
+WOODWIND_KEY_RADIUS = 7.0
+WOODWIND_BODY_HALF_WIDTH = 16.0
+WOODWIND_KEY_GAP = 0.42  # maximum radius as a fraction of the distance between the 2 closest keys
+BANDONEON_BUTTON_RADIUS = 11.0
+
+
+def direction_color(direction: str) -> QColor:
+    return OPENING_COLOR if direction == DIRECTION_OPEN else CLOSING_COLOR
+
+
+def valves_text(fingering: BrassFingering) -> str:
+    """Valves as a table writes them: "0" open, "1-3", and "T" in front with the horn trigger ("T" alone is the open
+    trigger)."""
+    valves = "-".join(str(valve) for valve in fingering.valves)
+    if fingering.trigger:
+        return f"T {valves}".strip()
+    return valves or "0"
+
+
+def harmonica_text(option: HarmonicaOption) -> str:
+    """Blow `4`, draw `-4`; each semitone of bend adds an apostrophe and the chromatic slide a `<`."""
+    return harmonica_symbol(option.hole, option.blow) + BEND_MARK * option.bend_semitones + (
+        SLIDE_MARK if option.slide else "")
+
+
+@dataclass(frozen=True)
+class PanelContext:
+    """What the panel needs besides the step: the viewer, the instrument, Written or Concert pitch, the harmonica key
+    and the part color (RGBA, so the context works as the image key)."""
+
+    viewer: str
+    instrument: Instrument
+    pitch_mode: str
+    key_name: str
+    note_rgba: int
+    system: str = ""
+    row_count: int = 0
+
+    @property
+    def note_color(self) -> QColor:
+        return QColor.fromRgba(self.note_rgba)
+
+
+@dataclass(frozen=True)
+class InfoLines:
+    """The text of the left column: title, big note, other pitch, fingering and warnings (from top to bottom)."""
+
+    caption: str
+    note: str
+    other_pitch: str
+    fingering: str
+    warnings: tuple[tuple[str, int], ...] = ()
+
+
+def _font(pixel_size: float, weight: QFont.Weight = QFont.Weight.Normal, is_display: bool = False) -> QFont:
+    size = max(8, round(pixel_size))
+    return theme.display_font(size, weight) if is_display else theme.ui_font(size, weight)
+
+
+def info_width(width: float) -> float:
+    return min(INFO_MAX_WIDTH, max(INFO_MIN_WIDTH, width * INFO_WIDTH_FRACTION))
+
+
+def panel_rects(rect: QRectF) -> tuple[QRectF, QRectF] | None:
+    """(note column, diagram) inside the panel; None if the panel is too small to draw them."""
+    inner = rect.adjusted(PANEL_PADDING, PANEL_PADDING, -PANEL_PADDING, -PANEL_PADDING)
+    if inner.width() < 40 or inner.height() < 30:
+        return None
+    left_width = info_width(inner.width())
+    return (QRectF(inner.left(), inner.top(), left_width, inner.height()),
+            QRectF(inner.left() + left_width + PANEL_PADDING, inner.top(), inner.width() - left_width - PANEL_PADDING,
+                   inner.height()))
+
+
+def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is_next: bool) -> None:
+    """The whole panel for a step (None without a note): background, note column and diagram."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.fillRect(rect, theme.BACKGROUND)
+    rects = panel_rects(rect)
+    if rects is None:
+        painter.restore()
+        return
+    info_rect, diagram_rect = rects
+    _paint_info(painter, info_rect, info_lines(context, step, is_next), is_next)
+    if diagram_rect.width() > 20:
+        painter.setOpacity(0.55 if is_next else 1.0)
+        DIAGRAM_PAINTERS[context.viewer](painter, diagram_rect, context, step)
+        painter.setOpacity(1.0)
+    painter.restore()
+
+
+def _pitch_lines(context: PanelContext, sounding: int, written: int) -> tuple[str, str]:
+    """(big note, other pitch): the written one big and the concert one small, or the other way around with Concert
+    pitch. On a non transposing instrument there is a single pitch."""
+    if context.instrument.transposition == 0:
+        return format_note(sounding), ""
+    if context.pitch_mode == PITCH_CONCERT:
+        return format_note(sounding), translate("FingeringViewers", "Written {note}").format(
+            note=format_note(written))
+    return format_note(written), translate("FingeringViewers", "Concert {note}").format(note=format_note(sounding))
+
+
+def _octave_warning(octaves: int) -> tuple[str, int] | None:
+    if not octaves:
+        return None
+    return (translate("FingeringViewers", "Octave shift {octaves:+d}").format(octaves=octaves),
+            theme.TEXT_MUTED.rgba())
+
+
+# What each kind of step shows in the panel: the note, a second line and the fingering, plus its warnings.
+StepLines = tuple[str, str, str, list[tuple[str, int]]]
+
+
+def _woodwind_lines(context: PanelContext, step: WoodwindStep) -> StepLines:
+    note, other = _pitch_lines(context, step.shown, step.written)
+    warnings = []
+    if step.fingering is None:
+        fingering = ""
+        warnings.append((translate("FingeringViewers", "Not in the fingering table: no fingering shown"),
+                         UNCOVERED_COLOR.rgba()))
+    else:
+        fingering = fingering_text(step.fingering.label) or translate("FingeringViewers", "Register {register}").format(
+            register=step.fingering.register)
+        if step.alternates:
+            fingering += "  " + translate("FingeringViewers", "(%n alternates)", None, step.alternates)
+        if step.fingering.is_doubtful:
+            warnings.append((translate("FingeringViewers", "In doubt: {reason}").format(
+                reason=fingering_text(step.fingering.doubt)), DOUBT_COLOR.rgba()))
+    return note, other, fingering, warnings
+
+
+def _brass_lines(context: PanelContext, step: BrassStep) -> StepLines:
+    note, other = _pitch_lines(context, step.shown, step.written)
+    warnings = []
+    if step.fingering is None:
+        warnings.append((translate("FingeringViewers", "No valve or slide gives this note"), UNCOVERED_COLOR.rgba()))
+    return note, other, _brass_fingering_text(context, step), warnings
+
+
+def _harmonica_lines(context: PanelContext, step: HarmonicaStep) -> StepLines:
+    other = translate("FingeringViewers", "Harmonica in {key}").format(key=context.key_name)
+    if step.option is None:
+        return format_note(step.shown), other, "", [
+            (translate("FingeringViewers", "No hole gives this note in this key"), UNCOVERED_COLOR.rgba())]
+    return format_note(step.shown), other, _harmonica_fingering_text(step.option), []
+
+
+def _accordion_lines(context: PanelContext, step: ButtonAccordionStep) -> StepLines:
+    other = translate("FingeringViewers", "System {system}, %n rows", None, context.row_count).format(
+        system=context.system)
+    return top_notes_text(step.notes), other, _accordion_fingering_text(step), []
+
+
+def _bandoneon_lines(_context: PanelContext, step: BandoneonStep) -> StepLines:
+    fingering = (translate("FingeringViewers", "Opening the bellows") if step.direction == DIRECTION_OPEN
+                 else translate("FingeringViewers", "Closing the bellows"))
+    return top_notes_text(step.notes), "", fingering, []
+
+
+STEP_LINES = {WoodwindStep: _woodwind_lines, BrassStep: _brass_lines, HarmonicaStep: _harmonica_lines,
+              ButtonAccordionStep: _accordion_lines, BandoneonStep: _bandoneon_lines}
+
+
+def top_notes_text(notes, count: int = 3) -> str:
+    """The highest `count` notes of a chord of buttons, and how many more there are ("C5  A4  F4 +2")."""
+    text = "  ".join(format_note(item.shown) for item in sorted(notes, key=lambda item: -item.shown)[:count])
+    return text + (f" +{len(notes) - count}" if len(notes) > count else "")
+
+
+def octave_shift(step) -> int:
+    """The octaves a step was moved to fit the instrument; for a chord of buttons, the largest of its notes."""
+    if isinstance(step, (ButtonAccordionStep, BandoneonStep)):
+        return max((item.octaves for item in step.notes), key=abs, default=0)
+    return step.octaves
+
+
+def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
+    caption = instrument_name(context.instrument.id, context.instrument.name)
+    if is_next:
+        caption = translate("FingeringViewers", "Next: {instrument}").format(instrument=caption)
+    if step is None:
+        return InfoLines(caption, "", "", "")
+    note, other, fingering, warnings = STEP_LINES[type(step)](context, step)
+    octave_warning = _octave_warning(octave_shift(step))
+    if octave_warning is not None:
+        warnings.append(octave_warning)
+    return InfoLines(caption, note, other, fingering, tuple(warnings))
+
+
+def _accordion_fingering_text(step: ButtonAccordionStep) -> str:
+    """Row and button of each note (up to 3) and, with 5 rows, the button that repeats it."""
+    texts = []
+    for note in sorted(step.notes, key=lambda item: -item.shown)[:3]:
+        text = translate("FingeringViewers", "Row {row}, button {number}").format(row=note.button.row,
+                                                                                  number=note.button.number)
+        if note.alternatives:
+            text += "  " + translate("FingeringViewers", "(also row {row})").format(row=note.alternatives[0].row)
+        texts.append(text)
+    return "  ·  ".join(texts)
+
+
+def _brass_fingering_text(context: PanelContext, step: BrassStep) -> str:
+    if step.fingering is None:
+        return ""
+    if context.viewer == SLIDE_VIEWER:
+        text = translate("FingeringViewers", "Position {position}").format(position=step.fingering.slide_position)
+        others = [str(option.slide_position) for option in step.alternates]
+    else:
+        valves = "-".join(str(valve) for valve in step.fingering.valves)
+        if step.fingering.trigger:
+            text = (translate("FingeringViewers", "Trigger, valves {valves}").format(valves=valves) if valves
+                    else translate("FingeringViewers", "Trigger, open"))
+        else:
+            text = (translate("FingeringViewers", "Valves {valves}").format(valves=valves) if valves
+                    else translate("FingeringViewers", "Open"))
+        others = [valves_text(option) for option in step.alternates]
+    if others:
+        text += "  " + translate("FingeringViewers", "(also {options})").format(options=", ".join(others[:3]))
+    return text
+
+
+def _harmonica_fingering_text(option: HarmonicaOption) -> str:
+    action = (translate("FingeringViewers", "Blow") if option.blow else translate("FingeringViewers", "Draw"))
+    text = f"{harmonica_text(option)}  {action}"
+    if option.is_bend:
+        text += ", " + translate("FingeringViewers", "bend %n semitones", None, option.bend_semitones)
+    if option.slide:
+        text += ", " + translate("FingeringViewers", "slide in")
+    return text
+
+
+def _paint_info(painter: QPainter, rect: QRectF, lines: InfoLines, is_next: bool) -> None:
+    """Note column: the title, the big note, the other pitch, the fingering and the warnings."""
+    note_size = min(72.0, max(22.0, rect.height() * 0.34))
+    if lines.note:
+        # A bandoneon chord may not fit: the note shrinks to the width of the column.
+        width = QFontMetricsF(_font(note_size, QFont.Weight.DemiBold, True)).horizontalAdvance(lines.note)
+        note_size = max(16.0, min(note_size, note_size * rect.width() / max(width, 1.0)))
+    y = rect.top()
+    caption_font = _font(theme.FONT_SIZE_SMALL, QFont.Weight.Medium)
+    y = _draw_line(painter, rect, y, lines.caption, caption_font, theme.TEXT_MUTED)
+    note_color = theme.TEXT_MUTED if is_next else theme.TEXT
+    y = _draw_line(painter, rect, y + 2, lines.note or "-", _font(note_size, QFont.Weight.DemiBold, True),
+                   note_color if lines.note else theme.TEXT_FAINT)
+    if lines.other_pitch:
+        y = _draw_line(painter, rect, y, lines.other_pitch, _font(theme.FONT_SIZE, QFont.Weight.Medium),
+                       theme.TEXT_MUTED)
+    if lines.fingering:
+        y = _draw_line(painter, rect, y + 4, lines.fingering, _font(theme.FONT_SIZE_TITLE, QFont.Weight.DemiBold),
+                       theme.TEXT)
+    warning_font = _font(theme.FONT_SIZE_SMALL)
+    for text, rgba in lines.warnings:
+        if y >= rect.bottom():
+            break
+        y = _draw_wrapped(painter, rect, y + 4, text, warning_font, QColor.fromRgba(rgba))
+
+
+def _draw_line(painter: QPainter, rect: QRectF, top: float, text: str, font: QFont, color: QColor) -> float:
+    metrics = QFontMetricsF(font)
+    painter.setFont(font)
+    painter.setPen(color)
+    elided = metrics.elidedText(text, Qt.TextElideMode.ElideRight, rect.width())
+    painter.drawText(QPointF(rect.left(), top + metrics.ascent()), elided)
+    return top + metrics.height()
+
+
+def _draw_wrapped(painter: QPainter, rect: QRectF, top: float, text: str, font: QFont, color: QColor) -> float:
+    painter.setFont(font)
+    painter.setPen(color)
+    area = QRectF(rect.left(), top, rect.width(), max(0.0, rect.bottom() - top))
+    flags = int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap)
+    used = painter.boundingRect(area, flags, text)
+    painter.drawText(area, flags, text)
+    return top + min(used.height(), area.height())
+
+
+def _fit_transform(source: QRectF, target: QRectF) -> tuple[float, float, float]:
+    """(scale, dx, dy) that center `source` inside `target` without distorting it."""
+    scale = min(target.width() / max(source.width(), 1e-6), target.height() / max(source.height(), 1e-6))
+    dx = target.left() + (target.width() - source.width() * scale) / 2 - source.left() * scale
+    dy = target.top() + (target.height() - source.height() * scale) / 2 - source.top() * scale
+    return scale, dx, dy
+
+
+def _circle(painter: QPainter, center: QPointF, radius: float, fill: QColor | None, outline: QColor | None,
+            width: float = 1.5, style: Qt.PenStyle = Qt.PenStyle.SolidLine) -> None:
+    painter.setBrush(fill if fill is not None else Qt.BrushStyle.NoBrush)
+    if outline is None:
+        painter.setPen(Qt.PenStyle.NoPen)
+    else:
+        pen = QPen(outline, width)
+        pen.setStyle(style)
+        painter.setPen(pen)
+    painter.drawEllipse(center, radius, radius)
+
+
+def _centered_text(painter: QPainter, center: QPointF, text: str, font: QFont, color: QColor) -> None:
+    metrics = QFontMetricsF(font)
+    painter.setFont(font)
+    painter.setPen(color)
+    painter.drawText(QPointF(center.x() - metrics.horizontalAdvance(text) / 2,
+                             center.y() + (metrics.ascent() - metrics.descent()) / 2), text)
+
+
+# Woodwinds: the fingering table of the instrument, with the body lying down (the mouthpiece on the left).
+
+@cache
+def woodwind_key_radii(table_id: str) -> dict[str, float]:
+    """Radius of each key in table coordinates: the default one or, if it has a close neighbor (the saxophone palm
+    keys), less than half the distance to the closest one, so they do not overlap."""
+    keys = load_fingering_table(table_id).keys
+    radii = {}
+    for key in keys:
+        closest = min((math.dist((key.x, key.y), (other.x, other.y)) for other in keys if other is not key),
+                      default=0.0)
+        radii[key.id] = min(WOODWIND_KEY_RADIUS, closest * WOODWIND_KEY_GAP) if closest > 0 else WOODWIND_KEY_RADIUS
+    return radii
+
+
+def woodwind_geometry(rect: QRectF, table_id: str) -> tuple[QRectF, dict[str, tuple[QPointF, float]]]:
+    """(body, center and radius of each key) of the diagram of a table inside `rect`. The length of the instrument
+    (and of the table) goes across and the body along the column of the main holes (the median of the x)."""
+    keys = load_fingering_table(table_id).keys
+    along = [key.y for key in keys]
+    across = [key.x for key in keys]
+    radii = woodwind_key_radii(table_id)
+    margin = WOODWIND_KEY_RADIUS * 2
+    source = QRectF(min(along) - margin, min(across) - margin, max(along) - min(along) + 2 * margin,
+                    max(across) - min(across) + 2 * margin)
+    scale, dx, dy = _fit_transform(source, rect)
+    middle = statistics.median(across)
+    body = QRectF(QPointF(min(along) * scale + dx, (middle - WOODWIND_BODY_HALF_WIDTH) * scale + dy),
+                  QPointF(max(along) * scale + dx, (middle + WOODWIND_BODY_HALF_WIDTH) * scale + dy))
+    places = {key.id: (QPointF(key.y * scale + dx, key.x * scale + dy),
+                       min(max(4.0, radii[key.id] * scale), rect.height() * 0.09)) for key in keys}
+    return body, places
+
+
+def paint_woodwind(painter: QPainter, rect: QRectF, context: PanelContext, step: WoodwindStep | None) -> None:
+    table = load_fingering_table(context.instrument.fingering_table)
+    body, places = woodwind_geometry(rect, table.id)
+    painter.setPen(QPen(theme.BORDER_STRONG, 1.0))
+    painter.setBrush(theme.SURFACE_RAISED)
+    painter.drawRoundedRect(body, body.height() / 2, body.height() / 2)
+    fingering = step.fingering if step is not None else None
+    pressed = fingering.keys if fingering is not None else frozenset()
+    half = fingering.half if fingering is not None else frozenset()
+    color = context.note_color
+    for key_id, (center, radius) in places.items():
+        if key_id in pressed and fingering.is_doubtful:
+            # In doubt: hatched, not filled, so it is not mistaken for a reviewed fingering.
+            _circle(painter, center, radius, theme.SURFACE, DOUBT_COLOR, 2.0)
+            painter.setBrush(QBrush(DOUBT_COLOR, Qt.BrushStyle.BDiagPattern))
+            painter.drawEllipse(center, radius, radius)
+        elif key_id in pressed:
+            _circle(painter, center, radius, color, color.lighter(130))
+        elif key_id in half:
+            _circle(painter, center, radius, theme.SURFACE, color)
+            path = QPainterPath()
+            path.moveTo(center)
+            path.arcTo(QRectF(center.x() - radius, center.y() - radius, 2 * radius, 2 * radius), 90, 180)
+            path.closeSubpath()
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(color)
+            painter.drawPath(path)
+        else:
+            _circle(painter, center, radius, theme.SURFACE, theme.TEXT_FAINT,
+                    style=Qt.PenStyle.DashLine if key_id in table.register_keys else Qt.PenStyle.SolidLine)
+    if step is not None and fingering is None:
+        _paint_diagram_notice(painter, rect, "?")
+
+
+def _paint_diagram_notice(painter: QPainter, rect: QRectF, text: str) -> None:
+    """A big mark over the diagram when the note has no fingering: it shows it is missing, not that it is open."""
+    font = _font(min(rect.height() * 0.5, 96), QFont.Weight.Bold, True)
+    color = QColor(UNCOVERED_COLOR)
+    color.setAlpha(180)
+    _centered_text(painter, rect.center(), text, font, color)
+
+
+# Pistones.
+
+@dataclass(frozen=True)
+class ValveGeometry:
+    """Center of each valve at rest (pressed it goes down `press_offset`), its radius and the trigger of the double
+    horn."""
+
+    centers: dict[int, QPointF]
+    radius: float
+    press_offset: float
+    trigger: QRectF | None
+
+
+def valve_geometry(rect: QRectF, instrument: Instrument) -> ValveGeometry:
+    valves = instrument.valves or 3
+    has_trigger = instrument.trigger_base is not None
+    count = valves + int(has_trigger)
+    radius = min(rect.height() * 0.28, rect.width() / (count * 2.8))
+    gap = radius * 0.8
+    left = rect.center().x() - (count * 2 * radius + (count - 1) * gap) / 2 + radius
+    center_y = rect.center().y() - radius * 0.2
+    trigger = None
+    if has_trigger:
+        trigger = QRectF(left - radius * 0.7, center_y - radius * 0.7, radius * 1.4, radius * 1.4)
+        left += 2 * radius + gap
+    centers = {valve: QPointF(left + (valve - 1) * (2 * radius + gap), center_y) for valve in range(1, valves + 1)}
+    return ValveGeometry(centers, radius, radius * 0.25, trigger)
+
+
+def paint_valves(painter: QPainter, rect: QRectF, context: PanelContext, step: BrassStep | None) -> None:
+    geometry = valve_geometry(rect, context.instrument)
+    radius = geometry.radius
+    fingering = step.fingering if step is not None else None
+    pressed = set(fingering.valves) if fingering is not None else set()
+    number_font = _font(radius * 0.9, QFont.Weight.Bold, True)
+    color = context.note_color
+    if geometry.trigger is not None:
+        is_on = fingering is not None and fingering.trigger
+        painter.setPen(QPen(color if is_on else theme.TEXT_FAINT, 2.0))
+        painter.setBrush(color if is_on else theme.SURFACE)
+        painter.drawRoundedRect(geometry.trigger, radius * 0.3, radius * 0.3)
+        _centered_text(painter, geometry.trigger.center(), "T", number_font,
+                       theme.ON_ACCENT if is_on else theme.TEXT_MUTED)
+    for valve, center in geometry.centers.items():
+        is_down = valve in pressed
+        # The pressed valve goes down: its cap is drawn lower and filled.
+        bottom = QPointF(center.x(), center.y() + geometry.press_offset)
+        cap = bottom if is_down else center
+        _circle(painter, bottom, radius, theme.SURFACE_PRESSED, None)
+        _circle(painter, cap, radius, color if is_down else theme.SURFACE_RAISED,
+                color.lighter(130) if is_down else theme.TEXT_FAINT, 2.0)
+        _centered_text(painter, cap, str(valve), number_font, theme.ON_ACCENT if is_down else theme.TEXT_MUTED)
+    if step is not None and fingering is None:
+        _paint_diagram_notice(painter, rect, "?")
+
+
+# Trombone slide: 7 positions from the first (close to the mouthpiece) to the seventh.
+
+@dataclass(frozen=True)
+class SlideGeometry:
+    """The fixed tubes (from `left` to the first position), the x of each position on the rail and its marks below."""
+
+    left: float
+    rail_y: float
+    tube_gap: float
+    positions: dict[int, float]
+    marks: dict[int, QPointF]
+    radius: float
+
+
+def slide_geometry(rect: QRectF, instrument: Instrument) -> SlideGeometry:
+    count = instrument.slide_positions or 7
+    left = rect.left() + rect.width() * 0.08
+    right = rect.right() - rect.width() * 0.04
+    first_x = left + (right - left) * 0.12
+    spacing = (right - first_x) / count
+    rail_y = rect.center().y() - rect.height() * 0.1
+    tube_gap = min(rect.height() * 0.18, 26.0)
+    radius = min(spacing * 0.32, rect.height() * 0.14)
+    marks_y = rail_y + tube_gap / 2 + radius + 10
+    positions = {position: first_x + spacing * (position - 0.5) for position in range(1, count + 1)}
+    marks = {position: QPointF(x, marks_y) for position, x in positions.items()}
+    return SlideGeometry(left, rail_y, tube_gap, positions, marks, radius)
+
+
+def paint_slide(painter: QPainter, rect: QRectF, context: PanelContext, step: BrassStep | None) -> None:
+    geometry = slide_geometry(rect, context.instrument)
+    fingering = step.fingering if step is not None else None
+    current = fingering.slide_position if fingering is not None else None
+    alternates = {option.slide_position for option in step.alternates} if step is not None else set()
+    color = context.note_color
+    rail_y, gap = geometry.rail_y, geometry.tube_gap
+    # The fixed tubes and the outer slide stretched to the chosen position (closed without a note).
+    painter.setPen(QPen(theme.BORDER_STRONG, 4.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for offset in (-gap / 2, gap / 2):
+        painter.drawLine(QPointF(geometry.left, rail_y + offset), QPointF(geometry.positions[1], rail_y + offset))
+    reach = geometry.positions[current or 1]
+    start = geometry.left + (geometry.positions[1] - geometry.left) * 0.4
+    outer = QPainterPath()
+    outer.moveTo(QPointF(start, rail_y - gap / 2))
+    outer.lineTo(QPointF(reach, rail_y - gap / 2))
+    outer.arcTo(QRectF(reach - gap / 2, rail_y - gap / 2, gap, gap), 90, -180)
+    outer.lineTo(QPointF(start, rail_y + gap / 2))
+    painter.setPen(QPen(color if current else theme.TEXT_FAINT, 6.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawPath(outer)
+    mark_font = _font(theme.FONT_SIZE_TITLE, QFont.Weight.Bold, True)
+    for position, center in geometry.marks.items():
+        if position == current:
+            _circle(painter, center, geometry.radius, color, color.lighter(130))
+            _centered_text(painter, center, str(position), mark_font, theme.ON_ACCENT)
+        elif position in alternates:
+            _circle(painter, center, geometry.radius, None, color, 1.5)
+            _centered_text(painter, center, str(position), mark_font, color)
+        else:
+            _circle(painter, center, geometry.radius, None, theme.TEXT_FAINT, 1.0)
+            _centered_text(painter, center, str(position), mark_font, theme.TEXT_FAINT)
+    if step is not None and fingering is None:
+        _paint_diagram_notice(painter, rect, "?")
+
+
+# Harmonica: the holes in a row, with blow on top and draw below.
+
+@dataclass(frozen=True)
+class HarmonicaGeometry:
+    """The comb, the side of each hole and its rectangle, and the slide button of the chromatic."""
+
+    comb: QRectF
+    cell: float
+    holes: dict[int, QRectF]
+    slide_button: QRectF | None
+
+
+def harmonica_geometry(rect: QRectF, layout_name: str) -> HarmonicaGeometry:
+    layout = load_harmonica_layout(layout_name)
+    count = len(layout.holes)
+    slide_width = rect.width() * 0.1 if layout.kind == "chromatic" else 0.0
+    cell = min((rect.width() - slide_width) / count, rect.height() * 0.42)
+    comb = QRectF(rect.center().x() - (cell * count + slide_width) / 2, rect.center().y() - cell / 2, cell * count,
+                  cell)
+    holes = {hole: QRectF(comb.left() + (hole - 1) * cell, comb.top(), cell, cell).adjusted(3, 3, -3, -3)
+             for hole, _, _ in layout.holes}
+    button = (QRectF(comb.right() + 12, comb.top() + cell * 0.2, slide_width - 12, cell * 0.6)
+              if slide_width else None)
+    return HarmonicaGeometry(comb, cell, holes, button)
+
+
+def paint_harmonica(painter: QPainter, rect: QRectF, context: PanelContext, step: HarmonicaStep | None) -> None:
+    layout = load_harmonica_layout(context.instrument.layout)
+    geometry = harmonica_geometry(rect, context.instrument.layout)
+    comb, cell = geometry.comb, geometry.cell
+    painter.setPen(QPen(theme.BORDER_STRONG, 1.5))
+    painter.setBrush(theme.SURFACE_RAISED)
+    painter.drawRoundedRect(comb.adjusted(-6, -6, 6, 6), 8, 8)
+    option = step.option if step is not None else None
+    alternates = {alternate.hole for alternate in step.alternates} if step is not None else set()
+    color = context.note_color
+    number_font = _font(min(cell * 0.38, 20), QFont.Weight.DemiBold, True)
+    note_font = _font(min(cell * 0.24, 13), QFont.Weight.Medium)
+    offset = key_offset(context.key_name)
+    for hole, blow_midi, draw_midi in layout.holes:
+        cell_rect = geometry.holes[hole]
+        is_chosen = option is not None and option.hole == hole
+        painter.setPen(QPen(color if is_chosen or hole in alternates else theme.BORDER, 1.5))
+        painter.setBrush(color if is_chosen else theme.SURFACE)
+        painter.drawRoundedRect(cell_rect, 4, 4)
+        _centered_text(painter, cell_rect.center(), str(hole), number_font,
+                       theme.ON_ACCENT if is_chosen else theme.TEXT_MUTED)
+        # Blow on top and draw below: the note of each direction in the harmonica key.
+        blow_color = color if is_chosen and option.blow else theme.TEXT_FAINT
+        draw_color = color if is_chosen and not option.blow else theme.TEXT_FAINT
+        _centered_text(painter, QPointF(cell_rect.center().x(), comb.top() - 14), format_note(blow_midi + offset)[:-1],
+                       note_font, blow_color)
+        _centered_text(painter, QPointF(cell_rect.center().x(), comb.bottom() + 16),
+                       format_note(draw_midi + offset)[:-1], note_font, draw_color)
+    caption_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium)
+    painter.setFont(caption_font)
+    painter.setPen(theme.TEXT_FAINT)
+    metrics = QFontMetricsF(caption_font)
+    blow_label = translate("FingeringViewers", "Blow")
+    draw_label = translate("FingeringViewers", "Draw")
+    painter.drawText(QPointF(comb.left() - metrics.horizontalAdvance(blow_label) - 12, comb.top() - 10), blow_label)
+    painter.drawText(QPointF(comb.left() - metrics.horizontalAdvance(draw_label) - 12, comb.bottom() + 20), draw_label)
+    if geometry.slide_button is not None:
+        is_in = option is not None and option.slide
+        painter.setPen(QPen(color if is_in else theme.TEXT_FAINT, 1.5))
+        painter.setBrush(color if is_in else theme.SURFACE)
+        painter.drawRoundedRect(geometry.slide_button, 6, 6)
+        _centered_text(painter, geometry.slide_button.center(), translate("FingeringViewers", "Slide"), caption_font,
+                       theme.ON_ACCENT if is_in else theme.TEXT_MUTED)
+    if option is not None and option.is_bend:
+        bend_font = _font(min(cell * 0.5, 28), QFont.Weight.Bold, True)
+        center_x = geometry.holes[option.hole].center().x()
+        mark = QPointF(center_x, comb.top() - 38 if option.blow else comb.bottom() + 40)
+        _centered_text(painter, mark, BEND_MARK * option.bend_semitones, bend_font, color)
+    if step is not None and option is None:
+        _paint_diagram_notice(painter, rect, "?")
+
+
+# Bandoneon: the 2 keyboards (left and right) and the bellows in the middle.
+
+@dataclass(frozen=True)
+class BandoneonGeometry:
+    """Each keyboard (its label and its background), the center and radius of each button by (hand, number) and the
+    bellows."""
+
+    boards: dict[str, QRectF]
+    backgrounds: dict[str, QRectF]
+    buttons: dict[tuple[str, int], tuple[QPointF, float]]
+    bellows: QRectF
+
+
+def bandoneon_geometry(rect: QRectF) -> BandoneonGeometry:
+    buttons = bandoneon.load_layout()
+    bellows_width = min(rect.width() * 0.12, 90.0)
+    board_width = (rect.width() - bellows_width) / 2
+    boards = {"left": QRectF(rect.left(), rect.top(), board_width, rect.height()),
+              "right": QRectF(rect.right() - board_width, rect.top(), board_width, rect.height())}
+    backgrounds, places = {}, {}
+    margin = BANDONEON_BUTTON_RADIUS * 1.6
+    for hand, board in boards.items():
+        hand_buttons = [button for button in buttons if button.hand == hand]
+        xs = [button.x for button in hand_buttons]
+        ys = [button.y for button in hand_buttons]
+        source = QRectF(min(xs) - margin, min(ys) - margin, max(xs) - min(xs) + 2 * margin,
+                        max(ys) - min(ys) + 2 * margin)
+        scale, dx, dy = _fit_transform(source, board.adjusted(4, 18, -4, -4))
+        backgrounds[hand] = QRectF(source.left() * scale + dx, source.top() * scale + dy, source.width() * scale,
+                                   source.height() * scale)
+        radius = max(4.0, BANDONEON_BUTTON_RADIUS * scale)
+        for button in hand_buttons:
+            places[(hand, button.number)] = (QPointF(button.x * scale + dx, button.y * scale + dy), radius)
+    bellows = QRectF(rect.left() + board_width, rect.top() + 18, bellows_width, rect.height() - 22)
+    return BandoneonGeometry(boards, backgrounds, places, bellows)
+
+
+def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step: BandoneonStep | None) -> None:
+    geometry = bandoneon_geometry(rect)
+    direction = step.direction if step is not None else None
+    lit, same, other = {}, set(), set()
+    if step is not None:
+        for note in step.notes:
+            choice = note.choice
+            lit[(choice.chosen.hand, choice.chosen.number)] = (choice.chosen.direction, note.shown)
+            same.update((candidate.hand, candidate.number) for candidate in choice.same_direction)
+            other.update((candidate.hand, candidate.number) for candidate in choice.other_direction)
+    label_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold)
+    hand_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium)
+    hand_labels = {"left": translate("FingeringViewers", "Left hand"),
+                   "right": translate("FingeringViewers", "Right hand")}
+    for hand, board in geometry.boards.items():
+        painter.setPen(QPen(theme.BORDER, 1.0))
+        painter.setBrush(theme.SURFACE)
+        painter.drawRoundedRect(geometry.backgrounds[hand], 10, 10)
+        _draw_line(painter, board, board.top(), hand_labels[hand], hand_font, theme.TEXT_MUTED)
+    other_direction = bandoneon.DIRECTION_CLOSE if direction == DIRECTION_OPEN else DIRECTION_OPEN
+    for place, (center, radius) in geometry.buttons.items():
+        if place in lit:
+            button_direction, midi = lit[place]
+            fill = direction_color(button_direction)
+            _circle(painter, center, radius, fill, fill.lighter(130), 2.0)
+            _centered_text(painter, center, format_note(midi), _font(radius * 0.62, QFont.Weight.Bold),
+                           theme.ON_ACCENT)
+        elif place in same and direction is not None:
+            # Alternative in the same direction: faint, with a solid line.
+            faint = QColor(direction_color(direction))
+            faint.setAlpha(70)
+            _circle(painter, center, radius, faint, direction_color(direction), 1.5)
+        elif place in other and direction is not None:
+            # Alternative in the other direction: dotted, with "↔".
+            _circle(painter, center, radius, None, direction_color(other_direction), 1.5, Qt.PenStyle.DotLine)
+            _centered_text(painter, center, "↔", label_font, direction_color(other_direction))
+        else:
+            _circle(painter, center, radius, theme.SURFACE_RAISED, theme.BORDER_STRONG, 1.0)
+    _paint_bellows(painter, geometry.bellows, direction)
+
+
+def _paint_bellows(painter: QPainter, rect: QRectF, direction: str | None) -> None:
+    """The zigzag bellows, wider when opening, with arrows outward (opening) or inward (closing)."""
+    color = direction_color(direction) if direction is not None else theme.TEXT_FAINT
+    folds = 6
+    is_open = direction == DIRECTION_OPEN
+    half_width = rect.width() * (0.32 if is_open else 0.18)
+    top, bottom = rect.top() + rect.height() * 0.12, rect.bottom() - rect.height() * 0.28
+    path = QPainterPath()
+    center_x = rect.center().x()
+    for fold in range(folds + 1):
+        y = top + (bottom - top) * fold / folds
+        x = center_x + (half_width if fold % 2 else -half_width)
+        if fold == 0:
+            path.moveTo(QPointF(x, y))
+        else:
+            path.lineTo(QPointF(x, y))
+    painter.setPen(QPen(color, 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawPath(path)
+    if direction is None:
+        return
+    arrow = "←  →" if is_open else "→  ←"
+    font = _font(theme.FONT_SIZE_TITLE, QFont.Weight.Bold)
+    _centered_text(painter, QPointF(center_x, bottom + rect.height() * 0.1), arrow, font, color)
+    label = (translate("FingeringViewers", "Opening") if is_open else translate("FingeringViewers", "Closing"))
+    _centered_text(painter, QPointF(center_x, bottom + rect.height() * 0.2), label,
+                   _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold), color)
+
+
+# Button accordion: the right hand with pitch from left to right and row 1 on top.
+
+ACCORDION_BUTTON_FRACTION = 0.44
+ACCORDION_MARGIN = 0.9
+NATURAL_PITCH_CLASSES = frozenset((0, 2, 4, 5, 7, 9, 11))
+
+
+@dataclass(frozen=True)
+class AccordionGeometry:
+    """The center and radius of each button by (row, number) and the keyboard background."""
+
+    background: QRectF
+    buttons: dict[tuple[int, int], tuple[QPointF, float]]
+    row_labels: dict[int, QPointF]
+
+
+def accordion_geometry(rect: QRectF, system: str, row_count: int) -> AccordionGeometry:
+    buttons = button_accordion.load_buttons(system, row_count)
+    unit = button_accordion.COLUMN_SEMITONES
+    margin = ACCORDION_MARGIN
+    source = QRectF(button_accordion.LOWEST_MIDI / unit - margin - 0.6, -margin,
+                    (button_accordion.HIGHEST_MIDI - button_accordion.LOWEST_MIDI) / unit + 2 * margin + 0.6,
+                    (row_count - 1) * button_accordion.ROW_SPACING + 2 * margin)
+    scale, dx, dy = _fit_transform(source, rect.adjusted(0, 18, 0, 0))
+    places = {(button.row, button.number): (QPointF(button.y * scale + dx, button.x * scale + dy),
+                                            ACCORDION_BUTTON_FRACTION * scale)
+              for button in buttons}
+    background = QRectF(source.left() * scale + dx, source.top() * scale + dy, source.width() * scale,
+                        source.height() * scale)
+    labels = {row: QPointF((button_accordion.LOWEST_MIDI / unit - 0.9) * scale + dx,
+                           (row - 1) * button_accordion.ROW_SPACING * scale + dy)
+              for row in range(1, row_count + 1)}
+    return AccordionGeometry(background, places, labels)
+
+
+def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContext,
+                           step: ButtonAccordionStep | None) -> None:
+    geometry = accordion_geometry(rect, context.system, context.row_count)
+    lit, alternatives = {}, set()
+    if step is not None:
+        for note in step.notes:
+            lit[(note.button.row, note.button.number)] = note.shown
+            alternatives.update((button.row, button.number) for button in note.alternatives)
+    accent = context.note_color
+    painter.setPen(QPen(theme.BORDER, 1.0))
+    painter.setBrush(theme.SURFACE)
+    painter.drawRoundedRect(geometry.background, 10, 10)
+    system_text = translate("FingeringViewers", "System {system}, %n rows", None, context.row_count).format(
+        system=context.system)
+    _draw_line(painter, rect, rect.top(), system_text, _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium),
+               theme.TEXT_MUTED)
+    for row, point in geometry.row_labels.items():
+        _centered_text(painter, point, str(row), _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold),
+                       theme.TEXT_MUTED)
+    for button in button_accordion.load_buttons(context.system, context.row_count):
+        place = (button.row, button.number)
+        center, radius = geometry.buttons[place]
+        font = _font(radius * 0.7, QFont.Weight.Bold)
+        if place in lit:
+            _circle(painter, center, radius, accent, accent.lighter(130), 2.0)
+            _centered_text(painter, center, format_note(lit[place]), font, theme.ON_ACCENT)
+            continue
+        is_natural = button.midi % 12 in NATURAL_PITCH_CLASSES
+        if place in alternatives:
+            faint = QColor(accent)
+            faint.setAlpha(70)
+            _circle(painter, center, radius, faint, accent, 1.5)
+        else:
+            _circle(painter, center, radius, theme.SURFACE_RAISED if is_natural else theme.BACKGROUND,
+                    theme.BORDER_STRONG, 1.0)
+        _centered_text(painter, center, format_note(button.midi), _font(radius * 0.55, QFont.Weight.Medium),
+                       theme.TEXT_MUTED if is_natural else theme.TEXT_FAINT)
+
+
+def button_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, tuple[QPointF, float]]:
+    """The center and radius of each button in the panel of `panel_rect` (the key of a button is (hand, number) on
+    the bandoneon and (row, number) on the accordion); empty if the panel is too small to draw the diagram."""
+    rects = panel_rects(panel_rect)
+    if rects is None or rects[1].width() <= 20:
+        return {}
+    diagram_rect = rects[1]
+    if context.viewer == BANDONEON_VIEWER:
+        return bandoneon_geometry(diagram_rect).buttons
+    return accordion_geometry(diagram_rect, context.system, context.row_count).buttons
+
+
+DIAGRAM_PAINTERS = {
+    WOODWIND_VIEWER: paint_woodwind,
+    VALVES_VIEWER: paint_valves,
+    SLIDE_VIEWER: paint_slide,
+    HARMONICA_VIEWER: paint_harmonica,
+    BANDONEON_VIEWER: paint_bandoneon,
+    BUTTON_ACCORDION_VIEWER: paint_button_accordion,
+}

@@ -1,0 +1,89 @@
+# Drum pieces: lane and GM note of each hit. The 6 of DrumSep are the lanes kick, snare, toms, hihat, ride and crash.
+# gm_note: General MIDI note number, channel 10 (MIDI Manufacturers Association, public specification: only the numbers are used).
+# staff_position: position on the percussion staff, in steps from the bottom line (0 = bottom line, 2 = second line,
+# 1 = first space). Common practice drum notation convention, own work; to be reviewed with a musician.
+# Source of the note: MIDI General MIDI Level 1 (MMA). License: public specification; no table copied.
+
+[[piece]]
+id = "kick"
+name = "Bass drum"
+lane = "kick"
+gm_note = 36
+staff_position = 1
+
+[[piece]]
+id = "snare"
+name = "Snare drum"
+lane = "snare"
+gm_note = 38
+staff_position = 4
+
+[[piece]]
+id = "side_stick"
+name = "Snare rim"
+lane = "snare"
+gm_note = 37
+staff_position = 4
+
+[[piece]]
+id = "tom_high"
+name = "High tom"
+lane = "toms"
+gm_note = 50
+staff_position = 6
+
+[[piece]]
+id = "tom_mid"
+name = "Mid tom"
+lane = "toms"
+gm_note = 47
+staff_position = 5
+
+[[piece]]
+id = "tom_low"
+name = "Low tom"
+lane = "toms"
+gm_note = 45
+staff_position = 3
+
+[[piece]]
+id = "hihat_closed"
+name = "Closed hi-hat"
+lane = "hihat"
+gm_note = 42
+staff_position = 10
+
+[[piece]]
+id = "hihat_open"
+name = "Open hi-hat"
+lane = "hihat"
+gm_note = 46
+staff_position = 10
+
+[[piece]]
+id = "hihat_pedal"
+name = "Hi-hat pedal"
+lane = "hihat"
+gm_note = 44
+staff_position = -2
+
+[[piece]]
+id = "ride"
+name = "Ride"
+lane = "ride"
+gm_note = 51
+staff_position = 9
+
+[[piece]]
+id = "ride_bell"
+name = "Ride bell"
+lane = "ride"
+gm_note = 53
+staff_position = 9
+
+[[piece]]
+id = "crash"
+name = "Crash cymbal"
+lane = "crash"
+gm_note = 49
+staff_position = 11

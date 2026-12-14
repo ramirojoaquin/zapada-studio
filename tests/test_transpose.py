@@ -1,0 +1,254 @@
+"""Visual transposition: notes, lit keys, spectrogram and range follow the audio without touching what is saved."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+from gpu_raster import render_scene
+from midi_reading import read_midi_file
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QImage
+from PySide6.QtTest import QTest
+
+from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.piano.falling_roll import FallingRollWidget, build_note_quads
+from zapada.app.viewers.piano.keyboard import KeyboardWidget
+from zapada.app.viewers.piano.piano_roll import KEYBOARD_WIDTH, PianoRollWidget, RollLayer
+from zapada.app.viewers.piano.spectrogram import SpectrogramInfo, SpectrogramTiles, bin_columns, key_centers
+from zapada.app.work.notes_statistics import compute_statistics
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import KeyGeometry
+from zapada.transcription.notes_io import hands_file_for, read_hand_overrides, write_midi_file, write_notes_file
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
+NOTES = [
+    {"pitch": 48, "start": 1.0, "end": 1.8, "velocity": 80, "hand": "L"},
+    {"pitch": 60, "start": 2.0, "end": 2.8, "velocity": 80, "hand": "R"},
+    {"pitch": 72, "start": 2.5, "end": 3.3, "velocity": 80, "hand": "R"},
+]
+INFO = SpectrogramInfo(duration=10.0, pixels_per_second=40.0, tile_seconds=10.0, tiles=("a.png",))
+BUTTON = Qt.MouseButton.LeftButton
+NO_MODIFIER = Qt.KeyboardModifier.NoModifier
+
+
+def make_roll(notes, clock=None) -> PianoRollWidget:
+    roll = PianoRollWidget(clock or PlaybackClock())
+    roll.resize(900, 500)
+    roll.set_layers([RollLayer("audio", HandNoteIndex(notes), QColor("red"), is_hand_colored=True)])
+    return roll
+
+
+def make_falling(notes) -> FallingRollWidget:
+    falling = FallingRollWidget()
+    falling.resize(1040, 400)
+    falling.set_geometry_mode("full")
+    falling.set_notes(HandNoteIndex(notes))
+    return falling
+
+
+def roll_rects(roll: PianoRollWidget) -> np.ndarray:
+    return roll._note_rects(roll.layers[0])[1]
+
+
+@pytest.mark.parametrize("semitones", [2, -3])
+def test_the_roll_shifts_the_notes_vertically_and_not_horizontally(qtbot, semitones):
+    roll = make_roll(NOTES)
+    roll.clock.jump(2.0)
+    before = roll_rects(roll)
+    roll.set_transpose(semitones)
+    after = roll_rects(roll)
+    row_height = roll.plot_rect().height() / 88
+    assert np.allclose(after[:, 1], before[:, 1] - semitones * row_height)
+    assert np.allclose(after[:, [0, 2, 3]], before[:, [0, 2, 3]])
+    roll.set_transpose(0)
+    assert np.allclose(roll_rects(roll), before)
+
+
+@pytest.mark.parametrize("semitones", [2, -3])
+def test_the_falling_view_shifts_the_notes_to_the_column_of_the_transposed_key(qtbot, semitones):
+    falling = make_falling(NOTES)
+    falling.set_lookahead(4)
+    falling.set_time(2.0)
+    columns = falling._key_columns()
+    falling.set_transpose(semitones)
+    visible = falling._index.take(falling._index.visible_positions(2.0, 6.0))
+    expected = columns.x[visible.pitches.astype(np.int64) + semitones - 21] + 1.0
+    assert np.allclose(visible_quads(falling)[:, 0], expected)
+
+
+def test_the_lit_keys_follow_the_transposition_and_those_leaving_the_keyboard_are_skipped():
+    keyboard = KeyboardWidget()
+    keyboard.set_notes(HandNoteIndex([*NOTES, {"pitch": 108, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]),
+                       HandNoteIndex([{"pitch": 50, "start": 2.0, "end": 3.0, "velocity": 80, "hand": "R"}]))
+    assert set(keyboard._playing_keys(2.2)) == {60, 108}
+    keyboard.set_transpose(2)
+    assert set(keyboard._playing_keys(2.2)) == {62}
+    assert keyboard._compare_pitches(2.2) == {52}
+    keyboard.set_transpose(-3)
+    assert set(keyboard._playing_keys(2.2)) == {57, 105} and keyboard._compare_pitches(2.2) == {47}
+    keyboard.set_transpose(0)
+    assert set(keyboard._playing_keys(2.2)) == {60, 108}
+
+
+def test_notes_outside_the_88_keys_are_not_drawn_and_break_nothing(qtbot):
+    edge = [{"pitch": 21, "start": 1.0, "end": 3.0, "velocity": 80, "hand": "L"},
+            {"pitch": 108, "start": 1.0, "end": 3.0, "velocity": 80, "hand": "R"}]
+    roll, falling = make_roll(edge), make_falling(edge)
+    for widget in (roll, falling):
+        widget.set_transpose(-1)
+    roll.clock.jump(2.0)
+    falling.set_time(2.0)
+    falling.set_lookahead(4)
+    roll.set_spectrogram_visible(True)
+    render_scene(roll)
+    render_scene(falling)
+    assert len(visible_rects(roll)) == 1
+    assert len(visible_quads(falling)) == 1
+    for widget in (roll, falling):
+        widget.set_transpose(1)
+    assert len(visible_rects(roll)) == 1 and len(visible_quads(falling)) == 1
+    both_out = [{**edge[0], "pitch": 21}, {**edge[0], "pitch": 22}]
+    roll_out, falling_out = make_roll(both_out), make_falling(both_out)
+    for widget in (roll_out, falling_out):
+        widget.set_transpose(-3)
+    roll_out.clock.jump(2.0)
+    falling_out.set_time(2.0)
+    falling_out.set_lookahead(4)
+    render_scene(roll_out)
+    render_scene(falling_out)
+    assert len(visible_rects(roll_out)) == 0 and len(visible_quads(falling_out)) == 0
+
+
+def visible_rects(roll: PianoRollWidget) -> np.ndarray:
+    plot = roll.plot_rect()
+    return np.array([rect for rect in roll_rects(roll) if rect[1] >= plot.top() - 0.5
+                     and rect[1] + rect[3] <= plot.bottom() + 0.5])
+
+
+def visible_quads(falling: FallingRollWidget) -> np.ndarray:
+    visible = falling._index.take(falling._index.visible_positions(2.0, 6.0))
+    quads = build_note_quads(visible, falling._key_columns(), 2.0, 400.0, 4.0, 0, False, falling._note_colors(),
+                             falling.transpose_semitones)
+    return quads.rects
+
+
+@pytest.mark.parametrize("semitones", [2, -3])
+def test_the_spectrogram_bins_in_the_falling_view_shift_whole_semitones(semitones):
+    geometry = KeyGeometry.full(1760)
+    pitches = range(21, 109)
+    centers = key_centers([geometry.edge_position(p, "left") for p in pitches],
+                          [geometry.edge_position(p, "right") for p in pitches])
+    base_left, base_right = bin_columns(INFO, centers, geometry.width)
+    left, right = bin_columns(INFO, centers, geometry.width, semitones)
+    shift = 3 * semitones
+    # The transposed bin i occupies where bin i + 3 n was without transposing (not counting those at the ends).
+    index = np.arange(3, len(left) - 3)
+    index = index[(index + shift >= 3) & (index + shift < len(left) - 3)]
+    assert len(index) > 100
+    assert np.allclose(left[index], base_left[index + shift])
+    assert np.allclose(right[index], base_right[index + shift])
+
+
+def test_the_bins_leaving_the_keyboard_have_no_width():
+    geometry = KeyGeometry.full(1760)
+    pitches = range(21, 109)
+    centers = key_centers([geometry.edge_position(p, "left") for p in pitches],
+                          [geometry.edge_position(p, "right") for p in pitches])
+    left, right = bin_columns(INFO, centers, geometry.width, 12)
+    assert (right <= left)[-3 * 12 + 3:].all()
+    left, right = bin_columns(INFO, centers, geometry.width, -12)
+    assert (right <= left)[:3 * 12 - 3].all()
+
+
+@pytest.mark.parametrize("semitones", [2, -3])
+def test_the_roll_spectrogram_shifts_semitones_upward(qtbot, tmp_path, semitones):
+    tiles = SpectrogramTiles(tmp_path, INFO)
+    tiles._cache[0] = QImage(400, 264, QImage.Format.Format_RGBA8888)
+    plot = QRectF(KEYBOARD_WIDTH, 18, 800, 440)
+    base = tiles.placements(plot, 0.0, 8.0)[0]
+    moved = tiles.placements(plot, 0.0, 8.0, semitones)[0]
+    assert moved.target[1] == pytest.approx(base.target[1] - semitones * plot.height() / 88)
+    assert moved.target[3] == pytest.approx(base.target[3]) and moved.uv == base.uv
+
+
+def make_work(root: Path) -> Path:
+    transcription = root / "Transcription"
+    (transcription / "midi").mkdir(parents=True)
+    (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
+    write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
+    write_midi_file(transcription / "midi" / "audio.mid", NOTES, [])
+    return root
+
+
+@pytest.fixture
+def view(work_view_factory):
+    return work_view_factory(size=(1400, 900), is_shown=True)
+
+
+def open_work(qtbot, view, root: Path) -> None:
+    view.open_work(root)
+    qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
+    view.source_combo.setCurrentIndex(view.source_combo.findData("audio"))
+    view.source_combo.activated.emit(view.source_combo.currentIndex())
+    qtbot.waitUntil(lambda: view.hand_editor.index is not None and len(view.hand_editor.index) == 3, timeout=15000)
+    view.controller.clock.jump(2.0)
+
+
+def test_the_transposition_change_reaches_every_view_and_ctrl_0_restores_it(qtbot, view, tmp_path):
+    open_work(qtbot, view, make_work(tmp_path / "work"))
+    callbacks = view.callbacks()
+    callbacks["transpose_up"]()
+    callbacks["transpose_up"]()
+    views = (view.roll, view.falling, view.keyboard, view.stage.overlay_keyboard, view.stage.floating_keyboard.keyboard)
+    assert [widget.transpose_semitones for widget in views] == [2] * 5
+    assert view.statistics_bar.primary.range.label.text() == "D3 to D5"
+    assert set(view.keyboard._playing_keys(2.2)) == {62}
+    callbacks["transpose_reset"]()
+    assert [widget.transpose_semitones for widget in views] == [0] * 5
+    assert view.statistics_bar.primary.range.label.text() == "C3 to C5"
+    assert set(view.keyboard._playing_keys(2.2)) == {60}
+    view.transport.transpose_step_requested.emit(-3)
+    assert view.roll.transpose_semitones == -3 and view.statistics_bar.primary.range.label.text() == "A2 to A4"
+
+
+def test_statistics_show_the_transposed_range():
+    statistics = compute_statistics("audio", QColor("red"), np.array([0.0]), np.array([1.0]), np.array([60, 72]),
+                                    np.array([1, 1]), 2)
+    assert (statistics.lowest_pitch, statistics.highest_pitch) == (62, 74)
+
+
+def test_with_transposition_the_selection_follows_the_note_and_the_override_is_saved_with_the_original_pitch(
+        qtbot, view, tmp_path):
+    root = make_work(tmp_path / "work")
+    open_work(qtbot, view, root)
+    view.controller.set_transpose(2)
+    roll = view.roll
+    positions, rects = roll._note_rects(roll._editable_layer())
+    x, y, width, height = rects[list(positions).index(0)]
+    QTest.mouseClick(roll, BUTTON, NO_MODIFIER, QPoint(int(x + width / 2), int(y + height / 2)))
+    assert list(view.hand_editor.selected_positions()) == [0]
+    # Where the note was before transposing there is nothing left to choose.
+    assert roll.note_at(QPointF(x + width / 2, y + 2 * roll.plot_rect().height() / 88 + height / 2)) is None
+    view.callbacks()["hand_right"]()
+    midi = root / "Transcription" / "midi" / "audio.mid"
+    saved = read_hand_overrides(hands_file_for(root / "Transcription" / "midi" / "audio.notes.json"))
+    assert [(entry.pitch, entry.hand) for entry in saved.entries()] == [(48, "R")]
+    exported, _ = read_midi_file(midi)
+    assert sorted(note["pitch"] for note in exported) == [48, 60, 72]
+    assert [int(pitch) for pitch in view.hand_editor.index.pitches] == [48, 60, 72]
+
+
+def test_with_transposition_the_falling_view_picks_the_note_under_the_click(qtbot, view, tmp_path):
+    open_work(qtbot, view, make_work(tmp_path / "work"))
+    view.stage.set_roll_mode("falling")
+    view.controller.clock.jump(0.5)
+    qtbot.waitUntil(lambda: view.falling.isVisible() and view.falling.height() > 100)
+    view.controller.set_transpose(-3)
+    falling = view.falling
+    positions, quads = falling._editable_quads(falling.current_time())
+    x, y, width, height = quads.rects[list(positions[quads.kept]).index(1)]
+    QTest.mouseClick(falling, BUTTON, NO_MODIFIER, QPoint(int(x + width / 2), int(y + height / 2)))
+    assert list(view.hand_editor.selected_positions()) == [1]

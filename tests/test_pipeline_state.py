@@ -1,0 +1,198 @@
+"""State of each pipeline step read from disk, what is left to run and the copy before redoing."""
+import json
+import nturl2path
+import os
+from datetime import datetime
+from pathlib import PureWindowsPath
+
+import pytest
+
+from zapada.works import pipeline
+from zapada.works.pipeline import StageStatus
+from zapada.works.work import WorkPaths
+
+
+def write_file(path, text="x", mtime=None):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    if mtime is not None:
+        os.utime(path, (mtime, mtime))
+
+
+def imported_work(root) -> WorkPaths:
+    paths = WorkPaths(root)
+    write_file(paths.work_file, json.dumps({"title": "Work", "source_url": "https://example.com/v"}), 1000)
+    write_file(paths.video_dir / "original.mkv", "video", 1000)
+    write_file(paths.audio_file, "wav", 1000)
+    return paths
+
+
+def test_states_done_missing_outdated_and_not_applicable(tmp_path):
+    paths = imported_work(tmp_path)
+    write_file(paths.notes_file("audio"), "{}", 2000)
+    write_file(paths.midi_file("audio"), "MThd", 2000)
+    write_file(paths.analysis_dir / "cqt.json", "{}", 500)
+    states = pipeline.derive_stage_states(paths)
+    assert states["fetch"].status == StageStatus.DONE
+    assert states["transcribe-audio"].status == StageStatus.DONE
+    assert states["transcribe-audio"].produced_at == datetime.fromtimestamp(2000)
+    assert states["analyze"].status == StageStatus.OUTDATED
+    assert states["analyze"].newer_input == paths.audio_file
+    assert states["score"].status == StageStatus.MISSING
+    assert states["score"].note_source == "audio"
+
+
+def test_an_empty_work_only_has_fetch_to_do(tmp_path):
+    states = pipeline.derive_stage_states(WorkPaths(tmp_path))
+    # Its notes will come from the separated tracks: the mix is only transcribed for a solo piano.
+    assert states["transcribe-audio"].status == StageStatus.NOT_APPLICABLE
+    assert states["transcribe-audio"].reason == pipeline.REASON_NOTES_FROM_TRACKS
+    assert all(state.status == StageStatus.MISSING for stage, state in states.items() if stage != "transcribe-audio")
+    plan = pipeline.plan_remaining(states, set())
+    assert plan.steps == []
+    assert plan.blocked["separate-stems"] == ["fetch"]
+
+
+def test_the_remaining_steps_respect_their_dependencies(tmp_path):
+    paths = imported_work(tmp_path)
+    states = pipeline.derive_stage_states(paths)
+    plan = pipeline.plan_remaining(states, set())
+    assert plan.steps == ["separate-stems", "analyze", "beats", "curate-stems", "separate-vocals", "lyrics",
+                          "separate-drums", "separate-others", "transcribe-tracks", "score", "chords", "structure"]
+    queued = pipeline.plan_remaining(states, {"separate-stems"})
+    assert queued.steps[:3] == ["analyze", "beats", "curate-stems"]
+
+
+def test_chords_and_sections_join_the_remaining_steps_once(tmp_path):
+    paths = imported_work(tmp_path)
+    paths.chords_file.parent.mkdir(parents=True, exist_ok=True)
+    write_file(paths.chords_file, "{}", 3000)
+    plan = pipeline.plan_remaining(pipeline.derive_stage_states(paths), set())
+    assert "chords" not in plan.steps and "structure" in plan.steps
+
+
+def test_what_a_step_needs_is_listed_as_missing(tmp_path):
+    paths = imported_work(tmp_path)
+    states = pipeline.derive_stage_states(paths)
+    assert pipeline.missing_requirements("score", states, set()) == ["transcribe-tracks"]
+    assert pipeline.missing_requirements("score", states, {"transcribe-tracks"}) == []
+
+
+def test_redo_says_what_is_backed_up_and_what_is_not(tmp_path):
+    paths = imported_work(tmp_path)
+    impact = pipeline.redo_impact(paths, "fetch")
+    assert impact.backed_up == (paths.work_file,)
+    assert set(impact.replaced_without_backup) == {paths.video_dir / "original.mkv", paths.audio_file}
+    write_file(paths.notes_file("audio"), "{}")
+    assert pipeline.redo_impact(paths, "transcribe-audio").backed_up == (paths.notes_file("audio"),)
+
+
+def test_the_backup_keeps_the_relative_paths(tmp_path):
+    paths = imported_work(tmp_path)
+    write_file(paths.notes_file("audio"), "old notes")
+    write_file(paths.midi_file("audio"), "MThd stale")
+    destination = pipeline.backup_outputs(paths, "transcribe-audio", datetime(2026, 11, 27, 14, 32, 5))
+    assert destination == paths.transcription_dir / "backups" / "20261127-143205-transcribe-audio"
+    duplicate = destination / paths.notes_file("audio").relative_to(paths.root)
+    assert duplicate.read_text() == "old notes"
+    assert (destination / paths.midi_file("audio").relative_to(paths.root)).read_text() == "MThd stale"
+    assert pipeline.backup_outputs(paths, "score") is None
+
+
+def test_arguments_of_each_step(tmp_path):
+    paths = imported_work(tmp_path)
+    document = pipeline.read_work_document(paths)
+    assert pipeline.stage_arguments("analyze", paths, document, False) == ["analyze", str(paths.root)]
+    redo = pipeline.stage_arguments("fetch", paths, document, True)
+    assert redo == ["fetch", "https://example.com/v", str(paths.root), "--title", "Work", "--force"]
+    local = {"title": "L", "source_url": (tmp_path / "my video.mp4").as_uri()}
+    assert pipeline.stage_arguments("fetch", paths, local, False)[1] == str(tmp_path / "my video.mp4")
+
+
+def test_the_score_step_carries_the_draft_texts_it_is_given(tmp_path):
+    paths = imported_work(tmp_path)
+    document = pipeline.read_work_document(paths)
+    labels = pipeline.ScoreDraftLabels("Automatic draft", "{part}, right hand", "{part}, left hand")
+    assert pipeline.stage_arguments("score", paths, document, False, labels) == [
+        "score", str(paths.root), "--composer", "Automatic draft", "--right-hand", "{part}, right hand",
+        "--left-hand", "{part}, left hand"]
+    assert pipeline.stage_arguments("score", paths, document, False) == ["score", str(paths.root)]
+
+
+def test_during_the_video_phase_the_audio_enables_the_steps_that_only_use_it(tmp_path):
+    paths = WorkPaths(tmp_path)
+    write_file(paths.audio_file, "wav", 1000)
+    states = pipeline.derive_stage_states(paths)
+    assert states["fetch"].status != StageStatus.DONE
+    assert pipeline.fetch_audio_is_ready(states)
+    assert pipeline.missing_requirements("separate-stems", states, set()) == []
+    assert pipeline.missing_requirements("analyze", states, set()) == []
+    assert pipeline.missing_requirements("import-score", states, set()) == ["fetch"]
+    plan = pipeline.plan_remaining(states, set())
+    assert plan.steps[:2] == ["separate-stems", "analyze"]
+
+
+def test_without_audio_there_is_no_milestone_and_everything_waits_for_fetch(tmp_path):
+    states = pipeline.derive_stage_states(WorkPaths(tmp_path))
+    assert not pipeline.fetch_audio_is_ready(states)
+    assert pipeline.missing_requirements("analyze", states, set()) == ["fetch"]
+
+
+def work_with_lyrics(root, language: str, origin: str) -> WorkPaths:
+    """Work with the main voice and a lyric made in `language` (set or detected), newer than the voice."""
+    paths = imported_work(root)
+    write_file(paths.stem_file("lead_vocals"), "voice", 1500)
+    write_file(paths.lyrics_file, json.dumps({"language": language, "language_source": origin,
+                                            "language_confidence": 0.8 if origin == "detected" else None}), 2000)
+    return paths
+
+
+def test_changing_the_lyrics_language_outdates_the_lyrics(tmp_path):
+    paths = work_with_lyrics(tmp_path, "es", "detected")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    pipeline.record_lyrics_language(paths, "en")
+    assert json.loads(paths.work_file.read_text())["lyrics_language"] == "en"
+    state = pipeline.derive_stage_state(paths, "lyrics")
+    assert state.status == StageStatus.OUTDATED
+    assert state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
+    assert state.newer_input == paths.work_file
+    # The same language that was detected does not force redoing; the rest of work.json stays the same.
+    pipeline.record_lyrics_language(paths, "es")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    assert json.loads(paths.work_file.read_text())["title"] == "Work"
+    pipeline.record_lyrics_language(paths, None)
+    assert "lyrics_language" not in json.loads(paths.work_file.read_text())
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+
+
+def test_asking_detection_for_fixed_lyrics_outdates_them(tmp_path):
+    paths = work_with_lyrics(tmp_path, "hr", "fixed")
+    pipeline.record_lyrics_language(paths, "hr")
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    pipeline.record_lyrics_language(paths, None)
+    assert pipeline.derive_stage_state(paths, "lyrics").outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE
+
+
+def test_an_invalid_language_in_work_json_does_not_break_the_state(tmp_path, caplog):
+    paths = work_with_lyrics(tmp_path, "es", "detected")
+    document = json.loads(paths.work_file.read_text())
+    write_file(paths.work_file, json.dumps({**document, "lyrics_language": 3}), 1000)
+    assert pipeline.derive_stage_state(paths, "lyrics").status == StageStatus.DONE
+    assert "Invalid lyrics language" in caplog.text
+
+
+def test_the_local_source_of_a_work_is_its_file_on_this_system(tmp_path):
+    source = tmp_path / "my songs" / "a%b ñ.mp3"
+    assert pipeline.local_source({"source_url": source.as_uri()}) == source
+    assert pipeline.local_source({"source_url": "https://example.com/watch?v=1"}) is None
+
+
+@pytest.mark.parametrize(("uri", "expected"), [
+    ("file:///C:/Users/ana/my%20song.mp3", "C:\\Users\\ana\\my song.mp3"),
+    ("file://server/share/song.mp3", "\\\\server\\share\\song.mp3"),
+])
+def test_a_windows_file_uri_keeps_its_drive_or_share(monkeypatch, uri, expected):
+    monkeypatch.setattr(pipeline, "url2pathname", nturl2path.url2pathname)
+    monkeypatch.setattr(pipeline, "Path", PureWindowsPath)
+    path = pipeline.local_source({"source_url": uri})
+    assert path == PureWindowsPath(expected) and path.is_absolute()

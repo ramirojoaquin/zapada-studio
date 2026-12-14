@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Zapada Studio
+GenericName=Music practice
+Comment=Learn songs by ear: notes, separated instruments, lyrics and practice at any speed and key
+Keywords=music;song;ear;transcription;score;piano;guitar;lyrics;metronome;practice;
+Exec=zapada-studio %F
+Icon=zapada
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+StartupWMClass=zapada

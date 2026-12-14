@@ -1,0 +1,118 @@
+# Entries of the voice family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "soprano"
+name = "Soprano"
+family = "voice"
+description = "Treble clef"
+icon = "assets/instruments/soprano.svg"
+range_low = "C4"
+range_high = "C6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "mezzo-soprano"
+name = "Mezzo-soprano"
+family = "voice"
+description = "Treble clef"
+icon = "assets/instruments/mezzo-soprano.svg"
+range_low = "A3"
+range_high = "A5"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "contralto"
+name = "Contralto"
+family = "voice"
+description = "Treble clef"
+icon = "assets/instruments/contralto.svg"
+range_low = "F3"
+range_high = "F5"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "tenor"
+name = "Tenor"
+family = "voice"
+description = "Treble clef with 8 below"
+icon = "assets/instruments/tenor.svg"
+range_low = "C3"
+range_high = "C5"
+transposition = -12
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "baritone"
+name = "Baritone"
+family = "voice"
+description = "Bass clef"
+icon = "assets/instruments/baritone.svg"
+range_low = "A2"
+range_high = "A4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bass"
+name = "Bass voice"
+family = "voice"
+description = "Bass clef"
+icon = "assets/instruments/bass.svg"
+range_low = "E2"
+range_high = "E4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "choir"
+name = "Choir"
+family = "voice"
+description = "Each voice with its range; separating them is still to be researched"
+icon = "assets/instruments/choir.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]

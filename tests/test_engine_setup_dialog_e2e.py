@@ -1,0 +1,259 @@
+"""The first start window with real clicks and a simulated download (the job's progress is fed to the queue, nothing
+goes to the network): the card and the sizes, the progress, "Later", "Hide", the fall back to the processor, the
+error with "Try again" and the lack of disk space."""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+
+import pytest
+from job_queue_double import idle_queue
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+
+from zapada.app.dialogs import engine_setup_dialog
+from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog, format_size
+from zapada.app.tasks.job_log import JobLogFile
+from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.progress import PREFIX
+from zapada.runtime import locations
+
+GB = 1_000_000_000
+NVIDIA_PLAN = {"variant": "cuda", "backend": "cuda", "gpu_name": "NVIDIA GeForce RTX 3070", "driver": "620.73",
+               "gfx": "", "fallback_reason": "", "download_bytes": int(4.7 * GB), "installed_bytes": int(3.2 * GB),
+               "disk_bytes": int(7.2 * GB), "free_bytes": 200 * GB, "has_space": True}
+
+
+@pytest.fixture
+def queue(monkeypatch):
+    job_queue = JobQueue()
+    monkeypatch.setattr(job_queue, "_schedule", lambda: None)
+    return job_queue
+
+
+TOP_UP_PLAN = {"mode": "top-up", "download_bytes": int(5.5 * GB), "installed_bytes": int(0.3 * GB),
+               "disk_bytes": int(5.8 * GB), "free_bytes": 200 * GB, "has_space": True}
+
+
+@pytest.fixture(autouse=True)
+def isolated_locations(tmp_path, monkeypatch):
+    """No test reads or writes the real settings or folders of the machine."""
+    monkeypatch.setenv(locations.CONFIG_DIR_VARIABLE, str(tmp_path / "config"))
+    for variable in (location.variable for location in locations.LOCATIONS):
+        monkeypatch.delenv(variable, raising=False)
+
+
+def open_dialog(qtbot, queue, plan=NVIDIA_PLAN, state=None, languages=(), **options) -> EngineSetupDialog:
+    dialog = EngineSetupDialog(queue, plan_reader=lambda: dict(plan), state_reader=lambda: state, languages=languages,
+                               **options)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitUntil(lambda: dialog.plan is not None, timeout=5000)
+    return dialog
+
+
+def feed(queue, job, *events: dict) -> None:
+    queue._consume(job, "".join(PREFIX + json.dumps(event) + "\n" for event in events), is_final=False)
+
+
+def run_download(queue, job, fraction: float) -> None:
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    steps = [{"id": "download-engine", "weight": 0.5}, {"id": "install-engine", "weight": 0.5}]
+    feed(queue, job, {"event": "plan", "steps": steps}, {"event": "start", "step": "download-engine"},
+         {"event": "progress", "step": "download-engine", "done": fraction * 100, "total": 100, "unit": "bytes",
+          "rate": None, "remaining": None})
+
+
+def test_the_window_says_the_card_and_the_sizes_and_starts_on_its_own(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    assert "NVIDIA GeForce RTX 3070" in dialog.message.text()
+    assert format_size(int(4.7 * GB)) in dialog.message.text() and format_size(int(7.2 * GB)) in dialog.message.text()
+    assert dialog.job is not None and dialog.job.arguments == ["install-engines", "--variant", "cuda"]
+    run_download(queue, dialog.job, 0.5)
+    assert dialog.progress.value() == pytest.approx(250, abs=2)
+
+
+def test_later_stops_the_download_and_closes(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    QTest.mouseClick(dialog.later_button, Qt.MouseButton.LeftButton)
+    assert job.status == JobStatus.CANCELLED
+    assert not dialog.isVisible()
+
+
+def test_hide_keeps_the_download_going_in_the_jobs_panel(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    QTest.mouseClick(dialog.hide_button, Qt.MouseButton.LeftButton)
+    assert not dialog.isVisible() and dialog.job.is_active
+
+
+def test_the_window_closes_by_itself_when_everything_downloaded(qtbot, queue, monkeypatch):
+    activated = []
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: activated.append(True))
+    dialog = open_dialog(qtbot, queue, state={"variant": "cuda", "backend": "cuda", "fallback_reason": "",
+                                              "failed_downloads": []})
+    run_download(queue, dialog.job, 1.0)
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert dialog.progress.value() == dialog.progress.maximum() and activated == [True]
+    assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Accepted
+
+
+def test_optional_downloads_that_failed_keep_the_window_open_and_are_named(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    failed = [{"kind": "addon", "name": "musescore", "code": "model-download"},
+              {"kind": "align", "name": "es", "code": "model-download"}]
+    dialog = open_dialog(qtbot, queue, state={"variant": "cuda", "backend": "cuda", "fallback_reason": "",
+                                              "failed_downloads": failed})
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert dialog.isVisible() and dialog.message.text() == "The AI engine is ready."
+    assert "MuseScore" in dialog.notice.text() and "Español" in dialog.notice.text() and dialog.notice.isVisible()
+    QTest.mouseClick(dialog.close_button, Qt.MouseButton.LeftButton)
+    assert not dialog.isVisible()
+
+
+def test_an_installed_engine_only_tops_up_what_is_missing_and_closes_by_itself(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    dialog = open_dialog(qtbot, queue, TOP_UP_PLAN, state={"variant": "cuda", "backend": "cuda", "fallback_reason": "",
+                                                           "failed_downloads": []}, languages=["es", "en"])
+    assert "still missing" in dialog.message.text() and format_size(int(5.5 * GB)) in dialog.message.text()
+    assert format_size(int(5.8 * GB)) in dialog.message.text()
+    assert dialog.job.arguments == ["install-engines", "--top-up", "--languages", "es,en"]
+    assert dialog.job.label == "Download the missing models"
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert not dialog.isVisible()
+
+
+def test_the_install_passes_the_interface_languages_to_the_step(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, languages=["es"])
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda", "--languages", "es"]
+
+
+def test_the_interface_languages_follow_the_setting_and_the_system(monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.i18n, "system_ui_languages", lambda: ["fr_FR"])
+    assert engine_setup_dialog.interface_languages("de") == ["de"]
+    assert engine_setup_dialog.interface_languages("system")[-1] == "fr_FR"
+
+
+def test_a_card_that_does_not_answer_ends_on_the_processor_with_a_notice(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    state = {"variant": "cpu", "backend": "cpu", "gpu_name": "NVIDIA GeForce RTX 3070",
+             "fallback_reason": "check-failed"}
+    dialog = open_dialog(qtbot, queue, state=state)
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert "NVIDIA GeForce RTX 3070" in dialog.notice.text() and "processor" in dialog.notice.text()
+    assert dialog.notice.isVisible()
+
+
+def test_an_old_driver_is_announced_before_downloading_the_processor_engine(qtbot, queue):
+    plan = {**NVIDIA_PLAN, "variant": "cpu", "backend": "cpu", "fallback_reason": "old-driver"}
+    dialog = open_dialog(qtbot, queue, plan)
+    assert "processor" in dialog.message.text() and "driver is too old" in dialog.notice.text()
+    assert dialog.job.arguments[-1] == "cpu"
+
+
+def test_a_failed_download_shows_the_error_and_try_again_queues_it_again(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    first = dialog.job
+    run_download(queue, first, 0.2)
+    feed(queue, first, {"event": "fail", "step": "download-engine", "error": {
+        "code": "model-download", "params": {"name": "torch.whl", "url": "https://x"}, "detail": "timeout"}})
+    first.error = first.failed_step.error
+    queue._finish(first, JobStatus.FAILED, exit_code=1)
+    assert "torch.whl" in dialog.message.text()
+    assert dialog.retry_button.isVisible()
+    QTest.mouseClick(dialog.retry_button, Qt.MouseButton.LeftButton)
+    assert dialog.job is not first and dialog.job.status == JobStatus.QUEUED
+    assert dialog.later_button.isVisible() and not dialog.retry_button.isVisible()
+
+
+def test_without_disk_space_it_does_not_start(qtbot, queue):
+    plan = {**NVIDIA_PLAN, "free_bytes": 2 * GB, "has_space": False}
+    dialog = open_dialog(qtbot, queue, plan)
+    assert dialog.job is None and not queue.jobs
+    assert format_size(2 * GB) in dialog.notice.text()
+    assert dialog.close_button.isVisible() and not dialog.later_button.isVisible()
+
+
+def test_the_window_says_what_is_downloading_the_bytes_the_speed_and_the_time_left(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    assert not dialog.detail.isVisible()
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    steps = [{"id": "download-engine", "weight": 0.5}, {"id": "install-engine", "weight": 0.5}]
+    feed(queue, job, {"event": "plan", "steps": steps}, {"event": "start", "step": "download-engine"},
+         {"event": "subject", "step": "download-engine", "kind": "downloads",
+          "items": ["torch-2.9.0-cp312-linux_x86_64.whl", "numpy-2.0-cp312-linux_x86_64.whl"]},
+         {"event": "progress", "step": "download-engine", "done": 2 * GB, "total": 4 * GB, "unit": "bytes",
+          "rate": 50_000_000.0, "remaining": 40.0})
+    text = dialog.detail.text()
+    assert dialog.detail.isVisible()
+    assert text.splitlines()[0].endswith("torch, numpy")
+    assert "/ 3.7 GB" in text and "MB/s" in text and "0:40 left" in text
+    feed(queue, job, {"event": "done", "step": "download-engine"}, {"event": "start", "step": "install-engine"})
+    assert "torch" not in dialog.detail.text() and "Install" in dialog.detail.text()
+
+
+def test_a_failed_job_shows_where_its_log_was_saved(qtbot, queue, tmp_path):
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    job.log_file = JobLogFile.create(tmp_path / "logs", "install-engines", datetime.now(), queue.clock)
+    run_download(queue, job, 0.2)
+    feed(queue, job, {"event": "fail", "step": "download-engine", "error": {
+        "code": "model-download", "params": {"name": "torch.whl", "url": "https://x"}, "detail": "timeout"}})
+    job.error = job.failed_step.error
+    queue._finish(job, JobStatus.FAILED, exit_code=1)
+    assert str(job.log_file.path) in dialog.notice.text() and dialog.notice.isVisible()
+    assert not dialog.detail.isVisible()
+    assert "failed" in job.log_file.path.read_text(encoding="utf-8")
+
+
+def test_the_install_job_keeps_its_log_on_disk_from_start_to_end_and_other_jobs_none(tmp_path):
+    created = idle_queue(logs_dir=lambda: tmp_path / "logs")
+    install = created.enqueue("Install", ["install-engines", "--variant", "cpu"], None, "install-engines")
+    other = created.enqueue("Other", ["fetch"], None, "fetch")
+    created._schedule()
+    assert other.log_file is None and install.log_file is not None
+    assert install.log_file.path.parent == tmp_path / "logs"
+    process = created._processes[install.id]
+    process.print_text("plain output\n" + PREFIX + json.dumps({"event": "plan", "steps": [
+        {"id": "download-engine", "weight": 1}]}) + "\n")
+    process.end(0)
+    text = install.log_file.path.read_text(encoding="utf-8")
+    assert "install-engines --variant cpu" in text and "plain output" in text and "done (exit code 0)" in text
+
+
+def test_advanced_hides_the_folders_until_clicked_and_saves_the_chosen_ones(qtbot, queue, tmp_path):
+    asked = []
+    chosen = {"Choose the projects folder": tmp_path / "songs", "Choose the temporary files folder": tmp_path / "temp"}
+
+    def pick(parent, caption, start):
+        asked.append(caption)
+        return chosen[caption]
+
+    dialog = open_dialog(qtbot, queue, folder_picker=pick)
+    assert dialog.advanced_button.isVisible() and not dialog.advanced_panel.isVisible()
+    assert dialog.job is not None, "the default path starts the download without touching Advanced"
+    QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
+    assert dialog.advanced_panel.isVisible()
+    changed = []
+    dialog.folders_changed.connect(lambda: changed.append(True))
+    QTest.mouseClick(dialog.library_button, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(dialog.cache_button, Qt.MouseButton.LeftButton)
+    assert asked == list(chosen) and len(changed) == 2
+    assert locations.library_dir() == tmp_path / "songs" and locations.resolve(locations.CACHE) == tmp_path / "temp"
+    assert dialog.library_edit.text() == str(tmp_path / "songs") and dialog.cache_edit.text() == str(tmp_path / "temp")
+    QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
+    assert not dialog.advanced_panel.isVisible()
+
+
+def test_a_cancelled_folder_picker_changes_nothing(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, folder_picker=lambda parent, caption, start: None)
+    QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(dialog.library_button, Qt.MouseButton.LeftButton)
+    assert not locations.config_file().exists()
+
+
+def test_advanced_is_not_offered_when_the_folders_were_already_chosen(qtbot, queue, tmp_path):
+    locations.update_configured_paths({locations.LIBRARY: tmp_path / "songs"})
+    dialog = open_dialog(qtbot, queue)
+    assert not dialog.advanced_button.isVisible()

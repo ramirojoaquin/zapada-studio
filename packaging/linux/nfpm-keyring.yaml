@@ -1,0 +1,19 @@
+# zapada-archive-keyring: the signing key and the APT source of the Zapada Studio repository, so that one
+# `apt install ./zapada-archive-keyring.deb` sets it up. Made by scripts/build-linux-repo.sh; KEYRING is the key in
+# binary form and SOURCES the .sources file.
+name: zapada-archive-keyring
+arch: all
+platform: linux
+version: 1.0.0
+section: misc
+priority: optional
+maintainer: Zapada Studio <noreply@zapada.studio>
+description: Signing key and APT source of the Zapada Studio repository
+homepage: https://zapada.studio
+license: GPL-3.0-or-later
+contents:
+  - src: ${KEYRING}
+    dst: /usr/share/keyrings/zapada-archive-keyring.gpg
+  - src: ${SOURCES}
+    dst: /etc/apt/sources.list.d/zapada.sources
+    type: config

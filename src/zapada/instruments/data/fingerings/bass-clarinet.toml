@@ -1,0 +1,24 @@
+# Fingering table: bass clarinet: the clarinet table plus the low Eb key.
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+extends = "clarinet"
+name = "Bass clarinet with low Eb"
+low = "Eb3"
+high = "C6"
+
+[[key]]
+id = "low-e-flat"
+name = "Low Eb (extension key)"
+x = 70
+y = 230
+
+[[fingering]]
+note = "Eb3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b", "low-e-flat"]
+doubt = "The low Eb key is played with the right thumb or with a little finger, depending on the model."

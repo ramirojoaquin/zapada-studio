@@ -1,0 +1,129 @@
+"""Key geometry: full mode and manual alignment."""
+import itertools
+
+import pytest
+
+from zapada.instruments.keyboard_geometry import (
+    GeometryError,
+    KeyGeometry,
+    ManualAlignment,
+    VideoRect,
+    build_geometry,
+    fit_video_rect,
+    is_black_key,
+)
+
+# Keyboard of a 1920 px video: center of A0 at 3.4 px and a step of 37.35 px per white key.
+MANUAL = ManualAlignment(-15.275 / 1920, (-15.275 + 52 * 37.35) / 1920)
+FULL_VIDEO = VideoRect(0, 0, 1920, 1080)
+
+
+def test_full_mode_fills_the_width_with_52_white_keys():
+    geometry = KeyGeometry.full(1040)
+    assert geometry.key(21).x == 0 and geometry.key(21).width == pytest.approx(20)
+    assert geometry.key(108).right == pytest.approx(1040)
+    whites = [geometry.key(p) for p in range(21, 109) if not is_black_key(p)]
+    assert len(whites) == 52
+    assert all(white.width == pytest.approx(20) for white in whites)
+    assert all(a.right == pytest.approx(b.x) for a, b in itertools.pairwise(whites))
+
+
+def test_black_keys_are_narrower_and_between_their_white_ones():
+    geometry = KeyGeometry.full(1040)
+    c_sharp = geometry.key(61)
+    assert c_sharp.is_black and c_sharp.width == pytest.approx(12)
+    assert geometry.key(60).right - 12 < c_sharp.x < geometry.key(60).right
+    assert c_sharp.right > geometry.key(61 + 1).x
+    assert not geometry.key(60).is_black
+
+
+def test_black_keys_have_different_offsets_within_their_group():
+    geometry = KeyGeometry.full(1040)
+    centers = [geometry.key(p).center - geometry.key(p - 1).right for p in (61, 63)]
+    assert centers[0] < 0 < centers[1]
+
+
+def test_manual_uses_center_and_step_of_the_references():
+    geometry = KeyGeometry.manual(1920, MANUAL, FULL_VIDEO)
+    la1 = geometry.key(33)
+    assert la1.center == pytest.approx(3.4 + 7 * 37.35)
+    assert la1.width == pytest.approx(37.35)
+    assert geometry.key(21).x == 0  # cropped: the center is at 3.4 px, the left half is outside
+    assert geometry.key(21).width == pytest.approx(3.4 + 37.35 / 2)
+
+
+def test_manual_scales_and_centers_the_video_with_bars():
+    rect = fit_video_rect(2000, 800, 1920, 1080)
+    assert rect.height == 800 and rect.width == pytest.approx(1422.2, abs=0.1)
+    geometry = KeyGeometry.manual(2000, MANUAL, rect)
+    zoom = rect.width / 1920
+    assert geometry.key(33).center == pytest.approx(rect.x + (3.4 + 7 * 37.35) * zoom)
+    assert geometry.key(33).width == pytest.approx(37.35 * zoom)
+
+
+def test_manual_crops_keys_outside_the_visible_area():
+    rect = VideoRect(0, 0, 1000, 562)
+    geometry = KeyGeometry.manual(900, MANUAL, rect)
+    assert not geometry.is_visible(108)
+    assert geometry.key(108).width == 0
+    assert geometry.key(100).right <= 900
+    assert all(0 <= key.x <= 900 and key.right <= 900 for key in geometry.keys())  # noqa: SIM118 (KeyGeometry is not a dict)
+
+
+def test_uncropped_edge_for_the_pullers():
+    geometry = KeyGeometry.manual(1920, MANUAL, FULL_VIDEO)
+    assert geometry.edge_position(21, "left") == pytest.approx(3.4 - 37.35 / 2)
+    assert geometry.edge_position(108, "right") == pytest.approx(3.4 + 51.5 * 37.35)
+
+
+def test_default_manual_alignment_covers_a0_to_c8():
+    alignment = ManualAlignment(0.1, 0.9)
+    geometry = KeyGeometry.manual(1000, alignment, VideoRect(0, 0, 1000, 562))
+    assert geometry.key(21).x == pytest.approx(100)
+    assert geometry.key(108).right == pytest.approx(900)
+    assert geometry.key(21).width == pytest.approx(800 / 52)
+
+
+def test_manual_alignment_with_chosen_keys():
+    # C4 (60) with left edge at 0.4 and C5 (72) with right edge at 0.6: 8 white keys occupy 0.2
+    alignment = ManualAlignment(0.4, 0.6, left_pitch=60, right_pitch=72)
+    geometry = KeyGeometry.manual(1000, alignment, VideoRect(0, 0, 1000, 562))
+    assert geometry.key(60).x == pytest.approx(400)
+    assert geometry.key(72).right == pytest.approx(600)
+    assert geometry.key(60).width == pytest.approx(25)
+
+
+def test_manual_alignment_roundtrip_and_validation():
+    alignment = ManualAlignment(0.1, 0.9, 60, 72)
+    assert ManualAlignment.from_dict(alignment.to_dict()) == alignment
+    with pytest.raises(GeometryError):
+        ManualAlignment(0.5, 0.4)
+    with pytest.raises(GeometryError):
+        ManualAlignment(0.1, 0.9, left_pitch=70, right_pitch=60)
+    with pytest.raises(GeometryError):
+        ManualAlignment.from_dict({"left_x": 0.1})
+    assert alignment.with_left(0.2).left_x == 0.2 and alignment.with_right(0.8).right_x == 0.8
+
+
+def test_pitch_at_prioritizes_black_keys_only_in_their_zone():
+    geometry = KeyGeometry.full(1040)
+    black = geometry.key(61)
+    assert geometry.pitch_at(black.center, in_black_zone=True) == 61
+    assert geometry.pitch_at(black.center, in_black_zone=False) in (60, 62)
+    assert geometry.pitch_at(-5) is None
+    assert geometry.pitch_at(2000) is None
+
+
+def test_build_geometry_falls_back_to_the_full_keyboard_without_references():
+    assert build_geometry("manual", 1920, None).mode == "full"
+    assert build_geometry("manual", 1920, MANUAL, FULL_VIDEO).mode == "manual"
+    assert build_geometry("full", 1920, MANUAL, FULL_VIDEO).mode == "full"
+    with pytest.raises(GeometryError):
+        build_geometry("aligned", 1920, None)
+
+
+def test_fit_video_rect_with_bars_on_the_sides_and_on_top():
+    wide = fit_video_rect(2400, 540, 1920, 1080)
+    assert wide.height == 540 and wide.x == pytest.approx((2400 - 960) / 2) and wide.y == 0
+    tall = fit_video_rect(960, 800, 1920, 1080)
+    assert tall.width == 960 and tall.y == pytest.approx((800 - 540) / 2)

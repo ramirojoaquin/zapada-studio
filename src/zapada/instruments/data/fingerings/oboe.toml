@@ -1,0 +1,279 @@
+# Fingering table: conservatory system oboe, from Bb3 to C6 written (the top end is left out).
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+name = "Conservatoire system oboe"
+low = "Bb3"
+high = "C6"
+register_keys = ["thumb-plate", "side-octave"]
+
+[[key]]
+id = "thumb-plate"
+name = "Thumb plate (first octave)"
+x = 22
+y = 40
+
+[[key]]
+id = "side-octave"
+name = "Side octave (second octave, left index finger)"
+x = 64
+y = 30
+
+[[key]]
+id = "lh1"
+name = "Left index finger (half hole)"
+x = 50
+y = 45
+
+[[key]]
+id = "lh2"
+name = "Left middle finger"
+x = 50
+y = 62
+
+[[key]]
+id = "lh3"
+name = "Left ring finger"
+x = 50
+y = 80
+
+[[key]]
+id = "g-sharp"
+name = "G# (left little finger)"
+x = 32
+y = 90
+
+[[key]]
+id = "lh-f"
+name = "Left F (left little finger)"
+x = 24
+y = 98
+
+[[key]]
+id = "lh-e-flat"
+name = "Left Eb (left little finger)"
+x = 32
+y = 106
+
+[[key]]
+id = "low-b"
+name = "Low B (left little finger)"
+x = 24
+y = 114
+
+[[key]]
+id = "low-b-flat"
+name = "Low Bb (left little finger)"
+x = 32
+y = 122
+
+[[key]]
+id = "rh1"
+name = "Right index finger"
+x = 50
+y = 130
+
+[[key]]
+id = "rh2"
+name = "Right middle finger"
+x = 50
+y = 148
+
+[[key]]
+id = "rh3"
+name = "Right ring finger"
+x = 50
+y = 166
+
+[[key]]
+id = "rh-e-flat"
+name = "Right Eb (right little finger)"
+x = 62
+y = 178
+
+[[key]]
+id = "low-c-sharp"
+name = "Low C# (right little finger)"
+x = 68
+y = 188
+
+[[key]]
+id = "low-c"
+name = "Low C (right little finger)"
+x = 62
+y = 196
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b-flat", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c-sharp"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-flat"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-flat"]
+alternate = true
+label = "Left Eb"
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
+label = "Forked F"
+doubt = "Forked F: with an F resonance key the right Eb key is not needed."
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
+alternate = true
+label = "Left F"
+doubt = "Left F: which right-hand fingers go down is still to be confirmed."
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh3"]
+doubt = "Whether it takes the right ring finger or the right middle finger is still to be confirmed."
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["lh1", "lh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "rh1"]
+doubt = "Some oboes have their own Bb key; the usual fingering is still to be confirmed."
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh2", "lh3"]
+doubt = "Which left-hand fingers go down is still to be confirmed."
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = []
+doubt = "Still to be confirmed; several oboes add resonance keys."
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3"]
+half = ["lh1"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-flat"]
+half = ["lh1"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh1", "rh3", "rh-e-flat"]
+label = "Forked F"
+doubt = "Forked F: with an F resonance key the right Eb key is not needed."
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh2", "rh3", "lh-f"]
+alternate = true
+label = "Left F"
+doubt = "Left F: which right-hand fingers go down is still to be confirmed."
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "rh3"]
+doubt = "Whether it takes the right ring finger or the right middle finger is still to be confirmed."
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["thumb-plate", "lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["side-octave", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["side-octave", "lh1", "rh1"]
+doubt = "Some oboes have their own Bb key; the usual fingering is still to be confirmed."
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["side-octave", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["side-octave", "lh2", "lh3"]
+doubt = "Which left-hand fingers go down is still to be confirmed."

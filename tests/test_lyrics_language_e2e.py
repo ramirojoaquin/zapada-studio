@@ -1,0 +1,128 @@
+"""Language of the lyrics in the Work panel with real clicks: on a band work with lyrics detected
+in Spanish, choosing another language saves it in work.json and leaves the lyrics stage outdated in the jobs panel;
+going back to the detected language leaves it done, and the right click goes back to "Detect automatically".
+
+The player of the mix is a double (tests/mix_player_double.py): nothing opens a sound device."""
+from __future__ import annotations
+
+import functools
+import json
+from pathlib import Path
+
+import pytest
+from mix_player_double import FakeMixPlayer
+from mix_work import make_mix_work, write_tone
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtGui import QContextMenuEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QComboBox, QWidget
+from ui_clicks import click
+
+from zapada.app import main_window
+from zapada.app.i18n import install_language
+from zapada.app.settings import AppSettings
+from zapada.app.work.lyrics_language import LANGUAGE_NAMES, has_word_alignment, language_name, ordered_languages
+from zapada.app.work.work_view import WorkView
+from zapada.lyrics.align_models import ALIGN_MODELS
+from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, LyricsHeader, build_lyrics_document, write_lyrics_document
+from zapada.lyrics.language import WHISPER_LANGUAGES
+from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
+LEFT = Qt.MouseButton.LeftButton
+SECONDS = 4.0
+
+
+@pytest.fixture
+def window(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(main_window, "WorkView",
+                        functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    yield window
+    window.work_view.shutdown()
+
+
+def make_band_work_with_spanish_lyrics(root: Path) -> WorkPaths:
+    """Separated band work, with a lead voice and lyrics Whisper detected in Spanish."""
+    paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
+    write_tone(paths.audio_file, 220.0, SECONDS)
+    header = LyricsHeader("es", "detected", 0.577, "large-v3", "int8_float16", SECONDS)
+    word = {"text": "Hola", "start": 1.0, "end": 1.4, "score": 0.9, "chars": []}
+    write_lyrics_document(paths.lyrics_file, build_lyrics_document(
+        [word], header, "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"))
+    return paths
+
+
+def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
+    """Opens the list with a click, moves with the arrows (they skip the separators) and chooses with Enter."""
+    click(combo)
+    popup = combo.view()
+    assert popup.isVisible()
+    target = combo.findData(value)
+    key = Qt.Key.Key_Down if target > combo.currentIndex() else Qt.Key.Key_Up
+    for _ in range(combo.count()):
+        if popup.currentIndex().row() == target:
+            break
+        QTest.keyClick(popup, key)
+    QTest.keyClick(popup, Qt.Key.Key_Return)
+    qtbot.waitUntil(lambda: combo.currentData() == value)
+
+
+def right_click(widget: QWidget) -> None:
+    center = widget.rect().center()
+    QApplication.sendEvent(widget, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, center,
+                                                     widget.mapToGlobal(center)))
+
+
+def fixed_language(paths: WorkPaths) -> str | None:
+    return json.loads(paths.work_file.read_text(encoding="utf-8")).get(LYRICS_LANGUAGE_KEY)
+
+
+def test_choosing_the_lyrics_language_leaves_them_outdated_in_jobs(qtbot, window, tmp_path):
+    paths = make_band_work_with_spanish_lyrics(tmp_path / "work")
+    window.open_work(paths.root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    view = window.work_view
+    view.sidebar.show_page("work")
+    section = view.actions_panel.lyrics_language
+    assert section.isVisible()
+    assert section.combo.currentText() == "Detect automatically"
+    assert section.status.text() == f"Current lyrics: {language_name('es')}, detected (58 % sure)"
+    assert section.combo.itemText(section.combo.findData("hr")).endswith("(verses only)")
+    assert not section.combo.itemText(section.combo.findData("en")).endswith("(verses only)")
+    window.jobs_dock.show()
+    row = window.jobs_panel.pipeline_view.rows["lyrics"]
+    assert row.status.text().startswith("Done ")
+
+    choose_in_combo(qtbot, section.combo, "en")
+    assert fixed_language(paths) == "en"
+    assert row.status.text() == "Outdated: the lyrics language changed"
+    assert "Redo Lyrics in the Jobs panel" in section.status.text()
+
+    # Fixing the same language that was detected does not force a redo.
+    choose_in_combo(qtbot, section.combo, "es")
+    assert fixed_language(paths) == "es"
+    assert row.status.text().startswith("Done ")
+    assert "Redo" not in section.status.text()
+
+    right_click(section.combo)
+    assert section.combo.currentText() == "Detect automatically"
+    assert fixed_language(paths) is None
+    assert row.status.text().startswith("Done ")
+
+
+def test_each_whisper_language_has_a_name_and_the_aligned_ones_go_first():
+    assert set(LANGUAGE_NAMES) == set(WHISPER_LANGUAGES) and len(WHISPER_LANGUAGES) == 100
+    ordered = ordered_languages()
+    aligned = [code for code in ordered if has_word_alignment(code)]
+    assert ordered[:len(aligned)] == aligned and len(aligned) == len(ALIGN_MODELS)
+    install_language("es")
+    assert language_name("es") == "Español" and language_name("ar") == "Árabe"
+    names = [language_name(code) for code in ordered_languages()[:len(aligned)]]
+    assert names.index("Alemán") < names.index("Árabe") < names.index("Catalán")

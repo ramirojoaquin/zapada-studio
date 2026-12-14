@@ -1,0 +1,280 @@
+"""Lyrics editor with real clicks: choose a line, correct its text, drag the line, an edge and a word on the
+time strip, join and split lines, ask to align one again, undo (button and Ctrl+Z), the palette and that the
+corrections stay when the work opens again.
+
+Nothing runs the engine: `runner.run_stage` is recorded. The player of the mix is a double."""
+from __future__ import annotations
+
+import functools
+import json
+from pathlib import Path
+
+import pytest
+from mix_player_double import FakeMixPlayer
+from mix_work import make_mix_work, write_tone
+from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QWidget
+
+from zapada.app import main_window
+from zapada.app.settings import AppSettings
+from zapada.app.work.work_view import WorkView
+from zapada.lyrics.document import LyricsHeader, build_lyrics_document, write_lyrics_document
+from zapada.lyrics.editing import verse_text
+from zapada.works.work import WorkPaths
+
+pytestmark = pytest.mark.usefixtures("process_pool", "english")
+
+LEFT = Qt.MouseButton.LeftButton
+NO_MODIFIER = Qt.KeyboardModifier.NoModifier
+SECONDS = 30.0
+VERSE_TEXTS = ["Hello world cruel today.", "Sing the voice of the sea.", "Everything begins again."]
+VERSE_STARTS = [1.0, 8.0, 15.0]
+
+
+@pytest.fixture
+def window(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(main_window, "WorkView",
+                        functools.partial(WorkView, mix_player_factory=lambda parent: FakeMixPlayer(parent)))
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    window = main_window.MainWindow(settings)
+    qtbot.addWidget(window)
+    window.resize(1600, 1000)
+    window.show()
+    assert QTest.qWaitForWindowActive(window)
+    yield window
+    window.work_view.shutdown()
+
+
+class Enqueued:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, tuple[str, ...]]] = []
+
+    def run_stage(self, _root, stage, score_file=None, extra_arguments=(), is_forced_cpu=False):
+        self.calls.append((stage, tuple(extra_arguments)))
+        return object()
+
+
+def make_work(root: Path) -> WorkPaths:
+    """Band work with Whisper lyrics of 3 lines of 5 words, separated by long pauses."""
+    paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
+    write_tone(paths.audio_file, 220.0, SECONDS)
+    words = []
+    for text, start in zip(VERSE_TEXTS, VERSE_STARTS, strict=True):
+        for index, word in enumerate(text.split()):
+            words.append({"text": word, "start": start + index * 0.6, "end": start + index * 0.6 + 0.5, "score": 0.9,
+                          "chars": []})
+    header = LyricsHeader("es", "detected", 0.9, "large-v3", "int8_float16", SECONDS)
+    write_lyrics_document(paths.lyrics_file, build_lyrics_document(
+        words, header, "jonatasgrosman/wav2vec2-large-xlsr-53-spanish"))
+    return paths
+
+
+def click(widget: QWidget, position: QPoint | None = None) -> None:
+    QApplication.processEvents()
+    assert widget.isVisible() and widget.isEnabled(), widget
+    QTest.mouseClick(widget, LEFT, NO_MODIFIER, position or widget.rect().center())
+
+
+def open_editor(qtbot, window, paths: WorkPaths, monkeypatch):
+    window.open_work(paths.root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    view = window.work_view
+    view.sidebar.show_page("work")
+    enqueued = Enqueued()
+    monkeypatch.setattr(view.runner, "run_stage", enqueued.run_stage)
+    view.task_requested.disconnect(window.tasks.start_task)
+    view.task_requested.connect(lambda request: request.enqueue())
+    click(view.actions_panel.lyrics_source.edit_button)
+    editor = view.lyrics_editor
+    assert editor is not None and editor.isVisible()
+    return view, editor, enqueued
+
+
+def drag(widget: QWidget, start: QPointF, delta_x: float) -> None:
+    """Grabs at `start`, moves `delta_x` pixels with the button pressed and releases."""
+    origin = start.toPoint()
+    QTest.mousePress(widget, LEFT, NO_MODIFIER, origin)
+    for step in range(1, 5):
+        QTest.mouseMove(widget, origin + QPoint(round(delta_x * step / 4), 0))
+    QTest.mouseRelease(widget, LEFT, NO_MODIFIER, origin + QPoint(round(delta_x), 0))
+
+
+def stored_verses(paths: WorkPaths) -> list[dict]:
+    return json.loads(paths.lyrics_file.read_text(encoding="utf-8"))["verses"]
+
+
+def stored_texts(paths: WorkPaths) -> list[str]:
+    return [verse_text(verse) for verse in stored_verses(paths)]
+
+
+def select_row(editor, row: int) -> None:
+    rect = editor.verse_list.visualItemRect(editor.verse_list.item(row))
+    QTest.mouseClick(editor.verse_list.viewport(), LEFT, NO_MODIFIER, rect.center())
+    assert editor.verse_list.currentRow() == row
+
+
+def type_text(editor, text: str) -> None:
+    editor.text_edit.selectAll()
+    QTest.keyClicks(editor.text_edit, text)
+    QTest.keyClick(editor.text_edit, Qt.Key.Key_Return)
+
+
+def test_the_editor_shows_the_lines_and_opens_with_the_first(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    assert editor.verse_list.count() == 3 and editor.verse_list.currentRow() == 0
+    assert editor.text_edit.text() == VERSE_TEXTS[0]
+    assert not editor.undo_button.isEnabled() and editor.merge_button.isEnabled()
+    select_row(editor, 2)
+    assert editor.text_edit.text().startswith("Everything") and not editor.merge_button.isEnabled()
+
+
+def test_correcting_the_text_saves_it_marks_the_lyrics_corrected_and_undoes(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    select_row(editor, 1)
+    before = stored_texts(paths)[1]
+    type_text(editor, "Sing the voice of the sky")
+    assert stored_texts(paths)[1] == "Sing the voice of the sky"
+    assert json.loads(paths.lyrics_file.read_text(encoding="utf-8"))["is_edited"] is True
+    assert "Corrected by hand" in view.actions_panel.lyrics_source.status.text()
+    click(editor.undo_button)
+    assert stored_texts(paths)[1] == before and not editor.undo_button.isEnabled()
+
+
+def test_dragging_the_line_an_edge_and_a_word_moves_the_times(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    select_row(editor, 1)
+    timeline = editor.timeline
+    start, end = editor.session.verse_span(1)
+
+    # The whole line: grabbed by its row and moved right.
+    rect = timeline.verse_rect()
+    drag(timeline, QPointF(rect.center().x(), rect.center().y()), 60)
+    moved_start, moved_end = editor.session.verse_span(1)
+    assert moved_start > start + 0.3 and moved_end - moved_start == pytest.approx(end - start, abs=0.01)
+    assert stored_verses(paths)[1]["start"] == pytest.approx(moved_start)
+
+    # The right edge: grabbed by its end and the line shrinks.
+    rect = timeline.verse_rect()
+    drag(timeline, QPointF(rect.right() - 1, rect.center().y()), -40)
+    resized_start, resized_end = editor.session.verse_span(1)
+    assert resized_start == pytest.approx(moved_start, abs=0.01) and resized_end < moved_end - 0.2
+
+    # A word: grabbed on its row.
+    word_before = editor.session.verses[1]["words"][2]["start"]
+    rect = timeline.word_rect(2)
+    drag(timeline, QPointF(rect.center().x(), rect.center().y()), 25)
+    assert editor.session.verses[1]["words"][2]["start"] > word_before + 0.1
+    assert stored_verses(paths)[1]["words"][2]["start"] == pytest.approx(
+        editor.session.verses[1]["words"][2]["start"])
+
+
+def test_undo_with_the_button_and_ctrl_z_reverts_each_drag(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    timeline = editor.timeline
+    original = editor.session.verse_span(0)
+    rect = timeline.verse_rect()
+    drag(timeline, QPointF(rect.center().x(), rect.center().y()), 50)
+    rect = timeline.verse_rect()
+    drag(timeline, QPointF(rect.center().x(), rect.center().y()), 50)
+    twice = editor.session.verse_span(0)
+    assert twice[0] > original[0]
+    click(editor.undo_button)
+    once = editor.session.verse_span(0)
+    assert original[0] < once[0] < twice[0]
+    editor.activateWindow()
+    QTest.keyClick(editor, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    assert editor.session.verse_span(0) == pytest.approx(original)
+    assert stored_verses(paths)[0]["start"] == pytest.approx(original[0])
+
+
+def test_joining_and_splitting_lines(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    click(editor.merge_button)
+    assert len(stored_verses(paths)) == 2
+    assert stored_texts(paths)[0] == f"{VERSE_TEXTS[0]} {VERSE_TEXTS[1]}"
+    assert editor.verse_list.count() == 2
+
+    editor.text_edit.setCursorPosition(len("Hello world "))
+    click(editor.split_button)
+    assert stored_texts(paths)[:2] == ["Hello world", "cruel today. Sing the voice of the sea."]
+    click(editor.undo_button)
+    click(editor.undo_button)
+    assert stored_texts(paths) == VERSE_TEXTS
+
+
+def test_realigning_a_line_queues_the_engine_with_its_index(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    select_row(editor, 2)
+    click(editor.realign_button)
+    assert enqueued.calls == [("lyrics", ("--realign-verse", "2"))]
+
+
+def test_changing_the_text_marks_the_line_to_align(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    _view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    type_text(editor, "A totally different phrase as always")
+    assert stored_verses(paths)[0]["needs_realign"] is True
+    assert editor.verse_list.item(0).text().endswith("*")
+    assert "realign" in editor.status.text()
+
+
+def test_corrections_stay_after_closing_the_editor_and_reopening_the_work(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    view, editor, _enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    select_row(editor, 2)
+    type_text(editor, "Everything is born again")
+    click(editor.close_button)
+    qtbot.waitUntil(lambda: view.lyrics_editor is None)
+
+    window.open_work(paths.root)
+    qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    reopened = window.work_view
+    reopened.sidebar.show_page("work")
+    assert "Corrected by hand" in reopened.actions_panel.lyrics_source.status.text()
+    click(reopened.actions_panel.lyrics_source.edit_button)
+    assert reopened.lyrics_editor.verse_list.count() == 3
+    select_row(reopened.lyrics_editor, 2)
+    assert reopened.lyrics_editor.text_edit.text() == "Everything is born again"
+    assert [verse_text(verse) for verse in reopened.lyrics_editor.session.verses][:2] == VERSE_TEXTS[:2]
+
+
+def test_the_palette_offers_undo_and_align_with_the_editor_open(qtbot, window, tmp_path, monkeypatch):
+    paths = make_work(tmp_path / "work")
+    view, editor, enqueued = open_editor(qtbot, window, paths, monkeypatch)
+    commands = {command.command_id: command for command in view.lyrics_palette_commands()}
+    assert {"lyrics:search", "lyrics:paste", "lyrics:file", "lyrics:whisper", "lyrics:edit", "lyrics:undo",
+            "lyrics:realign"} == set(commands)
+    commands["lyrics:realign"].run()
+    assert enqueued.calls == [("lyrics", ("--realign-verse", "0"))]
+    rect = editor.timeline.verse_rect()
+    drag(editor.timeline, QPointF(rect.center().x(), rect.center().y()), 50)
+    assert editor.undo_button.isEnabled()
+    commands["lyrics:undo"].run()
+    assert not editor.undo_button.isEnabled()
+    click(editor.close_button)
+    qtbot.waitUntil(lambda: view.lyrics_editor is None)
+    assert "lyrics:undo" not in {command.command_id for command in view.lyrics_palette_commands()}
+
+
+def test_the_editor_closes_with_its_work(qtbot, window, tmp_path, monkeypatch):
+    first = make_work(tmp_path / "first")
+    second = make_work(tmp_path / "second")
+    view, editor, enqueued = open_editor(qtbot, window, first, monkeypatch)
+    window.open_work(second.root)
+    qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
+    assert view.lyrics_editor is None
+    assert not editor.isVisible()
+    assert enqueued.calls == []
+
+    view.sidebar.show_page("work")
+    click(view.actions_panel.lyrics_source.edit_button)
+    assert view.lyrics_editor is not None
+    window.show_library()
+    assert view.lyrics_editor is None

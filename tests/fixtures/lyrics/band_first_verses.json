@@ -1,0 +1,1111 @@
+{
+  "version": 1,
+  "language": "es",
+  "language_source": "detected",
+  "language_confidence": 0.577,
+  "model": "large-v3",
+  "compute_type": "int8_float16",
+  "duration_seconds": 306.5,
+  "verses": [
+    {
+      "start": 36.253,
+      "end": 46.604,
+      "words": [
+        {
+          "text": "Ta",
+          "start": 36.253,
+          "end": 36.393,
+          "score": 0.653,
+          "syllables": [
+            {
+              "text": "Ta",
+              "start": 36.253,
+              "end": 36.413,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "lama",
+          "start": 36.413,
+          "end": 36.854,
+          "score": 0.774,
+          "syllables": [
+            {
+              "text": "la",
+              "start": 36.413,
+              "end": 36.574,
+              "interpolated": false
+            },
+            {
+              "text": "ma",
+              "start": 36.574,
+              "end": 36.874,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ran",
+          "start": 36.874,
+          "end": 37.314,
+          "score": 0.747,
+          "syllables": [
+            {
+              "text": "ran",
+              "start": 36.874,
+              "end": 37.394,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "basan,",
+          "start": 37.394,
+          "end": 38.015,
+          "score": 0.821,
+          "syllables": [
+            {
+              "text": "ba",
+              "start": 37.394,
+              "end": 37.675,
+              "interpolated": false
+            },
+            {
+              "text": "san,",
+              "start": 37.675,
+              "end": 38.636,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "nama",
+          "start": 38.636,
+          "end": 39.036,
+          "score": 0.908,
+          "syllables": [
+            {
+              "text": "na",
+              "start": 38.636,
+              "end": 38.776,
+              "interpolated": false
+            },
+            {
+              "text": "ma",
+              "start": 38.776,
+              "end": 39.196,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "kadan",
+          "start": 39.196,
+          "end": 39.517,
+          "score": 0.807,
+          "syllables": [
+            {
+              "text": "ka",
+              "start": 39.196,
+              "end": 39.256,
+              "interpolated": false
+            },
+            {
+              "text": "dan",
+              "start": 39.256,
+              "end": 39.697,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "fa",
+          "start": 39.697,
+          "end": 39.897,
+          "score": 0.921,
+          "syllables": [
+            {
+              "text": "fa",
+              "start": 39.697,
+              "end": 39.957,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "zan",
+          "start": 39.957,
+          "end": 40.217,
+          "score": 0.687,
+          "syllables": [
+            {
+              "text": "zan",
+              "start": 39.957,
+              "end": 40.338,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "basan.",
+          "start": 40.338,
+          "end": 46.604,
+          "score": 0.827,
+          "syllables": [
+            {
+              "text": "ba",
+              "start": 40.338,
+              "end": 40.618,
+              "interpolated": false
+            },
+            {
+              "text": "san.",
+              "start": 40.618,
+              "end": 46.604,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 46.644,
+      "end": 51.79,
+      "words": [
+        {
+          "text": "Pahava",
+          "start": 46.644,
+          "end": 47.265,
+          "score": 0.9,
+          "syllables": [
+            {
+              "text": "Pa",
+              "start": 46.644,
+              "end": 46.804,
+              "interpolated": false
+            },
+            {
+              "text": "ha",
+              "start": 46.804,
+              "end": 46.985,
+              "interpolated": false
+            },
+            {
+              "text": "va",
+              "start": 46.985,
+              "end": 47.385,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ga",
+          "start": 47.385,
+          "end": 47.465,
+          "score": 0.881,
+          "syllables": [
+            {
+              "text": "ga",
+              "start": 47.385,
+              "end": 47.565,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "jaka,",
+          "start": 47.565,
+          "end": 48.446,
+          "score": 0.771,
+          "syllables": [
+            {
+              "text": "ja",
+              "start": 47.565,
+              "end": 47.986,
+              "interpolated": false
+            },
+            {
+              "text": "ka,",
+              "start": 47.986,
+              "end": 49.267,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ha",
+          "start": 49.267,
+          "end": 49.367,
+          "score": 0.889,
+          "syllables": [
+            {
+              "text": "ha",
+              "start": 49.267,
+              "end": 49.467,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "pate",
+          "start": 49.467,
+          "end": 49.808,
+          "score": 0.983,
+          "syllables": [
+            {
+              "text": "pa",
+              "start": 49.467,
+              "end": 49.687,
+              "interpolated": false
+            },
+            {
+              "text": "te",
+              "start": 49.687,
+              "end": 49.828,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "va",
+          "start": 49.828,
+          "end": 49.868,
+          "score": 0.002,
+          "syllables": [
+            {
+              "text": "va",
+              "start": 49.828,
+              "end": 50.208,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "le",
+          "start": 50.208,
+          "end": 50.468,
+          "score": 0.541,
+          "syllables": [
+            {
+              "text": "le",
+              "start": 50.208,
+              "end": 50.648,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "fa",
+          "start": 50.648,
+          "end": 50.769,
+          "score": 0.988,
+          "syllables": [
+            {
+              "text": "fa",
+              "start": 50.648,
+              "end": 50.889,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "mereva.",
+          "start": 50.889,
+          "end": 51.79,
+          "score": 0.766,
+          "syllables": [
+            {
+              "text": "me",
+              "start": 50.889,
+              "end": 51.229,
+              "interpolated": false
+            },
+            {
+              "text": "re",
+              "start": 51.229,
+              "end": 51.71,
+              "interpolated": false
+            },
+            {
+              "text": "va.",
+              "start": 51.71,
+              "end": 51.83,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 56.271,
+      "end": 58.212,
+      "words": [
+        {
+          "text": "Be",
+          "start": 56.271,
+          "end": 56.331,
+          "score": 0.808,
+          "syllables": [
+            {
+              "text": "Be",
+              "start": 56.271,
+              "end": 56.391,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "va",
+          "start": 56.391,
+          "end": 56.471,
+          "score": 0.686,
+          "syllables": [
+            {
+              "text": "va",
+              "start": 56.391,
+              "end": 56.531,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "sé",
+          "start": 56.531,
+          "end": 56.651,
+          "score": 0.637,
+          "syllables": [
+            {
+              "text": "sé",
+              "start": 56.531,
+              "end": 56.671,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "nenken",
+          "start": 56.671,
+          "end": 56.992,
+          "score": 0.589,
+          "syllables": [
+            {
+              "text": "nen",
+              "start": 56.671,
+              "end": 56.911,
+              "interpolated": false
+            },
+            {
+              "text": "ken",
+              "start": 56.911,
+              "end": 57.052,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "haden,",
+          "start": 57.052,
+          "end": 57.452,
+          "score": 0.796,
+          "syllables": [
+            {
+              "text": "ha",
+              "start": 57.052,
+              "end": 57.212,
+              "interpolated": false
+            },
+            {
+              "text": "den,",
+              "start": 57.212,
+              "end": 57.492,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "fen",
+          "start": 57.492,
+          "end": 57.572,
+          "score": 0.194,
+          "syllables": [
+            {
+              "text": "fen",
+              "start": 57.492,
+              "end": 57.592,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "haze.",
+          "start": 57.592,
+          "end": 58.212,
+          "score": 0.724,
+          "syllables": [
+            {
+              "text": "ha",
+              "start": 57.592,
+              "end": 57.912,
+              "interpolated": false
+            },
+            {
+              "text": "ze.",
+              "start": 57.912,
+              "end": 58.212,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 58.993,
+      "end": 65.877,
+      "words": [
+        {
+          "text": "Pe",
+          "start": 58.993,
+          "end": 59.053,
+          "score": 0.715,
+          "syllables": [
+            {
+              "text": "Pe",
+              "start": 58.993,
+              "end": 59.093,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "he",
+          "start": 59.093,
+          "end": 59.213,
+          "score": 0.89,
+          "syllables": [
+            {
+              "text": "he",
+              "start": 59.093,
+              "end": 59.273,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ve",
+          "start": 59.273,
+          "end": 59.393,
+          "score": 0.91,
+          "syllables": [
+            {
+              "text": "ve",
+              "start": 59.273,
+              "end": 59.473,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "genme",
+          "start": 59.473,
+          "end": 59.773,
+          "score": 0.87,
+          "syllables": [
+            {
+              "text": "gen",
+              "start": 59.473,
+              "end": 59.653,
+              "interpolated": false
+            },
+            {
+              "text": "me",
+              "start": 59.653,
+              "end": 59.913,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "jentin",
+          "start": 59.913,
+          "end": 60.494,
+          "score": 0.954,
+          "syllables": [
+            {
+              "text": "jen",
+              "start": 59.913,
+              "end": 60.214,
+              "interpolated": false
+            },
+            {
+              "text": "tin",
+              "start": 60.214,
+              "end": 60.554,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ta",
+          "start": 60.554,
+          "end": 60.614,
+          "score": 0.956,
+          "syllables": [
+            {
+              "text": "ta",
+              "start": 60.554,
+              "end": 60.674,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "linminrin",
+          "start": 60.674,
+          "end": 61.094,
+          "score": 0.926,
+          "syllables": [
+            {
+              "text": "lin",
+              "start": 60.674,
+              "end": 60.774,
+              "interpolated": false
+            },
+            {
+              "text": "min",
+              "start": 60.774,
+              "end": 60.914,
+              "interpolated": false
+            },
+            {
+              "text": "rin",
+              "start": 60.914,
+              "end": 61.314,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "pabisini,",
+          "start": 61.314,
+          "end": 62.295,
+          "score": 0.847,
+          "syllables": [
+            {
+              "text": "pa",
+              "start": 61.314,
+              "end": 61.414,
+              "interpolated": false
+            },
+            {
+              "text": "bi",
+              "start": 61.414,
+              "end": 61.654,
+              "interpolated": false
+            },
+            {
+              "text": "si",
+              "start": 61.654,
+              "end": 61.895,
+              "interpolated": false
+            },
+            {
+              "text": "ni,",
+              "start": 61.895,
+              "end": 62.675,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "pabisini,",
+          "start": 62.675,
+          "end": 63.716,
+          "score": 0.855,
+          "syllables": [
+            {
+              "text": "pa",
+              "start": 62.675,
+              "end": 62.775,
+              "interpolated": false
+            },
+            {
+              "text": "bi",
+              "start": 62.775,
+              "end": 63.035,
+              "interpolated": false
+            },
+            {
+              "text": "si",
+              "start": 63.035,
+              "end": 63.255,
+              "interpolated": false
+            },
+            {
+              "text": "ni,",
+              "start": 63.255,
+              "end": 64.096,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "kidi",
+          "start": 64.096,
+          "end": 64.536,
+          "score": 0.925,
+          "syllables": [
+            {
+              "text": "ki",
+              "start": 64.096,
+              "end": 64.396,
+              "interpolated": false
+            },
+            {
+              "text": "di",
+              "start": 64.396,
+              "end": 64.636,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "kafin",
+          "start": 64.636,
+          "end": 65.157,
+          "score": 0.987,
+          "syllables": [
+            {
+              "text": "ka",
+              "start": 64.636,
+              "end": 64.937,
+              "interpolated": false
+            },
+            {
+              "text": "fin",
+              "start": 64.937,
+              "end": 65.257,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "zí.",
+          "start": 65.257,
+          "end": 65.877,
+          "score": 0.872,
+          "syllables": [
+            {
+              "text": "zí.",
+              "start": 65.257,
+              "end": 65.877,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 66.978,
+      "end": 68.979,
+      "words": [
+        {
+          "text": "Be",
+          "start": 66.978,
+          "end": 67.018,
+          "score": 0.717,
+          "syllables": [
+            {
+              "text": "Be",
+              "start": 66.978,
+              "end": 67.058,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "va",
+          "start": 67.058,
+          "end": 67.178,
+          "score": 0.732,
+          "syllables": [
+            {
+              "text": "va",
+              "start": 67.058,
+              "end": 67.238,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "sé",
+          "start": 67.238,
+          "end": 67.318,
+          "score": 0.732,
+          "syllables": [
+            {
+              "text": "sé",
+              "start": 67.238,
+              "end": 67.378,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "nenken",
+          "start": 67.378,
+          "end": 67.698,
+          "score": 0.672,
+          "syllables": [
+            {
+              "text": "nen",
+              "start": 67.378,
+              "end": 67.558,
+              "interpolated": false
+            },
+            {
+              "text": "ken",
+              "start": 67.558,
+              "end": 67.718,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "tapin,",
+          "start": 67.718,
+          "end": 68.159,
+          "score": 0.691,
+          "syllables": [
+            {
+              "text": "ta",
+              "start": 67.718,
+              "end": 67.918,
+              "interpolated": false
+            },
+            {
+              "text": "pin,",
+              "start": 67.918,
+              "end": 68.179,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "fen",
+          "start": 68.179,
+          "end": 68.279,
+          "score": 0.282,
+          "syllables": [
+            {
+              "text": "fen",
+              "start": 68.179,
+              "end": 68.339,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "tahi.",
+          "start": 68.339,
+          "end": 68.979,
+          "score": 0.832,
+          "syllables": [
+            {
+              "text": "ta",
+              "start": 68.339,
+              "end": 68.579,
+              "interpolated": false
+            },
+            {
+              "text": "hi.",
+              "start": 68.579,
+              "end": 68.979,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 69.599,
+      "end": 75.964,
+      "words": [
+        {
+          "text": "Ve",
+          "start": 69.599,
+          "end": 69.7,
+          "score": 0.906,
+          "syllables": [
+            {
+              "text": "Ve",
+              "start": 69.599,
+              "end": 69.76,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "vite",
+          "start": 69.76,
+          "end": 70.1,
+          "score": 0.824,
+          "syllables": [
+            {
+              "text": "vi",
+              "start": 69.76,
+              "end": 69.92,
+              "interpolated": false
+            },
+            {
+              "text": "te",
+              "start": 69.92,
+              "end": 70.2,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "gijinhatonlon,",
+          "start": 70.2,
+          "end": 71.601,
+          "score": 0.743,
+          "syllables": [
+            {
+              "text": "gi",
+              "start": 70.2,
+              "end": 70.32,
+              "interpolated": false
+            },
+            {
+              "text": "jin",
+              "start": 70.32,
+              "end": 70.62,
+              "interpolated": false
+            },
+            {
+              "text": "ha",
+              "start": 70.62,
+              "end": 70.9,
+              "interpolated": false
+            },
+            {
+              "text": "ton",
+              "start": 70.9,
+              "end": 71.221,
+              "interpolated": false
+            },
+            {
+              "text": "lon,",
+              "start": 71.221,
+              "end": 71.981,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "pahakimon,",
+          "start": 71.981,
+          "end": 72.942,
+          "score": 0.871,
+          "syllables": [
+            {
+              "text": "pa",
+              "start": 71.981,
+              "end": 72.101,
+              "interpolated": false
+            },
+            {
+              "text": "ha",
+              "start": 72.101,
+              "end": 72.361,
+              "interpolated": false
+            },
+            {
+              "text": "ki",
+              "start": 72.361,
+              "end": 72.561,
+              "interpolated": false
+            },
+            {
+              "text": "mon,",
+              "start": 72.561,
+              "end": 73.322,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "pahakimon,",
+          "start": 73.322,
+          "end": 74.342,
+          "score": 0.899,
+          "syllables": [
+            {
+              "text": "pa",
+              "start": 73.322,
+              "end": 73.422,
+              "interpolated": false
+            },
+            {
+              "text": "ha",
+              "start": 73.422,
+              "end": 73.682,
+              "interpolated": false
+            },
+            {
+              "text": "ki",
+              "start": 73.682,
+              "end": 73.882,
+              "interpolated": false
+            },
+            {
+              "text": "mon,",
+              "start": 73.882,
+              "end": 74.703,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ronpa",
+          "start": 74.703,
+          "end": 75.143,
+          "score": 0.899,
+          "syllables": [
+            {
+              "text": "ron",
+              "start": 74.703,
+              "end": 74.983,
+              "interpolated": false
+            },
+            {
+              "text": "pa",
+              "start": 74.983,
+              "end": 75.243,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "kafin",
+          "start": 75.243,
+          "end": 75.743,
+          "score": 0.986,
+          "syllables": [
+            {
+              "text": "ka",
+              "start": 75.243,
+              "end": 75.523,
+              "interpolated": false
+            },
+            {
+              "text": "fin",
+              "start": 75.523,
+              "end": 75.863,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "zí.",
+          "start": 75.863,
+          "end": 75.964,
+          "score": 0.808,
+          "syllables": [
+            {
+              "text": "zí.",
+              "start": 75.863,
+              "end": 75.983,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 82.205,
+      "end": 85.268,
+      "words": [
+        {
+          "text": "Pahakimon.",
+          "start": 82.205,
+          "end": 85.268,
+          "score": 0.712,
+          "syllables": [
+            {
+              "text": "Pa",
+              "start": 82.205,
+              "end": 82.325,
+              "interpolated": false
+            },
+            {
+              "text": "ha",
+              "start": 82.325,
+              "end": 82.546,
+              "interpolated": false
+            },
+            {
+              "text": "ki",
+              "start": 82.546,
+              "end": 82.806,
+              "interpolated": false
+            },
+            {
+              "text": "mon.",
+              "start": 82.806,
+              "end": 85.268,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "start": 85.348,
+      "end": 86.649,
+      "words": [
+        {
+          "text": "Ronpa,",
+          "start": 85.348,
+          "end": 86.008,
+          "score": 0.75,
+          "syllables": [
+            {
+              "text": "Ron",
+              "start": 85.348,
+              "end": 85.728,
+              "interpolated": false
+            },
+            {
+              "text": "pa,",
+              "start": 85.728,
+              "end": 86.048,
+              "interpolated": false
+            }
+          ]
+        },
+        {
+          "text": "ronpa.",
+          "start": 86.048,
+          "end": 86.649,
+          "score": 0.832,
+          "syllables": [
+            {
+              "text": "ron",
+              "start": 86.048,
+              "end": 86.429,
+              "interpolated": false
+            },
+            {
+              "text": "pa.",
+              "start": 86.429,
+              "end": 86.649,
+              "interpolated": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+# Fingering table: saxophone (soprano, alto and tenor), modern saxophone Boehm system, from low Bb to high F# written.
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+name = "Saxophone, modern system"
+low = "Bb3"
+high = "F#6"
+register_keys = ["octave"]
+
+[[key]]
+id = "octave"
+name = "Octave key (left thumb)"
+x = 20
+y = 40
+
+[[key]]
+id = "front-f"
+name = "Front F (left index finger)"
+x = 56
+y = 36
+
+[[key]]
+id = "palm-d"
+name = "Palm D (left hand)"
+x = 80
+y = 30
+
+[[key]]
+id = "palm-eb"
+name = "Palm Eb (left hand)"
+x = 88
+y = 42
+
+[[key]]
+id = "palm-f"
+name = "Palm F (left hand)"
+x = 80
+y = 54
+
+[[key]]
+id = "lh1"
+name = "Left index finger (B)"
+x = 50
+y = 50
+
+[[key]]
+id = "bis"
+name = "Bis Bb (between left index and middle fingers)"
+x = 50
+y = 62
+
+[[key]]
+id = "lh2"
+name = "Left middle finger (A)"
+x = 50
+y = 75
+
+[[key]]
+id = "lh3"
+name = "Left ring finger (G)"
+x = 50
+y = 95
+
+[[key]]
+id = "g-sharp"
+name = "G# (left little finger)"
+x = 30
+y = 105
+
+[[key]]
+id = "low-c-sharp"
+name = "Low C# (left little finger)"
+x = 22
+y = 115
+
+[[key]]
+id = "low-b"
+name = "Low B (left little finger)"
+x = 30
+y = 123
+
+[[key]]
+id = "low-b-flat"
+name = "Low Bb (left little finger)"
+x = 22
+y = 131
+
+[[key]]
+id = "side-e"
+name = "Side high E (right hand)"
+x = 78
+y = 135
+
+[[key]]
+id = "side-c"
+name = "Side C (right hand)"
+x = 78
+y = 150
+
+[[key]]
+id = "side-b-flat"
+name = "Side Bb (right hand)"
+x = 78
+y = 162
+
+[[key]]
+id = "high-f-sharp"
+name = "High F# (right hand)"
+x = 78
+y = 180
+
+[[key]]
+id = "rh1"
+name = "Right index finger (F)"
+x = 50
+y = 160
+
+[[key]]
+id = "rh2"
+name = "Right middle finger (E)"
+x = 50
+y = 180
+
+[[key]]
+id = "rh3"
+name = "Right ring finger (D)"
+x = 50
+y = 200
+
+[[key]]
+id = "low-e-flat"
+name = "Low Eb (right little finger)"
+x = 62
+y = 218
+
+[[key]]
+id = "low-c"
+name = "Low C (right little finger)"
+x = 62
+y = 232
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b-flat", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-b", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "low-c-sharp", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-e-flat"]
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "rh2"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["lh1", "lh2"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "bis"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "rh1"]
+alternate = true
+label = "Bb one and one"
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["lh1", "side-b-flat"]
+alternate = true
+label = "Side Bb"
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh2"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh1", "side-c"]
+alternate = true
+label = "Side C"
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = []
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "rh2"]
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["octave", "lh1", "lh2", "lh3", "g-sharp"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["octave", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "bis"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "rh1"]
+alternate = true
+label = "Bb one and one"
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["octave", "lh1", "side-b-flat"]
+alternate = true
+label = "Side Bb"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["octave", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["octave", "lh2"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["octave", "lh1", "side-c"]
+alternate = true
+label = "Side C"
+
+[[fingering]]
+note = "C#6"
+register = 2
+keys = ["octave"]
+
+[[fingering]]
+note = "D6"
+register = 3
+keys = ["octave", "palm-d"]
+
+[[fingering]]
+note = "Eb6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb"]
+
+[[fingering]]
+note = "E6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "side-e"]
+
+[[fingering]]
+note = "F6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "palm-f"]
+
+[[fingering]]
+note = "F#6"
+register = 3
+keys = ["octave", "palm-d", "palm-eb", "palm-f", "high-f-sharp"]
+doubt = "Some models also need the side E key; many sopranos have no high F# key."

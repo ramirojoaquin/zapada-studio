@@ -1,0 +1,189 @@
+"""What the work view plays: the recording, the rendered transcription, the live piano and the MIDI audio of each
+part."""
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from zapada.app.player.listening import ListeningMode, listening_label
+from zapada.app.tasks.error_messages import error_text
+from zapada.app.ui.data_names import note_source_name
+from zapada.app.ui.live_text import translate
+from zapada.errors import ErrorInfo
+
+if TYPE_CHECKING:
+    from zapada.app.work.work_view_host import WorkViewHost
+else:
+    WorkViewHost = object
+
+logger = logging.getLogger(__name__)
+
+
+class WorkListeningMixin(WorkViewHost):
+    """The listening mode of WorkView and the audio renders it needs. It is the only owner of the mode waiting for its
+    render (`_pending_mode`): the other areas ask through its methods."""
+
+    def _init_listening_state(self) -> None:
+        # The mode the person asked for while its audio is not ready yet (a render or the live piano).
+        self._pending_mode: ListeningMode | None = None
+        self._rendered_source: str | None = None
+
+    def _connect_listening_signals(self) -> None:
+        self.transport.listening_requested.connect(self.request_listening_mode)
+        self.audio_panel.balance_changed.connect(self.controller.set_mix_balance)
+        self.renderer.rendered.connect(self._on_rendered)
+        self.renderer.failed.connect(self._on_render_failed)
+        self.live_piano.ready.connect(self._on_live_piano_ready)
+        self.live_piano.failed.connect(self._on_live_piano_failed)
+        self.part_renderer.rendered.connect(self._on_parts_rendered)
+        self.part_renderer.progress.connect(self._on_parts_render_progress)
+        self.part_renderer.failed.connect(self._on_parts_render_failed)
+        self.controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
+
+    def _reset_listening(self) -> None:
+        """A work opens playing its original audio, with nothing rendered yet."""
+        self._rendered_source = None
+        self._fall_back_to_original()
+
+    def request_listening_mode(self, mode: ListeningMode) -> None:
+        self.transport.set_listening(mode)
+        if mode == ListeningMode.ORIGINAL:
+            self._pending_mode = None
+            self.controller.set_listening_mode(mode)
+            self.audio_panel.set_status(lambda: translate("WorkView", "Playing the original audio."))
+            return
+        self._pending_mode = mode
+        self._start_render()
+        self._start_part_render()
+
+    def cycle_listening_mode(self) -> None:
+        modes = list(ListeningMode)
+        following = modes[(modes.index(self.controller.listening_mode) + 1) % len(modes)]
+        self.request_listening_mode(following)
+        self.message_posted.emit(translate("WorkView", "Listening: {mode}").format(mode=listening_label(following)))
+
+    def _fall_back_to_original(self) -> None:
+        """Back to the original audio, forgetting the mode that was waiting for its render."""
+        self._pending_mode = None
+        self.controller.set_listening_mode(ListeningMode.ORIGINAL)
+        self.transport.set_listening(ListeningMode.ORIGINAL)
+
+    def _rerender_current_mode(self) -> None:
+        """The notes that sound changed (another source, or the live piano failed): a mode other than the original
+        is rendered again."""
+        if self._pending_mode is None and self.controller.listening_mode != ListeningMode.ORIGINAL:
+            self._pending_mode = self.controller.listening_mode
+        if self._pending_mode is not None:
+            self._start_render()
+
+    def refresh_part_renders(self) -> None:
+        """New notes in the work: while MIDI sounds (or is about to), the parts are rendered again."""
+        if self.controller.listening_mode != ListeningMode.ORIGINAL or self._pending_mode is not None:
+            self._start_part_render()
+
+    def _start_render(self) -> None:
+        source = self.chosen_source()
+        if self.paths is not None and not source and self.controller.track_names():
+            return
+        if self.paths is None or not source:
+            self._explain_no_note_source()
+            return
+        if self.live_piano.is_ready():
+            self.audio_panel.set_status(
+                lambda: translate("WorkView", "Playing the notes of \"{source}\" with the live piano.").format(
+                    source=note_source_name(source)))
+            self._apply_pending_mode()
+            return
+        if self._rendered_source == source and self.controller.transcription_path is not None:
+            self._apply_pending_mode()
+            return
+        if self.renderer.is_busy():
+            return
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "Rendering the MIDI of \"{source}\" with FluidSynth...").format(
+                source=note_source_name(source)))
+        self.renderer.render(self.paths, source)
+
+    def _on_rendered(self, source: str, wav: str) -> None:
+        self.controller.attach_transcription(Path(wav))
+        self._rendered_source = source
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "MIDI of \"{source}\" ready ({file}, in the work cache).").format(
+                source=note_source_name(source), file=Path(wav).name))
+        if self.source_combo.currentData() != source:
+            self._start_render()
+            return
+        self._apply_pending_mode()
+
+    def _start_part_render(self) -> None:
+        """With the work separated, each part with notes plays in the mixer with the sound of its instrument: the ones
+        whose render is not up to date are rendered (docs/app.md, "Sound of each instrument")."""
+        if self.paths is None or not self.controller.track_names():
+            return
+        if not self.part_renderer.is_busy():
+            self.audio_panel.set_status(
+                lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
+        self.part_renderer.render(self.paths.root)
+
+    def _render_line_fallback(self) -> None:
+        """Play along on a line that is not clean plays its sister lines in MIDI even while the original sounds: if
+        their audio is missing, it is rendered (docs/app.md, "Sections: lines")."""
+        if self.controller.needs_line_fallback() and not self.part_renderer.is_busy():
+            missing = set(self.controller.section_lines()) - set(self.controller.part_render_tracks())
+            if missing:
+                self._start_part_render()
+
+    def _on_parts_render_progress(self, done: int, total: int) -> None:
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "Rendering the MIDI of each part: {done} of {total}...").format(
+                done=done, total=total))
+
+    def _on_parts_rendered(self, renders: dict[str, Path]) -> None:
+        """With the audio of the parts, MIDI already plays in the mixer, even without a piano note source."""
+        if self.paths is None:
+            return
+        self.controller.attach_part_renders(renders)
+        count = len(self.controller.part_render_tracks())
+        if count:
+            self.audio_panel.set_status(
+                lambda: translate("WorkView", "Parts in MIDI: {count}. Each one plays in its mixer lane.").format(
+                    count=count))
+            self._apply_pending_mode()
+        elif not self.chosen_source() and self._pending_mode is not None:
+            self._explain_no_note_source()
+
+    def _on_parts_render_failed(self, error: ErrorInfo) -> None:
+        self.audio_panel.set_status(lambda: error_text(error))
+        self.message_posted.emit(error_text(error))
+        if not self.chosen_source() and not self.controller.part_render_tracks():
+            self._fall_back_to_original()
+
+    def _explain_no_note_source(self) -> None:
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "There is no note source to listen to: run a transcription first."))
+        self._pending_mode = None
+        self.transport.set_listening(ListeningMode.ORIGINAL)
+
+    def _apply_pending_mode(self) -> None:
+        if self._pending_mode is not None:
+            self.controller.set_listening_mode(self._pending_mode)
+            self.transport.set_listening(self._pending_mode)
+            self._pending_mode = None
+
+    def _on_live_piano_ready(self) -> None:
+        """What was waiting for a render (or already sounded with the WAV) moves to the live piano."""
+        if self._pending_mode is not None:
+            self._start_render()
+
+    def _on_live_piano_failed(self, error: ErrorInfo) -> None:
+        """Warned once and the WAV takes over; a work without a WAV explains why it is silent."""
+        self.message_posted.emit(error_text(error))
+        if self.controller.is_silent_source():
+            self._explain_missing_audio()
+        self._rerender_current_mode()
+
+    def _on_render_failed(self, error: ErrorInfo) -> None:
+        self._fall_back_to_original()
+        self.audio_panel.set_status(error_text(error))
+        self.message_posted.emit(error_text(error))

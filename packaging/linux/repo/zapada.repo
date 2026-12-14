@@ -1,0 +1,7 @@
+[zapada-studio]
+name=Zapada Studio
+baseurl=https://zapada.studio/linux/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://zapada.studio/linux/zapada-archive-keyring.asc

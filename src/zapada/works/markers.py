@@ -1,0 +1,131 @@
+"""Markers, loops and downbeats of a work (`markers.json`): atomic reading and writing (docs/formats.md)."""
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from zapada.errors import CodedError
+from zapada.files import write_json_atomically
+
+logger = logging.getLogger(__name__)
+
+FORMAT_VERSION = 1
+
+
+class MarkersError(CodedError):
+    """The markers file could not be read or written."""
+
+
+@dataclass
+class Marker:
+    id: str
+    time: float
+    label: str = ""
+
+
+@dataclass
+class SavedLoop:
+    id: str
+    start: float
+    end: float
+    label: str = ""
+
+
+@dataclass
+class Downbeat:
+    id: str
+    time: float
+
+
+@dataclass
+class MarkersData:
+    markers: list[Marker] = field(default_factory=list)
+    loops: list[SavedLoop] = field(default_factory=list)
+    downbeats: list[Downbeat] = field(default_factory=list)
+
+
+def build_identifier(prefix: str, taken: set[str]) -> str:
+    """Id of the form m-<milliseconds>; if it already exists, a millisecond is added."""
+    stamp = int(time.time() * 1000)
+    while f"{prefix}-{stamp}" in taken:
+        stamp += 1
+    return f"{prefix}-{stamp}"
+
+
+def identifier_stamp(identifier: str) -> int:
+    suffix = identifier.rsplit("-", 1)[-1]
+    return int(suffix) if suffix.isdigit() else 0
+
+
+def parse_markers_document(document: object) -> MarkersData:
+    """markers.json from its parsed JSON; raises TypeError, KeyError or ValueError on an unexpected shape."""
+    if not isinstance(document, dict):
+        raise TypeError(f"markers.json is not an object: {type(document).__name__}")
+    if document.get("version") != FORMAT_VERSION:
+        raise MarkersError("markers-version-unsupported", version=str(document.get("version")))
+    markers = [
+        Marker(id=str(entry["id"]), time=float(entry["time"]), label=str(entry.get("label", "")))
+        for entry in document.get("markers", [])
+    ]
+    loops = [
+        SavedLoop(id=str(entry["id"]), start=float(entry["start"]), end=float(entry["end"]),
+                  label=str(entry.get("label", "")))
+        for entry in document.get("loops", [])
+    ]
+    downbeats = [Downbeat(id=str(entry["id"]), time=float(entry["time"])) for entry in document.get("downbeats", [])]
+    markers.sort(key=lambda marker: marker.time)
+    downbeats.sort(key=lambda downbeat: downbeat.time)
+    return MarkersData(markers=markers, loops=loops, downbeats=downbeats)
+
+
+def build_markers_document(data: MarkersData) -> dict:
+    return {
+        "version": FORMAT_VERSION,
+        "updated": datetime.now().astimezone().isoformat(timespec="milliseconds"),
+        "markers": [
+            {"id": marker.id, "time": round(marker.time, 3), "label": marker.label}
+            for marker in sorted(data.markers, key=lambda marker: marker.time)
+        ],
+        "loops": [
+            {"id": loop.id, "start": round(loop.start, 3), "end": round(loop.end, 3), "label": loop.label}
+            for loop in data.loops
+        ],
+        "downbeats": [
+            {"id": downbeat.id, "time": round(downbeat.time, 3)}
+            for downbeat in sorted(data.downbeats, key=lambda downbeat: downbeat.time)
+        ],
+    }
+
+
+def read_markers_file(path: Path) -> MarkersData:
+    """Reads markers.json; a file that does not exist is an empty list."""
+    if not path.is_file():
+        return MarkersData()
+    try:
+        return parse_markers_document(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
+        raise MarkersError("markers-unreadable", str(error), path=str(path)) from error
+
+
+def write_markers_file(path: Path, data: MarkersData) -> None:
+    """Atomic write: temporary file in the same folder and rename."""
+    try:
+        write_json_atomically(path, build_markers_document(data))
+    except OSError as error:
+        raise MarkersError("markers-unsaveable", str(error), path=str(path)) from error
+
+
+def read_downbeats(path: Path | None) -> list[float]:
+    """The downbeats (seconds) marked in `markers.json`; empty if there is no file or it cannot be read (it is
+    logged)."""
+    if path is None:
+        return []
+    try:
+        return sorted(downbeat.time for downbeat in read_markers_file(Path(path)).downbeats)
+    except CodedError as error:
+        logger.warning("Could not read the downbeats of %s: %s", path, error)
+        return []

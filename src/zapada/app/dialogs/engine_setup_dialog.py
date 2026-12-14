@@ -1,0 +1,390 @@
+"""The first start window of the installed app: it says which graphics card it found and how much the AI engine and
+everything the first song needs (models, Whisper, the alignment models of the interface language, MuseScore and
+Audiveris) download and take on disk, and starts the download on its own (zapada.runtime.engine_setup, as a job of the
+queue), with one progress bar. An app that already has the engine only downloads what is missing, in this same window.
+
+Under the bar it says what is being downloaded right now (the names of the files or items in flight), the bytes done of
+the total of that step, the speed and the time left. The job keeps a readable log on disk (`<data>/logs`), and a failure
+shows where it is.
+
+"Later" stops the download (what was downloaded stays and the next start resumes it); "Hide" closes the window and the
+job goes on in the Jobs panel. Without disk space it says so and does not start. When the job ends the window closes by
+itself, unless there is something to tell: the engine fell back to the processor, or an alignment model or an add-on
+could not be downloaded (the engine works and the next start tries again). A failure shows the error with "Try again".
+The app is usable behind it: playback, MIDI and digital scores need no engine.
+"""
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from functools import partial
+from pathlib import Path
+
+from PySide6.QtCore import QCoreApplication, QLocale, Qt, Signal
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from zapada.app import i18n
+from zapada.app.settings import AppSettings
+from zapada.app.tasks.error_messages import error_text
+from zapada.app.tasks.jobs import Job, JobQueue, JobStatus, StepProgress
+from zapada.app.tasks.step_labels import format_downloads, format_progress_detail, format_remaining, step_label
+from zapada.app.ui import theme
+from zapada.app.ui.workers import LatestTask
+from zapada.runtime import (
+    addons,
+    data_folders,
+    engine_environment,
+    engine_options,
+    engine_setup,
+    first_start_downloads,
+    locations,
+)
+
+INSTALL_STAGE = "install-engines"
+BYTES_PER_GB = 1_000_000_000
+BYTES_PER_MB = 1_000_000
+PROGRESS_STEPS = 1000
+
+PlanReader = Callable[[], dict]
+StateReader = Callable[[], dict | None]
+FolderPicker = Callable[[QWidget, str, Path], Path | None]
+
+
+def pick_folder(parent: QWidget, caption: str, start: Path) -> Path | None:
+    """Asks for an existing folder; None if cancelled."""
+    chosen = QFileDialog.getExistingDirectory(parent, caption, str(start))
+    return Path(chosen) if chosen else None
+
+
+def read_plan(languages: Sequence[str] = ()) -> dict:
+    """The plan of the install, or of the top-up when the engine is already there (the payload says which)."""
+    if engine_setup.needs_setup():
+        return engine_setup.make_plan(languages=languages).to_payload()
+    return engine_setup.make_top_up_plan(languages).to_payload()
+
+
+def interface_languages(setting: str) -> list[str]:
+    """The languages whose alignment model is wanted: the interface language and, when it follows the system, the
+    system's own (a language the app has no translation of may still have an alignment model)."""
+    languages = [i18n.resolve_language(setting)]
+    if setting == i18n.SYSTEM_LANGUAGE and (system := i18n.system_ui_languages()):
+        languages.append(system[0])
+    return languages
+
+
+def format_size(size: int) -> str:
+    """Bytes as GB with one decimal (MB below 1 GB), with the decimal separator of the language."""
+    locale = QLocale()
+    if size >= BYTES_PER_GB:
+        return f"{locale.toString(size / BYTES_PER_GB, 'f', 1)} GB"
+    return f"{locale.toString(max(1, round(size / BYTES_PER_MB)))} MB"
+
+
+class EngineSetupDialog(QDialog):
+    folders_changed = Signal()
+
+    def __init__(self, queue: JobQueue, parent: QWidget | None = None, plan_reader: PlanReader | None = None,
+                 state_reader: StateReader = engine_setup.read_state, languages: Sequence[str] = (),
+                 settings: AppSettings | None = None, folder_picker: FolderPicker = pick_folder,
+                 offers_folders: bool | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("EngineSetupDialog")
+        self.setWindowTitle(self.tr("AI engine"))
+        self.setMinimumWidth(520)
+        self.queue = queue
+        self.state_reader = state_reader
+        self.folder_picker = folder_picker
+        self.languages = list(languages)
+        self.settings = settings
+        self.job: Job | None = None
+        self.plan: dict | None = None
+        self.message = QLabel(self.tr("Looking at your computer..."))
+        self.message.setWordWrap(True)
+        self.message.setObjectName("EngineSetupMessage")
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        self.notice.setObjectName("EngineSetupNotice")
+        self.notice.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.notice.hide()
+        self.slow_notice = QLabel(self.tr("The engines will run on the processor, which is much slower than on a "
+                                          "graphics card: separating a song can take many minutes."))
+        self.slow_notice.setWordWrap(True)
+        self.slow_notice.setObjectName("EngineSetupSlowNotice")
+        self.slow_notice.hide()
+        self.fast_button = QPushButton(self.tr("Use Fast separation quality"))
+        self.fast_button.setToolTip(self.tr("Separate with a single pass of each model: much quicker, a little less "
+                                            "careful. You can change it in Settings."))
+        self.fast_button.clicked.connect(self.use_fast_quality)
+        self.fast_button.hide()
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.setTextVisible(False)
+        self.detail = QLabel()
+        self.detail.setWordWrap(True)
+        self.detail.setObjectName("EngineSetupDetail")
+        self.detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.detail.hide()
+        self.later_button = QPushButton(self.tr("Later"))
+        self.later_button.setToolTip(self.tr("Stop the download: it resumes the next time Zapada Studio starts"))
+        self.later_button.clicked.connect(self.stop_for_later)
+        self.hide_button = QPushButton(self.tr("Hide"))
+        self.hide_button.setToolTip(self.tr("Keep downloading in the Jobs panel"))
+        self.hide_button.clicked.connect(self.accept)
+        self.retry_button = QPushButton(self.tr("Try again"))
+        self.retry_button.clicked.connect(self.start_install)
+        self.retry_button.hide()
+        self.close_button = QPushButton(self.tr("Close"))
+        self.close_button.clicked.connect(self.accept)
+        self.close_button.hide()
+        self._build_folder_controls(data_folders.is_chosen() is False if offers_folders is None else offers_folders)
+        buttons = QHBoxLayout()
+        buttons.addStretch(1)
+        for button in (self.later_button, self.retry_button, self.hide_button, self.close_button):
+            buttons.addWidget(button)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
+        layout.setSpacing(theme.SPACE_3)
+        layout.addWidget(self.message)
+        layout.addWidget(self.notice)
+        layout.addWidget(self.slow_notice)
+        layout.addWidget(self.fast_button, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.progress)
+        layout.addWidget(self.detail)
+        layout.addWidget(self.advanced_button)
+        layout.addWidget(self.advanced_panel)
+        layout.addLayout(buttons)
+        self.queue.job_changed.connect(self._on_job_changed)
+        self.queue.job_finished.connect(self._on_job_finished)
+        self.plan_task = LatestTask("plan the AI engine download", self)
+        self.plan_task.finished.connect(self._on_plan)
+        self.plan_task.failed.connect(self._on_plan_failed)
+        self.plan_task.start(plan_reader or partial(read_plan, self.languages))
+
+    def _build_folder_controls(self, is_offered: bool) -> None:
+        """"Advanced": the library folder and the temporary files folder, hidden so the default path stays one click.
+        Choosing a folder saves it to config.toml right away (the download goes to the data folder, which these do
+        not change). Offered only when nobody chose them yet (the Windows installer may have)."""
+        self.advanced_button = QPushButton(self.tr("Advanced"))
+        self.advanced_button.setObjectName("EngineSetupAdvanced")
+        self.advanced_button.setCheckable(True)
+        self.advanced_button.setFlat(True)
+        self.advanced_button.setToolTip(self.tr("Choose where your projects and the temporary files go"))
+        self.advanced_panel = QWidget()
+        self.advanced_panel.setObjectName("EngineSetupAdvancedPanel")
+        panel = QVBoxLayout(self.advanced_panel)
+        panel.setContentsMargins(0, 0, 0, 0)
+        self.library_edit, self.library_button = self._add_folder_row(
+            panel, self.tr("Projects folder"), locations.library_dir(), "Library", self.choose_library_folder)
+        self.cache_edit, self.cache_button = self._add_folder_row(
+            panel, self.tr("Temporary files folder"), locations.resolve(locations.CACHE), "Cache",
+            self.choose_cache_folder)
+        self.advanced_panel.setVisible(False)
+        self.advanced_button.setVisible(is_offered)
+        self.advanced_button.toggled.connect(self.advanced_panel.setVisible)
+
+    def _add_folder_row(self, panel: QVBoxLayout, label: str, folder: Path, name: str,
+                        choose: Callable[[], None]) -> tuple[QLineEdit, QPushButton]:
+        caption = QLabel(label)
+        caption.setObjectName("Caption")
+        edit = QLineEdit(str(folder))
+        edit.setReadOnly(True)
+        edit.setObjectName(f"EngineSetup{name}Edit")
+        button = QPushButton(self.tr("Choose..."))
+        button.setObjectName(f"EngineSetup{name}Button")
+        button.clicked.connect(choose)
+        row = QHBoxLayout()
+        row.addWidget(edit, 1)
+        row.addWidget(button)
+        panel.addWidget(caption)
+        panel.addLayout(row)
+        return edit, button
+
+    def choose_library_folder(self) -> None:
+        folder = self.folder_picker(self, self.tr("Choose the projects folder"), locations.library_dir())
+        if folder is not None:
+            data_folders.configure_data_folders(folder, None)
+            self.library_edit.setText(str(locations.library_dir()))
+            self.folders_changed.emit()
+
+    def choose_cache_folder(self) -> None:
+        folder = self.folder_picker(self, self.tr("Choose the temporary files folder"),
+                                    locations.resolve(locations.CACHE))
+        if folder is not None:
+            data_folders.configure_data_folders(None, folder)
+            self.cache_edit.setText(str(locations.resolve(locations.CACHE)))
+            self.folders_changed.emit()
+
+    def _on_plan(self, plan: dict) -> None:
+        self.plan = plan
+        sizes = {"download": format_size(plan["download_bytes"]), "disk": format_size(plan["disk_bytes"])}
+        if plan.get("mode") == engine_setup.TOP_UP_MODE:
+            text = self.tr("Zapada Studio downloads what is still missing so your first song starts right away: "
+                           "{download} to download, {disk} on disk.").format(**sizes)
+        elif plan["backend"] == engine_setup.gpu_probe.CPU:
+            text = self.tr("Zapada Studio downloads its AI engine for the processor: {download} to download, "
+                           "{disk} on disk.").format(**sizes)
+        else:
+            text = self.tr("We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, "
+                           "{disk} on disk.").format(gpu=plan["gpu_name"] or plan["backend"].upper(), **sizes)
+        self.message.setText(text)
+        if plan.get("fallback_reason"):
+            self._show_notice(self.cpu_notice(plan["fallback_reason"], plan.get("gpu_name", "")))
+        if (plan.get("backend") == engine_setup.gpu_probe.CPU or plan.get("fallback_reason")
+                or (self.settings is not None and self.settings.is_on_cpu)):
+            self._show_slow_notice()
+        if not plan["has_space"]:
+            needed = plan["download_bytes"] + plan["installed_bytes"]
+            self._show_notice(self.tr("There is not enough free disk space: {needed} needed, {free} free. Free some "
+                                      "space and start Zapada Studio again.").format(
+                needed=format_size(needed), free=format_size(plan["free_bytes"])))
+            self._show_final_buttons()
+            return
+        self.start_install()
+
+    def _on_plan_failed(self, message: str) -> None:
+        self.message.setText(self.tr("Could not prepare the AI engine download: {error}").format(error=message))
+        self._show_final_buttons()
+
+    def cpu_notice(self, reason: str, gpu_name: str) -> str:
+        reasons = {
+            "old-driver": self.tr("its driver is too old; update it to use the card"),
+            "old-gpu": self.tr("it is too old for PyTorch"),
+            "no-kfd-access": self.tr("your user is not in the render group"),
+            "unsupported-gfx": self.tr("PyTorch has no engine for this AMD family"),
+            "check-failed": self.tr("it did not answer the test"),
+        }
+        return self.tr("We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they "
+                       "work the same, only slower.").format(gpu=gpu_name, reason=reasons.get(reason, reason))
+
+    def install_arguments(self) -> list[str]:
+        if self.plan and self.plan.get("mode") == engine_setup.TOP_UP_MODE:
+            arguments = ["--top-up"]
+        else:
+            arguments = ["--variant", self.plan["variant"] if self.plan else "auto"]
+        return [INSTALL_STAGE, *arguments, *(["--languages", ",".join(self.languages)] if self.languages else [])]
+
+    def start_install(self) -> None:
+        self.retry_button.hide()
+        self.close_button.hide()
+        self.later_button.show()
+        self.hide_button.show()
+        self.progress.setRange(0, PROGRESS_STEPS)
+        self.progress.setValue(0)
+        is_top_up = bool(self.plan) and self.plan.get("mode") == engine_setup.TOP_UP_MODE
+        title = self.tr("Download the missing models") if is_top_up else self.tr("Install the AI engine")
+        self.job = self.queue.enqueue(title, self.install_arguments(), stage=INSTALL_STAGE)
+
+    def stop_for_later(self) -> None:
+        if self.job is not None and self.job.is_active:
+            self.queue.cancel(self.job)
+        self.reject()
+
+    def _on_job_changed(self, job: Job) -> None:
+        if job is not self.job:
+            return
+        fraction = job.overall_fraction()
+        if fraction is not None:
+            self.progress.setValue(round(fraction * PROGRESS_STEPS))
+        self._show_detail(job)
+
+    def _show_detail(self, job: Job) -> None:
+        """What the job is doing now, in 2 lines: the step (with the names being downloaded) and its figures."""
+        step = job.current_step
+        if step is None or not job.is_active:
+            self.detail.hide()
+            return
+        self.detail.setText(self.detail_text(step, job.remaining(self.queue.clock())))
+        self.detail.show()
+
+    def detail_text(self, step: StepProgress, job_remaining: float | None) -> str:
+        names = format_downloads(step.subject.get("items") or []) if step.subject.get("kind") == "downloads" else ""
+        activity = f"{step_label(step.id)}: {names}" if names else step_label(step.id)
+        remaining = job_remaining if job_remaining is not None else step.remaining_at(self.queue.clock())
+        figures = [format_progress_detail(step.done, step.total, step.unit, step.rate, True)
+                   if step.unit == "bytes" else "", format_remaining(remaining)]
+        return "\n".join(line for line in (activity, "  ·  ".join(part for part in figures if part)) if line)
+
+    def _on_job_finished(self, job: Job) -> None:
+        if job is not self.job:
+            return
+        self.detail.hide()
+        if job.status == JobStatus.DONE:
+            self.progress.setValue(PROGRESS_STEPS)
+            engine_environment.activate()
+            state = self.state_reader() or {}
+            failed = self.failed_download_names(state)
+            if not state.get("fallback_reason") and not failed and not self.slow_notice.isVisibleTo(self):
+                self.accept()
+                return
+            self.message.setText(self.tr("The AI engine is ready."))
+            if state.get("fallback_reason"):
+                self._show_notice(self.cpu_notice(state["fallback_reason"], state.get("gpu_name", "")))
+            if failed:
+                self._show_notice(self.tr("These could not be downloaded and will be tried again the next time "
+                                          "Zapada Studio starts: {names}.").format(names=", ".join(failed)))
+            self._show_final_buttons()
+        elif job.status == JobStatus.FAILED:
+            self.message.setText(self.tr("The AI engine could not be installed: {error}").format(
+                error=error_text(job.error)))
+            if job.log_file is not None:
+                self._show_notice(self.tr("The log of this attempt is saved in {path}").format(
+                    path=str(job.log_file.path)))
+            self._show_final_buttons(can_retry=True)
+
+    @staticmethod
+    def failed_download_names(state: dict) -> list[str]:
+        """The optional downloads that failed, as the person knows them: the program or the language."""
+        names = []
+        for failure in state.get("failed_downloads", []):
+            if failure.get("kind") == first_start_downloads.ADDON:
+                names.append(addons.DISPLAY_NAMES.get(failure["name"], failure["name"]))
+            elif failure.get("kind") == first_start_downloads.SOUND:
+                names.append(QCoreApplication.translate("Jobs", "Instrument sounds"))
+            else:
+                names.append(i18n.language_name(failure["name"]))
+        return names
+
+    def _show_slow_notice(self) -> None:
+        """Says once that everything will be slow on the processor and offers the fast quality right there (unless it
+        is already the chosen one). It counts as the notice the main window would otherwise show."""
+        self.slow_notice.show()
+        if self.settings is None:
+            return
+        self.settings.is_no_gpu_notice_seen = True
+        self.fast_button.setVisible(self.settings.separation_quality != engine_options.FAST)
+
+    def use_fast_quality(self) -> None:
+        if self.settings is not None:
+            self.settings.separation_quality = engine_options.FAST
+            self.settings.store.sync()
+        self.fast_button.hide()
+        self.slow_notice.setText(self.tr("Separation quality is now Fast. You can change it in Settings."))
+
+    def _show_notice(self, text: str) -> None:
+        self.notice.setText(text)
+        self.notice.show()
+
+    def _show_final_buttons(self, can_retry: bool = False) -> None:
+        self.later_button.hide()
+        self.hide_button.hide()
+        self.retry_button.setVisible(can_retry)
+        self.close_button.show()
+        self.close_button.setDefault(True)
+        if self.progress.maximum() == 0:
+            self.progress.setRange(0, PROGRESS_STEPS)
+            self.progress.setValue(0)
+
+    def closeEvent(self, event) -> None:
+        """Closing the window with its title bar keeps the download going in the Jobs panel, like "Hide"."""
+        self.plan_task.cancel()
+        super().closeEvent(event)
+

@@ -1,0 +1,198 @@
+# Entries of the percussion family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "drum-kit"
+name = "Drum kit"
+family = "percussion"
+description = "Bass drum, snare drum, toms, hi-hat and cymbals"
+icon = "assets/instruments/drum-kit.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "congas"
+name = "Congas"
+family = "percussion"
+description = "Quinto, conga and tumbadora: open, muted, slap, bass and tip"
+icon = "assets/instruments/congas.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bongos"
+name = "Bongos"
+family = "percussion"
+description = "Male and female; hammer"
+icon = "assets/instruments/bongos.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "timbales"
+name = "Timbales"
+family = "percussion"
+description = "2 heads, bell and shell"
+icon = "assets/instruments/timbales.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "cajon"
+name = "Peruvian cajon"
+family = "percussion"
+description = "Bass, high and slap"
+icon = "assets/instruments/cajon.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bombo-leguero"
+name = "Bombo legüero"
+family = "percussion"
+description = "Head and rim"
+icon = "assets/instruments/bombo-leguero.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "guiro-maracas-claves-cowbell"
+name = "Guiro, maracas, claves and cowbell"
+family = "percussion"
+description = "One lane each"
+icon = "assets/instruments/guiro-maracas-claves-cowbell.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "timpani"
+name = "Orchestral timpani"
+family = "percussion"
+description = "4 tuned heads: one lane per drum with its note"
+icon = "assets/instruments/timpani.svg"
+range_low = "D2"
+range_high = "C4"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "xylophone"
+name = "Xylophone"
+family = "percussion"
+description = "Bars: keyboard viewer"
+icon = "assets/instruments/xylophone.svg"
+range_low = "F4"
+range_high = "C8"
+transposition = 12
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "marimba"
+name = "Marimba"
+family = "percussion"
+description = "5 octaves of bars: keyboard viewer"
+icon = "assets/instruments/marimba.svg"
+range_low = "C2"
+range_high = "C7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "vibraphone"
+name = "Vibraphone"
+family = "percussion"
+description = "Pedal and motor: keyboard viewer"
+icon = "assets/instruments/vibraphone.svg"
+range_low = "F3"
+range_high = "F6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "glockenspiel"
+name = "Glockenspiel"
+family = "percussion"
+description = "Metal bars: keyboard viewer"
+icon = "assets/instruments/glockenspiel.svg"
+range_low = "G5"
+range_high = "C8"
+transposition = 24
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]

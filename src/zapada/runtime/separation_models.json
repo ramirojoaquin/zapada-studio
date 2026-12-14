@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "bs-roformer-sw",
+      "name": "BS-Roformer-SW",
+      "role": "mix",
+      "author": "jarredou",
+      "origin": "https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs",
+      "license": "no declared license",
+      "note": "The original repository is no longer online; the only public copy is the release python-audio-separator downloads from. GitHub publishes the sha256 of the checkpoint and of the YAML.",
+      "files": [
+        {
+          "name": "BS-Roformer-SW.ckpt",
+          "sha256": "24e7d35ee9c64415673d3fd33e06a67cac2c103c5df6267ba1576459c775916e",
+          "size": 699412152,
+          "urls": ["https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.ckpt"]
+        },
+        {
+          "name": "BS-Roformer-SW.yaml",
+          "sha256": "b558996f1e25eb48798bd6502505a5de94c4f966d6edfb1a0420f06cc40b501a",
+          "size": 4653,
+          "urls": ["https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/BS-Roformer-SW.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "bs-roformer-karaoke",
+      "name": "BS-RoFormer Karaoke (frazer, becruily)",
+      "role": "vocals",
+      "author": "becruily",
+      "origin": "https://huggingface.co/becruily/bs-roformer-karaoke",
+      "license": "no declared license",
+      "note": "Origin first (Hugging Face of the author), then the python-audio-separator release as a fallback.",
+      "files": [
+        {
+          "name": "bs_roformer_karaoke_frazer_becruily.ckpt",
+          "sha256": "eb90ee24c1154d83fbcfd27e96182f19e061557cc6e4746953125e08c29389f9",
+          "size": 204436907,
+          "urls": [
+            "https://huggingface.co/becruily/bs-roformer-karaoke/resolve/main/bs_roformer_karaoke_frazer_becruily.ckpt",
+            "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/bs_roformer_karaoke_frazer_becruily.ckpt"
+          ]
+        },
+        {
+          "name": "config_bs_roformer_karaoke_frazer_becruily.yaml",
+          "sha256": "1d3b58b473025183d0d3c91e7a444cb5f1418d9f34e8f46b8d2fb10d2cc8ab34",
+          "size": 1903,
+          "urls": [
+            "https://huggingface.co/becruily/bs-roformer-karaoke/resolve/main/config_karaoke_frazer_becruily.yaml",
+            "https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/config_bs_roformer_karaoke_frazer_becruily.yaml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mdx23c-drumsep",
+      "name": "MDX23C DrumSep (aufr33, jarredou)",
+      "role": "drums",
+      "author": "aufr33, jarredou",
+      "origin": "https://github.com/nomadkaraoke/python-audio-separator/releases/tag/model-configs",
+      "license": "no declared license",
+      "note": "The original repository is no longer online; the only public copy is the release python-audio-separator downloads from. GitHub publishes no digest for these two assets: the sha256 is the one of the files already in use (same size as the release).",
+      "files": [
+        {
+          "name": "MDX23C-DrumSep-aufr33-jarredou.ckpt",
+          "sha256": "d2a4aa53eb584d21eead358a4e66d1882ad182911be018f052b5da73be9096d0",
+          "size": 437652699,
+          "urls": ["https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/MDX23C-DrumSep-aufr33-jarredou.ckpt"]
+        },
+        {
+          "name": "config_drumsep_mdx23c.yaml",
+          "sha256": "17d1649a227f841165bdb4c11a42082898192a1ea3ceab7e7e0b9293d6589dd6",
+          "size": 2417,
+          "urls": ["https://github.com/nomadkaraoke/python-audio-separator/releases/download/model-configs/config_drumsep_mdx23c.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mvsep-mega-53",
+      "name": "MVSep Mega 53 stems (ZFTurbo)",
+      "role": "others",
+      "author": "ZFTurbo",
+      "origin": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21",
+      "license": "MIT (repository; the release declares no other for the weights)",
+      "note": "Official release v1.0.21, published 2026-04-20. The sha256 is the digest GitHub publishes for each asset.",
+      "files": [
+        {
+          "name": "mvsep_mega_model_bs_roformer_53_stems_v1.ckpt",
+          "sha256": "c62820893bbf86d4e734f966bd142d9157cfc8bb8e79e9d8f9ea553f3ff3519f",
+          "size": 1368919887,
+          "urls": ["https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/mvsep_mega_model_bs_roformer_53_stems_v1.ckpt"]
+        },
+        {
+          "name": "mvsep_mega_model_bs_roformer_53_stems.yaml",
+          "sha256": "7e198062a251587088adb91215a4f44ab59e67bd62fcc805cf54d6e7dfc51103",
+          "size": 4184,
+          "urls": ["https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v1.0.21/mvsep_mega_model_bs_roformer_53_stems.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "efficientat-mn10-as",
+      "name": "EfficientAT mn10_as (Florian Schmid)",
+      "role": "tagging",
+      "author": "Florian Schmid",
+      "origin": "https://github.com/fschmid56/EfficientAT/releases/tag/v0.0.1",
+      "license": "MIT (repository; the release declares no other for the weights)",
+      "note": "AudioSet tagger that tells a drum kit from orchestral percussion in the drums track. Release v0.0.1; GitHub publishes no digest for the asset: the sha256 is the one of the downloaded file (same size as the release).",
+      "files": [
+        {
+          "name": "mn10_as_mAP_471.pt",
+          "sha256": "0bd7dc2443af498c289a2e739f02ebb515d6aa3fd3ab9db539c86123ae368a4e",
+          "size": 19708753,
+          "urls": ["https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1/mn10_as_mAP_471.pt"]
+        }
+      ]
+    },
+    {
+      "id": "yourmt3-moe-multi",
+      "name": "YourMT3+ YPTF.MoE+Multi (noPS)",
+      "role": "transcription",
+      "author": "Sungkyun Chang (mimbres) and The YourMT3 Authors",
+      "origin": "https://huggingface.co/mimbres/YourMT3",
+      "license": "Apache-2.0 (model card and Space); the GitHub repository is GPL-3.0",
+      "note": "Checkpoint of the Space mimbres/YourMT3, pinned to commit e45ebd70398682d54b7bb1901a5216e18f3b1824 of the model repository (2025-06-23). The sha256 is the LFS oid Hugging Face publishes for the file; the local name is distinct so it never collides with another last.ckpt.",
+      "files": [
+        {
+          "name": "yourmt3-moe-multi-nops.ckpt",
+          "sha256": "ae38e415c79efd5592dcb9b658cdb99ddb11d4c4e1eaa364cab04a052473fc25",
+          "size": 561544628,
+          "urls": ["https://huggingface.co/mimbres/YourMT3/resolve/e45ebd70398682d54b7bb1901a5216e18f3b1824/logs/2024/mc13_256_g4_all_v7_mt3f_sqr_rms_moe_wf4_n8k2_silu_rope_rp_b36_nops/checkpoints/last.ckpt"]
+        }
+      ]
+    },
+    {
+      "id": "beat-this-final0",
+      "name": "Beat This! final0",
+      "role": "beats",
+      "author": "Francesco Foscarin, Jan Schlüter and Gerhard Widmer (CPJKU)",
+      "origin": "https://github.com/CPJKU/beat_this",
+      "license": "MIT",
+      "note": "The checkpoint beat_this downloads for its shortname final0, from the JKU cloud share its inference module names (CHECKPOINT_URL). The sha256 is that of the file as served on 2026-12-12.",
+      "files": [
+        {
+          "name": "final0.ckpt",
+          "sha256": "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331",
+          "size": 81058141,
+          "urls": ["https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"]
+        }
+      ]
+    }
+  ]
+}

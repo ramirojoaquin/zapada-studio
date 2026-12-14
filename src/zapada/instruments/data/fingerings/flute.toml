@@ -1,0 +1,317 @@
+# Fingering table: Boehm system concert flute with a C foot, from C4 to C7 written.
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+name = "Boehm system flute"
+low = "C4"
+high = "C7"
+
+[[key]]
+id = "thumb-b"
+name = "B (left thumb)"
+x = 30
+y = 42
+
+[[key]]
+id = "thumb-b-flat"
+name = "Briccialdi Bb (left thumb)"
+x = 22
+y = 36
+
+[[key]]
+id = "lh1"
+name = "Left index finger"
+x = 50
+y = 40
+
+[[key]]
+id = "lh2"
+name = "Left middle finger"
+x = 50
+y = 60
+
+[[key]]
+id = "lh3"
+name = "Left ring finger"
+x = 50
+y = 80
+
+[[key]]
+id = "g-sharp"
+name = "G# (left little finger)"
+x = 32
+y = 92
+
+[[key]]
+id = "rh1"
+name = "Right index finger"
+x = 50
+y = 120
+
+[[key]]
+id = "b-flat-lever"
+name = "Lever Bb (right index finger)"
+x = 64
+y = 112
+
+[[key]]
+id = "d-trill"
+name = "D trill (right hand)"
+x = 66
+y = 130
+
+[[key]]
+id = "d-sharp-trill"
+name = "D# trill (right hand)"
+x = 66
+y = 148
+
+[[key]]
+id = "rh2"
+name = "Right middle finger"
+x = 50
+y = 140
+
+[[key]]
+id = "rh3"
+name = "Right ring finger"
+x = 50
+y = 160
+
+[[key]]
+id = "e-flat"
+name = "Eb (right little finger)"
+x = 62
+y = 175
+
+[[key]]
+id = "low-c-sharp"
+name = "Low C# (foot, right little finger)"
+x = 60
+y = 200
+
+[[key]]
+id = "low-c"
+name = "Low C (foot, right little finger)"
+x = 66
+y = 212
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "low-c-sharp"]
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["thumb-b", "lh1", "lh2", "e-flat"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b-flat", "lh1", "e-flat"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+alternate = true
+label = "Bb one and one"
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
+alternate = true
+label = "Lever Bb"
+
+[[fingering]]
+note = "B4"
+register = 1
+keys = ["thumb-b", "lh1", "e-flat"]
+
+[[fingering]]
+note = "C5"
+register = 1
+keys = ["lh1", "e-flat"]
+
+[[fingering]]
+note = "C#5"
+register = 1
+keys = ["e-flat"]
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["thumb-b", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["thumb-b", "lh2", "lh3", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["thumb-b", "lh1", "lh2", "e-flat"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b-flat", "lh1", "e-flat"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+alternate = true
+label = "Bb one and one"
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["thumb-b", "lh1", "b-flat-lever", "e-flat"]
+alternate = true
+label = "Lever Bb"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["thumb-b", "lh1", "e-flat"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["lh1", "e-flat"]
+
+[[fingering]]
+note = "C#6"
+register = 2
+keys = ["e-flat"]
+
+[[fingering]]
+note = "D6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "Eb6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "lh3", "g-sharp", "rh1", "rh2", "rh3", "e-flat"]
+
+[[fingering]]
+note = "E6"
+register = 3
+keys = ["thumb-b", "lh1", "lh2", "rh1", "rh2", "e-flat"]
+
+[[fingering]]
+note = "F6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh1", "e-flat"]
+
+[[fingering]]
+note = "F#6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh3", "e-flat"]
+
+[[fingering]]
+note = "G6"
+register = 3
+keys = ["lh1", "lh2", "lh3", "e-flat"]
+
+[[fingering]]
+note = "G#6"
+register = 3
+keys = ["lh2", "lh3", "g-sharp", "e-flat"]
+
+[[fingering]]
+note = "A6"
+register = 3
+keys = ["thumb-b", "lh2", "rh1", "e-flat"]
+
+[[fingering]]
+note = "Bb6"
+register = 3
+keys = ["thumb-b", "lh1", "rh1", "e-flat"]
+doubt = "Some tables give another left-hand combination."
+
+[[fingering]]
+note = "B6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh2", "low-c"]
+doubt = "The little finger goes to low C or to C# depending on the flute."
+
+[[fingering]]
+note = "C7"
+register = 3
+keys = ["lh1", "lh3", "g-sharp", "rh1", "e-flat"]
+doubt = "Fingering at the top of the range, still to be confirmed."

@@ -1,0 +1,41 @@
+"""Changes the tempo of a score work: the OMR engine rewrites the MIDI and notes.json from the MusicXML and here the
+audio.wav is rendered again. Runs as a queue job (zapada-studio set-tempo <work-folder> <quarter-notes-per-minute>)."""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from zapada.errors import run_cli
+from zapada.progress import PlannedStep, ProgressReporter
+from zapada.runtime import engines
+from zapada.works.fetch import GROUP_READ_SCORE, render_midi_audio, run_engine_command
+from zapada.works.pipeline import imported_score_source
+from zapada.works.work import WorkPaths
+
+SET_TEMPO_PLAN = (PlannedStep("write-midi", 2, GROUP_READ_SCORE), PlannedStep("render-midi", 10))
+
+
+def set_score_tempo(work_root: Path, bpm: float, reporter: ProgressReporter | None = None) -> None:
+    reporter = reporter or ProgressReporter()
+    paths = WorkPaths(work_root.expanduser().resolve())
+    reporter.plan(SET_TEMPO_PLAN)
+    run_engine_command(engines.omr_invocation("set_tempo", [str(paths.root), str(bpm)]), reporter)
+    render_midi_audio(paths, True, reporter, imported_score_source(paths))
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="set-tempo", description="Changes the tempo of a score work")
+    parser.add_argument("work", type=Path, help="Work folder")
+    parser.add_argument("bpm", type=float, help="Quarter notes per minute")
+    parsed = parser.parse_args(arguments)
+
+    def run() -> int:
+        set_score_tempo(parsed.work, parsed.bpm)
+        return 0
+
+    return run_cli(run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

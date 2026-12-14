@@ -1,0 +1,174 @@
+# Entries of the keyboard family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "piano"
+name = "Piano"
+family = "keyboard"
+description = "88 keys; hands in amber and sky blue"
+icon = "assets/instruments/piano.svg"
+range_low = "A0"
+range_high = "C8"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "organ"
+name = "Organ"
+family = "keyboard"
+description = "Manuals of 61 keys and a 32-note pedalboard; the 16' and 4' stops shift the octave"
+icon = "assets/instruments/organ.svg"
+range_low = "C2"
+range_high = "C7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "synthesizer"
+name = "Synthesizer"
+family = "keyboard"
+description = "49, 61 or 88 keys, with an adjustable octave"
+icon = "assets/instruments/synthesizer.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "harpsichord"
+name = "Harpsichord"
+family = "keyboard"
+description = "1 or 2 manuals of 5 octaves"
+icon = "assets/instruments/harpsichord.svg"
+range_low = "F1"
+range_high = "F6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "melodica"
+name = "Melodica"
+family = "keyboard"
+description = "32 keys; blown"
+icon = "assets/instruments/melodica.svg"
+range_low = "F3"
+range_high = "C6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "piano-accordion"
+name = "Accordion, piano side"
+family = "keyboard"
+description = "41 keys; stops that add octaves"
+icon = "assets/instruments/piano-accordion.svg"
+range_low = "F3"
+range_high = "A6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "stradella-accordion"
+name = "Accordion, Stradella bass"
+family = "keyboard"
+description = "120 buttons in the circle of fifths: basses and major, minor, 7th and diminished chords"
+icon = "assets/instruments/stradella-accordion.svg"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "button-accordion"
+name = "Button accordion"
+family = "keyboard"
+description = "Right hand on chromatic buttons, C or B system"
+icon = "assets/instruments/button-accordion.svg"
+range_low = "F3"
+range_high = "A#6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
+id = "bandoneon"
+name = "Bandoneon"
+family = "keyboard"
+description = "Rheinische bisonoric: 38 buttons on the right and 33 on the left; each button gives one note opening and another closing"
+icon = "assets/instruments/bandoneon.svg"
+layout = "bandoneon_142"
+range_low = "C2"
+range_high = "B6"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Omar Caccia, 142-voice bandoneon layout (PDF)"
+license = "CC BY 4.0"
+url = "https://omarcaccia.com/wp-content/uploads/2024/08/142-bisonoric-bandoneon-keyboard-layout.pdf"
+covers = ["range", "layout"]
+
+[[instrument]]
+id = "harp"
+name = "Harp"
+family = "keyboard"
+description = "47 strings in a row and 7 pedals; C in red and F in blue"
+icon = "assets/instruments/harp.svg"
+range_low = "B0"
+range_high = "Ab7"
+transposition = 0
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]

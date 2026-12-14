@@ -1,0 +1,256 @@
+"""A user action followed from start to end: the queue jobs that make it and the rows the progress dialog shows
+(task_progress.py).
+
+It serves any action that queues jobs: generating the score, redoing a step, completing what is missing, importing
+the PDF of a score. The rows come from the plan events each job sends (there is no fixed list). The import of a work
+(import_session.py) extends it with the fetch and the pipeline that runs right after.
+"""
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from PySide6.QtCore import QObject, Signal
+
+from zapada.app.tasks.jobs import (
+    FINISHED_STEP_STATUSES,
+    Job,
+    JobQueue,
+    JobStatus,
+    StepStatus,
+    ThroughputWindow,
+    dependent_stages,
+    elapsed_of,
+)
+from zapada.app.tasks.step_groups import StepGroup, job_groups
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_row_label
+from zapada.app.ui.live_text import Text, resolve_text
+from zapada.errors import NO_ERROR, CodedError, ErrorInfo
+from zapada.works import pipeline
+
+if TYPE_CHECKING:
+    from zapada.app.tasks.pipeline_runner import PipelineRunner
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class TaskRequest:
+    """What is needed to open the dialog of an action: what to queue and what to offer at the end.
+
+    `enqueue` queues and returns the jobs (empty if there was nothing to do). `final_label` is the text of the
+    dialog's final button and `on_finish` what it does; with `finishes_itself` it runs by itself when everything
+    ended well. `stages` are the steps the action is going to redo from scratch: the main window looks at them before
+    queuing so it does not overwrite corrected lyrics without asking.
+    """
+
+    root: Path
+    title: str
+    heading: Text
+    enqueue: Callable[[], list[Job]]
+    final_label: Text | None = None
+    on_finish: Callable[[], None] | None = None
+    finishes_itself: bool = False
+    stages: tuple[str, ...] = ()
+
+
+@dataclass
+class TaskRow:
+    """A row of the dialog: a group of steps of a job (docs/app.md), or a job without a plan yet."""
+
+    key: str
+    label: str
+    status: StepStatus = StepStatus.PENDING
+    job: Job | None = None
+    group: StepGroup | None = None
+    error: ErrorInfo = NO_ERROR
+
+
+JOB_STATUS_TO_STEP = {
+    JobStatus.QUEUED: StepStatus.PENDING,
+    JobStatus.RUNNING: StepStatus.RUNNING,
+    JobStatus.DONE: StepStatus.DONE,
+    JobStatus.FAILED: StepStatus.FAILED,
+    JobStatus.CANCELLED: StepStatus.CANCELLED,
+}
+
+
+def has_failed_row(rows: list[TaskRow]) -> bool:
+    return any(row.status == StepStatus.FAILED for row in rows)
+
+
+class TaskSession(QObject):
+    """`changed` is emitted when something the dialog shows changes (an event of a job, an error when queuing)."""
+
+    changed = Signal()
+
+    def __init__(self, queue: JobQueue, runner: PipelineRunner, heading: Text, title: str, root: Path,
+                 jobs: list[Job], parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.queue = queue
+        self.runner = runner
+        self.heading = heading
+        self.title = title
+        self.root = root
+        self.jobs: list[Job] = list(jobs)
+        self.pending_stages: list[str] = []
+        # Announced steps that cannot be queued yet (they depend on a decision or a result): they show as pending at the
+        # end of the list and the count adjusts when they are replaced by the real ones.
+        self.expected_stages: list[str] = []
+        self.error = NO_ERROR
+        self.final_label: Text | None = None
+        self.on_finish: Callable[[], None] | None = None
+        self.finishes_itself = False
+        self.has_finished = False
+        self.throughput = ThroughputWindow()
+        queue.job_changed.connect(self._on_job_event)
+        queue.job_finished.connect(self._on_job_event)
+
+    @classmethod
+    def from_request(cls, queue: JobQueue, runner: PipelineRunner, request: TaskRequest, jobs: list[Job],
+                     parent: QObject | None = None) -> TaskSession:
+        session = cls(queue, runner, request.heading, request.title, request.root, jobs, parent)
+        session.final_label = request.final_label
+        session.on_finish = request.on_finish
+        session.finishes_itself = request.finishes_itself
+        return session
+
+    def owns(self, job: Job) -> bool:
+        return job in self.jobs
+
+    def _on_job_event(self, job: Job) -> None:
+        if not self.owns(job):
+            return
+        self.throughput.add(self.queue.clock(), self.overall_fraction())
+        self.changed.emit()
+
+    @property
+    def heading_text(self) -> str:
+        return resolve_text(self.heading)
+
+    @property
+    def final_text(self) -> str:
+        return resolve_text(self.final_label) if self.final_label is not None else ""
+
+    @property
+    def has_final_action(self) -> bool:
+        return self.final_label is not None
+
+    @property
+    def can_finish(self) -> bool:
+        """Whether the final button can be used now (the import waits for the work to change folder)."""
+        return True
+
+    @property
+    def is_succeeded(self) -> bool:
+        return bool(self.jobs) and not self.is_active and all(job.status == JobStatus.DONE for job in self.jobs)
+
+    def finish(self) -> None:
+        """Does what the final button offers (open the work, see the score, save the export)."""
+        self.has_finished = True
+        if self.on_finish is not None:
+            self.on_finish()
+
+    def retry(self, job: Job | None) -> None:
+        """Retries the failed step together with what depended on it and did not run."""
+        if job is None:
+            return
+        dependents = dependent_stages(job.stage)
+        stale = [job] + [other for other in self.jobs
+                         if other.status == JobStatus.CANCELLED and other.stage in dependents]
+        try:
+            requests = [self.runner.request(self.root, other.stage) for other in stale]
+        except (OSError, ValueError, CodedError) as error:
+            logger.error("Could not retry %s: %s", job.stage, error)
+            self.error = ErrorInfo.from_exception(error)
+            self.changed.emit()
+            return
+        group = self.queue.enqueue_group(REMAINING_STEPS_LABEL, self.root, requests)
+        self._replace(stale, group.jobs)
+
+    def _replace(self, stale: list[Job], fresh: list[Job]) -> None:
+        first = min(self.jobs.index(job) for job in stale)
+        self.jobs = [job for job in self.jobs if job not in stale]
+        self.jobs[first:first] = fresh
+        self.error = NO_ERROR
+        self.changed.emit()
+
+    @property
+    def is_blocked(self) -> bool:
+        """Something earlier failed or was cancelled and what follows will not be queued."""
+        return False
+
+    @property
+    def is_active(self) -> bool:
+        if any(job.is_active for job in self.jobs):
+            return True
+        return bool(self.pending_stages) and not self.is_blocked and not self.error
+
+    @property
+    def has_unfinished_jobs(self) -> bool:
+        return any(job.is_active for job in self.jobs)
+
+    def rows(self) -> list[TaskRow]:
+        rows: list[TaskRow] = []
+        for position, job in enumerate(self.jobs):
+            rows.extend(self._job_rows(position, job))
+        rows.extend(self._pending_row(stage) for stage in self.pending_stages)
+        rows.extend(self._expected_row(stage) for stage in self.expected_stages)
+        return rows
+
+    def _expected_row(self, stage: str) -> TaskRow:
+        """An announced step that will no longer run (the task ended or was stopped without queuing it) shows as not
+        run."""
+        row = self._pending_row(stage)
+        row.key = f"expected:{stage}"
+        if not self.is_active and row.status == StepStatus.PENDING:
+            row.status = StepStatus.CANCELLED
+        return row
+
+    def _pending_row(self, stage: str) -> TaskRow:
+        row = TaskRow(f"pending:{stage}", stage_row_label(stage))
+        if self.is_blocked:
+            row.status = StepStatus.CANCELLED
+        elif self.error:
+            row.status, row.error = StepStatus.FAILED, self.error
+        return row
+
+    def _job_rows(self, position: int, job: Job) -> list[TaskRow]:
+        key = f"{position}:{job.stage}"
+        if not job.steps:
+            return [TaskRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
+                            error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR)]
+        return [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group,
+                        error=group.error)
+                for group in job_groups(job) if group.visible_steps]
+
+    def counts(self, rows: list[TaskRow] | None = None) -> tuple[int, int]:
+        """(finished steps, steps of the plan): what has not sent its plan yet counts as one step. `rows` are the
+        ones already built for this refresh, if any."""
+        rows = self.rows() if rows is None else rows
+        return sum(row.status in FINISHED_STEP_STATUSES for row in rows), len(rows)
+
+    @property
+    def has_failure(self) -> bool:
+        return has_failed_row(self.rows())
+
+    def failed_row(self) -> TaskRow | None:
+        return next((row for row in self.rows() if row.status == StepStatus.FAILED), None)
+
+    def overall_fraction(self) -> float:
+        """Average weighted by the stage plan (STAGES_BY_ID): what is left to queue counts zero."""
+        weights = [pipeline.STAGES_BY_ID[job.stage].weight if job.stage in pipeline.STAGES_BY_ID else 1.0
+                   for job in self.jobs]
+        weights += [pipeline.STAGES_BY_ID[stage].weight for stage in (*self.pending_stages, *self.expected_stages)]
+        total = sum(weights) or 1.0
+        done = sum(weight * (job.overall_fraction() or 0.0) for weight, job in zip(weights, self.jobs, strict=False))
+        return done / total
+
+    def elapsed(self, now: float) -> float | None:
+        return elapsed_of(self.jobs, self.is_active, now)
+
+    def remaining(self, now: float) -> float | None:
+        return self.throughput.remaining(now) if self.is_active else None

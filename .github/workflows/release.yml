@@ -1,0 +1,391 @@
+name: Release
+
+# On each version tag (v1.2.0) builds the installers of the 3 systems (and the Linux .deb and .rpm with their APT and
+# DNF repository), checks them without a window and publishes them
+# in the GitHub Release with latest.json (what the app and the one-line installers read), the AI engine manifests,
+# the wheels built from source, SHA256SUMS and the sources of the native libraries (mpv, FFmpeg, libplacebo, FluidSynth, sfizz, PortAudio, LAME). Nothing here runs on other pushes.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON: "3.12"
+  RELEASE_DOWNLOADS: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}
+
+jobs:
+  sdist-wheels:
+    # Wheels of the engine packages published only as source (diffq, sox, ncls on Windows...), so nobody needs a
+    # compiler. Linux builds in the manylinux_2_34 image, the glibc floor of the PySide6 wheel.
+    name: wheels from source (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, platform: linux, container: "quay.io/pypa/manylinux_2_34_x86_64"}
+          - {os: windows-2025, platform: win32, container: ""}
+          - {os: macos-15, platform: darwin, container: ""}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: List the packages without a wheel
+        shell: bash
+        run: |
+          uv run --no-project --with packaging python scripts/build-engine-manifests.py - \
+            --list-sources ${{ matrix.platform }} > sources.txt
+          cat sources.txt
+      - name: Build their wheels (hashes checked against uv.lock)
+        shell: bash
+        run: |
+          mkdir -p built-wheels
+          if [ -s sources.txt ]; then
+            uv run --no-project --with pip python -m pip wheel --no-deps --require-hashes -r sources.txt -w raw-wheels
+            if [ "${{ matrix.platform }}" = linux ]; then
+              for wheel in raw-wheels/*.whl; do
+                auditwheel repair --plat manylinux_2_34_x86_64 -w built-wheels "$wheel" || cp "$wheel" built-wheels/
+              done
+            else
+              cp raw-wheels/*.whl built-wheels/
+            fi
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-wheels-${{ matrix.platform }}
+          path: built-wheels/
+          if-no-files-found: ignore
+
+  manifests:
+    name: AI engine manifests
+    needs: sdist-wheels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: built-wheels-*
+          path: built-wheels
+          merge-multiple: true
+      - name: One manifest per system and variant, with a HEAD to every wheel
+        run: |
+          uv run --no-project --with packaging python scripts/build-engine-manifests.py manifests \
+            --built-wheels built-wheels --built-wheels-url "$RELEASE_DOWNLOADS"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifests
+          path: manifests/
+      # A pure wheel (py3-none-any) is built on every system and each build differs by a few bytes; the merge above
+      # keeps one of them and the manifests carry its hash, so the release publishes exactly this merged set.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-wheels
+          path: built-wheels/
+          if-no-files-found: ignore
+
+  linux:
+    name: AppImage, deb and rpm
+    needs: manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifests
+          path: manifests
+      - name: Build
+        run: |
+          uv sync --frozen --no-dev
+          PYTHON="$PWD/.venv/bin/python" scripts/build-appimage.sh "$RUNNER_TEMP/appimage" manifests
+      - name: Self-test on this runner
+        env:
+          QT_QPA_PLATFORM: offscreen
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+          # Also unpacks this AppImage with the add-on installer's AppImage unpacker.
+          APPIMAGE_FILE=$(ls "$RUNNER_TEMP"/appimage/Zapada-Studio-*.AppImage)
+          "$APPIMAGE_FILE" --cli self-test --show-first-start --unpack-sample "$APPIMAGE_FILE"
+      # The containers are minimal: they get only the libraries every Linux desktop already has and the AppImage
+      # takes from the system (graphics, fonts, D-Bus, GLib and ALSA; see packaging/linux/build-native.sh).
+      - name: Self-test on Ubuntu 22.04 and Fedora without FUSE or network
+        run: |
+          for image in ubuntu:22.04 fedora:43; do
+            docker run --rm -v "$RUNNER_TEMP/appimage:/release:ro" "$image" sh -c '
+              (apt-get update -qq && apt-get install -y -qq libegl1 libgl1 libopengl0 libxkbcommon0 libfontconfig1 \
+                 libdbus-1-3 libharfbuzz0b libglib2.0-0 libasound2) >/dev/null 2>&1 ||
+              dnf install -y -q mesa-libEGL mesa-libGL libglvnd-opengl libxkbcommon fontconfig dbus-libs harfbuzz \
+                 glib2 alsa-lib >/dev/null
+              cp /release/Zapada-Studio-*.AppImage /tmp/z.AppImage
+              QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 /tmp/z.AppImage --cli self-test'
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-linux
+          path: ${{ runner.temp }}/appimage/Zapada-Studio-*.AppImage
+      # The .deb and .rpm hold the same app folder as the AppImage (/opt/zapada-studio, launcher linked in /usr/bin).
+      - name: Build the .deb and .rpm
+        env:
+          LINUX_REPO_GPG_KEY: ${{ secrets.LINUX_REPO_GPG_KEY }}
+        run: |
+          NFPM=$(scripts/install-nfpm.sh "$RUNNER_TEMP/nfpm")
+          NFPM="$NFPM" PYTHON="$PWD/.venv/bin/python" scripts/build-linux-packages.sh \
+            "$RUNNER_TEMP/appimage/AppDir" "$RUNNER_TEMP/packages"
+      - name: Self-test on the installed .deb
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get install -y "$RUNNER_TEMP"/packages/Zapada-Studio-*.deb
+          test -x /usr/bin/zapada-studio
+          test "$(cat /opt/zapada-studio/system-package)" = apt
+          zapada-studio --cli self-test --show-first-start
+          sudo apt-get remove -y zapada-studio
+          test ! -e /opt/zapada-studio
+      # Each package pulls its own dependencies in a minimal system, so its dependency names are checked too.
+      - name: Self-test and real start under Xvfb of the installed packages in Ubuntu 22.04 (.deb) and Fedora (.rpm)
+        env:
+          REQUIRE_SIGNED: ${{ secrets.LINUX_REPO_GPG_KEY != '' }}
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/packages:/packages:ro" -v "$PWD/scripts/start-under-xvfb.sh:/start-under-xvfb.sh:ro" \
+              ubuntu:22.04 sh -ec '
+            apt-get update -qq >/dev/null && apt-get install -y -qq /packages/Zapada-Studio-*.deb >/dev/null &&
+            QT_QPA_PLATFORM=offscreen zapada-studio --cli self-test
+            apt-get install -y -qq xvfb >/dev/null
+            /start-under-xvfb.sh'
+          docker run --rm -e REQUIRE_SIGNED -v "$RUNNER_TEMP/packages:/packages:ro" \
+              -v "$PWD/packaging/linux/zapada-archive-keyring.asc:/key.asc:ro" \
+              -v "$PWD/scripts/start-under-xvfb.sh:/start-under-xvfb.sh:ro" fedora:43 sh -ec '
+            rpm --import /key.asc
+            rpm -K /packages/Zapada-Studio-*.rpm
+            if [ "$REQUIRE_SIGNED" = true ]; then rpm -K /packages/Zapada-Studio-*.rpm | grep -q "signatures OK"; fi
+            dnf install -y -q /packages/Zapada-Studio-*.rpm >/dev/null &&
+            test "$(cat /opt/zapada-studio/system-package)" = dnf &&
+            QT_QPA_PLATFORM=offscreen zapada-studio --cli self-test
+            dnf install -y -q xorg-x11-server-Xvfb >/dev/null
+            /start-under-xvfb.sh'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-linux-packages
+          path: ${{ runner.temp }}/packages/Zapada-Studio-*
+      - name: Sources of the native libraries (LGPL and other licenses)
+        run: |
+          mkdir native-sources
+          # The FFmpeg the macOS build compiles (the Linux and Windows builds use the commit published below).
+          .venv/bin/python scripts/fetch-sources.py "$RUNNER_TEMP/macos-sources" --platform darwin --name ffmpeg-9.1.tar.xz
+          cp "$RUNNER_TEMP/macos-sources/ffmpeg-9.1.tar.xz" native-sources/
+          cd "$RUNNER_TEMP/appimage/sources"
+          cp mpv-*.tar.gz ffmpeg-source-*.tar.gz libplacebo-*.tar.gz sfizz-*.tar.gz fluidsynth-*.tar.gz \
+             portaudio-*.tar.gz lame-*.tar.gz "$GITHUB_WORKSPACE/native-sources/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-sources
+          path: native-sources/
+
+  linux-repo:
+    # The APT and DNF repository: signed metadata only. The package files stay in the GitHub Release (APT asks for
+    # apt/pool/<tag>/<file> and the web server redirects it to the release asset; DNF reads the release address from
+    # xml:base). The web side unpacks linux-repo.tar.gz at https://zapada.studio/linux/.
+    name: APT and DNF repository
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer-linux-packages
+          path: packages
+      - name: Build the signed repository
+        env:
+          LINUX_REPO_GPG_KEY: ${{ secrets.LINUX_REPO_GPG_KEY }}
+        run: |
+          # The runner's Microsoft package source answers 403 at times and is not needed here.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo apt-get update && sudo apt-get install -y apt-utils createrepo-c gettext-base
+          NFPM=$(scripts/install-nfpm.sh "$RUNNER_TEMP/nfpm")
+          NFPM="$NFPM" scripts/build-linux-repo.sh packages "$RUNNER_TEMP/repo" "${GITHUB_REF_NAME}"
+          tar -C "$RUNNER_TEMP/repo" -czf linux-repo.tar.gz .
+          ls -l linux-repo.tar.gz
+      # What a user's machine does: check the signatures with the public key committed in the repository, then let
+      # apt and dnf read the metadata from a local copy of the tree.
+      - name: Check the signatures and read the repository with apt and dnf
+        env:
+          REQUIRE_SIGNED: ${{ secrets.LINUX_REPO_GPG_KEY != '' }}
+        run: |
+          [ "$REQUIRE_SIGNED" = true ] || { echo "::warning::unsigned repository, signatures not checked"; exit 0; }
+          mkdir "$RUNNER_TEMP/served" && tar -xzf linux-repo.tar.gz -C "$RUNNER_TEMP/served"
+          export GNUPGHOME=$(mktemp -d)
+          gpg --batch --quiet --import packaging/linux/zapada-archive-keyring.asc
+          gpg --batch --verify "$RUNNER_TEMP/served/apt/dists/stable/InRelease"
+          gpg --batch --verify "$RUNNER_TEMP/served/apt/dists/stable/Release.gpg" "$RUNNER_TEMP/served/apt/dists/stable/Release"
+          gpg --batch --verify "$RUNNER_TEMP/served/rpm/repodata/repomd.xml.asc" "$RUNNER_TEMP/served/rpm/repodata/repomd.xml"
+          grep -q '^Filename: pool/' "$RUNNER_TEMP/served/apt/dists/stable/main/binary-amd64/Packages"
+          zcat "$RUNNER_TEMP"/served/rpm/repodata/*primary.xml.gz | grep -q "xml:base=\"$RELEASE_DOWNLOADS/\""
+          python3 -m http.server 18080 --bind 127.0.0.1 --directory "$RUNNER_TEMP/served" >/dev/null 2>&1 &
+          server=$!
+          docker run --rm --network host ubuntu:24.04 sh -ec '
+            apt-get update -qq >/dev/null && apt-get install -y -qq curl >/dev/null
+            curl -fsS http://127.0.0.1:18080/zapada-archive-keyring.gpg -o /usr/share/keyrings/zapada-archive-keyring.gpg
+            curl -fsS http://127.0.0.1:18080/zapada.sources | sed "s#https://zapada.studio/linux#http://127.0.0.1:18080#" \
+              > /etc/apt/sources.list.d/zapada.sources
+            apt-get update 2>&1 | tee /tmp/update.log
+            if grep -qi "^\(W\|E\):" /tmp/update.log; then exit 1; fi
+            apt-cache policy zapada-studio | grep -q "Candidate: [0-9]"
+            curl -fsS http://127.0.0.1:18080/zapada-archive-keyring.deb -o /tmp/keyring.deb
+            dpkg-deb -I /tmp/keyring.deb >/dev/null'
+          docker run --rm --network host -e RELEASE_DOWNLOADS fedora:43 sh -ec '
+            curl -fsS http://127.0.0.1:18080/zapada.repo | sed "s#https://zapada.studio/linux#http://127.0.0.1:18080#" \
+              > /etc/yum.repos.d/zapada.repo
+            dnf -y repoquery --refresh --location zapada-studio | tee /tmp/location
+            grep -q "^$RELEASE_DOWNLOADS/Zapada-Studio-" /tmp/location'
+          kill "$server"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-repo
+          path: linux-repo.tar.gz
+
+  windows:
+    name: MSI
+    needs: manifests
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifests
+          path: manifests
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 7.0.1
+          wix extension add -g -acceptEula wix7 WixToolset.UI.wixext/7.0.1
+          uv sync --frozen --no-dev
+          .venv\Scripts\Activate.ps1
+          scripts\build-windows.ps1 -Work "$env:RUNNER_TEMP\msi" -Manifests manifests
+      - name: Install silently and self-test
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem "$env:RUNNER_TEMP\msi\Zapada-Studio-*.msi" | Select-Object -First 1
+          $installTime = Measure-Command {
+            Start-Process msiexec.exe -Wait -ArgumentList "/i", "`"$($msi.FullName)`"", "/qn"
+          }
+          $installed = Join-Path $env:LOCALAPPDATA "Programs\Zapada Studio"
+          # The runner has the Visual C++ runtime installed and a fresh Windows does not: the MSI must carry it.
+          foreach ($dll in "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll",
+                           "concrt140.dll", "vcomp140.dll") {
+            if (-not (Test-Path "$installed\python\$dll")) { throw "the installed program lacks $dll" }
+          }
+          $files = (Get-ChildItem $installed -Recurse -File | Measure-Object).Count
+          "MSI $([math]::Round($msi.Length / 1MB)) MB, $files installed files, silent install $([math]::Round($installTime.TotalSeconds)) s"
+          $env:ZAPADA_BUNDLE_DIR = $installed
+          $env:QT_QPA_PLATFORM = "offscreen"
+          # Also unpacks this MSI with the add-on installer's msiexec command (administrative install).
+          & "$installed\python\python.exe" -m zapada self-test --unpack-sample "$($msi.FullName)"
+          if ($LASTEXITCODE) { throw "self-test failed" }
+          Start-Process msiexec.exe -Wait -ArgumentList "/x", "`"$($msi.FullName)`"", "/qn"
+          if (Test-Path "$installed\Zapada Studio.exe") { throw "the uninstall left the program behind" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-windows
+          path: ${{ runner.temp }}\msi\Zapada-Studio-*.msi
+
+  macos:
+    name: dmg
+    needs: manifests
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manifests
+          path: manifests
+      - name: Build
+        run: |
+          uv sync --frozen --no-dev
+          PYTHON="$PWD/.venv/bin/python" scripts/build-macos.sh "$RUNNER_TEMP/dmg" manifests
+      - name: Self-test from the mounted dmg
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/zapada "$RUNNER_TEMP"/dmg/Zapada-Studio-*.dmg
+          ditto "/tmp/zapada/Zapada Studio.app" "$RUNNER_TEMP/installed/Zapada Studio.app"
+          hdiutil detach /tmp/zapada
+          codesign --verify --deep --strict "$RUNNER_TEMP/installed/Zapada Studio.app"
+          # Also unpacks this dmg with the add-on installer's hdiutil and ditto unpacker.
+          "$RUNNER_TEMP/installed/Zapada Studio.app/Contents/MacOS/Zapada Studio" --cli self-test \
+            --unpack-sample "$(ls "$RUNNER_TEMP"/dmg/Zapada-Studio-*.dmg)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-macos
+          path: ${{ runner.temp }}/dmg/Zapada-Studio-*.dmg
+
+  release:
+    name: GitHub Release
+    needs: [linux, linux-repo, windows, macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: latest.json, its signature and SHA256SUMS
+        env:
+          ZAPADA_UPDATE_SIGNING_KEY: ${{ secrets.ZAPADA_UPDATE_SIGNING_KEY }}
+        run: |
+          mkdir release
+          cp artifacts/installer-*/* artifacts/manifests/*.json artifacts/native-sources/* release/
+          cp artifacts/linux-repo/linux-repo.tar.gz release/
+          cp artifacts/release-wheels/*.whl release/ 2>/dev/null || true
+          cp packaging/install/install-linux.sh packaging/install/install-macos.sh release/
+          # The notes of this version from CHANGELOG.md: the body of the GitHub release and the `notes` of latest.json
+          # (so the signature covers them). Without its section the release fails here, before publishing anything.
+          uv run --no-project python scripts/extract-release-notes.py "${GITHUB_REF_NAME}" --output "$RUNNER_TEMP/notes.md"
+          cd release
+          uv run --no-project python ../scripts/write-latest-json.py latest.json --version "${GITHUB_REF_NAME}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --asset linux-x86_64=$(ls Zapada-Studio-*-x86_64.AppImage) \
+            --asset windows-x86_64=$(ls Zapada-Studio-*-x64.msi) \
+            --asset macos-arm64=$(ls Zapada-Studio-*-arm64.dmg)
+          # The detached signature the apps check before they install an update by themselves; the secret is the
+          # private key made with scripts/generate-update-key.py and the public one is in src/zapada/project.py.
+          # Without the secret (a fork, a first run) the release still publishes: no .sig, and the apps only notify.
+          if [ -n "${ZAPADA_UPDATE_SIGNING_KEY}" ]; then
+            uv run --no-project python ../scripts/sign-latest-json.py latest.json
+          else
+            echo "::warning::ZAPADA_UPDATE_SIGNING_KEY is not set: latest.json is published unsigned and apps will not update themselves."
+          fi
+          # The same installers without the version: releases/latest/download/<name> is then a fixed link to the
+          # newest one, so the website never changes its download links.
+          cp Zapada-Studio-*-x86_64.AppImage Zapada-Studio-x86_64.AppImage
+          cp Zapada-Studio-*-x86_64.deb Zapada-Studio-x86_64.deb
+          cp Zapada-Studio-*-x86_64.rpm Zapada-Studio-x86_64.rpm
+          cp Zapada-Studio-*-x64.msi Zapada-Studio-x64.msi
+          cp Zapada-Studio-*-arm64.dmg Zapada-Studio-arm64.dmg
+          sha256sum * > SHA256SUMS
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          files: release/*
+          body_path: ${{ runner.temp }}/notes.md
+          fail_on_unmatched_files: true

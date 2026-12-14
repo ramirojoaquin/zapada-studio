@@ -1,0 +1,67 @@
+# 12-hole chromatic harmonica in C, standard solo tuning. Sounding notes at concert pitch.
+# Each group of 4 holes is an octave: blow C E G C, draw D F A B. The slide (side button) raises
+# any hole a semitone, blowing or drawing; it is computed in harmonica.py and not written here.
+# Own work from the solo tuning, a fact of the practice; to be reviewed with a musician.
+
+kind = "chromatic"
+key = "C"
+
+[[hole]]
+number = 1
+blow = "C4"
+draw = "D4"
+
+[[hole]]
+number = 2
+blow = "E4"
+draw = "F4"
+
+[[hole]]
+number = 3
+blow = "G4"
+draw = "A4"
+
+[[hole]]
+number = 4
+blow = "C5"
+draw = "B4"
+
+[[hole]]
+number = 5
+blow = "C5"
+draw = "D5"
+
+[[hole]]
+number = 6
+blow = "E5"
+draw = "F5"
+
+[[hole]]
+number = 7
+blow = "G5"
+draw = "A5"
+
+[[hole]]
+number = 8
+blow = "C6"
+draw = "B5"
+
+[[hole]]
+number = 9
+blow = "C6"
+draw = "D6"
+
+[[hole]]
+number = 10
+blow = "E6"
+draw = "F6"
+
+[[hole]]
+number = 11
+blow = "G6"
+draw = "A6"
+
+[[hole]]
+number = 12
+blow = "C7"
+draw = "B6"

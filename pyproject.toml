@@ -1,0 +1,325 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zapada-studio"
+version = "0.3.0"
+description = "Learn songs by ear from videos, audio, MIDI and scores"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Ramiro Gómez Massetti", email = "contact@zapada.studio" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "filelock==4.3.3",
+    "librosa==1.0.1",
+    "mido==1.3.3",
+    "mpv==1.0.8",
+    "numpy==2.5.5",
+    "opencv-python-headless==5.1.0.95",
+    "platformdirs==4.14.9",
+    "psutil==7.2.2",
+    # Rasterizes the first page of a PDF score for its library thumbnail (PDFium, inside the wheel on every system).
+    "pypdfium2==5.15.2",
+    # Only the essential Qt modules (Core, Gui, Widgets, Svg, PrintSupport, Test): the add-ons and WebEngine add
+    # 420 MB to the installer and are never imported (tests/test_architecture.py checks it).
+    "pyside6-essentials==6.12.1",
+    "qtawesome==1.4.2",
+    "sounddevice==0.5.6",
+    "verovio==6.4.1",
+    "yt-dlp[default]>=2026.11.23",
+    # Unpacks the Audiveris .deb (its members are zstd tarballs) for the one-click install on Linux.
+    "zstandard==0.26.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ramirojoaquin/zapada-studio"
+Issues = "https://github.com/ramirojoaquin/zapada-studio/issues"
+
+[project.optional-dependencies]
+# One extra per engine, to install only what is used; `engines` brings them all. Each engine runs in its own
+# subprocess with this same environment (torch and CUDA are installed once).
+transkun = [
+    "transkun==2.0.1",
+    "soundfile>=0.14.0",
+    "soxr>=1.1.0",
+]
+omr = [
+    "music21==10.5.2",
+    "beat-this==1.1.0",
+    "soundfile>=0.14.0",
+]
+pitch = [
+    "basic-pitch==0.4.0",
+    "onnxruntime==1.32.0",
+    "swift-f0==0.3.0",
+    # resampy (used by Basic Pitch to resample) imports pkg_resources, which setuptools 84 no longer ships.
+    "setuptools==80.9.0",
+]
+yourmt3 = [
+    "pytorch-lightning>=2.6.6",
+    "transformers",
+    "einops>=0.8.2",
+    "packaging>=26.4",
+    "soundfile>=0.14.0",
+]
+separation = [
+    "audio-separator==0.49.1",
+    # audio-separator imports it (spec_utils) and does not declare it.
+    "audioread",
+    "einops>=0.8.2",
+    "beartype",
+    "rotary-embedding-torch",
+    "PoPE-pytorch",
+    "pyyaml",
+]
+lyrics = [
+    "whisperx==3.8.6",
+    # nltk 3.10 refuses to read the punkt data from a folder writable by the group (umask 002), which is where whisperx
+    # looks for it to split lyrics into phrases; 3.9 reads it anyway.
+    "nltk>=3.9.1,<3.10",
+]
+engines = [
+    "zapada-studio[transkun,omr,pitch,yourmt3,separation,lyrics]",
+]
+# Which PyTorch (only one per environment): `cuda` is CUDA 12.6 (Linux and Windows with an NVIDIA GPU; shares cuBLAS and
+# cuDNN with faster-whisper's CTranslate2), `rocm` is ROCm 7.14 (Linux with an AMD GPU of the families that have a
+# device wheel below: gfx908, gfx90a, gfx942 and gfx950 (Instinct), gfx1010 to gfx1012 (RDNA 1), gfx1030 to gfx1036
+# (RDNA 2), gfx1100 to gfx1103 (RDNA 3), gfx1150 to gfx1153 (RDNA 3.5), gfx1200 and gfx1201 (RDNA 4) and gfx1250),
+# `xpu` is Intel's
+# (Linux and Windows with Arc or Core Ultra with Arc), `cpu` is the CPU one (no supported GPU; also AMD on Windows, which
+# has no PyTorch 2.14 wheel yet). On macOS none: the PyPI one uses MPS on Apple Silicon.
+cuda = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+# `cuda13` is CUDA 13.0, only for NVIDIA GPUs that CUDA 12.6 cannot run (compute capability 10 or more: RTX 50 and the
+# other Blackwell cards). CUDA 13 no longer builds for Maxwell, Pascal and Volta, so `cuda` stays the default.
+cuda13 = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+cpu = ["torch>=2.14,<2.15", "torchaudio", "torchvision"]
+rocm = [
+    "torch>=2.14,<2.15; sys_platform == 'linux'",
+    "torchaudio; sys_platform == 'linux'",
+    "torchvision; sys_platform == 'linux'",
+    "triton-rocm; sys_platform == 'linux'",
+    # The ROCm PyTorch asks for the ROCm SDK (`rocm[device-all,libraries]`) and uv only sends to the PyTorch index the
+    # packages listed here, so all of them are listed (the SDK and the code for each AMD GPU family).
+    "rocm[device-all,libraries]==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-core==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-libraries==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1010==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1011==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1012==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1030==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1031==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1032==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1033==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1034==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1035==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1036==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1100==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1101==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1102==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1103==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1150==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1151==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1152==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1153==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1200==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1201==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1250==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx908==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx90a==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx942==7.14.*; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx950==7.14.*; sys_platform == 'linux'",
+]
+xpu = [
+    "torch>=2.14,<2.15; sys_platform != 'darwin'",
+    "torchaudio; sys_platform != 'darwin'",
+    "torchvision; sys_platform != 'darwin'",
+    "triton-xpu; sys_platform != 'darwin'",
+]
+
+[project.scripts]
+zapada-studio = "zapada.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zapada"]
+# The translation sources (17 MB) stay out: the app reads only the compiled .qm catalogs.
+exclude = ["*.ts"]
+
+[dependency-groups]
+bench = [
+    "mir-eval==0.8.2",
+]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-qt==4.5.0",
+    "pytest-xdist==3.8.0",
+    "ruff>=0.15",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "needs_media: needs a GPU, mpv, models or separately installed tools (skipped in CI)",
+    "gpu: loads models on the GPU: takes the GPU lock while it runs (with xdist, never 2 at once)",
+    "realtime: asserts a real-time budget (sync in milliseconds) that only a machine of its own can keep (not in CI)",
+]
+# The suite runs in parallel with pytest-xdist: one worker per core, capped at 8 (measured on the development machine:
+# with 12 workers the load makes Qt waits expire and free RAM drops below 3 GB). `-n 0` runs it serially (to debug).
+# The `load` distribution is used and not `loadgroup`: if a worker dies (a Qt crash), `load` replaces it and the run
+# ends; `loadgroup` hangs.
+addopts = "-n auto --maxprocesses=8"
+# A hang dumps the stack of every thread after 15 minutes (also inside each worker).
+faulthandler_timeout = 900
+# pytest deletes the tmp_path of each passing test: the mixer tests generate works of ~100 MB each.
+tmp_path_retention_policy = "failed"
+
+[tool.ruff]
+# The project line width: used by the import order (I) and by the suggestions that depend on whether something fits.
+line-length = 120
+extend-exclude = ["engines/*/vendor_*"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "E501", "I", "B", "UP", "SIM", "PERF", "RUF"]
+ignore = [
+    # UI texts carry typographic quotes, × and arrows on purpose.
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.isort]
+# Imports that fit on one line go on one line, even with a trailing comma.
+split-on-trailing-comma = false
+
+[tool.ruff.lint.flake8-bugbear]
+# Qt's rowCount(parent=QModelIndex()), the karaoke style, the curation thresholds and the score draft labels (frozen
+# dataclasses) are immutable values.
+extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voice.karaoke_style.KaraokeStyle",
+                          "zapada.separation.stem_curation.Thresholds", "omr_tools.full_score.DraftLabels"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest fixtures are imported from another module and requested by name; test doubles keep class state on purpose;
+# wait lambdas run within the same turn of the loop.
+"tests/**" = ["F811", "RUF012", "B023"]
+
+[tool.uv]
+# Without this uv installs dependencies without bytecode and, with PYTHONDONTWRITEBYTECODE, it is never generated:
+# importing numpy, scipy and Qt takes 3 times longer and the app starts 0.4 s slower.
+compile-bytecode = true
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }, { extra = "cuda13" }, { extra = "rocm" }, { extra = "xpu" }]]
+override-dependencies = [
+    # whisperx pins torchcodec<0.8; PyTorch 2.14 needs 0.8 or later (see dependency-metadata).
+    "torchcodec>=0.8",
+    # Basic Pitch 0.4.0 asks for TensorFlow on Linux, but ships the same model as ONNX: ONNX Runtime (CPU) is used.
+    "tensorflow; sys_platform == 'never'",
+    "tensorflow-macos; sys_platform == 'never'",
+    "coremltools; sys_platform == 'never'",
+    # YourMT3 asked for numpy 1.26 and transformers 4.45; the vendored one works with numpy 2 and transformers 4.57.
+    "numpy==2.5.5",
+    "transformers>=4.57,<4.58",
+]
+
+# whisperx 3.8.6 pins torch~=2.8, torchaudio~=2.8 and torchvision~=0.23. A torch override does not get the PyTorch index
+# (uv takes it from PyPI), so its metadata is published with those caps relaxed: it is the same list it declares on PyPI.
+[[tool.uv.dependency-metadata]]
+name = "whisperx"
+version = "3.8.6"
+requires-python = ">=3.10,<3.14"
+requires-dist = [
+    "ctranslate2>=4.5.0",
+    "faster-whisper>=1.2.0",
+    "nltk>=3.9.1",
+    "numpy>=2.1.0",
+    "omegaconf>=2.3.0",
+    "pandas>=2.2.3",
+    "pyannote-audio>=4.0.0",
+    "huggingface-hub<1.0.0",
+    "torch>=2.8",
+    "torchaudio>=2.8",
+    "torchvision>=0.23",
+    "torchcodec>=0.6",
+    "transformers>=4.48.0",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
+]
+torchaudio = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cuda", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-cu130", extra = "cuda13", marker = "sys_platform != 'darwin'" },
+    { index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" },
+]
+
+# triton comes with each PyTorch under its own name (triton-rocm, triton-xpu) from the same index as it.
+triton-rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-core = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-libraries = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1010 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1011 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1012 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1030 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1031 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1032 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1033 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1034 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1035 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1036 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1100 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1101 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1102 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1103 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1150 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1151 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1152 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1153 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1200 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1201 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx1250 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx908 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx90a = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx942 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+rocm-sdk-device-gfx950 = [{ index = "pytorch-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+triton-xpu = [{ index = "pytorch-xpu", extra = "xpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.14"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true

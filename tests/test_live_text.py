@@ -1,0 +1,128 @@
+"""Texts bound to the language: they are redone when the language changes and the registry leaves no child Qt
+objects."""
+import gc
+
+from PySide6.QtCore import QCoreApplication, QEvent, QObject
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from shiboken6 import getCppPointer
+
+from zapada.app.i18n import install_language
+from zapada.app.ui import live_text
+from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
+
+
+class TextRow(QFrame):
+    """Like a row of the Part menu: several live texts that mention their widgets."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        layout = QVBoxLayout(self)
+        for index in range(3):
+            label = QLabel()
+            button = QPushButton()
+            bind_text(label, lambda index=index: f"text {index}")
+            bind_text(button, lambda index=index: f"button {index}")
+            bind_tooltip(button, lambda index=index: f"help {index}")
+            layout.addWidget(label)
+            layout.addWidget(button)
+
+
+def delete_now(widget: QObject) -> None:
+    widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_the_registration_leaves_no_child_objects(qtbot):
+    # A child QObject per text (with its function that mentions the owner) would make the last decref of the owner's
+    # wrapper land inside Qt's own deletion of the piece.
+    label = QLabel()
+    qtbot.addWidget(label)
+    bind_text(label, lambda: translate("Viewers", "Part"))
+    assert label.findChildren(QObject) == []
+
+
+def test_the_text_is_rebuilt_when_the_language_changes(qtbot):
+    label = QLabel()
+    qtbot.addWidget(label)
+    bind_text(label, lambda: translate("Viewers", "Part"))
+    try:
+        install_language("es")
+        assert label.text() == "Parte"
+        install_language("en")
+        assert label.text() == "Part"
+    finally:
+        install_language("en")
+
+
+def test_the_functions_are_released_when_the_owner_is_deleted(qtbot):
+    row = TextRow()
+    owner_keys = {getCppPointer(child)[0] for child in row.findChildren(QLabel) + row.findChildren(QPushButton)}
+    assert owner_keys <= set(live_text._applies_by_owner)
+    delete_now(row)
+    del row
+    assert not owner_keys & set(live_text._applies_by_owner)
+
+
+def test_a_deleted_owner_is_not_rebuilt_nor_breaks_when_the_language_changes(qtbot):
+    calls = []
+    owner = QLabel()
+    on_language_change(owner, lambda: calls.append("rebuilt"))
+    delete_now(owner)
+    del owner
+    try:
+        install_language("es")
+    finally:
+        install_language("en")
+    assert calls == []
+
+
+def test_deleting_rows_with_live_texts_leaves_no_registrations(qtbot):
+    # Redoing rows on every update (Part menu) must not leave registries or half-released wrappers.
+    delete_now(QLabel())
+    before = len(live_text._applies_by_owner)
+    for _ in range(50):
+        rows = [TextRow() for _ in range(10)]
+        for row in rows:
+            delete_now(row)
+        del rows, row
+    assert len(live_text._applies_by_owner) == before
+
+
+def test_the_failure_of_one_text_does_not_cut_the_others(qtbot, caplog):
+    label = QLabel()
+    qtbot.addWidget(label)
+
+    def broken() -> None:
+        raise ValueError("fails on purpose")
+
+    on_language_change(label, broken)
+    bind_text(label, lambda: translate("Viewers", "Part"))
+    try:
+        install_language("es")
+        assert label.text() == "Parte"
+    finally:
+        install_language("en")
+    assert "Could not rebuild a text" in caplog.text
+
+
+def test_an_owner_whose_wrapper_is_freed_is_not_confused_with_the_next(qtbot):
+    # No function mentions the owner: its Python wrapper is released even if the C++ object stays alive under its
+    # parent, and the next wrapper can inherit the same id(). The key is the C++ address.
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    calls = []
+    first = QLabel(parent)
+    on_language_change(first, lambda: calls.append("first"))
+    del first
+    gc.collect()
+    second = QLabel(parent)
+    on_language_change(second, lambda: calls.append("second"))
+    try:
+        install_language("es")
+        assert sorted(calls) == ["first", "second"]
+        delete_now(parent.findChildren(QLabel)[0])
+        calls.clear()
+        install_language("en")
+        assert len(calls) == 1
+    finally:
+        install_language("en")

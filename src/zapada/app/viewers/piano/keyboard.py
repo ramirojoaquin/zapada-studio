@@ -1,0 +1,744 @@
+"""88 key keyboard drawn by the GPU (gpu.py), and the common base of the visualizations.
+
+`VisualPalette` gathers all the colors (the shell maps them to the design tokens) and `VisualScene` joins clock,
+notes and key geometry, shared by `KeyboardScene` and the falling notes (falling_roll.py) so their columns match
+exactly. A scene is drawn in its own QRhi widget (`VisualWidget`) or inside another one (`DetachedSurface`, the
+keyboard over the video).
+"""
+from __future__ import annotations
+
+import weakref
+from dataclasses import dataclass, field
+
+import numpy as np
+from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QImage, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QSizePolicy, QWidget
+
+from zapada.app.ui import theme
+from zapada.app.ui.gpu import ImageSink, QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.live_text import on_language_change, translate
+from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
+from zapada.app.viewers.piano.finger_labels import (
+    DIGIT_WIDTH,
+    FINGER_COLOR,
+    FINGER_KEY_COLOR,
+    MIN_KEY_WIDTH,
+    finger_font,
+    fingers_at,
+)
+from zapada.app.viewers.sounding_notes import find_pedal_start, sort_pedal_spans
+from zapada.app.viewers.viewer_engine import OffscreenSurface
+from zapada.audio.playback_clock import PlaybackClock
+from zapada.instruments.keyboard_geometry import (
+    HIGHEST_PITCH,
+    KEYBOARD_MODES,
+    LOWEST_PITCH,
+    GeometryError,
+    KeyGeometry,
+    KeyRect,
+    ManualAlignment,
+    VideoRect,
+    build_geometry,
+    is_black_key,
+)
+
+
+@dataclass
+class VisualPalette:
+    """Colors of the visualizations; the default values are copies of the current theme tokens."""
+
+    right_hand: QColor = field(default_factory=lambda: QColor(theme.ACCENT))
+    left_hand: QColor = field(default_factory=lambda: QColor(theme.SKY))
+    neutral: QColor = field(default_factory=lambda: QColor(theme.TEXT_MUTED))
+    compare: QColor = field(default_factory=lambda: QColor(theme.VIOLET))
+    background: QColor = field(default_factory=lambda: QColor(theme.BACKGROUND))
+    lane_black: QColor = field(default_factory=lambda: QColor(theme.LANE_BLACK))
+    guide: QColor = field(default_factory=lambda: QColor(theme.KEY_GUIDE))
+    measure_line: QColor = field(default_factory=lambda: QColor(theme.KEY_MEASURE_LINE))
+    text_muted: QColor = field(default_factory=lambda: QColor(theme.TEXT_FAINT))
+    white_key: QColor = field(default_factory=lambda: QColor(theme.KEY_WHITE))
+    white_key_shade: QColor = field(default_factory=lambda: QColor(theme.KEY_WHITE_SHADE))
+    black_key: QColor = field(default_factory=lambda: QColor(theme.KEY_BLACK))
+    black_key_top: QColor = field(default_factory=lambda: QColor(theme.KEY_BLACK_TOP))
+    key_edge: QColor = field(default_factory=lambda: QColor(theme.KEY_EDGE))
+    fallboard: QColor = field(default_factory=lambda: QColor(theme.KEY_FALLBOARD))
+    fallboard_edge: QColor = field(default_factory=lambda: QColor(theme.KEY_FALLBOARD_EDGE))
+    key_label: QColor = field(default_factory=lambda: QColor(theme.KEY_LABEL))
+    pedal: QColor = field(default_factory=lambda: QColor(theme.TEXT_MUTED))
+    handle: QColor = field(default_factory=lambda: QColor(theme.PLAYHEAD))
+    handle_outline: QColor = field(default_factory=lambda: QColor(theme.HANDLE_OUTLINE))
+    handle_grip: QColor = field(default_factory=lambda: QColor(theme.HANDLE_GRIP))
+    pedal_off: QColor = field(default_factory=lambda: QColor(theme.GRID_SOFT))
+
+    def hand_color(self, hand: int) -> QColor:
+        if hand == HAND_RIGHT:
+            return self.right_hand
+        if hand == HAND_LEFT:
+            return self.left_hand
+        return self.neutral
+
+
+def visual_palette() -> VisualPalette:
+    """Palette of the visualizations with the theme tokens themselves (not copies): a theme change reaches it."""
+    return VisualPalette(
+        right_hand=theme.RIGHT_HAND, left_hand=theme.LEFT_HAND, neutral=theme.TEXT_MUTED, compare=theme.VIOLET,
+        background=theme.BACKGROUND, lane_black=theme.LANE_BLACK,
+        guide=theme.KEY_GUIDE, measure_line=theme.KEY_MEASURE_LINE, text_muted=theme.TEXT_MUTED,
+        white_key=theme.KEY_WHITE, white_key_shade=theme.KEY_WHITE_SHADE, black_key=theme.KEY_BLACK,
+        black_key_top=theme.KEY_BLACK_TOP, key_edge=theme.KEY_EDGE, fallboard=theme.KEY_FALLBOARD,
+        fallboard_edge=theme.KEY_FALLBOARD_EDGE, key_label=theme.KEY_LABEL, pedal=theme.TEXT_FAINT,
+        handle=theme.PLAYHEAD, handle_outline=theme.HANDLE_OUTLINE, handle_grip=theme.HANDLE_GRIP,
+        pedal_off=theme.GRID_SOFT,
+    )
+
+
+def velocity_strength(velocity: int) -> float:
+    """Visual strength 0.45 to 1 from the MIDI velocity; unknown (0) is almost full."""
+    if velocity <= 0:
+        return 0.92
+    return 0.45 + 0.55 * min(velocity, 127) / 127
+
+
+class VisualScene:
+    """Common state of KeyboardWidget and FallingRollWidget: clock or own time, notes, palette and key geometry. Not
+    a widget: it uses width(), height(), devicePixelRatioF() and update() of the surface drawing it, which can be its
+    own QRhi widget or, for the keyboard over the video, the video widget."""
+
+    def _init_visual(self, clock: PlaybackClock | None) -> None:
+        self._clock = clock
+        self._time = 0.0
+        self._index: NoteIndex | None = None
+        self._second_index: NoteIndex | None = None
+        self.transpose_semitones = 0
+        self._palette = VisualPalette()
+        self._mode = "full"
+        self._manual: ManualAlignment | None = None
+        self._video_rect: VideoRect | None = None
+        self._geometry: KeyGeometry | None = None
+        self._geometry_version = 0
+        self._painted_geometry: KeyGeometry | None = None
+
+    def set_time(self, seconds: float) -> None:
+        """Own time, used if no clock is linked."""
+        self._time = seconds
+        self.update()
+
+    def current_time(self) -> float:
+        return self._clock.now() if self._clock is not None else self._time
+
+    def set_notes(self, index: NoteIndex | None, second_index: NoteIndex | None = None) -> None:
+        self._index = index
+        self._second_index = second_index
+        self.data_changed()
+
+    def set_transpose(self, semitones: int) -> None:
+        """Shows everything `semitones` semitones higher (or lower), as it sounds; the data is not touched."""
+        self.transpose_semitones = semitones
+        self.update()
+
+    def set_palette(self, palette: VisualPalette) -> None:
+        self._palette = palette
+        self._palette_changed()
+
+    def palette(self) -> VisualPalette:
+        return self._palette
+
+    def _palette_changed(self) -> None:
+        self._geometry_version += 1
+        self.update()
+
+    def set_geometry_mode(self, mode: str) -> None:
+        """"full" or "manual" (chosen references)."""
+        if mode not in KEYBOARD_MODES:
+            raise GeometryError(f"Unknown keyboard mode: {mode}")
+        self._mode = mode
+        self._invalidate_geometry()
+
+    def set_manual_alignment(self, alignment: ManualAlignment | None) -> None:
+        self._manual = alignment
+        self._invalidate_geometry()
+
+    def manual_alignment(self) -> ManualAlignment | None:
+        return self._manual
+
+    def set_video_rect(self, video_rect: VideoRect | None) -> None:
+        """Rectangle (in pixels of this surface) where the video shows; only its x and its width matter."""
+        self._video_rect = video_rect
+        self._invalidate_geometry()
+
+    def _invalidate_geometry(self) -> None:
+        self._geometry = None
+        self.update()
+
+    def key_geometry(self) -> KeyGeometry:
+        if self._geometry is None:
+            geometry = build_geometry(
+                self._mode, max(1, self.width()), self._manual, self._video_rect
+            )
+            if self._painted_geometry is None or geometry.layout() != self._painted_geometry.layout():
+                self._geometry_version += 1
+            self._geometry = self._painted_geometry = geometry
+        return self._geometry
+
+    def geometry_version(self) -> int:
+        """Changes only if the keys end up somewhere else (or the palette changes): reopening the same work or
+        setting the same mode again does not repaint or upload the fixed layers again."""
+        self.key_geometry()
+        return self._geometry_version
+
+
+class VisualWidget(VisualScene, RhiCanvas):
+    """QRhi widget of a visual scene; the key geometry is redone on resize."""
+
+    def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
+        RhiCanvas.__init__(self, parent)
+        self._init_visual(clock)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def resizeEvent(self, event) -> None:
+        self._invalidate_geometry()
+        super().resizeEvent(event)
+
+
+class DetachedSurface:
+    """Place inside another widget (the host) where a scene without its own widget is drawn.
+
+    It imitates the part of QWidget the scene and the stage use: geometry, visibility and update(). The host keeps
+    the scene to draw it, so the scene sees it through a weak reference: a strong one would close a cycle and the
+    closed host would wait for the garbage collector."""
+
+    def _init_surface(self, host: QWidget) -> None:
+        self._host = weakref.proxy(host)
+        self._rect = QRect()
+        self._is_visible = False
+
+    def width(self) -> int:
+        return self._rect.width()
+
+    def height(self) -> int:
+        return self._rect.height()
+
+    def geometry(self) -> QRect:
+        return QRect(self._rect)
+
+    def devicePixelRatioF(self) -> float:
+        return self._host.devicePixelRatioF()
+
+    def setGeometry(self, x: int, y: int, width: int, height: int) -> None:
+        rect = QRect(x, y, width, height)
+        if rect == self._rect:
+            return
+        is_resized = rect.size() != self._rect.size()
+        self._rect = rect
+        if is_resized:
+            self._invalidate_geometry()
+        self.update()
+
+    def isVisible(self) -> bool:
+        return self._is_visible
+
+    def setVisible(self, is_visible: bool) -> None:
+        if is_visible != self._is_visible:
+            self._is_visible = is_visible
+            self._host.update()
+
+    def show(self) -> None:
+        self.setVisible(True)
+
+    def hide(self) -> None:
+        self.setVisible(False)
+
+    def update(self) -> None:
+        if self._is_visible:
+            self._host.update()
+
+    def data_changed(self) -> None:
+        self.update()
+
+
+KEY_TOP_NORMAL = 22  # top band: the pedal line of the score
+RELEASE_SECONDS = 0.22
+HANDLE_RADIUS = 10
+HANDLE_HIT_DISTANCE = 12
+MIN_ALIGNMENT_SPAN = 0.2
+
+
+def _mix(base: QColor, top: QColor, amount: float) -> QColor:
+    return QColor(
+        round(base.red() + (top.red() - base.red()) * amount),
+        round(base.green() + (top.green() - base.green()) * amount),
+        round(base.blue() + (top.blue() - base.blue()) * amount),
+    )
+
+
+class KeyboardScene(VisualScene):
+    """88 key keyboard; the pressed keys light in the color of their hand.
+
+    The fixed part (keys at rest) and the key shapes (mask: alternating whites in the red and blue channels, black
+    key faces in the green) are painted with QPainter into images only redone when the geometry changes; per frame
+    only quads are added: one per lit key with its gradient."""
+
+    def _init_keyboard(self, texture_prefix: str) -> None:
+        self._style = "normal"
+        self._pedal: tuple[tuple[float, float], ...] = ()
+        self._is_editing = False
+        self._texture_prefix = texture_prefix
+        self._layers_key: tuple | None = None
+        self._static_image = QImage()
+        self._mask_image = QImage()
+        self._handles_image = QImage()
+        self._handles_key: tuple | None = None
+        self._label_font = QFont()
+        self._label_font.setPixelSize(9)
+        self.is_fingering_visible = False
+        self._finger_labels = TextAtlas(finger_font(), texture_prefix + ".fingers")
+
+    def set_fingering_visible(self, is_visible: bool) -> None:
+        """Shows the suggested finger over the sounding keys."""
+        self.is_fingering_visible = is_visible
+        self.update()
+
+    def set_style(self, style: str) -> None:
+        """"normal" (opaque keyboard) or "overlay" (translucent, to draw over the video keyboard)."""
+        if style not in ("normal", "overlay"):
+            raise ValueError(f"Unknown keyboard style: {style}")
+        self._style = style
+        self.update()
+
+    def set_pedal(self, spans: list[dict] | None) -> None:
+        """Pedal spans of notes.json ({"start", "end"}); None or empty hides the indicator."""
+        self._pedal = sort_pedal_spans(spans)
+        self.update()
+
+    def is_pedal_down(self, seconds: float) -> bool:
+        return find_pedal_start(self._pedal, seconds) is not None
+
+    def is_alignment_editing(self) -> bool:
+        return self._is_editing
+
+    def _key_top(self) -> float:
+        return KEY_TOP_NORMAL if self._style == "normal" else 0.0
+
+    def _black_bottom(self) -> float:
+        top = self._key_top()
+        return top + (self.height() - top) * BLACK_KEY_SHARE
+
+    def _key_path(self, rect: KeyRect, is_black: bool, inset: float = 0.5) -> QPainterPath:
+        """Key with the bottom corners rounded; the top stays straight (it rises to the edge of the keyboard)."""
+        top = self._key_top()
+        bottom = self._black_bottom() if is_black else float(self.height())
+        radius = min(3.0, rect.width / 3)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(rect.x + inset, top - radius, rect.width - 2 * inset,
+                                   bottom - top + radius - (0.5 if is_black else 1.0)), radius, radius)
+        return path
+
+    def _new_layer(self) -> QImage:
+        return new_layer(self.width(), self.height(), self.devicePixelRatioF())
+
+    def _build_static(self) -> QImage:
+        """Keys at rest; in the overlay style there are none (the video's show)."""
+        palette = self._palette
+        image = self._new_layer()
+        if self._style == "overlay":
+            return image
+        image.fill(palette.background)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        geometry = self.key_geometry()
+        height = float(self.height())
+        top = self._key_top()
+        fallboard = QLinearGradient(0, 0, 0, top)
+        fallboard.setColorAt(0, palette.fallboard)
+        fallboard.setColorAt(1, palette.fallboard_edge)
+        painter.fillRect(QRectF(0, 0, self.width(), top), fallboard)
+        shade = QLinearGradient(0, top, 0, height)
+        shade.setColorAt(0, palette.white_key)
+        shade.setColorAt(0.82, palette.white_key)
+        shade.setColorAt(1, palette.white_key_shade)
+        painter.setFont(self._label_font)
+        keys = [(pitch, geometry.key(pitch)) for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1)]
+        for pitch, rect in keys:
+            if rect.is_black or rect.width <= 0:
+                continue
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(shade)
+            painter.drawPath(self._key_path(rect, False))
+            if pitch % 12 == 0 and rect.width >= 14:
+                painter.setPen(palette.key_label)
+                painter.drawText(QRectF(rect.x, height - 15, rect.width, 13), Qt.AlignmentFlag.AlignCenter,
+                                 pitch_name(pitch))
+        face = QLinearGradient(0, top, 0, self._black_bottom())
+        face.setColorAt(0, palette.black_key)
+        face.setColorAt(0.8, palette.black_key)
+        face.setColorAt(1, palette.black_key_top)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for _pitch, rect in keys:
+            if not rect.is_black or rect.width <= 0:
+                continue
+            painter.setBrush(palette.key_edge)
+            painter.drawPath(self._key_path(rect, True, inset=0.0))
+            painter.setBrush(face)
+            painter.drawPath(self._black_face_path(rect))
+        painter.end()
+        return image
+
+    def _black_face_path(self, rect: KeyRect) -> QPainterPath:
+        """Top face of the black key, narrower than its edge to give relief."""
+        top = self._key_top()
+        bottom = self._black_bottom() - 3.5
+        side = min(1.5, rect.width / 6)
+        radius = min(2.0, rect.width / 4)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(rect.x + side, top - radius, rect.width - 2 * side, bottom - top + radius), radius,
+                            radius)
+        return path
+
+    def _build_mask(self) -> QImage:
+        """Lightable shape of each key: whites alternating in red and blue (neighbors in different channels, so the
+        antialiased edge of one does not tint the other) and black key faces in green. No shape covers another (1 px
+        stays between whites), so painting on top is enough; the area the blacks cover is erased from the whites,
+        which gives the same coverage as subtracting paths key by key and costs much less."""
+        image = self._new_layer()
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        geometry = self.key_geometry()
+        keys = [(pitch, geometry.key(pitch)) for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1)
+                if geometry.key(pitch).width > 0 and geometry.is_visible(pitch)]
+        blacks = [rect for _pitch, rect in keys if rect.is_black]
+        for pitch, rect in keys:
+            if not rect.is_black:
+                painter.setBrush(MASK_COLORS[mask_channel(pitch)])
+                painter.drawPath(self._key_path(rect, False))
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
+        painter.setBrush(QColor(0, 0, 0))
+        for rect in blacks:
+            painter.drawRect(QRectF(rect.x, 0, rect.width, self._black_bottom()))
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        painter.setBrush(MASK_COLORS[mask_channel(LOWEST_PITCH + 1)])
+        for rect in blacks:
+            painter.drawPath(self._black_face_path(rect))
+        painter.end()
+        return image
+
+    def _static_layers(self, renderer: ImageSink) -> None:
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), self._style,
+               theme.revision())
+        if self._layers_key != key:
+            self._static_image = self._build_static()
+            self._mask_image = self._build_mask()
+            self._layers_key = key
+        renderer.set_image(self._texture_prefix + ".static", self._static_image, key)
+        renderer.set_image(self._texture_prefix + ".mask", self._mask_image, key)
+
+    def _playing_keys(self, now: float) -> dict[int, tuple[int, float]]:
+        lit: dict[int, tuple[int, float]] = {}
+        if self._index is None or len(self._index) == 0:
+            return lit
+        visible = self._index.visible(now - RELEASE_SECONDS, now)
+        hands = None if visible.hands is None else visible.hands.tolist()
+        for position, (start, end, pitch, velocity) in enumerate(zip(
+            visible.starts.tolist(), visible.ends.tolist(), visible.pitches.tolist(), visible.velocities.tolist(),
+            strict=True
+        )):
+            pitch += self.transpose_semitones
+            if start > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
+                continue
+            fade = 1.0 if end > now else 1.0 - (now - end) / RELEASE_SECONDS
+            intensity = velocity_strength(velocity) * fade
+            if intensity > lit.get(pitch, (0, 0.0))[1]:
+                lit[pitch] = (hands[position] if hands else HAND_UNKNOWN, intensity)
+        return lit
+
+    def _compare_pitches(self, now: float) -> set[int]:
+        if self._second_index is None or len(self._second_index) == 0:
+            return set()
+        shifted = {pitch + self.transpose_semitones for pitch in self._second_index.sounding_pitches(now)}
+        return {pitch for pitch in shifted if LOWEST_PITCH <= pitch <= HIGHEST_PITCH}
+
+    def lit_key_gradient(self, pitch: int, hand: int, intensity: float) -> tuple[QColor, QColor, QColor, float]:
+        """Vertical gradient of a lit key: top, middle and bottom colors, and the position of the middle (0 to 1):
+        darkened body, body and lightened."""
+        palette = self._palette
+        color = palette.hand_color(hand)
+        is_black = is_black_key(pitch)
+        if self._style == "overlay":
+            fill = QColor(color)
+            fill.setAlpha(round(80 + 150 * intensity))
+            return QColor(255, 255, 255, round(30 * intensity)), fill, fill, 1.0
+        base = palette.black_key if is_black else palette.white_key
+        body = _mix(base, color, (0.5 + 0.5 * intensity) if is_black else 0.35 + 0.65 * intensity)
+        return body.darker(112), body, body.lighter(112), 0.75
+
+    def clear_color(self) -> QColor:
+        return QColor(self._palette.background) if self._style == "normal" else QColor(0, 0, 0, 0)
+
+    def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
+        width, height = float(self.width()), float(self.height())
+        self._static_layers(renderer)
+        if self._style == "normal":
+            batch.add_image(self._texture_prefix + ".static", 0.0, 0.0, width, height)
+        else:
+            # Over the video only a very faint line on top: the keys are the video's own.
+            batch.add_rect(0.0, 0.0, width, 1.0, QColor(255, 255, 255, 30))
+        now = self.current_time()
+        geometry = self.key_geometry()
+        lit = self._playing_keys(now)
+        ordered = [pitch for pitch in lit if not is_black_key(pitch)] + [pitch for pitch in lit if is_black_key(pitch)]
+        ordered = [pitch for pitch in ordered if geometry.is_visible(pitch)]
+        if ordered:
+            self._add_lit_keys(batch, geometry, ordered, lit, width, height)
+        compare = [pitch for pitch in self._compare_pitches(now) if geometry.is_visible(pitch)]
+        if compare:
+            rects = []
+            for pitch in compare:
+                rect = geometry.key(pitch)
+                bottom = self._black_bottom() - 4 if rect.is_black else height - 1
+                rects.append((rect.x + 1.5, bottom - 5, max(1.0, rect.width - 3), 4.0))
+            batch.add_shapes(np.array(rects), premultiplied(self._palette.compare))
+        self._add_fingers(batch, renderer, geometry, now)
+        if self._pedal and self._style == "normal":
+            color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(self._palette.pedal_off)
+            batch.add_rect(0.0, 0.0, width, 1.0, color)
+        if self._is_editing:
+            self._add_handles(batch, renderer)
+
+    def _add_fingers(self, batch: QuadBatch, renderer: ImageSink, geometry: KeyGeometry, now: float) -> None:
+        """The suggested finger at the bottom edge of each sounding key."""
+        index = self._index
+        if not self.is_fingering_visible or index is None or len(index) == 0:
+            return
+        positions = index.visible_positions(now, now)
+        fingers = fingers_at(index, positions)
+        if fingers is None:
+            return
+        ratio = self.devicePixelRatioF()
+        height = float(self.height())
+        labeled = 0
+        for position, finger in zip(positions.tolist(), fingers.tolist(), strict=True):
+            pitch = int(index.pitches[position]) + self.transpose_semitones
+            if finger == 0 or index.starts[position] > now or not LOWEST_PITCH <= pitch <= HIGHEST_PITCH:
+                continue
+            if not geometry.is_visible(pitch):
+                continue
+            rect = geometry.key(pitch)
+            if rect.width < MIN_KEY_WIDTH:
+                continue
+            bottom = self._black_bottom() if rect.is_black else height
+            self._finger_labels.add_text(batch, str(finger), rect.x + (rect.width - DIGIT_WIDTH) / 2, bottom - 8,
+                                         FINGER_COLOR if rect.is_black else FINGER_KEY_COLOR, ratio)
+            labeled += 1
+        if labeled:
+            self._finger_labels.register(renderer)
+
+    def _add_lit_keys(self, batch: QuadBatch, geometry: KeyGeometry, pitches: list[int],
+                      lit: dict[int, tuple[int, float]], width: float, height: float) -> None:
+        top = self._key_top()
+        black_bottom = self._black_bottom()
+        count = len(pitches)
+        rects = np.zeros((count, 4))
+        gradient = np.zeros((count, 2))
+        colors = np.zeros((3, count, 4))
+        middle = np.zeros(count)
+        channels = np.zeros(count)
+        for row, pitch in enumerate(pitches):
+            rect = geometry.key(pitch)
+            rects[row] = (rect.x, 0.0, rect.width, height)
+            gradient[row] = (top, black_bottom if rect.is_black else height)
+            hand, intensity = lit[pitch]
+            *stops, middle[row] = self.lit_key_gradient(pitch, hand, intensity)
+            for stop, color in enumerate(stops):
+                colors[stop, row] = premultiplied(color)
+            channels[row] = mask_channel(pitch)
+        uvs = np.stack([rects[:, 0] / width, rects[:, 1] / height,
+                        (rects[:, 0] + rects[:, 2]) / width, (rects[:, 1] + rects[:, 3]) / height], axis=1)
+        batch.add_masks(self._texture_prefix + ".mask", rects, uvs, channels, colors[0], colors[1], colors[2],
+                        gradient, middle)
+
+    def current_alignment(self) -> ManualAlignment:
+        """Effective alignment in normalized video coordinates, whatever the current mode."""
+        if self._mode == "manual" and self._manual is not None:
+            return self._manual
+        geometry = self.key_geometry()
+        video = self._video_rect or VideoRect(0.0, 0.0, float(self.width()), 0.0)
+        left = (geometry.edge_position(LOWEST_PITCH, "left") - video.x) / video.width
+        right = (geometry.edge_position(HIGHEST_PITCH, "right") - video.x) / video.width
+        return ManualAlignment(left, right)
+
+    def _handle_positions(self) -> dict[str, float]:
+        geometry = self.key_geometry()
+        alignment = self.current_alignment()
+        return {
+            "left": geometry.edge_position(alignment.left_pitch, "left"),
+            "right": geometry.edge_position(alignment.right_pitch, "right"),
+        }
+
+    def _add_handles(self, batch: QuadBatch, renderer: ImageSink) -> None:
+        """Alignment handles: an image repainted only when they move."""
+        key = (self.width(), self.height(), self.devicePixelRatioF(), self.geometry_version(), theme.revision())
+        if self._handles_key != key:
+            self._handles_image = self._new_layer()
+            painter = QPainter(self._handles_image)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            self._paint_handles(painter)
+            painter.end()
+            self._handles_key = key
+        name = self._texture_prefix + ".handles"
+        renderer.set_image(name, self._handles_image, key)
+        batch.add_image(name, 0.0, 0.0, float(self.width()), float(self.height()))
+
+    def _paint_handles(self, painter: QPainter) -> None:
+        palette = self._palette
+        height = float(self.height())
+        for edge in self._handle_positions().values():
+            x = min(max(edge, HANDLE_RADIUS), self.width() - HANDLE_RADIUS)
+            painter.setPen(QPen(palette.handle, 2))
+            painter.drawLine(QPointF(x, 0), QPointF(x, height))
+            painter.setPen(QPen(palette.handle_outline, 1))
+            painter.setBrush(palette.handle)
+            center = QPointF(x, height / 2)
+            painter.drawEllipse(center, HANDLE_RADIUS, HANDLE_RADIUS)
+            painter.setPen(QPen(palette.handle_grip, 1.5))
+            painter.drawLine(QPointF(x - 2, height / 2 - 3), QPointF(x - 2, height / 2 + 3))
+            painter.drawLine(QPointF(x + 2, height / 2 - 3), QPointF(x + 2, height / 2 + 3))
+
+
+MASK_COLORS = (QColor(255, 0, 0), QColor(0, 255, 0), QColor(0, 0, 255))
+
+
+def _build_mask_channels() -> dict[int, int]:
+    channels: dict[int, int] = {}
+    whites = 0
+    for pitch in range(LOWEST_PITCH, HIGHEST_PITCH + 1):
+        if is_black_key(pitch):
+            channels[pitch] = 1
+        else:
+            channels[pitch] = 0 if whites % 2 == 0 else 2
+            whites += 1
+    return channels
+
+
+_MASK_CHANNELS = _build_mask_channels()
+
+
+def mask_channel(pitch: int) -> int:
+    """Mask channel of a key: blacks in green; whites alternating in red and blue."""
+    return _MASK_CHANNELS[pitch]
+
+
+class KeyboardWidget(KeyboardScene, VisualWidget):
+    """Keyboard in its own QRhi widget, with clicks on the keys and handles to align it with the video."""
+
+    key_clicked = Signal(int)
+    alignment_changed = Signal(object)
+    alignment_committed = Signal(object)
+    alignment_reset = Signal()
+
+    def __init__(self, clock: PlaybackClock | None = None, parent: QWidget | None = None) -> None:
+        VisualWidget.__init__(self, clock, parent)
+        self._init_keyboard("keyboard")
+        self._drag_side: str | None = None
+        self._drag_start_x = 0.0
+        self._drag_start_edge = 0.0
+        self.setMinimumHeight(48)
+        self.setMouseTracking(True)
+        on_language_change(self, self._apply_alignment_tooltip)
+
+    def sizeHint(self) -> QSize:
+        return QSize(880, 96)
+
+    def set_alignment_editing(self, is_editing: bool) -> None:
+        self._is_editing = is_editing
+        self._drag_side = None
+        self._apply_alignment_tooltip()
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+        self.update()
+
+    def _apply_alignment_tooltip(self) -> None:
+        self.setToolTip(
+            translate("Visualization",
+                      "Drag the handles to align the keyboard with the video. Double click a handle to reset.")
+            if self._is_editing else ""
+        )
+
+    def _handle_at(self, x: float) -> str | None:
+        closest: tuple[float, str] | None = None
+        for side, edge in self._handle_positions().items():
+            visible_x = min(max(edge, HANDLE_RADIUS), self.width() - HANDLE_RADIUS)
+            distance = abs(x - visible_x)
+            if distance <= HANDLE_HIT_DISTANCE and (closest is None or distance < closest[0]):
+                closest = (distance, side)
+        return closest[1] if closest else None
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        x = event.position().x()
+        if self._is_editing:
+            side = self._handle_at(x)
+            if side is not None:
+                self._drag_side = side
+                self._drag_start_x = x
+                self._drag_start_edge = self._handle_positions()[side]
+                return
+        pitch = self.key_geometry().pitch_at(x, in_black_zone=event.position().y() <= self._black_bottom())
+        if pitch is not None:
+            self.key_clicked.emit(pitch)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        x = event.position().x()
+        if self._drag_side is not None:
+            self._drag_to(x)
+        elif self._is_editing:
+            self.setCursor(Qt.CursorShape.SizeHorCursor if self._handle_at(x) else Qt.CursorShape.ArrowCursor)
+
+    def _drag_to(self, x: float) -> None:
+        video = self._video_rect or VideoRect(0.0, 0.0, float(self.width()), 0.0)
+        position = (self._drag_start_edge + (x - self._drag_start_x) - video.x) / video.width
+        current = self.current_alignment()
+        if self._drag_side == "left":
+            updated = current.with_left(min(position, current.right_x - MIN_ALIGNMENT_SPAN))
+        else:
+            updated = current.with_right(max(position, current.left_x + MIN_ALIGNMENT_SPAN))
+        self._mode = "manual"
+        self._manual = updated
+        self._invalidate_geometry()
+        self.alignment_changed.emit(updated)
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._drag_side is not None:
+            self._drag_side = None
+            self.alignment_committed.emit(self.current_alignment())
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if self._is_editing and event.button() == Qt.MouseButton.LeftButton and self._handle_at(event.position().x()):
+            self._drag_side = None
+            self._manual = None
+            self._mode = "full"
+            self._invalidate_geometry()
+            self.alignment_reset.emit()
+
+
+class OverlayKeyboard(KeyboardScene, DetachedSurface):
+    """Translucent keyboard over the video keyboard, drawn by the video widget itself in the same pass (its own QRhi
+    widget would be opaque or would sit over the bar and the notices)."""
+
+    def __init__(self, clock: PlaybackClock | None, host: QWidget) -> None:
+        self._init_surface(host)
+        self._init_visual(clock)
+        self._init_keyboard("overlay-keyboard")
+        self.set_style("overlay")
+
+
+class OffscreenKeyboard(KeyboardScene, OffscreenSurface):
+    """The keyboard offscreen (viewer engine), with its own clock stopped at the time of each frame."""
+
+    def __init__(self) -> None:
+        self._init_offscreen()
+        self._init_visual(self.offscreen_clock)
+        self._init_keyboard("offscreen-keyboard")
+
+    def offscreen_resized(self) -> None:
+        self._invalidate_geometry()

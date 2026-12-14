@@ -1,0 +1,22 @@
+# Python environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets and agent settings
+.env
+.claude/
+
+# Local environments, state and downloads of the engines
+state/
+vendor/
+
+# Local configuration and caches of the app (they live outside the repo; in case they are pointed here)
+config.toml
+*.log
+.cache/
+
+# Local build of the native stretch library (zapada-studio build-stretch)
+native/stretch/build/

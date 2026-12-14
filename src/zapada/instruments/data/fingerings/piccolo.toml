@@ -1,0 +1,19 @@
+# Fingering table: piccolo: the flute table without the C foot (from D4 to C7 written).
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+extends = "flute"
+name = "Piccolo"
+low = "D4"
+high = "C7"
+drop_keys = ["low-c", "low-c-sharp"]
+
+[[fingering]]
+note = "B6"
+register = 3
+keys = ["thumb-b", "lh1", "lh3", "rh2", "e-flat"]
+doubt = "Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models."

@@ -1,0 +1,505 @@
+# Entries of the woodwind family. Format: docs/instruments.md.
+
+[[instrument]]
+id = "flute"
+name = "Flute"
+family = "woodwind"
+description = "Boehm system"
+icon = "assets/instruments/flute.svg"
+range_low = "C4"
+range_high = "C7"
+transposition = 0
+fingering_table = "flute"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "piccolo"
+name = "Piccolo"
+family = "woodwind"
+description = "Flute keys"
+icon = "assets/instruments/piccolo.svg"
+range_low = "D5"
+range_high = "C8"
+transposition = 12
+fingering_table = "piccolo"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "recorder-soprano"
+name = "Soprano recorder"
+family = "woodwind"
+description = "Baroque or German fingering"
+icon = "assets/instruments/recorder-soprano.svg"
+range_low = "C5"
+range_high = "D7"
+transposition = 12
+fingering_table = "recorder-baroque"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "quena"
+name = "Quena"
+family = "woodwind"
+description = "6 holes in front and 1 behind"
+icon = "assets/instruments/quena.svg"
+range_low = "G4"
+range_high = "A6"
+transposition = 0
+fingering_table = "quena"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "clarinet-bb"
+name = "Clarinet in B flat"
+family = "woodwind"
+description = "Boehm or Oehler system"
+icon = "assets/instruments/clarinet-bb.svg"
+range_low = "D3"
+range_high = "Bb6"
+transposition = -2
+fingering_table = "clarinet"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "bass-clarinet"
+name = "Bass clarinet"
+family = "woodwind"
+description = "Written in the treble clef"
+icon = "assets/instruments/bass-clarinet.svg"
+range_low = "C#2"
+range_high = "F5"
+transposition = -14
+fingering_table = "bass-clarinet"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "oboe"
+name = "Oboe"
+family = "woodwind"
+description = "Double reed"
+icon = "assets/instruments/oboe.svg"
+range_low = "Bb3"
+range_high = "A6"
+transposition = 0
+fingering_table = "oboe"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "english-horn"
+name = "English horn"
+family = "woodwind"
+description = "Double reed"
+icon = "assets/instruments/english-horn.svg"
+range_low = "E3"
+range_high = "C6"
+transposition = -7
+fingering_table = "english-horn"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "bassoon"
+name = "Bassoon"
+family = "woodwind"
+description = "Bass and tenor clefs"
+icon = "assets/instruments/bassoon.svg"
+range_low = "Bb1"
+range_high = "E5"
+transposition = 0
+fingering_table = "bassoon"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "soprano-sax"
+name = "Soprano saxophone"
+family = "woodwind"
+description = "Saxophone keys"
+icon = "assets/instruments/soprano-sax.svg"
+range_low = "Ab3"
+range_high = "E6"
+transposition = -2
+fingering_table = "saxophone"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "alto-sax"
+name = "Alto saxophone"
+family = "woodwind"
+description = "Saxophone keys"
+icon = "assets/instruments/alto-sax.svg"
+range_low = "C#3"
+range_high = "A5"
+transposition = -9
+fingering_table = "saxophone"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "tenor-sax"
+name = "Tenor saxophone"
+family = "woodwind"
+description = "Saxophone keys"
+icon = "assets/instruments/tenor-sax.svg"
+range_low = "Ab2"
+range_high = "E5"
+transposition = -14
+fingering_table = "saxophone"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "baritone-sax"
+name = "Baritone saxophone"
+family = "woodwind"
+description = "Saxophone keys, with low A"
+icon = "assets/instruments/baritone-sax.svg"
+range_low = "C2"
+range_high = "A4"
+transposition = -21
+fingering_table = "baritone-saxophone"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "alto-flute"
+name = "Alto flute"
+family = "woodwind"
+description = "Flute fingering, sounds a fourth lower"
+icon = "assets/instruments/alto-flute.svg"
+range_low = "G3"
+range_high = "G6"
+transposition = -5
+fingering_table = "flute"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "bass-flute"
+name = "Bass flute"
+family = "woodwind"
+description = "Flute fingering, sounds an octave lower"
+icon = "assets/instruments/bass-flute.svg"
+range_low = "C3"
+range_high = "C6"
+transposition = -12
+fingering_table = "flute"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "clarinet-a"
+name = "Clarinet in A"
+family = "woodwind"
+description = "Clarinet fingering, sounds a minor third lower"
+icon = "assets/instruments/clarinet-a.svg"
+range_low = "C#3"
+range_high = "A5"
+transposition = -3
+fingering_table = "clarinet"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "clarinet-eb"
+name = "Clarinet in E flat"
+family = "woodwind"
+description = "Clarinet fingering, sounds a minor third higher"
+icon = "assets/instruments/clarinet-eb.svg"
+range_low = "G3"
+range_high = "Eb6"
+transposition = 3
+fingering_table = "clarinet"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "contrabassoon"
+name = "Contrabassoon"
+family = "woodwind"
+description = "Bassoon fingering, sounds an octave lower"
+icon = "assets/instruments/contrabassoon.svg"
+range_low = "Bb0"
+range_high = "D3"
+transposition = -12
+fingering_table = "bassoon"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "recorder-sopranino"
+name = "Sopranino recorder"
+family = "woodwind"
+description = "Baroque fingering in F, sounds an octave higher"
+icon = "assets/instruments/recorder-sopranino.svg"
+range_low = "F5"
+range_high = "G7"
+transposition = 12
+fingering_table = "recorder-alto"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "recorder-alto"
+name = "Alto recorder"
+family = "woodwind"
+description = "Baroque fingering in F, written as it sounds"
+icon = "assets/instruments/recorder-alto.svg"
+range_low = "F4"
+range_high = "G6"
+transposition = 0
+fingering_table = "recorder-alto"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]
+
+[[instrument]]
+id = "recorder-tenor"
+name = "Tenor recorder"
+family = "woodwind"
+description = "Baroque fingering in C, written as it sounds"
+icon = "assets/instruments/recorder-tenor.svg"
+range_low = "C4"
+range_high = "D6"
+transposition = 0
+fingering_table = "recorder-baroque"
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument.source]]
+name = "Zapada Studio, own work (fingering table)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["fingering_table"]

@@ -1,0 +1,359 @@
+# Fingering table: Boehm system clarinet in Bb (17 keys and 6 rings), from E3 to C6 written, with register and side keys.
+# Source: Zapada Studio, own work (GPL-3.0-or-later), written from knowledge of the instrument, without copying
+# any third-party table. To be reviewed with a musician: the fingerings with `doubt` stay marked as doubtful.
+# Written notes (what the musician reads). keys = keys pressed or holes closed; half = holes half closed.
+# x and y are drawn positions of the diagram (x across, y along the body, from the mouthpiece).
+# Format: docs/instruments.md.
+
+
+name = "Boehm system clarinet"
+low = "E3"
+high = "C6"
+register_keys = ["register"]
+
+[[key]]
+id = "register"
+name = "Register key (left thumb)"
+x = 22
+y = 40
+
+[[key]]
+id = "thumb"
+name = "Left thumb hole"
+x = 30
+y = 50
+
+[[key]]
+id = "a-key"
+name = "A (left index finger, upper)"
+x = 56
+y = 26
+
+[[key]]
+id = "g-sharp"
+name = "G# (left index finger, side)"
+x = 62
+y = 36
+
+[[key]]
+id = "lh1"
+name = "Left index finger"
+x = 50
+y = 50
+
+[[key]]
+id = "sliver"
+name = "Forked Eb/Bb (left index finger)"
+x = 40
+y = 58
+
+[[key]]
+id = "lh2"
+name = "Left middle finger"
+x = 50
+y = 70
+
+[[key]]
+id = "lh3"
+name = "Left ring finger"
+x = 50
+y = 90
+
+[[key]]
+id = "lh-e-b"
+name = "E/B (left little finger)"
+x = 28
+y = 100
+
+[[key]]
+id = "lh-f-c"
+name = "F/C (left little finger)"
+x = 22
+y = 108
+
+[[key]]
+id = "lh-f-sharp-c-sharp"
+name = "F#/C# (left little finger)"
+x = 30
+y = 114
+
+[[key]]
+id = "side-1"
+name = "Side key 1 (trill, right hand)"
+x = 76
+y = 108
+
+[[key]]
+id = "side-2"
+name = "Side key 2 (trill, right hand)"
+x = 76
+y = 120
+
+[[key]]
+id = "side-eb-bb"
+name = "Side key Eb/Bb (right hand)"
+x = 76
+y = 134
+
+[[key]]
+id = "rh1"
+name = "Right index finger"
+x = 50
+y = 130
+
+[[key]]
+id = "rh2"
+name = "Right middle finger"
+x = 50
+y = 150
+
+[[key]]
+id = "rh3"
+name = "Right ring finger"
+x = 50
+y = 170
+
+[[key]]
+id = "c-sharp-g-sharp"
+name = "C#/G# (right little finger)"
+x = 60
+y = 182
+
+[[key]]
+id = "rh-e-b"
+name = "E/B (right little finger)"
+x = 66
+y = 192
+
+[[key]]
+id = "rh-f-c"
+name = "F/C (right little finger)"
+x = 72
+y = 200
+
+[[key]]
+id = "rh-a-flat-e-flat"
+name = "Ab/Eb (right little finger)"
+x = 60
+y = 206
+
+[[fingering]]
+note = "E3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b"]
+
+[[fingering]]
+note = "E3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
+alternate = true
+label = "E with the right little finger"
+
+[[fingering]]
+note = "F3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-f-c"]
+
+[[fingering]]
+note = "F3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
+alternate = true
+label = "F with the left little finger"
+doubt = "Not every Boehm clarinet has the F/C key for the left little finger."
+
+[[fingering]]
+note = "F#3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-sharp-c-sharp"]
+
+[[fingering]]
+note = "G3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "G#3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-a-flat-e-flat"]
+
+[[fingering]]
+note = "A3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "Bb3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "B3"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "rh2"]
+doubt = "Forked with the right middle finger; some tables give a side key."
+
+[[fingering]]
+note = "C4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "C#4"
+register = 1
+keys = ["thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
+doubt = "The C#/G# key sits in a different place depending on the model."
+
+[[fingering]]
+note = "D4"
+register = 1
+keys = ["thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb", "lh1", "side-eb-bb"]
+
+[[fingering]]
+note = "Eb4"
+register = 1
+keys = ["thumb", "lh1", "sliver"]
+alternate = true
+label = "Forked Eb"
+
+[[fingering]]
+note = "E4"
+register = 1
+keys = ["thumb", "lh1"]
+
+[[fingering]]
+note = "F4"
+register = 1
+keys = ["thumb"]
+
+[[fingering]]
+note = "F#4"
+register = 1
+keys = ["lh1"]
+
+[[fingering]]
+note = "G4"
+register = 1
+keys = []
+
+[[fingering]]
+note = "G#4"
+register = 1
+keys = ["g-sharp"]
+
+[[fingering]]
+note = "A4"
+register = 1
+keys = ["a-key"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["a-key", "register"]
+
+[[fingering]]
+note = "Bb4"
+register = 1
+keys = ["a-key", "side-1", "side-2"]
+alternate = true
+label = "Throat Bb with side keys"
+doubt = "Which side keys are added depends on the school."
+
+[[fingering]]
+note = "B4"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-e-b"]
+
+[[fingering]]
+note = "B4"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-e-b"]
+alternate = true
+label = "E with the right little finger"
+
+[[fingering]]
+note = "C5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-f-c"]
+
+[[fingering]]
+note = "C5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-c"]
+alternate = true
+label = "F with the left little finger"
+doubt = "Not every Boehm clarinet has the F/C key for the left little finger."
+
+[[fingering]]
+note = "C#5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "lh-f-sharp-c-sharp"]
+
+[[fingering]]
+note = "D5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3"]
+
+[[fingering]]
+note = "Eb5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2", "rh3", "rh-a-flat-e-flat"]
+
+[[fingering]]
+note = "E5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1", "rh2"]
+
+[[fingering]]
+note = "F5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh1"]
+
+[[fingering]]
+note = "F#5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "rh2"]
+doubt = "Forked with the right middle finger; some tables give a side key."
+
+[[fingering]]
+note = "G5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3"]
+
+[[fingering]]
+note = "Ab5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2", "lh3", "c-sharp-g-sharp"]
+doubt = "The C#/G# key sits in a different place depending on the model."
+
+[[fingering]]
+note = "A5"
+register = 2
+keys = ["register", "thumb", "lh1", "lh2"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["register", "thumb", "lh1", "side-eb-bb"]
+
+[[fingering]]
+note = "Bb5"
+register = 2
+keys = ["register", "thumb", "lh1", "sliver"]
+alternate = true
+label = "Forked Eb"
+
+[[fingering]]
+note = "B5"
+register = 2
+keys = ["register", "thumb", "lh1"]
+
+[[fingering]]
+note = "C6"
+register = 2
+keys = ["register", "thumb"]
