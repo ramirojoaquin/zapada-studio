@@ -20,8 +20,8 @@ def test_an_invalid_or_missing_preference_is_auto():
     assert device.read_preference({device.DEVICE_ENV: "tpu"}) == "auto"
 
 
-@pytest.mark.parametrize("cores, expected", [(1, 1), (2, 1), (4, 3), (6, 5), (8, 7), (12, 8), (64, 8)])
-def test_cpu_threads_are_the_physical_cores_minus_one_with_a_cap(cores, expected):
+@pytest.mark.parametrize("cores, expected", [(1, 1), (2, 2), (4, 4), (6, 6), (8, 8), (12, 8), (64, 8)])
+def test_cpu_threads_are_all_the_physical_cores_with_a_cap(cores, expected):
     assert device.cpu_thread_count(cores) == expected
 
 
@@ -105,7 +105,7 @@ def test_select_device_on_cpu_sets_the_threads_and_lowers_the_priority(monkeypat
     monkeypatch.setattr(device, "lower_priority", lambda: niceness.append(device.CPU_NICENESS))
     torch = FakeTorch("cuda")
     assert device.select_device(torch) == "cpu"
-    assert torch.threads == 5
+    assert torch.threads == 6
     assert niceness == [device.CPU_NICENESS]
 
 
@@ -159,7 +159,7 @@ def test_detects_the_backend_of_each_torch_and_picks_its_device(monkeypatch, bac
     torch = FakeTorch(backend)
     assert device.detect_backend(torch) == expected_backend
     assert device.select_device(torch) == expected_device
-    assert (torch.threads == 3) == (backend == "cpu")
+    assert (torch.threads == 4) == (backend == "cpu")
 
 
 @pytest.mark.parametrize("preference, backend, expected", [

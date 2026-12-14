@@ -127,6 +127,29 @@ def collect_diagnostics() -> dict[str, Any]:
     return anonymize_value(diagnostics)
 
 
+JOB_LOG_TAIL_LINES = 40
+JOB_LOG_TAIL_CHARACTERS = 4000
+
+
+def build_job_context(*, stage: str, step: str, engine: str, processor: str, status: str, error_code: str,
+                      exit_code: int | None, seconds_without_news: float | None, log_text: str) -> dict[str, Any]:
+    """What a step that failed or stalled adds to the diagnostics: which step, in which engine, on which processor,
+    how it ended and the last lines of its output, anonymized like the rest (paths and the user name are replaced)."""
+    tail = "\n".join(log_text.splitlines()[-JOB_LOG_TAIL_LINES:])[-JOB_LOG_TAIL_CHARACTERS:]
+    context = {
+        "stage": stage,
+        "step": step,
+        "engine": engine,
+        "processor": processor,
+        "status": status,
+        "error_code": error_code,
+        "exit_code": exit_code,
+        "seconds_without_news": None if seconds_without_news is None else round(seconds_without_news),
+        "log_tail": tail,
+    }
+    return anonymize_value(context)
+
+
 def solve_challenge(challenge: dict[str, Any]) -> str:
     """Solves an ALTCHA v2 challenge (PBKDF2) and returns the payload altcha-lib v2's `verify` expects: the JSON
     {challenge, solution} in base64. Each counter is tried until the key derived from `nonce + counter (uint32 big

@@ -181,7 +181,17 @@ def describe_running(job: Job, now: float) -> str:
         text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
     device = format_device(next((step.device for step in job.steps if step.device), ""))
     remaining = format_remaining(job.remaining(now))
-    return "  ·  ".join(part for part in (text, device, remaining) if part)
+    return "  ·  ".join(part for part in (text, device, remaining, describe_stall(job, now)) if part)
+
+
+def describe_stall(job: Job, now: float) -> str:
+    """"Still working, no news for 2:10": a step that sends nothing for STALL_THRESHOLD_SECONDS; on a slow processor
+    one block of work can take minutes, so it says what is known (it is alive, how long it has been silent) and
+    leaves the choice to the person."""
+    if not job.is_stalled(now):
+        return ""
+    return translate("PipelineView", "Still working, no news for {duration}").format(
+        duration=format_clock(job.seconds_without_news(now) or 0.0))
 
 
 # The steps whose quality is the separation quality of Settings: the fast one is offered after they run out of memory.
@@ -203,6 +213,7 @@ class StageRow(QFrame):
     cpu_requested = Signal(str)
     fast_requested = Signal(str)
     cancel_requested = Signal(object)
+    report_requested = Signal(object)
     expanded_changed = Signal(bool)
 
     def __init__(self, stage: str, parent: QWidget | None = None, is_on_demand: bool = False) -> None:
@@ -247,6 +258,9 @@ class StageRow(QFrame):
                                        "ph.cpu", "ghost")
         self.fast_button = small_button(lambda: translate("PipelineView", "Use Fast quality and retry"),
                                         "ph.lightning", "ghost")
+        self.report_button = small_button(lambda: translate("PipelineView", "Report a problem"), "ph.bug", "ghost")
+        self.report_button.setObjectName("ReportJobProblemButton")
+        self.report_button.clicked.connect(self._request_report)
         self.cpu_button.setObjectName("RunOnCpuButton")
         self.fast_button.setObjectName("UseFastQualityButton")
         self.cpu_button.clicked.connect(lambda: self.cpu_requested.emit(self.stage))
@@ -257,6 +271,7 @@ class StageRow(QFrame):
         fallback_layout.setSpacing(theme.SPACE_2)
         fallback_layout.addWidget(self.cpu_button)
         fallback_layout.addWidget(self.fast_button)
+        fallback_layout.addWidget(self.report_button)
         fallback_layout.addStretch(1)
         self.track = ProgressTrack(3)
         self.track_box = QWidget()
@@ -412,10 +427,27 @@ class StageRow(QFrame):
         """After a step ran out of GPU memory and no smaller size is left: run it on the CPU, or (the separation) with
         the fast quality, besides the advice to close the programs that use the card."""
         has_memory_error = job is None and failed_job is not None and failed_job.error.is_gpu_memory
-        self.fallback_box.setVisible(has_memory_error)
         self.cpu_button.setVisible(has_memory_error and not failed_job.is_forced_cpu)
         self.fast_button.setVisible(has_memory_error and self.is_fast_offered
                                     and self.stage in SEPARATION_QUALITY_STAGES)
+        self._show_report_button(self.last_now)
+
+    def _reported_job(self, now: float) -> Job | None:
+        """The job "Report a problem" is offered for: the last run if it failed, or the running one that has sent
+        nothing for a while."""
+        if self.job is None:
+            return self.failed_job
+        return self.job if self.job.is_stalled(now) else None
+
+    def _show_report_button(self, now: float) -> None:
+        self.report_button.setVisible(self._reported_job(now) is not None)
+        self.fallback_box.setVisible(any(button.isVisibleTo(self.fallback_box) for button in
+                                         (self.cpu_button, self.fast_button, self.report_button)))
+
+    def _request_report(self) -> None:
+        job = self._reported_job(self.last_now)
+        if job is not None:
+            self.report_requested.emit(job)
 
     def show_job(self, job: Job, now: float) -> None:
         """The state of the step's queued or running job: what the queue says, without reading the disk."""
@@ -428,8 +460,11 @@ class StageRow(QFrame):
         fraction = job.overall_fraction()
         self.glyph.set_state(JobStatus.RUNNING, fraction)
         self.track.set_state(fraction if job.steps else None)
+        self.last_now = now
         set_text(self.status, describe_running(job, now))
+        self.status.setToolTip(self.status.text() if job.is_stalled(now) else "")
         self._set_tone("running")
+        self._show_report_button(now)
         if self.is_expanded:
             self.steps.refresh(job, now)
 
@@ -525,6 +560,7 @@ class PipelineView(QWidget):
 
     task_requested = Signal(object)
     import_requested = Signal(object)
+    report_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, clock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -570,6 +606,7 @@ class PipelineView(QWidget):
             row.cpu_requested.connect(self.run_stage_on_cpu)
             row.fast_requested.connect(self.run_stage_with_fast_quality)
             row.cancel_requested.connect(self._cancel)
+            row.report_requested.connect(self.report_requested)
         rows_layout.addStretch(1)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)

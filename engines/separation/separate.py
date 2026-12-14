@@ -463,12 +463,13 @@ def collect_head(stem: str, head: str, signal: np.ndarray, input_db: float, stem
 
 
 def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: float, stems_dir: Path,
-             pass_size: int) -> dict[str, curation.Head]:
+             pass_size: int, on_block: Callable[[int, int], None] | None = None) -> dict[str, curation.Head]:
     """A Mega pass: waits for the GPU, separates the heads of `batch` and writes and measures each one. The signals of
-    the pass are released on return, before the next one (so RAM holds a single pass at a time)."""
+    the pass are released on return, before the next one (so RAM holds a single pass at a time). `on_block` reports
+    each block of audio the model finishes."""
     wait_for_free_vram(vram_needed_mb("separate-others", pass_size))
     model.prune(batch)
-    outputs = model.separate(mix)
+    outputs = model.separate(mix, on_block)
     model.release_heads()
     return {f"{stem}/{head}": collect_head(stem, head, signal, input_db, stems_dir)
             for head, signal in outputs.items()}
@@ -522,7 +523,10 @@ def separate_heads(model, sources: dict[str, tuple[Path, list[str]]], pass_size:
     heads: dict[str, curation.Head] = {}
     other_input_db = SILENCE_DBFS
     passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
+    block_totals = {stem: model.block_count(soundfile.info(str(audio)).frames) for stem, (audio, _) in sources.items()}
+    blocks_total = sum(block_totals[stem] * len(chunked(names, pass_size)) for stem, (_, names) in sources.items())
     done = 0
+    blocks_done = 0
     for stem, (audio, names) in sources.items():
         signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
         mix = signal.T
@@ -531,11 +535,26 @@ def separate_heads(model, sources: dict[str, tuple[Path, list[str]]], pass_size:
             other_input_db = input_db
         for batch in chunked(names, pass_size):
             reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
-            heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, pass_size))
+            before = blocks_done
+
+            def report_block(block: int, _blocks: int, before: int = before) -> None:
+                reporter.update("separate-others", before + block, blocks_total, "blocks")
+
+            heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, pass_size, report_block))
             done += 1
-            reporter.update("separate-others", done, passes_total, "blocks")
+            blocks_done += block_totals[stem]
         del signal, mix
     return heads, other_input_db
+
+
+def pick_pass_size(others_audio: Path) -> int:
+    """Heads per Mega pass: on a GPU the widest that fits the free VRAM; on the CPU the widest the free RAM holds for
+    this audio (every pass repeats the whole trunk, so fewer passes is the biggest saving without VRAM limit)."""
+    if uses_gpu():
+        return resource_budget.pick_mega_pass_size(read_free_vram_if_gpu())
+    info = soundfile.info(str(others_audio))
+    return resource_budget.pick_cpu_mega_pass_size(resource_budget.read_available_ram_mb(), info.frames,
+                                                   info.channels)
 
 
 def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) -> int:
@@ -558,7 +577,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     # with less memory than the queue saw (the desktop or another step took it) the pass narrows down to one head.
     with reporter.step("check-memory"):
         fit_gpu_memory("separate-others")
-        pass_size = resource_budget.pick_mega_pass_size(read_free_vram_if_gpu())
+        pass_size = pick_pass_size(stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}")
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
     reporter.device("separate-others", progress_device(gpu_backend()))

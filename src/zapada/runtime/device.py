@@ -14,8 +14,9 @@ the installed torch version (+cu126, +rocm7.14, +xpu, +cpu) and at the vendor to
 
 CPU threads, measured with 60 s of audio on a 12-core CPU (12 cores, 24 threads): 4 threads 40.9 s, 8 threads 27.2 s,
 12 threads 28.2 s, 24 threads even slower (docs/app.md). Past a certain point more threads do not help, so the
-physical cores minus one are used (the interface keeps responding) with a cap, unless the person sets a limit
-in Settings (`engine_options`: ZAPADA_CPU_THREADS), which then applies to torch and ONNX in every engine.
+physical cores are used (the process runs at a lower priority, so the interface keeps responding) with a cap,
+unless the person sets a limit in Settings (`engine_options`: ZAPADA_CPU_THREADS), which then applies to torch and
+ONNX in every engine.
 """
 from __future__ import annotations
 
@@ -269,13 +270,14 @@ def physical_core_count() -> int:
 
 
 def cpu_thread_count(physical_cores: int | None = None) -> int:
-    """Torch threads on CPU: the physical cores minus one, between 1 and MAX_CPU_THREADS; with the limit of Settings
-    (ZAPADA_CPU_THREADS, `engine_options`) that many instead, up to the logical CPUs this process can use."""
+    """Torch threads on CPU: all the physical cores up to MAX_CPU_THREADS (the process runs at a lower priority, so the
+    interface still answers); with the limit of Settings (ZAPADA_CPU_THREADS, `engine_options`) that many instead, up
+    to the logical CPUs this process can use."""
     limit = engine_options.read_thread_limit()
     if limit is not None:
         return min(limit, len(available_cpus()))
     cores = physical_core_count() if physical_cores is None else physical_cores
-    return max(1, min(MAX_CPU_THREADS, cores - 1))
+    return max(1, min(MAX_CPU_THREADS, cores))
 
 
 def limit_threads(threads: int) -> int:

@@ -35,6 +35,7 @@ from zapada.app.single_instance import InstanceServer
 from zapada.app.startup import SplashWindow, StartupPhase, StartupProgress
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.tasks.import_session import NewWorkRequest
+from zapada.app.tasks.job_context import build_job_context
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
@@ -250,6 +251,7 @@ class MainWindow(QMainWindow):
         self.header.job_indicator.dismissed.connect(self._dismiss_failed_job)
         self.jobs_panel.task_requested.connect(self.tasks.start_task)
         self.jobs_panel.import_requested.connect(lambda job: self.tasks.show_task_progress(job.work_root))
+        self.jobs_panel.report_requested.connect(self.show_job_problem_report)
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
         self.work_view.message_posted.connect(self.toasts.show_message)
         self.work_view.notice_posted.connect(
@@ -465,6 +467,10 @@ class MainWindow(QMainWindow):
 
     def show_problem_report(self) -> None:
         run_dialog(ProblemReportDialog(self))
+
+    def show_job_problem_report(self, job: Job) -> None:
+        """The report dialog with the step that failed or stalled attached (step, engine, processor, last lines)."""
+        run_dialog(ProblemReportDialog(self, build_job_context(job, self.queue.clock())))
 
     def show_tuner(self) -> None:
         if self.tuner_dialog is None:
