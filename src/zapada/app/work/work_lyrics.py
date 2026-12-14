@@ -17,8 +17,15 @@ from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.voice.lyrics_editor import LyricsEditorDialog
 from zapada.app.work.lyrics_language import language_name, ordered_languages
+from zapada.app.work.lyrics_realign import LyricsRealignScheduler
 from zapada.errors import CodedError
-from zapada.lyrics.document import is_lyrics_edited, read_fixed_language, read_lyrics_language, read_lyrics_source
+from zapada.lyrics.document import (
+    is_lyrics_edited,
+    read_fixed_language,
+    read_lyrics_document,
+    read_lyrics_language,
+    read_lyrics_source,
+)
 from zapada.lyrics.sources import (
     SOURCE_LRCLIB,
     SOURCE_PASTED,
@@ -44,6 +51,7 @@ class WorkLyricsMixin(WorkViewHost):
         self.lyrics_editor: LyricsEditorDialog | None = None
         self.search_dialog: LrclibSearchDialog | None = None
         self.paste_dialog: PasteLyricsDialog | None = None
+        self.lyrics_realign = LyricsRealignScheduler(self._verses_to_realign, self._realign_verses, parent=self)
 
     def _connect_lyrics_signals(self) -> None:
         self.actions_panel.lyrics_language.language_chosen.connect(self.set_lyrics_language)
@@ -53,6 +61,7 @@ class WorkLyricsMixin(WorkViewHost):
         source_section.file_requested.connect(self.open_lyrics_file)
         source_section.whisper_requested.connect(self.back_to_whisper)
         source_section.edit_requested.connect(self.edit_lyrics)
+        self.song_viewers.lyrics_line_edited.connect(self._on_viewer_line_edited)
 
     # What the Work panel shows.
     def _refresh_lyrics_language(self) -> None:
@@ -225,6 +234,7 @@ class WorkLyricsMixin(WorkViewHost):
 
     def close_lyrics_editor(self) -> None:
         """The editor belongs to the open work: it closes with it, so it never edits or realigns another work."""
+        self.lyrics_realign.cancel()
         editor, self.lyrics_editor = self.lyrics_editor, None
         if editor is not None:
             editor.close()
@@ -240,15 +250,43 @@ class WorkLyricsMixin(WorkViewHost):
         self.refresh_lyrics_source()
         self._apply_layers()
 
+    def _on_viewer_line_edited(self) -> None:
+        """A line was corrected in place on a karaoke: the panel shows the source as corrected, an open editor takes
+        the new file and the corrected verses are aligned with the voice in the background."""
+        self.refresh_lyrics_source()
+        self.lyrics_realign.request()
+        if self.lyrics_editor is not None:
+            self.lyrics_editor.reload_from_disk()
+
     def _realign_verse(self, index: int) -> None:
         if self.paths is not None:
             self._enqueue_lyrics(("--realign-verse", str(index)))
+
+    def _verses_to_realign(self) -> list[int]:
+        """The verses of lyrics.json that changed text and were not aligned with the voice yet."""
+        if self.paths is None:
+            return []
+        document = read_lyrics_document(self.paths.lyrics_file)
+        if document is None:
+            return []
+        return [index for index, verse in enumerate(document.get("verses", [])) if verse.get("needs_realign")]
+
+    def _realign_verses(self, indexes: list[int]) -> None:
+        if self.paths is not None:
+            self._enqueue_lyrics(tuple(argument for index in indexes for argument in ("--realign-verse", str(index))))
+
+    def note_lyrics_job_ended(self, job: Job) -> None:
+        """A realign job ended, well or not: the corrections that waited for it go in the next one."""
+        if job.stage == LYRICS_STAGE and "--realign-verse" in job.arguments:
+            self.lyrics_realign.job_ended()
 
     def reload_lyrics_after_job(self, job: Job) -> None:
         """A lyrics job finished: the panel, the viewers and the open editor take what the engine left."""
         if job.stage != LYRICS_STAGE or job.status != JobStatus.DONE:
             return
         self.refresh_lyrics_source()
+        if "--realign-verse" in job.arguments:
+            self._apply_layers()
         if self.lyrics_editor is not None and "--realign-verse" in job.arguments:
             self.lyrics_editor.reload_from_disk()
 

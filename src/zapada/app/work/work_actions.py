@@ -140,6 +140,7 @@ class WorkActionsMixin(WorkViewHost):
     def _on_job_finished(self, job: Job) -> None:
         if self.paths is None or job.work_root != self.paths.root:
             return
+        self.note_lyrics_job_ended(job)
         if job.status != JobStatus.DONE:
             self._refresh_missing_steps()
             self._refresh_transcriptions()

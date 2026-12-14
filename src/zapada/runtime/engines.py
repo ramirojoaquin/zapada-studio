@@ -318,12 +318,13 @@ def parse_lyrics_arguments(arguments: Sequence[str]) -> argparse.Namespace | Non
     parser.add_argument("work_folder")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--provided", action="store_true")
-    mode.add_argument("--realign-verse", type=lambda text: int(text) if text.isdigit() else parser.error(text))
+    mode.add_argument("--realign-verse", action="append",
+                      type=lambda text: int(text) if text.isdigit() else parser.error(text))
     parser.add_argument("--replace-edited", action="store_true")
     try:
         return parser.parse_args(arguments)
     except (argparse.ArgumentError, SystemExit):
-        print("Usage: lyrics <work-folder> [--provided | --realign-verse <n>] [--replace-edited]",
+        print("Usage: lyrics <work-folder> [--provided | --realign-verse <n> ...] [--replace-edited]",
               file=sys.stderr)
         return None
 

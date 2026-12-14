@@ -4,25 +4,78 @@ with undo. It works on the `lyrics.json` document (docs/formats.md, "Lyrics") wi
 A verse's new text keeps the timing of its words if it has the same ones; otherwise it spreads them over the
 verse's span by letter count and marks the verse `needs_realign`, until the engine aligns it with the vocal
 (`realign_window` and `apply_realigned_words`). Each change marks the document `is_edited`: the `lyrics` stage
-asks before overwriting it.
+asks before overwriting it. The first time a verse's text is changed it keeps what was transcribed (`transcribed`),
+so the verse can go back to it (`restore_transcribed`).
 """
 from __future__ import annotations
 
 import copy
 from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
 
-from zapada.lyrics.document import fill_verse_syllables, first_known, last_known
+from zapada.lyrics.document import (
+    fill_verse_syllables,
+    first_known,
+    last_known,
+    read_lyrics_document,
+    write_lyrics_document,
+)
 from zapada.lyrics.provided import REALIGN_PADDING_SECONDS, build_verse_entry
+from zapada.lyrics.timeline import LyricLine
 
 MIN_VERSE_SECONDS = 0.2
 MIN_WORD_SECONDS = 0.05
 UNTIMED_VERSE_SECONDS = 3.0
 MAX_UNDO_STEPS = 200
+TRANSCRIBED_KEY = "transcribed"
 
 
 def verse_text(verse: dict) -> str:
     """The verse's text: its words with a space."""
     return " ".join(str(word["text"]) for word in verse.get("words", []))
+
+
+def transcribed_snapshot(verse: dict) -> dict:
+    """The verse as the engine wrote it (span and words), the copy `restore_transcribed` goes back to."""
+    return copy.deepcopy({"start": verse.get("start"), "end": verse.get("end"), "words": verse.get("words", [])})
+
+
+@dataclass(frozen=True)
+class LineWords:
+    """The words a shown line stands for: from word `first_word` of verse `first_verse` to word `last_word` of verse
+    `last_verse`, both included. A shown line is part of a verse, a whole one or several joined."""
+
+    first_verse: int
+    first_word: int
+    last_verse: int
+    last_word: int
+
+
+def locate_line_words(document: dict, line: LyricLine) -> LineWords | None:
+    """Where in `lyrics.json` the words of a shown line are: the run of words with the same texts that starts closest
+    to the line's start. None if the document no longer has them (it changed after the line was drawn)."""
+    texts: list[str] = []
+    for syllable in line.syllables:
+        if syllable.is_word_start or not texts:
+            texts.append(syllable.text)
+        else:
+            texts[-1] += syllable.text
+    flat = [(verse_index, word_index, str(word["text"]), word.get("start"))
+            for verse_index, verse in enumerate(document.get("verses", []))
+            for word_index, word in enumerate(verse.get("words", []))]
+    best, best_distance = None, None
+    for position in range(len(flat) - len(texts) + 1):
+        if [entry[2] for entry in flat[position:position + len(texts)]] != texts:
+            continue
+        start = flat[position][3]
+        distance = abs(start - line.start) if start is not None else float("inf")
+        if best is None or distance < best_distance:
+            best, best_distance = position, distance
+    if best is None:
+        return None
+    first, last = flat[best], flat[best + len(texts) - 1]
+    return LineWords(first[0], first[1], last[0], last[1])
 
 
 def map_verse_times(verse: dict, convert: Callable[[float], float]) -> None:
@@ -122,15 +175,64 @@ class LyricsEditSession:
             self._finish()
             return True
         start, end = self.verse_span(index)
-        old_words = verse.get("words", [])
-        if len(tokens) == len(old_words):
-            words = [word if word["text"] == token else self._retimed_word(token, word["start"], word["end"])
-                     for word, token in zip(old_words, tokens, strict=True)]
-        else:
-            words = self._spread_words(tokens, start, end)
-        self.verses[index] = {"start": start, "end": end, "words": words, "needs_realign": True}
+        words = self._words_for_text(tokens, verse.get("words", []), start, end)
+        self.verses[index] = {"start": start, "end": end, "words": words, "needs_realign": True,
+                              TRANSCRIBED_KEY: verse.get(TRANSCRIBED_KEY) or transcribed_snapshot(verse)}
         self._finish()
         return True
+
+    def has_transcribed(self, index: int) -> bool:
+        """Whether the verse's text was changed and the transcribed one is still kept."""
+        return TRANSCRIBED_KEY in self.verses[index]
+
+    def restore_transcribed(self, index: int) -> bool:
+        """Puts back the verse as it was transcribed (text, words and times). False if its text was never changed."""
+        if not self.has_transcribed(index):
+            return False
+        self._remember()
+        self.verses[index] = copy.deepcopy(self.verses[index][TRANSCRIBED_KEY])
+        self._finish()
+        return True
+
+    def _words_for_text(self, tokens: list[str], old_words: list[dict], start: float, end: float) -> list[dict]:
+        """Words for the new text: with as many words as before, those that did not change keep their timing; if
+        not, they are spread over the span by letter count."""
+        if len(tokens) == len(old_words):
+            return [word if word["text"] == token else self._retimed_word(token, word["start"], word["end"])
+                    for word, token in zip(old_words, tokens, strict=True)]
+        return self._spread_words(tokens, start, end)
+
+    def set_line_text(self, location: LineWords, text: str) -> int | None:
+        """Changes the text of the words of a shown line (see `LineWords`), joining the verses it spans, and marks
+        the verse `needs_realign`. Returns the index of the verse that now holds it, None if nothing changed (same
+        text or empty)."""
+        tokens = text.split()
+        first, last = location.first_verse, location.last_verse
+        before = sum(len(verse.get("words", [])) for verse in self.verses[first:last]) + location.last_word + 1
+        old_words = [word for verse in self.verses[first:last + 1] for word in verse.get("words", [])][
+            location.first_word:before]
+        if not tokens or tokens == [str(word["text"]) for word in old_words]:
+            return None
+        steps = len(self._undo)
+        for _ in range(last - first):
+            self.merge_with_next(first)
+        del self._undo[steps + 1:]
+        if len(self._undo) == steps:
+            self._remember()
+        verse = self.verses[first]
+        words = verse["words"]
+        start, end = self.verse_span(first)
+        known_starts = [word["start"] for word in old_words if word.get("start") is not None]
+        known_ends = [word["end"] for word in old_words if word.get("end") is not None]
+        new_words = self._words_for_text(tokens, old_words, min(known_starts, default=start),
+                                         max(known_ends, default=end))
+        transcribed = verse.get(TRANSCRIBED_KEY) or transcribed_snapshot(verse)
+        verse["words"] = words[:location.first_word] + new_words + words[before:]
+        verse["needs_realign"] = True
+        verse[TRANSCRIBED_KEY] = transcribed
+        refresh_verse_span(verse)
+        self._finish()
+        return first
 
     def _retimed_word(self, text: str, start: float | None, end: float | None) -> dict:
         return build_verse_entry([{"text": text, "start": start, "end": end, "score": None, "chars": []}],
@@ -211,12 +313,17 @@ class LyricsEditSession:
                   "words": first["words"] + second["words"]}
         if first.get("needs_realign") or second.get("needs_realign"):
             merged["needs_realign"] = True
+        if TRANSCRIBED_KEY in first or TRANSCRIBED_KEY in second:
+            before, after = (verse.get(TRANSCRIBED_KEY) or transcribed_snapshot(verse) for verse in (first, second))
+            merged[TRANSCRIBED_KEY] = {"start": before["start"], "end": after["end"],
+                                       "words": before["words"] + after["words"]}
         self.verses[index:index + 2] = [merged]
         self._finish()
         return True
 
     def split_verse(self, index: int, word_index: int) -> bool:
-        """Splits the verse before the word `word_index` (between 1 and the last)."""
+        """Splits the verse before the word `word_index` (between 1 and the last). The two parts no longer keep the
+        transcribed text: it cannot be shared between them."""
         words = self.verses[index].get("words", [])
         if not 0 < word_index < len(words):
             return False
@@ -248,6 +355,8 @@ class LyricsEditSession:
         self._remember()
         if entry["start"] is None or entry["end"] is None:
             entry["start"], entry["end"] = self.verse_span(index)
+        if TRANSCRIBED_KEY in self.verses[index]:
+            entry[TRANSCRIBED_KEY] = self.verses[index][TRANSCRIBED_KEY]
         self.verses[index] = entry
         self._finish()
         return True
@@ -256,3 +365,19 @@ class LyricsEditSession:
 def has_pending_realign(document: dict) -> bool:
     """Whether any verse changed text and has not been aligned with the vocal yet."""
     return any(verse.get("needs_realign") for verse in document.get("verses", []))
+
+
+def save_line_text(lyrics_file: Path, line: LyricLine, text: str) -> bool:
+    """Corrects a shown line in `lyrics.json` (the viewers' in-place editing): the verse is marked `needs_realign`
+    and the file keeps the correction (`is_edited`). False if nothing changed or the line is no longer in the file."""
+    document = read_lyrics_document(lyrics_file)
+    if document is None:
+        return False
+    location = locate_line_words(document, line)
+    if location is None:
+        return False
+    session = LyricsEditSession(document)
+    if session.set_line_text(location, text) is None:
+        return False
+    write_lyrics_document(lyrics_file, session.document)
+    return True
