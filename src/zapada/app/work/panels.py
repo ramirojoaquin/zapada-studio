@@ -4,7 +4,6 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
-    QFrame,
     QGridLayout,
     QHBoxLayout,
     QInputDialog,
@@ -12,7 +11,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPushButton,
-    QScrollArea,
     QSlider,
     QSpinBox,
     QVBoxLayout,
@@ -37,6 +35,7 @@ from zapada.app.ui.panel_widgets import (
     panel_layout,
 )
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.app.work.lyrics_language import LyricsLanguageSection
 from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.app.work.markers_store import MarkersDocument
@@ -245,11 +244,6 @@ class LoopsPanel(DocumentListPanel):
             self.document.delete_loop(loop_id)
 
 
-# Minimum height the sidebar gives to the practice: the metronome and the progressive practice fit without scrolling in
-# a 900 px window, so adding sections does not grow the window.
-PRACTICE_VISIBLE_HEIGHT = 560
-
-
 class PracticePanel(QWidget):
     """The practice sidebar: its own progressive practice block (`progressive`) and the sections the view places
     around it with `set_sections`."""
@@ -297,14 +291,10 @@ class PracticePanel(QWidget):
         layout.setSpacing(0)
         layout.addStretch(1)
         self._layout = layout
-        self.scroll = QScrollArea()
+        self.scroll = VerticalScrollArea()
         self.scroll.setObjectName("TaskScroll")
         content.setObjectName("TaskRows")
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(content)
-        self.scroll.setMinimumHeight(PRACTICE_VISIBLE_HEIGHT)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(self.scroll)

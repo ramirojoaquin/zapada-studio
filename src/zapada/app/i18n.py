@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 TRANSLATIONS_DIR = Path(__file__).resolve().parent / "i18n"
 DEFAULT_LANGUAGE = "en"
 SYSTEM_LANGUAGE = "system"
+# What a new install has: follow the operating system (resolve_language falls back to DEFAULT_LANGUAGE).
+DEFAULT_LANGUAGE_SETTING = SYSTEM_LANGUAGE
 # Qt names a bare code after its default region ("American English", "español de España") and both Portuguese with
 # names that do not say which is which ("português", "português europeu"); "Indonesia" is the country, not the language.
 PLAIN_NATIVE_NAMES = {"en": "English", "es": "Español", "pt_BR": "Português (Brasil)", "pt_PT": "Português (Portugal)",

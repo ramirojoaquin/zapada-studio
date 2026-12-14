@@ -19,6 +19,7 @@ LATEST_RELEASE_SIGNATURE_URL = f"{LATEST_RELEASE_URL}.sig"
 # The public key (base64 of its 32 bytes) printed by scripts/generate-update-key.py; its private half is the repository
 # secret. With an empty key no signature is accepted, so the app never updates itself.
 UPDATE_PUBLIC_KEY = "6B6ye2OJ10mAHwRi6Vvhpm+xuWQmXyRmdCGLfeOabaU="
+AUTHOR = "Ramiro Gómez Massetti"
 CONTACT_EMAIL = "contact@zapada.studio"
 DEFAULT_REPORTS_URL = "https://zapada.studio/api"
 REPORTS_URL_VARIABLE = "ZAPADA_REPORTS_URL"

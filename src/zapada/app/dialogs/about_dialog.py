@@ -14,9 +14,8 @@ from zapada.app.dialogs.credits import SECTIONS, Credit, credits_in
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
 from zapada.app.ui import brand, theme
 from zapada.app.ui.live_text import bind_call, bind_text, translate
-from zapada.project import read_version
+from zapada.project import AUTHOR, read_version
 
-AUTHOR = "Ramiro Gómez Massetti"
 WORDMARK_HEIGHT = 48
 SPONSORS_URL = "https://github.com/sponsors/ramirojoaquin"
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"

@@ -59,7 +59,7 @@ def test_finishing_times_every_phase_that_ran_and_clears_the_current_one():
 def test_early_preferences_read_the_saved_values_and_fall_back_on_invalid_ones(tmp_path):
     store = QSettings(str(tmp_path / "early.ini"), QSettings.Format.IniFormat)
     assert startup.read_early_preferences(store) == startup.EarlyPreferences(
-        i18n.DEFAULT_LANGUAGE, theme.SYSTEM, color_palettes.STANDARD)
+        i18n.SYSTEM_LANGUAGE, theme.SYSTEM, color_palettes.STANDARD)
     store.setValue(startup.LANGUAGE_KEY, "es")
     store.setValue(startup.THEME_KEY, theme.LIGHT)
     store.setValue(startup.PALETTE_KEY, color_palettes.PALETTE_NAMES[-1])
@@ -67,7 +67,7 @@ def test_early_preferences_read_the_saved_values_and_fall_back_on_invalid_ones(t
     assert (saved.language, saved.theme, saved.palette) == ("es", theme.LIGHT, color_palettes.PALETTE_NAMES[-1])
     store.setValue(startup.LANGUAGE_KEY, "klingon")
     store.setValue(startup.THEME_KEY, "neon")
-    assert startup.read_early_preferences(store).language == i18n.DEFAULT_LANGUAGE
+    assert startup.read_early_preferences(store).language == i18n.SYSTEM_LANGUAGE
     assert startup.read_early_preferences(store).theme == theme.SYSTEM
 
 
@@ -77,6 +77,11 @@ def test_early_preferences_read_what_the_settings_write(tmp_path):
     settings.language, settings.theme = "es", theme.LIGHT
     early = startup.read_early_preferences(store)
     assert (early.language, early.theme) == (settings.language, settings.theme)
+
+
+def test_the_splash_names_the_author_with_the_shared_constant(qapp):
+    from zapada.project import AUTHOR
+    assert SplashWindow.author_text().endswith(AUTHOR)
 
 
 def test_the_splash_paints_its_message_and_a_bar_that_grows(qtbot, english):
@@ -141,19 +146,20 @@ def test_the_splash_fits_its_content_at_every_screen_scale_and_text_size(qtbot, 
     splash.layout_now = layout
     window = QRect(QPoint(0, 0), layout.size)
     metrics = QFontMetrics(theme.ui_font(theme.FONT_SIZE_TITLE))
-    for piece in (layout.logo, layout.text, layout.bar):
+    for piece in (layout.logo, layout.text, layout.bar, layout.author):
         assert window.contains(piece), (piece, window)
     for message in messages:
         needed = metrics.boundingRect(0, 0, layout.text.width(), 0, Qt.TextFlag.TextWordWrap, message)
         assert needed.height() <= layout.text.height() and needed.width() <= layout.text.width()
     assert layout.text.top() > layout.logo.bottom() and layout.bar.top() > layout.text.bottom()
+    assert layout.author.top() > layout.bar.bottom()
 
     splash.message = LONGEST_MESSAGE
     image = QImage((layout.size * pixel_ratio), QImage.Format.Format_ARGB32)
     image.setDevicePixelRatio(pixel_ratio)
     splash.render(image)
     background = QColor(theme.BACKGROUND).rgb()
-    allowed = [area.adjusted(-2, -2, 2, 2) for area in (layout.logo, layout.text, layout.bar)]
+    allowed = [area.adjusted(-2, -2, 2, 2) for area in (layout.logo, layout.text, layout.bar, layout.author)]
     scale = image.devicePixelRatio()
     for y in range(image.height()):
         for x in range(image.width()):

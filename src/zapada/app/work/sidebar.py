@@ -3,10 +3,11 @@ panel."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, PanelCloseButton
+from zapada.app.ui.current_page_stack import CurrentPageStack
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, on_language_change
 
@@ -46,7 +47,7 @@ class Sidebar(QWidget):
         title_row.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_2, 0)
         title_row.addWidget(self.title_label, 1)
         title_row.addWidget(self.close_button)
-        self.stack = QStackedWidget()
+        self.stack = CurrentPageStack()
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(theme.SPACE_2)

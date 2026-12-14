@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings
 
-from zapada.app.i18n import DEFAULT_LANGUAGE, language_choices
+from zapada.app.i18n import DEFAULT_LANGUAGE_SETTING, language_choices
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ, clamp_fine_cents, clamp_reference_hz
 from zapada.app.startup import APPLICATION, LANGUAGE_KEY, ORGANIZATION, PALETTE_KEY, THEME_KEY
 from zapada.app.ui import color_palettes, theme
@@ -63,7 +63,7 @@ class AppSettings:
 
     @property
     def language(self) -> str:
-        return self._text(LANGUAGE_KEY, DEFAULT_LANGUAGE, language_choices())
+        return self._text(LANGUAGE_KEY, DEFAULT_LANGUAGE_SETTING, language_choices())
 
     @language.setter
     def language(self, value: str) -> None:
@@ -225,6 +225,31 @@ class AppSettings:
             self.store.remove("view/floating_keyboard_geometry")
         else:
             self.store.setValue("view/floating_keyboard_geometry", [round(float(part), 5) for part in value])
+
+    @property
+    def is_window_maximized(self) -> bool:
+        """Whether the main window opens maximized (the first launch does)."""
+        return self._flag("window/is_maximized", True)
+
+    @is_window_maximized.setter
+    def is_window_maximized(self, value: bool) -> None:
+        self._set_flag("window/is_maximized", value)
+
+    @property
+    def window_geometry(self) -> tuple[int, int, int, int] | None:
+        """Position and size (x, y, width, height) of the main window when not maximized; None before the first save."""
+        raw = self.store.value("window/geometry", [])
+        try:
+            values = tuple(int(value) for value in (raw if isinstance(raw, list) else [raw]))
+        except (TypeError, ValueError):
+            return None
+        if len(values) != 4 or values[2] <= 0 or values[3] <= 0:
+            return None
+        return values
+
+    @window_geometry.setter
+    def window_geometry(self, value: tuple[int, int, int, int]) -> None:
+        self.store.setValue("window/geometry", [int(part) for part in value])
 
     def splitter_sizes(self, roll_mode: str) -> list[int]:
         raw = self.store.value(f"layout/stage_{roll_mode}", [])

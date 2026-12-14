@@ -3,6 +3,7 @@ one line when it cannot sound. The panel only shows and asks; whoever uses it (M
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from zapada.app.mixer.tracks_panel import TrackVolume, make_toggle_letter
@@ -35,7 +36,7 @@ class ClickStrip(QFrame):
                                               lambda: translate("ClickStrip", "Mute the click"))
         self.volume = TrackVolume(theme.ACCENT, default_percent=DEFAULT_CLICK_VOLUME_PERCENT)
         self.volume.meter.hide()
-        row = QHBoxLayout()
+        row = self.title_row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(theme.SPACE_2)
         row.addWidget(self.power_button)
@@ -72,6 +73,25 @@ class ClickStrip(QFrame):
         """The reason the metronome cannot sound, in one line under the strip (empty: hidden)."""
         self.reason_label.setText(text)
         self.reason_label.setVisible(bool(text))
+        self._reserve_reason_height()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """The reason wraps and the parents (a stack, a splitter) do not ask for height for width: the strip asks for
+        the height its text needs at its width, so it is not squeezed and its second line cut."""
+        super().resizeEvent(event)
+        self._reserve_reason_height()
+
+    def _reserve_reason_height(self) -> None:
+        needed = 0
+        if self.reason_label.isVisibleTo(self):
+            layout = self.layout()
+            margins = layout.contentsMargins()
+            frame = self.frameWidth()
+            reason = self.reason_label.heightForWidth(self.width() - margins.left() - margins.right() - 2 * frame)
+            needed = (2 * frame + margins.top() + margins.bottom() + self.title_row.sizeHint().height()
+                      + layout.spacing() + reason)
+        if needed != self.minimumHeight():
+            self.setMinimumHeight(needed)
 
     def _refresh_tooltip(self) -> None:
         if self._can_click:

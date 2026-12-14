@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
-    QScrollArea,
     QSizePolicy,
     QSlider,
     QToolButton,
@@ -36,6 +35,7 @@ from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label, track_label
+from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
@@ -366,10 +366,7 @@ class TracksPanel(QWidget):
         self.curation_section.sensitivity_requested.connect(self.sensitivity_requested)
         self.rows_layout.addWidget(self.curation_section)
         self.rows_layout.addStretch(1)
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll = VerticalScrollArea()
         self.scroll.setWidget(self.rows_widget)
         self.optimize_button = make_button(lambda: translate("TracksPanel", "Optimize"), self._optimize_tooltip,
                                            "ph.lightning")

@@ -19,9 +19,9 @@ def new_settings(tmp_path):
     return AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
 
 
-def test_default_settings_are_in_english(tmp_path):
+def test_default_settings_follow_the_system_language(tmp_path):
     settings = new_settings(tmp_path)
-    assert settings.language == "en"
+    assert settings.language == "system"
     assert settings.default_source == "auto"
     assert settings.fullscreen_keyboard == "floating"
 
@@ -30,7 +30,7 @@ def test_settings_reject_invalid_values_and_remember_the_work(tmp_path):
     settings = new_settings(tmp_path)
     settings.language = "xx"
     settings.default_lookahead = 99
-    assert settings.language == "en"
+    assert settings.language == "system"
     assert settings.default_lookahead <= 12
     work = tmp_path / "work"
     settings.set_work_state(work, 42.5, 80)

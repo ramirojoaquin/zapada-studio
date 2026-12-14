@@ -7,18 +7,9 @@ import logging
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QPoint, QRect, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
-from PySide6.QtWidgets import (
-    QApplication,
-    QDockWidget,
-    QFileDialog,
-    QMainWindow,
-    QMessageBox,
-    QStackedWidget,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtCore import QEvent, QFile, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QGuiApplication, QKeySequence, QWindowStateChangeEvent
+from PySide6.QtWidgets import QApplication, QDockWidget, QFileDialog, QMainWindow, QMessageBox, QVBoxLayout, QWidget
 
 from zapada.app.dialogs.about_dialog import AboutDialog
 from zapada.app.dialogs.command_palette import CommandPalette
@@ -50,6 +41,7 @@ from zapada.app.tasks.sound_packs import SoundPackInstaller
 from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import PanelCloseButton, PanelTitleBar
+from zapada.app.ui.current_page_stack import CurrentPageStack
 from zapada.app.ui.dialog_runner import run_dialog
 from zapada.app.ui.file_filters import media_file_filters
 from zapada.app.ui.icons import icon
@@ -58,6 +50,7 @@ from zapada.app.ui.main_thread_gc import install_main_thread_collector
 from zapada.app.ui.toasts import Toast, ToastHost
 from zapada.app.ui.workers import LatestTask, wait_for_background_work
 from zapada.app.update_controller import UpdateController
+from zapada.app.window_placement import DEFAULT_WINDOW_SIZE, centered_in, clamp_to_screen
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
@@ -76,6 +69,9 @@ logger = logging.getLogger(__name__)
 # A step that failed because a program is missing offers to install it with one click.
 ADDON_FOR_ERROR = {"musescore-missing": addons.MUSESCORE, "audiveris-missing": addons.AUDIVERIS}
 ADDON_NAMES = addons.DISPLAY_NAMES
+# Height of the Jobs panel until the user resizes it: without it the work area, which now shrinks to fit a small
+# screen, would leave the panel most of the window.
+DEFAULT_JOBS_HEIGHT = 250
 
 
 def move_path_to_trash(path: Path) -> bool:
@@ -92,7 +88,7 @@ class MainWindow(QMainWindow):
         self.audio_input = audio_input or AudioInput(SoundDeviceBackend(), self.settings.input_device)
         self.tuner_dialog: TunerDialog | None = None
         self.setWindowTitle("Zapada Studio")
-        self.resize(1500, 900)
+        self.resize(DEFAULT_WINDOW_SIZE)
         settings = self.settings
         self.queue = JobQueue(self, device_preference=lambda: settings.transcription_device,
                               engine_environment=lambda: settings.engine_environment,
@@ -101,7 +97,7 @@ class MainWindow(QMainWindow):
         self.library_view = LibraryView()
         enter_phase(StartupPhase.PREPARING_PRACTICE_AREA)
         self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
-        self.stack = QStackedWidget()
+        self.stack = CurrentPageStack()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
         self.toasts = ToastHost(self)
@@ -148,8 +144,7 @@ class MainWindow(QMainWindow):
         self._connect_signals()
         enter_phase(StartupPhase.OPENING_LIBRARY)
         self.show_library()
-        if self.settings.jobs_height:
-            QTimer.singleShot(0, self._restore_jobs_height)
+        QTimer.singleShot(0, self._restore_jobs_height)
 
     def toast_area(self) -> QRect:
         """Notices go on the stage of the open work; in the library, at the bottom right of it (never over the jobs
@@ -419,7 +414,7 @@ class MainWindow(QMainWindow):
             self.settings.jobs_height = self.jobs_dock.height()
 
     def _restore_jobs_height(self) -> None:
-        self.resizeDocks([self.jobs_dock], [self.settings.jobs_height], Qt.Orientation.Vertical)
+        self.resizeDocks([self.jobs_dock], [self.settings.jobs_height or DEFAULT_JOBS_HEIGHT], Qt.Orientation.Vertical)
 
     def show_palette(self) -> None:
         """The palette with the fixed actions and, with a work open, the ones that depend on it (curating Other). It
@@ -798,6 +793,45 @@ class MainWindow(QMainWindow):
         logger.info("First start: the AI engine window is open")
         return dialog
 
+    def save_window_placement(self) -> None:
+        """Remembers whether the window is maximized and, when it is not, where it is."""
+        self.settings.is_window_maximized = self.isMaximized()
+        if not (self.isMaximized() or self.isFullScreen()):
+            geometry = self.geometry()
+            self.settings.window_geometry = (geometry.x(), geometry.y(), geometry.width(), geometry.height())
+
+    def available_screen_area(self) -> QRect:
+        """The usable area (without panels) of the screen the window is on, or of the primary one."""
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        return screen.availableGeometry() if screen is not None else QRect(QPoint(0, 0), DEFAULT_WINDOW_SIZE)
+
+    def show_in_place(self) -> None:
+        """Shows the window as the user left it: maximized (the first launch) or at the saved geometry kept inside
+        the screen, centered when there is none."""
+        available = self.available_screen_area()
+        saved = self.settings.window_geometry
+        if saved is None:
+            self.setGeometry(centered_in(DEFAULT_WINDOW_SIZE, available, self.minimumSizeHint()))
+        else:
+            self.setGeometry(clamp_to_screen(QRect(*saved), available, self.minimumSizeHint()))
+        if self.settings.is_window_maximized:
+            self.showMaximized()
+        else:
+            self.show()
+
+    def center_on_screen(self) -> None:
+        """Centers the window, with the size it has, on its screen."""
+        self.setGeometry(centered_in(self.size(), self.available_screen_area(), self.minimumSizeHint()))
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() != QEvent.Type.WindowStateChange or not isinstance(event, QWindowStateChangeEvent):
+            return
+        was_maximized = bool(event.oldState() & Qt.WindowState.WindowMaximized)
+        is_normal = not self.windowState() & (Qt.WindowState.WindowMaximized | Qt.WindowState.WindowFullScreen)
+        if was_maximized and is_normal and self.isVisible():
+            self.center_on_screen()
+
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.queue.has_active_jobs():
             answer = QMessageBox.question(
@@ -811,6 +845,7 @@ class MainWindow(QMainWindow):
         if self.jobs_dock.isVisible() and not self.work_view.is_fullscreen:
             self.settings.jobs_height = self.jobs_dock.height()
         self._is_closing = True
+        self.save_window_placement()
         self.library_view.thumbnails.stop()
         self.work_view.shutdown()
         if self.tuner_dialog is not None:
@@ -824,7 +859,7 @@ class MainWindow(QMainWindow):
 
 def reveal_window(window: MainWindow, splash: SplashWindow, progress: StartupProgress) -> None:
     """Shows the finished window and takes the splash away (in that order: the screen is never left empty)."""
-    window.show()
+    window.show_in_place()
     splash.close()
     progress.finish()
 

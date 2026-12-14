@@ -19,9 +19,10 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QPoint, QRect, Q
 from PySide6.QtGui import QFontMetrics, QGuiApplication, QPainter, QPaintEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.i18n import DEFAULT_LANGUAGE, install_language, language_choices
+from zapada.app.i18n import DEFAULT_LANGUAGE_SETTING, install_language, language_choices
 from zapada.app.single_instance import claim_single_instance, paths_from_arguments
 from zapada.app.ui import brand, color_palettes, theme
+from zapada.project import AUTHOR
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +105,7 @@ class SplashLayout:
     logo: QRect
     text: QRect
     bar: QRect
+    author: QRect
 
 
 def snap_up(length: float, pixel_ratio: float) -> int:
@@ -114,9 +116,10 @@ def snap_up(length: float, pixel_ratio: float) -> int:
 
 
 def splash_layout(metrics: QFontMetrics, messages: list[str], logo_size: QSize, pixel_ratio: float,
-                  maximum_width: int) -> SplashLayout:
+                  maximum_width: int, author_height: int = 0) -> SplashLayout:
     """The splash for these `messages` (the longest decides): as wide as the logo, the bar or the longest message
-    needs (never wider than `maximum_width`), with the messages that do not fit in a line wrapped."""
+    needs (never wider than `maximum_width`), with the messages that do not fit in a line wrapped. The author line
+    (`author_height` tall, none when 0) goes under the bar."""
     line = metrics.height()
     margin = line * 2
     bar_height = max(line // 4, 4)
@@ -131,8 +134,10 @@ def splash_layout(metrics: QFontMetrics, messages: list[str], logo_size: QSize, 
     logo = QRect((width - logo_size.width()) // 2, margin, logo_size.width(), logo_size.height())
     text = QRect(margin, logo.bottom() + 1 + margin, text_width, snap_up(text_height + line // 2, pixel_ratio))
     bar = QRect((width - bar_width) // 2, text.bottom() + 1 + line, min(bar_width, text_width), bar_height)
-    height = snap_up(bar.bottom() + 1 + margin, pixel_ratio)
-    return SplashLayout(QSize(width, height), logo, text, bar)
+    author = QRect(margin, bar.bottom() + 1 + line, text_width, author_height)
+    last_bottom = author.bottom() + 1 if author_height else bar.bottom() + 1
+    height = snap_up(last_bottom + margin, pixel_ratio)
+    return SplashLayout(QSize(width, height), logo, text, bar, author)
 
 
 class SplashWindow(QWidget):
@@ -165,7 +170,7 @@ class SplashWindow(QWidget):
             logo_height = max(1, int(logo_height * room * ratio / logo.width()))
             logo = brand.wordmark_pixmap(logo_height, ratio)
         layout = splash_layout(metrics, messages, QSize(round(logo.width() / ratio), round(logo.height() / ratio)),
-                               ratio, maximum_width)
+                               ratio, maximum_width, QFontMetrics(theme.ui_font(theme.FONT_SIZE_CAPTION)).height())
         self.setFixedSize(layout.size)
         return layout
 
@@ -213,6 +218,14 @@ class SplashWindow(QWidget):
         painter.setBrush(theme.ACCENT)
         painter.drawRoundedRect(QRectF(bar.left(), bar.top(), bar.width() * max(self.fraction, 0.03), bar.height()),
                                 2, 2)
+        painter.setPen(theme.TEXT_FAINT)
+        painter.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
+        painter.drawText(layout.author, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                         self.author_text())
+
+    @staticmethod
+    def author_text() -> str:
+        return QCoreApplication.translate("Startup", "by %1").replace("%1", AUTHOR)
 
 
 @dataclass(frozen=True)
@@ -233,7 +246,7 @@ def read_early_preferences(store: QSettings | None = None) -> EarlyPreferences:
         value = str(store.value(key, default))
         return value if value in allowed else default
 
-    return EarlyPreferences(choice(LANGUAGE_KEY, DEFAULT_LANGUAGE, language_choices()),
+    return EarlyPreferences(choice(LANGUAGE_KEY, DEFAULT_LANGUAGE_SETTING, language_choices()),
                             choice(THEME_KEY, theme.SYSTEM, theme.THEME_CHOICES),
                             choice(PALETTE_KEY, color_palettes.STANDARD, color_palettes.PALETTE_NAMES))
 
