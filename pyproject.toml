@@ -199,6 +199,8 @@ extend-immutable-calls = ["PySide6.QtCore.QModelIndex", "zapada.app.viewers.voic
 # pytest fixtures are imported from another module and requested by name; test doubles keep class state on purpose;
 # wait lambdas run within the same turn of the loop.
 "tests/**" = ["F811", "RUF012", "B023"]
+# The installers' translation tables hold one text per language on a line.
+"scripts/installer_texts.py" = ["E501"]
 
 [tool.uv]
 # Without this uv installs dependencies without bytecode and, with PYTHONDONTWRITEBYTECODE, it is never generated:

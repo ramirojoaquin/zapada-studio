@@ -167,6 +167,9 @@ clang -O2 -DBUNDLE_RELATIVE_ROOT='"../Resources"' "$REPOSITORY/packaging/launche
     -I "$RESOURCES/python/include/python3.12" -L "$RESOURCES/python/lib" -lpython3.12 \
     -Wl,-rpath,@executable_path/../Resources/python/lib -o "$APP/Contents/MacOS/Zapada Studio"
 sed "s/@VERSION@/$VERSION/g" "$REPOSITORY/packaging/macos/Info.plist" > "$APP/Contents/Info.plist"
+# One <language>.lproj per language of CFBundleLocalizations: macOS only follows the system language of an app that
+# has them, and they carry the translated microphone permission text (scripts/generate-installer-texts.py).
+cp -R "$REPOSITORY/packaging/macos/lproj/." "$RESOURCES/"
 
 ICONSET="$WORK/zapada.iconset"
 rm -rf "$ICONSET" && mkdir "$ICONSET"
@@ -246,7 +249,13 @@ echo "every Mach-O file of the app runs on macOS $DECLARED_MINIMUM or later"
 
 DMG="$WORK/Zapada-Studio-$VERSION-arm64.dmg"
 rm -f "$DMG"
-create-dmg --volname "Zapada Studio" --window-size 600 380 --icon-size 128 --icon "Zapada Studio.app" 150 190 \
+# The branded background (scripts/build-installer-art.py) is a multi-resolution TIFF so that Retina shows the @2x one;
+# the icon positions match the arrow drawn on it.
+DMG_BACKGROUND="$WORK/dmg-background.tiff"
+tiffutil -cathidpicheck "$REPOSITORY/packaging/macos/dmg-background.png" \
+    "$REPOSITORY/packaging/macos/dmg-background@2x.png" -out "$DMG_BACKGROUND"
+create-dmg --volname "Zapada Studio" --volicon "$RESOURCES/zapada.icns" --background "$DMG_BACKGROUND" \
+    --window-size 600 380 --icon-size 128 --icon "Zapada Studio.app" 150 190 \
     --app-drop-link 450 190 --no-internet-enable "$DMG" "$APP"
 tar -C "$WORK" -czf "$WORK/Zapada-Studio-$VERSION-arm64.app.tar.gz" "Zapada Studio.app"
 ls -l "$DMG"

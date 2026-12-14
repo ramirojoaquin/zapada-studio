@@ -120,6 +120,16 @@ manifests and unpacks a synthetic `.deb`. With `--unpack-sample <installer>` it 
 the add-on installer's unpacker for its kind (`msiexec /a`, `hdiutil` and `ditto`, or the AppImage's extraction);
 the release workflow passes it on the 3 systems.
 
+Installer languages: every text of the installers comes from the tables of `scripts/installer_texts.py` (one translation
+per app language, plus the Windows cultures). `scripts/generate-installer-texts.py` writes from them the MSI's
+`packaging/windows/loc/zapada.<culture>.wxl` and `cultures.json`, the translated keys of the `.desktop` and the
+AppStream metainfo, `CFBundleLocalizations` of the macOS `Info.plist` and its `<language>.lproj/InfoPlist.strings`
+(`--check` fails when something is out of date). The MSI is built once per culture and the other cultures are embedded
+as language transforms (`scripts/build-windows.ps1`, `embed-windows-transforms.ps1`), so Windows Installer shows the
+Windows language by itself; `verify-windows-languages.ps1` fails the CI job when a language is missing. Languages
+without a WixUI translation (Persian, Indonesian, Vietnamese) show English on Windows. The MSI banner and welcome
+bitmaps and the dmg background are drawn from the brand assets by `scripts/build-installer-art.py`.
+
 The AppImage is built in an `ubuntu:22.04` container (glibc 2.35). It bundles every library the app needs except
 the ones every Linux desktop already has and the AppImage excludelist leaves to the system (glibc, OpenGL and EGL, X11,
 fontconfig and FreeType, D-Bus, GLib and ALSA's `libasound.so.2`): a bundled ALSA would not find the system's sound

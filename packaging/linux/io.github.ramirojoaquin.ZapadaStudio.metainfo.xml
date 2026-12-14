@@ -3,14 +3,75 @@
   <id>io.github.ramirojoaquin.ZapadaStudio</id>
   <name>Zapada Studio</name>
   <summary>Learn songs by ear</summary>
+  <summary xml:lang="ar">تعلّم الأغاني بالسمع</summary>
+  <summary xml:lang="ca">Aprèn cançons d'oïda</summary>
+  <summary xml:lang="cs">Učte se písně sluchem</summary>
+  <summary xml:lang="da">Lær sange efter gehør</summary>
+  <summary xml:lang="de">Lieder nach Gehör lernen</summary>
+  <summary xml:lang="el">Μάθε τραγούδια με το αυτί</summary>
+  <summary xml:lang="es">Aprende canciones de oído</summary>
+  <summary xml:lang="fa">آهنگ‌ها را با گوش یاد بگیرید</summary>
+  <summary xml:lang="fi">Opi kappaleita korvakuulolta</summary>
+  <summary xml:lang="fr">Apprenez des chansons à l'oreille</summary>
+  <summary xml:lang="he">ללמוד שירים לפי האוזן</summary>
+  <summary xml:lang="hi">गाने कान से सीखें</summary>
+  <summary xml:lang="hu">Tanulj meg dalokat hallás után</summary>
+  <summary xml:lang="id">Belajar lagu dengan telinga</summary>
+  <summary xml:lang="it">Impara le canzoni ad orecchio</summary>
+  <summary xml:lang="ja">耳で曲を覚える</summary>
+  <summary xml:lang="ko">귀로 곡 배우기</summary>
+  <summary xml:lang="nb">Lær sanger på gehør</summary>
+  <summary xml:lang="nl">Leer liedjes op het gehoor</summary>
+  <summary xml:lang="pl">Ucz się piosenek ze słuchu</summary>
+  <summary xml:lang="pt_BR">Aprenda músicas de ouvido</summary>
+  <summary xml:lang="pt_PT">Aprenda músicas de ouvido</summary>
+  <summary xml:lang="ro">Învață melodii după ureche</summary>
+  <summary xml:lang="ru">Учите песни на слух</summary>
+  <summary xml:lang="sv">Lär dig låtar på gehör</summary>
+  <summary xml:lang="th">เรียนเพลงด้วยการฟัง</summary>
+  <summary xml:lang="tr">Şarkıları kulaktan öğrenin</summary>
+  <summary xml:lang="uk">Вчіть пісні на слух</summary>
+  <summary xml:lang="vi">Học bài hát bằng tai</summary>
+  <summary xml:lang="zh_CN">用耳朵学歌</summary>
+  <summary xml:lang="zh_TW">用耳朵學歌</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="io.github.ramirojoaquin">
     <name>Ramiro Gómez Massetti</name>
   </developer>
   <description>
-    <p>Open a video, an audio, a MIDI, a song or a score: Zapada Studio shows the notes, separates the instruments,
-      writes down the lyrics and lets you practice at the speed and in the key you want.</p>
+    <p>Open a video, an audio, a MIDI, a song or a score: Zapada Studio shows the notes, separates the instruments, writes down the lyrics and lets you practice at the speed and in the key you want.</p>
+    <p xml:lang="ar">افتح فيديو أو ملفًا صوتيًا أو ملف MIDI أو أغنية أو نوتة موسيقية: يعرض Zapada Studio النوتات ويفصل الآلات ويكتب الكلمات ويتيح لك التمرين بالسرعة والمقام اللذين تريدهما.</p>
+    <p xml:lang="ca">Obre un vídeo, un àudio, un MIDI, una cançó o una partitura: Zapada Studio mostra les notes, separa els instruments, escriu la lletra i et deixa practicar a la velocitat i a la tonalitat que vulguis.</p>
+    <p xml:lang="cs">Otevřete video, audio, MIDI, píseň nebo notový zápis: Zapada Studio zobrazí noty, oddělí nástroje, přepíše text a umožní vám cvičit v tempu a tónině, jaké chcete.</p>
+    <p xml:lang="da">Åbn en video, en lydfil, en MIDI-fil, en sang eller et nodeark: Zapada Studio viser noderne, adskiller instrumenterne, skriver teksten ned og lader dig øve i den hastighed og toneart, du vil.</p>
+    <p xml:lang="de">Öffnen Sie ein Video, eine Audiodatei, eine MIDI-Datei, ein Lied oder Noten: Zapada Studio zeigt die Noten, trennt die Instrumente, schreibt den Liedtext auf und lässt Sie in der gewünschten Geschwindigkeit und Tonart üben.</p>
+    <p xml:lang="el">Άνοιξε ένα βίντεο, έναν ήχο, ένα MIDI, ένα τραγούδι ή μια παρτιτούρα: το Zapada Studio δείχνει τις νότες, διαχωρίζει τα όργανα, γράφει τους στίχους και σου επιτρέπει να εξασκείσαι με την ταχύτητα και την τονικότητα που θέλεις.</p>
+    <p xml:lang="es">Abre un vídeo, un audio, un MIDI, una canción o una partitura: Zapada Studio muestra las notas, separa los instrumentos, escribe la letra y te deja practicar a la velocidad y en el tono que quieras.</p>
+    <p xml:lang="fa">یک ویدیو، فایل صوتی، فایل MIDI، آهنگ یا نت‌نوشته را باز کنید: Zapada Studio نت‌ها را نشان می‌دهد، سازها را جدا می‌کند، متن آهنگ را می‌نویسد و به شما اجازه می‌دهد با سرعت و گامی که می‌خواهید تمرین کنید.</p>
+    <p xml:lang="fi">Avaa video, äänitiedosto, MIDI-tiedosto, kappale tai nuotit: Zapada Studio näyttää nuotit, erottelee soittimet, kirjoittaa sanat ylös ja antaa sinun harjoitella haluamallasi nopeudella ja sävellajilla.</p>
+    <p xml:lang="fr">Ouvrez une vidéo, un audio, un MIDI, une chanson ou une partition : Zapada Studio affiche les notes, sépare les instruments, transcrit les paroles et vous laisse vous exercer à la vitesse et dans la tonalité de votre choix.</p>
+    <p xml:lang="he">פתחו סרטון, קובץ שמע, קובץ MIDI, שיר או תווים: Zapada Studio מציג את התווים, מפריד את הכלים, כותב את המילים ומאפשר לכם לתרגל במהירות ובסולם שאתם רוצים.</p>
+    <p xml:lang="hi">कोई वीडियो, ऑडियो, MIDI, गाना या स्वरलिपि खोलें: Zapada Studio स्वर दिखाता है, वाद्यों को अलग करता है, बोल लिखता है और आपको अपनी पसंद की गति और सुर में अभ्यास करने देता है।</p>
+    <p xml:lang="hu">Nyiss meg egy videót, hangfájlt, MIDI-t, dalt vagy kottát: a Zapada Studio megmutatja a hangjegyeket, szétválasztja a hangszereket, leírja a dalszöveget, és lehetővé teszi, hogy a kívánt tempóban és hangnemben gyakorolj.</p>
+    <p xml:lang="id">Buka video, audio, MIDI, lagu, atau partitur: Zapada Studio menampilkan not, memisahkan instrumen, menuliskan lirik, dan memungkinkan Anda berlatih dengan kecepatan dan nada dasar yang Anda inginkan.</p>
+    <p xml:lang="it">Apri un video, un audio, un MIDI, una canzone o uno spartito: Zapada Studio mostra le note, separa gli strumenti, trascrive il testo e ti lascia esercitare alla velocità e nella tonalità che vuoi.</p>
+    <p xml:lang="ja">動画、音声、MIDI、曲、楽譜を開くと、Zapada Studio が音符を表示し、楽器を分離し、歌詞を書き起こし、好きな速度とキーで練習できるようにします。</p>
+    <p xml:lang="ko">동영상, 오디오, MIDI, 곡 또는 악보를 열면 Zapada Studio가 음표를 보여 주고, 악기를 분리하고, 가사를 받아 적고, 원하는 속도와 조로 연습할 수 있게 해 줍니다.</p>
+    <p xml:lang="nb">Åpne en video, en lydfil, en MIDI-fil, en sang eller et notehefte: Zapada Studio viser notene, skiller instrumentene, skriver ned teksten og lar deg øve i den hastigheten og tonearten du vil.</p>
+    <p xml:lang="nl">Open een video, een audiobestand, een MIDI-bestand, een nummer of een partituur: Zapada Studio toont de noten, scheidt de instrumenten, schrijft de songtekst uit en laat je oefenen in het tempo en de toonsoort die je wilt.</p>
+    <p xml:lang="pl">Otwórz wideo, plik audio, MIDI, piosenkę lub nuty: Zapada Studio pokazuje nuty, rozdziela instrumenty, spisuje tekst i pozwala ćwiczyć w wybranym tempie i tonacji.</p>
+    <p xml:lang="pt_BR">Abra um vídeo, um áudio, um MIDI, uma música ou uma partitura: o Zapada Studio mostra as notas, separa os instrumentos, escreve a letra e deixa você praticar na velocidade e no tom que quiser.</p>
+    <p xml:lang="pt_PT">Abra um vídeo, um áudio, um MIDI, uma música ou uma partitura: o Zapada Studio mostra as notas, separa os instrumentos, escreve a letra e deixa-o praticar à velocidade e no tom que quiser.</p>
+    <p xml:lang="ro">Deschide un videoclip, un fișier audio, un MIDI, o melodie sau o partitură: Zapada Studio arată notele, separă instrumentele, scrie versurile și te lasă să exersezi la viteza și în tonalitatea pe care le dorești.</p>
+    <p xml:lang="ru">Откройте видео, аудио, MIDI, песню или ноты: Zapada Studio показывает ноты, разделяет инструменты, записывает текст песни и позволяет заниматься в нужном темпе и тональности.</p>
+    <p xml:lang="sv">Öppna en video, en ljudfil, en MIDI-fil, en låt eller en notbild: Zapada Studio visar noterna, separerar instrumenten, skriver ner texten och låter dig öva i den hastighet och tonart du vill.</p>
+    <p xml:lang="th">เปิดวิดีโอ เสียง MIDI เพลง หรือโน้ต แล้ว Zapada Studio จะแสดงโน้ต แยกเครื่องดนตรี ถอดเนื้อเพลง และให้คุณฝึกด้วยความเร็วและคีย์ที่ต้องการ</p>
+    <p xml:lang="tr">Bir video, ses, MIDI, şarkı veya nota açın: Zapada Studio notaları gösterir, enstrümanları ayırır, sözleri yazar ve istediğiniz hızda ve tonda çalışmanıza izin verir.</p>
+    <p xml:lang="uk">Відкрийте відео, аудіо, MIDI, пісню або ноти: Zapada Studio показує ноти, розділяє інструменти, записує текст пісні та дає змогу займатися в потрібному темпі й тональності.</p>
+    <p xml:lang="vi">Mở một video, âm thanh, tệp MIDI, bài hát hoặc bản nhạc: Zapada Studio hiển thị các nốt, tách riêng các nhạc cụ, chép lại lời bài hát và cho phép bạn luyện tập với tốc độ và giọng bạn muốn.</p>
+    <p xml:lang="zh_CN">打开视频、音频、MIDI、歌曲或乐谱：Zapada Studio 会显示音符、分离乐器、写出歌词，并让您以想要的速度和调练习。</p>
+    <p xml:lang="zh_TW">開啟影片、音訊、MIDI、歌曲或樂譜：Zapada Studio 會顯示音符、分離樂器、寫出歌詞，並讓您以想要的速度和調練習。</p>
   </description>
   <launchable type="desktop-id">io.github.ramirojoaquin.ZapadaStudio.desktop</launchable>
   <url type="homepage">https://github.com/ramirojoaquin/zapada-studio</url>

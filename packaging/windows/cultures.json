@@ -1,0 +1,196 @@
+[
+  {
+    "culture": "en-US",
+    "language": "en",
+    "lcid": 1033,
+    "extraLcids": []
+  },
+  {
+    "culture": "ar-SA",
+    "language": "ar",
+    "lcid": 1025,
+    "extraLcids": [
+      2049,
+      3073,
+      6145,
+      14337
+    ]
+  },
+  {
+    "culture": "ca-ES",
+    "language": "ca",
+    "lcid": 1027,
+    "extraLcids": []
+  },
+  {
+    "culture": "cs-CZ",
+    "language": "cs",
+    "lcid": 1029,
+    "extraLcids": []
+  },
+  {
+    "culture": "da-DK",
+    "language": "da",
+    "lcid": 1030,
+    "extraLcids": []
+  },
+  {
+    "culture": "de-DE",
+    "language": "de",
+    "lcid": 1031,
+    "extraLcids": [
+      2055,
+      3079
+    ]
+  },
+  {
+    "culture": "el-GR",
+    "language": "el",
+    "lcid": 1032,
+    "extraLcids": []
+  },
+  {
+    "culture": "es-ES",
+    "language": "es",
+    "lcid": 3082,
+    "extraLcids": [
+      1034,
+      2058,
+      9226,
+      10250,
+      11274,
+      13322
+    ]
+  },
+  {
+    "culture": "fi-FI",
+    "language": "fi",
+    "lcid": 1035,
+    "extraLcids": []
+  },
+  {
+    "culture": "fr-FR",
+    "language": "fr",
+    "lcid": 1036,
+    "extraLcids": [
+      2060,
+      3084
+    ]
+  },
+  {
+    "culture": "he-IL",
+    "language": "he",
+    "lcid": 1037,
+    "extraLcids": []
+  },
+  {
+    "culture": "hi-IN",
+    "language": "hi",
+    "lcid": 1081,
+    "extraLcids": []
+  },
+  {
+    "culture": "hu-HU",
+    "language": "hu",
+    "lcid": 1038,
+    "extraLcids": []
+  },
+  {
+    "culture": "it-IT",
+    "language": "it",
+    "lcid": 1040,
+    "extraLcids": []
+  },
+  {
+    "culture": "ja-JP",
+    "language": "ja",
+    "lcid": 1041,
+    "extraLcids": []
+  },
+  {
+    "culture": "ko-KR",
+    "language": "ko",
+    "lcid": 1042,
+    "extraLcids": []
+  },
+  {
+    "culture": "nb-NO",
+    "language": "nb",
+    "lcid": 1044,
+    "extraLcids": []
+  },
+  {
+    "culture": "nl-NL",
+    "language": "nl",
+    "lcid": 1043,
+    "extraLcids": []
+  },
+  {
+    "culture": "pl-PL",
+    "language": "pl",
+    "lcid": 1045,
+    "extraLcids": []
+  },
+  {
+    "culture": "pt-BR",
+    "language": "pt_BR",
+    "lcid": 1046,
+    "extraLcids": []
+  },
+  {
+    "culture": "pt-PT",
+    "language": "pt_PT",
+    "lcid": 2070,
+    "extraLcids": []
+  },
+  {
+    "culture": "ro-RO",
+    "language": "ro",
+    "lcid": 1048,
+    "extraLcids": []
+  },
+  {
+    "culture": "ru-RU",
+    "language": "ru",
+    "lcid": 1049,
+    "extraLcids": []
+  },
+  {
+    "culture": "sv-SE",
+    "language": "sv",
+    "lcid": 1053,
+    "extraLcids": []
+  },
+  {
+    "culture": "th-TH",
+    "language": "th",
+    "lcid": 1054,
+    "extraLcids": []
+  },
+  {
+    "culture": "tr-TR",
+    "language": "tr",
+    "lcid": 1055,
+    "extraLcids": []
+  },
+  {
+    "culture": "uk-UA",
+    "language": "uk",
+    "lcid": 1058,
+    "extraLcids": []
+  },
+  {
+    "culture": "zh-CN",
+    "language": "zh_CN",
+    "lcid": 2052,
+    "extraLcids": []
+  },
+  {
+    "culture": "zh-TW",
+    "language": "zh_TW",
+    "lcid": 1028,
+    "extraLcids": [
+      3076
+    ]
+  }
+]
