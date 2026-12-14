@@ -1,8 +1,12 @@
 """Tuner: the pitch of what comes in through the microphone as a note and deviation in cents, without Qt.
 
-SwiftF0 (MIT, on CPU) gives the coarse pitch and whether there is a pitched sound; its 16 ms frames are off by up to
-about 10 cents with a pure tone, so the pitch is refined on the audio at its original frequency with the spectrum's peak
-(Hann window, zero padding and magnitude interpolation), which on a clean tone ends up within 1 cent.
+The coarse pitch comes from the normalized square difference function (McLeod's method, computed with an FFT) on the
+shortest window that holds enough cycles of the note: 80 ms for high notes, 160 ms and 250 ms for low ones, so a high
+note answers within a few tens of milliseconds while a bass string still gets the 10 cycles it needs. When the
+periodicity is not clear (a voice, a noisy room) SwiftF0 (MIT, on CPU) decides on the whole window. Its 16 ms frames are
+off by up to about 10 cents with a pure tone, so in both cases the pitch is refined on the audio at its original
+frequency with the spectrum's peak (Hann window, zero padding and magnitude interpolation), which on a clean tone ends
+up within 1 cent.
 
 The coarse pitch can be an octave off when the fundamental is weak (a low string through a small microphone), so the
 partials decide the octave before refining. A single window still wobbles (vibrato, the pluck settling, another string
@@ -12,8 +16,10 @@ until another one is heard in a row and averaging the last readings so the needl
 from __future__ import annotations
 
 import math
+import threading
 from collections import deque
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -21,11 +27,25 @@ STANDARD_REFERENCE_HZ = 440.0
 MIDI_A4 = 69
 CENTS_PER_SEMITONE = 100.0
 SEMITONES_PER_OCTAVE = 12
-# Audio window that is analyzed: 0.25 s is enough for about 20 cycles of a guitar's low E (82 Hz).
-ANALYSIS_SECONDS = 0.25
-# Time between readings: 20 per second, each on the latest window (they overlap), so the tracker has enough of them to
-# average without lagging behind the peg.
-READING_INTERVAL_SECONDS = 0.05
+# Audio that is handed to the detector: 0.3 s, enough for 12 cycles of a bass's low E (41 Hz) and its longest stage.
+ANALYSIS_SECONDS = 0.3
+# Time between readings: about 33 per second, each on the latest window (they overlap), so the tracker has enough of
+# them to average without lagging behind the peg.
+READING_INTERVAL_SECONDS = 0.03
+# Analysis stages (window seconds, lowest pitch the stage may report in Hz): the shortest one that holds at least 12
+# cycles. A stage that finds a pitch below its lowest hands over to the next one, which sees more cycles.
+ANALYSIS_STAGES = ((0.06, 200.0), (0.1, 120.0), (0.16, 70.0), (ANALYSIS_SECONDS, 0.0))
+# Range of the coarse search (Hz): the period lags it looks at, down to the 5-string bass's low B (31 Hz) with margin.
+COARSE_MIN_HZ = 27.0
+COARSE_MAX_HZ = 2500.0
+# The coarse pitch is trusted when the periodicity (the NSDF peak, 1 for a perfectly periodic signal) reaches this.
+MIN_CLARITY = 0.7
+# SwiftF0 is the costliest step and noise gives it nothing to find: after it hears no pitch it is not asked again for
+# this many readings (a note that starts still is found by the periodicity within a stage or two anyway).
+SWIFT_SKIPS_AFTER_NOTHING = 3
+# A peak of the NSDF counts when it is at least this fraction of the highest one, the first such peak being the period
+# (the multiples of the period peak as high, a subharmonic must not win).
+NSDF_PEAK_RATIO = 0.9
 # Below this level (dBFS, the window's RMS) there is nothing to tune: silence or background noise.
 MIN_LEVEL_DB = -55.0
 # SwiftF0 confidence from which the window has a pitched sound. A low pure tone (82 Hz) reaches 0.45, below the 0.5 of
@@ -49,6 +69,8 @@ PARTIAL_PROMINENCE = 10.0
 NOISE_FLOOR_MAX_HZ = 5000.0
 # Lowest pitch the octave check may go down to (below a 5-string bass's low B, 31 Hz).
 MIN_FUNDAMENTAL_HZ = 27.0
+# Seconds of microphone kept by `SampleRing`.
+RING_SECONDS = 0.5
 # Zero padding of the window before the FFT (a power of 2 above 8 times the length).
 ZERO_PADDING_FACTOR = 8
 # How far from its bin the interpolated peak may land: a parabola through a real maximum never goes past half a bin.
@@ -57,14 +79,18 @@ MAX_PEAK_OFFSET_BINS = 0.5
 # so a tone near the boundary between 2 notes does not flip between them (the shown note holds up to 60 cents away).
 NOTE_HYSTERESIS_SEMITONES = 0.2
 # Readings in a row that have to agree on another note before it is shown (a stray reading is never shown).
-NOTE_CHANGE_READINGS = 3
+NOTE_CHANGE_READINGS = 2
 # The same note an octave (or 2) away needs more readings in a row, half a second: the tail of a note whose fundamental
 # sinks into the noise first reads as its octave, which is not a new note.
-OCTAVE_CHANGE_READINGS = 10
-# Readings that are averaged (the highest and lowest dropped) for the needle: 0.4 s.
-SMOOTHING_READINGS = 8
+OCTAVE_CHANGE_READINGS = 16
+# Readings that are averaged (the highest and lowest dropped) for the needle: 0.45 s.
+SMOOTHING_READINGS = 15
+# Fast follow: when this many of the latest readings in a row are further than `FOLLOW_CENTS` from the average on the
+# same side, the pitch has moved (a peg being turned) and the average starts over from them.
+FOLLOW_READINGS = 3
+FOLLOW_CENTS = 6.0
 # Readings without a pitch after which the note is considered finished (half a second).
-EMPTY_READINGS_TO_CLEAR = 10
+EMPTY_READINGS_TO_CLEAR = 16
 # The cents shown as a number only change when the average moves this far from them, so the number does not flicker
 # between 2 neighbouring values.
 DISPLAY_CENTS_HYSTERESIS = 0.75
@@ -124,7 +150,7 @@ class Spectrum:
     """Magnitude spectrum of a window (Hann, zero padded) with its noise floor, to look for partials in."""
 
     def __init__(self, window: np.ndarray, sample_rate: int) -> None:
-        self.magnitudes = np.abs(np.fft.rfft(window * np.hanning(len(window)), n=padded_length(len(window))))
+        self.magnitudes = np.abs(np.fft.rfft(window * _hann(len(window)), n=padded_length(len(window))))
         self.sample_rate = sample_rate
         self.bin_hz = sample_rate / ((len(self.magnitudes) - 1) * 2)
         floor_bins = self.magnitudes[:max(1, int(NOISE_FLOOR_MAX_HZ / self.bin_hz))]
@@ -178,6 +204,11 @@ def _settle_octave(spectrum: Spectrum, coarse_hz: float) -> float:
     return coarse_hz
 
 
+@lru_cache(maxsize=8)
+def _hann(length: int) -> np.ndarray:
+    return np.hanning(length)
+
+
 def padded_length(length: int) -> int:
     return 1 << math.ceil(math.log2(length * ZERO_PADDING_FACTOR))
 
@@ -195,29 +226,119 @@ def _interpolated_peak(spectrum: np.ndarray, peak: int) -> float:
     return peak + min(MAX_PEAK_OFFSET_BINS, max(-MAX_PEAK_OFFSET_BINS, offset))
 
 
-class PitchDetector:
-    """Pitch of a mono audio window. It loads SwiftF0 the first time it is needed (a single ONNX Runtime thread: the
-    tuner must not take CPU from playback)."""
+def coarse_period_hz(window: np.ndarray, sample_rate: int) -> tuple[float, float] | None:
+    """The pitch found by the periodicity of the window and how clear it is (McLeod's normalized square difference
+    function, 0 to 1), or None when no lag in range has a peak. The autocorrelation comes from an FFT."""
+    count = len(window)
+    max_lag = min(int(sample_rate / COARSE_MIN_HZ), count // 2)
+    min_lag = max(2, int(sample_rate / COARSE_MAX_HZ))
+    if max_lag <= min_lag + 2:
+        return None
+    centered = window.astype(np.float64) - float(np.mean(window))
+    spectrum = np.fft.rfft(centered, n=1 << math.ceil(math.log2(count + max_lag)))
+    correlation = np.fft.irfft(spectrum * np.conj(spectrum))[:max_lag + 1]
+    energy = np.concatenate(([0.0], np.cumsum(np.square(centered))))
+    lags = np.arange(max_lag + 1)
+    norm = energy[count - lags] + (energy[count] - energy[lags])
+    nsdf = np.divide(2.0 * correlation, norm, out=np.zeros(max_lag + 1), where=norm > 0.0)
+    peaks = _nsdf_peaks(nsdf, min_lag)
+    if not peaks:
+        return None
+    highest = max(nsdf[lag] for lag in peaks)
+    lag = next(lag for lag in peaks if nsdf[lag] >= NSDF_PEAK_RATIO * highest)
+    offset = _lag_offset(nsdf, lag)
+    return sample_rate / (lag + offset), float(nsdf[lag])
 
-    def __init__(self) -> None:
+
+def _nsdf_peaks(nsdf: np.ndarray, min_lag: int) -> list[int]:
+    """The highest lag of each stretch where the NSDF is positive after its first dip below zero (the stretch around
+    lag 0 is the signal matching itself and says nothing)."""
+    negative = np.flatnonzero(nsdf[min_lag:] < 0.0)
+    if len(negative) == 0:
+        return []
+    start = min_lag + int(negative[0])
+    positive = np.concatenate(([False], nsdf[start:] > 0.0, [False])).astype(np.int8)
+    edges = np.flatnonzero(np.diff(positive))
+    return [start + int(first) + int(np.argmax(nsdf[start + first:start + last]))
+            for first, last in zip(edges[0::2], edges[1::2], strict=True)]
+
+
+def _lag_offset(nsdf: np.ndarray, lag: int) -> float:
+    if lag <= 0 or lag >= len(nsdf) - 1:
+        return 0.0
+    left, center, right = nsdf[lag - 1], nsdf[lag], nsdf[lag + 1]
+    curvature = left - 2.0 * center + right
+    if curvature >= 0.0:
+        return 0.0
+    return max(-0.5, min(0.5, 0.5 * (left - right) / curvature))
+
+
+class PitchDetector:
+    """Pitch of a mono audio window (the latest `ANALYSIS_SECONDS`). It analyzes the shortest of `ANALYSIS_STAGES`
+    that suits the last pitch it heard, so a high note answers fast and a low one gets its cycles; SwiftF0 is loaded
+    the first time the periodicity is not clear (a single ONNX Runtime thread: the tuner must not take CPU from
+    playback). Without stages (`is_staged` False, for a voice, where SwiftF0 is the better judge and the window must be
+    the whole one) SwiftF0 gives the coarse pitch of the whole window every time."""
+
+    def __init__(self, is_staged: bool = True) -> None:
+        self._is_staged = is_staged
         self._model = None
+        self._stage = 0
+        self._swift_skips = 0
 
     def detect(self, window: np.ndarray, sample_rate: int, reference_hz: float = STANDARD_REFERENCE_HZ
                ) -> PitchReading | None:
         """The window's reading, or None if it is silence or has no pitched sound."""
+        last_stage = len(ANALYSIS_STAGES) - 1
+        stage = self._stage if self._is_staged else last_stage
+        while stage <= last_stage:
+            seconds, lowest_hz = ANALYSIS_STAGES[stage]
+            window_stage = window[-int(seconds * sample_rate):]
+            reading, is_decided = self._read_stage(window_stage, sample_rate, reference_hz, stage == last_stage)
+            if not is_decided:
+                stage = last_stage
+            elif reading is not None and reading.frequency_hz < lowest_hz:
+                stage += 1
+            else:
+                self._stage = 0 if reading is None else self._stage_for(reading.frequency_hz)
+                return reading
+        self._stage = 0
+        return None
+
+    @staticmethod
+    def _stage_for(frequency_hz: float) -> int:
+        return next(stage for stage, (_, lowest_hz) in enumerate(ANALYSIS_STAGES) if frequency_hz >= lowest_hz)
+
+    def _read_stage(self, window: np.ndarray, sample_rate: int, reference_hz: float, is_last: bool
+                    ) -> tuple[PitchReading | None, bool]:
+        """The reading of one stage and whether the stage could decide: a quiet window is decided (nothing), a pitch
+        that is not clear is left to the last stage, and the last stage always decides (SwiftF0 has the last word)."""
         level = level_db(window)
         if level < MIN_LEVEL_DB:
-            return None
-        coarse = self._coarse_frequency(window, sample_rate)
-        if coarse is None:
-            return None
-        frequency = measure_fundamental(window, sample_rate, coarse)
+            return None, True
+        coarse = coarse_period_hz(window, sample_rate) if self._is_staged else None
+        if coarse is not None and coarse[1] >= MIN_CLARITY:
+            coarse_hz = coarse[0]
+        elif is_last:
+            coarse_hz = self._ask_swift(window, sample_rate)
+        else:
+            return None, False
+        frequency = None if coarse_hz is None else measure_fundamental(window, sample_rate, coarse_hz)
         if frequency is None:
-            return None
+            return None, is_last
         note, cents = nearest_note(frequency, reference_hz)
-        return PitchReading(note, cents, frequency, level)
+        return PitchReading(note, cents, frequency, level), True
 
-    def _coarse_frequency(self, window: np.ndarray, sample_rate: int) -> float | None:
+    def _ask_swift(self, window: np.ndarray, sample_rate: int) -> float | None:
+        if self._swift_skips > 0:
+            self._swift_skips -= 1
+            return None
+        coarse_hz = self._swift_frequency(window, sample_rate)
+        if coarse_hz is None and self._is_staged:
+            self._swift_skips = SWIFT_SKIPS_AFTER_NOTHING
+        return coarse_hz
+
+    def _swift_frequency(self, window: np.ndarray, sample_rate: int) -> float | None:
         if self._model is None:
             from swift_f0 import SwiftF0
             self._model = SwiftF0(threads=1, spin=False)
@@ -226,6 +347,51 @@ class PitchDetector:
         if not np.any(is_voiced):
             return None
         return float(np.median(result.pitch_hz[is_voiced]))
+
+
+class SampleRing:
+    """The latest seconds of the microphone in a fixed array: the audio thread appends blocks, the interface thread
+    reads the latest samples, neither copies more than it needs."""
+
+    def __init__(self) -> None:
+        self.sample_rate = 0
+        self._samples = np.zeros(0, dtype=np.float32)
+        self._filled = 0
+        self._write = 0
+        self._lock = threading.Lock()
+
+    def append(self, block: np.ndarray, sample_rate: int) -> None:
+        with self._lock:
+            if sample_rate != self.sample_rate:
+                self.sample_rate = sample_rate
+                self._samples = np.zeros(int(RING_SECONDS * sample_rate), dtype=np.float32)
+                self._filled = self._write = 0
+            capacity = len(self._samples)
+            block = block[-capacity:]
+            end = self._write + len(block)
+            if end <= capacity:
+                self._samples[self._write:end] = block
+            else:
+                split = capacity - self._write
+                self._samples[self._write:] = block[:split]
+                self._samples[:end - capacity] = block[split:]
+            self._write = end % capacity
+            self._filled = min(capacity, self._filled + len(block))
+
+    def latest(self, seconds: float) -> tuple[np.ndarray, int] | None:
+        """The last `seconds` of audio and its sample rate, or None while there is not that much yet."""
+        with self._lock:
+            count = int(seconds * self.sample_rate)
+            if self.sample_rate == 0 or self._filled < count:
+                return None
+            start = self._write - count
+            if start >= 0:
+                return self._samples[start:self._write].copy(), self.sample_rate
+            return np.concatenate((self._samples[start:], self._samples[:self._write])), self.sample_rate
+
+    def clear(self) -> None:
+        with self._lock:
+            self._filled = self._write = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,7 +447,7 @@ class PitchTracker:
         nearest = self._nearest(midi)
         if self._note is not None and self._is_held(self._note, midi, nearest):
             self._candidate, self._candidate_readings = None, 0
-            self._history.append(midi)
+            self._append_following(midi)
         elif not self._confirm(midi, nearest):
             return self.state
         else:
@@ -289,6 +455,20 @@ class PitchTracker:
             self._history.append(midi)
         self.state = self._current_state()
         return self.state
+
+    def _append_following(self, midi: float) -> None:
+        """Adds a reading to the average, which starts over from the latest ones when they have all moved away from
+        the older ones the same way (a peg is being turned: the needle must follow it, not lag behind its average)."""
+        self._history.append(midi)
+        older = list(self._history)[:-FOLLOW_READINGS]
+        if len(older) < FOLLOW_READINGS:
+            return
+        average = sum(older) / len(older)
+        newest = list(self._history)[-FOLLOW_READINGS:]
+        limit = FOLLOW_CENTS / CENTS_PER_SEMITONE
+        if all(value - average > limit for value in newest) or all(average - value > limit for value in newest):
+            self._history.clear()
+            self._history.extend(newest)
 
     def _nearest(self, midi: float) -> int:
         if self.targets:

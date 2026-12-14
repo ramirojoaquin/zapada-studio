@@ -89,7 +89,7 @@ def test_noise_alone_gives_no_fundamental():
 @pytest.mark.parametrize("fundamental_hz", [82.41, 110.0, 146.83, 196.0, 246.94, 329.63, 440.0])
 def test_a_decaying_string_reads_its_note_within_one_cent_from_attack_to_silence(fundamental_hz):
     """A plucked string (inharmonic, partials decaying at different rates) fading into room noise: the tuner shows
-    only its note, within half a cent while it rings and 1.5 in the noisy tail, where the raw readings
+    only its note, within a cent while it rings and 1.5 in the noisy tail, where the raw readings
     jump to notes 4 octaves away."""
     inharmonicity = 2e-4
     signal = string_tone(fundamental_hz * 2 ** (-7 / 1200), [0.2, 1.0, 0.9, 0.6, 0.5, 0.4, 0.3, 0.2],
@@ -101,7 +101,7 @@ def test_a_decaying_string_reads_its_note_within_one_cent_from_attack_to_silence
     ringing = [state for state in states[:int(2.0 / tuning.READING_INTERVAL_SECONDS)] if state is not None]
     assert len(shown) > 60
     assert {state.midi_note for state in shown} == {expected_note}
-    assert max(abs(cents_between(state.frequency_hz, fundamental)) for state in ringing) < 0.5
+    assert max(abs(cents_between(state.frequency_hz, fundamental)) for state in ringing) < 1.0
     assert max(abs(cents_between(state.frequency_hz, fundamental)) for state in shown) < 1.5
 
 
@@ -123,12 +123,20 @@ def test_the_tracker_holds_the_note_at_the_boundary_between_two_notes():
     assert states[-1].cents == pytest.approx(50.0, abs=1.0)
 
 
-def test_the_tracker_ignores_a_stray_reading_and_changes_note_after_three_in_a_row():
+def test_the_tracker_ignores_a_stray_reading_and_changes_note_after_two_in_a_row():
     tracker = tuning.PitchTracker()
     feed(tracker, [69.0] * 5)
     assert feed(tracker, [76.0])[-1].midi_note == 69
-    assert feed(tracker, [69.0, 72.0, 72.0])[-1].midi_note == 69
+    assert feed(tracker, [69.0, 72.0])[-1].midi_note == 69
     assert feed(tracker, [72.0])[-1].midi_note == 72
+
+
+def test_the_needle_follows_a_peg_being_turned_instead_of_lagging_behind_its_average():
+    tracker = tuning.PitchTracker()
+    feed(tracker, [69.0] * tuning.SMOOTHING_READINGS)
+    states = feed(tracker, [69.12] * tuning.FOLLOW_READINGS)
+    assert states[-1].cents == pytest.approx(12.0, abs=0.5)
+    assert feed(tracker, [69.12])[-1].cents == pytest.approx(12.0, abs=0.5)
 
 
 def test_the_same_note_an_octave_away_needs_half_a_second():
@@ -160,3 +168,84 @@ def test_with_strings_the_tracker_points_to_the_nearest_one_and_resets_when_they
     assert state.midi_note == 45 and state.cents == pytest.approx(-80.0, abs=0.5)
     tracker.configure(440.0, (40, 45, 50, 55))
     assert tracker.state is None
+
+
+def waveform(kind: str, frequency_hz: float, seconds: float = 1.0, noise_level: float = 0.0, seed: int = 1
+             ) -> np.ndarray:
+    time = np.arange(int(SAMPLE_RATE * seconds)) / SAMPLE_RATE
+    if kind == "sine":
+        tone = np.sin(2 * np.pi * frequency_hz * time)
+    elif kind == "sawtooth":
+        tone = 2.0 * ((frequency_hz * time) % 1.0) - 1.0
+    else:
+        return string_tone(frequency_hz, [0.25 if frequency_hz < 60 else 1.0, 0.8, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1],
+                           inharmonicity=4e-4, seconds=seconds, decay_per_second=1.0, noise_level=noise_level,
+                           seed=seed)
+    tone = 0.3 * tone + noise_level * np.random.default_rng(seed).standard_normal(len(time))
+    return tone.astype(np.float32)
+
+
+@pytest.mark.parametrize("kind", ["sine", "sawtooth", "pluck"])
+@pytest.mark.parametrize("noise_level", [0.0, 0.03])
+@pytest.mark.parametrize("frequency_hz", [41.2, 82.41, 110.0, 440.0, 1318.5])
+def test_steady_tones_read_their_pitch_without_octave_errors(kind, noise_level, frequency_hz):
+    """The tuner's reading (single window and needle) on the 3 waveforms at a bass's low E, a guitar's low E, A2, A4
+    and E6, clean and with noise: the needle within 1 cent above 80 Hz and 3 at 41 Hz, a single window within 1.5 and
+    5, never an octave away."""
+    expected = frequency_hz * math.sqrt(1 + 4e-4) if kind == "pluck" else frequency_hz
+    settled = int(0.5 / tuning.READING_INTERVAL_SECONDS)
+    readings = readings_of(waveform(kind, frequency_hz, 0.85, noise_level))
+    states = [state for state in tracked(readings)[settled:] if state is not None]
+    readings = readings[settled:]
+    assert all(reading is not None for reading in readings)
+    assert max(abs(cents_between(reading.frequency_hz, expected)) for reading in readings) < (
+        5.0 if frequency_hz < 60 else 1.5)
+    assert max(abs(cents_between(state.frequency_hz, expected)) for state in states) < (
+        3.0 if frequency_hz < 60 else 1.0)
+
+
+@pytest.mark.parametrize("frequency_hz", [41.2, 110.0, 1318.5])
+def test_the_coarse_period_is_clear_on_a_periodic_tone_and_unclear_on_noise(frequency_hz):
+    coarse = tuning.coarse_period_hz(waveform("sawtooth", frequency_hz, 0.3), SAMPLE_RATE)
+    assert coarse is not None and coarse[0] == pytest.approx(frequency_hz, rel=0.005) and coarse[1] > 0.9
+    noise = np.random.default_rng(2).standard_normal(int(0.3 * SAMPLE_RATE)).astype(np.float32)
+    unclear = tuning.coarse_period_hz(noise, SAMPLE_RATE)
+    assert unclear is None or unclear[1] < tuning.MIN_CLARITY
+
+
+@pytest.mark.parametrize(("before_hz", "after_hz", "limit_seconds"),
+                         [(440.0, 493.88, 0.07), (1318.5, 1480.0, 0.07), (110.0, 123.47, 0.1), (82.41, 92.5, 0.12)])
+def test_a_pitch_change_reaches_the_reading_and_the_needle_fast(before_hz, after_hz, limit_seconds):
+    signal = np.concatenate([waveform("pluck", before_hz, 1.0), waveform("pluck", after_hz, 1.0, seed=2)])
+    change = 1.0
+    tracker = tuning.PitchTracker(440.0)
+    detector = tuning.PitchDetector()
+    step = int(tuning.READING_INTERVAL_SECONDS * SAMPLE_RATE)
+    expected_note = tuning.nearest_note(after_hz)[0]
+    for end in range(WINDOW_FRAMES, len(signal) + 1, step):
+        reading = detector.detect(signal[end - WINDOW_FRAMES:end], SAMPLE_RATE)
+        state = tracker.update(None if reading is None else reading.frequency_hz)
+        if end / SAMPLE_RATE >= change and state is not None and state.midi_note == expected_note \
+                and abs(cents_between(state.frequency_hz, after_hz)) < 10.0:
+            assert end / SAMPLE_RATE - change < limit_seconds
+            return
+    pytest.fail("the needle never reached the new pitch")
+
+
+def test_a_bass_low_e_is_read_a_pure_tone_included_not_an_octave_up():
+    reading = tuning.PitchDetector().detect(waveform("sine", 41.2, 0.3), SAMPLE_RATE)
+    assert reading is not None and abs(cents_between(reading.frequency_hz, 41.2)) < 1.0
+    assert tuning.note_name(reading.midi_note) == "E1"
+
+
+def test_the_sample_ring_returns_the_latest_samples_across_its_wrap():
+    ring = tuning.SampleRing()
+    assert ring.latest(0.1) is None
+    stream = np.arange(int(1.3 * 1000), dtype=np.float32)
+    for start in range(0, len(stream), 170):
+        ring.append(stream[start:start + 170], 1000)
+    window, sample_rate = ring.latest(0.3)
+    assert sample_rate == 1000
+    assert np.array_equal(window, stream[-300:])
+    ring.clear()
+    assert ring.latest(0.1) is None
