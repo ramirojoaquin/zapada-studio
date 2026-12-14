@@ -1040,6 +1040,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         """The video, or the keyboard or the notes of the piano viewer. Without the piano on the stage, it adds it
         with that part alone; hiding the last shown part of the piano takes it off the stage."""
         self._save_splitter_sizes()
+        self._reveal_stage_of_multitrack()
         if part in PIANO_PARTS and PIANO_VIEWER not in self.stage.shown_viewers():
             self.stage.set_parts_visible({name: name == part for name in PIANO_PARTS})
             self.stage_slots.show_viewer(PIANO_VIEWER)
@@ -1073,6 +1074,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         """What viewer or part shows on the stage changed: heights, notes of each viewer and view.json."""
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.stage.apply_split_sizes(self.view_settings.split_sizes)
+        self._reveal_stage_of_multitrack()
         self._sync_open_part()
         missing_packs = self.stage_slots.missing_sound_packs()
         if missing_packs:

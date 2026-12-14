@@ -110,6 +110,8 @@ class StageSlots(QObject):
         self.parts: list[Part] = []
         # The part opened from the multitrack: the top viewer carries the breadcrumb "All parts › Part".
         self.open_part_track = ""
+        # True while the app (not the person) changes the viewers: it must not bring the stage up.
+        self.is_automatic_change = False
         self.part_menu = PartMenu(stage)
         self.viewer_menu = ViewerMenu(stage)
         self.read_as_menu = ReadAsMenu(stage)
@@ -150,7 +152,11 @@ class StageSlots(QObject):
         """A work without a saved view whose solo instrument is known now (its transcription ended while it was open)
         moves from the piano to that instrument's viewer; a stage the user already changed stays."""
         if self.slots == DEFAULT_STAGE_SLOTS:
-            self.set_slots(default_slots(self.parts))
+            self.is_automatic_change = True
+            try:
+                self.set_slots(default_slots(self.parts))
+            finally:
+                self.is_automatic_change = False
 
     def refresh_parts(self) -> None:
         """Reads the parts of the work again (when it opens and when a job that changes their notes ends)."""

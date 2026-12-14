@@ -13,6 +13,7 @@ from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.work.stage import KEYBOARD_HIDDEN
+from zapada.works.view_state import StageSlot
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -308,6 +309,23 @@ class WorkLayoutMixin(WorkViewHost):
         track = self.multitrack.view.canvas.selected_track
         if track:
             self.open_part(track)
+
+    def _reveal_stage_of_multitrack(self) -> None:
+        """A viewer the person chose (shortcut, palette, Viewer menu or Tracks panel) while the multitrack shows all
+        the parts would change a hidden stage: the part it shows opens, so what is on screen is what view.json keeps
+        and what comes back when the work reopens."""
+        slots = self.stage.slots
+        if (self.stage_slots.is_automatic_change or not self.multitrack.is_multitrack()
+                or self.stage_slots.open_part_track or not slots):
+            return
+        part = self.stage_slots.part_of(slots[0].viewer)
+        if part is None or not self._is_part_track(part.track):
+            return
+        self.requested_part_track = part.track
+        self.stage_slots.open_part_track = part.track
+        self.view_settings.is_mixer_maximized = False
+        self.stage_slots.set_slots([StageSlot(slots[0].viewer, slots[0].part or part.track), *slots[1:]])
+        self._apply_work_layout()
 
     def _is_part_track(self, track: str) -> bool:
         """A part of the work opens even without a lane (Others with recovered instruments): the strip highlights its

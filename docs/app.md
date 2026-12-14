@@ -182,7 +182,7 @@ All under 16.7 ms. Peaks: the Drums in Scroll reached 19.7 ms and the first fram
 
 ### Multitrack view
 
-A work with more than 1 instrument opens in the multitrack (`multitrack_section.py`, `multitrack_view.py`, `multitrack_canvas.py` and the drawing of each lane in `multitrack_lanes.py`); one with 1 instrument opens in its viewer. There is one lane per track, in the order of the Tracks panel.
+A work with more than 1 instrument opens in the multitrack (`multitrack_section.py`, `multitrack_view.py`, `multitrack_canvas.py` and the drawing of each lane in `multitrack_lanes.py`); one with 1 instrument opens in its viewer. A viewer chosen while the multitrack shows all the parts (shortcuts, the palette, the Viewer menu) opens the part that viewer shows, so the screen is always what `view.json` keeps. That multitrack-first rule applies only to the first opening of a work: reopening it restores what was left (the multitrack, or the part open with the viewers of the stage and their parts, from `view.json`). There is one lane per track, in the order of the Tracks panel.
 
 - **Bar**: "All parts", the number of tracks, zoom in and out (also `Ctrl+wheel`, `+` and `-`), "Follow playhead" and the height of the lanes (40 to 140 px, 56 by default). Following the playhead moves the time window on every frame while it plays.
 - **Ruler**: bars (or seconds if the work has no bars) and the Chords and Sections rows, always visible; when empty they offer to read the chords or find the sections (see "Interface conventions"). Dragging on the ruler sets the A-B loop (emitted on release); a click jumps.
