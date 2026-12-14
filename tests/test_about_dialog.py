@@ -138,25 +138,21 @@ def test_real_click_on_the_header_opens_about_with_donations_and_credits(qtbot, 
     assert dialog.credits_scroll.widget().isVisibleTo(dialog)
 
 
-def test_the_version_is_read_from_the_package_with_the_new_distribution_name(monkeypatch):
+def test_an_installed_app_reads_its_version_from_the_package(monkeypatch, tmp_path):
     requested = []
 
     def fake_version(name):
         requested.append(name)
         return "9.9.9"
 
+    monkeypatch.setattr("zapada.project.PROJECT_ROOT", tmp_path)
     monkeypatch.setattr("zapada.project.metadata.version", fake_version)
     assert read_version() == "9.9.9"
     assert requested == ["zapada-studio"]
 
 
-def test_the_version_falls_back_to_pyproject_if_the_package_is_not_installed(monkeypatch):
-    from importlib import metadata
-
-    def missing_version(name):
-        raise metadata.PackageNotFoundError(name)
-
-    monkeypatch.setattr("zapada.project.metadata.version", missing_version)
+def test_a_source_checkout_reads_its_own_version_not_the_stale_editable_metadata(monkeypatch):
+    monkeypatch.setattr("zapada.project.metadata.version", lambda name: "0.0.1")
     assert read_version() == project.read_pyproject_field("version")
 
 

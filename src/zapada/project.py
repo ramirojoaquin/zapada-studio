@@ -54,7 +54,10 @@ def find_release_mismatches(tag: str, root: Path = PROJECT_ROOT) -> list[str]:
 
 
 def read_version() -> str:
-    """Installed package's version; if the app runs from source, pyproject.toml's."""
+    """The version of the code that runs: from a source checkout, its own pyproject.toml's (the metadata of an
+    editable install keeps the version it had when it was installed); otherwise the installed package's."""
+    if (PROJECT_ROOT / "pyproject.toml").is_file():
+        return read_pyproject_field("version")
     try:
         return metadata.version("zapada-studio")
     except metadata.PackageNotFoundError:
