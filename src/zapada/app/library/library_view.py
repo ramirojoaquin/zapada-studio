@@ -34,8 +34,10 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.library.thumbnails import ThumbnailMaker
+from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.ui import brand, theme
+from zapada.app.ui.controls import FittedComboBox
 from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change
@@ -325,9 +327,10 @@ class LibraryView(QWidget):
     export_score_requested = Signal(object, str)
     message_posted = Signal(str, str)
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, settings: AppSettings | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAcceptDrops(True)
+        self.settings = settings or AppSettings()
         self.entries: list[library.WorkEntry] = []
         self.has_scanned = False
         self.model = LibraryModel(self)
@@ -347,6 +350,12 @@ class LibraryView(QWidget):
         self.search_edit.addAction(icon("ph.magnifying-glass"), QLineEdit.ActionPosition.LeadingPosition)
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setMaximumWidth(320)
+        self.sort_combo = FittedComboBox()
+        self.sort_combo.setObjectName("LibrarySort")
+        for sort_key in library.SORT_KEYS:
+            self.sort_combo.addItem("", sort_key)
+        bind_call(self.sort_combo, self._retranslate_sort)
+        self.sort_combo.setCurrentIndex(library.SORT_KEYS.index(self.settings.library_sort))
         new_button = QPushButton(icon("ph.plus", theme.ON_ACCENT, theme.ON_ACCENT), "")
         bind_text(new_button, lambda: self.tr("New work"))
         new_button.setProperty("variant", "primary")
@@ -365,6 +374,7 @@ class LibraryView(QWidget):
         top.addWidget(self.count_label, 0, Qt.AlignmentFlag.AlignBottom)
         top.addStretch(1)
         top.addWidget(self.search_edit)
+        top.addWidget(self.sort_combo)
         top.addWidget(package_button)
         top.addWidget(local_button)
         top.addWidget(new_button)
@@ -426,11 +436,28 @@ class LibraryView(QWidget):
         self.empty_local_button.clicked.connect(self.open_local_requested)
         package_button.clicked.connect(self.import_package_requested)
         self.search_edit.textChanged.connect(lambda _text: self._apply_filter())
+        self.sort_combo.activated.connect(self._on_sort_chosen)
         self.grid.activated.connect(self._open_index)  # a double click and Enter emit activated: a single open
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._show_card_menu)
         self.grid.menu_button_clicked.connect(self._show_card_menu_below_button)
         on_language_change(self, self._retranslate)
+
+    def _retranslate_sort(self) -> None:
+        labels = {
+            library.SORT_ADDED: self.tr("Recently added"),
+            library.SORT_OPENED: self.tr("Recently opened"),
+            library.SORT_TITLE: self.tr("Title A to Z"),
+            library.SORT_ARTIST: self.tr("Artist A to Z"),
+            library.SORT_DURATION: self.tr("Longest first"),
+        }
+        for index in range(self.sort_combo.count()):
+            self.sort_combo.setItemText(index, labels[self.sort_combo.itemData(index)])
+        self.sort_combo.setToolTip(self.tr("Sort the works"))
+
+    def _on_sort_chosen(self, index: int) -> None:
+        self.settings.library_sort = self.sort_combo.itemData(index)
+        self._apply_filter()
 
     def _retranslate(self) -> None:
         """The card texts are painted by the delegate: repainting is enough; the counter and the empty library notice
@@ -475,7 +502,8 @@ class LibraryView(QWidget):
 
     def _apply_filter(self) -> None:
         query = self.search_edit.text().strip()
-        visible = [entry for entry in self.entries if entry_matches(entry, query)] if query else list(self.entries)
+        ordered = library.sort_works(self.entries, self.sort_combo.currentData())
+        visible = [entry for entry in ordered if entry_matches(entry, query)] if query else ordered
         self.model.set_entries(visible)
         count = len(self.entries)
         self.count_label.setText(self.tr("%n works", None, count) if count else "")

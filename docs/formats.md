@@ -195,6 +195,8 @@ Every path in `work.json` and `midi/tracks.json` that points inside the work is 
 }
 ```
 
+`opened` (optional, local date in ISO 8601 with a zone, like `created`): when the app last opened the work (`library.record_work_opened`, written each time a work is opened). The library's "Recently opened" order reads it; a work without it counts as never opened. Redoing `fetch` keeps it.
+
 `lyrics_language` (optional) sets the language of the lyrics with a Whisper code ("es", "en"; the list is in `zapada.lyrics.language.WHISPER_LANGUAGES`); without it, Whisper detects the language. The `lyrics` stage reads it (docs/formats.md, "Lyrics") and the selector of the Work panel writes it (`pipeline.record_lyrics_language`). The `lyrics` stage becomes out of date if `lyrics.json` does not match this value: a set language other than the `language` of the lyrics, or the key missing for lyrics with `language_source: fixed`. Setting the language that had been detected does not make it out of date.
 
 `is_video_wanted` and `is_lyrics_wanted` (optional, booleans, `true` if missing) record what was asked to be processed on import ("New work" dialog), so that running the missing steps, "Recreate" and "Separate instruments" respect the choice without asking again. `fetch` writes them (`zapada-studio fetch <source> <work> [--audio-only] [--no-lyrics]`) and `pipeline.stage_arguments` forwards them when `fetch` is redone.
@@ -205,7 +207,7 @@ Every path in `work.json` and `midi/tracks.json` that points inside the work is 
 
 `id` is the id of the video on its site (YouTube or another yt-dlp site), `spotify-<track id>` for a Spotify song, or a slug of the file name if the source is local.
 
-Redoing `fetch` (`--force`) only updates what the import produces (`version`, `id`, `source_url`, `uploader`, `duration`, `fps`, `width`, `height`, `kind`, `original`, `proxy`, `audio`) and keeps the rest (`title`, `artist`, `created`, `mix`, `lyrics_language`, `is_*_wanted`). An `work.json` that cannot be read is replaced whole (redoing `fetch` is how it is repaired; the step has already saved the copy in `backups/`).
+Redoing `fetch` (`--force`) only updates what the import produces (`version`, `id`, `source_url`, `uploader`, `duration`, `fps`, `width`, `height`, `kind`, `original`, `proxy`, `audio`) and keeps the rest (`title`, `artist`, `created`, `opened`, `mix`, `lyrics_language`, `is_*_wanted`). An `work.json` that cannot be read is replaced whole (redoing `fetch` is how it is repaired; the step has already saved the copy in `backups/`).
 
 ### Works without separated tracks
 

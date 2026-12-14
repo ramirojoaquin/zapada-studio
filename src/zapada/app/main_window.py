@@ -95,7 +95,7 @@ class MainWindow(QMainWindow):
                               engine_environment=lambda: settings.engine_environment,
                               parallel_setting=lambda: settings.parallel_setting)
         self.runner = PipelineRunner(self.queue, self.settings, self)
-        self.library_view = LibraryView()
+        self.library_view = LibraryView(settings)
         enter_phase(StartupPhase.PREPARING_PRACTICE_AREA)
         self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
         self.stack = CurrentPageStack()
@@ -523,6 +523,10 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, self.tr("Open work"), self.tr("Could not open the work:\n{error}").format(
                 error=exception_text(error)))
             return
+        try:
+            library.record_work_opened(Path(root))
+        except (OSError, CodedError) as error:
+            logger.warning("Could not record when the work %s was opened: %s", root, error)
         self.stack.setCurrentWidget(self.work_view)
         self.queue.set_priority_root(self.work_view.paths.root)
         self.jobs_panel.set_work(self.work_view.paths.root, str(self.work_view.work_document.get("title") or ""))

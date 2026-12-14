@@ -279,6 +279,15 @@ class AppSettings:
         self.store.setValue("layout/sidebar_page", value)
 
     @property
+    def library_sort(self) -> str:
+        """How the library orders its works (one of `library.SORT_KEYS`); the last added first by default."""
+        return self._text("library/sort", library.DEFAULT_SORT, library.SORT_KEYS)
+
+    @library_sort.setter
+    def library_sort(self, value: str) -> None:
+        self.store.setValue("library/sort", value)
+
+    @property
     def has_sidebar_page(self) -> bool:
         """Whether the user already picked a bar section by hand (otherwise the default applies: Tracks)."""
         return self.store.contains("layout/sidebar_page")

@@ -59,6 +59,8 @@ class WorkEntry:
     # Separated tracks with their own transcription (`midi/track-<track>.notes.json`): a band work has these and no
     # notes source of the whole work, and its card must not say it is not transcribed.
     track_count: int = 0
+    # When the work was last opened in the app (ISO 8601, as `created`); empty if it never was.
+    opened: str = ""
 
     @property
     def paths(self) -> WorkPaths:
@@ -102,6 +104,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         original=resolve_work_path(root, document["original"]) if document.get("original") else None,
         artist=str(document.get("artist") or ""),
         track_count=count_transcribed_tracks(paths),
+        opened=str(document.get("opened") or ""),
     )
 
 
@@ -176,8 +179,8 @@ def find_works_in(base: Path, is_quick: bool) -> list[WorkEntry]:
 
 
 def find_works(projects_root: Path | None = None, quick_root: Path | None = None) -> list[WorkEntry]:
-    """Projects first and quick works after, each group from newest to oldest. Without given folders, those of the
-    configuration (zapada.runtime.locations)."""
+    """Every work, projects first and quick works after, each group from newest to oldest (`sort_works` orders them
+    for the library). Without given folders, those of the configuration (zapada.runtime.locations)."""
     projects_root = projects_root or locations.projects_dir()
     quick_root = quick_root or locations.quick_dir()
     projects = find_works_in(projects_root, is_quick=False)
@@ -185,6 +188,43 @@ def find_works(projects_root: Path | None = None, quick_root: Path | None = None
     return sorted(projects, key=lambda entry: entry.created, reverse=True) + sorted(
         quick, key=lambda entry: entry.created, reverse=True
     )
+
+
+def record_work_opened(root: Path) -> None:
+    """Stamps `opened` in the work.json with the current local time, for the "Recently opened" order of the library."""
+    stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    update_work_document(WorkPaths(root), lambda document: document.__setitem__("opened", stamp))
+
+
+SORT_ADDED = "added"
+SORT_OPENED = "opened"
+SORT_TITLE = "title"
+SORT_ARTIST = "artist"
+SORT_DURATION = "duration"
+SORT_KEYS = (SORT_ADDED, SORT_OPENED, SORT_TITLE, SORT_ARTIST, SORT_DURATION)
+DEFAULT_SORT = SORT_ADDED
+
+
+def sort_works(entries: list[WorkEntry], sort_key: str = DEFAULT_SORT) -> list[WorkEntry]:
+    """A new list in the order of `sort_key`: newest added or opened first, titles and artists A to Z (works without
+    an artist, or never opened, go last), longest first. Ties break by title and then by folder, so the order is the
+    same on every scan. An unknown key sorts as the default."""
+    def tie_break(entry: WorkEntry) -> tuple[str, str]:
+        return entry.title.casefold(), str(entry.root)
+
+    def newest_first(stamp_of: Callable[[WorkEntry], str]) -> list[WorkEntry]:
+        # A stable reverse sort keeps the title order of equal stamps; an empty stamp is the smallest and ends last.
+        return sorted(sorted(entries, key=tie_break), key=stamp_of, reverse=True)
+
+    if sort_key == SORT_OPENED:
+        return newest_first(lambda entry: entry.opened)
+    if sort_key == SORT_TITLE:
+        return sorted(entries, key=tie_break)
+    if sort_key == SORT_ARTIST:
+        return sorted(entries, key=lambda entry: (not entry.artist, entry.artist.casefold(), *tie_break(entry)))
+    if sort_key == SORT_DURATION:
+        return sorted(entries, key=lambda entry: (-entry.duration, *tie_break(entry)))
+    return newest_first(lambda entry: entry.created)
 
 
 def is_quick_work(root: Path) -> bool:

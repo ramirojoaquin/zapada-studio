@@ -111,3 +111,56 @@ def test_a_user_folder_named_partitura_is_never_owned_by_the_work(tmp_path):
     (root / "Scores").mkdir()
     (root / "Scores" / "mine.pdf").write_bytes(b"%PDF")
     assert library.owned_paths(root) == [root.resolve() / "Transcription"]
+
+
+def make_entry(name: str, title: str, created: str = "", opened: str = "", artist: str = "", duration: float = 0.0):
+    return library.WorkEntry(Path(name), title, False, duration, created, artist=artist, opened=opened)
+
+
+def sorted_names(entries, sort_key):
+    return [entry.root.name for entry in library.sort_works(entries, sort_key)]
+
+
+def test_sort_by_added_is_newest_first_and_the_default():
+    entries = [make_entry("a", "A", created="2026-01-01"), make_entry("b", "B", created="2026-03-01"),
+               make_entry("c", "C", created="2026-02-01")]
+    assert sorted_names(entries, library.SORT_ADDED) == ["b", "c", "a"]
+    assert [entry.root.name for entry in library.sort_works(entries)] == ["b", "c", "a"]
+    assert sorted_names(entries, "unknown") == ["b", "c", "a"]
+
+
+def test_sort_by_opened_puts_never_opened_works_last_in_title_order():
+    entries = [make_entry("a", "Zeta"), make_entry("b", "Beta", opened="2026-02-01"),
+               make_entry("c", "Alpha"), make_entry("d", "Gamma", opened="2026-05-01")]
+    assert sorted_names(entries, library.SORT_OPENED) == ["d", "b", "c", "a"]
+
+
+def test_sort_by_title_ignores_case_and_breaks_ties_by_folder():
+    entries = [make_entry("z", "banana"), make_entry("y", "Apple"), make_entry("x", "banana"),
+               make_entry("w", "Cherry")]
+    assert sorted_names(entries, library.SORT_TITLE) == ["y", "x", "z", "w"]
+
+
+def test_sort_by_artist_puts_works_without_artist_last():
+    entries = [make_entry("a", "T1"), make_entry("b", "T2", artist="beta"), make_entry("c", "T3", artist="Alpha"),
+               make_entry("d", "T0", artist="Alpha")]
+    assert sorted_names(entries, library.SORT_ARTIST) == ["d", "c", "b", "a"]
+
+
+def test_sort_by_duration_is_longest_first_with_stable_ties():
+    entries = [make_entry("a", "B", duration=60), make_entry("b", "A", duration=60), make_entry("c", "C", duration=300)]
+    assert sorted_names(entries, library.SORT_DURATION) == ["c", "b", "a"]
+
+
+def test_sorting_is_deterministic_and_does_not_change_the_input():
+    entries = [make_entry("a", "Same", created="x"), make_entry("b", "Same", created="x")]
+    for sort_key in library.SORT_KEYS:
+        assert sorted_names(entries, sort_key) == sorted_names(list(reversed(entries)), sort_key)
+    assert [entry.root.name for entry in entries] == ["a", "b"]
+
+
+def test_record_work_opened_is_read_back_by_the_library(tmp_path):
+    root = create_library_work(tmp_path / "projects", "A", "Work A")
+    assert library.read_work_entry(root, False).opened == ""
+    library.record_work_opened(root)
+    assert library.read_work_entry(root, False).opened.startswith("20")
