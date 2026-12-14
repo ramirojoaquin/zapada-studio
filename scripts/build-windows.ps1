@@ -127,7 +127,7 @@ foreach ($entry in $Cultures | Where-Object { $_.culture -ne "en-US" }) {
     # The throwaway build is only compared with the package (tables, not the cabinet), so it is not compressed.
     $Localized = Join-Path $Languages "$($entry.culture).msi"
     Build-Msi $entry.culture $entry.lcid "none" $Localized
-    wix msi transform -t language $Msi $Localized -out (Join-Path $Languages "$($entry.culture).mst")
+    wix msi transform -acceptEula wix7 -t language $Msi $Localized -out (Join-Path $Languages "$($entry.culture).mst")
     if ($LASTEXITCODE) { throw "wix msi transform failed for $($entry.culture)" }
     Remove-Item $Localized
 }
