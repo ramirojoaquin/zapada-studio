@@ -34,7 +34,7 @@
 <context>
     <name>ChordSheet</name>
     <message numerus="yes">
-        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="286"/>
         <source>Transposed {semitones} semitones</source>
         <translation>
             <numerusform>Transposed {semitones} semitone</numerusform>
@@ -45,7 +45,7 @@
 <context>
     <name>ExportDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="304"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transposed {semitones:+d} semitone</numerusform>
@@ -119,7 +119,7 @@
 <context>
     <name>LibraryView</name>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="252"/>
+        <location filename="../library/library_view.py" line="254"/>
         <source>%n transcribed tracks</source>
         <translation>
             <numerusform>%n transcribed track</numerusform>
@@ -127,7 +127,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="481"/>
+        <location filename="../library/library_view.py" line="509"/>
         <source>%n works</source>
         <translation>
             <numerusform>%n work</numerusform>
@@ -149,7 +149,7 @@
 <context>
     <name>MarkersPanel</name>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="119"/>
+        <location filename="../work/panels.py" line="118"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>%n bar marked</numerusform>
@@ -157,7 +157,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="162"/>
+        <location filename="../work/panels.py" line="161"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>Delete the %n marked bar?</numerusform>
@@ -245,7 +245,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="594"/>
+        <location filename="../mixer/tracks_panel.py" line="591"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -253,8 +253,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="599"/>
-        <location filename="../mixer/tracks_panel.py" line="618"/>
+        <location filename="../mixer/tracks_panel.py" line="596"/>
+        <location filename="../mixer/tracks_panel.py" line="615"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>

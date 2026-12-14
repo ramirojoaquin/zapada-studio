@@ -4,57 +4,57 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="63"/>
+        <location filename="../dialogs/about_dialog.py" line="62"/>
         <source>Version %1</source>
         <translation>Sürüm %1</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="65"/>
+        <location filename="../dialogs/about_dialog.py" line="64"/>
         <source>Created by %1</source>
         <translation>Geliştiren: %1</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="78"/>
+        <location filename="../dialogs/about_dialog.py" line="77"/>
         <source>Zapada Studio is free software under the %1, version 3 or (at your option) any later version.</source>
         <translation>Zapada Studio, %1 (sürüm 3 veya tercihinize göre daha yeni bir sürüm) kapsamında özgür yazılımdır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="79"/>
+        <location filename="../dialogs/about_dialog.py" line="78"/>
         <source>GNU General Public License</source>
         <translation>GNU Genel Kamu Lisansı</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="84"/>
+        <location filename="../dialogs/about_dialog.py" line="83"/>
         <source>It comes with absolutely no warranty, to the extent permitted by law (GPL section 15). It is a personal project: there is no obligation to provide support, fixes or updates.</source>
         <translation>Yasaların izin verdiği ölçüde hiçbir garanti vermez (GPL madde 15). Kişisel bir projedir: destek, düzeltme veya güncelleme sağlama yükümlülüğü yoktur.</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="87"/>
+        <location filename="../dialogs/about_dialog.py" line="86"/>
         <source>Contact: %1</source>
         <translation>İletişim: %1</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="91"/>
+        <location filename="../dialogs/about_dialog.py" line="90"/>
         <source>Support Zapada Studio on GitHub Sponsors</source>
         <translation>Zapada Studio&apos;ya GitHub Sponsors&apos;ta destek olun</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="96"/>
+        <location filename="../dialogs/about_dialog.py" line="95"/>
         <source>Donations are voluntary and do not buy support. They help keep the project going.</source>
         <translation>Bağışlar isteğe bağlıdır ve destek satın almaz. Projenin sürmesine yardımcı olur.</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="103"/>
+        <location filename="../dialogs/about_dialog.py" line="102"/>
         <source>Built with open source software, models and data</source>
         <translation>Açık kaynak yazılım, model ve verilerle geliştirildi</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="108"/>
+        <location filename="../dialogs/about_dialog.py" line="107"/>
         <source>Each license was checked against its official source. &quot;Unconfirmed&quot; marks what could not be checked.</source>
         <translation>Her lisans resmî kaynağıyla karşılaştırılarak kontrol edildi. &quot;Doğrulanmadı&quot; kontrol edilemeyenleri belirtir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="192"/>
+        <location filename="../dialogs/about_dialog.py" line="191"/>
         <source>%1 (unconfirmed)</source>
         <translation>%1 (doğrulanmadı)</translation>
     </message>
@@ -414,22 +414,22 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="359"/>
+        <location filename="../work/panels.py" line="349"/>
         <source>Choose MIDI or Both in the bar below to hear the selected source.</source>
         <translation>Seçili kaynağı duymak için aşağıdaki çubukta MIDI veya İkisi&apos;ni seçin.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="364"/>
+        <location filename="../work/panels.py" line="354"/>
         <source>Original</source>
         <translation>Özgün</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="366"/>
+        <location filename="../work/panels.py" line="356"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="368"/>
+        <location filename="../work/panels.py" line="358"/>
         <source>BALANCE IN BOTH</source>
         <translation>İKİSİNDE DENGE</translation>
     </message>
@@ -437,57 +437,57 @@
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
         <location filename="../viewers/score/chord_controls.py" line="33"/>
         <location filename="../viewers/score/chord_controls.py" line="64"/>
         <source>Names</source>
         <translation>Adlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="154"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
         <location filename="../viewers/score/chord_controls.py" line="34"/>
         <source>Chord names (Am)</source>
         <translation>Akor adları (Am)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
         <location filename="../viewers/score/chord_controls.py" line="35"/>
         <source>Degrees</source>
         <translation>Dereceler</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
         <location filename="../viewers/score/chord_controls.py" line="36"/>
         <source>Roman numerals in the key (vi)</source>
         <translation>Tonalitedeki Romen rakamları (vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="160"/>
         <location filename="../viewers/score/chord_controls.py" line="37"/>
         <source>Both</source>
         <translation>İkisi</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="161"/>
         <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Name and degree (Am · vi)</source>
         <translation>Ad ve derece (Am · vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="163"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="166"/>
         <location filename="../viewers/score/chord_controls.py" line="39"/>
         <source>Simplify</source>
         <translation>Sadeleştir</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="164"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="167"/>
         <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Reduce each chord to its triad</source>
         <translation>Her akoru üçlüsüne indirge</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
         <location filename="../viewers/score/chord_controls.py" line="66"/>
         <source>off</source>
         <translation>kapalı</translation>
@@ -710,129 +710,129 @@
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="135"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="138"/>
         <source>Read the chords from the audio</source>
         <translation>Akorları sesten oku</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="143"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
         <source>Capo one fret lower</source>
         <translation>Kapodastr bir perde aşağı</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="144"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
         <source>Capo one fret higher</source>
         <translation>Kapodastr bir perde yukarı</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
         <source>Capo</source>
         <translation>Kapodastr</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="152"/>
         <source>none</source>
         <translation>yok</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="150"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="252"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="255"/>
         <source>No capo</source>
         <translation>Kapodastr yok</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="171"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
         <source>Export PDF</source>
         <translation>PDF olarak dışa aktar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
         <source>Write the sheet as a PDF</source>
         <translation>Çizelgeyi PDF olarak yazar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="177"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
         <source>Export text</source>
         <translation>Metin olarak dışa aktar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="178"/>
         <source>Write the sheet as plain text, chords over the lyrics</source>
         <translation>Çizelgeyi düz metin olarak yazar, akorlar sözlerin üstünde</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="179"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="182"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
         <source>Export ChordPro</source>
         <translation>ChordPro olarak dışa aktar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="180"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
         <source>Write the sheet as a ChordPro file</source>
         <translation>Çizelgeyi ChordPro dosyası olarak yazar</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="186"/>
         <source>Print</source>
         <translation>Yazdır</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="184"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="187"/>
         <source>Print the sheet</source>
         <translation>Çizelgeyi yazdır</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="222"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="282"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="225"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="285"/>
         <source>Chord sheet</source>
         <translation>Akor çizelgesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="223"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="226"/>
         <source>There are no chords yet.</source>
         <translation>Henüz akor yok.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/chord_sheet_dialog.py" line="283"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="286"/>
         <source>Transposed {semitones} semitones</source>
         <translation>
             <numerusform>{semitones} yarım ton aktarıldı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="296"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="299"/>
         <source>Capo {fret}</source>
         <translation>Kapodastr {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="369"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="372"/>
         <source>Could not print: {error}</source>
         <translation>Yazdırılamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="373"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="377"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
         <source>Text (*.txt)</source>
         <translation>Metin (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="381"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
         <source>ChordPro (*.cho)</source>
         <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="395"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="397"/>
         <source>Could not write {file}: {error}</source>
         <translation>{file} yazılamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="400"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="402"/>
         <source>Saved {file}</source>
         <translation>{file} kaydedildi</translation>
     </message>
@@ -935,22 +935,22 @@
 <context>
     <name>ClickStrip</name>
     <message>
-        <location filename="../mixer/click_strip.py" line="29"/>
+        <location filename="../mixer/click_strip.py" line="30"/>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
     <message>
-        <location filename="../mixer/click_strip.py" line="35"/>
+        <location filename="../mixer/click_strip.py" line="36"/>
         <source>Mute the click</source>
         <translation>Tıklamayı sustur</translation>
     </message>
     <message>
-        <location filename="../mixer/click_strip.py" line="78"/>
+        <location filename="../mixer/click_strip.py" line="98"/>
         <source>Metronome click over the music, following the tempo of the work</source>
         <translation>Müziğin üzerinde, eserin temposunu izleyen metronom tıklaması</translation>
     </message>
     <message>
-        <location filename="../mixer/click_strip.py" line="81"/>
+        <location filename="../mixer/click_strip.py" line="101"/>
         <source>The click needs the separated tracks and a tempo (mark the bars or detect them)</source>
         <translation>Tıklama için ayrılmış pistler ve bir tempo gerekir (ölçüleri işaretleyin veya algılatın)</translation>
     </message>
@@ -2743,11 +2743,6 @@
         <translation>Dosyada video parçası yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="26"/>
-        <source>YouTube needs a JavaScript runtime (Deno or Node) and none is installed</source>
-        <translation>YouTube bir JavaScript çalışma ortamı (Deno veya Node) gerektirir ve hiçbiri kurulu değil</translation>
-    </message>
-    <message>
         <location filename="../tasks/error_messages.py" line="28"/>
         <source>The download finished without reporting its file</source>
         <translation>İndirme dosyasını bildirmeden bitti</translation>
@@ -2838,16 +2833,6 @@
         <translation>{name} içinde piyano notası yok</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="49"/>
-        <source>FluidSynth is not installed</source>
-        <translation>FluidSynth kurulu değil</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="50"/>
-        <source>No General MIDI soundfont is installed</source>
-        <translation>Kurulu bir General MIDI soundfont yok</translation>
-    </message>
-    <message>
         <location filename="../tasks/error_messages.py" line="51"/>
         <source>FluidSynth failed (exit code {exit_code})</source>
         <translation>FluidSynth başarısız oldu (çıkış kodu {exit_code})</translation>
@@ -2881,11 +2866,6 @@
         <location filename="../tasks/error_messages.py" line="57"/>
         <source>Could not render the MIDI of the parts (exit code {exit_code})</source>
         <translation>Bölümlerin MIDI&apos;si işlenemedi (çıkış kodu {exit_code})</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="59"/>
-        <source>The live piano is not installed (libsfizz is missing): playing the rendered audio instead</source>
-        <translation>Canlı piyano kurulu değil (libsfizz eksik): bunun yerine işlenmiş ses çalınıyor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="61"/>
@@ -3358,14 +3338,39 @@
         <translation>MuseScore kurulu değil ({path})</translation>
     </message>
     <message>
+        <location filename="../tasks/error_messages.py" line="236"/>
+        <source>The file {path} is not valid</source>
+        <translation>{path} dosyası geçerli değil</translation>
+    </message>
+    <message>
         <location filename="../tasks/error_messages.py" line="128"/>
         <source>LRCLIB asked to wait: try again in {seconds} s</source>
         <translation>LRCLIB beklemenizi istedi: {seconds} saniye sonra yeniden deneyin</translation>
     </message>
     <message>
+        <location filename="../tasks/error_messages.py" line="26"/>
+        <source>YouTube links need an extra component that is not installed yet</source>
+        <translation>YouTube bağlantıları için henüz kurulmamış ek bir bileşen gerekiyor</translation>
+    </message>
+    <message>
         <location filename="../tasks/error_messages.py" line="33"/>
         <source>Only one song at a time can be imported: use the link of a single song</source>
         <translation>Aynı anda yalnızca bir şarkı içe aktarılabilir: tek bir şarkının bağlantısını kullanın</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="49"/>
+        <source>The sound engine for MIDI files is not available</source>
+        <translation>MIDI dosyaları için ses motoru kullanılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="50"/>
+        <source>The piano sounds for MIDI files are not available</source>
+        <translation>MIDI dosyaları için piyano sesleri kullanılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="59"/>
+        <source>The live piano is not available: playing the rendered audio instead</source>
+        <translation>Canlı piyano kullanılamıyor: bunun yerine işlenmiş ses çalınıyor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="85"/>
@@ -3456,11 +3461,6 @@
         <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not read {path}</source>
         <translation>{path} okunamadı</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
-        <source>{path} does not contain a JSON object</source>
-        <translation>{path} bir JSON nesnesi içermiyor</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="237"/>
@@ -3741,197 +3741,197 @@
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="141"/>
+        <location filename="../dialogs/export_dialog.py" line="143"/>
         <source>The part this viewer shows</source>
         <translation>Bu görüntüleyicinin gösterdiği bölüm</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="159"/>
+        <location filename="../dialogs/export_dialog.py" line="161"/>
         <source>None</source>
         <translation>Yok</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="178"/>
-        <location filename="../dialogs/export_dialog.py" line="181"/>
+        <location filename="../dialogs/export_dialog.py" line="180"/>
+        <location filename="../dialogs/export_dialog.py" line="183"/>
         <source>Export video</source>
         <translation>Videoyu dışa aktar</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="183"/>
-        <location filename="../dialogs/export_dialog.py" line="273"/>
+        <location filename="../dialogs/export_dialog.py" line="185"/>
+        <location filename="../dialogs/export_dialog.py" line="275"/>
         <source>Landscape</source>
         <translation>Yatay</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="184"/>
+        <location filename="../dialogs/export_dialog.py" line="186"/>
         <source>1920 x 1080, for screens and video sites</source>
         <translation>1920 x 1080, ekranlar ve video siteleri için</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="186"/>
+        <location filename="../dialogs/export_dialog.py" line="188"/>
         <source>Portrait</source>
         <translation>Dikey</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="187"/>
+        <location filename="../dialogs/export_dialog.py" line="189"/>
         <source>1080 x 1920, for phones</source>
         <translation>1080 x 1920, telefonlar için</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="190"/>
+        <location filename="../dialogs/export_dialog.py" line="192"/>
         <source>{fps} fps</source>
         <translation>{fps} kare/sn</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="194"/>
+        <location filename="../dialogs/export_dialog.py" line="196"/>
         <source>Show the original video above the viewers</source>
         <translation>Özgün videoyu görüntüleyicilerin üstünde göster</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="197"/>
+        <location filename="../dialogs/export_dialog.py" line="199"/>
         <source>This work has no video</source>
         <translation>Bu eserde video yok</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="200"/>
-        <location filename="../dialogs/export_dialog.py" line="281"/>
+        <location filename="../dialogs/export_dialog.py" line="202"/>
+        <location filename="../dialogs/export_dialog.py" line="283"/>
         <source>Whole work</source>
         <translation>Tüm eser</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="201"/>
+        <location filename="../dialogs/export_dialog.py" line="203"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Yalnızca o bölümü dışa aktarmak için bir döngü işaretleyin (L)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="210"/>
+        <location filename="../dialogs/export_dialog.py" line="212"/>
         <source>Choose...</source>
         <translation>Seç...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="224"/>
+        <location filename="../dialogs/export_dialog.py" line="226"/>
         <source>Orientation</source>
         <translation>Yönelim</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="225"/>
+        <location filename="../dialogs/export_dialog.py" line="227"/>
         <source>Frame rate</source>
         <translation>Kare hızı</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="226"/>
+        <location filename="../dialogs/export_dialog.py" line="228"/>
         <source>Top viewer</source>
         <translation>Üst görüntüleyici</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="227"/>
+        <location filename="../dialogs/export_dialog.py" line="229"/>
         <source>Bottom viewer</source>
         <translation>Alt görüntüleyici</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="228"/>
+        <location filename="../dialogs/export_dialog.py" line="230"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="229"/>
+        <location filename="../dialogs/export_dialog.py" line="231"/>
         <source>Range</source>
         <translation>Aralık</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="230"/>
+        <location filename="../dialogs/export_dialog.py" line="232"/>
         <source>Save to</source>
         <translation>Kaydedilecek yer</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="239"/>
+        <location filename="../dialogs/export_dialog.py" line="241"/>
         <source>Export</source>
         <translation>Dışa aktar</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="277"/>
+        <location filename="../dialogs/export_dialog.py" line="279"/>
         <source>the viewers on the stage</source>
         <translation>sahnedeki görüntüleyiciler</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="279"/>
+        <location filename="../dialogs/export_dialog.py" line="281"/>
         <source>off</source>
         <translation>kapalı</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>Loop A-B</source>
         <translation>A-B döngüsü</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="293"/>
         <source>Loop {start} to {end}</source>
         <translation>{start} ile {end} arası döngü</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="297"/>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
         <source>Audio: the original recording</source>
         <translation>Ses: özgün kayıt</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="301"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Ses: geçerli pist miksi (Eşlik, ses düzeyleri ve sessize almalar)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="300"/>
+        <location filename="../dialogs/export_dialog.py" line="302"/>
         <source>at {percent}% speed</source>
         <translation>%{percent} hızda</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="304"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>{semitones:+d} yarım ton aktarıldı</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="305"/>
+        <location filename="../dialogs/export_dialog.py" line="307"/>
         <source>pitch and tempo coupled</source>
         <translation>perde ve tempo bağlı</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="312"/>
+        <location filename="../dialogs/export_dialog.py" line="314"/>
         <source>Save the video</source>
         <translation>Videoyu kaydet</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="313"/>
+        <location filename="../dialogs/export_dialog.py" line="315"/>
         <source>MP4 video (*.mp4)</source>
         <translation>MP4 video (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="334"/>
+        <location filename="../dialogs/export_dialog.py" line="336"/>
         <source>Choose 2 different viewers</source>
         <translation>2 farklı görüntüleyici seçin</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="338"/>
+        <location filename="../dialogs/export_dialog.py" line="340"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>{viewer} görüntüleyicisi {part} bölümünü gösteremez</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="341"/>
+        <location filename="../dialogs/export_dialog.py" line="343"/>
         <source>Choose at least one viewer or the original video</source>
         <translation>En az bir görüntüleyici veya özgün videoyu seçin</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="344"/>
+        <location filename="../dialogs/export_dialog.py" line="346"/>
         <source>Choose where to save the video</source>
         <translation>Videonun kaydedileceği yeri seçin</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="346"/>
+        <location filename="../dialogs/export_dialog.py" line="348"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Ana klasörün kendisini değil, ana klasörünüzün içinde bir klasör seçin (örneğin videolar)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="371"/>
+        <location filename="../dialogs/export_dialog.py" line="373"/>
         <source>Export video: {work}</source>
         <translation>Videoyu dışa aktar: {work}</translation>
     </message>
@@ -5448,164 +5448,194 @@
 <context>
     <name>LibraryView</name>
     <message>
-        <location filename="../library/library_view.py" line="239"/>
+        <location filename="../library/library_view.py" line="241"/>
         <source>Importing</source>
         <translation>İçe aktarılıyor</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="241"/>
+        <location filename="../library/library_view.py" line="243"/>
         <source>Quick</source>
         <translation>Hızlı</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="241"/>
+        <location filename="../library/library_view.py" line="243"/>
         <source>Project</source>
         <translation>Proje</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="245"/>
+        <location filename="../library/library_view.py" line="247"/>
         <source>working</source>
         <translation>çalışıyor</translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="252"/>
+        <location filename="../library/library_view.py" line="254"/>
         <source>%n transcribed tracks</source>
         <translation>
             <numerusform>%n yazıya dökülmüş parça</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="254"/>
+        <location filename="../library/library_view.py" line="256"/>
         <source>not transcribed yet</source>
         <translation>henüz yazıya çevrilmedi</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="340"/>
+        <location filename="../library/library_view.py" line="343"/>
         <source>Library</source>
         <translation>Kütüphane</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="346"/>
+        <location filename="../library/library_view.py" line="349"/>
         <source>Search works</source>
         <translation>Eserlerde ara</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="351"/>
-        <location filename="../library/library_view.py" line="391"/>
+        <location filename="../library/library_view.py" line="360"/>
+        <location filename="../library/library_view.py" line="401"/>
         <source>New work</source>
         <translation>Yeni eser</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="355"/>
-        <location filename="../library/library_view.py" line="395"/>
+        <location filename="../library/library_view.py" line="364"/>
+        <location filename="../library/library_view.py" line="405"/>
         <source>Open local file</source>
         <translation>Yerel dosya aç</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="358"/>
+        <location filename="../library/library_view.py" line="367"/>
         <source>Import package</source>
         <translation>Paketi içe aktar</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="359"/>
+        <location filename="../library/library_view.py" line="368"/>
         <source>Opens a .zapada work package exported from Zapada Studio</source>
         <translation>Zapada Studio&apos;dan dışa aktarılmış bir .zapada eser paketini açar</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="442"/>
-        <location filename="../library/library_view.py" line="463"/>
+        <location filename="../library/library_view.py" line="448"/>
+        <source>Recently added</source>
+        <translation>Yakın zamanda eklenenler</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="449"/>
+        <source>Recently opened</source>
+        <translation>Yakın zamanda açılanlar</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="450"/>
+        <source>Title A to Z</source>
+        <translation>Başlık A&apos;dan Z&apos;ye</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="451"/>
+        <source>Artist A to Z</source>
+        <translation>Sanatçı A&apos;dan Z&apos;ye</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="452"/>
+        <source>Longest first</source>
+        <translation>Önce en uzunlar</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="456"/>
+        <source>Sort the works</source>
+        <translation>Eserleri sırala</translation>
+    </message>
+    <message>
+        <location filename="../library/library_view.py" line="469"/>
+        <location filename="../library/library_view.py" line="490"/>
         <source>Loading works...</source>
         <translation>Eserler yükleniyor...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="474"/>
+        <location filename="../library/library_view.py" line="501"/>
         <source>Could not read the library: {error}</source>
         <translation>Kütüphane okunamadı: {error}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="481"/>
+        <location filename="../library/library_view.py" line="509"/>
         <source>%n works</source>
         <translation>
             <numerusform>%n eser</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="484"/>
+        <location filename="../library/library_view.py" line="512"/>
         <source>No works yet</source>
         <translation>Henüz eser yok</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="485"/>
+        <location filename="../library/library_view.py" line="513"/>
         <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
         <translation>Bir bağlantıdan veya aramadan bir tane oluşturun ya da yerel bir dosya açın. Buraya bir bağlantı, video, ses, MIDI veya nota da bırakabilirsiniz.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="488"/>
+        <location filename="../library/library_view.py" line="516"/>
         <source>Nothing matches &quot;{query}&quot;</source>
         <translation>&quot;{query}&quot; ile eşleşen yok</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="489"/>
+        <location filename="../library/library_view.py" line="517"/>
         <source>Try another word from the title or a source name.</source>
         <translation>Başlıktan veya bir kaynak adından başka bir sözcük deneyin.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="522"/>
+        <location filename="../library/library_view.py" line="550"/>
         <source>This work is still importing.</source>
         <translation>Bu eser hâlâ içe aktarılıyor.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="523"/>
+        <location filename="../library/library_view.py" line="551"/>
         <source>A job is running on this work. Wait for it to finish or cancel it first.</source>
         <translation>Bu eserde bir iş çalışıyor. Bitmesini bekleyin veya önce iptal edin.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="534"/>
+        <location filename="../library/library_view.py" line="562"/>
         <source>Open</source>
         <translation>Aç</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="536"/>
+        <location filename="../library/library_view.py" line="564"/>
         <source>Show import progress</source>
         <translation>İçe aktarma ilerlemesini göster</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="537"/>
+        <location filename="../library/library_view.py" line="565"/>
         <source>Show steps</source>
         <translation>Adımları göster</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="539"/>
+        <location filename="../library/library_view.py" line="567"/>
         <source>Edit...</source>
         <translation>Düzenle...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="540"/>
+        <location filename="../library/library_view.py" line="568"/>
         <source>Recreate...</source>
         <translation>Yeniden oluştur...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="543"/>
+        <location filename="../library/library_view.py" line="571"/>
         <source>Show in folder</source>
         <translation>Klasörde göster</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="545"/>
+        <location filename="../library/library_view.py" line="573"/>
         <source>Export score...</source>
         <translation>Partisyonu dışa aktar...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="554"/>
+        <location filename="../library/library_view.py" line="582"/>
         <source>Copy source link</source>
         <translation>Kaynak bağlantısını kopyala</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="556"/>
+        <location filename="../library/library_view.py" line="584"/>
         <source>Delete...</source>
         <translation>Sil...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="568"/>
+        <location filename="../library/library_view.py" line="596"/>
         <source>&quot;{title}&quot; is still importing.</source>
         <translation>&quot;{title}&quot; hâlâ içe aktarılıyor.</translation>
     </message>
@@ -5671,52 +5701,52 @@
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="179"/>
+        <location filename="../work/panels.py" line="178"/>
         <source>Save current loop</source>
         <translation>Geçerli döngüyü kaydet</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="180"/>
+        <location filename="../work/panels.py" line="179"/>
         <source>Save the current A-B loop with a name</source>
         <translation>Geçerli A-B döngüsünü bir adla kaydeder</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="183"/>
+        <location filename="../work/panels.py" line="182"/>
         <source>Play</source>
         <translation>Çal</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="184"/>
+        <location filename="../work/panels.py" line="183"/>
         <source>Rename</source>
         <translation>Yeniden adlandır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="185"/>
+        <location filename="../work/panels.py" line="184"/>
         <source>Delete</source>
         <translation>Sil</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="189"/>
+        <location filename="../work/panels.py" line="188"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
         <translation>Kayıtlı döngü yok. A ve B&apos;yi {keys} ile belirleyip buraya kaydedin.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="215"/>
+        <location filename="../work/panels.py" line="214"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} ile {end} arası   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="217"/>
+        <location filename="../work/panels.py" line="216"/>
         <source>(untitled)</source>
         <translation>(adsız)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="238"/>
+        <location filename="../work/panels.py" line="237"/>
         <source>Rename loop</source>
         <translation>Döngüyü yeniden adlandır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="238"/>
+        <location filename="../work/panels.py" line="237"/>
         <source>Name:</source>
         <translation>Ad:</translation>
     </message>
@@ -5873,7 +5903,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="46"/>
-        <location filename="../work/work_lyrics.py" line="269"/>
+        <location filename="../work/work_lyrics.py" line="268"/>
         <source>Edit lyrics...</source>
         <translation>Sözleri düzenle...</translation>
     </message>
@@ -5914,7 +5944,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="105"/>
-        <location filename="../work/work_lyrics.py" line="263"/>
+        <location filename="../work/work_lyrics.py" line="262"/>
         <source>Search lyrics on LRCLIB...</source>
         <translation>LRCLIB&apos;de söz ara...</translation>
     </message>
@@ -5925,7 +5955,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="109"/>
-        <location filename="../work/work_lyrics.py" line="264"/>
+        <location filename="../work/work_lyrics.py" line="263"/>
         <source>Paste lyrics...</source>
         <translation>Söz yapıştır...</translation>
     </message>
@@ -5936,7 +5966,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="112"/>
-        <location filename="../work/work_lyrics.py" line="265"/>
+        <location filename="../work/work_lyrics.py" line="264"/>
         <source>Open .lrc file...</source>
         <translation>.lrc dosyası aç...</translation>
     </message>
@@ -5947,7 +5977,7 @@
     </message>
     <message>
         <location filename="../work/lyrics_source.py" line="115"/>
-        <location filename="../work/work_lyrics.py" line="266"/>
+        <location filename="../work/work_lyrics.py" line="265"/>
         <source>Back to Whisper lyrics</source>
         <translation>Whisper sözlerine dön</translation>
     </message>
@@ -5977,17 +6007,17 @@
         <translation>Sözler zaten Whisper&apos;ın yazıya çevirdikleri</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="261"/>
+        <location filename="../work/work_lyrics.py" line="260"/>
         <source>Lyrics</source>
         <translation>Sözler</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="271"/>
+        <location filename="../work/work_lyrics.py" line="270"/>
         <source>Undo lyrics correction</source>
         <translation>Söz düzeltmesini geri al</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="273"/>
+        <location filename="../work/work_lyrics.py" line="272"/>
         <source>Realign the selected verse</source>
         <translation>Seçili dizeyi yeniden hizala</translation>
     </message>
@@ -6090,228 +6120,238 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="131"/>
-        <location filename="../main_window.py" line="136"/>
+        <location filename="../main_window.py" line="128"/>
+        <location filename="../main_window.py" line="133"/>
         <source>Jobs</source>
         <translation>İşler</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="134"/>
+        <location filename="../main_window.py" line="131"/>
         <source>Hide jobs</source>
         <translation>İşleri gizle</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="280"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: manual.</source>
         <translation>Paralel işler: elle.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="280"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Paralel işler: otomatik.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="298"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: standard.</source>
         <translation>Renkler: standart.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="298"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: colorblind palette.</source>
         <translation>Renkler: renk körlüğü paleti.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="306"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: follow the system.</source>
         <translation>Tema: sistemi izle.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="306"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: dark.</source>
         <translation>Tema: koyu.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="307"/>
+        <location filename="../main_window.py" line="312"/>
         <source>Theme: light.</source>
         <translation>Tema: açık.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="447"/>
+        <location filename="../main_window.py" line="454"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Kütüphane klasörü ZAPADA_LIBRARY_DIR değişkeniyle belirlenir.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="454"/>
+        <location filename="../main_window.py" line="461"/>
         <source>Library folder: {folder}</source>
         <translation>Kütüphane klasörü: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="493"/>
+        <location filename="../main_window.py" line="500"/>
         <source>Settings saved.</source>
         <translation>Ayarlar kaydedildi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="527"/>
+        <location filename="../main_window.py" line="534"/>
         <source>Open work</source>
         <translation>Eseri aç</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="527"/>
+        <location filename="../main_window.py" line="534"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Eser açılamadı:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="544"/>
+        <location filename="../main_window.py" line="555"/>
         <source>Delete work</source>
         <translation>Eseri sil</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="545"/>
+        <location filename="../main_window.py" line="556"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>&quot;{title}&quot; eserinin sürmekte olan işleri varken silinemez. Bitmelerini bekleyin veya önce iptal edin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="719"/>
+        <location filename="../main_window.py" line="729"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Yeni bir eser oluşturmak için bir URL yapıştırın veya bir dosya seçin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="558"/>
+        <location filename="../main_window.py" line="569"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>&quot;{title}&quot; çöp kutusuna taşınamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="564"/>
+        <location filename="../main_window.py" line="303"/>
+        <source>High contrast: on.</source>
+        <translation>Yüksek karşıtlık: açık.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="303"/>
+        <source>High contrast: off.</source>
+        <translation>Yüksek karşıtlık: kapalı.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="575"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>&quot;{title}&quot; çöp kutusuna taşındı.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="583"/>
+        <location filename="../main_window.py" line="594"/>
         <source>Could not save the changes: {error}</source>
         <translation>Değişiklikler kaydedilemedi: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="595"/>
+        <location filename="../main_window.py" line="606"/>
         <source>Recreate work</source>
         <translation>Eseri yeniden oluştur</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="598"/>
+        <location filename="../main_window.py" line="609"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>&quot;{title}&quot; eserinin sürmekte olan işleri varken yeniden oluşturulamaz. Bitmelerini bekleyin veya önce iptal edin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="607"/>
+        <location filename="../main_window.py" line="618"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>&quot;{title}&quot; eserinin özgün kaynağı kullanılamıyor ({source}), bu yüzden yeniden oluşturulamaz. Hiçbir şey değişmedi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="608"/>
+        <location filename="../main_window.py" line="619"/>
         <source>no source recorded</source>
         <translation>kayıtlı kaynak yok</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="615"/>
+        <location filename="../main_window.py" line="626"/>
         <source>Recreate: {name}</source>
         <translation>Yeniden oluştur: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="631"/>
+        <location filename="../main_window.py" line="642"/>
         <source>Open local file</source>
         <translation>Yerel dosya aç</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="639"/>
-        <location filename="../main_window.py" line="688"/>
-        <location filename="../main_window.py" line="699"/>
+        <location filename="../main_window.py" line="649"/>
+        <location filename="../main_window.py" line="698"/>
+        <location filename="../main_window.py" line="709"/>
         <source>Import work package</source>
         <translation>Eser paketini içe aktar</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="640"/>
+        <location filename="../main_window.py" line="650"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada eser paketi (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="669"/>
+        <location filename="../main_window.py" line="679"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Bir paket zaten içe aktarılıyor. Bitmesini bekleyin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="672"/>
+        <location filename="../main_window.py" line="682"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>&quot;{name}&quot; paketi içe aktarılıyor...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="691"/>
+        <location filename="../main_window.py" line="701"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>&quot;{title}&quot; eseri paketten içe aktarıldı.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="717"/>
+        <location filename="../main_window.py" line="727"/>
         <source>New work</source>
         <translation>Yeni eser</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="745"/>
+        <location filename="../main_window.py" line="755"/>
         <source>Job failed: {label}</source>
         <translation>İş başarısız oldu: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="746"/>
+        <location filename="../main_window.py" line="756"/>
         <source>Show details</source>
         <translation>Ayrıntıları göster</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="748"/>
+        <location filename="../main_window.py" line="758"/>
         <source>Job finished: {label}</source>
         <translation>İş bitti: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="753"/>
+        <location filename="../main_window.py" line="763"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Bu adım için {name} gerekiyor ve kurulu değil. Zapada Studio onu sizin için kurabilir.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="754"/>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="764"/>
+        <location filename="../main_window.py" line="769"/>
         <source>Install {name}</source>
         <translation>{name} kur</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="776"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio uygulamalar menüsüne eklendi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="804"/>
+        <location filename="../main_window.py" line="853"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="804"/>
+        <location filename="../main_window.py" line="853"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Sürmekte olan işler var. Çıkmak onları iptal eder. Yine de çıkılsın mı?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="781"/>
+        <location filename="../main_window.py" line="791"/>
         <source>Use Fast separation quality</source>
         <translation>Hızlı ayırma kalitesini kullan</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="723"/>
+        <location filename="../main_window.py" line="733"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Aynı anda yalnızca bir şarkı içe aktarılabilir. Bir çalma listesinin, albümün veya sanatçının değil, tek bir şarkının bağlantısını yapıştırın.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="783"/>
+        <location filename="../main_window.py" line="793"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Motorlar işlemcide çalışacak; bu, bir ekran kartından çok daha yavaştır: bir şarkıyı ayırmak birkaç dakikadan uzun sürebilir.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="791"/>
+        <location filename="../main_window.py" line="801"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Ayırma kalitesi artık Hızlı. Ayarlar&apos;dan değiştirebilirsiniz.</translation>
     </message>
@@ -6319,72 +6359,72 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="82"/>
+        <location filename="../work/panels.py" line="81"/>
         <source>Add here</source>
         <translation>Buraya ekle</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="83"/>
+        <location filename="../work/panels.py" line="82"/>
         <source>Marker at the current position</source>
         <translation>Geçerli konumda işaretçi</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="85"/>
+        <location filename="../work/panels.py" line="84"/>
         <source>Rename</source>
         <translation>Yeniden adlandır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="86"/>
+        <location filename="../work/panels.py" line="85"/>
         <source>Delete</source>
         <translation>Sil</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="89"/>
+        <location filename="../work/panels.py" line="88"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>Henüz işaretçi yok. Çalarken bir tane bırakmak için M&apos;ye basın.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="98"/>
+        <location filename="../work/panels.py" line="97"/>
         <source>Double click a marker to jump to it.</source>
         <translation>Bir işaretçiye çift tıklayarak ona atlayın.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="100"/>
+        <location filename="../work/panels.py" line="99"/>
         <source>BARS</source>
         <translation>ÖLÇÜLER</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="103"/>
-        <location filename="../work/panels.py" line="161"/>
+        <location filename="../work/panels.py" line="102"/>
+        <location filename="../work/panels.py" line="160"/>
         <source>Clear bars</source>
         <translation>Ölçüleri temizle</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="103"/>
+        <location filename="../work/panels.py" line="102"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>İşaretlenen tüm ölçüleri siler (B bir tane işaretler, Shift+B geri alır)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="119"/>
+        <location filename="../work/panels.py" line="118"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>%n ölçü işaretlendi</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="162"/>
+        <location filename="../work/panels.py" line="161"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>İşaretlenen %n ölçü silinsin mi?</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="153"/>
+        <location filename="../work/panels.py" line="152"/>
         <source>Rename marker</source>
         <translation>İşaretçiyi yeniden adlandır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="153"/>
+        <location filename="../work/panels.py" line="152"/>
         <source>Name:</source>
         <translation>Ad:</translation>
     </message>
@@ -7306,324 +7346,324 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="52"/>
+        <location filename="../tasks/pipeline_view.py" line="54"/>
         <source>Import score</source>
         <translation>Partisyonu içe aktar</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="60"/>
+        <location filename="../tasks/pipeline_view.py" line="61"/>
         <source>today at {time}</source>
         <translation>bugün saat {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="68"/>
+        <location filename="../tasks/pipeline_view.py" line="69"/>
         <source>{count} more</source>
         <translation>{count} tane daha</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="75"/>
+        <location filename="../tasks/pipeline_view.py" line="76"/>
         <source>This work has no rendered audio</source>
         <translation>Bu eserde işlenmiş ses yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>fluidsynth ve bir General MIDI soundfont kurun, sonra dosyayı yeniden içe aktarın</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="79"/>
+        <location filename="../tasks/pipeline_view.py" line="80"/>
         <source>The notes come from the score</source>
         <translation>Notalar partisyondan geliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Bir partisyon eserinin notaları ve partisyonu zaten var: yazıya çevrilecek veya çizilecek bir şey yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="83"/>
+        <location filename="../tasks/pipeline_view.py" line="84"/>
         <source>The notes come from the separated tracks</source>
         <translation>Notalar ayrılan pistlerden geliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>Each instrument is transcribed from its own track with the engine that suits it</source>
         <translation>Her enstrüman kendi pistinden, ona uygun motorla transkribe edilir</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="87"/>
+        <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>The notes come from the whole audio</source>
         <translation>Notalar tüm sesten geliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>The piano plays alone in this recording, so it is transcribed from the original audio, which gives the same notes or better</source>
         <translation>Bu kayıtta piyano tek başına çalıyor, bu yüzden aynı ya da daha iyi notaları veren orijinal sesten transkribe edilir</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The separated piano is in Discarded</source>
         <translation>Ayrılmış piyano Atılanlar&apos;da</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Bu kayıtta yazıya çevrilecek piyano yok. Pist varsa Pistler panelinden kurtarın</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>This work has no audio to separate</source>
         <translation>Bu eserde ayrıştırılacak ses yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>Only works with a recording can be separated</source>
         <translation>Yalnızca kaydı olan eserler ayrıştırılabilir</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="98"/>
+        <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Diğer enstrümanlar pisti Atılanlar&apos;da</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Bu kayıtta ayrıştırılacak başka enstrüman yok. Varsa pisti Pistler panelinden kurtarın</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="102"/>
+        <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>The vocals track is in Discarded</source>
         <translation>Vokal pisti Atılanlar&apos;da</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Bu kayıtta vokal yok. Varsa pisti Pistler panelinden kurtarın</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>The drums are not split into pieces</source>
         <translation>Bateri parçalara ayrılmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Bateri pisti Atılanlar&apos;da, orkestra perküsyonu içeriyor veya Pistler panelinde yanıtınızı bekliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>This work has no lead vocals track</source>
         <translation>Bu eserde ana vokal pisti yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Ana vokali almak için önce ana ve geri vokalleri ayrıştırın</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>No separated track has sound</source>
         <translation>Hiçbir ayrılmış pistte ses yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Bu kaydın ayrılmış pistlerinde okunacak nota yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="116"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>The lead vocals are silent</source>
         <translation>Ana vokal sessiz</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Bu kayıtta yazıya çevrilecek söz yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>The notes come from the MIDI file</source>
         <translation>Notalar MIDI dosyasından geliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Bir MIDI eserinin notaları zaten var: yazıya çevrilecek bir şey yok</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>by verse</source>
         <translation>dizeye göre</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="126"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Bu dil için özgür lisanslı bir sözcük zamanlama modeli yok: sözler her sözcüğün zamanı olmadan Whisper&apos;ın dize zamanlarını izler</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Needs {steps} first</source>
         <translation>Önce {steps} gerekir</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="138"/>
+        <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>{files} dosyalarının yerine geçer. Önce bir kopyası Transcription/backups içine gider.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="141"/>
+        <location filename="../tasks/pipeline_view.py" line="142"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} kaynaktan, kopya almadan yeniden yapılır.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="143"/>
+        <location filename="../tasks/pipeline_view.py" line="144"/>
         <source>There is nothing to replace.</source>
         <translation>Değiştirilecek bir şey yok.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="163"/>
+        <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>Done {when}</source>
         <translation>Bitti {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="166"/>
+        <location filename="../tasks/pipeline_view.py" line="167"/>
         <source>in {duration}</source>
         <translation>{duration} içinde</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="168"/>
+        <location filename="../tasks/pipeline_view.py" line="169"/>
         <source>from the {source} notes</source>
         <translation>{source} notalarından</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="176"/>
+        <location filename="../tasks/pipeline_view.py" line="177"/>
         <source>Cancelling...</source>
         <translation>İptal ediliyor...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="178"/>
+        <location filename="../tasks/pipeline_view.py" line="179"/>
         <source>Running</source>
         <translation>Çalışıyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="180"/>
+        <location filename="../tasks/pipeline_view.py" line="181"/>
         <source>Running {percent}</source>
         <translation>Çalışıyor {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="193"/>
+        <location filename="../tasks/pipeline_view.py" line="194"/>
         <source>Failed: {error}</source>
         <translation>Başarısız: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="194"/>
+        <location filename="../tasks/pipeline_view.py" line="195"/>
         <source>Failed</source>
         <translation>Başarısız</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="225"/>
-        <location filename="../tasks/pipeline_view.py" line="382"/>
-        <location filename="../tasks/pipeline_view.py" line="482"/>
+        <location filename="../tasks/pipeline_view.py" line="226"/>
+        <location filename="../tasks/pipeline_view.py" line="383"/>
+        <location filename="../tasks/pipeline_view.py" line="483"/>
         <source>Run</source>
         <translation>Çalıştır</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="228"/>
+        <location filename="../tasks/pipeline_view.py" line="229"/>
         <source>Show what the last run did</source>
         <translation>Son çalıştırmanın ne yaptığını göster</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="245"/>
+        <location filename="../tasks/pipeline_view.py" line="246"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Bu adımı CPU&apos;da çalıştır (daha yavaş)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="247"/>
+        <location filename="../tasks/pipeline_view.py" line="248"/>
         <source>Use Fast quality and retry</source>
         <translation>Hızlı kaliteyi kullan ve yeniden dene</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="268"/>
+        <location filename="../tasks/pipeline_view.py" line="269"/>
         <source>This step has not run since the app opened.</source>
         <translation>Bu adım uygulama açıldığından beri çalışmadı.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="284"/>
+        <location filename="../tasks/pipeline_view.py" line="285"/>
         <source>Keep</source>
         <translation>Koru</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="285"/>
-        <location filename="../tasks/pipeline_view.py" line="378"/>
-        <location filename="../tasks/pipeline_view.py" line="477"/>
+        <location filename="../tasks/pipeline_view.py" line="286"/>
+        <location filename="../tasks/pipeline_view.py" line="379"/>
+        <location filename="../tasks/pipeline_view.py" line="478"/>
         <source>Redo</source>
         <translation>Yeniden yap</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="378"/>
-        <location filename="../tasks/pipeline_view.py" line="482"/>
+        <location filename="../tasks/pipeline_view.py" line="379"/>
+        <location filename="../tasks/pipeline_view.py" line="483"/>
         <source>Run...</source>
         <translation>Çalıştır...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="379"/>
-        <location filename="../tasks/pipeline_view.py" line="474"/>
+        <location filename="../tasks/pipeline_view.py" line="380"/>
+        <location filename="../tasks/pipeline_view.py" line="475"/>
         <source>Retry</source>
         <translation>Yeniden dene</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="379"/>
-        <location filename="../tasks/pipeline_view.py" line="467"/>
+        <location filename="../tasks/pipeline_view.py" line="380"/>
+        <location filename="../tasks/pipeline_view.py" line="468"/>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="424"/>
+        <location filename="../tasks/pipeline_view.py" line="425"/>
         <source>Queued</source>
         <translation>Sırada</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="448"/>
+        <location filename="../tasks/pipeline_view.py" line="449"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Eski: söz dili değişti</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="451"/>
+        <location filename="../tasks/pipeline_view.py" line="452"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Eski: {file} sonradan değişti</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="455"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>Not run</source>
         <translation>Çalıştırılmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="491"/>
+        <location filename="../tasks/pipeline_view.py" line="492"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Yeniden çalıştırır; neyin değiştirileceğini önce siz onaylarsınız</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="540"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Steps of this work</source>
         <translation>Bu eserin adımları</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="544"/>
+        <location filename="../tasks/pipeline_view.py" line="545"/>
         <source>Show progress</source>
         <translation>İlerlemeyi göster</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="585"/>
+        <location filename="../tasks/pipeline_view.py" line="586"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Adımlarını burada görmek için bir eser açın veya kütüphanede bir eser için &quot;Adımları göster&quot;i seçin.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="638"/>
+        <location filename="../tasks/pipeline_view.py" line="639"/>
         <source>The work does not say where its video came from</source>
         <translation>Eser, videosunun nereden geldiğini söylemiyor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="645"/>
+        <location filename="../tasks/pipeline_view.py" line="646"/>
         <source>Runs in order: {steps}</source>
         <translation>Sırayla çalışır: {steps}</translation>
     </message>
@@ -7853,62 +7893,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="281"/>
+        <location filename="../work/panels.py" line="275"/>
         <source>Starting speed</source>
         <translation>Başlangıç hızı</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="282"/>
+        <location filename="../work/panels.py" line="276"/>
         <source>Increase each time</source>
         <translation>Her seferinde artış</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="283"/>
+        <location filename="../work/panels.py" line="277"/>
         <source>Repetitions per step</source>
         <translation>Adım başına tekrar</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="288"/>
+        <location filename="../work/panels.py" line="282"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>AŞAMALI ÇALIŞMA</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="290"/>
+        <location filename="../work/panels.py" line="284"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>Hız, döngünün her N geçişinde bir adım artar ve 100 %&apos;e ulaşana kadar sürer.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="328"/>
+        <location filename="../work/panels.py" line="318"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>Önce bir A-B döngüsü belirleyin (L tuşu, iki kez) veya kayıtlı birini seçin.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="322"/>
         <source>Stop practice  (P)</source>
         <translation>Çalışmayı durdur  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="322"/>
         <source>Start practice  (P)</source>
         <translation>Çalışmayı başlat  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="336"/>
+        <location filename="../work/panels.py" line="326"/>
         <source>Ready to start.</source>
         <translation>Başlamaya hazır.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="337"/>
+        <location filename="../work/panels.py" line="327"/>
         <source>Set an A-B loop {keys} and start.</source>
         <translation>Bir A-B döngüsü belirleyin {keys} ve başlayın.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="340"/>
+        <location filename="../work/panels.py" line="330"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>Çalışma bitti: tüm tekrarları 100 %&apos;de tamamladınız.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="342"/>
+        <location filename="../work/panels.py" line="332"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>Hız %{speed}  ·  tekrar {current} / {total}</translation>
     </message>
@@ -8157,7 +8197,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="640"/>
+        <location filename="../ui/gpu.py" line="657"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>Bu görüntüleyici çizilemedi. Yeniden denemek için bölümü veya görüntüleyiciyi değiştirin.</translation>
     </message>
@@ -8334,17 +8374,17 @@
         <translation>Dışa aktarılacak yazıya çevrilmiş nota henüz yok.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="198"/>
+        <location filename="../work/score_actions.py" line="199"/>
         <source>Export score</source>
         <translation>Partisyonu dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="206"/>
+        <location filename="../work/score_actions.py" line="207"/>
         <source>Could not export the score: {error}</source>
         <translation>Partisyon dışa aktarılamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="209"/>
+        <location filename="../work/score_actions.py" line="210"/>
         <source>Score exported to {path}.</source>
         <translation>Partisyon {path} konumuna dışa aktarıldı.</translation>
     </message>
@@ -8633,52 +8673,67 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="58"/>
+        <location filename="../dialogs/settings_dialog.py" line="59"/>
         <source>Automatic (GPU if available)</source>
         <translation>Otomatik (varsa GPU)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="59"/>
+        <location filename="../dialogs/settings_dialog.py" line="60"/>
         <source>CPU only</source>
         <translation>Yalnızca CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="67"/>
+        <location filename="../dialogs/settings_dialog.py" line="63"/>
+        <source>Fast</source>
+        <translation>Hızlı</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="64"/>
+        <source>Balanced</source>
+        <translation>Dengeli</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="65"/>
+        <source>Maximum</source>
+        <translation>Azami</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Standard</source>
         <translation>Standart</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="68"/>
+        <location filename="../dialogs/settings_dialog.py" line="69"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Renk körlüğü (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="71"/>
+        <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Follow the system</source>
         <translation>Sistemi izle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="72"/>
+        <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>Dark</source>
         <translation>Koyu</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="73"/>
+        <location filename="../dialogs/settings_dialog.py" line="74"/>
         <source>Light</source>
         <translation>Açık</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="76"/>
+        <location filename="../dialogs/settings_dialog.py" line="77"/>
         <source>Automatic (based on the machine)</source>
         <translation>Otomatik (makineye göre)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="78"/>
         <source>Manual</source>
         <translation>Elle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="95"/>
+        <location filename="../dialogs/settings_dialog.py" line="102"/>
         <source>Best available</source>
         <translation>Mevcut en iyisi</translation>
     </message>
@@ -8703,32 +8758,17 @@
         <translation>Videonun altında</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="62"/>
-        <source>Fast (1 pass)</source>
-        <translation>Hızlı (1 geçiş)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="63"/>
-        <source>Balanced (2 passes)</source>
-        <translation>Dengeli (2 geçiş)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="64"/>
-        <source>Maximum (the models&apos; own passes)</source>
-        <translation>En yüksek (modellerin kendi geçişleri)</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="80"/>
+        <location filename="../dialogs/settings_dialog.py" line="81"/>
         <source>Automatic</source>
         <translation>Otomatik</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
+        <location filename="../dialogs/settings_dialog.py" line="82"/>
         <source>Notify only</source>
         <translation>Yalnızca bildir</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="82"/>
+        <location filename="../dialogs/settings_dialog.py" line="83"/>
         <source>Off</source>
         <translation>Kapalı</translation>
     </message>
@@ -8736,133 +8776,218 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="109"/>
-        <location filename="../dialogs/settings_dialog.py" line="148"/>
+        <location filename="../dialogs/settings_dialog.py" line="116"/>
+        <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="112"/>
+        <location filename="../dialogs/settings_dialog.py" line="122"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="133"/>
+        <location filename="../dialogs/settings_dialog.py" line="136"/>
         <source>Transcription processor</source>
         <translation>Yazıya çevirme işlemcisi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="152"/>
+        <location filename="../dialogs/settings_dialog.py" line="155"/>
         <source>GENERAL</source>
         <translation>GENEL</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="154"/>
+        <location filename="../dialogs/settings_dialog.py" line="157"/>
         <source>Language</source>
         <translation>Dil</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="154"/>
+        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <source>The language of the menus and messages. System follows your computer.</source>
+        <translation>Menülerin ve iletilerin dili. Sistem bilgisayarınızı izler.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="155"/>
+        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <source>Light or dark look. Follow the system switches along with your computer.</source>
+        <translation>Açık veya koyu görünüm. Sistemi izle, bilgisayarınızla birlikte değişir.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>Colors</source>
         <translation>Renkler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="155"/>
+        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
+        <translation>Ellerin, pistlerin ve enstrümanların renkleri. Renk körlüğü, bunları kolay ayırt edilir tutar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <source>High contrast</source>
+        <translation>Yüksek karşıtlık</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
+        <translation>Az gören kullanıcılar için daha belirgin metin, çizgi ve odak çerçeveleri. Her renkle çalışır.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="165"/>
         <source>Updates</source>
         <translation>Güncellemeler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="156"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <source>How the app finds out about new versions.</source>
+        <translation>Uygulamanın yeni sürümleri nasıl öğrendiği.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>LIBRARY</source>
         <translation>KÜTÜPHANE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="169"/>
         <source>Library folder</source>
         <translation>Kütüphane klasörü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="170"/>
         <source>NOTES AND VIEW</source>
         <translation>NOTALAR VE GÖRÜNÜM</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="172"/>
         <source>Default notes source</source>
         <translation>Varsayılan nota kaynağı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <source>Which notes the viewers show first when a work has several versions.</source>
+        <translation>Bir eserin birden çok sürümü olduğunda görüntüleyicilerin önce hangi notaları gösterdiği.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="174"/>
         <source>Falling notes lookahead</source>
         <translation>Düşen notaların önceden görülmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
+        <translation>Düşen nota görünümünün kaç saniyelik gelecek nota gösterdiği. Değiştirdiğinizde her eser kendi değerini hatırlar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="177"/>
         <source>Keyboard in fullscreen</source>
         <translation>Tam ekranda klavye</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <source>Where the piano keyboard goes when the video fills the screen.</source>
+        <translation>Video ekranı kapladığında piyano klavyesinin gittiği yer.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="179"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>YAZIYA ÇEVİRME VE İŞLER</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="170"/>
+        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <source>Use the graphics card when there is one, or always the processor.</source>
+        <translation>Varsa ekran kartını kullan, yoksa her zaman işlemciyi.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="184"/>
+        <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
+        <translation>Daha fazla geçiş enstrümanları daha temiz ayırır ama daha uzun sürer: Hızlı 1, Dengeli 2, Azami ise her modelin yaptığı kadar geçiş yapar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="187"/>
+        <source>The most processor threads the engines use. All lets each one decide.</source>
+        <translation>Motorların kullandığı en fazla işlemci iş parçacığı sayısı. Tümü her birinin kendisinin karar vermesine izin verir.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="189"/>
+        <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
+        <translation>Otomatik, bu bilgisayarın kaldırabildiği kadar işi aynı anda çalıştırır. Elle aşağıdaki sayıları kullanır.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="192"/>
+        <source>Heavy jobs (the AI models) that may run at the same time.</source>
+        <translation>Aynı anda çalışabilecek ağır işler (yapay zekâ modelleri).</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="194"/>
+        <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
+        <translation>Aynı anda çalışabilecek daha hafif işler (dönüştürme ve çözümleme).</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="196"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>ENSTRÜMAN SESLERİ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="346"/>
+        <location filename="../dialogs/settings_dialog.py" line="202"/>
+        <source>The microphone the tuner and My voice listen to.</source>
+        <translation>Akort aletinin ve Sesim&apos;in dinlediği mikrofon.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="204"/>
+        <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
+        <translation>Sesin mikrofondan geri gelmesinin ne kadar sürdüğü; böylece çaldığınız şey hizalı kalır.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="363"/>
+        <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
+        <translation>Az gören kullanıcılar için tüm arayüzün karşıtlığını artırır: arka plana karşı en az 7:1 metin ve çizgiler, daha kalın odak çerçeveleri ve çerçeveli notalar. Renk körlüğü paletiyle birleşir.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="449"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Düzenli bir tıklamayla birlikte bir tuşla ya da mikrofonla vurun; medyan kayma kullanılır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="199"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MİKROFON VE GECİKME</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>Microphone (input)</source>
         <translation>Mikrofon (giriş)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="176"/>
+        <location filename="../dialogs/settings_dialog.py" line="203"/>
         <source>Input latency</source>
         <translation>Giriş gecikmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="177"/>
-        <source>Lookahead is how many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
-        <translation>Önceden görme, düşen görünümün gelecek notaların kaç saniyesini göstereceğidir. Değiştirdiğinizde her eser kendisininkini hatırlar.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="239"/>
+        <location filename="../dialogs/settings_dialog.py" line="335"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Açık veya koyu arayüz. Sistemi izle, işletim sisteminin açık veya koyu kipiyle birlikte değişir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="255"/>
+        <location filename="../dialogs/settings_dialog.py" line="348"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Ellerin, pistlerin ve enstrümanların renkleri. Renk körlüğü paleti (Okabe-Ito) protanopi, döteranopi ve tritanopide de ayırt edilebilir kalır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="292"/>
+        <location filename="../dialogs/settings_dialog.py" line="395"/>
         <source>Choose...</source>
         <translation>Seç...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="304"/>
+        <location filename="../dialogs/settings_dialog.py" line="407"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>ZAPADA_LIBRARY_DIR ortam değişkeniyle belirlenir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="316"/>
+        <location filename="../dialogs/settings_dialog.py" line="419"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -8871,113 +8996,113 @@ Hızlı eserler: {quick}
 Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="338"/>
+        <location filename="../dialogs/settings_dialog.py" line="441"/>
         <source>Calibrate</source>
         <translation>Kalibre et</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="345"/>
+        <location filename="../dialogs/settings_dialog.py" line="448"/>
         <source>Calibrate by tapping...</source>
         <translation>Dokunarak kalibre et...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="353"/>
+        <location filename="../dialogs/settings_dialog.py" line="456"/>
         <source>not calibrated</source>
         <translation>kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="358"/>
+        <location filename="../dialogs/settings_dialog.py" line="461"/>
         <source>System default</source>
         <translation>Sistem varsayılanı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="369"/>
+        <location filename="../dialogs/settings_dialog.py" line="472"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Akort aletinin dinlediği mikrofon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="370"/>
+        <location filename="../dialogs/settings_dialog.py" line="473"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Hoparlörlerden birkaç tıklama çalar ve mikrofondan geri dönmelerinin ne kadar sürdüğünü ölçer.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="375"/>
+        <location filename="../dialogs/settings_dialog.py" line="478"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="377"/>
+        <location filename="../dialogs/settings_dialog.py" line="480"/>
         <source>Not calibrated</source>
         <translation>Kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="390"/>
+        <location filename="../dialogs/settings_dialog.py" line="493"/>
         <source>Measuring...</source>
         <translation>Ölçülüyor...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="445"/>
+        <location filename="../dialogs/settings_dialog.py" line="548"/>
         <source>Parallel jobs</source>
         <translation>Paralel işler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="457"/>
+        <location filename="../dialogs/settings_dialog.py" line="559"/>
         <source>AI jobs at once (manual)</source>
         <translation>Aynı anda yapay zekâ işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="459"/>
+        <location filename="../dialogs/settings_dialog.py" line="561"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Aynı anda CPU işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="511"/>
+        <location filename="../dialogs/settings_dialog.py" line="622"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Otomatik, bu makinenin boş GPU belleği, RAM&apos;i ve çekirdekleri izin verdikçe aynı anda daha fazla iş başlatır ve diğer programların kullandığına dokunmaz. Elle, aşağıdaki sabit sayıları kullanır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="516"/>
+        <location filename="../dialogs/settings_dialog.py" line="627"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Bu kurulum için ZAPADA_NO_UPDATE_CHECK değişkeniyle kapatıldı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="522"/>
+        <location filename="../dialogs/settings_dialog.py" line="633"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Yazıya çevirme, vuruş izleme, ayrıştırma ve sözler varsa GPU&apos;yu kullanır (NVIDIA, AMD, Intel veya Apple). Yalnızca CPU daha yavaştır ama her bilgisayarda çalışır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="470"/>
+        <location filename="../dialogs/settings_dialog.py" line="572"/>
         <source>Separation quality</source>
         <translation>Ayırma kalitesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="367"/>
+        <location filename="../dialogs/settings_dialog.py" line="470"/>
         <source>{device} (not connected)</source>
         <translation>{device} (bağlı değil)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="479"/>
-        <location filename="../dialogs/settings_dialog.py" line="485"/>
+        <location filename="../dialogs/settings_dialog.py" line="585"/>
+        <location filename="../dialogs/settings_dialog.py" line="591"/>
         <source>All</source>
         <translation>Tümü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="482"/>
+        <location filename="../dialogs/settings_dialog.py" line="587"/>
         <source>CPU threads for the engines</source>
         <translation>Motorlar için CPU iş parçacıkları</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="488"/>
+        <location filename="../dialogs/settings_dialog.py" line="599"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Ayırma modellerinin sesin üzerinden kaç geçiş yaptığı. En yüksek en titiz ve en yavaş olandır; Hızlı tek geçiş yapar, bu da ekran kartı olmayan bir bilgisayarda birkaç kat daha hızlıdır. Her eser her durumda tamamen ayrılır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="494"/>
+        <location filename="../dialogs/settings_dialog.py" line="605"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Motorların kullanabileceği en fazla işlemci iş parçacığı sayısı; böylece onlar çalışırken bilgisayar kullanılabilir kalır. Tümü, her motorun bu makineye uygun olanı seçmesine izin verir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="517"/>
+        <location filename="../dialogs/settings_dialog.py" line="628"/>
         <source>Once a day the installed app asks the project&apos;s GitHub page for the latest release. Automatic downloads it in the background and installs it when you restart or quit; Notify only just tells you; Off never asks. Nothing about you or your works is sent.</source>
         <translation>Yüklü uygulama günde bir kez projenin GitHub sayfasına en son sürümü sorar. Otomatik, onu arka planda indirir ve yeniden başlatırken veya kapatırken kurar; Yalnızca bildir sadece haber verir; Kapalı hiç sormaz. Sizin veya eserlerinizle ilgili hiçbir şey gönderilmez.</translation>
     </message>
@@ -9691,31 +9816,36 @@ Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="290"/>
+        <source>High contrast</source>
+        <translation>Yüksek karşıtlık</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="292"/>
         <source>Theme: dark, light or follow the system</source>
         <translation>Tema: koyu, açık veya sistemi izle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="292"/>
+        <location filename="../shortcuts.py" line="294"/>
         <source>Keyboard shortcuts</source>
         <translation>Klavye kısayolları</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="294"/>
+        <location filename="../shortcuts.py" line="296"/>
         <source>About Zapada Studio</source>
         <translation>Zapada Studio hakkında</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="296"/>
+        <location filename="../shortcuts.py" line="298"/>
         <source>Report a problem...</source>
         <translation>Sorun bildir...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="298"/>
+        <location filename="../shortcuts.py" line="300"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="313"/>
+        <location filename="../shortcuts.py" line="315"/>
         <source>{first} or {second}</source>
         <translation>{first} veya {second}</translation>
     </message>
@@ -9723,7 +9853,7 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../work/sidebar.py" line="43"/>
+        <location filename="../work/sidebar.py" line="44"/>
         <source>Hide the sidebar</source>
         <translation>Kenar çubuğunu gizle</translation>
     </message>
@@ -9872,7 +10002,7 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="462"/>
+        <location filename="../ui/controls.py" line="468"/>
         <source>Back to 100%</source>
         <translation>100 %&apos;e dön</translation>
     </message>
@@ -9933,17 +10063,17 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="164"/>
+        <location filename="../work/stage_slots.py" line="170"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Bu eserin bölümleri okunamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="493"/>
+        <location filename="../work/stage_slots.py" line="499"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} zaten yazıya çevriliyor: İşler panelinden izleyin</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="501"/>
+        <location filename="../work/stage_slots.py" line="507"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>{part} yazıya çevriliyor: İşler panelinden izleyin</translation>
     </message>
@@ -9951,39 +10081,44 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="47"/>
+        <location filename="../startup.py" line="49"/>
         <source>Loading the interface</source>
         <translation>Arayüz yükleniyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="48"/>
+        <location filename="../startup.py" line="50"/>
         <source>Reading your settings</source>
         <translation>Ayarlarınız okunuyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="51"/>
         <source>Preparing the background workers</source>
         <translation>Arka plan işlemleri hazırlanıyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="52"/>
         <source>Building the main window</source>
         <translation>Ana pencere oluşturuluyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="53"/>
         <source>Preparing the practice area</source>
         <translation>Çalışma alanı hazırlanıyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="54"/>
         <source>Opening your library</source>
         <translation>Kitaplığınız açılıyor</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="55"/>
         <source>Applying the theme</source>
         <translation>Tema uygulanıyor</translation>
+    </message>
+    <message>
+        <location filename="../startup.py" line="229"/>
+        <source>by %1</source>
+        <translation>%1 tarafından</translation>
     </message>
 </context>
 <context>
@@ -11128,7 +11263,7 @@ Yeniden denemek için tıklayın.</translation>
 <context>
     <name>TracksPanel</name>
     <message>
-        <location filename="../mixer/click_strip.py" line="34"/>
+        <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="119"/>
         <location filename="../mixer/multitrack_view.py" line="126"/>
         <location filename="../mixer/tracks_panel.py" line="198"/>
@@ -11137,7 +11272,7 @@ Yeniden denemek için tıklayın.</translation>
         <translation>M</translation>
     </message>
     <message>
-        <location filename="../mixer/click_strip.py" line="55"/>
+        <location filename="../mixer/click_strip.py" line="56"/>
         <location filename="../mixer/mixer_dock.py" line="185"/>
         <location filename="../mixer/mixer_dock.py" line="187"/>
         <location filename="../mixer/mixer_dock.py" line="189"/>
@@ -11198,179 +11333,179 @@ Yeniden denemek için tıklayın.</translation>
         <translation>Yalnızca partim</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="374"/>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="371"/>
+        <location filename="../mixer/tracks_panel.py" line="635"/>
         <source>Optimize</source>
         <translation>İyileştir</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="415"/>
+        <location filename="../mixer/tracks_panel.py" line="412"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Eşlik&apos;i açar: partiniz sizin çalabilmeniz için kısılır</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="416"/>
+        <location filename="../mixer/tracks_panel.py" line="413"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Yalnızca partiniz duyulur, öğrenmeniz için</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="530"/>
-        <location filename="../mixer/tracks_panel.py" line="531"/>
+        <location filename="../mixer/tracks_panel.py" line="527"/>
+        <location filename="../mixer/tracks_panel.py" line="528"/>
         <source>Confirm: it is {name}</source>
         <translation>Onayla: bu {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="534"/>
+        <location filename="../mixer/tracks_panel.py" line="531"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Kaldır: {track} içinde bırak</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="535"/>
+        <location filename="../mixer/tracks_panel.py" line="532"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>{name} öğesini kaldır: {track} içinde bırak</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="539"/>
+        <location filename="../mixer/tracks_panel.py" line="536"/>
         <source>Return {name} to Other</source>
         <translation>{name} öğesini Diğer&apos;e geri ver</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="542"/>
+        <location filename="../mixer/tracks_panel.py" line="539"/>
         <source>Add {name} back to {track}</source>
         <translation>{name} öğesini {track} içine geri ekle</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="556"/>
+        <location filename="../mixer/tracks_panel.py" line="553"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: bu {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="559"/>
+        <location filename="../mixer/tracks_panel.py" line="556"/>
         <source>Recover {name}</source>
         <translation>{name} öğesini kurtar</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="582"/>
+        <location filename="../mixer/tracks_panel.py" line="579"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Geçerli miksi, hızı ve perdeyi bir dosyaya işler ve o dosyayı çalar: çalma takılıyorsa kullanın</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="588"/>
+        <location filename="../mixer/tracks_panel.py" line="585"/>
         <source>Low guide, {percent} %</source>
         <translation>Kısık kılavuz, %{percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="590"/>
+        <location filename="../mixer/tracks_panel.py" line="587"/>
         <source>Muted: you play it</source>
         <translation>Sessiz: siz çalıyorsunuz</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="594"/>
+        <location filename="../mixer/tracks_panel.py" line="591"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n parça</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="596"/>
+        <location filename="../mixer/tracks_panel.py" line="593"/>
         <source>Lead and backing</source>
         <translation>Ana ve geri</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="599"/>
-        <location filename="../mixer/tracks_panel.py" line="618"/>
+        <location filename="../mixer/tracks_panel.py" line="596"/>
+        <location filename="../mixer/tracks_panel.py" line="615"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n enstrüman</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="602"/>
+        <location filename="../mixer/tracks_panel.py" line="599"/>
         <source>{gain} dB from Other</source>
         <translation>Diğer&apos;den {gain} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="606"/>
+        <location filename="../mixer/tracks_panel.py" line="603"/>
         <source>Notes ready</source>
         <translation>Notalar hazır</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="614"/>
+        <location filename="../mixer/tracks_panel.py" line="611"/>
         <source>Doubtful: see below</source>
         <translation>Kuşkulu: aşağıya bakın</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="616"/>
+        <location filename="../mixer/tracks_panel.py" line="613"/>
         <source>Not confirmed</source>
         <translation>Onaylanmadı</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="620"/>
+        <location filename="../mixer/tracks_panel.py" line="617"/>
         <source>Recovered by you</source>
         <translation>Sizin kurtardığınız</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="622"/>
+        <location filename="../mixer/tracks_panel.py" line="619"/>
         <source>Also in {tracks}</source>
         <translation>Ayrıca {tracks} içinde</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="628"/>
+        <location filename="../mixer/tracks_panel.py" line="625"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Notası olan her parti MIDI&apos;sini enstrümanının sesiyle çalar. Her partinin M, S ve ses düzeyi kendi şeridindedir.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="631"/>
+        <location filename="../mixer/tracks_panel.py" line="628"/>
         <source>Playing the original recording</source>
         <translation>Özgün kayıt çalıyor</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="630"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Pistlerin miksi çalıyor. Her pistin M, S ve ses düzeyi kendi şeridindedir.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="633"/>
         <source>Playing the mix of the tracks</source>
         <translation>Pistlerin miksi çalıyor</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="639"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Canlı karıştırılıyor. Çalma takılırsa İyileştir işlenmiş bir dosya çalar.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="640"/>
+        <location filename="../mixer/tracks_panel.py" line="637"/>
         <source>Optimizing...</source>
         <translation>İyileştiriliyor...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="640"/>
+        <location filename="../mixer/tracks_panel.py" line="637"/>
         <source>Rendering the mix to a file.</source>
         <translation>Miks bir dosyaya işleniyor.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="641"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Optimized</source>
         <translation>İyileştirildi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="641"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>İşlenmiş dosya çalıyor: işlemci dinleniyor.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="642"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Optimize again</source>
         <translation>Yeniden iyileştir</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="642"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Mixing live.</source>
         <translation>Canlı karıştırılıyor.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="647"/>
+        <location filename="../mixer/tracks_panel.py" line="644"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Miks, hız veya perde değişti: iyileştirilmiş dosya artık uyuşmuyor ve pistler yeniden canlı karıştırılıyor.</translation>
     </message>
@@ -11986,187 +12121,187 @@ Yeniden denemek için tıklayın.</translation>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="410"/>
+        <location filename="../work/panels.py" line="400"/>
         <source>STEPS</source>
         <translation>ADIMLAR</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="413"/>
+        <location filename="../work/panels.py" line="403"/>
         <source>SINGLE STEPS</source>
         <translation>TEK ADIMLAR</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="420"/>
+        <location filename="../work/panels.py" line="410"/>
         <source>Separate instruments</source>
         <translation>Enstrümanları ayrıştır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="421"/>
+        <location filename="../work/panels.py" line="411"/>
         <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
         <translation>Vokali, bateriyi, bası, gitarı, piyanoyu ve diğer enstrümanları kendi pistlerine ayırır ve her birini ona uygun motorla yazıya çevirir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="429"/>
+        <location filename="../work/panels.py" line="419"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>Bu kayıtta tek bir enstrüman çalıyor: notaları orijinal sesten, ona uygun motorla transkribe edilir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="441"/>
+        <location filename="../work/panels.py" line="431"/>
         <source>SCORE</source>
         <translation>PARTİSYON</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="442"/>
+        <location filename="../work/panels.py" line="432"/>
         <source>Import score...</source>
         <translation>Partisyonu içe aktar...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="443"/>
+        <location filename="../work/panels.py" line="433"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Basılı veya taranmış bir partisyonu (PDF veya görüntü) optik tanımayla ya da dijital bir partisyonu (MusicXML, MuseScore, MEI, ABC, Humdrum) MusicXML ve MIDI olarak okur</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="447"/>
+        <location filename="../work/panels.py" line="437"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="448"/>
+        <location filename="../work/panels.py" line="438"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Bu partisyonun çalma temposunu (dakikadaki vuruş) değiştirir ve notaları ile sesi yeniden işler</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="452"/>
+        <location filename="../work/panels.py" line="442"/>
         <source>Convert to project...</source>
         <translation>Projeye dönüştür...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="457"/>
+        <location filename="../work/panels.py" line="447"/>
         <source>HARMONY</source>
         <translation>ARMONİ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="460"/>
+        <location filename="../work/panels.py" line="450"/>
         <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
         <translation>Şarkının akorlarını GPU kullanmadan sesten algılar. Çok kanallı cetvelin akor satırında ve akor çizelgesinde görünürler</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="463"/>
+        <location filename="../work/panels.py" line="453"/>
         <source>Find the sections</source>
         <translation>Bölümleri bul</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="464"/>
+        <location filename="../work/panels.py" line="454"/>
         <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
         <translation>Şarkının kıtalarını, nakaratlarını ve diğer bölümlerini bulur ve akorlardan ve sözlerden adlandırır</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="467"/>
+        <location filename="../work/panels.py" line="457"/>
         <source>Chord sheet...</source>
         <translation>Akor çizelgesi...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="468"/>
+        <location filename="../work/panels.py" line="458"/>
         <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
         <translation>Akorlar ve sözler okumak, yazdırmak veya dışa aktarmak için bir sayfada  (Ctrl+Shift+C)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="473"/>
+        <location filename="../work/panels.py" line="463"/>
         <source>EXPORT</source>
         <translation>DIŞA AKTAR</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Video...</source>
         <translation>Video...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="476"/>
+        <location filename="../work/panels.py" line="466"/>
         <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
         <translation>Görüntüleyicilerle ve geçerli miks, hız ve aktarmayla bir MP4 video yapar, örneğin enstrümanınız olmadan bir karaoke</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="469"/>
         <source>Audio...</source>
         <translation>Ses...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="480"/>
+        <location filename="../work/panels.py" line="470"/>
         <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
         <translation>Geçerli miksi ve/veya ayrılmış pistleri geçerli hız ve aktarmayla WAV, FLAC veya MP3 dosyaları olarak kaydeder</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="483"/>
+        <location filename="../work/panels.py" line="473"/>
         <source>MIDI...</source>
         <translation>MIDI...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="484"/>
+        <location filename="../work/panels.py" line="474"/>
         <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
         <translation>Notası olan her bölüm için bir pist, ayrıca tempo ve işaretçilerle tek bir MIDI dosyası</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="487"/>
+        <location filename="../work/panels.py" line="477"/>
         <source>MusicXML...</source>
         <translation>MusicXML...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="487"/>
+        <location filename="../work/panels.py" line="477"/>
         <source>The score of all the parts as MusicXML</source>
         <translation>Tüm bölümlerin partisyonu MusicXML olarak</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="489"/>
+        <location filename="../work/panels.py" line="479"/>
         <source>Work package...</source>
         <translation>Eser paketi...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="490"/>
+        <location filename="../work/panels.py" line="480"/>
         <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
         <translation>Bu eseri başka bir Zapada Studio&apos;da açmak için karıştırıcıyı, döngüleri, işaretçileri, notları, notaları, sözleri, akorları ve yapıyı içeren bir .zapada dosyası</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="493"/>
+        <location filename="../work/panels.py" line="483"/>
         <source>Include the audio</source>
         <translation>Sesi dahil et</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="494"/>
+        <location filename="../work/panels.py" line="484"/>
         <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
         <translation>Sesi ve stem&apos;leri pakete dahil eder. Onlar olmadan paket küçüktür ve Zapada Studio içe aktarırken sesi bağlantısından yeniden indirir</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="533"/>
+        <location filename="../work/panels.py" line="523"/>
         <source>Runs in order: {steps}</source>
         <translation>Sırayla çalışır: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="536"/>
+        <location filename="../work/panels.py" line="526"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>Çalıştırılacak başka bir şey yok: eksik adımlar zaten İşler panelinde</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="539"/>
+        <location filename="../work/panels.py" line="529"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Şimdi hiçbir şey çalışamaz: {steps}, çalışamayan bir adımı bekliyor (İşler paneline bakın)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="543"/>
+        <location filename="../work/panels.py" line="533"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>Eksik bir şey yok: bu eserin tüm adımları tamamlandı</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="550"/>
+        <location filename="../work/panels.py" line="540"/>
         <source>Read the chords again</source>
         <translation>Akorları yeniden oku</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="550"/>
+        <location filename="../work/panels.py" line="540"/>
         <source>Read the chords from the audio</source>
         <translation>Akorları sesten oku</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="572"/>
+        <location filename="../work/panels.py" line="562"/>
         <source>Solo instrument: {instrument}</source>
         <translation>Solo enstrüman: {instrument}</translation>
     </message>
@@ -12350,32 +12485,32 @@ Ayrıntılar: {detail}</translation>
         <translation>Video {path} konumuna dışa aktarılıyor: İşler panelinden izleyin</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="109"/>
+        <location filename="../work/work_export.py" line="111"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>Ses {path} konumuna dışa aktarılıyor: İşler panelinden izleyin</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="113"/>
+        <location filename="../work/work_export.py" line="115"/>
         <source>Export MIDI of all the parts</source>
         <translation>Tüm bölümlerin MIDI&apos;sini dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="114"/>
+        <location filename="../work/work_export.py" line="116"/>
         <source>MIDI files (*.mid)</source>
         <translation>MIDI dosyaları (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="123"/>
+        <location filename="../work/work_export.py" line="125"/>
         <source>Export work package</source>
         <translation>Eser paketini dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="124"/>
+        <location filename="../work/work_export.py" line="126"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada eser paketi (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="142"/>
+        <location filename="../work/work_export.py" line="143"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>{path} konumuna dışa aktarılıyor: İşler panelinden izleyin</translation>
     </message>
@@ -12395,7 +12530,7 @@ Ayrıntılar: {detail}</translation>
         <translation>Bölümler kaydedilemedi: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_layout.py" line="95"/>
+        <location filename="../work/work_layout.py" line="96"/>
         <source>Fullscreen keyboard: {placement}</source>
         <translation>Tam ekranda klavye: {placement}</translation>
     </message>
@@ -12450,27 +12585,27 @@ Ayrıntılar: {detail}</translation>
         <translation>Söz dili kaydedilemedi: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="131"/>
+        <location filename="../work/work_lyrics.py" line="130"/>
         <source>Open lyrics file</source>
         <translation>Söz dosyasını aç</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="132"/>
+        <location filename="../work/work_lyrics.py" line="131"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
         <translation>Sözler (*.lrc *.txt);;Tüm dosyalar (*)</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="194"/>
+        <location filename="../work/work_lyrics.py" line="193"/>
         <source>Language of the lyrics</source>
         <translation>Sözlerin dili</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="195"/>
+        <location filename="../work/work_lyrics.py" line="194"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
         <translation>Sözlerin dilini seçin: sözcükler o dilin modeliyle zamanlanır.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="205"/>
+        <location filename="../work/work_lyrics.py" line="204"/>
         <source>Lyrics: {error}</source>
         <translation>Sözler: {error}</translation>
     </message>
@@ -12521,82 +12656,87 @@ Ayrıntılar: {detail}</translation>
         <translation>Notalar: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="244"/>
+        <location filename="../work/work_view.py" line="245"/>
         <source>Tracks</source>
         <translation>Pistler</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="246"/>
         <source>Markers</source>
         <translation>İşaretçiler</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="247"/>
         <source>Annotations</source>
         <translation>Notlar</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="248"/>
         <source>Loops</source>
         <translation>Döngüler</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="248"/>
+        <location filename="../work/work_view.py" line="249"/>
         <source>Practice</source>
         <translation>Çalışma</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="249"/>
+        <location filename="../work/work_view.py" line="250"/>
         <source>Audio</source>
         <translation>Ses</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="250"/>
+        <location filename="../work/work_view.py" line="251"/>
         <source>Work</source>
         <translation>Eser</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="543"/>
+        <location filename="../work/work_view.py" line="544"/>
         <source>Notes of {track} on the stage</source>
         <translation>{track} notaları sahnede</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="779"/>
+        <location filename="../work/work_view.py" line="780"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Kayıtlı görünüm okunamadı: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="856"/>
+        <location filename="../work/work_view.py" line="857"/>
         <source>Could not save the view: {error}</source>
         <translation>Görünüm kaydedilemedi: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="910"/>
-        <source>The audio of this work was not found. Run zapada-studio fetch again.</source>
-        <translation>Bu eserin sesi bulunamadı. zapada-studio fetch komutunu yeniden çalıştırın.</translation>
+        <location filename="../work/work_view.py" line="912"/>
+        <source>The audio of this work is missing. Redo the Import step to get it again.</source>
+        <translation>Bu eserin sesi eksik. Yeniden almak için İçe aktar adımını yinele.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="919"/>
-        <source>The video of this work was not found (proxy {proxy}). Run zapada-studio fetch again.</source>
-        <translation>Bu eserin videosu bulunamadı (vekil {proxy}). zapada-studio fetch komutunu yeniden çalıştırın.</translation>
+        <location filename="../work/work_view.py" line="922"/>
+        <source>The video of this work is missing. Redo the Import step to get it again.</source>
+        <translation>Bu eserin videosu eksik. Yeniden almak için İçe aktar adımını yinele.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="923"/>
+        <location filename="../work/work_view.py" line="933"/>
+        <source>Redo Import</source>
+        <translation>İçe aktarmayı yinele</translation>
+    </message>
+    <message>
+        <location filename="../work/work_view.py" line="940"/>
+        <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
+        <translation>Bu eserin işlenmiş sesi yok: notalar gösteriliyor ama ses yok. Oluşturmayı denemek için dosyayı yeniden içe aktarın.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_view.py" line="925"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Düzenleme vekili eksik: özgün çalınıyor (kare adımları anlık olmaz).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="929"/>
-        <source>This work has no rendered audio: the notes are shown but there is no sound. Install fluidsynth and a General MIDI soundfont, then import the file again.</source>
-        <translation>Bu eserde işlenmiş ses yok: notalar gösteriliyor ama ses yok. fluidsynth ve bir General MIDI soundfont kurun, sonra dosyayı yeniden içe aktarın.</translation>
-    </message>
-    <message>
-        <location filename="../work/work_view.py" line="1113"/>
+        <location filename="../work/work_view.py" line="1125"/>
         <source>Keyboard: full width</source>
         <translation>Klavye: tam genişlik</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1114"/>
+        <location filename="../work/work_view.py" line="1126"/>
         <source>Keyboard: manual alignment</source>
         <translation>Klavye: elle hizalama</translation>
     </message>
