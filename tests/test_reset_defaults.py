@@ -95,7 +95,7 @@ def test_notes_bar_restores_opacity_lookahead_and_view(qtbot):
         right_click(bar.view_mode.button("falling"))
     assert signal.args == ["scroll"] and bar.view_mode.current() == "scroll"
     assert_track(bar.spectrogram_slider, bar.lookahead_slider, bar.view_mode)
-    assert "Spectrogram opacity" in bar.spectrogram_slider.toolTip()
+    assert bar.spectrogram_slider.toolTip().endswith("Right click: reset to 75%")
 
 
 def test_practice_restores_the_three_fields(qtbot):
