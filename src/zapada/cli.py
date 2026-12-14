@@ -138,7 +138,8 @@ COMMANDS: dict[str, Command] = {
         "export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] "
         "[--no-viewers] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] "
         "[--compare C] [--tablature-instrument I] [--play-along-track T] [--background-video] [--start S] [--end S] "
-        f"{EXPORT_MIX_OPTIONS} [--encoder E] [--workers N] [--language L] [--palette P] [--high-contrast] [--karaoke <name>=<value> ...]",
+        f"{EXPORT_MIX_OPTIONS} [--encoder E] [--workers N] [--language L] [--palette P] [--high-contrast] "
+        "[--karaoke <name>=<value> ...]",
         "MP4 video of the viewers with the current mix; --palette picks a color-blind safe palette and --high-contrast "
         "draws thicker outlines (docs/formats.md)", "zapada.app.export.video_export"),
     "export-audio": module_command(
