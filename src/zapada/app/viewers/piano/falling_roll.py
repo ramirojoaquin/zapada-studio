@@ -432,7 +432,7 @@ class FallingRollWidget(FallingRollScene, VisualWidget):
         self._drag_start_y: float | None = None
         self._drag_start_time = 0.0
         self._gesture = PointerGesture()
-        self.setMinimumHeight(120)
+        self.setMinimumHeight(100)
         bind_tooltip(self, lambda: translate(
             "Visualization",
             "Wheel: seek. Ctrl+wheel: change how much of the future is visible. Drag: scrub. "

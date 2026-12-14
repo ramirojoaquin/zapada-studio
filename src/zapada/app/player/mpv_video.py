@@ -136,8 +136,9 @@ class MpvVideoWidget(RhiCanvas):
         self._proc_address_function = mpv.MpvGlGetProcAddressFn(resolve_gl_symbol)
         self._get_integer = None
         self.frame_requested.connect(self.update)
-        # Small 16:9: with the multitrack strip, the split viewer and the jobs panel the window does not grow.
-        self.setMinimumSize(96, 54)
+        # Narrow and without a minimum height: with the multitrack strip, a viewer and the jobs panel open, the splitter
+        # gives the video what is left and the window fits a 1280 x 645 area.
+        self.setMinimumSize(96, 0)
         self.setMouseTracking(True)
         self._click_timer = QTimer(self)
         self._click_timer.setSingleShot(True)
