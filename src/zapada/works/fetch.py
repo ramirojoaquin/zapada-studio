@@ -43,6 +43,7 @@ from zapada.works.media_convert import (
     build_merge_command,
     build_proxy_command,
     build_remux_command,
+    choose_proxy_encoder,
     make_thumbnail,
     probe_media,
     run_ffmpeg_checked,
@@ -74,6 +75,8 @@ DOWNLOAD_DIR_NAME = ".download"
 GROUP_DOWNLOAD = "download"
 GROUP_READ_FILE = "read-file"
 GROUP_PREPARE_VIDEO = "prepare-video"
+# The reason of a skipped proxy step (its text lives in app/tasks/error_messages.py).
+PROXY_SKIPPED_CODE = "proxy-skipped"
 GROUP_READ_SCORE = "read-score"
 # What fetch produces in work.json. Redoing fetch replaces only these and keeps everything else the work gathered
 # afterwards: the title and artist the user edited, its creation date (the library order), its mixer, lyrics
@@ -384,12 +387,7 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     probe_summary = summarize_probe(probe_media(original))
     duration = probe_summary["duration"]
 
-    if should_run(proxy, force):
-        with reporter.step("proxy"), atomic_destination(proxy) as destination:
-            run_ffmpeg_checked(build_proxy_command(original, probe_summary["audio_codec"], destination),
-                               "proxy", duration, reporter, decoded_media="video")
-    else:
-        reporter.skip("proxy")
+    proxy_file = make_proxy(original, proxy, probe_summary, duration, force, reporter)
 
     if original_ready:
         extract_audio_wav(paths, original, duration, force, reporter)
@@ -397,12 +395,38 @@ def fetch_video_work(source: str, local_file: Path | None, paths: WorkPaths, tit
     thumbnail = library.thumbnail_file(paths)
     if should_run(thumbnail, force):
         with reporter.step("thumbnail"):
-            make_thumbnail(proxy, thumbnail, duration)
+            make_thumbnail(proxy_file or original, thumbnail, duration)
     else:
         reporter.skip("thumbnail")
-    save_work_file(paths, identity, probe_summary, proxy, MediaKind.VIDEO, original, force, reporter)
-    if existing_work is not None and not declared_proxy:
+    save_work_file(paths, identity, probe_summary, proxy_file, MediaKind.VIDEO, original, force, reporter)
+    if existing_work is not None and not declared_proxy and proxy_file is not None:
         update_work_document(paths, lambda document: document.update(proxy=str(proxy)))
+
+
+def make_proxy(original: Path, proxy: Path, probe_summary: dict, duration: float | None, force: bool,
+               reporter: ProgressReporter) -> Path | None:
+    """The all-intra proxy, or None if there is none: it only makes the player's frame steps instant, so a computer
+    where no H.264 encoder works skips the step (with its reason) and the work plays the original video."""
+    if not should_run(proxy, force):
+        reporter.skip("proxy")
+        return proxy
+    try:
+        choose_proxy_encoder()
+    except CodedError as error:
+        if error.info.code != "video-encoder-missing":
+            raise
+        logger.warning("No proxy: %s", error)
+        reporter.skip("proxy", ErrorInfo(PROXY_SKIPPED_CODE))
+        return None
+    try:
+        with reporter.step("proxy"), atomic_destination(proxy) as destination:
+            run_ffmpeg_checked(build_proxy_command(original, probe_summary["audio_codec"], destination), "proxy",
+                               duration, reporter, decoded_media="video")
+    except FetchError as error:
+        logger.warning("The proxy could not be made, the work plays the original: %s", error)
+        reporter.skip("proxy", ErrorInfo(PROXY_SKIPPED_CODE, detail=error.info.detail))
+        return None
+    return proxy
 
 
 def skip_steps(reporter: ProgressReporter, skipped: tuple[str, ...]) -> None:

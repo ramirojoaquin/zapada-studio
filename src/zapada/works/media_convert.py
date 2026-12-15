@@ -163,10 +163,15 @@ PROXY_NOMINAL_SIZE = (1280, PROXY_HEIGHT)
 PROXY_NOMINAL_FPS = 30
 
 
+def choose_proxy_encoder() -> str:
+    """The H.264 encoder of the proxy; `video-encoder-missing` if none works here."""
+    return choose_encoder(H264_FORMAT, PROXY_PURPOSE)
+
+
 def proxy_video_arguments() -> list[str]:
     """720p H.264, every frame a key frame (seeks land on any frame): the graphics card's encoder when it works,
     OpenH264 with more bitrate otherwise (`zapada.runtime.video_encoders`)."""
-    encoder = choose_encoder(H264_FORMAT, PROXY_PURPOSE)
+    encoder = choose_proxy_encoder()
     width, height = PROXY_NOMINAL_SIZE
     arguments = encoder_arguments(encoder, width=width, height=height, fps=PROXY_NOMINAL_FPS, purpose=PROXY_PURPOSE)
     return ["-vf", f"scale=-2:{PROXY_HEIGHT}", *arguments, "-pix_fmt", pixel_format(encoder)]

@@ -9,7 +9,7 @@ from mix_work import make_video
 from work_factory import create_work
 
 from zapada import progress
-from zapada.errors import ErrorInfo
+from zapada.errors import CodedError, ErrorInfo
 from zapada.progress import ProgressReporter, parse_line
 from zapada.runtime import video_encoders
 from zapada.works import fetch, media_convert, media_download, media_listing
@@ -512,3 +512,64 @@ def test_a_new_download_clears_what_an_interrupted_one_left(tmp_path):
     folder = fetch.fresh_download_dir(paths)
 
     assert folder == paths.video_dir / ".download" and not folder.exists()
+
+
+def make_encoder_missing(monkeypatch):
+    def missing():
+        raise CodedError("video-encoder-missing", format="H.264")
+
+    monkeypatch.setattr(media_convert, "choose_encoder", lambda video_format, purpose: missing())
+
+
+def test_with_no_video_encoder_fetch_writes_the_work_without_a_proxy_and_skips_the_step_with_its_reason(
+        sample_clip, tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    make_encoder_missing(monkeypatch)
+
+    paths, events = run_fetch(sample_clip, tmp_path / "work")
+
+    work = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    assert work["proxy"] == "" and work["original"] == "Video/original.mkv"
+    skipped = [event for event in events if event["event"] == "skip" and event["step"] == "proxy"]
+    assert [event["error"]["code"] for event in skipped] == ["proxy-skipped"]
+    assert not [event for event in events if event["event"] == "fail"]
+    assert (paths.analysis_dir / "thumb.jpg").is_file() and paths.audio_file.is_file()
+    assert not (tmp_path / "proxies").exists() or not list((tmp_path / "proxies").iterdir())
+
+
+def test_a_proxy_encode_that_fails_does_not_abort_the_fetch(sample_clip, tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+
+    real_run = fetch.run_ffmpeg_checked
+
+    def run_checked(command, step, duration, reporter, decoded_media=""):
+        if step == "proxy":
+            raise FetchError("command-failed", "Error while opening encoder", operation=step, exit_code=234)
+        real_run(command, step, duration, reporter, decoded_media)
+
+    monkeypatch.setattr(fetch, "run_ffmpeg_checked", run_checked)
+
+    paths, events = run_fetch(sample_clip, tmp_path / "work")
+
+    assert json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"] == ""
+    skipped = [event for event in events if event["event"] == "skip" and event["step"] == "proxy"]
+    assert skipped and skipped[0]["error"]["detail"] == "Error while opening encoder"
+    assert not (tmp_path / "proxies").exists() or not list((tmp_path / "proxies").iterdir())
+
+
+def test_retrying_the_import_after_a_skipped_proxy_fills_the_proxy_and_redoes_nothing_else(
+        sample_clip, tmp_path, monkeypatch):
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    with monkeypatch.context() as without_encoder:
+        make_encoder_missing(without_encoder)
+        paths, _ = run_fetch(sample_clip, tmp_path / "work")
+    original = paths.video_dir / "original.mkv"
+    before = (original.stat().st_mtime_ns, paths.audio_file.stat().st_mtime_ns)
+
+    _, events = run_fetch(sample_clip, paths.root)
+
+    proxy = Path(json.loads(paths.work_file.read_text(encoding="utf-8"))["proxy"])
+    assert proxy.is_file() and proxy.parent == tmp_path / "proxies"
+    assert (original.stat().st_mtime_ns, paths.audio_file.stat().st_mtime_ns) == before
+    done = {event["step"] for event in events if event["event"] == "done"}
+    assert "proxy" in done and "remux" not in done and "audio-wav" not in done

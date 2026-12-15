@@ -3241,171 +3241,176 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="188"/>
+        <source>The playback proxy could not be made: playing the original video</source>
+        <translation>无法创建播放代理：将播放原始视频</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>Drawing the video frames failed</source>
         <translation>绘制视频帧失败</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not save the video in {path}</source>
         <translation>无法将视频保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="190"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>请选择混音或至少一条要导出的音轨</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>This work has no track {track}</source>
         <translation>此作品没有音轨 {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The audio format {format} is not supported</source>
         <translation>不支持音频格式 {format}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Could not save the audio in {path}</source>
         <translation>无法将音频保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>速度必须在每分钟 {minimum} 至 {maximum} 拍之间</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>乐谱还没有 MusicXML 文件:{path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>Could not read the score {name}</source>
         <translation>无法读取乐谱 {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>The score {name} has no piano notes</source>
         <translation>乐谱 {name} 中没有钢琴音符</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>The score format {suffix} is not supported</source>
         <translation>不支持乐谱格式 {suffix}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>乐谱导入失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>Could not draw the score {name}</source>
         <translation>无法绘制乐谱 {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>无法生成乐谱 {name} 的缩略图</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>无法编码图像分块 {tile}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>This work has no audio for the track {track}</source>
         <translation>此作品没有音轨 {track} 的音频</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>手部文件 {path} 的版本({version})不受支持</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the hands file {path}</source>
         <translation>无法读取手部文件 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>{path} 中的强拍不是列表</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The tempo map times do not increase</source>
         <translation>速度图的时间没有递增</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>强拍太少,无法建立速度图</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The beats file is missing</source>
         <translation>缺少节拍文件</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>There are too few beats to build the grid</source>
         <translation>节拍太少,无法建立网格</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>The downbeats are missing</source>
         <translation>缺少强拍</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>There are no notes to measure the tempo</source>
         <translation>没有可用来测量速度的音符</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>Could not read the beats file {path}</source>
         <translation>无法读取节拍文件 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>此作品没有可用来查找节拍的音频:{path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>No beat was found in the audio of this work</source>
         <translation>在此作品的音频中未找到节拍</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not read the notes {path}</source>
         <translation>无法读取音符 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>No notes file was found in {directory}</source>
         <translation>在 {directory} 中没有找到音符文件</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The notes of {source} are empty</source>
         <translation>{source} 的音符为空</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>音符超出了速度图的范围</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>未安装 MuseScore({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>The file {path} is not valid</source>
         <translation>文件 {path} 无效</translation>
     </message>
@@ -3490,387 +3495,387 @@
         <translation>此电脑上没有可用的 {format} 视频编码器，显卡和软件编码均不可用</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not read the instruments found in Other: showing the separated tracks only</source>
         <translation>无法读取在“其他”中找到的乐器：只显示分离出的音轨</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>此作品的一部分由旧版本应用制作：请重新处理作品以更新</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>无法计算 {tracks} 的频谱图</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore 在 {seconds} 秒内没有完成</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore 失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>未安装 Audiveris({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris 失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} 无法安装在 {platform} 上</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not unpack the downloaded program</source>
         <translation>无法解压下载的程序</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>无法读取 AI 引擎列表 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>无法安装 AI 引擎({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI 引擎已安装,但在这台电脑上无法运行</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} 中的磁盘空间不足,无法安装 AI 引擎:需要 {needed_mb} MB,仅剩 {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>视图文件的版本({version})不受支持</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>视图文件在 {field} 中有无效的值:{value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>The view file is not valid</source>
         <translation>视图文件无效</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read {path}</source>
         <translation>无法读取 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save {path}</source>
         <translation>无法保存 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>标记文件的版本({version})不受支持</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the markers in {path}</source>
         <translation>无法读取 {path} 中的标记</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the markers in {path}</source>
         <translation>无法将标记保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not read the score sync in {path}</source>
         <translation>无法读取 {path} 中的乐谱同步</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not save the score sync in {path}</source>
         <translation>无法将乐谱同步保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>标注文件的版本({version})不受支持</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not read the annotations in {path}</source>
         <translation>无法读取 {path} 中的标注</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not save the annotations in {path}</source>
         <translation>无法将标注保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>作品还没有可导出的音符:请先转写一个声部</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>Could not read the notes in {path}</source>
         <translation>无法读取 {path} 中的音符</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The work has no score to export yet</source>
         <translation>此作品还没有可导出的乐谱</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The score has no PDF yet</source>
         <translation>此乐谱还没有 PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>乐谱中没有音轨 {track} 的声部：它可能已静音或没有音符</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>无法读取 {path} 中的乐谱声部</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not write the file {path}</source>
         <translation>无法写入文件 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} 不是有效的 Zapada 包</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>该包的版本({version})不受支持:请更新 Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>该包含有不安全的条目({entry}),未被打开</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not create the work in {path}</source>
         <translation>无法在 {path} 创建作品</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>{path} 的磁盘空间不足，无法导入该包：需要 {needed_mb} MB，可用 {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>该包的文件过多（{count}），未打开</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not read the work file {path}</source>
         <translation>无法读取作品文件 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not read the tempo map {path}</source>
         <translation>无法读取速度图 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun 无法写入 MIDI 文件</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Not run: a step it needs failed</source>
         <translation>未运行:它所需的某个步骤失败了</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Could not start {script}</source>
         <translation>无法启动 {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Audio input is not available on this computer</source>
         <translation>这台电脑上无法使用音频输入</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Could not open the microphone</source>
         <translation>无法打开麦克风</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>麦克风没有收到校准咔嗒声:请调高音量或靠近一些</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>规律的敲击太少:请跟着每一下咔嗒声敲击,然后重试</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>敲击早于咔嗒声,或比咔嗒声晚太久:请与咔嗒声同步敲击</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not back up the previous results</source>
         <translation>无法备份之前的结果</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>The work has no audio to transcribe</source>
         <translation>此作品没有可转写的音频</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>请先分离乐器：每件乐器从自己的音轨转录</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>此作品没有分离出的音轨“{track}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>音轨“{track}”是静音的:没有可转写的内容</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>“{track}”是其段落的一条线:转写该段落时会一并转写</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>没有乐器“{instrument}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>无法从音轨“{track}”转写乐器“{instrument}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>鼓组尚未拆分为各个部件:请先分离人声和鼓</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>音符转写失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>音符转写模型 {path} 已损坏,或不是预期的模型</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>无法读取已转录声部的列表</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>无法读取声部已保存的转录</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>{engine} 引擎无法转写 {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The step ended with an unexpected error</source>
         <translation>该步骤因意外错误而结束</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>无法读取视频信息(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>无法获取缩略图(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube 搜索失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>无法检查文件(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>无法生成剪辑用视频(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>无法提取音频(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>无法合并视频和音频(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>无法重新封装视频(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>视频下载失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>音频下载失败(退出码 {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The audio has decoding errors</source>
         <translation>音频有解码错误</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>The video has decoding errors</source>
         <translation>视频有解码错误</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>The step failed</source>
         <translation>该步骤失败</translation>
     </message>
@@ -5018,57 +5023,57 @@
     <name>Jobs</name>
     <message>
         <location filename="../tasks/job_widgets.py" line="68"/>
-        <location filename="../tasks/job_widgets.py" line="96"/>
+        <location filename="../tasks/job_widgets.py" line="105"/>
         <source>Already done</source>
         <translation>已完成</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="70"/>
-        <location filename="../tasks/job_widgets.py" line="98"/>
+        <location filename="../tasks/job_widgets.py" line="107"/>
         <source>Not run</source>
         <translation>未运行</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="245"/>
+        <location filename="../tasks/job_widgets.py" line="254"/>
         <source>Waiting to start</source>
         <translation>等待开始</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="246"/>
+        <location filename="../tasks/job_widgets.py" line="255"/>
         <source>Waiting for the step plan...</source>
         <translation>正在等待步骤计划...</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="264"/>
-        <location filename="../tasks/job_widgets.py" line="312"/>
+        <location filename="../tasks/job_widgets.py" line="273"/>
         <location filename="../tasks/job_widgets.py" line="321"/>
+        <location filename="../tasks/job_widgets.py" line="330"/>
         <source>Download log</source>
         <translation>下载日志</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="322"/>
+        <location filename="../tasks/job_widgets.py" line="331"/>
         <source>Could not save the log:
 {error}</source>
         <translation>无法保存日志:
 {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="328"/>
+        <location filename="../tasks/job_widgets.py" line="337"/>
         <source>Hide log</source>
         <translation>隐藏日志</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="328"/>
+        <location filename="../tasks/job_widgets.py" line="337"/>
         <source>Show log</source>
         <translation>显示日志</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="332"/>
+        <location filename="../tasks/job_widgets.py" line="341"/>
         <source>The program has not written anything yet</source>
         <translation>程序尚未输出任何内容</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="659"/>
+        <location filename="../tasks/jobs.py" line="665"/>
         <source>Transcribe the part: {part}</source>
         <translation>转写声部:{part}</translation>
     </message>
@@ -12673,56 +12678,56 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="378"/>
+        <location filename="../tasks/task_progress.py" line="379"/>
         <source>Run in background</source>
         <translation>在后台运行</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="380"/>
+        <location filename="../tasks/task_progress.py" line="381"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="382"/>
+        <location filename="../tasks/task_progress.py" line="383"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="590"/>
+        <location filename="../tasks/task_progress.py" line="591"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} / %n 个步骤</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="611"/>
+        <location filename="../tasks/task_progress.py" line="612"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>出了点问题。请重试该步骤或关闭此窗口。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="613"/>
+        <location filename="../tasks/task_progress.py" line="614"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>出了点问题。请重试该步骤,或按现状打开作品。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="615"/>
+        <location filename="../tasks/task_progress.py" line="616"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>尚未完成：还剩 %n 个步骤。后台运行时，你可以继续使用应用。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="618"/>
+        <location filename="../tasks/task_progress.py" line="619"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>处理中。你可以继续使用应用:任务在后台运行。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="620"/>
+        <location filename="../tasks/task_progress.py" line="621"/>
         <source>The task was cancelled.</source>
         <translation>任务已取消。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="622"/>
+        <location filename="../tasks/task_progress.py" line="623"/>
         <source>Finished: every step is done.</source>
         <translation>完成：所有步骤都已完成。</translation>
     </message>

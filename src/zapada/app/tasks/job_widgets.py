@@ -22,8 +22,8 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.dialogs.export_common import documents_folder, suggested_file
-from zapada.app.tasks.error_messages import error_html, exception_text
-from zapada.app.tasks.jobs import Job, JobStatus, StepProgress, StepStatus
+from zapada.app.tasks.error_messages import error_html, error_text, exception_text
+from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepProgress, StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import (
@@ -65,10 +65,16 @@ def step_detail(step: StepProgress, now: float) -> str:
     if step.status == StepStatus.DONE and step.unit == "bytes" and step.total:
         return format_bytes(step.total, byte_scale(step.total))
     if step.status == StepStatus.SKIPPED:
-        return translate("Jobs", "Already done")
+        return error_text(step.skip_reason) if step.skip_reason else translate("Jobs", "Already done")
     if step.status == StepStatus.CANCELLED:
         return translate("Jobs", "Not run")
     return ""
+
+
+def group_skip_reason(group: StepGroup) -> str:
+    """Why an optional step of a finished group did not run (the proxy with no video encoder), or empty."""
+    skip_reason = next((step.skip_reason for step in group.steps if step.skip_reason), None)
+    return error_text(skip_reason) if skip_reason is not None and group.status in FINISHED_STEP_STATUSES else ""
 
 
 def group_detail(group: StepGroup, now: float) -> str:
@@ -92,6 +98,9 @@ def group_progress_detail(group: StepGroup, now: float) -> str:
         device = format_device(next((step.device for step in group.steps if step.device), ""))
         remaining = format_remaining(group.remaining_at(now))
         return "  ·  ".join(part for part in (detail, device, remaining) if part)
+    skipped_because = group_skip_reason(group)
+    if skipped_because:
+        return skipped_because
     if status == StepStatus.SKIPPED:
         return translate("Jobs", "Already done")
     if status == StepStatus.CANCELLED:

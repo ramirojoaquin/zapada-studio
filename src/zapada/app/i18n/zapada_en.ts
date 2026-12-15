@@ -280,7 +280,7 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="590"/>
+        <location filename="../tasks/task_progress.py" line="591"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
@@ -288,7 +288,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="615"/>
+        <location filename="../tasks/task_progress.py" line="616"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Not finished yet: %n step left. You can keep using the app while it runs in the background.</numerusform>

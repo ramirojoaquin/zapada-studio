@@ -3246,171 +3246,176 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="188"/>
+        <source>The playback proxy could not be made: playing the original video</source>
+        <translation>De afspeelproxy kon niet worden gemaakt: de originele video wordt afgespeeld</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>Drawing the video frames failed</source>
         <translation>Het tekenen van de videobeelden is mislukt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>Could not save the video in {path}</source>
         <translation>Kon de video niet opslaan in {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="190"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Kies de mix of minstens één spoor om te exporteren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>This work has no track {track}</source>
         <translation>Dit werk heeft geen spoor {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The audio format {format} is not supported</source>
         <translation>Het audioformaat {format} wordt niet ondersteund</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Could not save the audio in {path}</source>
         <translation>Kon de audio niet opslaan in {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Het tempo moet tussen {minimum} en {maximum} slagen per minuut liggen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>De partituur heeft nog geen MusicXML-bestand: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>Could not read the score {name}</source>
         <translation>Kon de partituur {name} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>The score {name} has no piano notes</source>
         <translation>De partituur {name} heeft geen pianonoten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Het partituurformaat {suffix} wordt niet ondersteund</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Het importeren van de partituur is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>Could not draw the score {name}</source>
         <translation>Kon de partituur {name} niet tekenen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Kon de miniatuur van de partituur {name} niet maken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Kon de beeldtegel {tile} niet coderen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Dit werk heeft geen audio voor het spoor {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Het handenbestand {path} heeft een niet-ondersteunde versie ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not read the hands file {path}</source>
         <translation>Kon het handenbestand {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>De eerste tellen in {path} zijn geen lijst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The tempo map times do not increase</source>
         <translation>De tijden van de tempokaart nemen niet toe</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Er zijn te weinig eerste tellen om een tempokaart te maken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The beats file is missing</source>
         <translation>Het bestand met de tellen ontbreekt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>There are too few beats to build the grid</source>
         <translation>Er zijn te weinig tellen om het raster te maken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>The downbeats are missing</source>
         <translation>De eerste tellen ontbreken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Er zijn geen noten om het tempo te meten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>Could not read the beats file {path}</source>
         <translation>Kon het beatbestand {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Dit werk heeft geen audio om de beat in te vinden: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>No beat was found in the audio of this work</source>
         <translation>In de audio van dit werk is geen beat gevonden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not read the notes {path}</source>
         <translation>Kon de noten {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>No notes file was found in {directory}</source>
         <translation>Er is geen notenbestand gevonden in {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The notes of {source} are empty</source>
         <translation>De noten van {source} zijn leeg</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>De noten vallen buiten het bereik van de tempokaart</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore is niet geïnstalleerd ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>The file {path} is not valid</source>
         <translation>Het bestand {path} is ongeldig</translation>
     </message>
@@ -3495,387 +3500,387 @@
         <translation>Geen enkele {format}-videocodering werkt op deze computer, niet op de grafische kaart en ook niet in software</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Could not read the instruments found in Other: showing the separated tracks only</source>
         <translation>De instrumenten in Overig konden niet worden gelezen: alleen de gescheiden sporen worden getoond</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>Een deel van dit werk is gemaakt door een oudere versie van de app: verwerk het werk opnieuw om het bij te werken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>Het spectrogram van {tracks} kon niet worden berekend</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore was niet klaar binnen {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris is niet geïnstalleerd ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} kan niet worden geïnstalleerd op {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Kon het gedownloade programma niet uitpakken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Kon de lijst met AI-engines {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Kon de AI-engine niet installeren ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>De AI-engine is geïnstalleerd maar werkt niet op deze computer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Er is niet genoeg schijfruimte in {path} voor de AI-engine: {needed_mb} MB nodig, {free_mb} MB vrij</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Het weergavebestand heeft een niet-ondersteunde versie ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Het weergavebestand heeft een ongeldige waarde in {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>The view file is not valid</source>
         <translation>Het weergavebestand is niet geldig</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not read {path}</source>
         <translation>Kon {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Could not save {path}</source>
         <translation>Kon {path} niet opslaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Het markeringenbestand heeft een niet-ondersteunde versie ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the markers in {path}</source>
         <translation>Kon de markeringen in {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the markers in {path}</source>
         <translation>Kon de markeringen in {path} niet opslaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Kon de partituursynchronisatie in {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Kon de partituursynchronisatie in {path} niet opslaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Het aantekeningenbestand heeft een niet-ondersteunde versie ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Kon de aantekeningen in {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Kon de aantekeningen in {path} niet opslaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Het werk heeft nog geen noten om te exporteren: transcribeer eerst een partij</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>Could not read the notes in {path}</source>
         <translation>Kon de noten in {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The work has no score to export yet</source>
         <translation>Het werk heeft nog geen partituur om te exporteren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The score has no PDF yet</source>
         <translation>De partituur heeft nog geen pdf</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>De partituur heeft geen partij voor het spoor {track}: het is misschien gedempt of heeft geen noten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>De partijen van de partituur in {path} konden niet worden gelezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not write the file {path}</source>
         <translation>Kon het bestand {path} niet schrijven</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} is geen geldig Zapada-pakket</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Het pakket heeft een niet-ondersteunde versie ({version}): werk Zapada Studio bij</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Het pakket bevat een onveilig onderdeel ({entry}) en is niet geopend</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not create the work in {path}</source>
         <translation>Kon het werk in {path} niet aanmaken</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Er is niet genoeg schijfruimte in {path} om het pakket te importeren: {needed_mb} MB nodig, {free_mb} MB vrij</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Het pakket heeft te veel bestanden ({count}) en is niet geopend</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not read the work file {path}</source>
         <translation>Kon het werkbestand {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Kon de tempokaart {path} niet lezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun kon het MIDI-bestand niet schrijven</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Not run: a step it needs failed</source>
         <translation>Niet uitgevoerd: een stap die het nodig heeft is mislukt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Could not start {script}</source>
         <translation>Kon {script} niet starten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Audio input is not available on this computer</source>
         <translation>Audio-invoer is niet beschikbaar op deze computer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Could not open the microphone</source>
         <translation>Kon de microfoon niet openen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>De microfoon pikte de kalibratieklikken niet op: zet het volume hoger of ga dichterbij zitten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Te weinig regelmatige tikken: tik mee met elke klik en probeer het opnieuw</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>De tikken kwamen vóór de klik of te lang erna: tik precies op de klik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not back up the previous results</source>
         <translation>Kon geen back-up maken van de vorige resultaten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>The work has no audio to transcribe</source>
         <translation>Het werk heeft geen audio om te transcriberen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Scheid eerst de instrumenten: elk wordt getranscribeerd van zijn eigen spoor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Het werk heeft geen gescheiden spoor &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Het spoor &quot;{track}&quot; is stil: er is niets om te transcriberen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; is een regel van zijn onderdeel: hij wordt getranscribeerd wanneer het onderdeel wordt getranscribeerd</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Er is geen instrument &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Het instrument &quot;{instrument}&quot; kan niet worden getranscribeerd vanuit het spoor &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Het drumstel is nog niet in zijn onderdelen gescheiden: scheid eerst zang en drums</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>De nootstranscriptie is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Het model voor nootstranscriptie {path} is beschadigd of is niet het verwachte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>De lijst met getranscribeerde partijen kon niet worden gelezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>De opgeslagen transcripties van een partij konden niet worden gelezen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>De engine {engine} kan {instrument} niet transcriberen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The step ended with an unexpected error</source>
         <translation>De stap is geëindigd met een onverwachte fout</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Kon de video-informatie niet lezen (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Kon de miniatuur niet ophalen (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Het zoeken op YouTube is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Kon het bestand niet inspecteren (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Kon de bewerkingsvideo niet opbouwen (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Kon de audio niet extraheren (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Kon video en audio niet samenvoegen (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Kon de video niet opnieuw verpakken (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>De videodownload is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>De audiodownload is mislukt (afsluitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The audio has decoding errors</source>
         <translation>De audio heeft decodeerfouten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>The video has decoding errors</source>
         <translation>De video heeft decodeerfouten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>The step failed</source>
         <translation>De stap is mislukt</translation>
     </message>
@@ -5031,57 +5036,57 @@
     <name>Jobs</name>
     <message>
         <location filename="../tasks/job_widgets.py" line="68"/>
-        <location filename="../tasks/job_widgets.py" line="96"/>
+        <location filename="../tasks/job_widgets.py" line="105"/>
         <source>Already done</source>
         <translation>Al gedaan</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="70"/>
-        <location filename="../tasks/job_widgets.py" line="98"/>
+        <location filename="../tasks/job_widgets.py" line="107"/>
         <source>Not run</source>
         <translation>Niet uitgevoerd</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="245"/>
+        <location filename="../tasks/job_widgets.py" line="254"/>
         <source>Waiting to start</source>
         <translation>Wacht om te starten</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="246"/>
+        <location filename="../tasks/job_widgets.py" line="255"/>
         <source>Waiting for the step plan...</source>
         <translation>Wachten op het stappenplan...</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="264"/>
-        <location filename="../tasks/job_widgets.py" line="312"/>
+        <location filename="../tasks/job_widgets.py" line="273"/>
         <location filename="../tasks/job_widgets.py" line="321"/>
+        <location filename="../tasks/job_widgets.py" line="330"/>
         <source>Download log</source>
         <translation>Logboek downloaden</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="322"/>
+        <location filename="../tasks/job_widgets.py" line="331"/>
         <source>Could not save the log:
 {error}</source>
         <translation>Kon het logboek niet opslaan:
 {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="328"/>
+        <location filename="../tasks/job_widgets.py" line="337"/>
         <source>Hide log</source>
         <translation>Logboek verbergen</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="328"/>
+        <location filename="../tasks/job_widgets.py" line="337"/>
         <source>Show log</source>
         <translation>Logboek tonen</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="332"/>
+        <location filename="../tasks/job_widgets.py" line="341"/>
         <source>The program has not written anything yet</source>
         <translation>Het programma heeft nog niets geschreven</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="659"/>
+        <location filename="../tasks/jobs.py" line="665"/>
         <source>Transcribe the part: {part}</source>
         <translation>De partij transcriberen: {part}</translation>
     </message>
@@ -12701,22 +12706,22 @@ Details: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="378"/>
+        <location filename="../tasks/task_progress.py" line="379"/>
         <source>Run in background</source>
         <translation>Op de achtergrond uitvoeren</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="380"/>
+        <location filename="../tasks/task_progress.py" line="381"/>
         <source>Close</source>
         <translation>Sluiten</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="382"/>
+        <location filename="../tasks/task_progress.py" line="383"/>
         <source>Retry</source>
         <translation>Opnieuw proberen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="590"/>
+        <location filename="../tasks/task_progress.py" line="591"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} van %n stap</numerusform>
@@ -12724,17 +12729,17 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="611"/>
+        <location filename="../tasks/task_progress.py" line="612"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Er is iets mislukt. Probeer de stap opnieuw of sluit dit venster.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="613"/>
+        <location filename="../tasks/task_progress.py" line="614"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Er is iets mislukt. Probeer de stap opnieuw of open het werk zoals het is.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="615"/>
+        <location filename="../tasks/task_progress.py" line="616"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Nog niet klaar: nog %n stap te gaan. Je kunt de app blijven gebruiken terwijl die op de achtergrond draait.</numerusform>
@@ -12742,17 +12747,17 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="618"/>
+        <location filename="../tasks/task_progress.py" line="619"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Bezig. Je kunt de app blijven gebruiken: de taken draaien op de achtergrond.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="620"/>
+        <location filename="../tasks/task_progress.py" line="621"/>
         <source>The task was cancelled.</source>
         <translation>De taak is geannuleerd.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="622"/>
+        <location filename="../tasks/task_progress.py" line="623"/>
         <source>Finished: every step is done.</source>
         <translation>Klaar: alle stappen zijn gedaan.</translation>
     </message>

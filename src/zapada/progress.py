@@ -205,9 +205,14 @@ class ProgressReporter:
         self._forget(step)
         self._write({"event": "done", "step": step})
 
-    def skip(self, step: str) -> None:
+    def skip(self, step: str, reason: ErrorInfo | None = None) -> None:
+        """The step has nothing to do. With a `reason` it is optional work that could not run (its error payload says
+        why); without one it was already done."""
         self._forget(step)
-        self._write({"event": "skip", "step": step})
+        event = {"event": "skip", "step": step}
+        if reason is not None:
+            event["error"] = reason.to_payload()
+        self._write(event)
 
     def fail(self, step: str, error: ErrorInfo | str) -> None:
         """`error` is the structured payload (code, parameters, detail); a loose text travels as the detail."""
@@ -299,7 +304,7 @@ def describe_event(event: dict) -> str:
         detail = ", ".join(f"{key}={value}" for key, value in event.get("detail", {}).items())
         return f"[{event['step']}] {event['phase']}" + (f" ({detail})" if detail else "")
     if kind != "progress":
-        suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if kind == "fail" else ""
+        suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if event.get("error") else ""
         return f"[{event['step']}] {kind}{suffix}"
     total = event["total"]
     amount = f"{event['done']:.0f}" + ("" if total is None else f"/{total:.0f}") + f" {event['unit']}"

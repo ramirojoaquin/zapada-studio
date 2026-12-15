@@ -140,3 +140,37 @@ def test_the_real_ffmpeg_has_a_working_encoder_of_some_format():
     if not chosen:
         pytest.skip("this FFmpeg has no working H.264 or AV1 encoder of the app")
     assert "libx264" not in chosen
+
+
+def test_the_nvenc_proxy_uses_the_low_latency_tune_that_accepts_a_one_frame_group():
+    """h264_nvenc and av1_nvenc reject `-g 1` with the `hq` tune (error -22, measured on an RTX 3070, driver 620);
+    the proxy takes `ll`, whose frames are all IDR, and the export keeps `hq`."""
+    for encoder in ("h264_nvenc", "av1_nvenc"):
+        proxy = encoder_arguments(encoder, width=1280, height=720, fps=30, purpose=PROXY_PURPOSE)
+        export = encoder_arguments(encoder, width=1920, height=1080, fps=30)
+        assert proxy[proxy.index("-tune") + 1] == "ll" and export[export.index("-tune") + 1] == "hq", encoder
+        assert proxy[-4:] == ["-g", "1", "-bf", "0"], encoder
+
+
+@pytest.mark.parametrize("encoder", ["h264_nvenc", "h264_qsv", "h264_amf", "h264_videotoolbox", "libopenh264",
+                                     "av1_nvenc", "av1_qsv", "av1_amf", "libsvtav1"])
+def test_every_encoder_proxy_is_all_intra_in_the_documented_form(encoder):
+    proxy = encoder_arguments(encoder, width=1280, height=720, fps=30, purpose=PROXY_PURPOSE)
+    assert proxy[:2] == ["-c:v", encoder]
+    assert proxy[proxy.index("-g") + 1] == "1" and proxy[proxy.index("-bf") + 1] == "0"
+    assert "-tune" not in proxy or proxy[proxy.index("-tune") + 1] == "ll"
+
+
+def test_the_real_nvenc_proxy_is_all_key_frames(tmp_path):
+    if "h264_nvenc" not in video_encoders.listed_encoders() or not video_encoders.is_encoder_working(
+            "h264_nvenc", PROXY_PURPOSE):
+        pytest.skip("no working NVENC here")
+    target = tmp_path / "proxy.mp4"
+    command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=1",
+               "-pix_fmt", "nv12", *encoder_arguments("h264_nvenc", width=640, height=360, fps=30,
+                                                       purpose=PROXY_PURPOSE), str(target)]
+    subprocess.run(command, check=True)
+    frames = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_frames", "-show_entries",
+                             "frame=pict_type", "-of", "csv=p=0", str(target)], capture_output=True, text=True,
+                            check=True).stdout.split()
+    assert len(frames) == 30 and set(frames) == {"I"}

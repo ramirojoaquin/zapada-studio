@@ -122,7 +122,7 @@ class ImportSession(TaskSession):
         return bool(self.awaiting_stages)
 
     def _enqueue_stages(self, stages: list[str]) -> None:
-        if not stages:
+        if not stages or self.is_blocked:
             return
         try:
             group = self.runner.run_full_pipeline(self.root, stages, self.title)

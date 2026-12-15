@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.tasks import step_labels
 from zapada.app.tasks.error_messages import error_message
-from zapada.app.tasks.job_widgets import group_progress_detail, make_label
+from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reason, make_label
 from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
@@ -318,7 +318,8 @@ class TaskStepRow(QFrame):
         set_text(self.trail, trail)
         self.trail.setToolTip(trail)
         self.trail.setVisible(bool(trail))
-        detail = running_detail(row, now) if is_running else ""
+        detail = running_detail(row, now) if is_running else (
+            group_skip_reason(row.group) if row.group is not None else "")
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
         is_failed = status == StepStatus.FAILED and self.level != TRACKS_LEVEL

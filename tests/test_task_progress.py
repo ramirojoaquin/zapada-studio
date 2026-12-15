@@ -526,3 +526,41 @@ def test_other_split_on_demand_is_followed_by_the_notes_and_chords_of_its_tracks
     assert all(job.status == JobStatus.QUEUED for job in session.jobs[1:])
     # A step that ran by hand without new tracks to read brings nobody along.
     assert runner.stage_task(paths.root, "beats", "Band").follow_up_stages == ()
+
+
+def test_a_skipped_optional_step_says_why_on_its_finished_row(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    reason = ErrorInfo("proxy-skipped")
+    job_queue._consume(job, event_line(event="plan", steps=[
+        {"id": "proxy", "weight": 1, "group": "prepare-video"},
+        {"id": "thumbnail", "weight": 1, "group": "prepare-video"}])
+        + event_line(event="skip", step="proxy", error=reason.to_payload())
+        + event_line(event="start", step="thumbnail") + event_line(event="done", step="thumbnail"), is_final=False)
+    row = import_dialog.step_rows[0]
+    assert row.row.status == StepStatus.DONE and row.label.text() == "Prepare the video"
+    assert not row.detail.isHidden() and row.retry_button.isHidden()
+    assert row.detail.text() == "The playback proxy could not be made: playing the original video"
+    assert job.steps[0].skip_reason == reason and not job.steps[0].error
+
+
+def test_a_step_already_done_is_skipped_without_a_reason(import_dialog, job_queue):
+    job = import_dialog.session.fetch_job
+    start_job(job_queue, job)
+    job_queue._consume(job, event_line(event="plan", steps=[{"id": "proxy", "weight": 1, "group": "prepare-video"}])
+                       + event_line(event="skip", step="proxy"), is_final=False)
+    row = import_dialog.step_rows[0]
+    assert row.row.status == StepStatus.SKIPPED and row.detail.isHidden()
+
+
+def test_a_failed_fetch_does_not_queue_what_the_separation_leaves_to_do(import_dialog, job_queue):
+    """Lyrics, notes and chords are queued when an earlier step ends: after the fetch failed there is no work.json
+    for them to read."""
+    session = import_dialog.session
+    start_job(job_queue, session.fetch_job)
+    finish_job(job_queue, session.fetch_job, JobStatus.FAILED)
+    queued = [job.stage for job in session.jobs]
+    session.pending_stages = ["lyrics"]
+    session.start_early_pipeline()
+    session.start_pipeline()
+    assert [job.stage for job in session.jobs] == queued and session.pending_stages == ["lyrics"]

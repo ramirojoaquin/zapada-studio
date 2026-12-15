@@ -129,6 +129,8 @@ class StepProgress:
     remaining: float | None = None
     reported_at: float | None = None
     error: ErrorInfo = NO_ERROR
+    # Why an optional step was skipped instead of done (a `skip` event with an error); empty when it was already done.
+    skip_reason: ErrorInfo = NO_ERROR
     started_at: float | None = None
     finished_at: float | None = None
     device: str = ""
@@ -396,7 +398,7 @@ def apply_event(job: Job, event: dict, now: float) -> None:
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
         step.done = step.total = step.rate = step.remaining = None
-        step.error = NO_ERROR
+        step.error = step.skip_reason = NO_ERROR
     elif kind == "progress":
         if step.status == StepStatus.PENDING:
             step.status, step.started_at = StepStatus.RUNNING, now
@@ -409,6 +411,10 @@ def apply_event(job: Job, event: dict, now: float) -> None:
             step.started_at = now
         if kind == "done" and step.total is not None:
             step.done = step.total
+        if kind == "skip":
+            # A step that failed and was then skipped (an optional one) is not a failure.
+            step.error = NO_ERROR
+            step.skip_reason = ErrorInfo.from_payload(event.get("error"))
     elif kind == "fail":
         step.status, step.finished_at = StepStatus.FAILED, now
         step.error = ErrorInfo.from_payload(event.get("error"))

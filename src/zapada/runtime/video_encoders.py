@@ -125,14 +125,21 @@ def encoder_arguments(encoder: str, *, width: int, height: int, fps: int, purpos
     is_proxy = purpose == PROXY_PURPOSE
     # All intra has no B-frames, which the card encoders refuse to combine with a 1-frame group.
     keyframes = ["-g", "1", "-bf", "0"] if is_proxy else ["-g", str(fps * 2)]
+    # NVENC: the `hq` tune turns on look-ahead and B-frame planning, and the driver rejects it with a 1-frame group
+    # (error -22 at the first frame, measured on an RTX 3070 with driver 620). The `ll` tune (low latency) takes it and
+    # writes only IDR frames; the export keeps `hq`.
+    nvenc_tune = "ll" if is_proxy else "hq"
     if encoder == "h264_nvenc":
-        # Preset p5 with tune hq and constant quality VBR (`-cq`, with `-b:v 0` so no rate limits it), as the NVIDIA
-        # guide recommends for unhurried encoding.
-        return ["-c:v", encoder, "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "18" if is_proxy else "21",
+        # Preset p5 with constant quality VBR (`-cq`, with `-b:v 0` so no rate limits it), as the NVIDIA guide
+        # recommends for unhurried encoding.
+        return ["-c:v", encoder, "-preset", "p5", "-tune", nvenc_tune, "-rc", "vbr", "-cq", "18" if is_proxy else "21",
                 "-b:v", "0", "-spatial-aq", "1", "-profile:v", "high", *keyframes]
     if encoder == "av1_nvenc":
-        return ["-c:v", encoder, "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", "30", "-b:v", "0",
+        return ["-c:v", encoder, "-preset", "p5", "-tune", nvenc_tune, "-rc", "vbr", "-cq", "30", "-b:v", "0",
                 "-spatial-aq", "1", *keyframes]
+    # Quick Sync, AMF and VideoToolbox take a 1-frame group with no B-frames as it is (their FFmpeg wrappers map `-g`
+    # to the encoder's GOP size, and Quick Sync makes every I frame an IDR with its default `idr_interval 0`); not
+    # run here, written from their documentation.
     if encoder == "h264_qsv":
         return ["-c:v", encoder, "-preset", "slow", "-global_quality", "22", "-profile:v", "high", *keyframes]
     if encoder == "av1_qsv":
