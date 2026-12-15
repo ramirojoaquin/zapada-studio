@@ -1,6 +1,6 @@
 """Lyrics of the lead vocals with WhisperX large-v3. Contract in docs/formats.md.
 
-Usage: transcribe_lyrics.py <work-folder> [--provided | --realign-verse N]
+Usage: transcribe_lyrics.py <work-folder> [--provided | --realign-verse N ...]
 It reads the lead_vocals track of Transcription/stems and `lyrics_language` of work.json (if missing, Whisper detects
 the language), transcribes, aligns by characters with the free model of the language (zapada.lyrics.align_models;
 without a model, the lyrics come out by verses with Whisper's timing) and writes Transcription/lyrics/lyrics.json. It
@@ -8,7 +8,8 @@ loads each model once and frees Whisper before loading the alignment one.
 
 With `--provided` it does not transcribe: it aligns the lyrics the user chose (lyrics/provided.json: LRCLIB, pasted
 text or `.lrc`) with the voice using only the alignment model of the language. With `--realign-verse N`
-(the lyrics editor) it aligns again the text of verse N of lyrics.json in its window of the voice.
+(the lyrics editor; repeatable, one model load) it aligns again the text of verse N of lyrics.json in its window of
+the voice.
 Neither loads Whisper.
 """
 from __future__ import annotations
@@ -38,7 +39,7 @@ from zapada.lyrics.document import (
     read_lyrics_language,
     write_lyrics_document,
 )
-from zapada.lyrics.editing import LyricsEditSession
+from zapada.lyrics.editing import LyricsEditSession, verse_text
 from zapada.lyrics.language import pick_language
 from zapada.lyrics.provided import alignment_segments, build_provided_document, build_provided_verse_document
 from zapada.lyrics.sources import read_provided
@@ -232,33 +233,53 @@ def run_aligned_text(work_dir: Path, is_replacing_allowed: bool) -> int:
     return 0
 
 
-def run_realign_verse(work_dir: Path, verse_index: int) -> int:
-    """Aligns again the text of a verse of lyrics.json in its window of the voice and rewrites it."""
+def run_realign_verses(work_dir: Path, verse_indexes: list[int]) -> int:
+    """Aligns again the text of some verses of lyrics.json, each in its window of the voice, loading the model once,
+    and rewrites them. The file is read again before writing: a verse corrected while the model worked (its text no
+    longer the one aligned) keeps its correction and its mark."""
     paths, _ = load_work(work_dir)
     document = read_lyrics_document(paths.lyrics_file)
-    if document is None or not 0 <= verse_index < len(document.get("verses", [])):
+    verse_count = 0 if document is None else len(document.get("verses", []))
+    if document is None or not verse_indexes or not all(0 <= index < verse_count for index in verse_indexes):
         raise CodedError("lyrics-unreadable", path=str(paths.lyrics_file))
     session = LyricsEditSession(document)
-    text, window_start, window_end = session.realign_window(verse_index)
+    windows = {index: session.realign_window(index) for index in sorted(set(verse_indexes))}
     language = session.language
     align_model = align_models.align_model_for(language)
     reporter = ProgressReporter()
     reporter.plan(ALIGN_PLAN)
     reporter.skip("check-memory")
     started = time.perf_counter()
+    aligned_words = {}
     if align_model is None:
         reporter.skip("download-model")
         reporter.skip("align-words")
-        session.verses[verse_index].pop("needs_realign", None)
-        session.document["is_edited"] = True
     else:
         audio = load_lead_vocals(paths)
-        aligned = align_segments([{"text": text, "start": window_start, "end": window_end}], audio, language,
-                                 align_model, select_device(torch), reporter)
-        session.apply_realigned_words(verse_index, words_from_alignment(aligned))
+        segments = [{"text": text, "start": start, "end": end} for text, start, end in windows.values()]
+        aligned = align_segments(segments, audio, language, align_model, select_device(torch), reporter)
+        if len(aligned["segments"]) != len(windows):
+            raise CodedError("lyrics-unreadable", path=str(paths.lyrics_file))
+        aligned_words = {index: words_from_alignment({"segments": [segment]})
+                         for index, segment in zip(windows, aligned["segments"], strict=True)}
+    fresh = read_lyrics_document(paths.lyrics_file)
+    if fresh is None:
+        raise CodedError("lyrics-unreadable", path=str(paths.lyrics_file))
+    session = LyricsEditSession(fresh)
+    realigned = 0
+    for index, (text, _start, _end) in windows.items():
+        if index >= len(session.verses) or verse_text(session.verses[index]) != text:
+            continue
+        realigned += 1
+        if align_model is None:
+            session.verses[index].pop("needs_realign", None)
+            session.document["is_edited"] = True
+        else:
+            session.apply_realigned_words(index, aligned_words[index])
     with reporter.step("write-lyrics"):
         write_lyrics_document(paths.lyrics_file, session.document)
-    print(f"Verse {verse_index} realigned in {time.perf_counter() - started:.1f} s", file=sys.stderr)
+    print(f"{realigned} of {len(windows)} verses realigned in {time.perf_counter() - started:.1f} s",
+          file=sys.stderr)
     return 0
 
 
@@ -329,14 +350,15 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--provided", action="store_true",
                       help="align the lyrics of lyrics/provided.json without transcribing")
-    mode.add_argument("--realign-verse", type=int, metavar="N", help="align verse N of lyrics.json again")
+    mode.add_argument("--realign-verse", type=int, metavar="N", action="append",
+                      help="align verse N of lyrics.json again (repeat it for several verses: one model load)")
     parser.add_argument("--replace-edited", action="store_true",
                         help="allow overwriting lyrics corrected by hand (without this the engine protects them)")
     arguments = parser.parse_args()
     if arguments.provided:
         return run_aligned_text(arguments.work_dir, arguments.replace_edited)
-    if arguments.realign_verse is not None:
-        return run_realign_verse(arguments.work_dir, arguments.realign_verse)
+    if arguments.realign_verse:
+        return run_realign_verses(arguments.work_dir, arguments.realign_verse)
     return run_lyrics(arguments.work_dir, arguments.replace_edited)
 
 

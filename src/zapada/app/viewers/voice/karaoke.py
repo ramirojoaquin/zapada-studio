@@ -17,12 +17,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QFont, QFontMetricsF
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from zapada.app.ui.gpu import ATLAS_PADDING, ImageSink, QuadBatch, RhiCanvas, TextAtlas
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
+from zapada.app.viewers.voice.line_editor import LineEditOverlay
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.lyrics.timeline import LyricLine, current_line_index, syllable_fill
 
@@ -151,6 +153,36 @@ class KaraokeScene:
             pieces += self._line_pieces(self.lines[index], index, current, now, size, center_y, width, opacity, ratio)
         return pieces
 
+    def _fit_scale(self, line_width: float, size: float, width: float) -> float:
+        """The scale of a line of `line_width` (at the atlas size) shown at `size`: it shrinks until it fits."""
+        scale = size / self.atlas_size
+        available = max(1.0, width - 2 * SIDE_MARGIN)
+        return available / line_width if line_width * scale > available else scale
+
+    def visible_line_rects(self, ratio: float = 1.0) -> list[tuple[LyricLine, QRectF, float]]:
+        """The lines on screen now with the rectangle their text takes and their opacity, for pointing at them
+        (editing a line where it is drawn)."""
+        if not self.lines:
+            return []
+        width, height = float(self.width()), float(self.height())
+        _current, position = scroll_position(self.lines, self.clock.now())
+        style = self.style
+        first = max(0, int(np.floor(position)) - style.lines_before - 1)
+        last = min(len(self.lines) - 1, int(np.ceil(position)) + style.lines_after + 1)
+        rects = []
+        for index in range(first, last + 1):
+            offset = index - position
+            opacity = line_opacity(offset, style.lines_before, style.lines_after)
+            if opacity <= 0.0:
+                continue
+            size = style.other_size + (style.current_size - style.other_size) * max(0.0, 1.0 - abs(offset))
+            _lefts, line_width = self.layout_line(self.lines[index], ratio)
+            scale = self._fit_scale(line_width, size, width)
+            center_y = height / 2 + offset * self.line_pitch()
+            rects.append((self.lines[index], QRectF((width - line_width * scale) / 2, center_y - size * 0.7,
+                                                     line_width * scale, size * 1.4), opacity))
+        return rects
+
     def _line_colors(self, index: int, current: int) -> tuple[QColor, QColor | None]:
         """Base color of the line and, if it is the current one, the fill color."""
         style = self.style
@@ -163,10 +195,7 @@ class KaraokeScene:
     def _line_pieces(self, line: LyricLine, index: int, current: int, now: float, size: float, center_y: float,
                      width: float, opacity: float, ratio: float) -> list[TextPiece]:
         lefts, line_width = self.layout_line(line, ratio)
-        scale = size / self.atlas_size
-        available = max(1.0, width - 2 * SIDE_MARGIN)
-        if line_width * scale > available:
-            scale = available / line_width
+        scale = self._fit_scale(line_width, size, width)
         left = (width - line_width * scale) / 2
         base, fill = self._line_colors(index, current)
         baseline = center_y + (self._metrics.ascent() - self._metrics.descent()) * scale / 2
@@ -200,6 +229,7 @@ class KaraokeWidget(KaraokeScene, RhiCanvas):
         self._init_karaoke(clock)
         self.setMinimumHeight(120)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.line_editor = LineEditOverlay(self)
 
 
 class OffscreenKaraoke(KaraokeScene, OffscreenSurface):

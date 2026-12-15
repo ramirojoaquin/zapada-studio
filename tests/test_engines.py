@@ -310,7 +310,8 @@ def test_lyrics_arguments_accept_the_valid_forms_and_reject_the_rest(capsys):
     parse = engines.parse_lyrics_arguments
     assert parse(["work"]).work_folder == "work"
     assert parse(["work", "--provided", "--replace-edited"]).provided is True
-    assert parse(["work", "--realign-verse", "3"]).realign_verse == 3
+    assert parse(["work", "--realign-verse", "3"]).realign_verse == [3]
+    assert parse(["work", "--realign-verse", "3", "--realign-verse", "5"]).realign_verse == [3, 5]
     for invalid in ([], ["work", "--realign-verse"], ["work", "--realign-verse", "x"],
                     ["work", "--provided", "--realign-verse", "2"], ["work", "--unknown"]):
         assert parse(invalid) is None

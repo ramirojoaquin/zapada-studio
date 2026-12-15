@@ -32,6 +32,7 @@ from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
+from zapada.lyrics.editing import save_line_text
 from zapada.lyrics.timeline import LyricLine, read_lyric_lines
 from zapada.works.parts import Part
 from zapada.works.view_state import (
@@ -100,6 +101,7 @@ class SongViewers(QObject):
     options_changed = Signal()
     staff_offset_changed = Signal()
     message_posted = Signal(str)
+    lyrics_line_edited = Signal()
 
     def __init__(self, stage, settings: AppSettings, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -108,6 +110,7 @@ class SongViewers(QObject):
         self._options: ViewerOptions = {}
         self.lines: list[LyricLine] = []
         self._lyrics_key: tuple | None = None
+        self._lyrics_paths: WorkPaths | None = None
         self._drum_key: tuple | None = None
         self._voice_key: tuple | None = None
         self._curve_cache: dict[Path, tuple[int | None, PitchCurve | None]] = {}
@@ -118,6 +121,8 @@ class SongViewers(QObject):
         self.settings_dialog: KaraokeSettingsDialog | None = None
         self.stage.karaoke.set_style(settings.karaoke_style)
         self.stage.voice_karaoke.set_style(settings.karaoke_style)
+        for karaoke in (self.stage.karaoke, self.stage.voice_karaoke):
+            karaoke.line_editor.line_edited.connect(self._save_line_edit)
         self._connect_options()
 
     def _connect_options(self) -> None:
@@ -302,6 +307,7 @@ class SongViewers(QObject):
     # Notes and lyrics.
     def load_lyrics(self, paths: WorkPaths | None) -> None:
         """Reads the lyrics of the work if they changed since the last time (or forgets them if the work has none)."""
+        self._lyrics_paths = paths
         path = None if paths is None else paths.lyrics_file
         key = None if path is None else (path, file_stamp(path))
         if key == self._lyrics_key:
@@ -317,6 +323,22 @@ class SongViewers(QObject):
         self.stage.voice_karaoke.set_lines(self.lines)
         self.stage.voice.set_lyrics(self.lines)
         self._apply_voice_mode()
+
+    def _save_line_edit(self, line: LyricLine, text: str) -> None:
+        """A line corrected in place on a karaoke: it goes to `lyrics.json` through the editing logic, the viewers
+        read it again and the work view is told (it marks the correction and refreshes the editor)."""
+        paths = self._lyrics_paths
+        if paths is None:
+            return
+        try:
+            is_saved = save_line_text(paths.lyrics_file, line, text)
+        except OSError as error:
+            logger.error("Could not save the lyrics %s: %s", paths.lyrics_file, error)
+            self.message_posted.emit(self.tr("Could not save the lyrics: {error}").format(error=exception_text(error)))
+            return
+        if is_saved:
+            self.load_lyrics(paths)
+            self.lyrics_line_edited.emit()
 
     def apply(self, paths: WorkPaths | None, parts: dict[str, Part | None], indexes: dict[str, HandNoteIndex | None],
               transpose: int, line_indexes: tuple[HandNoteIndex | None, ...] = ()) -> None:
