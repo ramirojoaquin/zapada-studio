@@ -5025,7 +5025,7 @@
         <translation>プログラムはまだ何も書き込んでいません</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="650"/>
+        <location filename="../tasks/jobs.py" line="651"/>
         <source>Transcribe the part: {part}</source>
         <translation>パートを採譜: {part}</translation>
     </message>
@@ -7997,7 +7997,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="43"/>
+        <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
         <translation>以前の結果を{path}にコピーしました</translation>
     </message>
@@ -8881,6 +8881,25 @@
     </message>
 </context>
 <context>
+    <name>ReprocessDialog</name>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="28"/>
+        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <source>Reprocess</source>
+        <translation>再処理</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <source>Choose the steps to reprocess</source>
+        <translation>再処理するステップを選択</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="31"/>
+        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>これらのステップで作品を最新にします：古いバージョンで作られたもの、それに依存するもの、欠けているもの。再処理すると結果が置き換わります。以前の結果は先にバックアップフォルダーにコピーされます。</translation>
+    </message>
+</context>
+<context>
     <name>Reset</name>
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
@@ -9294,17 +9313,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
         <translation>自動の下書き</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
         <translation>{part}、右手</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
         <translation>{part}、左手</translation>
     </message>
@@ -11750,6 +11769,109 @@ Existing works are not moved.</source>
     </message>
 </context>
 <context>
+    <name>StepsSection</name>
+    <message>
+        <location filename="../work/steps_section.py" line="32"/>
+        <source>In the queue or running</source>
+        <translation>待機中または実行中</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>On demand</source>
+        <translation>必要時</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>Missing</source>
+        <translation>未実行</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="39"/>
+        <source>Outdated: the lyrics language changed</source>
+        <translation>古い：歌詞の言語が変わりました</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: made {when} by an older version of the app</source>
+        <translation>古い：{when} にアプリの古いバージョンで作成</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="44"/>
+        <source>Outdated: made {when} with {engine}</source>
+        <translation>古い：{when} に {engine} で作成</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="46"/>
+        <source>Outdated: made {when}</source>
+        <translation>古い：{when} に作成</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="47"/>
+        <source>Outdated: its input changed after it was made</source>
+        <translation>古い：作成後に入力が変わりました</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="55"/>
+        <source>Done {when} with {engine} on GPU and CPU</source>
+        <translation>完了 {when}（{engine}、GPU と CPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="57"/>
+        <source>Done {when} with {engine} on GPU</source>
+        <translation>完了 {when}（{engine}、GPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="59"/>
+        <source>Done {when} with {engine} on CPU</source>
+        <translation>完了 {when}（{engine}、CPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="61"/>
+        <source>Done {when} with {engine}</source>
+        <translation>完了 {when}（{engine}）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="64"/>
+        <source>Done {when} on GPU and CPU</source>
+        <translation>完了 {when}（GPU と CPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="66"/>
+        <source>Done {when} on GPU</source>
+        <translation>完了 {when}（GPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="68"/>
+        <source>Done {when} on CPU</source>
+        <translation>完了 {when}（CPU）</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="70"/>
+        <source>Done {when}</source>
+        <translation>完了 {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Do</source>
+        <translation>実行</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Redo</source>
+        <translation>やり直す</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="135"/>
+        <source>Runs this step</source>
+        <translation>このステップを実行します</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="136"/>
+        <source>Runs this step again; what it replaces is copied to the backups folder first</source>
+        <translation>このステップをもう一度実行します。置き換わるものは先にバックアップフォルダーにコピーされます</translation>
+    </message>
+</context>
+<context>
     <name>StringViewer</name>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
@@ -12259,32 +12381,32 @@ Details: {detail}</source>
         <translation>この作品には進行中の処理はありません。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="157"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>修正した歌詞を置き換えますか?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="158"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>この歌詞は手作業で修正されています。歌詞をやり直すと置き換えられ、修正は失われます(コピーは作品のbackupsフォルダーに残ります)。続けますか?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="182"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>修正したセクションを置き換えますか?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="183"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>曲のセクションは手作業で修正されています。検出し直すと置き換えられ、修正は失われます(コピーは作品のbackupsフォルダーに残ります)。続けますか?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="235"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>プロジェクトを作成</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="236"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -12306,17 +12428,17 @@ Details: {error}</source>
         <translation>作品を開く</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="119"/>
+        <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>テンポを毎分{bpm}拍に変更中</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="123"/>
+        <location filename="../tasks/pipeline_runner.py" line="124"/>
         <source>Reload the work</source>
         <translation>作品を再読み込み</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="146"/>
+        <location filename="../tasks/pipeline_runner.py" line="147"/>
         <source>Separating instruments</source>
         <translation>楽器を分離中</translation>
     </message>
@@ -13795,49 +13917,49 @@ Click to try again.</source>
         <translation>音符を読み込めませんでした。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>古いバージョンで作成されたステップが%n件あります</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="103"/>
+        <location filename="../work/work_actions.py" line="102"/>
         <source>Reprocess</source>
         <translation>再処理</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Tempo</source>
         <translation>テンポ</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="208"/>
+        <location filename="../work/work_actions.py" line="216"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>この作品には実行中のジョブがあるためテンポを変更できません。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="222"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>毎分の拍数(4分音符):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Convert to project</source>
         <translation>プロジェクトに変換</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="235"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>この作品には実行中のジョブがあるためプロジェクトに変換できません。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="231"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Project name:</source>
         <translation>プロジェクト名:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="247"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13846,7 +13968,7 @@ Details: {detail}</source>
 詳細: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品をプロジェクトに変換しました: {path}</translation>
     </message>

@@ -5025,7 +5025,7 @@
         <translation>برنامه هنوز چیزی ننوشته است</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="650"/>
+        <location filename="../tasks/jobs.py" line="651"/>
         <source>Transcribe the part: {part}</source>
         <translation>رونویسی بخش: {part}</translation>
     </message>
@@ -7997,7 +7997,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="43"/>
+        <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
         <translation>نتایج قبلی در {path} کپی شد</translation>
     </message>
@@ -8881,6 +8881,25 @@
     </message>
 </context>
 <context>
+    <name>ReprocessDialog</name>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="28"/>
+        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <source>Reprocess</source>
+        <translation>پردازش دوباره</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <source>Choose the steps to reprocess</source>
+        <translation>مراحل پردازش دوباره را انتخاب کنید</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="31"/>
+        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>این مراحل اثر را به‌روز می‌کنند: آن‌هایی که با نسخهٔ قدیمی‌تر انجام شده‌اند و آن‌هایی که به آن‌ها وابسته‌اند یا وجود ندارند. پردازش دوباره نتیجهٔ آن‌ها را جایگزین می‌کند؛ نتیجهٔ قبلی ابتدا در پوشهٔ پشتیبان کپی می‌شود.</translation>
+    </message>
+</context>
+<context>
     <name>Reset</name>
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
@@ -9294,17 +9313,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
         <translation>پیش‌نویس خودکار</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
         <translation>{part}، دست راست</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
         <translation>{part}، دست چپ</translation>
     </message>
@@ -11750,6 +11769,109 @@ Existing works are not moved.</source>
     </message>
 </context>
 <context>
+    <name>StepsSection</name>
+    <message>
+        <location filename="../work/steps_section.py" line="32"/>
+        <source>In the queue or running</source>
+        <translation>در صف یا در حال اجرا</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>On demand</source>
+        <translation>در صورت نیاز</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>Missing</source>
+        <translation>موجود نیست</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="39"/>
+        <source>Outdated: the lyrics language changed</source>
+        <translation>قدیمی: زبان متن ترانه تغییر کرد</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: made {when} by an older version of the app</source>
+        <translation>قدیمی: {when} با نسخهٔ قدیمی‌تر برنامه انجام شد</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="44"/>
+        <source>Outdated: made {when} with {engine}</source>
+        <translation>قدیمی: {when} با {engine} انجام شد</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="46"/>
+        <source>Outdated: made {when}</source>
+        <translation>قدیمی: {when} انجام شد</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="47"/>
+        <source>Outdated: its input changed after it was made</source>
+        <translation>قدیمی: ورودی آن پس از انجام تغییر کرد</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="55"/>
+        <source>Done {when} with {engine} on GPU and CPU</source>
+        <translation>انجام شد {when} با {engine} روی GPU و CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="57"/>
+        <source>Done {when} with {engine} on GPU</source>
+        <translation>انجام شد {when} با {engine} روی GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="59"/>
+        <source>Done {when} with {engine} on CPU</source>
+        <translation>انجام شد {when} با {engine} روی CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="61"/>
+        <source>Done {when} with {engine}</source>
+        <translation>انجام شد {when} با {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="64"/>
+        <source>Done {when} on GPU and CPU</source>
+        <translation>انجام شد {when} روی GPU و CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="66"/>
+        <source>Done {when} on GPU</source>
+        <translation>انجام شد {when} روی GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="68"/>
+        <source>Done {when} on CPU</source>
+        <translation>انجام شد {when} روی CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="70"/>
+        <source>Done {when}</source>
+        <translation>انجام شد {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Do</source>
+        <translation>انجام</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Redo</source>
+        <translation>انجام دوباره</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="135"/>
+        <source>Runs this step</source>
+        <translation>این مرحله را اجرا می‌کند</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="136"/>
+        <source>Runs this step again; what it replaces is copied to the backups folder first</source>
+        <translation>این مرحله را دوباره اجرا می‌کند؛ آنچه جایگزین می‌شود ابتدا در پوشهٔ پشتیبان کپی می‌شود</translation>
+    </message>
+</context>
+<context>
     <name>StringViewer</name>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
@@ -12259,32 +12381,32 @@ Details: {detail}</source>
         <translation>برای این اثر کاری در حال اجرا نیست.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="157"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>متن ترانهٔ اصلاح‌شده جایگزین شود؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="158"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>این متن ترانه را دستی اصلاح کرده‌اید. انجام دوبارهٔ متن ترانه آن را جایگزین می‌کند و اصلاحات از بین می‌رود (یک نسخه در پوشهٔ پشتیبان اثر می‌ماند). ادامه می‌دهید؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="182"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>بخش‌های اصلاح‌شده جایگزین شوند؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="183"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>بخش‌های آهنگ را دستی اصلاح کرده‌اید. یافتن دوبارهٔ آن‌ها جایگزینشان می‌کند و اصلاحات از بین می‌رود (یک نسخه در پوشهٔ پشتیبان اثر می‌ماند). ادامه می‌دهید؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="235"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>ساخت پروژه</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="236"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -12306,17 +12428,17 @@ Details: {error}</source>
         <translation>باز کردن اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="119"/>
+        <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>تغییر تمپو به {bpm} ضرب در دقیقه</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="123"/>
+        <location filename="../tasks/pipeline_runner.py" line="124"/>
         <source>Reload the work</source>
         <translation>بارگذاری دوبارهٔ اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="146"/>
+        <location filename="../tasks/pipeline_runner.py" line="147"/>
         <source>Separating instruments</source>
         <translation>جداسازی سازها</translation>
     </message>
@@ -13795,49 +13917,49 @@ Click to try again.</source>
         <translation>بارگذاری نت‌ها ممکن نشد.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n مرحله با نسخهٔ قدیمی‌تر ساخته شده</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="103"/>
+        <location filename="../work/work_actions.py" line="102"/>
         <source>Reprocess</source>
         <translation>پردازش دوباره</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Tempo</source>
         <translation>تمپو</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="208"/>
+        <location filename="../work/work_actions.py" line="216"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>تا وقتی این اثر کارهای در حال اجرا دارد، تمپو را نمی‌توان تغییر داد: صبر کنید تمام شوند.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="222"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>ضرب در دقیقه (سیاه):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Convert to project</source>
         <translation>تبدیل به پروژه</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="235"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>تا وقتی این اثر کارهای در حال اجرا دارد، نمی‌توان آن را به پروژه تبدیل کرد: صبر کنید تمام شوند.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="231"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Project name:</source>
         <translation>نام پروژه:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="247"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13846,7 +13968,7 @@ Details: {detail}</source>
 جزئیات: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Work converted to a project: {path}</source>
         <translation>اثر به پروژه تبدیل شد: {path}</translation>
     </message>

@@ -5051,7 +5051,7 @@
         <translation>Програма ще нічого не записала</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="650"/>
+        <location filename="../tasks/jobs.py" line="651"/>
         <source>Transcribe the part: {part}</source>
         <translation>Транскрибувати партію: {part}</translation>
     </message>
@@ -8039,7 +8039,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="43"/>
+        <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
         <translation>Попередні результати скопійовано до {path}</translation>
     </message>
@@ -8925,6 +8925,25 @@
     </message>
 </context>
 <context>
+    <name>ReprocessDialog</name>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="28"/>
+        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <source>Reprocess</source>
+        <translation>Обробити знову</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <source>Choose the steps to reprocess</source>
+        <translation>Виберіть кроки для повторної обробки</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="31"/>
+        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Ці кроки оновлюють твір: зроблені старішою версією та ті, що від них залежать або відсутні. Повторна обробка замінює їхній результат; попередній спершу копіюється до теки резервних копій.</translation>
+    </message>
+</context>
+<context>
     <name>Reset</name>
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
@@ -9338,17 +9357,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
         <translation>Автоматична чернетка</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
         <translation>{part}, права рука</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
         <translation>{part}, ліва рука</translation>
     </message>
@@ -11804,6 +11823,109 @@ Existing works are not moved.</source>
     </message>
 </context>
 <context>
+    <name>StepsSection</name>
+    <message>
+        <location filename="../work/steps_section.py" line="32"/>
+        <source>In the queue or running</source>
+        <translation>У черзі або виконується</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>On demand</source>
+        <translation>На вимогу</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>Missing</source>
+        <translation>Відсутній</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="39"/>
+        <source>Outdated: the lyrics language changed</source>
+        <translation>Застаріло: змінилася мова тексту</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: made {when} by an older version of the app</source>
+        <translation>Застаріло: зроблено {when} старішою версією застосунку</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="44"/>
+        <source>Outdated: made {when} with {engine}</source>
+        <translation>Застаріло: зроблено {when} за допомогою {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="46"/>
+        <source>Outdated: made {when}</source>
+        <translation>Застаріло: зроблено {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="47"/>
+        <source>Outdated: its input changed after it was made</source>
+        <translation>Застаріло: вхідні дані змінилися після виконання</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="55"/>
+        <source>Done {when} with {engine} on GPU and CPU</source>
+        <translation>Готово {when}, {engine}, на GPU і CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="57"/>
+        <source>Done {when} with {engine} on GPU</source>
+        <translation>Готово {when}, {engine}, на GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="59"/>
+        <source>Done {when} with {engine} on CPU</source>
+        <translation>Готово {when}, {engine}, на CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="61"/>
+        <source>Done {when} with {engine}</source>
+        <translation>Готово {when}, {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="64"/>
+        <source>Done {when} on GPU and CPU</source>
+        <translation>Готово {when} на GPU і CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="66"/>
+        <source>Done {when} on GPU</source>
+        <translation>Готово {when} на GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="68"/>
+        <source>Done {when} on CPU</source>
+        <translation>Готово {when} на CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="70"/>
+        <source>Done {when}</source>
+        <translation>Готово {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Do</source>
+        <translation>Виконати</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Redo</source>
+        <translation>Повторити</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="135"/>
+        <source>Runs this step</source>
+        <translation>Виконує цей крок</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="136"/>
+        <source>Runs this step again; what it replaces is copied to the backups folder first</source>
+        <translation>Виконує цей крок знову; те, що він замінює, спершу копіюється до теки резервних копій</translation>
+    </message>
+</context>
+<context>
     <name>StringViewer</name>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
@@ -12315,32 +12437,32 @@ Details: {detail}</source>
         <translation>Для цього твору нічого не виконується.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="157"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Замінити виправлений текст пісні?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="158"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Ви виправили цей текст пісні вручну. Повторення створення тексту замінить його, і виправлення буде втрачено (копія залишиться в теці резервних копій твору). Продовжити?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="182"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>Замінити виправлені частини?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="183"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Ви виправили частини пісні вручну. Повторний пошук замінить їх, і виправлення буде втрачено (копія залишиться в теці резервних копій твору). Продовжити?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="235"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>Створити проєкт</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="236"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -12362,17 +12484,17 @@ Details: {error}</source>
         <translation>Відкрити твір</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="119"/>
+        <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>Зміна темпу на {bpm} ударів за хвилину</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="123"/>
+        <location filename="../tasks/pipeline_runner.py" line="124"/>
         <source>Reload the work</source>
         <translation>Перезавантажити твір</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="146"/>
+        <location filename="../tasks/pipeline_runner.py" line="147"/>
         <source>Separating instruments</source>
         <translation>Розділення інструментів</translation>
     </message>
@@ -13861,7 +13983,7 @@ Click to try again.</source>
         <translation>Не вдалося завантажити ноти.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n крок виконано старішою версією</numerusform>
@@ -13870,42 +13992,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="103"/>
+        <location filename="../work/work_actions.py" line="102"/>
         <source>Reprocess</source>
         <translation>Обробити заново</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Tempo</source>
         <translation>Темп</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="208"/>
+        <location filename="../work/work_actions.py" line="216"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Темп не можна змінити, поки в цього твору є незавершені завдання: дочекайтеся їх завершення.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="222"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Удари за хвилину (четвертні ноти):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Convert to project</source>
         <translation>Перетворити на проєкт</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="235"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Твір не можна перетворити на проєкт, поки в нього є незавершені завдання: дочекайтеся їх завершення.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="231"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Project name:</source>
         <translation>Назва проєкту:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="247"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13914,7 +14036,7 @@ Details: {detail}</source>
 Подробиці: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Work converted to a project: {path}</source>
         <translation>Твір перетворено на проєкт: {path}</translation>
     </message>

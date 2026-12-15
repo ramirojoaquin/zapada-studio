@@ -330,7 +330,7 @@
 <context>
     <name>WorkView</name>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n step made by an older version</numerusform>

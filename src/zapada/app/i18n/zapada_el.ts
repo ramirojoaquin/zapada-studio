@@ -5038,7 +5038,7 @@
         <translation>Το πρόγραμμα δεν έχει γράψει ακόμη τίποτα</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="650"/>
+        <location filename="../tasks/jobs.py" line="651"/>
         <source>Transcribe the part: {part}</source>
         <translation>Μεταγραφή του μέρους: {part}</translation>
     </message>
@@ -8018,7 +8018,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="43"/>
+        <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
         <translation>Τα προηγούμενα αποτελέσματα αντιγράφηκαν στο {path}</translation>
     </message>
@@ -8903,6 +8903,25 @@
     </message>
 </context>
 <context>
+    <name>ReprocessDialog</name>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="28"/>
+        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <source>Reprocess</source>
+        <translation>Επανεπεξεργασία</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <source>Choose the steps to reprocess</source>
+        <translation>Επιλέξτε τα βήματα για επανεπεξεργασία</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="31"/>
+        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Αυτά τα βήματα ενημερώνουν το έργο: όσα έγιναν με παλαιότερη έκδοση και όσα εξαρτώνται από αυτά ή λείπουν. Η επανεπεξεργασία αντικαθιστά το αποτέλεσμά τους· το προηγούμενο αντιγράφεται πρώτα στον φάκελο αντιγράφων ασφαλείας.</translation>
+    </message>
+</context>
+<context>
     <name>Reset</name>
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
@@ -9316,17 +9335,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
         <translation>Αυτόματο προσχέδιο</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
         <translation>{part}, δεξί χέρι</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
         <translation>{part}, αριστερό χέρι</translation>
     </message>
@@ -11777,6 +11796,109 @@ Existing works are not moved.</source>
     </message>
 </context>
 <context>
+    <name>StepsSection</name>
+    <message>
+        <location filename="../work/steps_section.py" line="32"/>
+        <source>In the queue or running</source>
+        <translation>Στην ουρά ή σε εξέλιξη</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>On demand</source>
+        <translation>Κατ&apos; απαίτηση</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>Missing</source>
+        <translation>Λείπει</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="39"/>
+        <source>Outdated: the lyrics language changed</source>
+        <translation>Παρωχημένο: άλλαξε η γλώσσα των στίχων</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: made {when} by an older version of the app</source>
+        <translation>Παρωχημένο: έγινε {when} με παλαιότερη έκδοση της εφαρμογής</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="44"/>
+        <source>Outdated: made {when} with {engine}</source>
+        <translation>Παρωχημένο: έγινε {when} με {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="46"/>
+        <source>Outdated: made {when}</source>
+        <translation>Παρωχημένο: έγινε {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="47"/>
+        <source>Outdated: its input changed after it was made</source>
+        <translation>Παρωχημένο: η είσοδός του άλλαξε μετά</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="55"/>
+        <source>Done {when} with {engine} on GPU and CPU</source>
+        <translation>Έγινε {when} με {engine} σε GPU και CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="57"/>
+        <source>Done {when} with {engine} on GPU</source>
+        <translation>Έγινε {when} με {engine} σε GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="59"/>
+        <source>Done {when} with {engine} on CPU</source>
+        <translation>Έγινε {when} με {engine} σε CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="61"/>
+        <source>Done {when} with {engine}</source>
+        <translation>Έγινε {when} με {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="64"/>
+        <source>Done {when} on GPU and CPU</source>
+        <translation>Έγινε {when} σε GPU και CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="66"/>
+        <source>Done {when} on GPU</source>
+        <translation>Έγινε {when} σε GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="68"/>
+        <source>Done {when} on CPU</source>
+        <translation>Έγινε {when} σε CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="70"/>
+        <source>Done {when}</source>
+        <translation>Έγινε {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Do</source>
+        <translation>Εκτέλεση</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Redo</source>
+        <translation>Επανάληψη</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="135"/>
+        <source>Runs this step</source>
+        <translation>Εκτελεί αυτό το βήμα</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="136"/>
+        <source>Runs this step again; what it replaces is copied to the backups folder first</source>
+        <translation>Εκτελεί ξανά αυτό το βήμα· ό,τι αντικαθιστά αντιγράφεται πρώτα στον φάκελο αντιγράφων ασφαλείας</translation>
+    </message>
+</context>
+<context>
     <name>StringViewer</name>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
@@ -12287,32 +12409,32 @@ Details: {detail}</source>
         <translation>Δεν υπάρχει τίποτα σε εξέλιξη για αυτό το έργο.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="157"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Να αντικατασταθούν οι διορθωμένοι στίχοι;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="158"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Διορθώσατε αυτούς τους στίχους με το χέρι. Αν τους ξαναφτιάξετε, αντικαθίστανται και οι διορθώσεις χάνονται (ένα αντίγραφο μένει στον φάκελο αντιγράφων ασφαλείας του έργου). Συνέχεια;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="182"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>Να αντικατασταθούν τα διορθωμένα τμήματα;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="183"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Διορθώσατε τα τμήματα του τραγουδιού με το χέρι. Αν τα ξαναβρείτε, αντικαθίστανται και οι διορθώσεις χάνονται (ένα αντίγραφο μένει στον φάκελο αντιγράφων ασφαλείας του έργου). Συνέχεια;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="235"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>Δημιουργία project</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="236"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -12334,17 +12456,17 @@ Details: {error}</source>
         <translation>Άνοιγμα έργου</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="119"/>
+        <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>Αλλαγή του τέμπο σε {bpm} παλμούς το λεπτό</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="123"/>
+        <location filename="../tasks/pipeline_runner.py" line="124"/>
         <source>Reload the work</source>
         <translation>Επαναφόρτωση του έργου</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="146"/>
+        <location filename="../tasks/pipeline_runner.py" line="147"/>
         <source>Separating instruments</source>
         <translation>Διαχωρισμός οργάνων</translation>
     </message>
@@ -13828,7 +13950,7 @@ Click to try again.</source>
         <translation>Δεν ήταν δυνατή η φόρτωση των νοτών.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n βήμα έγινε από παλαιότερη έκδοση</numerusform>
@@ -13836,42 +13958,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="103"/>
+        <location filename="../work/work_actions.py" line="102"/>
         <source>Reprocess</source>
         <translation>Επεξεργασία ξανά</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Tempo</source>
         <translation>Τέμπο</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="208"/>
+        <location filename="../work/work_actions.py" line="216"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Το τέμπο δεν μπορεί να αλλάξει όσο αυτό το έργο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="222"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Παλμοί ανά λεπτό (τέταρτα):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Convert to project</source>
         <translation>Μετατροπή σε project</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="235"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Το έργο δεν μπορεί να γίνει project όσο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="231"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Project name:</source>
         <translation>Όνομα project:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="247"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13880,7 +14002,7 @@ Details: {detail}</source>
 Λεπτομέρειες: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Work converted to a project: {path}</source>
         <translation>Το έργο μετατράπηκε σε project: {path}</translation>
     </message>

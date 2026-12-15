@@ -5038,7 +5038,7 @@
         <translation>Il programma non ha ancora scritto nulla</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="650"/>
+        <location filename="../tasks/jobs.py" line="651"/>
         <source>Transcribe the part: {part}</source>
         <translation>Trascrivi la parte: {part}</translation>
     </message>
@@ -8018,7 +8018,7 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="43"/>
+        <location filename="../tasks/pipeline_runner.py" line="44"/>
         <source>Previous results copied to {path}</source>
         <translation>Risultati precedenti copiati in {path}</translation>
     </message>
@@ -8903,6 +8903,25 @@
     </message>
 </context>
 <context>
+    <name>ReprocessDialog</name>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="28"/>
+        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <source>Reprocess</source>
+        <translation>Rielabora</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <source>Choose the steps to reprocess</source>
+        <translation>Scegli i passaggi da rielaborare</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="31"/>
+        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Questi passaggi aggiornano l&apos;opera: quelli fatti con una versione precedente e quelli che ne dipendono o mancano. Rielaborare sostituisce il loro risultato; il precedente viene prima copiato nella cartella dei backup.</translation>
+    </message>
+</context>
+<context>
     <name>Reset</name>
     <message>
         <location filename="../ui/reset_default.py" line="17"/>
@@ -9316,17 +9335,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>Automatic draft</source>
         <translation>Bozza automatica</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, right hand</source>
         <translation>{part}, mano destra</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, left hand</source>
         <translation>{part}, mano sinistra</translation>
     </message>
@@ -11777,6 +11796,109 @@ Le opere esistenti non vengono spostate.</translation>
     </message>
 </context>
 <context>
+    <name>StepsSection</name>
+    <message>
+        <location filename="../work/steps_section.py" line="32"/>
+        <source>In the queue or running</source>
+        <translation>In coda o in corso</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>On demand</source>
+        <translation>Su richiesta</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="34"/>
+        <source>Missing</source>
+        <translation>Mancante</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="39"/>
+        <source>Outdated: the lyrics language changed</source>
+        <translation>Non aggiornato: la lingua del testo è cambiata</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: made {when} by an older version of the app</source>
+        <translation>Non aggiornato: fatto {when} con una versione precedente dell&apos;app</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="44"/>
+        <source>Outdated: made {when} with {engine}</source>
+        <translation>Non aggiornato: fatto {when} con {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="46"/>
+        <source>Outdated: made {when}</source>
+        <translation>Non aggiornato: fatto {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="47"/>
+        <source>Outdated: its input changed after it was made</source>
+        <translation>Non aggiornato: il suo ingresso è cambiato dopo</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="55"/>
+        <source>Done {when} with {engine} on GPU and CPU</source>
+        <translation>Fatto {when} con {engine} su GPU e CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="57"/>
+        <source>Done {when} with {engine} on GPU</source>
+        <translation>Fatto {when} con {engine} su GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="59"/>
+        <source>Done {when} with {engine} on CPU</source>
+        <translation>Fatto {when} con {engine} su CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="61"/>
+        <source>Done {when} with {engine}</source>
+        <translation>Fatto {when} con {engine}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="64"/>
+        <source>Done {when} on GPU and CPU</source>
+        <translation>Fatto {when} su GPU e CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="66"/>
+        <source>Done {when} on GPU</source>
+        <translation>Fatto {when} su GPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="68"/>
+        <source>Done {when} on CPU</source>
+        <translation>Fatto {when} su CPU</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="70"/>
+        <source>Done {when}</source>
+        <translation>Fatto {when}</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Do</source>
+        <translation>Esegui</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="133"/>
+        <source>Redo</source>
+        <translation>Rifai</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="135"/>
+        <source>Runs this step</source>
+        <translation>Esegue questo passaggio</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="136"/>
+        <source>Runs this step again; what it replaces is copied to the backups folder first</source>
+        <translation>Esegue di nuovo questo passaggio; ciò che sostituisce viene prima copiato nella cartella dei backup</translation>
+    </message>
+</context>
+<context>
     <name>StringViewer</name>
     <message>
         <location filename="../viewers/strings/string_lanes.py" line="71"/>
@@ -12287,32 +12409,32 @@ Dettagli: {detail}</translation>
         <translation>Non c&apos;è nulla in corso per questa opera.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="157"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Sostituire il testo corretto?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="158"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Hai corretto questo testo a mano. Rifare il testo lo sostituisce e le correzioni si perdono (una copia resta nella cartella dei backup dell&apos;opera). Continuare?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="182"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>Sostituire le sezioni corrette?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="183"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Hai corretto a mano le sezioni del brano. Cercarle di nuovo le sostituisce e le correzioni si perdono (una copia resta nella cartella dei backup dell&apos;opera). Continuare?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="235"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>Crea progetto</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="236"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -12334,17 +12456,17 @@ Dettagli: {error}</translation>
         <translation>Apri opera</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="119"/>
+        <location filename="../tasks/pipeline_runner.py" line="120"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>Cambio del tempo a {bpm} battiti al minuto</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="123"/>
+        <location filename="../tasks/pipeline_runner.py" line="124"/>
         <source>Reload the work</source>
         <translation>Ricarica l&apos;opera</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="146"/>
+        <location filename="../tasks/pipeline_runner.py" line="147"/>
         <source>Separating instruments</source>
         <translation>Separazione degli strumenti</translation>
     </message>
@@ -13828,7 +13950,7 @@ Fai clic per riprovare.</translation>
         <translation>Impossibile caricare le note.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="101"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n passaggio creato da una versione precedente</numerusform>
@@ -13836,42 +13958,42 @@ Fai clic per riprovare.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="103"/>
+        <location filename="../work/work_actions.py" line="102"/>
         <source>Reprocess</source>
         <translation>Rielabora</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="213"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="208"/>
+        <location filename="../work/work_actions.py" line="216"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Il tempo non può cambiare finché questa opera ha lavori in corso: aspetta che finiscano.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="222"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Battiti al minuto (semiminime):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Convert to project</source>
         <translation>Converti in progetto</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="227"/>
+        <location filename="../work/work_actions.py" line="235"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>L&apos;opera non può diventare un progetto finché ha lavori in corso: aspetta che finiscano.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="231"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Project name:</source>
         <translation>Nome del progetto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="247"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13880,7 +14002,7 @@ Details: {detail}</source>
 Dettagli: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="243"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Work converted to a project: {path}</source>
         <translation>Opera convertita in progetto: {path}</translation>
     </message>
