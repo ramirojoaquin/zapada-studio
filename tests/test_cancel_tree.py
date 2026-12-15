@@ -150,14 +150,14 @@ def test_stop_tree_asks_first_and_forces_only_what_is_still_alive(monkeypatch):
 
     monkeypatch.setattr(processes.psutil, "Process", lambda pid: FakeProcess())
     monkeypatch.setattr(processes, "request_stop", lambda pid: events.append("request") or True)
-    monkeypatch.setattr(processes.psutil, "wait_procs", lambda tree, timeout:
-                        events.append(f"wait {timeout}") or ([], tree))
+    monkeypatch.setattr(processes, "wait_until_gone", lambda tree, timeout:
+                        events.append(f"wait {timeout}") or tree)
     monkeypatch.setattr(processes, "force_stop_tree", lambda pid: events.append("force") or [])
     monkeypatch.setattr(processes, "_kill", lambda alive: events.append("kill"))
     assert processes.stop_tree(7, 0.4) is False
     assert events[:3] == ["request", "wait 0.4", "force"]
     events.clear()
-    monkeypatch.setattr(processes.psutil, "wait_procs", lambda tree, timeout: ([*tree], []))
+    monkeypatch.setattr(processes, "wait_until_gone", lambda tree, timeout: [])
     assert processes.stop_tree(7, 0.4) is True
     assert events == ["request"]
 
@@ -203,3 +203,40 @@ def test_the_queue_asks_a_running_step_to_stop_and_falls_back_to_terminate(monke
 
 def test_the_cancel_deadline_of_the_app_leaves_the_engines_time_to_finish_first():
     assert engines.TERMINATION_GRACE_SECONDS < processes.STOP_GRACE_SECONDS
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX zombies")
+def test_a_zombie_nobody_reaps_counts_as_gone_at_once():
+    child = subprocess.Popen([sys.executable, "-c", "pass"])
+    deadline = time.monotonic() + 5
+    while psutil.Process(child.pid).status() != psutil.STATUS_ZOMBIE and time.monotonic() < deadline:
+        time.sleep(0.01)
+    started = time.monotonic()
+    assert processes.wait_until_gone([psutil.Process(child.pid)], 1.0) == []
+    assert time.monotonic() - started < 0.5
+    child.wait()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the Windows branch is checked by the installer self-test")
+def test_the_harness_that_plays_the_app_works_without_standard_streams(tmp_path):
+    """pythonw.exe has no stdin, stdout or stderr (they are None): the harness must still start the step, cancel it
+    and write its result."""
+    result = tmp_path / "result.json"
+    code = ("import sys; sys.stdin = sys.stdout = sys.stderr = None\n"
+            + self_test.CANCEL_APP_CODE.format(result=result))
+    subprocess.run([sys.executable, "-c", code], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL, timeout=60, check=False)
+    outcome = json.loads(result.read_text(encoding="utf-8"))
+    assert "error" not in outcome, outcome.get("error")
+    assert outcome["survivors"] == [] and outcome["is_graceful"] and outcome["has_cleaned"]
+    assert outcome["elapsed"] < 1.0
+
+
+def test_the_harness_writes_its_error_when_it_fails(tmp_path, monkeypatch):
+    def fail():
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(self_test, "run_cancel_tree", fail)
+    with pytest.raises(RuntimeError):
+        self_test.run_cancel_tree_as_app(str(tmp_path / "result.json"))
+    assert "boom" in json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))["error"]

@@ -23,6 +23,7 @@ import psutil
 logger = logging.getLogger(__name__)
 
 PARENT_WATCH_SECONDS = 1.0
+WAIT_POLL_SECONDS = 0.02
 # The app passes its pid to the CLI steps it launches: the step watches that process.
 PARENT_PID_ENV = "ZAPADA_PARENT_PID"
 # How long a step gets, after the request to stop, before its whole tree is killed. The engines inside the step get
@@ -187,15 +188,24 @@ def stop_tree(pid: int, grace_seconds: float = STOP_GRACE_SECONDS, stdin: IO | N
         return True
     if stdin is not None:
         stdin.close()
-    if request_stop(pid):
-        _, alive = psutil.wait_procs(tree, timeout=grace_seconds)
-    else:
-        alive = tree
+    alive = wait_until_gone(tree, grace_seconds) if request_stop(pid) else tree
     if alive:
         force_stop_tree(pid)
         _kill(alive)
-        psutil.wait_procs(alive, timeout=grace_seconds)
+        wait_until_gone(alive, grace_seconds)
     return not alive
+
+
+def wait_until_gone(tree: list[psutil.Process], timeout: float) -> list[psutil.Process]:
+    """The processes of `tree` still running after at most `timeout` seconds. A zombie counts as gone: when the one
+    that should reap it is not there (an orphan under a container's `sh` as pid 1, which never reaps), it stays in the
+    table for good, and psutil.wait_procs would wait for it the whole time."""
+    deadline = time.monotonic() + timeout
+    alive = [process for process in tree if is_still_running(process)]
+    while alive and time.monotonic() < deadline:
+        time.sleep(WAIT_POLL_SECONDS)
+        alive = [process for process in alive if is_still_running(process)]
+    return alive
 
 
 def _kill(processes: list[psutil.Process]) -> list[int]:

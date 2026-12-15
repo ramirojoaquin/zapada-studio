@@ -25,6 +25,7 @@ import sys
 import tarfile
 import tempfile
 import time
+import traceback
 from collections.abc import Callable
 from pathlib import Path
 
@@ -340,12 +341,38 @@ CANCEL_APP_CODE = "from zapada.app import self_test; self_test.run_cancel_tree_a
 
 
 def start_cancel_step(report: Path) -> subprocess.Popen:
-    """The dummy step of `check_cancel_tree`, started like the app starts a step: with a pipe for stdin, the app's
-    pid in the environment and, on Windows, a process group of its own."""
+    """The dummy step of `check_cancel_tree`, started like the app starts a step: with a pipe for stdin, its output in
+    a log next to `report` (the app reads a pipe; under pythonw there are no standard handles to inherit, and
+    subprocess fails with an invalid handle if only some are redirected), the app's pid in the environment and, on
+    Windows, a process group of its own."""
     group = processes.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
     environment = {**os.environ, processes.PARENT_PID_ENV: str(os.getpid())}
-    return subprocess.Popen([console_interpreter(), "-c", CANCEL_STEP_CODE, str(report)], stdin=subprocess.PIPE,
-                            env=environment, creationflags=group, **hidden_window_options())
+    with open(str(report) + ".log", "wb") as log:
+        return subprocess.Popen([console_interpreter(), "-c", CANCEL_STEP_CODE, str(report)], stdin=subprocess.PIPE,
+                                stdout=log, stderr=subprocess.STDOUT, env=environment, creationflags=group,
+                                **hidden_window_options())
+
+
+def read_step_log(report: Path) -> str:
+    log = Path(str(report) + ".log")
+    return tail_text(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else "(no log)"
+
+
+def tail_text(text: str, lines: int = 25) -> str:
+    return "\n".join(text.strip().splitlines()[-lines:])
+
+
+def describe_process(process: psutil.Process) -> str:
+    try:
+        return f"{process.pid} {process.status()}"
+    except psutil.NoSuchProcess:
+        return f"{process.pid} gone"
+
+
+def describe_outcome(outcome: dict) -> str:
+    return (f"stop_tree returned after {outcome['stopped_after']:.2f} s, graceful {outcome['is_graceful']}, step exit "
+            f"code {outcome['step_exit_code']}, cleaned {outcome['has_cleaned']}, engine and helper "
+            f"{outcome['states']}; step log:\n{outcome['step_log']}")
 
 
 def run_cancel_tree() -> dict:
@@ -358,54 +385,80 @@ def run_cancel_tree() -> dict:
             deadline = time.monotonic() + 30
             while not report.is_file():
                 if step.poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError("the dummy step did not start its engine")
+                    raise RuntimeError(f"the dummy step did not start its engine (exit {step.poll()}); its log:\n"
+                                       f"{read_step_log(report)}")
                 time.sleep(0.05)
             descendants = [psutil.Process(pid) for pid in json.loads(report.read_text(encoding="utf-8"))]
             started = time.monotonic()
             is_graceful = processes.stop_tree(step.pid, processes.STOP_GRACE_SECONDS, stdin=step.stdin)
+            stopped_after = time.monotonic() - started
             step.wait(timeout=CANCEL_DEADLINE_SECONDS)
             survivors = [process.pid for process in descendants
                          if process.is_running() and process.status() != psutil.STATUS_ZOMBIE]
             elapsed = time.monotonic() - started
             has_cleaned = Path(str(report) + ".cleaned").is_file()
+            step_log = read_step_log(report)
+            states = [describe_process(process) for process in descendants]
         finally:
             if step.poll() is None:
                 processes.kill_process_tree(step.pid)
-    return {"elapsed": elapsed, "survivors": survivors, "is_graceful": is_graceful, "has_cleaned": has_cleaned}
+    return {"elapsed": elapsed, "survivors": survivors, "is_graceful": is_graceful, "has_cleaned": has_cleaned,
+            "step_log": step_log,
+            "stopped_after": stopped_after, "step_exit_code": step.returncode, "states": states}
 
 
 def run_cancel_tree_as_app(result_file: str) -> None:
-    """Entry of the program that plays the app (CANCEL_APP_CODE): writes the measurements as JSON."""
-    outcome = run_cancel_tree()
-    Path(result_file).write_text(json.dumps(outcome), encoding="utf-8")
+    """Entry of the program that plays the app (CANCEL_APP_CODE): writes the measurements as JSON, or the error with
+    its traceback, in a `finally`: under pythonw there is no stderr to read it from."""
+    outcome: dict = {"error": "the harness ended before measuring"}
+    try:
+        outcome = run_cancel_tree()
+    except BaseException:
+        outcome = {"error": traceback.format_exc()}
+        raise
+    finally:
+        Path(result_file).write_text(json.dumps(outcome), encoding="utf-8")
 
 
 def measure_cancel_tree() -> dict:
-    """On Windows run_cancel_tree runs inside pythonw.exe, the interpreter of the installed app, which has no console;
-    elsewhere in this process."""
+    """On Windows run_cancel_tree runs inside pythonw.exe, the interpreter of the installed app, which has no console
+    and no standard handles; elsewhere in this process."""
     windowed = Path(console_interpreter()).with_name("pythonw.exe")
     if sys.platform != "win32" or not windowed.is_file():
         return run_cancel_tree()
     with tempfile.TemporaryDirectory() as folder:
         result = Path(folder) / "result.json"
-        subprocess.run([str(windowed), "-c", CANCEL_APP_CODE.format(result=result)], check=False, timeout=60,
-                       **hidden_window_options())
+        errors_file = Path(folder) / "harness-stderr.txt"
+        with open(errors_file, "wb") as harness_stderr:
+            try:
+                completed = subprocess.run([str(windowed), "-c", CANCEL_APP_CODE.format(result=result)], check=False,
+                                           timeout=90, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                           stderr=harness_stderr, **hidden_window_options())
+                detail = f"exit {completed.returncode}"
+            except subprocess.TimeoutExpired:
+                detail = "timed out after 90 s"
+        stderr_text = tail_text(errors_file.read_text(encoding="utf-8", errors="replace"))
         if not result.is_file():
-            raise RuntimeError("the windowed program that plays the app wrote no result")
-        return json.loads(result.read_text(encoding="utf-8"))
+            raise RuntimeError(f"the windowed program that plays the app wrote no result ({detail}); stderr:\n"
+                               f"{stderr_text}")
+        outcome = json.loads(result.read_text(encoding="utf-8"))
+    if "error" in outcome:
+        raise RuntimeError(f"the windowed program that plays the app failed ({detail}):\n{outcome['error']}")
+    return outcome
 
 
 def check_cancel_tree() -> str:
     """Cancelling a step ends it and everything it started within CANCEL_DEADLINE_SECONDS, and gracefully: the step
-    runs its cleanup and the app does not have to kill anything. Fails if the stop was forced."""
+    runs its cleanup and the app does not have to kill anything. Fails if the stop was forced; the message carries
+    what each stage took, to diagnose it from a CI log."""
     outcome = measure_cancel_tree()
     if outcome["survivors"]:
-        raise RuntimeError(f"cancelling left processes running: {outcome['survivors']}")
+        raise RuntimeError(f"cancelling left processes running: {outcome['survivors']}; {describe_outcome(outcome)}")
     if outcome["elapsed"] > CANCEL_DEADLINE_SECONDS:
-        raise RuntimeError(f"cancelling took {outcome['elapsed']:.1f} s, more than {CANCEL_DEADLINE_SECONDS} s")
+        raise RuntimeError(f"cancelling took {outcome['elapsed']:.2f} s, more than {CANCEL_DEADLINE_SECONDS} s; "
+                           f"{describe_outcome(outcome)}")
     if not outcome["is_graceful"] or not outcome["has_cleaned"]:
-        raise RuntimeError(f"the step was killed instead of stopping by itself (graceful {outcome['is_graceful']}, "
-                           f"cleaned {outcome['has_cleaned']})")
+        raise RuntimeError(f"the step was killed instead of stopping by itself; {describe_outcome(outcome)}")
     return f"step, engine and helper gone in {outcome['elapsed']:.2f} s, graceful and cleaned"
 
 
