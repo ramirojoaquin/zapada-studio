@@ -26,6 +26,7 @@ from zapada.works.stages import (
     CHORDS_STAGE,
     CURATE_STEMS_STAGE,
     EXPORT_AUDIO_STAGE,
+    EXPORT_SCORE_STAGE,
     EXPORT_VIDEO_STAGE,
     EXPORT_WORK_STAGE,
     FETCH_STAGE,
@@ -161,6 +162,7 @@ ON_DEMAND_STAGES: tuple[Stage, ...] = (
     Stage(EXPORT_VIDEO_STAGE, is_in_remaining=False),
     Stage(EXPORT_AUDIO_STAGE, is_in_remaining=False),
     Stage(EXPORT_WORK_STAGE, is_in_remaining=False),
+    Stage(EXPORT_SCORE_STAGE, is_in_remaining=False),
 )
 ON_DEMAND_STAGES_BY_ID = {stage.id: stage for stage in ON_DEMAND_STAGES}
 

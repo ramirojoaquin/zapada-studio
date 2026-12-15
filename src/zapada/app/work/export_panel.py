@@ -3,18 +3,16 @@ audio, MIDI, score, chord sheet and work package). It only emits requests: the w
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QMenu, QWidget
+from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui.panel_widgets import SwitchRow, make_button, make_caption, panel_layout
-from zapada.app.work.score_actions import ScoreFormat
 
 
 class ExportPanel(QWidget):
     export_video_requested = Signal()
     export_audio_requested = Signal()
     export_midi_requested = Signal()
-    # The extension of the score format chosen in the menu (a ScoreFormat value).
-    export_score_requested = Signal(str)
+    export_score_requested = Signal()
     chord_sheet_requested = Signal()
     export_package_requested = Signal()
 
@@ -33,18 +31,9 @@ class ExportPanel(QWidget):
             lambda: self.tr("One MIDI file with a track per part that has notes, plus the tempo and the markers"),
             "ph.music-notes")
         self.export_score_button = make_button(
-            lambda: self.tr("Score"),
-            lambda: self.tr("The score of all the parts as a PDF or as MusicXML; it is made first if the work "
-                            "has none yet"), "ph.file-text")
-        self.score_menu = QMenu(self.export_score_button)
-        self.score_menu.setToolTipsVisible(True)
-        self.score_actions = {}
-        for score_format, label in ((ScoreFormat.PDF, "PDF"), (ScoreFormat.MUSICXML, "MusicXML")):
-            action = self.score_menu.addAction(label)
-            action.triggered.connect(lambda _checked=False, extension=score_format.value:
-                                     self.export_score_requested.emit(extension))
-            self.score_actions[score_format] = action
-        self.export_score_button.setMenu(self.score_menu)
+            lambda: self.tr("Score..."),
+            lambda: self.tr("The score of all the parts or of the parts you choose, as PDF and/or MusicXML; it is "
+                            "made first if the work has none yet"), "ph.file-text")
         self.chord_sheet_button = make_button(
             lambda: self.tr("Chord sheet..."),
             lambda: self.tr("The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)"),
@@ -68,6 +57,7 @@ class ExportPanel(QWidget):
         self.export_video_button.clicked.connect(self.export_video_requested)
         self.export_audio_button.clicked.connect(self.export_audio_requested)
         self.export_midi_button.clicked.connect(self.export_midi_requested)
+        self.export_score_button.clicked.connect(self.export_score_requested)
         self.chord_sheet_button.clicked.connect(self.chord_sheet_requested)
         self.export_package_button.clicked.connect(self.export_package_requested)
 

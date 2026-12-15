@@ -31,6 +31,7 @@ TRACK_ANALYSIS_STAGE = "analyze-track"
 EXPORT_VIDEO_STAGE = "export-video"
 EXPORT_AUDIO_STAGE = "export-audio"
 EXPORT_WORK_STAGE = "export-work"
+EXPORT_SCORE_STAGE = "export-score"
 
 
 class Resource(Enum):

@@ -158,6 +158,11 @@ COMMANDS: dict[str, Command] = {
         "[--part-name <track>=<name> ...]",
         "MIDI of every part or .zapada package of the work",
         "zapada.works.export_job"),
+    "export-score": module_command(
+        "export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...] "
+        "[--track <track> ...] [--part-name <track>=<name> ...]",
+        "The score as PDF and/or MusicXML, whole or the sheet of each chosen part (docs/formats.md)",
+        "zapada.works.score_export"),
     "render-parts": module_command("render-parts <work-folder> [--part <track>]",
                                    "MIDI audio of each part with the sound of its instrument (cached in midi/renders)",
                                    "zapada.audio.part_audio"),

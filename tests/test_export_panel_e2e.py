@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QFileDialog, QMenu
+from PySide6.QtWidgets import QApplication, QFileDialog
 from test_stage_e2e import click, make_band_work, open_work, window  # noqa: F401
 
 from zapada.app.ui.panel_widgets import SwitchRow
@@ -91,20 +90,11 @@ def test_the_chord_sheet_button_opens_the_sheet(qtbot, view):
     view.close_chord_sheet()
 
 
-@pytest.mark.parametrize("extension", ["pdf", "musicxml"])
-def test_the_score_button_offers_pdf_and_musicxml(qtbot, view, monkeypatch, extension):
+def test_the_score_button_opens_the_score_export_dialog(qtbot, view):
     panel = open_export_page(view)
-    requested = []
-    monkeypatch.setattr(view.score_actions, "export",
-                        lambda root, title, score_format: requested.append(score_format.value))
     click(panel.export_score_button)
-    menu: QMenu = panel.score_menu
-    qtbot.waitUntil(menu.isVisible)
-    assert [action.text() for action in menu.actions()] == ["PDF", "MusicXML"]
-    action: QAction = next(candidate for candidate in menu.actions() if candidate.text().lower() == extension)
-    QTest.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
-                     menu.actionGeometry(action).center())
-    assert requested == [extension]
+    qtbot.waitUntil(lambda: view.score_export_dialog is not None and view.score_export_dialog.isVisible())
+    view.score_export_dialog.reject()
 
 
 def test_the_package_button_asks_where_to_save_and_the_switch_says_whether_the_audio_goes(

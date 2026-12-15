@@ -19,6 +19,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file
+from zapada.app.dialogs.score_export_dialog import score_job_label
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job
@@ -31,7 +32,9 @@ from zapada.runtime import addons
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
-from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE
+from zapada.works.score_export import FORMAT_PDF, ScoreExportRequest
+from zapada.works.score_export import build_arguments as score_export_arguments
+from zapada.works.stages import EXPORT_SCORE_STAGE, IMPORT_SCORE_STAGE, SCORE_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -87,6 +90,20 @@ class ScoreActions(QObject):
         with_score = self._with_pdf if score_format == ScoreFormat.PDF else self._with_score
         with_score(root, title, lambda paths: self._save_copy(paths, title, score_format),
                    lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
+
+    def export_to_folder(self, root: Path, title: str, request: ScoreExportRequest) -> None:
+        """Export score dialog: makes the score first if it is missing or outdated (the PDF too, when it is asked for;
+        the sheet of a part needs MuseScore as well) and then queues the `export-score` job."""
+        root = Path(root)
+        with_score = self._with_pdf if FORMAT_PDF in request.formats else self._with_score
+        with_score(root, title, lambda _paths: self._enqueue_score_export(root, title, request),
+                   lambda: translate("ScoreActions", "Export score..."))
+
+    def _enqueue_score_export(self, root: Path, title: str, request: ScoreExportRequest) -> None:
+        self.runner.queue.enqueue(score_job_label(title), score_export_arguments(request), root, EXPORT_SCORE_STAGE,
+                                  work_title=title)
+        self.message_posted.emit(translate("ScoreActions", "Exporting the score to {path}: follow it in the Jobs "
+                                                           "panel").format(path=request.output_dir), "info")
 
     def show_in_view(self, root: Path, title: str, show) -> None:
         """For the viewer of the work: if the score is missing it builds it with the progress dialog and, when it ends

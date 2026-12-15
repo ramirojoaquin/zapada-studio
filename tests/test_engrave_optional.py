@@ -13,9 +13,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools import engrave, import_score, score_cli
+from omr_tools import import_score, score_cli
 
 from zapada.progress import PREFIX, ProgressReporter
+from zapada.runtime import musescore as engrave
 
 FIXTURES = Path(__file__).parent / "fixtures"
 WORK = FIXTURES / "score_work" / "Transcription"

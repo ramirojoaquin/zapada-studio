@@ -13,6 +13,7 @@ from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExpo
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
 from zapada.app.dialogs.midi_export_dialog import MidiExportDialog
+from zapada.app.dialogs.score_export_dialog import ScoreExportContext, ScoreExportDialog
 from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
@@ -47,6 +48,7 @@ class WorkExportMixin(WorkViewHost):
         self._after_live_renders: Callable[[], None] | None = None
         self._live_renders_wanted: tuple[str, ...] = ()
         self._on_live_renders_failed: Callable[[], None] | None = None
+        self.score_export_dialog: ScoreExportDialog | None = None
 
     def _connect_export_signals(self) -> None:
         self.export_renderer.rendered.connect(self._on_live_renders_ready)
@@ -57,7 +59,7 @@ class WorkExportMixin(WorkViewHost):
         panel.export_video_requested.connect(self.open_export_dialog)
         panel.export_audio_requested.connect(self.open_audio_export_dialog)
         panel.export_midi_requested.connect(self.export_midi)
-        panel.export_score_requested.connect(self.export_score)
+        panel.export_score_requested.connect(self.open_score_export_dialog)
         panel.chord_sheet_requested.connect(self.show_chord_sheet)
         panel.export_package_requested.connect(lambda: self.export_package())
 
@@ -185,6 +187,22 @@ class WorkExportMixin(WorkViewHost):
                                       translate("WorkView", "MIDI files (*.mid)"), FileKind.MIDI,
                                       tracks=self.midi_export_dialog.selected_tracks()))
         self.midi_export_dialog.open()
+
+    def open_score_export_dialog(self) -> None:
+        """Export score: the dialog with the whole score or the parts to export, as PDF and/or MusicXML; once accepted,
+        the score is made if needed and the export-score job goes to the Jobs panel."""
+        if self.paths is None:
+            return
+        context = ScoreExportContext(self.paths.root, self.work_title(), midi_tracks(self.paths.root),
+                                     start_folder(self.settings, FileKind.SCORE))
+        self.score_export_dialog = ScoreExportDialog(context, self)
+        self.score_export_dialog.accepted.connect(self._enqueue_score_export)
+        self.score_export_dialog.open()
+
+    def _enqueue_score_export(self) -> None:
+        request = self.score_export_dialog.request()
+        remember_folder(self.settings, FileKind.SCORE, request.output_dir)
+        self.score_actions.export_to_folder(self.paths.root, self.work_title(), request)
 
     def export_package(self, is_audio_included: bool | None = None) -> None:
         """The work as a `.zapada` package; without an explicit choice, with the audio if the Export panel says so. """

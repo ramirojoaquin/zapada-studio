@@ -17,13 +17,13 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from omr_tools.engrave import engrave_pdf_if_available, run_musescore
 from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import run_audiveris, write_midi_and_notes
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import locations
+from zapada.runtime.musescore import engrave_pdf_if_available, run_musescore
 from zapada.score.score_report import report_path, write_report
 from zapada.works.media import SCORE_NOTATION_SUFFIXES, SCORE_OPTICAL_SUFFIXES
 

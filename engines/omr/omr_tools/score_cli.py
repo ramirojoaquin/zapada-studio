@@ -15,7 +15,6 @@ from music21 import key
 from omr_tools.align import ONSET_GROUP_SECONDS, AlignmentRejected, align_performance, group_onsets
 from omr_tools.beats import load_or_track_beats
 from omr_tools.build_score import detect_key
-from omr_tools.engrave import engrave_pdf_if_available
 from omr_tools.full_score import DraftLabels, PartInput, build_full_score
 from omr_tools.grid import estimate_fixed_beats, quantize_notes
 from omr_tools.lyric_notes import attach_lyrics
@@ -37,6 +36,7 @@ from omr_tools.tempo_map import (
 from zapada.errors import CodedError, run_cli
 from zapada.lyrics.document import read_lyrics_document
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.runtime.musescore import engrave_pdf_if_available
 from zapada.score.beat_map import read_beats_file
 from zapada.score.score_parts import (
     PIANO_TRACK,

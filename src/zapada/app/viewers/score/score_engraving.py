@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import re
 import tempfile
-import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 from pathlib import Path
 
 import verovio
 
 from zapada.errors import CodedError
+from zapada.score.part_selection import select_parts
 from zapada.score.verovio_ids import XML_ID_SEED
 
 # "notes" is the fixed staff of the sounding notes: it does not engrave the score, so Verovio does not draw it.
@@ -194,23 +194,6 @@ def engrave_cover(musicxml: Path, ink: str) -> PageLayout:
     computes neither the time map nor the other pages."""
     toolkit, _ = _load_toolkit(musicxml, build_options(LAYOUT_PAGES, 0, header="auto"))
     return _parse_page(toolkit.renderToSVG(1), ink, Path(musicxml).name)
-
-
-def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
-    """The MusicXML with only the parts at those indexes (0 is the first `<part>`). A piano brace is kept only if
-    both of its staves remain."""
-    tree = ElementTree.parse(musicxml)
-    root = tree.getroot()
-    parts = root.findall("part")
-    keep = {parts[index].get("id") for index in indices if index < len(parts)}
-    part_list = root.find("part-list")
-    for part in parts:
-        if part.get("id") not in keep:
-            root.remove(part)
-    for entry in list(part_list):
-        if (entry.tag == "score-part" and entry.get("id") not in keep) or (entry.tag == "part-group" and len(keep) < 2):
-            part_list.remove(entry)
-    return ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def engrave(musicxml: Path, layout: str, transpose: int, ink: str, part_indices: tuple[int, ...] | None = None

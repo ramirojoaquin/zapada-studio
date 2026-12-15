@@ -467,6 +467,21 @@ zapada-studio export-audio <work-folder> --output-dir <folder> --name <name> [--
 - Progress (protocol below): a single step, `write-audio` (seconds of the work, added across all the files).
 - Errors: `export-no-audio`, `export-range-invalid`, `audio-export-nothing`, `audio-export-track-missing` (`track`), `audio-export-format-unsupported` (`format`) and `audio-export-write-failed` (`path`).
 
+## Score export (`export-score`)
+
+A job on request (`zapada.works.score_export`): it writes the score of the work, whole or the sheet of some parts, as PDF and/or MusicXML. It adds nothing to the work folder: the output goes to the folder requested. The score must already exist (the app makes it first, with progress, as `ScoreActions.export_to_folder` does).
+
+```
+zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...] [--track vocals ...] [--part-name vocals=Voces ...]
+```
+
+- Source: the score the work shows (`score/<source>.musicxml` and `.pdf`; the imported one in a score work, otherwise the built one) and its `<source>.parts.json`.
+- Without `--track` it is the whole score: the files are copied as `<folder>/<name>.pdf` and `<folder>/<name>.musicxml`. Each `--track <track>` writes the part's own score as `<folder>/<name> - <part name>.<ext>`, where the part name is the one `--part-name` gives (the app passes the name it shows, in the person's language) or else the track id. The parts of a track are the `parts` indices of its `parts.json` row (a keyboard has 2 staves and keeps its brace).
+- The MusicXML of a part keeps only its `<part>` elements (`score.part_selection.select_parts`). Its PDF is engraved from that MusicXML by MuseScore, the same optional add-on that makes the PDF of the whole score, run as a subprocess (`runtime/musescore.py`).
+- Folder separators and control characters in the name are replaced by a space. Each file is written to a temporary name in the same folder and renamed at the end; a file that already exists is replaced.
+- Progress (protocol below): a single step, `write-score` (parts written, in "tracks").
+- Errors: `score-export-no-score`, `score-export-no-pdf` (the whole PDF or MuseScore is missing), `score-export-part-missing` (`track`: a track that is not in `parts.json`, for example one without notes), `score-parts-unreadable` (`path`) and `export-unwritable` (`path`).
+
 ## Lyrics (`Transcription/lyrics/lyrics.json`)
 
 The `lyrics` stage writes it (as soon as `separate-vocals` leaves the lead vocals; it runs before `separate-drums`) from the `lead_vocals` track. It is the only file the karaoke viewer reads. Its presence marks the stage as done; it is written to a temporary file and renamed. The example lyrics are in Spanish, the language the syllable rules below are written for.
@@ -1137,6 +1152,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `transcribe-tracks <work-folder> [--redo]` | Notes of every separated track, after the whole separation |
 | `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--no-viewers] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--background-video] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--palette P] [--high-contrast] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
 | `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
+| `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml ...] [--track <track> ...] [--part-name <track>=<name> ...]` | The whole score or the sheet of some parts as PDF and/or MusicXML ("Score export") |
 | `export-work <work-folder> --format midi\|package --output <file> [--no-audio]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
 | `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |
@@ -1400,6 +1416,10 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `export-no-notes` | | The work has no notes to export yet: transcribe a part first |
 | `export-notes-unreadable` | `path` | Could not read the notes in {path} |
 | `export-unwritable` | `path` | Could not write the file {path} |
+| `score-export-no-score` | | The work has no score to export yet |
+| `score-export-no-pdf` | | The score has no PDF: MuseScore is needed to make it |
+| `score-export-part-missing` | `track` | The score has no part for {track} |
+| `score-parts-unreadable` | `path` | Could not read the parts of the score in {path} |
 | `package-unreadable` | `path` | {path} is not a valid Zapada package |
 | `package-version-unsupported` | `version` | The package has an unsupported version ({version}): update Zapada Studio |
 | `package-unsafe-entry` | `path`, `entry` | The package has an unsafe entry ({entry}) and was not opened |

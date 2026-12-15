@@ -248,6 +248,11 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "annotations-unsaveable": lambda: translate("Errors", "Could not save the annotations in {path}"),
     "export-no-notes": lambda: translate("Errors", "The work has no notes to export yet: transcribe a part first"),
     "export-notes-unreadable": lambda: translate("Errors", "Could not read the notes in {path}"),
+    "score-export-no-score": lambda: translate("Errors", "The work has no score to export yet"),
+    "score-export-no-pdf": lambda: translate("Errors", "The score has no PDF yet"),
+    "score-export-part-missing": lambda: translate(
+        "Errors", "The score has no part for the track {track}: it may be muted or have no notes"),
+    "score-parts-unreadable": lambda: translate("Errors", "Could not read the parts of the score in {path}"),
     "export-unwritable": lambda: translate("Errors", "Could not write the file {path}"),
     "package-unreadable": lambda: translate("Errors", "{path} is not a valid Zapada package"),
     "package-version-unsupported": lambda: translate(
