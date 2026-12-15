@@ -1,12 +1,18 @@
 """The steps of the open work in the Work panel: each pipeline step with its state (done, when and with which engine;
-missing; outdated) and a Do or Redo button that queues it (docs/app.md, "Work panel")."""
+missing; on demand; outdated) and a Do or Redo button that queues it (docs/app.md, "Work panel")."""
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from zapada.app.tasks.pipeline_view import STAGE_ICONS, format_when
-from zapada.app.tasks.step_labels import stage_label, step_improvement
+from zapada.app.tasks.step_labels import (
+    stage_description,
+    stage_group_label,
+    stage_label,
+    stages_by_group,
+    step_improvement,
+)
 from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
 from zapada.app.ui.live_text import on_language_change, translate
@@ -21,11 +27,11 @@ ICON_SIZE = 16
 
 def status_text(report: StepReport, is_active: bool) -> str:
     """One line with the state of a step: what it is doing now, when it was made and with which engine, or why it is
-    outdated."""
+    outdated. A step made on demand (the score) that was never asked for is not missing: it says so."""
     if is_active:
         return translate(CONTEXT, "In the queue or running")
     if report.status == StageStatus.MISSING:
-        return translate(CONTEXT, "Missing")
+        return translate(CONTEXT, "On demand") if report.is_on_demand else translate(CONTEXT, "Missing")
     when = format_when(report.produced_at) if report.produced_at else ""
     if report.status == StageStatus.DONE:
         if report.engine:
@@ -60,6 +66,9 @@ class StepRow(QWidget):
         self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
         self.name_label = QLabel(stage_label(report.stage))
         self.name_label.setWordWrap(True)
+        self.description_label = QLabel(stage_description(report.stage))
+        self.description_label.setObjectName("Caption")
+        self.description_label.setWordWrap(True)
         self.status_label = QLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setWordWrap(True)
@@ -71,6 +80,7 @@ class StepRow(QWidget):
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
         texts.addWidget(self.name_label)
+        texts.addWidget(self.description_label)
         texts.addWidget(self.status_label)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_1, 0, theme.SPACE_1)
@@ -90,6 +100,7 @@ class StepRow(QWidget):
         name, color = status_icon(report, is_active)
         self.icon_label.setPixmap(solid_icon(name, color).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
         self.name_label.setText(stage_label(self.stage))
+        self.description_label.setText(stage_description(self.stage))
         self.status_label.setText(status_text(report, is_active))
         improvement = step_improvement(self.stage)
         self.status_label.setToolTip(improvement if report.status == StageStatus.OUTDATED else "")
@@ -109,25 +120,35 @@ class StepsSection(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.rows: dict[str, StepRow] = {}
+        self.group_headers: dict[str, QLabel] = {}
         self._layout = QVBoxLayout(self)
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(0)
 
     def set_steps(self, reports: list[StepReport], active_stages: set[str]) -> None:
-        """Shows these steps; rows are kept while the list of steps is the same, so a refresh does not take the focus
-        from a button."""
-        if list(self.rows) != [report.stage for report in reports]:
-            self._rebuild(reports)
-        for report in reports:
-            self.rows[report.stage].update_report(report, report.stage in active_stages)
+        """Shows these steps under their groups; rows are kept while the list of steps is the same, so a refresh does
+        not take the focus from a button."""
+        by_stage = {report.stage: report for report in reports}
+        grouped = stages_by_group(list(by_stage))
+        if list(self.rows) != [stage for _, members in grouped for stage in members]:
+            self._rebuild(grouped, by_stage)
+        for stage, row in self.rows.items():
+            row.update_report(by_stage[stage], stage in active_stages)
 
-    def _rebuild(self, reports: list[StepReport]) -> None:
-        for row in self.rows.values():
-            self._layout.removeWidget(row)
-            row.deleteLater()
-        self.rows = {}
-        for report in reports:
-            row = StepRow(report, False, self)
-            row.run_requested.connect(self.run_step_requested)
-            self._layout.addWidget(row)
-            self.rows[report.stage] = row
+    def _rebuild(self, grouped: list[tuple[str, list[str]]], by_stage: dict[str, StepReport]) -> None:
+        for widget in (*self.rows.values(), *self.group_headers.values()):
+            self._layout.removeWidget(widget)
+            widget.deleteLater()
+        self.rows, self.group_headers = {}, {}
+        for group, stages in grouped:
+            header = QLabel(stage_group_label(group))
+            header.setObjectName("SectionTitle")
+            header.setContentsMargins(0, theme.SPACE_2, 0, 0)
+            on_language_change(header, lambda header=header, group=group: header.setText(stage_group_label(group)))
+            self._layout.addWidget(header)
+            self.group_headers[group] = header
+            for stage in stages:
+                row = StepRow(by_stage[stage], False, self)
+                row.run_requested.connect(self.run_step_requested)
+                self._layout.addWidget(row)
+                self.rows[stage] = row

@@ -1,7 +1,7 @@
-"""The `export-work` job: MIDI of every part or `.zapada` package of a work, as a
+"""The `export-work` job: MIDI of the parts or `.zapada` package of a work, as a
 subprocess of the job queue (the audio of a package weighs hundreds of MB).
 
-    python -m zapada export-work <work-folder> --format midi|package --output <file> [--no-audio]
+    python -m zapada export-work <work-folder> --format midi|package --output <file> [--no-audio] [--track <part>]...
 """
 from __future__ import annotations
 
@@ -25,9 +25,9 @@ STEP_BY_FORMAT = {FORMAT_MIDI: "write-midi", FORMAT_PACKAGE: "write-package"}
 
 
 def export_work(work_root: Path, export_format: str, output: Path, include_audio: bool = True,
-                part_names: dict[str, str] | None = None) -> None:
+                part_names: dict[str, str] | None = None, tracks: list[str] | None = None) -> None:
     if export_format == FORMAT_MIDI:
-        export_work_midi(work_root, output, part_names)
+        export_work_midi(work_root, output, part_names, tracks)
     else:
         export_package(work_root, output, include_audio)
 
@@ -40,6 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-audio", action="store_true", help="without the audio nor the separated tracks")
     parser.add_argument("--part-name", action="append", default=[], type=parse_track_name,
                         help="track=name: the name of a part's MIDI track")
+    parser.add_argument("--track", action="append", default=None,
+                        help="a part to put in the MIDI (repeatable); without any, all the parts with notes")
     return parser
 
 
@@ -52,7 +54,7 @@ def main(arguments: list[str] | None = None) -> int:
     def export() -> None:
         reporter.start(step)
         export_work(parsed.work_dir, parsed.export_format, parsed.output, not parsed.no_audio,
-                    dict(parsed.part_name))
+                    dict(parsed.part_name), parsed.track)
         reporter.done(step)
         logger.info("Exported: %s", parsed.output)
 

@@ -175,8 +175,10 @@ class AboutDialog(QDialog):
             name_label = make_link_label(link_html(credit.url, credit.name), credit.url)
         else:
             name_label = QLabel(credit.name)
+        name_label.setWordWrap(True)
         license_label = QLabel()
         license_label.setObjectName("Caption")
+        license_label.setWordWrap(True)
         bind_text(license_label, lambda: self._license_text(credit))
         note_label = QLabel()
         note_label.setObjectName("Caption")

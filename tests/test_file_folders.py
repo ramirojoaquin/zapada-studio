@@ -137,7 +137,9 @@ def test_clicking_export_midi_suggests_the_last_folder_used_for_midi(qtbot, wind
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(record))
     monkeypatch.setattr(view.queue, "enqueue", lambda *arguments, **keywords: None)
     click(view.actions_panel.export_midi_button)
+    click(view.midi_export_dialog.export_button)
     click(view.actions_panel.export_midi_button)
+    click(view.midi_export_dialog.export_button)
     assert Path(suggested[0]).parent == standard_folders[StandardLocation.MusicLocation]
     assert Path(suggested[1]).parent == exported
     assert file_folders.start_folder(window.settings, FileKind.MIDI) == exported

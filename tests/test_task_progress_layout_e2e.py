@@ -19,7 +19,7 @@ from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
 SHARED_ADDRESS = "https://www.youtube.com/watch?v=a1B2c3D4e5F&list=RDa1B2c3D4e5F&start_radio=1&pp=8AUB"
-# Two fetch rows plus the 11 of the separation and what follows it: 13 steps.
+# Two fetch rows plus the 10 of the separation and what follows it: 12 steps.
 FETCH_PLAN = ["metadata", "merge"]
 TALL_SCREEN = QRect(0, 0, 1600, 1000)
 SHORT_SCREEN = QRect(0, 0, 1600, 280)
@@ -98,18 +98,18 @@ def test_the_header_prefers_the_title_then_the_address_then_the_file_name():
     assert work_heading("Nocturne") == ("Nocturne", False)
 
 
-def test_with_13_steps_on_a_1000_pixel_screen_every_row_shows_without_a_scroll_bar(qtbot, monkeypatch, job_queue,
+def test_with_12_steps_on_a_1000_pixel_screen_every_row_shows_without_a_scroll_bar(qtbot, monkeypatch, job_queue,
                                                                                     runner, tmp_path):
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     run_fetch_until(job_queue, dialog, "merge")
-    assert len(dialog.step_rows) == 13
+    assert len(dialog.step_rows) == 12
     qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
     assert not dialog.scroll.verticalScrollBar().isVisible()
     assert dialog.scroll.verticalScrollBar().maximum() == 0
     assert all(is_row_visible(dialog, row) for row in dialog.step_rows)
     assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
-    one_line = [row for row in dialog.step_rows if row.row.status != StepStatus.RUNNING]
-    assert max(row.height() for row in one_line) <= 2 * dialog.fontMetrics().height() + 4
+    compact = [row for row in dialog.step_rows if row.row.status != StepStatus.RUNNING]
+    assert max(row.height() for row in compact) <= 3 * dialog.fontMetrics().height()
 
 
 def test_on_a_short_screen_the_dialog_stays_inside_it_and_follows_the_running_step(qtbot, monkeypatch, job_queue,
@@ -152,7 +152,7 @@ def test_the_counter_is_never_cut_even_in_the_narrowest_dialog(qtbot, monkeypatc
     dialog.resize(dialog.minimumSizeHint().width(), dialog.height())
     QTest.qWait(0)
     counter = dialog.counter_label
-    assert counter.text().startswith("1 of 13 steps")
+    assert counter.text().startswith("1 of 12 steps")
     assert counter.width() >= counter.fontMetrics().horizontalAdvance(counter.text())
 
 
@@ -160,7 +160,7 @@ def test_the_footer_says_how_many_steps_are_left_and_when_it_is_finished(qtbot, 
                                                                          tmp_path):
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     run_fetch_until(job_queue, dialog, "merge")
-    assert "12 steps left" in dialog.status_label.text()
+    assert "11 steps left" in dialog.status_label.text()
     session = dialog.session
     job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
     session.start_pipeline(session.root)
@@ -191,13 +191,13 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
     session.start_pipeline(session.root)
     separation = session.jobs[1]
-    qtbot.waitUntil(lambda: dialog.step_rows[1].height() < 2 * dialog.fontMetrics().height() + 4)
-    one_line_height = dialog.step_rows[1].height()
+    QTest.qWait(0)
+    compact_height = max(row.sizeHint().height() for row in dialog.step_rows)
     separation.error = ErrorInfo(detail="out of memory")
     job_queue._finish(separation, JobStatus.FAILED, exit_code=1)
     QTest.qWait(0)
     failed = next(row for row in dialog.step_rows if row.row.status == StepStatus.FAILED)
-    qtbot.waitUntil(lambda: failed.height() > one_line_height)
+    qtbot.waitUntil(lambda: failed.height() > compact_height)
     assert failed.meta.text() == "Failed" and failed.property("state") == "failed"
     assert not failed.retry_button.isHidden()
     qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
@@ -213,26 +213,21 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
 
 
 AFTER_SEPARATION = ["separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks",
-                    "analyze-tracks", "score"]
-PARTS = ["bass", "guitar", "piano"]
+                    "analyze-tracks"]
+PARTS = ["bass", "guitar", "piano", "strings"]
+# Longer than any real description, so the fit is measured against the worst case.
 LONG_DESCRIPTION = "Finds what each instrument plays so you can follow it note by note"
-# What the naming pass declares in step_labels (stage to phase, the phase headers in order, one line per stage).
-PHASES = {"fetch": "prepare", "separate-stems": "separate", "curate-stems": "separate", "separate-vocals": "separate",
-          "separate-drums": "separate", "separate-others": "separate", "analyze": "listen", "beats": "listen",
-          "analyze-tracks": "listen", "lyrics": "transcribe", "transcribe-tracks": "transcribe", "score": "transcribe"}
-PHASE_LABELS = {"prepare": "Prepare", "separate": "Separate", "listen": "Listen", "transcribe": "Transcribe"}
 
 
 @pytest.fixture
-def named_phases(monkeypatch):
-    monkeypatch.setattr(step_labels, "STAGE_GROUPS", PHASES)
-    monkeypatch.setattr(step_labels, "GROUP_LABELS", {**step_labels.GROUP_LABELS, **PHASE_LABELS})
-    monkeypatch.setattr(step_labels, "STAGE_DESCRIPTIONS", dict.fromkeys(PHASES, LONG_DESCRIPTION), raising=False)
+def long_descriptions(monkeypatch):
+    monkeypatch.setattr(step_labels, "STAGE_DESCRIPTIONS",
+                        dict.fromkeys(step_labels.STAGE_DESCRIPTIONS, LONG_DESCRIPTION))
 
 
 def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
     """An import whose 15 steps span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
-    and the beat, what follows the separation and 3 parts of the transcription; the others are separating."""
+    and the beat, what follows the separation and 4 parts of the transcription; the others are separating."""
     monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: list(AFTER_SEPARATION))
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     session = dialog.session
@@ -264,7 +259,7 @@ def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
 
 
 def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_screen(qtbot, monkeypatch, job_queue,
-                                                                                  runner, tmp_path, named_phases):
+                                                                                  runner, tmp_path, long_descriptions):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     assert len(dialog.step_rows) == 15
     assert [header.text() for header in dialog.phase_headers] == ["Prepare", "Separate", "Listen", "Transcribe"]
@@ -275,8 +270,8 @@ def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_scree
     assert all(is_row_visible(dialog, header) for header in dialog.phase_headers)
     assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
     order = [row.row.label for row in dialog.step_rows]
-    assert order.index("Separate the other instruments") < order.index("Analyze spectrogram")
-    assert order.index("Detect the beat") < order.index("Transcribe the lyrics")
+    assert order.index("Fine separation: the rest") < order.index("Spectrogram of the mix")
+    assert order.index("Find the beat") < order.index("Transcribe the lyrics")
 
 
 def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(qtbot, monkeypatch, job_queue, runner,
@@ -293,7 +288,7 @@ def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(q
     assert running.trail.elided_text() != trail
 
 
-def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, tmp_path, named_phases):
+def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, tmp_path):
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     run_fetch_until(job_queue, dialog, "merge")
     fetch_rows = dialog.session.rows()[:2]
@@ -303,10 +298,22 @@ def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, 
     assert dialog.phase_headers == []
 
 
-def test_without_phases_or_descriptions_declared_the_rows_show_neither(qtbot, monkeypatch, job_queue, runner,
-                                                                         tmp_path):
-    monkeypatch.setattr(step_labels, "STAGE_GROUPS", frozenset(PHASES))
-    monkeypatch.delattr(step_labels, "STAGE_DESCRIPTIONS", raising=False)
+def test_each_row_says_what_its_step_gives_the_user(qtbot, monkeypatch, job_queue, runner, tmp_path):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
-    assert dialog.phase_headers == []
-    assert all(row.description.isHidden() for row in dialog.step_rows)
+    by_label = {row.row.label: row for row in dialog.step_rows}
+    assert by_label["Spectrogram of the mix"].description.text() == "The frequencies of the whole song"
+    assert by_label["Fine separation: drums"].description.text() == "Each piece of the kit in its own track"
+
+
+def test_steps_not_queued_yet_sit_under_their_phase_with_their_description(qtbot, monkeypatch, job_queue, runner,
+                                                                         tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    session = dialog.session
+    job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    QTest.qWait(0)
+    unqueued = [row for row in dialog.step_rows if row.row.job is None]
+    assert unqueued and any(row.row.key.startswith("expected:") for row in unqueued)
+    assert all(row.description.text() for row in unqueued)
+    order = [row.row.label for row in dialog.step_rows]
+    assert order.index("Fine separation: vocals") < order.index("Spectrogram of the mix")

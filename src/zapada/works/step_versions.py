@@ -31,6 +31,7 @@ from zapada.works.stages import (
     SEPARATE_STEMS_STAGE,
     SEPARATE_VOCALS_STAGE,
     STRUCTURE_STAGE,
+    TRACKS_ANALYSIS_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
     TRANSCRIBE_AUDIO_STAGE,
 )
@@ -67,6 +68,7 @@ STEP_VERSIONS: dict[str, StepVersion] = {
     SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
     SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
     SEPARATE_OTHERS_STAGE: StepVersion(1, "MVSep Mega 53", "Separates the other instruments into their own tracks."),
+    TRACKS_ANALYSIS_STAGE: StepVersion(1, "", "Draws the spectrogram of each separated track."),
     TRANSCRIBE_AUDIO_STAGE: StepVersion(1, "Transkun", "Transcribes the piano of the whole mix."),
     ANALYZE_STAGE: StepVersion(1, "", "Draws the spectrogram with the current resolution."),
     BEATS_STAGE: StepVersion(1, "Beat This!", "Detects the beats and downbeats of the song."),
@@ -96,6 +98,7 @@ class StepReport:
     engine: str
     outdated_reason: str
     improvement: str
+    is_on_demand: bool = False
 
     @property
     def is_outdated_by_version(self) -> bool:
@@ -156,7 +159,7 @@ def report_step(paths: WorkPaths, state: StageState) -> StepReport:
     if status == StageStatus.DONE and (record is None or record.version < current.version):
         status, reason = StageStatus.OUTDATED, OUTDATED_STEP_VERSION
     return StepReport(state.stage, status, state.produced_at, record.engine if record and record.engine else "",
-                      reason, current.improvement)
+                      reason, current.improvement, pipeline.STAGES_BY_ID[state.stage].is_on_demand)
 
 
 def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[StepReport]:
@@ -168,5 +171,7 @@ def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[St
 
 
 def outdated_by_version(reports: list[StepReport], active_stages: set[str]) -> list[StepReport]:
-    """The steps a work was made with an older version of, except those the queue is already running for it."""
-    return [report for report in reports if report.is_outdated_by_version and report.stage not in active_stages]
+    """The steps a work was made with an older version of, except those the queue is already running for it and those
+    made on demand (the score: it is redone where it is used, not offered by the Reprocess notice)."""
+    return [report for report in reports if report.is_outdated_by_version and not report.is_on_demand
+            and report.stage not in active_stages]

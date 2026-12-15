@@ -128,6 +128,7 @@ class TaskCoordinator(QObject):
         session = next((session for session in self.dialogs if session.owns(job)), None)
         if session is None:
             return
+        session.refresh_track_spectrograms(job)
         if isinstance(session, ImportSession):
             if job is session.fetch_job and job.status == JobStatus.DONE:
                 session.start_pipeline()

@@ -28,7 +28,7 @@ from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.runtime import engine_options
 from zapada.works import pipeline
-from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
+from zapada.works.pipeline import ON_DEMAND_STAGES, SEPARATION_STAGES, STAGES, StageState, StageStatus
 from zapada.works.stages import (
     FETCH_STAGE,
     IMPORT_SCORE_STAGE,
@@ -185,13 +185,24 @@ def describe_running(job: Job, now: float) -> str:
 
 
 def describe_stall(job: Job, now: float) -> str:
-    """"Still working, no news for 2:10": a step that sends nothing for STALL_THRESHOLD_SECONDS; on a slow processor
-    one block of work can take minutes, so it says what is known (it is alive, how long it has been silent) and
-    leaves the choice to the person."""
+    """"Still working, no news for 2:10" and what the step is likely doing and what to do: a step that sends nothing
+    for STALL_THRESHOLD_SECONDS; on a slow processor one block of work can take minutes, so it says it is alive, how
+    long it has been silent and, for a separation on the processor, that it is only slow. The choice stays with the
+    person, who can also report it."""
     if not job.is_stalled(now):
         return ""
-    return translate("PipelineView", "Still working, no news for {duration}").format(
-        duration=format_clock(job.seconds_without_news(now) or 0.0))
+    duration = format_clock(job.seconds_without_news(now) or 0.0)
+    if is_separating_on_cpu(job):
+        return translate("PipelineView", "Still working, no news for {duration}. Separating on the processor is slow, "
+                                         "it keeps going").format(duration=duration)
+    return translate("PipelineView", "Still working, no news for {duration}. Some steps go quiet for minutes, "
+                                     "wait or report it").format(
+        duration=duration)
+
+
+def is_separating_on_cpu(job: Job) -> bool:
+    """A separation step that runs on the processor, the one the person asked for or the one the machine has."""
+    return job.stage in SEPARATION_STAGES and (job.is_forced_cpu or any(step.device == "cpu" for step in job.steps))
 
 
 # The steps whose quality is the separation quality of Settings: the fast one is offered after they run out of memory.

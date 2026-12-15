@@ -174,9 +174,11 @@ def test_without_disk_space_it_does_not_start(qtbot, queue):
     assert dialog.close_button.isVisible() and not dialog.later_button.isVisible()
 
 
-def test_the_window_says_what_is_downloading_the_bytes_the_speed_and_the_time_left(qtbot, queue):
+def test_the_window_says_the_step_the_bytes_the_speed_and_the_time_left_and_the_packages_go_to_the_log(
+        qtbot, queue, tmp_path):
     dialog = open_dialog(qtbot, queue)
     job = dialog.job
+    job.log_file = JobLogFile.create(tmp_path / "logs", "install-engines", datetime.now(), queue.clock)
     assert not dialog.detail.isVisible()
     job.status, job.started_at = JobStatus.RUNNING, queue.clock()
     steps = [{"id": "download-engine", "weight": 0.5}, {"id": "install-engine", "weight": 0.5}]
@@ -185,12 +187,43 @@ def test_the_window_says_what_is_downloading_the_bytes_the_speed_and_the_time_le
           "items": ["torch-2.9.0-cp312-linux_x86_64.whl", "numpy-2.0-cp312-linux_x86_64.whl"]},
          {"event": "progress", "step": "download-engine", "done": 2 * GB, "total": 4 * GB, "unit": "bytes",
           "rate": 50_000_000.0, "remaining": 40.0})
-    text = dialog.detail.text()
     assert dialog.detail.isVisible()
-    assert text.splitlines()[0].endswith("torch, numpy")
-    assert "/ 3.7 GB" in text and "MB/s" in text and "0:40 left" in text
+    assert dialog.detail.text().splitlines() == ["Download the AI engine",
+                                                 "Downloading 2.0 of 4.0 GB  ·  50.0 MB/s  ·  0:40 left"]
+    assert "torch" in job.log_file.path.read_text(encoding="utf-8")
     feed(queue, job, {"event": "done", "step": "download-engine"}, {"event": "start", "step": "install-engine"})
-    assert "torch" not in dialog.detail.text() and "Install" in dialog.detail.text()
+    assert "Install" in dialog.detail.text()
+
+
+def test_the_window_grows_with_its_lines_and_shrinks_back(qtbot, queue):
+    """The detail and the Advanced folders make the window taller with every line shown whole; when they go, it is as
+    short as before."""
+    dialog = open_dialog(qtbot, queue, offers_folders=True)
+    start_height = dialog.height()
+    job = dialog.job
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    feed(queue, job, {"event": "plan", "steps": [{"id": "download-engine", "weight": 1}]},
+         {"event": "start", "step": "download-engine"},
+         {"event": "progress", "step": "download-engine", "done": 1.2 * GB, "total": 3.3 * GB, "unit": "bytes",
+          "rate": 4_800_000.0, "remaining": 437.0})
+    qtbot.waitUntil(lambda: dialog.height() > start_height)
+    assert_every_line_shows(dialog)
+    with_detail = dialog.height()
+    QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
+    qtbot.waitUntil(lambda: dialog.height() > with_detail)
+    assert dialog.advanced_panel.isVisible()
+    assert_every_line_shows(dialog)
+    QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
+    qtbot.waitUntil(lambda: dialog.height() == with_detail)
+    dialog.resize(dialog.minimumWidth() + 400, dialog.height())
+    qtbot.waitUntil(lambda: dialog.height() < with_detail)
+    assert_every_line_shows(dialog)
+
+
+def assert_every_line_shows(dialog) -> None:
+    for label in (dialog.message, dialog.detail):
+        assert label.heightForWidth(label.width()) <= label.height()
+    assert dialog.rect().contains(dialog.later_button.geometry())
 
 
 def test_a_failed_job_shows_where_its_log_was_saved(qtbot, queue, tmp_path):

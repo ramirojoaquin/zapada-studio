@@ -25,7 +25,7 @@ from zapada.score.harmony import ChordReading, Key, read_chord
 
 logger = logging.getLogger(__name__)
 
-MIN_STAFF_HEIGHT = 160
+MIN_STAFF_HEIGHT = 48
 # Width reserved right of the staff for the annotations (name and function of each note).
 LABEL_COLUMN_WIDTH = 136
 # Distance from the end of the lines to the annotation column.

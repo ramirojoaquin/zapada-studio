@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QFontMetrics
+from PySide6.QtCore import QSize
+from PySide6.QtGui import QFontMetrics, Qt
 from PySide6.QtWidgets import (
     QAbstractButton,
     QComboBox,
@@ -22,6 +22,8 @@ from PySide6.QtWidgets import (
     QToolButton,
     QWidget,
 )
+
+from zapada.app.ui.controls import ElidedLabel, ShrinkableComboBox
 
 
 @dataclass(frozen=True)
@@ -88,6 +90,8 @@ def find_cut_texts(top: QWidget) -> list[CutText]:
     for widget in top.findChildren(QWidget):
         if not widget.isVisibleTo(top) or not widget.isVisible() or widget.width() <= 0:
             continue
+        if isinstance(widget, ElidedLabel | ShrinkableComboBox):
+            continue  # they elide their text with an ellipsis by design, to never widen the window
         if isinstance(widget, QLabel):
             cut = label_cut(widget)
         elif isinstance(widget, QComboBox):

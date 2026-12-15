@@ -2,7 +2,9 @@
 inline speed, volume, job indicator with counter, elided label and switch."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
+from collections.abc import Callable
+
+from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -15,7 +17,11 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSlider,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionComboBox,
     QStyleOptionToolButton,
+    QStylePainter,
     QToolButton,
     QToolTip,
     QWidget,
@@ -212,6 +218,51 @@ class FittedComboBox(QComboBox):
         # The QComboBox minimum is not recomputed when the font changes (the theme changes it when polishing the widget)
         # and ends up narrower than the text: the minimum is the size it asks for.
         return self.sizeHint()
+
+
+class ShrinkableComboBox(FittedComboBox):
+    """Fitted combo that may give width back: it asks for its longest option but, while `is_shrinkable`, a bar can
+    squeeze it down to `SHRUNK_WIDTH`, and the chosen text is elided (the full option is in the list). The list stays
+    inside `popup_bounds()` (a rectangle in screen coordinates, when set): it scrolls inside when it is taller. The
+    style of the app opens the list over the combo and ignores `maxVisibleItems`, so the opened list is resized."""
+
+    SHRUNK_WIDTH = 110
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.popup_bounds: Callable[[], QRect] | None = None
+        self.is_shrinkable = True
+
+    def minimumSizeHint(self) -> QSize:
+        hint = self.sizeHint()
+        return QSize(min(hint.width(), self.SHRUNK_WIDTH) if self.is_shrinkable else hint.width(), hint.height())
+
+    def paintEvent(self, _event) -> None:
+        option = QStyleOptionComboBox()
+        self.initStyleOption(option)
+        arrow = self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, option,
+                                            QStyle.SubControl.SC_ComboBoxArrow, self)
+        edit = self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, option,
+                                           QStyle.SubControl.SC_ComboBoxEditField, self)
+        icon_width = 0 if option.currentIcon.isNull() else option.iconSize.width() + 4
+        available = min(edit.width(), arrow.left() - edit.left()) - icon_width
+        option.currentText = self.fontMetrics().elidedText(
+            option.currentText, Qt.TextElideMode.ElideRight, max(0, available))
+        painter = QStylePainter(self)
+        painter.drawComplexControl(QStyle.ComplexControl.CC_ComboBox, option)
+        painter.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, option)
+
+    def showPopup(self) -> None:
+        super().showPopup()
+        if self.popup_bounds is None:
+            return
+        container = self.view().window()
+        bounds = self.popup_bounds()
+        height = min(container.height(), bounds.height())
+        top = min(max(container.y(), bounds.top()), bounds.bottom() + 1 - height)
+        container.setGeometry(container.x(), top, container.width(), height)
+        self.view().scrollTo(self.view().currentIndex())
 
 
 class ChipButton(CompactToolButton):
@@ -641,6 +692,35 @@ class ElidedLabel(QLabel):
         elided = QFontMetrics(self.font()).elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
         painter.drawText(self.rect(), int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), elided)
         painter.end()
+
+
+class ElidedButton(QPushButton):
+    """Push button that asks for its full text but can shrink below it: the text is elided with an ellipsis
+    instead of forcing the width of the panel it lives in."""
+
+    ELLIPSIS_MINIMUM_CHARACTERS = 2
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        # Preferred (not the Minimum of a push button) lets a layout shrink it down to minimumSizeHint.
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+
+    def minimumSizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        metrics = self.fontMetrics()
+        text_width = metrics.horizontalAdvance(self.text())
+        shortest = self.ELLIPSIS_MINIMUM_CHARACTERS * metrics.horizontalAdvance("\u2026")
+        return QSize(hint.width() - max(0, text_width - shortest), hint.height())
+
+    def paintEvent(self, _event) -> None:
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        contents = self.style().subElementRect(QStyle.SubElement.SE_PushButtonContents, option, self)
+        icon_width = 0 if option.icon.isNull() else option.iconSize.width() + 4
+        option.text = self.fontMetrics().elidedText(
+            self.text(), Qt.TextElideMode.ElideRight, max(0, contents.width() - icon_width))
+        painter = QStylePainter(self)
+        painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
 
 
 class ToggleSwitch(QAbstractButton):

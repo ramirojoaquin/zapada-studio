@@ -64,8 +64,9 @@ def test_the_remaining_steps_respect_their_dependencies(tmp_path):
     paths = imported_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
     plan = pipeline.plan_remaining(states, set())
+    # The spectrograms of the separated tracks come after the separation steps; the score is made on demand.
     assert plan.steps == ["separate-stems", "analyze", "beats", "curate-stems", "separate-vocals", "lyrics",
-                          "separate-drums", "separate-others", "transcribe-tracks", "analyze-tracks", "score", "chords",
+                          "separate-drums", "separate-others", "analyze-tracks", "transcribe-tracks", "chords",
                           "structure"]
     queued = pipeline.plan_remaining(states, {"separate-stems"})
     assert queued.steps[:3] == ["analyze", "beats", "curate-stems"]
@@ -261,3 +262,46 @@ def test_redoing_the_spectrograms_backs_nothing_up_and_a_discarded_track_loses_i
     assert pipeline.redo_impact(paths, "analyze-tracks") == pipeline.RedoImpact((), ())
     prune_track_spectrograms(paths, ["vocals", "bass"])
     assert not track_spectrogram_dir(paths, "guitar").exists()
+
+
+def test_the_track_spectrograms_wait_for_the_curation_and_follow_the_separation():
+    analysis = pipeline.STAGES_BY_ID["analyze-tracks"]
+    assert analysis.requires == ("curate-stems",) and not analysis.requires_any
+    order = [stage.id for stage in pipeline.STAGES]
+    assert order.index("analyze-tracks") > max(order.index(stage) for stage in pipeline.SEPARATION_STAGES)
+    assert order.index("analyze-tracks") < order.index("transcribe-tracks")
+    # The spectrogram of the full mix stays early: it only needs the audio of the fetch.
+    assert pipeline.STAGES_BY_ID["analyze"].requires == ("fetch",)
+    assert order.index("analyze") < order.index("curate-stems")
+    # Every step that adds or rewrites tracks asks for the spectrograms again.
+    assert set(pipeline.SEPARATION_STAGES) <= set(pipeline.TRACK_SPECTROGRAM_TRIGGERS)
+    assert "transcribe-tracks" in pipeline.TRACK_SPECTROGRAM_TRIGGERS
+
+
+def test_no_track_spectrogram_is_planned_before_the_curation(tmp_path):
+    states = pipeline.derive_stage_states(imported_work(tmp_path))
+    plan = pipeline.plan_remaining(states, set())
+    assert plan.steps.index("analyze-tracks") > plan.steps.index("curate-stems")
+    assert pipeline.missing_requirements("analyze-tracks", states, set()) == ["curate-stems"]
+
+
+def test_the_score_is_made_on_demand(tmp_path):
+    paths = imported_work(tmp_path)
+    score = pipeline.STAGES_BY_ID["score"]
+    assert score.is_on_demand and not score.is_in_remaining
+    states = pipeline.derive_stage_states(paths)
+    assert "score" not in pipeline.plan_remaining(states, set()).steps
+    assert "score" not in pipeline.steps_after_separation(paths, wants_lyrics=True)
+    # Asked for, it still runs: its arguments are the ones of any step.
+    assert pipeline.stage_arguments("score", paths, pipeline.read_work_document(paths), False) == [
+        "score", str(paths.root)]
+
+
+def test_redoing_complete_track_spectrograms_forces_every_track(tmp_path):
+    paths = make_mix_work(tmp_path / "work", seconds=1.0)
+    document = pipeline.read_work_document(paths)
+    assert pipeline.stage_arguments("analyze-tracks", paths, document, True) == ["analyze-tracks", str(paths.root)]
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    assert pipeline.stage_arguments("analyze-tracks", paths, document, True) == [
+        "analyze-tracks", str(paths.root), "--force"]
+    assert pipeline.stage_arguments("analyze-tracks", paths, document, False) == ["analyze-tracks", str(paths.root)]

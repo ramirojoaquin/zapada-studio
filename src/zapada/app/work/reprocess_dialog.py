@@ -4,8 +4,15 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
 
-from zapada.app.tasks.step_labels import stage_label, step_improvement
+from zapada.app.tasks.step_labels import (
+    stage_description,
+    stage_group_label,
+    stage_label,
+    stages_by_group,
+    step_improvement,
+)
 from zapada.app.ui import theme
+from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.live_text import bind_call, translate
 
 CONTEXT = "ReprocessDialog"
@@ -26,23 +33,22 @@ class ReprocessDialog(QDialog):
                      "is copied to the backups folder first."))
         hint.setObjectName("Caption")
         hint.setWordWrap(True)
-        self.checks: dict[str, QCheckBox] = {}
+        self.checks: dict[str, QCheckBox] = {stage: self._make_check(stage) for stage in stages}
         layout = QVBoxLayout(self)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(heading)
         layout.addWidget(hint)
-        for stage in stages:
-            check = QCheckBox(stage_label(stage))
-            check.setObjectName(f"ReprocessCheck-{stage}")
-            check.setChecked(True)
-            check.toggled.connect(self._update_accept)
-            improvement = QLabel(step_improvement(stage))
-            improvement.setObjectName("Caption")
-            improvement.setWordWrap(True)
-            improvement.setContentsMargins(theme.SPACE_6, 0, 0, 0)
-            self.checks[stage] = check
-            layout.addWidget(check)
-            layout.addWidget(improvement)
+        for group, members in stages_by_group(stages):
+            header = QLabel(stage_group_label(group))
+            header.setObjectName("SectionTitle")
+            layout.addWidget(header)
+            for stage in members:
+                layout.addWidget(self.checks[stage])
+                lines = QLabel("\n".join(filter(None, (stage_description(stage), step_improvement(stage)))))
+                lines.setObjectName("Caption")
+                lines.setWordWrap(True)
+                lines.setContentsMargins(theme.SPACE_6, 0, 0, 0)
+                layout.addWidget(lines)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.accept_button = self.buttons.addButton(translate(CONTEXT, "Reprocess"),
                                                     QDialogButtonBox.ButtonRole.AcceptRole)
@@ -51,6 +57,14 @@ class ReprocessDialog(QDialog):
         layout.addWidget(self.buttons)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
+        self.content_height = ContentHeight(self)
+
+    def _make_check(self, stage: str) -> QCheckBox:
+        check = QCheckBox(stage_label(stage))
+        check.setObjectName(f"ReprocessCheck-{stage}")
+        check.setChecked(True)
+        check.toggled.connect(self._update_accept)
+        return check
 
     def chosen_stages(self) -> list[str]:
         return [stage for stage, check in self.checks.items() if check.isChecked()]

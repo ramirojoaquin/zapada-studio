@@ -21,6 +21,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLayout, QPushButton, QWidget
 from test_mix_ui_e2e import make_band_work
 from test_stage_e2e import BASS_NOTES, click, click_in_popup, open_lane_part
+from test_track_spectrogram_e2e import make_band_work as make_spectrogram_work
+from test_track_spectrogram_e2e import run_batch
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -321,3 +323,85 @@ def test_the_play_along_popover_does_not_squeeze_the_list_against_my_part_sounds
     click_in_popup(popover.option("track:bass"))
     qtbot.waitUntil(lambda: view.mix.player.mix_state().your_part.track == "bass", timeout=3000)
     assert overlapping_widgets(popover) == []
+
+
+@pytest.mark.parametrize("size", [QSize(1600, 1000), QSize(1280, 645)])
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_row_of_the_work_panel_fits_the_sidebar_in_the_real_window(qtbot, window, band_work, size, language):
+    """The Work panel inside the main window (not alone at the width of the sidebar): steps with their Do or Redo
+    buttons, the lyrics sections and the export buttons all end inside the view, with no horizontal bar."""
+    open_work(qtbot, window, band_work)
+    install_language(language)
+    window.resize(size)
+    view = window.work_view
+    panel = view.actions_panel
+    panel.lyrics_language.show()
+    panel.lyrics_source.show()
+    panel.lyrics_source.show_source("whisper", True, True)
+    click(view.sidebar._buttons["work"])
+    settle(qtbot)
+    area = view.sidebar.stack.currentWidget()
+    assert area.widget() is panel
+    assert area.horizontalScrollBar().maximum() == 0
+    assert panel.width() <= area.viewport().width()
+    assert panel.steps_section.rows
+    for widget in panel.findChildren(QWidget):
+        if widget.isVisibleTo(panel) and widget.width() > 0:
+            right = widget.mapTo(panel, QPoint(widget.width(), 0)).x()
+            assert right <= panel.width(), f"{type(widget).__name__} {widget.objectName()!r} ends at {right}"
+    for row in panel.steps_section.rows.values():
+        assert row.button.isVisible() and row.button.width() >= row.button.sizeHint().width()
+    for button in (panel.lyrics_source.edit_button, panel.lyrics_source.more_button, panel.import_button,
+                   *(panel.export_grid.itemAt(index).widget() for index in range(panel.export_grid.count()))):
+        assert button.isVisible() and button.width() > 0
+    assert not find_cut_texts(panel.steps_section)
+
+
+@pytest.mark.parametrize("width", (1600, 1280, 1120))
+def test_the_spectrogram_controls_never_widen_the_window_and_move_to_the_more_menu(qtbot, window, tmp_path, width):
+    """With the spectrogram on, the audio selector and the opacity slider do not force the window wider than its
+    screen: the selector elides, and when the bar is short the controls go to its More menu and work from there. The
+    selector list stays inside the viewer, scrolling when it is taller."""
+    paths = make_spectrogram_work(tmp_path / "spectrogram-work")
+    run_batch(paths)
+    open_work(qtbot, window, paths.root)
+    open_lane_part(qtbot, window, "piano")
+    open_tracks(window)
+    window.resize(width, WINDOW_SIZE.height())
+    settle(qtbot)
+    toolbar = window.work_view.stage.roll_toolbar
+    click(toolbar.spectrogram_check)
+    qtbot.waitUntil(lambda: toolbar.spectrogram_track_combo.isVisible(), timeout=3000)
+    settle(qtbot)
+    assert window.width() == width, f"the window grew to {window.width()}\n{widest_minimums(window)}"
+    assert toolbar.minimumWidth() <= toolbar.width()
+    assert not find_cut_texts(toolbar)
+
+    combo = toolbar.spectrogram_track_combo
+    slider = toolbar.spectrogram_slider
+    if width == 1120:
+        assert toolbar.more_button.isVisible()
+        click(toolbar.more_button)
+        assert toolbar.overflow_menu.isVisible()
+        assert slider.parentWidget() is toolbar.overflow_menu or combo.parentWidget() is toolbar.overflow_menu
+        in_menu = [slot.control for slot in toolbar.overflow_menu.slots
+                   if slot.control.parentWidget() is toolbar.overflow_menu]
+        value = slider.value()
+        if slider in in_menu:
+            click(slider, QPoint(slider.width() // 4, slider.height() // 2))
+            assert slider.value() != value
+        toolbar.overflow_menu.hide()
+        assert window.width() == width
+    elif width == 1600:
+        assert not toolbar.more_button.isVisible()
+        assert slider.isVisible() and combo.isVisible()
+
+    if combo.parentWidget() is toolbar.overflow_menu:
+        return
+    viewer = toolbar.parentWidget()
+    click(combo)
+    popup = combo.view().window()
+    qtbot.waitUntil(popup.isVisible, timeout=3000)
+    area = QRect(viewer.mapToGlobal(QPoint(0, 0)), viewer.size())
+    assert area.contains(popup.geometry()), (popup.geometry(), area)
+    popup.hide()

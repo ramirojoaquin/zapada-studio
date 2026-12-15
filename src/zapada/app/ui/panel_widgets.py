@@ -6,13 +6,13 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QListWidget, QPushButton, QStackedLayout, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ToggleSwitch
+from zapada.app.ui.controls import ElidedButton, ToggleSwitch
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_text, bind_tooltip
 
 
 def make_button(text: Text, tooltip: Text = "", icon_name: str = "", variant: str = "") -> QPushButton:
-    button = QPushButton()
+    button = ElidedButton()
     bind_text(button, text)
     bind_tooltip(button, tooltip)
     button.setCursor(Qt.CursorShape.PointingHandCursor)

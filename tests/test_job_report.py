@@ -8,7 +8,7 @@ from zapada import problem_report
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.job_context import build_job_context
 from zapada.app.tasks.jobs import STALL_THRESHOLD_SECONDS, Job, JobStatus, StepProgress, apply_event
-from zapada.app.tasks.pipeline_view import describe_running
+from zapada.app.tasks.pipeline_view import describe_running, describe_stall, is_separating_on_cpu
 from zapada.errors import ErrorInfo
 
 
@@ -58,6 +58,37 @@ def test_the_status_line_says_how_long_it_has_been_silent():
     apply_event(job, {"event": "start", "step": "separate-others"}, 100.0)
     assert "Still working" not in describe_running(job, 100.0 + 60)
     assert "Still working, no news for 2:10" in describe_running(job, 100.0 + 130)
+
+
+def stalled_job(stage: str, device: str = "", is_forced_cpu: bool = False) -> Job:
+    job = running_job(stage=stage)
+    job.steps = [StepProgress(stage, device=device)]
+    job.is_forced_cpu = is_forced_cpu
+    return job
+
+
+@pytest.mark.parametrize(("stage", "device", "is_forced_cpu"), [
+    ("separate-stems", "cpu", False), ("separate-vocals", "", True), ("separate-others", "cpu", True)])
+def test_a_separation_on_the_processor_says_it_is_slow_and_keeps_going(stage, device, is_forced_cpu):
+    job = stalled_job(stage, device, is_forced_cpu)
+    assert is_separating_on_cpu(job)
+    text = describe_stall(job, 100.0 + 403)
+    assert text.startswith("Still working, no news for 6:43.") and "Separating on the processor is slow" in text
+    assert "wait or report it" not in text
+
+
+@pytest.mark.parametrize(("stage", "device"), [("separate-stems", "gpu"), ("separate-stems", ""),
+                                               ("transcribe-audio", "cpu"), ("lyrics", "")])
+def test_any_other_stall_gets_the_generic_text(stage, device):
+    job = stalled_job(stage, device)
+    assert not is_separating_on_cpu(job)
+    text = describe_stall(job, 100.0 + 403)
+    assert text.startswith("Still working, no news for 6:43.") and "wait or report it" in text
+    assert "Separating" not in text
+
+
+def test_a_step_that_is_not_stalled_says_nothing_more():
+    assert describe_stall(stalled_job("separate-stems", "cpu"), 100.0 + 10) == ""
 
 
 def test_any_output_of_the_process_counts_as_news(qapp, tmp_path):

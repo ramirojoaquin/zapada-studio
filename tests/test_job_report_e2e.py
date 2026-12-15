@@ -89,6 +89,7 @@ def test_a_stalled_step_says_so_and_the_button_opens_the_report_with_its_context
     clock[0] += STALL_THRESHOLD_SECONDS + 15
     panel.pipeline_view.tick()
     assert "Still working, no news for 2:15" in row.status.text()
+    assert "Separating on the processor is slow" in row.status.text()
     assert row.report_button.isVisible()
     with qtbot.waitSignal(panel.report_requested) as received:
         click(row.report_button)

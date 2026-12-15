@@ -129,8 +129,8 @@ class PipelineRunner(QObject):
                            stages=tuple(self.remaining_plan(root).steps))
 
     def separate_task(self, root: Path, title: str) -> TaskRequest:
-        """The "Separate instruments" action of a work without separated tracks: the separation, the
-        transcription of its tracks (or of its solo instrument, from the mix) and the score are queued."""
+        """The "Separate instruments" action of a work without separated tracks: the separation, the spectrograms
+        of its tracks and the transcription of its tracks (or of its solo instrument, from the mix) are queued."""
         def enqueue() -> list[Job]:
             paths = WorkPaths(root)
             steps = pipeline.separation_steps(pipeline.is_lyrics_wanted(pipeline.read_work_document(paths)))

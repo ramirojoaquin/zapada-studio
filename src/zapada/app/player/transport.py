@@ -30,7 +30,7 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT, DEFAULT_VOLUME_PERCENT
 
-COMPACT_LEVELS = 9
+COMPACT_LEVELS = 11
 LONGEST_TIME_TEXT = "00:00.0 / 00:00.0"
 
 
@@ -206,6 +206,9 @@ class TransportBar(CompactBar):
         row.addWidget(self.volume)
         row.addWidget(self.more_button)
         row.addWidget(self.keyboard_button)
+        # The last one registered is the first to go to the menu.
+        self.more_menu.register(self.tuning_control, transpose)
+        self.more_menu.register(self.listening, row)
         for control in (self.loop_a_button, self.loop_b_button, self.loop_clear_button):
             self.more_menu.register(control, loop)
         self.more_menu.register(self.volume, row)
@@ -311,8 +314,9 @@ class TransportBar(CompactBar):
     def apply_compact_level(self, level: int) -> None:
         """Compacts by levels, each one only when the previous is not enough: 1 without the speed slider or small
         labels, 2 what is heard in a drop-down menu, 3 the tuning with the cents only, 4 without frame and 5 s jumps,
-        5 to 7 the labels of the playing tools turn into icons (tuner, count-in, metronome) and 8 the A-B
-        loop and the volume go to the More menu. The playing tools never go to the menu."""
+        5 to 7 the labels of the playing tools turn into icons (tuner, count-in, metronome), 8 the A-B loop and
+        the volume go to the More menu, 9 also what is heard and 10 the tuning. The playing tools never go to the
+        menu."""
         self.practice_tools.set_label_level(max(0, min(level - 4, 3)))
         self.loop_caption.setVisible(level < 1)
         self.loop_label.setVisible(level < 1)
@@ -328,7 +332,7 @@ class TransportBar(CompactBar):
         self.forward_button.setVisible(level < 4)
         self.controls_row.setSpacing(theme.SPACE_4 if level < 4 else theme.SPACE_2 if level < 7 else 0)
         self.practice_tools.set_tight(level >= 7)
-        in_menu = self.more_menu.overflow(len(self.more_menu.slots) if level >= 8 else 0)
+        in_menu = self.more_menu.overflow(0 if level < 8 else level - 4)
         self.more_button.setVisible(bool(in_menu))
         if not in_menu:
             self.more_menu.hide()

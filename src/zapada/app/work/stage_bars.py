@@ -2,7 +2,7 @@
 (ViewerBar) and the options of the tablature."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget
 
@@ -11,7 +11,14 @@ from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.ui import theme
 from zapada.app.ui.bar_help import HelpButton, explain
 from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
-from zapada.app.ui.controls import ChipButton, FittedComboBox, IconButton, PanelCloseButton, SegmentedControl
+from zapada.app.ui.controls import (
+    ChipButton,
+    FittedComboBox,
+    IconButton,
+    PanelCloseButton,
+    SegmentedControl,
+    ShrinkableComboBox,
+)
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
@@ -131,7 +138,8 @@ class SpectrogramNotice(QLabel):
 
 
 # Levels of the piano notes bar: 0 whole; 1 without the labels (Notes, Lookahead); 2 Compare, Notes and Spectrogram
-# with their icon only; 3 also Score and Scroll or Falling.
+# with their icon only; 3 also Score and Scroll or Falling. After that, the lookahead, the spectrogram opacity and
+# audio selector and the Compare selector go to the More menu, in that order.
 ROLL_TOOLBAR_LEVELS = 4
 
 
@@ -149,10 +157,10 @@ class RollToolbar(CompactBar):
         self.default_lookahead = DEFAULT_LOOKAHEAD_SECONDS
         self.setObjectName("RollToolbar")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self.source_combo = FittedComboBox()
+        self.source_combo = ShrinkableComboBox()
         bind_tooltip(self.source_combo, lambda: tip("cycle_source"))
         self.compare_check = ChipButton(lambda: self.tr("Compare"), "ph.git-diff", lambda: tip("toggle_compare"), True)
-        self.compare_combo = FittedComboBox()
+        self.compare_combo = ShrinkableComboBox()
         self.compare_combo.setEnabled(False)
         self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
         self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
@@ -168,7 +176,8 @@ class RollToolbar(CompactBar):
         bind_tooltip(self.spectrogram_slider, lambda: self.tr("Spectrogram opacity"))
         self.spectrogram_slider.hide()
         # Which audio the spectrogram shows: the mix (first item) or one separated track, computed when chosen.
-        self.spectrogram_track_combo = FittedComboBox()
+        self.spectrogram_track_combo = ShrinkableComboBox()
+        self.spectrogram_track_combo.popup_bounds = self._popup_bounds
         bind_tooltip(self.spectrogram_track_combo, lambda: self.tr(
             "Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose "
             "it)"))
@@ -217,6 +226,10 @@ class RollToolbar(CompactBar):
         self.menu_button.clicked.connect(
             lambda: self.menu.exec(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height()))))
         self.help_button = HelpButton(self)
+        self.overflow_menu = OverflowMenu(self)
+        self.more_button = IconButton("ph.dots-three", lambda: self.tr("More options of the notes"), size=30)
+        self.more_button.clicked.connect(lambda: self.overflow_menu.show_below(self.more_button))
+        self.more_button.hide()
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
                        self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -228,7 +241,7 @@ class RollToolbar(CompactBar):
         layout.setSpacing(theme.SPACE_2)
         for widget in (self.source_caption, self.source_combo, self.compare_check, self.compare_combo,
                        self.notes_check, self.fingering_check, self.spectrogram_check, self.spectrogram_track_combo,
-                       self.spectrogram_slider):
+                       self.spectrogram_slider, self.more_button):
             layout.addWidget(widget)
         layout.addStretch(1)
         layout.addWidget(self.score_button)
@@ -239,6 +252,10 @@ class RollToolbar(CompactBar):
         layout.addSpacing(theme.SPACE_1)
         layout.addWidget(self.menu_button)
         layout.addWidget(self.help_button)
+        # The last one registered is the first to go to the menu.
+        for control in (self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
+                        self.lookahead_label, self.lookahead_slider):
+            self.overflow_menu.register(control, layout)
         self._explain_controls()
         self.spectrogram_check.toggled.connect(lambda _checked: self._show_spectrogram_controls())
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
@@ -284,6 +301,9 @@ class RollToolbar(CompactBar):
         explain(self.spectrogram_track_combo, lambda: self.tr("Spectrogram audio"),
                 lambda: self.tr("Which audio the spectrogram shows: the mix or one separated track. A track is "
                                 "computed the first time you choose it."))
+        explain(self.more_button, lambda: self.tr("More"),
+                lambda: self.tr("Holds the controls that do not fit in the bar. Make the window wider to see them "
+                                "all."))
         explain(self.score_button, lambda: self.tr("Score"),
                 lambda: self.tr("Opens the score of this work, or exports it as PDF, MusicXML or MIDI."))
         explain(self.view_mode, lambda: self.tr("Scroll or Falling"),
@@ -319,15 +339,27 @@ class RollToolbar(CompactBar):
         self._fingering_reset.refresh_hint()
 
     def compact_level_count(self) -> int:
-        return ROLL_TOOLBAR_LEVELS
+        return ROLL_TOOLBAR_LEVELS + len(self.overflow_menu.slots)
+
+    def _popup_bounds(self) -> QRect:
+        """The list of the spectrogram audio stays inside the viewer the bar belongs to."""
+        viewer = self.parentWidget() or self.window()
+        return QRect(viewer.mapToGlobal(QPoint(0, 0)), viewer.size())
 
     def apply_compact_level(self, level: int) -> None:
+        in_menu = self.overflow_menu.overflow(max(0, level - ROLL_TOOLBAR_LEVELS + 1))
+        self.more_button.setVisible(bool(in_menu))
         self.source_caption.setVisible(level < 1)
         self.lookahead_caption.setVisible(level < 1 and self.view_mode.current() == "falling")
         for chip in (self.compare_check, self.notes_check, self.fingering_check, self.spectrogram_check):
             chip.set_icon_only(level >= 2)
         self.score_button.set_icon_only(level >= 3)
         self.view_mode.set_icon_only(level >= 3)
+        # The selectors elide their text only as the last resort, once everything else was compacted.
+        is_last = level >= self.compact_level_count() - 1
+        for combo in (self.source_combo, self.compare_combo, self.spectrogram_track_combo):
+            combo.is_shrinkable = is_last
+            combo.updateGeometry()
 
     def set_view_mode(self, mode: str) -> None:
         self.view_mode.set_current(mode)
@@ -349,6 +381,7 @@ class RollToolbar(CompactBar):
         is_shown = self.spectrogram_check.isChecked()
         self.spectrogram_slider.setVisible(is_shown)
         self.spectrogram_track_combo.setVisible(is_shown and self.has_spectrogram_tracks)
+        self.refresh_soon()
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Value the slider goes back to on right click: the one of the settings."""
@@ -388,6 +421,7 @@ class ViewerBar(CompactBar):
         # Breadcrumb of the part opened from the multitrack: "All parts ›" before the Part chip, which still
         # opens the Part menu.
         self.is_crumbs = False
+        self.is_read_as_repeated = False
         self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",
                                            lambda: self.tr("Back to all the parts (Escape)"))
         self.all_parts_button.setObjectName("CrumbLink")
@@ -504,7 +538,7 @@ class ViewerBar(CompactBar):
         self.in_label.setVisible(level < 2)
         self.back_button.set_icon_only(level >= 2)
         self.viewer_button.set_icon_only(level >= 3)
-        self.read_as_button.set_icon_only(level >= 3)
+        self.read_as_button.set_icon_only(level >= 3 or self.is_read_as_repeated)
         self.part_button.set_icon_only(level >= last)
         self.all_parts_button.set_icon_only(level >= 3)
         in_menu = self.overflow_menu.overflow(max(0, level - VIEWER_BAR_TEXT_LEVELS + 1))
@@ -554,9 +588,15 @@ class ViewerBar(CompactBar):
         self.viewer_button.setIcon(viewer_icon)
 
     def set_read_as(self, instrument_name: str, instrument_icon) -> None:
-        """The instrument the part is read as, on the "View as" button."""
+        """The instrument the part is read as, on the "View as" button. When its name repeats the part or the viewer
+        ("Piano in Piano" read as Piano) the button keeps only its icon, with the name in its tooltip."""
         self.read_as_button.setText(instrument_name)
         self.read_as_button.setIcon(instrument_icon)
+        is_repeated = instrument_name in (self.part_button.text(), self.viewer_button.text())
+        if is_repeated != self.is_read_as_repeated:
+            self.is_read_as_repeated = is_repeated
+            self.read_as_button.set_icon_only(is_repeated or self.compact_level >= 3)
+            self.refresh_soon()
 
     def set_notice(self, text: str) -> None:
         """The notice goes back to the row or below depending on whether it fits: below, its length does not change the

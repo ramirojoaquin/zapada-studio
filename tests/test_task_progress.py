@@ -1,9 +1,12 @@
 """Progress dialog of an import without processes: the plan events come in through JobQueue._consume, the rows appear in
 order, each state shows and the pipeline is queued only when the fetch ends."""
+import io
 import json
+from dataclasses import replace
 
 import pytest
 from job_queue_double import held_queue
+from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QMessageBox
 
@@ -14,16 +17,25 @@ from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.tasks.task_progress import TaskProgressDialog
+from zapada.app.tasks.task_session import TaskSession
+from zapada.audio.analyze_tracks import analyze_tracks
 from zapada.errors import ErrorInfo
+from zapada.progress import ProgressReporter
+from zapada.separation.stems import StemEntry, read_manifest, write_manifest
 from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
 # Every recording is separated: the separation of the mix, its curation, the analysis and the beat are queued, and
 # what the curation decides is announced as pending until it ends.
-IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Analyze spectrogram", "Detect the beat",
-               "Separate the lead and backing vocals", "Transcribe the lyrics", "Separate the drum kit",
-               "Separate the other instruments", "Transcribe the notes",
-               "Analyze the spectrogram of each track", "Generate score"]
+# The spectrogram of the full mix runs early (it only reads audio.wav); the spectrograms of the separated tracks come
+# after the separation steps; the score is made on demand, so it is not listed.
+IMPORT_ROWS = ["General separation", "Recognize the instruments", "Spectrogram of the mix", "Find the beat",
+               "Fine separation: vocals", "Transcribe the lyrics", "Fine separation: drums",
+               "Fine separation: the rest", "Spectrograms of the tracks", "Transcribe the notes"]
+# The dialog lists them under their phases: Separate, Listen, Transcribe.
+IMPORT_ROWS_BY_PHASE = ["General separation", "Recognize the instruments", "Fine separation: vocals",
+                        "Fine separation: drums", "Fine separation: the rest", "Spectrogram of the mix",
+                        "Find the beat", "Spectrograms of the tracks", "Transcribe the lyrics", "Transcribe the notes"]
 IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 
 
@@ -86,11 +98,12 @@ def metas(dialog):
 
 def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job_queue):
     session = import_dialog.session
-    assert row_texts(import_dialog)[0] == "Import"
+    assert row_texts(import_dialog)[0] == "Download"
     start_job(job_queue, session.fetch_job)
     job_queue._consume(session.fetch_job, plan("metadata", "other-step-new", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "other-step-new", "Merge video and audio"]
-    assert row_texts(import_dialog)[3:] == IMPORT_ROWS
+    assert [row.label for row in session.rows()[3:]] == IMPORT_ROWS
+    assert row_texts(import_dialog)[3:] == IMPORT_ROWS_BY_PHASE
     assert metas(import_dialog) == ["Pending"] * (len(PLAN) + len(IMPORT_ROWS))
 
 
@@ -217,7 +230,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.show()
     assert metas(import_dialog)[0] == "0:00"
     assert import_dialog.work_label.text() == "Nocturne"
-    assert import_dialog.counter_label.text().startswith("1 of 14 steps")
+    assert import_dialog.counter_label.text().startswith("1 of 13 steps")
 
 
 @pytest.fixture
@@ -352,3 +365,67 @@ def test_in_the_library_only_the_global_actions_are_enabled(window):
         spec = SHORTCUTS_BY_ID.get(action_id)
         if spec is not None and not spec.is_global:
             assert not action.isEnabled(), action_id
+
+
+def add_track(paths, name, frequency):
+    """A separation step that ends: its new track is in the mix, without a spectrogram yet."""
+    write_tone(paths.stems_dir / f"{name}.wav", frequency, 1.0)
+    manifest = read_manifest(paths.stems_manifest_file)
+    write_manifest(paths.stems_manifest_file, replace(
+        manifest, stems=[*manifest.stems, StemEntry(name, f"{name}.wav", "test", -20.0)]))
+
+
+@pytest.fixture
+def separating(tmp_path, job_queue, app_settings):
+    """A session in the middle of the separation: the drums and "other" still running or queued, and the spectrograms
+    of the tracks the curation gave."""
+    paths = make_mix_work(tmp_path / "band", seconds=1.0)
+    runner = PipelineRunner(job_queue, app_settings)
+    jobs = [job_queue.enqueue(stage, [stage, str(paths.root)], paths.root, stage)
+            for stage in ("separate-drums", "separate-others", "analyze-tracks")]
+    return paths, TaskSession(job_queue, runner, "Separating instruments", "Band", paths.root, jobs)
+
+
+def test_each_separation_that_ends_computes_the_spectrograms_of_its_tracks(separating, job_queue):
+    paths, session = separating
+    drums, others, analysis = session.jobs
+    start_job(job_queue, analysis)
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    start_job(job_queue, drums)
+    add_track(paths, "drums", 80.0)
+    finish_job(job_queue, drums)
+    session.refresh_track_spectrograms(drums)
+    # The running batch did not see the new track: it waits for it to end.
+    assert session.jobs[2] is analysis
+    finish_job(job_queue, analysis)
+    session.refresh_track_spectrograms(analysis)
+    rerun = session.jobs[2]
+    assert rerun is not analysis and rerun.stage == "analyze-tracks" and rerun.status == JobStatus.QUEUED
+    assert [job.stage for job in session.jobs] == ["separate-drums", "separate-others", "analyze-tracks"]
+
+    # Queued, the batch will see the tracks of "other" when it starts: nothing is queued twice.
+    start_job(job_queue, others)
+    add_track(paths, "piano", 440.0)
+    finish_job(job_queue, others)
+    session.refresh_track_spectrograms(others)
+    assert session.jobs[2] is rerun
+
+
+def test_with_every_track_drawn_no_batch_runs_again(separating, job_queue):
+    paths, session = separating
+    drums, _others, analysis = session.jobs
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    finish_job(job_queue, analysis)
+    finish_job(job_queue, drums)
+    session.refresh_track_spectrograms(drums)
+    assert session.jobs[2] is analysis
+
+
+def test_a_failed_separation_asks_for_no_spectrogram(separating, job_queue):
+    paths, session = separating
+    drums, _others, analysis = session.jobs
+    finish_job(job_queue, analysis)
+    add_track(paths, "drums", 80.0)
+    finish_job(job_queue, drums, JobStatus.FAILED)
+    session.refresh_track_spectrograms(drums)
+    assert session.jobs[2] is analysis

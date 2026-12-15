@@ -1,5 +1,5 @@
-"""Exports of the open work: the video and the audio of what the stage shows, the MIDI of every
-part, MusicXML and the `.zapada` package. Each one asks where to save and runs as a
+"""Exports of the open work: the video and the audio of what the stage shows, the MIDI of the
+parts, MusicXML and the `.zapada` package. Each one asks where to save and runs as a
 job of the queue."""
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, audio_job_label
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
+from zapada.app.dialogs.midi_export_dialog import MidiExportDialog
 from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
@@ -19,6 +20,7 @@ from zapada.works import library
 from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.audio_export import exportable_tracks
 from zapada.works.export_job import FORMAT_MIDI, FORMAT_PACKAGE
+from zapada.works.midi_export import midi_tracks
 from zapada.works.package import PACKAGE_EXTENSION
 from zapada.works.parts import available_parts
 from zapada.works.pipeline import EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, EXPORT_WORK_STAGE
@@ -37,6 +39,7 @@ class WorkExportMixin(WorkViewHost):
     def _init_export_state(self) -> None:
         self.export_dialog: ExportDialog | None = None
         self.audio_export_dialog: AudioExportDialog | None = None
+        self.midi_export_dialog: MidiExportDialog | None = None
 
     def _connect_export_signals(self) -> None:
         panel = self.actions_panel
@@ -115,8 +118,16 @@ class WorkExportMixin(WorkViewHost):
             "WorkView", "Exporting the audio to {path}: follow it in the Jobs panel").format(path=request.output_dir))
 
     def export_midi(self) -> None:
-        self._export_work(FORMAT_MIDI, MIDI_EXTENSION, translate("WorkView", "Export MIDI of all the parts"),
-                          translate("WorkView", "MIDI files (*.mid)"), FileKind.MIDI)
+        """Export MIDI: the dialog with the work's tracks (those with notes checked); once accepted, it asks where to
+        save and queues the job with the checked tracks."""
+        if self.paths is None:
+            return
+        self.midi_export_dialog = MidiExportDialog(midi_tracks(self.paths.root), self)
+        self.midi_export_dialog.accepted.connect(
+            lambda: self._export_work(FORMAT_MIDI, MIDI_EXTENSION, translate("WorkView", "Export MIDI"),
+                                      translate("WorkView", "MIDI files (*.mid)"), FileKind.MIDI,
+                                      tracks=self.midi_export_dialog.selected_tracks()))
+        self.midi_export_dialog.open()
 
     def export_musicxml(self) -> None:
         self.export_score(ScoreFormat.MUSICXML.value)
@@ -130,7 +141,7 @@ class WorkExportMixin(WorkViewHost):
                           is_audio_included)
 
     def _export_work(self, export_format: str, extension: str, title: str, file_filter: str,
-                     kind: FileKind, is_audio_included: bool = True) -> None:
+                     kind: FileKind, is_audio_included: bool = True, tracks: tuple[str, ...] = ()) -> None:
         if self.paths is None:
             return
         file_name = f"{library.sanitize_work_name(self.work_title())}{extension}"
@@ -144,6 +155,8 @@ class WorkExportMixin(WorkViewHost):
             arguments.append("--no-audio")
         if export_format == FORMAT_MIDI:
             arguments += midi_part_name_arguments(self.paths.root)
+            for track in tracks:
+                arguments += ["--track", track]
         self.queue.enqueue(title, arguments, self.paths.root, EXPORT_WORK_STAGE, work_title=self.work_title())
         self.message_posted.emit(translate("WorkView", "Exporting to {path}: follow it in the Jobs panel").format(
             path=destination))

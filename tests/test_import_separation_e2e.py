@@ -98,10 +98,15 @@ def finish_stage(window, session, stage: str) -> None:
     window._on_job_finished(job)
 
 
-def separate(window, session, levels: dict[str, float], discarded: tuple[str, ...] = (), **curation) -> None:
-    """Finishes the separation of the mix with the 6 tracks at `levels` (relative to the mix) and its curation."""
+def separate(window, session, levels: dict[str, float], discarded: tuple[str, ...] = (), has_audio: bool = False,
+             **curation) -> None:
+    """Finishes the separation of the mix with the 6 tracks at `levels` (relative to the mix) and its curation; with
+    `has_audio` the track files exist, so their spectrograms have something to read."""
     paths = WorkPaths(session.root)
     paths.stems_dir.mkdir(parents=True)
+    if has_audio:
+        for name in STEMS_FROM_MIX:
+            paths.stem_file(name).write_bytes(b"fLaC")
     write_manifest(paths.stems_manifest_file, StemsManifest(44100, [
         StemEntry(name, f"{name}.flac", "test", -20.0 + levels[name]) for name in STEMS_FROM_MIX]))
     finish_stage(window, session, "separate-stems")
@@ -145,22 +150,26 @@ def test_every_recording_imported_with_clicks_is_separated(window, monkeypatch, 
 def test_several_tracks_queue_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
     session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
-    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, drums_kind="drum-kit")
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="drum-kit")
     assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
-                                                   "transcribe-tracks", "score"]
+                                                   "analyze-tracks", "transcribe-tracks"]
     stages = queued_stages(window, session)
     last_separation = max(stages.index(stage) for stage in pipeline.SEPARATION_STAGES)
-    assert all(stages.index(stage) > last_separation for stage in ("transcribe-tracks", "score"))
+    assert stages.index("transcribe-tracks") > last_separation
+    # The spectrograms of the separated tracks are queued once the curation gave the tracks, never before.
+    assert stages.index("analyze-tracks") > stages.index("curate-stems")
+    # The score is made on demand.
+    assert "score" not in stages
     assert "transcribe-piano-stem" not in stages and "transcribe-audio" not in stages
 
 
-def test_a_solo_piano_queues_only_its_notes_and_the_score(qtbot, window, monkeypatch):
+def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
     session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
     silent = tuple(name for name in STEMS_FROM_MIX if name != "piano")
     separate(window, session, {name: 0.0 if name == "piano" else -60.0 for name in STEMS_FROM_MIX}, discarded=silent)
     assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "beats",
-                                              "transcribe-tracks", "score"]
+                                              "transcribe-tracks"]
     assert session.expected_stages == [] and session.pending_stages == []
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.

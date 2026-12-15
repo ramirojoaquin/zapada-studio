@@ -15,7 +15,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from collections.abc import Mapping
 from pathlib import PurePath
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -65,10 +64,8 @@ WEB_SCHEMES = ("http", "https")
 NOISE_PARAMETERS = frozenset({"list", "index", "start_radio", "pp", "si", "feature", "t", "ab_channel", "fbclid",
                               "gclid", "igshid", "rco"})
 NOISE_PREFIXES = ("utm_",)
-PENDING_ROW_PREFIX = "pending:"
-# Translation contexts of the phase headers and the step descriptions that step_labels declares.
-PHASE_CONTEXT = "Groups"
-DESCRIPTION_CONTEXT = "StageDescriptions"
+# Rows of a step not queued yet (task_session): pending, or announced and expected after a decision.
+UNQUEUED_ROW_PREFIXES = ("pending:", "expected:")
 # Subjects already finished that the running step still names before the current one ("Bass ✓ · Guitar ✓ · Piano…").
 TRAIL_LENGTH = 3
 DONE_MARK = "\u2713"
@@ -156,40 +153,19 @@ def row_stage_keys(row: TaskRow) -> tuple[str, ...]:
         keys.append(row.group.id)
     if row.job is not None:
         keys.append(row.job.stage)
-    if row.key.startswith(PENDING_ROW_PREFIX):
-        keys.append(row.key.removeprefix(PENDING_ROW_PREFIX))
+    keys.extend(row.key.removeprefix(prefix) for prefix in UNQUEUED_ROW_PREFIXES if row.key.startswith(prefix))
     return tuple(keys)
 
 
-def stage_phases() -> Mapping[str, str]:
-    """The phase of each stage (step_labels.STAGE_GROUPS when it maps stage to phase); empty otherwise, and then the
-    dialog shows no headers."""
-    groups = step_labels.STAGE_GROUPS
-    return groups if isinstance(groups, Mapping) else {}
-
-
-def phase_order() -> list[str]:
-    """The phases in the order of step_labels.GROUP_LABELS (prepare, separate, listen, transcribe)."""
-    phases = set(stage_phases().values())
-    return [group for group in step_labels.GROUP_LABELS if group in phases]
-
-
-def phase_label(phase: str) -> str:
-    labels = step_labels.GROUP_LABELS
-    return translate(PHASE_CONTEXT, labels[phase]) if phase in labels else ""
-
-
 def stage_description(keys: tuple[str, ...]) -> str:
-    """The line that says what a step does (step_labels.STAGE_DESCRIPTIONS), for the first of `keys` that has one."""
-    descriptions = getattr(step_labels, "STAGE_DESCRIPTIONS", {})
-    key = next((key for key in keys if key in descriptions), None)
-    return translate(DESCRIPTION_CONTEXT, descriptions[key]) if key is not None else ""
+    """The line that says what a step gives the user, for the first of `keys` that has one."""
+    return next((text for key in keys if (text := step_labels.stage_description(key))), "")
 
 
 def phased_rows(rows: list[TaskRow]) -> list[tuple[str, TaskRow]]:
     """The rows with their phase, grouped by phase in the order of the phases (stable within each); a row without a
     phase of its own stays with the row before it."""
-    phases, order = stage_phases(), phase_order()
+    phases, order = step_labels.STAGE_GROUPS, list(step_labels.GROUP_LABELS)
     phased, previous = [], ""
     for row in rows:
         previous = next((phases[key] for key in row_stage_keys(row) if key in phases), previous)
@@ -491,7 +467,7 @@ class TaskProgressDialog(QDialog):
         for phase, row in phased:
             if has_headers and phase and phase != previous:
                 header = make_label("TaskPhase", theme.ui_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
-                header.setText(phase_label(phase))
+                header.setText(step_labels.stage_group_label(phase))
                 header.setContentsMargins(theme.SPACE_2, theme.SPACE_1 + 2 if self._widgets else 0, theme.SPACE_2, 1)
                 header.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
                 self.phase_headers.append(header)

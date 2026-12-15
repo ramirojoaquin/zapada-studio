@@ -15,6 +15,7 @@ from zapada.app.player.pitch_speed import DEFAULT_REFERENCE_HZ, MAX_REFERENCE_HZ
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
+from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.controls import Stepper
 from zapada.app.ui.data_names import instrument_name, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, on_language_change, relabel_combo, translate
@@ -156,6 +157,7 @@ class TunerDialog(QDialog):
         layout.addLayout(controls)
         layout.addWidget(self.strings_label)
         self.setMinimumWidth(420)
+        self.content_height = ContentHeight(self)
         self.set_reference(self.reference_hz)
         self._select_saved_instrument()
         self._show_idle()

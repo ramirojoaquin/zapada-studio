@@ -5,6 +5,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QProgressBar, QTextBrowser, QVBoxLayout, QWidget
 
+from zapada.app.ui.content_height import ContentHeight
+
 DIALOG_MINIMUM_WIDTH = 460
 NOTES_MINIMUM_SIZE = (520, 360)
 
@@ -41,6 +43,7 @@ class UpdateDialog(QDialog):
         layout.addWidget(self.message_label)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.buttons)
+        self.content_height = ContentHeight(self)
         self.show_checking()
 
     def show_checking(self) -> None:

@@ -159,6 +159,9 @@ class LyricsLanguageSection(QWidget):
         self.combo = QComboBox()
         self.combo.setObjectName("LyricsLanguage")
         self.combo.setMaxVisibleItems(16)
+        # The panel is narrow: the chosen language elides instead of widening it.
+        self.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.combo.setMinimumContentsLength(8)
         self.status = QLabel()
         self.status.setObjectName("Caption")
         self.status.setWordWrap(True)
