@@ -2602,192 +2602,212 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
         <source>AI engine</source>
         <translation>Μηχανή AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="112"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <source>Checking the installed AI engine...</source>
+        <translation>Έλεγχος της εγκατεστημένης μηχανής AI...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Looking at your computer...</source>
         <translation>Έλεγχος του υπολογιστή σας...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
         <source>Later</source>
         <translation>Αργότερα</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Διακοπή της λήψης: συνεχίζεται την επόμενη φορά που θα ξεκινήσει το Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
         <source>Hide</source>
         <translation>Απόκρυψη</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="143"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Συνέχιση της λήψης στον πίνακα Εργασιών</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
         <source>Try again</source>
         <translation>Δοκιμή ξανά</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="234"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Το Zapada Studio κατεβάζει ό,τι λείπει ακόμη, ώστε το πρώτο σας τραγούδι να ξεκινήσει αμέσως: {download} προς λήψη, {disk} στον δίσκο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="237"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
+        <translation>Το Zapada Studio ενημερώνει τη μηχανή AI για αυτήν την έκδοση, χωρίς τίποτα προς λήψη.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
+        <translation>Το Zapada Studio ενημερώνει τη μηχανή AI για αυτήν την έκδοση: {download} προς λήψη.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Το Zapada Studio κατεβάζει τη μηχανή AI για τον επεξεργαστή: {download} λήψη, {disk} στον δίσκο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="240"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Βρήκαμε την {gpu} σας. Το Zapada Studio κατεβάζει τη μηχανή AI: {download} λήψη, {disk} στον δίσκο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο: χρειάζονται {needed}, ελεύθερα {free}. Ελευθερώστε χώρο και ξεκινήστε ξανά το Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="258"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Δεν ήταν δυνατή η προετοιμασία της λήψης της μηχανής AI: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>το πρόγραμμα οδήγησης είναι πολύ παλιό· ενημερώστε το για να χρησιμοποιήσετε την κάρτα</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>it is too old for PyTorch</source>
         <translation>είναι πολύ παλιά για το PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>your user is not in the render group</source>
         <translation>ο χρήστης σας δεν ανήκει στην ομάδα render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>το PyTorch δεν έχει μηχανή για αυτή την οικογένεια AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="267"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>το PyTorch υποστηρίζει μόνο γραφικά Intel Arc</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>it did not answer the test</source>
         <translation>δεν απάντησε στη δοκιμή</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Δεν ήταν δυνατή η χρήση της κάρτας γραφικών {gpu} ({reason}). Η ποιότητα διαχωρισμού είναι τώρα Γρήγορη. Μπορείτε να την αλλάξετε στις Ρυθμίσεις.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <source>Update the AI engine</source>
+        <translation>Ενημέρωση της μηχανής AI</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
         <source>Install the AI engine</source>
         <translation>Εγκατάσταση της μηχανής AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
         <source>Download the missing models</source>
         <translation>Λήψη των μοντέλων που λείπουν</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="350"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
         <source>The AI engine is ready.</source>
         <translation>Η μηχανή AI είναι έτοιμη.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="355"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Δεν ήταν δυνατή η λήψη και θα δοκιμαστεί ξανά στην επόμενη εκκίνηση του Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="359"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Δεν ήταν δυνατή η εγκατάσταση της μηχανής AI: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="362"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Το αρχείο καταγραφής αυτής της προσπάθειας αποθηκεύτηκε στο {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="275"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Οι μηχανές θα τρέξουν στον επεξεργαστή, που είναι πολύ πιο αργός από μια κάρτα γραφικών: ο διαχωρισμός ενός τραγουδιού μπορεί να πάρει πολλά λεπτά.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
         <source>Use Fast separation quality</source>
         <translation>Χρήση ποιότητας διαχωρισμού Γρήγορη</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Διαχωρίζει με ένα μόνο πέρασμα ανά μοντέλο: πολύ πιο γρήγορα, λίγο λιγότερο προσεκτικά. Μπορείτε να το αλλάξετε στις Ρυθμίσεις.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="278"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Δεν ήταν δυνατή η χρήση της κάρτας γραφικών {gpu} ({reason}). Οι μηχανές θα τρέξουν στον επεξεργαστή, που είναι πολύ πιο αργός από μια κάρτα γραφικών: ο διαχωρισμός ενός τραγουδιού μπορεί να πάρει πολλά λεπτά.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Η ποιότητα διαχωρισμού είναι τώρα Γρήγορη. Μπορείτε να την αλλάξετε στις Ρυθμίσεις.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
         <source>Advanced</source>
         <translation>Για προχωρημένους</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Επιλέξτε πού θα αποθηκεύονται τα έργα σας και τα προσωρινά αρχεία</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="190"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
         <source>Projects folder</source>
         <translation>Φάκελος έργων</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
         <source>Temporary files folder</source>
         <translation>Φάκελος προσωρινών αρχείων</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="205"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
         <source>Choose...</source>
         <translation>Επιλογή...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="216"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
         <source>Choose the projects folder</source>
         <translation>Επιλέξτε τον φάκελο έργων</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="223"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
         <source>Choose the temporary files folder</source>
         <translation>Επιλέξτε τον φάκελο προσωρινών αρχείων</translation>
     </message>
@@ -5176,7 +5196,7 @@
         <translation>απομένουν {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="374"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <location filename="../tasks/step_labels.py" line="343"/>
         <source>Instrument sounds</source>
         <translation>Ήχοι οργάνων</translation>
@@ -6932,17 +6952,17 @@
         <translation>Το Zapada Studio προστέθηκε στο μενού εφαρμογών.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>Quit</source>
         <translation>Έξοδος</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Υπάρχουν εργασίες σε εξέλιξη. Η έξοδος τις ακυρώνει. Να γίνει έξοδος;</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="799"/>
+        <location filename="../main_window.py" line="802"/>
         <source>Use Fast separation quality</source>
         <translation>Χρήση ποιότητας διαχωρισμού Γρήγορη</translation>
     </message>
@@ -6952,12 +6972,12 @@
         <translation>Μπορεί να εισαχθεί μόνο ένα τραγούδι τη φορά. Επικολλήστε τον σύνδεσμο ενός μεμονωμένου τραγουδιού, όχι μιας λίστας αναπαραγωγής, ενός άλμπουμ ή ενός καλλιτέχνη.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="801"/>
+        <location filename="../main_window.py" line="804"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Οι μηχανές θα τρέξουν στον επεξεργαστή, που είναι πολύ πιο αργός από μια κάρτα γραφικών: ο διαχωρισμός ενός τραγουδιού μπορεί να πάρει πολλά λεπτά.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="809"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Η ποιότητα διαχωρισμού είναι τώρα Γρήγορη. Μπορείτε να την αλλάξετε στις Ρυθμίσεις.</translation>
     </message>

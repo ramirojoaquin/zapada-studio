@@ -2597,192 +2597,212 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
         <source>AI engine</source>
         <translation>AI 엔진</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="112"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <source>Checking the installed AI engine...</source>
+        <translation>설치된 AI 엔진을 확인하는 중...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Looking at your computer...</source>
         <translation>컴퓨터를 확인하는 중...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
         <source>Later</source>
         <translation>나중에</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>다운로드를 중지합니다. 다음에 Zapada Studio를 시작할 때 이어서 받습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
         <source>Hide</source>
         <translation>숨기기</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="143"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>작업 패널에서 계속 다운로드합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
         <source>Try again</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="234"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>첫 곡이 바로 시작되도록 Zapada Studio가 아직 없는 항목을 내려받습니다: 내려받기 {download}, 디스크 {disk}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="237"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
+        <translation>Zapada Studio가 이 버전에 맞게 AI 엔진을 업데이트합니다. 내려받을 항목은 없습니다.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
+        <translation>Zapada Studio가 이 버전에 맞게 AI 엔진을 업데이트합니다: 내려받기 {download}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio가 프로세서용 AI 엔진을 다운로드합니다: 다운로드 {download}, 디스크 {disk}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="240"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>{gpu}을(를) 찾았습니다. Zapada Studio가 AI 엔진을 다운로드합니다: 다운로드 {download}, 디스크 {disk}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>디스크 여유 공간이 부족합니다: {needed} 필요, {free} 남음. 공간을 확보한 뒤 Zapada Studio를 다시 시작하세요.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="258"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>AI 엔진 다운로드를 준비할 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>드라이버가 너무 오래되었습니다. 이 카드를 사용하려면 업데이트하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>it is too old for PyTorch</source>
         <translation>PyTorch에 비해 너무 오래되었습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>your user is not in the render group</source>
         <translation>사용자가 render 그룹에 속해 있지 않습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch에 이 AMD 제품군용 엔진이 없습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="267"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch는 Intel Arc 그래픽만 지원합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>it did not answer the test</source>
         <translation>테스트에 응답하지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>그래픽 카드 {gpu}을(를) 사용할 수 없었습니다({reason}). 분리 품질이 이제 빠름입니다. 설정에서 바꿀 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <source>Update the AI engine</source>
+        <translation>AI 엔진 업데이트</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
         <source>Install the AI engine</source>
         <translation>AI 엔진 설치</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
         <source>Download the missing models</source>
         <translation>없는 모델 내려받기</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="350"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
         <source>The AI engine is ready.</source>
         <translation>AI 엔진이 준비되었습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="355"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>내려받지 못했으며 다음에 Zapada Studio를 시작할 때 다시 시도합니다: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="359"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>AI 엔진을 설치할 수 없었습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="362"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>이번 시도의 로그가 {path}에 저장되었습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="275"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>엔진이 프로세서에서 실행되며, 그래픽 카드보다 훨씬 느립니다. 한 곡을 분리하는 데 몇 분 이상 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
         <source>Use Fast separation quality</source>
         <translation>빠른 분리 품질 사용</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>모델마다 한 번만 처리해 분리합니다. 훨씬 빠르지만 정밀도는 조금 떨어집니다. 설정에서 바꿀 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="278"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>그래픽 카드 {gpu}을(를) 사용할 수 없었습니다({reason}). 엔진이 프로세서에서 실행되며, 그래픽 카드보다 훨씬 느립니다. 한 곡을 분리하는 데 몇 분 이상 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>분리 품질이 이제 빠름입니다. 설정에서 바꿀 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
         <source>Advanced</source>
         <translation>고급</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>프로젝트와 임시 파일을 둘 위치를 고르세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="190"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
         <source>Projects folder</source>
         <translation>프로젝트 폴더</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
         <source>Temporary files folder</source>
         <translation>임시 파일 폴더</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="205"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
         <source>Choose...</source>
         <translation>선택...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="216"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
         <source>Choose the projects folder</source>
         <translation>프로젝트 폴더 선택</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="223"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
         <source>Choose the temporary files folder</source>
         <translation>임시 파일 폴더 선택</translation>
     </message>
@@ -5163,7 +5183,7 @@
         <translation>{time} 남음</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="374"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <location filename="../tasks/step_labels.py" line="343"/>
         <source>Instrument sounds</source>
         <translation>악기 소리</translation>
@@ -6915,17 +6935,17 @@
         <translation>Zapada Studio가 애플리케이션 메뉴에 추가되었습니다.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>Quit</source>
         <translation>종료</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>진행 중인 작업이 있습니다. 종료하면 취소됩니다. 그래도 종료할까요?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="799"/>
+        <location filename="../main_window.py" line="802"/>
         <source>Use Fast separation quality</source>
         <translation>빠른 분리 품질 사용</translation>
     </message>
@@ -6935,12 +6955,12 @@
         <translation>한 번에 한 곡만 가져올 수 있습니다. 재생목록, 앨범, 아티스트가 아닌 한 곡의 링크를 붙여넣으세요.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="801"/>
+        <location filename="../main_window.py" line="804"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>엔진이 프로세서에서 실행되며, 그래픽 카드보다 훨씬 느립니다. 한 곡을 분리하는 데 몇 분 이상 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="809"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>분리 품질이 이제 빠름입니다. 설정에서 바꿀 수 있습니다.</translation>
     </message>

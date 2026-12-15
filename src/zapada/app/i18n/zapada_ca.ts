@@ -2602,192 +2602,212 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
         <source>AI engine</source>
         <translation>Motor d&apos;IA</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="112"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <source>Checking the installed AI engine...</source>
+        <translation>S&apos;està comprovant el motor d&apos;IA instal·lat...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Looking at your computer...</source>
         <translation>Mirant el vostre ordinador...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
         <source>Later</source>
         <translation>Més tard</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Atura la baixada: es reprèn el pròxim cop que s&apos;iniciï Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
         <source>Hide</source>
         <translation>Amaga</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="143"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Continua baixant al panell de tasques</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
         <source>Try again</source>
         <translation>Torna-ho a provar</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Close</source>
         <translation>Tanca</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="234"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio descarrega el que encara falta perquè la teva primera cançó comenci de seguida: {download} per descarregar, {disk} al disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="237"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
+        <translation>Zapada Studio actualitza el seu motor d&apos;IA per a aquesta versió, sense res per descarregar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
+        <translation>Zapada Studio actualitza el seu motor d&apos;IA per a aquesta versió: {download} per descarregar.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio baixa el seu motor d&apos;IA per al processador: {download} per baixar, {disk} al disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="240"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Hem trobat la vostra {gpu}. Zapada Studio baixa el seu motor d&apos;IA: {download} per baixar, {disk} al disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>No hi ha prou espai lliure al disc: calen {needed}, hi ha {free} lliures. Allibereu espai i torneu a iniciar Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="258"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>No s&apos;ha pogut preparar la baixada del motor d&apos;IA: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>el seu controlador és massa antic; actualitzeu-lo per fer servir la targeta</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>it is too old for PyTorch</source>
         <translation>és massa antiga per a PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>your user is not in the render group</source>
         <translation>el vostre usuari no és al grup render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch no té motor per a aquesta família d&apos;AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="267"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch només admet gràfics Intel Arc</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>it did not answer the test</source>
         <translation>no ha respost a la prova</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>No hem pogut fer servir la vostra targeta gràfica {gpu} ({reason}). La qualitat de separació ara és Ràpida. Ho pots canviar a Configuració.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <source>Update the AI engine</source>
+        <translation>Actualitza el motor d&apos;IA</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
         <source>Install the AI engine</source>
         <translation>Instal·la el motor d&apos;IA</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
         <source>Download the missing models</source>
         <translation>Baixa els models que falten</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="350"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
         <source>The AI engine is ready.</source>
         <translation>El motor d&apos;IA està a punt.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="355"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>No s&apos;han pogut descarregar i es tornaran a provar la propera vegada que s&apos;iniciï Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="359"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>No s&apos;ha pogut instal·lar el motor d&apos;IA: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="362"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>El registre d&apos;aquest intent s&apos;ha desat a {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="275"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Els motors s&apos;executaran al processador, que és molt més lent que una targeta gràfica: separar una cançó pot trigar molts minuts.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
         <source>Use Fast separation quality</source>
         <translation>Usa la qualitat de separació Ràpida</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Separa amb una sola passada de cada model: molt més ràpid, una mica menys acurat. Ho pots canviar a Configuració.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="278"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>No hem pogut fer servir la vostra targeta gràfica {gpu} ({reason}). Els motors s&apos;executaran al processador, que és molt més lent que una targeta gràfica: separar una cançó pot trigar molts minuts.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>La qualitat de separació ara és Ràpida. Ho pots canviar a Configuració.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
         <source>Advanced</source>
         <translation>Avançat</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Tria on van els teus projectes i els fitxers temporals</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="190"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
         <source>Projects folder</source>
         <translation>Carpeta de projectes</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
         <source>Temporary files folder</source>
         <translation>Carpeta de fitxers temporals</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="205"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
         <source>Choose...</source>
         <translation>Tria...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="216"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
         <source>Choose the projects folder</source>
         <translation>Tria la carpeta de projectes</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="223"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
         <source>Choose the temporary files folder</source>
         <translation>Tria la carpeta de fitxers temporals</translation>
     </message>
@@ -5176,7 +5196,7 @@
         <translation>queden {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="374"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <location filename="../tasks/step_labels.py" line="343"/>
         <source>Instrument sounds</source>
         <translation>Sons d&apos;instruments</translation>
@@ -6932,17 +6952,17 @@
         <translation>Zapada Studio s&apos;ha afegit al menú d&apos;aplicacions.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>Quit</source>
         <translation>Surt</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="861"/>
+        <location filename="../main_window.py" line="865"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Hi ha tasques en curs. Si sortiu, es cancel·len. Voleu sortir igualment?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="799"/>
+        <location filename="../main_window.py" line="802"/>
         <source>Use Fast separation quality</source>
         <translation>Usa la qualitat de separació Ràpida</translation>
     </message>
@@ -6952,12 +6972,12 @@
         <translation>Només es pot importar una cançó alhora. Enganxeu l&apos;enllaç d&apos;una sola cançó, no el d&apos;una llista de reproducció, un àlbum o un artista.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="801"/>
+        <location filename="../main_window.py" line="804"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Els motors s&apos;executaran al processador, que és molt més lent que una targeta gràfica: separar una cançó pot trigar molts minuts.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="809"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>La qualitat de separació ara és Ràpida. Ho pots canviar a Configuració.</translation>
     </message>

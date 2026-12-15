@@ -1,7 +1,10 @@
 """The first start window of the installed app: it says which graphics card it found and how much the AI engine and
 everything the first song needs (models, Whisper, the alignment models of the interface language, MuseScore and
 Audiveris) download and take on disk, and starts the download on its own (zapada.runtime.engine_setup, as a job of the
-queue), with one progress bar. An app that already has the engine only downloads what is missing, in this same window.
+queue), with one progress bar. An app that already has the engine only downloads what is missing, in this same window;
+after an update it says it updates the engine and how much the wheels that changed weigh (often a few MB). What to do is
+always worked out in the background: when the installed engine has to be read package by package (the first update
+from 0.3.3 or before) the window says it is checking it meanwhile, and closes by itself if nothing is to do.
 
 Under the bar it says which step runs ("Download the AI engine") and, under it, the amount downloaded of the step's
 total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"). The names of the packages
@@ -56,7 +59,7 @@ BYTES_PER_GB = 1_000_000_000
 BYTES_PER_MB = 1_000_000
 PROGRESS_STEPS = 1000
 
-PlanReader = Callable[[], dict]
+PlanReader = Callable[[], dict | None]
 StateReader = Callable[[], dict | None]
 FolderPicker = Callable[[QWidget, str, Path], Path | None]
 
@@ -67,9 +70,13 @@ def pick_folder(parent: QWidget, caption: str, start: Path) -> Path | None:
     return Path(chosen) if chosen else None
 
 
-def read_plan(languages: Sequence[str] = ()) -> dict:
-    """The plan of the install, or of the top-up when the engine is already there (the payload says which)."""
-    if engine_setup.needs_setup():
+def read_plan(languages: Sequence[str] = ()) -> dict | None:
+    """The plan of the install, or of the top-up when the engine is already there (the payload says which); None when
+    there is nothing to do. Runs outside the interface thread: it may read every package of the installed engine."""
+    mode = engine_setup.setup_mode(languages)
+    if mode is None:
+        return None
+    if mode == engine_setup.INSTALL_MODE:
         return engine_setup.make_plan(languages=languages).to_payload()
     return engine_setup.make_top_up_plan(languages).to_payload()
 
@@ -97,7 +104,7 @@ class EngineSetupDialog(QDialog):
     def __init__(self, queue: JobQueue, parent: QWidget | None = None, plan_reader: PlanReader | None = None,
                  state_reader: StateReader = engine_setup.read_state, languages: Sequence[str] = (),
                  settings: AppSettings | None = None, folder_picker: FolderPicker = pick_folder,
-                 offers_folders: bool | None = None) -> None:
+                 offers_folders: bool | None = None, is_checking: bool = False) -> None:
         super().__init__(parent)
         self.setObjectName("EngineSetupDialog")
         self.setWindowTitle(self.tr("AI engine"))
@@ -109,7 +116,8 @@ class EngineSetupDialog(QDialog):
         self.settings = settings
         self.job: Job | None = None
         self.plan: dict | None = None
-        self.message = QLabel(self.tr("Looking at your computer..."))
+        self.message = QLabel(self.tr("Checking the installed AI engine...") if is_checking
+                              else self.tr("Looking at your computer..."))
         self.message.setWordWrap(True)
         self.message.setObjectName("EngineSetupMessage")
         self.notice = QLabel()
@@ -227,12 +235,20 @@ class EngineSetupDialog(QDialog):
             self.cache_edit.setText(str(locations.resolve(locations.CACHE)))
             self.folders_changed.emit()
 
-    def _on_plan(self, plan: dict) -> None:
+    def _on_plan(self, plan: dict | None) -> None:
+        if plan is None:
+            self.accept()
+            return
         self.plan = plan
         sizes = {"download": format_size(plan["download_bytes"]), "disk": format_size(plan["disk_bytes"])}
         if plan.get("mode") == engine_setup.TOP_UP_MODE:
             text = self.tr("Zapada Studio downloads what is still missing so your first song starts right away: "
                            "{download} to download, {disk} on disk.").format(**sizes)
+        elif plan.get("is_update") and not plan["download_bytes"]:
+            text = self.tr("Zapada Studio updates its AI engine for this version, with nothing to download.")
+        elif plan.get("is_update"):
+            text = self.tr("Zapada Studio updates its AI engine for this version: {download} to download.").format(
+                **sizes)
         elif plan["backend"] == engine_setup.gpu_probe.CPU:
             text = self.tr("Zapada Studio downloads its AI engine for the processor: {download} to download, "
                            "{disk} on disk.").format(**sizes)
@@ -240,10 +256,12 @@ class EngineSetupDialog(QDialog):
             text = self.tr("We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, "
                            "{disk} on disk.").format(gpu=plan["gpu_name"] or plan["backend"].upper(), **sizes)
         self.message.setText(text)
-        if plan.get("fallback_reason"):
+        # An update keeps the card the install already told about: no notice repeats it.
+        if plan.get("fallback_reason") and not plan.get("is_update"):
             self.fallback = (plan["fallback_reason"], plan.get("gpu_name", ""))
-        if (plan.get("backend") == engine_setup.gpu_probe.CPU or plan.get("fallback_reason")
-                or (self.settings is not None and self.settings.is_on_cpu)):
+        if not plan.get("is_update") and (plan.get("backend") == engine_setup.gpu_probe.CPU
+                                          or plan.get("fallback_reason")
+                                          or (self.settings is not None and self.settings.is_on_cpu)):
             self._show_slow_notice()
         if not plan["has_space"]:
             needed = plan["download_bytes"] + plan["installed_bytes"]
@@ -302,7 +320,12 @@ class EngineSetupDialog(QDialog):
         self.progress.setRange(0, PROGRESS_STEPS)
         self.progress.setValue(0)
         is_top_up = bool(self.plan) and self.plan.get("mode") == engine_setup.TOP_UP_MODE
-        title = self.tr("Download the missing models") if is_top_up else self.tr("Install the AI engine")
+        if is_top_up:
+            title = self.tr("Download the missing models")
+        elif self.plan and self.plan.get("is_update"):
+            title = self.tr("Update the AI engine")
+        else:
+            title = self.tr("Install the AI engine")
         self.job = self.queue.enqueue(title, self.install_arguments(), stage=INSTALL_STAGE)
 
     def stop_for_later(self) -> None:
@@ -344,12 +367,15 @@ class EngineSetupDialog(QDialog):
             engine_environment.activate()
             state = self.state_reader() or {}
             failed = self.failed_download_names(state)
-            if not state.get("fallback_reason") and not failed and not self.slow_notice.isVisibleTo(self):
+            fallback_reason = state.get("fallback_reason", "")
+            if self.plan and self.plan.get("is_update") and state.get("variant") == self.plan.get("variant"):
+                fallback_reason = ""  # the install already told about the card; only a fall back of this run counts
+            if not fallback_reason and not failed and not self.slow_notice.isVisibleTo(self):
                 self.accept()
                 return
             self.message.setText(self.tr("The AI engine is ready."))
-            if state.get("fallback_reason") and self.fallback is None:
-                self.fallback = (state["fallback_reason"], state.get("gpu_name", ""))
+            if fallback_reason and self.fallback is None:
+                self.fallback = (fallback_reason, state.get("gpu_name", ""))
                 self._show_slow_notice()
             if failed:
                 self._show_notice(self.tr("These could not be downloaded and will be tried again the next time "

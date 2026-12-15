@@ -4,6 +4,7 @@ browser are replaced)."""
 from __future__ import annotations
 
 import hashlib
+import threading
 
 import pytest
 from PySide6.QtCore import QSettings, Qt
@@ -361,3 +362,23 @@ def test_an_app_installed_by_the_package_manager_is_never_downloaded_and_says_th
     assert launches == []
     window.update_controller.timer.stop()
     wait_for_background_work()
+
+
+def test_an_old_engine_is_checked_in_the_window_and_never_on_the_interface_thread(qtbot, tmp_path, monkeypatch):
+    monkeypatch.delenv("ZAPADA_BUNDLE_DIR", raising=False)
+    monkeypatch.setattr(main_window.installers, "ensure_appimage_desktop_entry", lambda: False)
+    monkeypatch.setattr(main_window.engine_setup, "needs_engine_scan", lambda environ=None: True)
+    interface_thread = threading.get_ident()
+    asked_from = []
+
+    def setup_mode(languages=(), environ=None):
+        asked_from.append(threading.get_ident())
+        return None
+
+    monkeypatch.setattr(main_window.engine_setup, "setup_mode", setup_mode)
+    window = make_window(qtbot, tmp_path, monkeypatch)
+    window.start_installed_app_tasks()
+    dialog = window.findChildren(EngineSetupDialog)[0]
+    assert dialog.message.text() == "Checking the installed AI engine..."
+    qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=5000)
+    assert asked_from and interface_thread not in asked_from and dialog.job is None

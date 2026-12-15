@@ -194,3 +194,19 @@ def test_the_parts_are_read_again_while_the_notes_wait_and_kept_once_they_start(
     count = len(reads)
     queue.reschedule()
     assert len(reads) == count and notes.parts_resource == Resource.CPU
+
+
+def test_an_engine_install_waits_for_every_running_step_and_holds_the_ones_behind_it(qtbot, tmp_path):
+    """An engine update swaps the engine folder, which Windows refuses while a step (or the engine workers it
+    started) holds one of its files: it starts only once nothing else runs, and nothing starts beside it."""
+    queue = automatic_queue(lambda: budget.Machine(16000, 32000, 12))
+    running = enqueue_stage(queue, tmp_path / "a", "transcribe-tracks")
+    install = queue.enqueue("Update the AI engine", ["install-engines", "--variant", "cuda"], stage="install-engines")
+    behind = enqueue_stage(queue, tmp_path / "b", "separate-stems")
+    wait_for_the_reading(qtbot, queue)
+    assert [running.status, install.status, behind.status] == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
+    end_job(queue, running)
+    qtbot.waitUntil(lambda: install.status == JobStatus.RUNNING, timeout=5000)
+    assert behind.status == JobStatus.QUEUED
+    end_job(queue, install)
+    qtbot.waitUntil(lambda: behind.status == JobStatus.RUNNING, timeout=5000)

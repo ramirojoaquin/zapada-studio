@@ -4,11 +4,14 @@ error with "Try again" and the lack of disk space."""
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime
+from functools import partial
+from pathlib import Path
 
 import pytest
 from job_queue_double import idle_queue
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 
 from zapada.app.dialogs import engine_setup_dialog
@@ -16,7 +19,7 @@ from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog, format_siz
 from zapada.app.tasks.job_log import JobLogFile
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.progress import PREFIX
-from zapada.runtime import locations
+from zapada.runtime import engine_delta, engine_setup, first_start_downloads, gpu_probe, locations
 
 GB = 1_000_000_000
 NVIDIA_PLAN = {"variant": "cuda", "backend": "cuda", "gpu_name": "NVIDIA GeForce RTX 3070", "driver": "620.73",
@@ -314,3 +317,106 @@ def test_advanced_is_not_offered_when_the_folders_were_already_chosen(qtbot, que
     locations.update_configured_paths({locations.LIBRARY: tmp_path / "songs"})
     dialog = open_dialog(qtbot, queue)
     assert not dialog.advanced_button.isVisible()
+
+
+# The update from 0.3.1 to 0.3.3 on Windows with an NVIDIA card: of 2.88 GB of wheels only ncls and sox changed.
+UPDATE_PLAN = {**NVIDIA_PLAN, "is_update": True, "download_bytes": 973_210 + 40_164,
+               "installed_bytes": int((973_210 + 40_164) * 1.9), "disk_bytes": int((973_210 + 40_164) * 1.9)}
+
+
+def test_an_update_says_it_downloads_only_the_wheels_that_changed_in_mb(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    dialog = open_dialog(qtbot, queue, UPDATE_PLAN, state={"variant": "cuda", "backend": "cuda",
+                                                           "fallback_reason": "", "failed_downloads": []})
+    assert dialog.message.text() == "Zapada Studio updates its AI engine for this version: 1 MB to download."
+    assert "GB" not in dialog.message.text() and not dialog.notice.isVisible()
+    assert dialog.job.label == "Update the AI engine"
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda"]
+    QTest.mouseClick(dialog.hide_button, Qt.MouseButton.LeftButton)
+    assert not dialog.isVisible() and dialog.job.is_active
+
+
+def test_an_update_with_nothing_to_download_says_so_and_closes_by_itself(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    plan = {**UPDATE_PLAN, "variant": "cpu", "backend": "cpu", "download_bytes": 0}
+    dialog = open_dialog(qtbot, queue, plan, state={"variant": "cpu", "backend": "cpu", "fallback_reason": "",
+                                                    "failed_downloads": []})
+    assert dialog.message.text() == "Zapada Studio updates its AI engine for this version, with nothing to download."
+    assert not dialog.slow_notice.isVisible()
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Accepted
+
+
+
+def write_old_engine(tmp_path: Path, monkeypatch) -> None:
+    """An engine installed by 0.3.3 (a state without `wheels`) and a new manifest where 1 of its 3 wheels changed."""
+    site_packages = tmp_path / "engines" / "site-packages"
+    wheels = []
+    for name, sha256 in (("alpha", "a"), ("beta", "b"), ("gamma", "c")):
+        filename = f"{name}-1.0-py3-none-any.whl"
+        dist_info = site_packages / f"{name}-1.0.dist-info"
+        dist_info.mkdir(parents=True)
+        (site_packages / f"{name}.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (dist_info / "direct_url.json").write_text(json.dumps({"url": f"file:///w/{filename}"}), encoding="utf-8")
+        (dist_info / "RECORD").write_text(f"{name}.py,,10\n", encoding="utf-8")
+        wheels.append({"name": name, "version": "1.0", "filename": filename, "sha256": sha256, "size": 3_000_000,
+                       "url": f"https://files.pythonhosted.org/packages/{filename}"})
+    wheels[2]["filename"] = "gamma-1.1-py3-none-any.whl"
+    manifests = tmp_path / "manifests"
+    manifests.mkdir()
+    (manifests / f"{engine_setup.platform_key()}-cpu.json").write_text(json.dumps(
+        {"format": 1, "platform": engine_setup.platform_key(), "variant": "cpu", "wheels": wheels}), encoding="utf-8")
+    monkeypatch.setenv(engine_setup.MANIFEST_VARIABLE, str(manifests))
+    monkeypatch.setenv("ZAPADA_ENGINES_DIR", str(tmp_path / "engines"))
+    engine_setup.write_state({"status": "installed", "variant": "cpu", "backend": "cpu", "gfx": "", "python": "3.12",
+                              "manifest_sha256": "sha of the 0.3.3 manifest", "failed_downloads": []})
+    monkeypatch.setattr(first_start_downloads, "pending_downloads", lambda *arguments, **keywords: [])
+    monkeypatch.setattr(engine_setup, "make_plan", partial(engine_setup.make_plan,
+                                                           probe=lambda **keywords: gpu_probe.Selection("cpu")))
+
+
+def test_the_first_update_from_an_old_engine_is_checked_without_freezing_the_window(qtbot, queue, tmp_path,
+                                                                                       monkeypatch):
+    """Reading every package of an old engine runs in the background: the window says it is checking, the
+    interface keeps answering (a timer keeps firing during a slowed read) and then it shows the real update."""
+    write_old_engine(tmp_path, monkeypatch)
+    assert engine_setup.needs_engine_scan()
+    read_dist_info = engine_delta.wheel_from_dist_info
+
+    def slow_read(site_packages, dist_info):
+        time.sleep(0.3)
+        return read_dist_info(site_packages, dist_info)
+
+    monkeypatch.setattr(engine_delta, "wheel_from_dist_info", slow_read)
+    ticks = []
+    timer = QTimer()
+    timer.timeout.connect(lambda: ticks.append(True))
+    timer.start(20)
+    dialog = EngineSetupDialog(queue, is_checking=True)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    assert dialog.message.text() == "Checking the installed AI engine..."
+    qtbot.waitUntil(lambda: dialog.plan is not None, timeout=10000)
+    timer.stop()
+    assert len(ticks) >= 15
+    assert dialog.message.text() == "Zapada Studio updates its AI engine for this version: 3 MB to download."
+    QTest.mouseClick(dialog.hide_button, Qt.MouseButton.LeftButton)
+    assert dialog.job.label == "Update the AI engine" and dialog.job.is_active and not dialog.isVisible()
+
+
+def test_a_check_that_finds_nothing_to_do_closes_the_window_by_itself(qtbot, queue):
+    dialog = EngineSetupDialog(queue, plan_reader=lambda: None, is_checking=True)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=5000)
+    assert dialog.job is None and not queue.jobs
+
+
+def test_an_update_on_a_card_the_install_already_told_about_closes_by_itself(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    plan = {**UPDATE_PLAN, "variant": "cpu", "backend": "cpu", "fallback_reason": "old-driver"}
+    dialog = open_dialog(qtbot, queue, plan, state={"variant": "cpu", "backend": "cpu", "fallback_reason": "old-driver",
+                                                    "gpu_name": "NVIDIA GeForce GTX 760", "failed_downloads": []})
+    assert not dialog.slow_notice.isVisible() and not dialog.notice.isVisible()
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Accepted

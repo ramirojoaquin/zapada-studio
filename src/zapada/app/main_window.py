@@ -783,7 +783,10 @@ class MainWindow(QMainWindow):
         if installers.ensure_appimage_desktop_entry():
             self.toasts.show_message(self.tr("Zapada Studio was added to the applications menu."), "success")
         languages = interface_languages(self.settings.language)
-        if engine_setup.setup_mode(languages) is not None:
+        if engine_setup.needs_engine_scan():
+            # The window reads what is installed in the background ("Checking...") and closes if nothing is to do.
+            self.show_engine_setup(languages, is_checking=True)
+        elif engine_setup.setup_mode(languages) is not None:
             self.show_engine_setup(languages)
         if bundle.is_bundled():
             self.update_controller.start()
@@ -808,8 +811,9 @@ class MainWindow(QMainWindow):
         self.settings.store.sync()
         self.toasts.show_message(self.tr("Separation quality is now Fast. You can change it in Settings."), "success")
 
-    def show_engine_setup(self, languages: Sequence[str] = ()) -> EngineSetupDialog:
-        dialog = EngineSetupDialog(self.queue, self, languages=languages, settings=self.settings)
+    def show_engine_setup(self, languages: Sequence[str] = (), is_checking: bool = False) -> EngineSetupDialog:
+        dialog = EngineSetupDialog(self.queue, self, languages=languages, settings=self.settings,
+                                   is_checking=is_checking)
         dialog.folders_changed.connect(self.library_view.refresh)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()

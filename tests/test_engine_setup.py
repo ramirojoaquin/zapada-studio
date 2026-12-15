@@ -276,3 +276,55 @@ def test_a_second_installer_waits_for_the_lock_and_leaves_when_the_first_finishe
         assert not released.wait(0.5)
     assert released.wait(10) and outcome == [True]
     assert "waiting" in capsys.readouterr().out
+
+
+def test_a_new_manifest_updates_only_the_wheels_that_changed(installed_app, wheel_server, monkeypatch, capsys):
+    served, base_url = wheel_server
+    monkeypatch.setattr(engine_setup, "check_engine", lambda *arguments, **keywords: {"ok": True, "device": "cuda",
+                                                                                       "detail": ""})
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
+    site_packages = installed_app / "site-packages"
+    kept_inode = (site_packages / "engine_gpu.py").stat().st_ino
+    capsys.readouterr()
+    gpu = served / "engine_gpu-1.0-py3-none-any.whl"
+    common = make_wheel(served, "engine-common", "2.1", "VALUE = 43\n")
+    extra = make_wheel(served, "engine-extra", "1.0", "EXTRA = True\n")
+    write_manifest(installed_app.parent / "manifests", "cuda", [gpu, common, extra], base_url)
+    assert engine_setup.needs_setup()
+    plan = engine_setup.make_plan(cuda_selection())
+    assert plan.is_update and plan.delta.remove == ("engine-common",)
+    assert plan.download_bytes == common.stat().st_size + extra.stat().st_size
+    state = engine_setup.install_engines(plan)
+    subjects = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"]
+    assert {item for event in subjects for item in event["items"]} == {common.name, extra.name}
+    assert (site_packages / "engine_common.py").read_text(encoding="utf-8") == "VALUE = 43\n"
+    # The unchanged wheel is the same file: hard-linked into the copy, never installed again.
+    assert (site_packages / "engine_gpu.py").stat().st_ino == kept_inode
+    assert (site_packages / "engine_extra.py").is_file()
+    assert sorted(path.name for path in site_packages.glob("*.dist-info")) == [
+        "engine_common-2.1.dist-info", "engine_extra-1.0.dist-info", "engine_gpu-1.0.dist-info"]
+    assert sorted(path.name for path in installed_app.iterdir()) == ["site-packages", "state.json"]
+    assert [entry["filename"] for entry in state["wheels"]] == [gpu.name, common.name, extra.name]
+    assert not engine_setup.needs_setup()
+
+
+def test_a_card_that_stops_answering_falls_back_downloading_only_the_cpu_wheels(installed_app, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(engine_setup, "check_engine", lambda *arguments, **keywords: {"ok": True, "device": "cuda",
+                                                                                       "detail": ""})
+    engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
+    monkeypatch.setattr(engine_setup, "check_engine", lambda site_packages, variant, environ=None: {
+        "ok": variant == "cpu", "device": variant, "detail": "" if variant == "cpu" else "no device"})
+    state = engine_setup.read_state()
+    engine_setup.write_state({**state, "manifest_sha256": "an older manifest", "status": "incomplete"})
+    capsys.readouterr()
+    state = engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
+    downloaded = {item for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"
+                  for item in event["items"]}
+    assert downloaded == {"engine_cpu-1.0-py3-none-any.whl"}
+    assert (state["variant"], state["fallback_reason"]) == ("cpu", "check-failed")
+    site_packages = installed_app / "site-packages"
+    assert (site_packages / "engine_cpu.py").is_file() and not (site_packages / "engine_gpu.py").exists()
+    assert [entry["filename"] for entry in state["wheels"]] == ["engine_cpu-1.0-py3-none-any.whl",
+                                                                "engine_common-2.0-py3-none-any.whl"]

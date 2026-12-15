@@ -254,3 +254,22 @@ def test_the_app_window_does_not_load_the_chord_analysis_engine():
                                env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.strip() == "[]"
+
+
+# Packages of the AI engine with native libraries: a process that loads one holds its files open, and Windows then
+# refuses to rename the engine folder when an update swaps it in (zapada.runtime.engine_delta).
+ENGINE_NATIVE_PACKAGES = ("torch", "torchaudio", "onnxruntime", "ctranslate2", "transformers", "tensorflow")
+LONG_LIVED_PROCESS_MODULES = ("zapada.app.main_window", "zapada.audio.live_piano_host", "zapada.audio.live_voices_host",
+                              "zapada.audio.mix_host", "zapada.app.work.work_loader", "zapada.app.dialogs.tuner_dialog",
+                              "zapada.app.export.video_export")
+
+
+def test_the_app_and_its_own_processes_never_load_the_engine_native_packages():
+    """Only the queue's steps load the engine, and the queue runs an engine update alone."""
+    code = (f"import importlib, sys\nfor module in {LONG_LIVED_PROCESS_MODULES!r}: importlib.import_module(module)\n"
+            f"print([name for name in sys.modules if name.split('.')[0] in {ENGINE_NATIVE_PACKAGES!r}])")
+    completed = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                               timeout=IMPORT_TIMEOUT_SECONDS, check=False,
+                               env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "[]"

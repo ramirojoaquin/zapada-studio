@@ -16,6 +16,12 @@ first song never waits for a download. It is what the first start window queues 
    one step, then delete the wheels. The models and Whisper are required; an alignment model or an add-on that fails
    is recorded in the state (`failed_downloads`) and does not fail the install.
 
+A new app version brings a new manifest, and the engine is updated wheel by wheel (`zapada.runtime.engine_delta`):
+the plan diffs the manifest with the installed wheels (the state lists them), steps 2 and 3 download and install only
+the new or changed ones over a hard-linked copy of `site-packages` and uninstall the ones it no longer lists, and the
+copy is swapped in as above. A manifest whose wheels are all installed (only its metadata changed) downloads nothing:
+`needs_setup` records it in the state. Another variant or Python is installed in full.
+
 An app that already has the engine installed (same manifest) only runs step 5 (`top_up`): the window offers what is
 missing of the set and nothing of the engine is reinstalled.
 
@@ -33,6 +39,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -43,7 +50,16 @@ from filelock import FileLock, Timeout
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.files import write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
-from zapada.runtime import bundle, engine_environment, first_start_downloads, gpu_probe, locations, model_downloads
+from zapada.runtime import (
+    bundle,
+    engine_delta,
+    engine_environment,
+    first_start_downloads,
+    gpu_probe,
+    locations,
+    model_downloads,
+)
+from zapada.runtime.engine_delta import InstalledWheel, WheelDelta
 from zapada.runtime.first_start_downloads import PendingDownload
 from zapada.runtime.model_downloads import ModelFile
 from zapada.runtime.processes import console_interpreter, hidden_window_options
@@ -52,6 +68,7 @@ STATE_FILE = "state.json"
 WHEELS_FOLDER = "wheels"
 MANIFEST_VARIABLE = "ZAPADA_ENGINE_MANIFESTS"
 STATE_VERSION = 1
+PYTHON_VERSION = f"{sys.version_info.major}.{sys.version_info.minor}"
 INSTALLED = "installed"
 INCOMPLETE = "incomplete"
 # Measured on Linux with NVIDIA: 3.77 GB of wheels take 7.0 GB installed.
@@ -69,6 +86,8 @@ MODELS_STEP = "download-models"
 # The install and the check take about this much, as the bytes the wheels weigh (what the progress bar weighs them by).
 INSTALL_WEIGHT_PER_WHEEL_BYTE = 0.4
 CHECK_WEIGHT_PER_WHEEL_BYTE = 0.05
+# Linking the 53,500 files of the Linux CPU engine (0.53 GB of wheels) took 1.8 s, its full install 9.7 s.
+LINK_WEIGHT_PER_WHEEL_BYTE = 0.08
 INSTALL_MODE = "install"
 TOP_UP_MODE = "top-up"
 
@@ -120,12 +139,14 @@ def covers_family(wheel_gfx: str, gfx: str) -> bool:
 
 @dataclass(frozen=True)
 class Plan:
-    """What the install of `selection` takes: the wheels and the rest of the set still to download, the space they
-    need and the space there is. `download_bytes` counts everything pending."""
+    """What the install of `selection` takes: the wheels (all of them, and in `delta` the ones to install and to
+    uninstall) and the rest of the set still to download, the space they need and the space there is.
+    `download_bytes` counts everything pending."""
 
     selection: gpu_probe.Selection
     manifest: Manifest
     wheels: list[EngineWheel]
+    delta: WheelDelta[EngineWheel]
     download_bytes: int
     installed_bytes: int
     free_bytes: int
@@ -145,10 +166,15 @@ class Plan:
         """What stays on disk at the end: the installed engine plus the models and add-ons (the wheels are deleted)."""
         return self.installed_bytes + sum(item.size for item in self.downloads)
 
+    @property
+    def is_update(self) -> bool:
+        """Whether it updates an installed engine (only the wheels that changed) instead of installing all of it."""
+        return not self.delta.is_full
+
     def to_payload(self) -> dict:
-        return {**self.selection.to_payload(), "mode": INSTALL_MODE, "download_bytes": self.download_bytes,
-                "installed_bytes": self.installed_bytes, "disk_bytes": self.disk_bytes, "free_bytes": self.free_bytes,
-                "has_space": self.has_space}
+        return {**self.selection.to_payload(), "mode": INSTALL_MODE, "is_update": self.is_update,
+                "download_bytes": self.download_bytes, "installed_bytes": self.installed_bytes,
+                "disk_bytes": self.disk_bytes, "free_bytes": self.free_bytes, "has_space": self.has_space}
 
 
 @dataclass(frozen=True)
@@ -223,20 +249,58 @@ def write_state(state: dict, environ: Mapping[str, str] | None = None) -> None:
     write_json_atomically(path, {"version": STATE_VERSION, **state})
 
 
+def live_site_packages(environ: Mapping[str, str] | None = None) -> Path | None:
+    """The installed engine's packages, after undoing a swap that an interruption left half done."""
+    engine_delta.restore_interrupted_swap(engine_environment.engine_site_packages(environ))
+    return engine_environment.installed_site_packages(environ)
+
+
+def installed_wheels(variant: str, environ: Mapping[str, str] | None = None) -> dict[str, InstalledWheel | None] | None:
+    """What the installed engine has, for a plan of `variant` (`engine_delta.installed_wheels`)."""
+    return engine_delta.installed_wheels(read_state(environ), live_site_packages(environ), variant, PYTHON_VERSION)
+
+
 def needs_setup(environ: Mapping[str, str] | None = None) -> bool:
     """Whether the first start window has to install the engine: only in an installed app with manifests, and only
-    while there is no complete install of the manifest it brings (a new app version may bring a new one)."""
+    while there is no complete install of the manifest it brings (a new app version may bring a new one). A new
+    manifest whose wheels are all installed already (only its metadata changed) needs nothing: it is recorded in the
+    state right here, so the next start does not compare again."""
     folder = manifests_dir(environ)
     if folder is None or not folder.is_dir():
         return False
     state = read_state(environ)
-    if state is None or state.get("status") != INSTALLED or engine_environment.installed_site_packages(environ) is None:
+    if state is None or state.get("status") != INSTALLED or live_site_packages(environ) is None:
         return True
     try:
         current = manifest_for(state["variant"], folder)
     except (KeyError, CodedError):
         return True
-    return current.sha256 != state.get("manifest_sha256")
+    if current.sha256 == state.get("manifest_sha256"):
+        return False
+    wheels = current.wheels_for(state.get("gfx", ""))
+    if not engine_delta.diff_wheels(installed_wheels(current.variant, environ), wheels).is_empty:
+        return True
+    write_state({**without_version(state), "manifest_sha256": current.sha256,
+                 "wheels": engine_delta.wheel_entries(wheels)}, environ)
+    return False
+
+
+def needs_engine_scan(environ: Mapping[str, str] | None = None) -> bool:
+    """Whether `needs_setup` will have to read the installed engine's `.dist-info` folders (a state written by 0.3.3 or
+    before, which has no `wheels`, meets a new manifest): that reads every `RECORD` of a multi-GB engine, so the app
+    asks it outside the interface thread. Only reads the state and hashes the manifest."""
+    folder = manifests_dir(environ)
+    state = read_state(environ)
+    if folder is None or state is None or state.get("status") != INSTALLED or "wheels" in state:
+        return False
+    try:
+        return manifest_for(state["variant"], folder).sha256 != state.get("manifest_sha256")
+    except (KeyError, CodedError):
+        return False
+
+
+def without_version(state: Mapping) -> dict:
+    return {key: value for key, value in state.items() if key != "version"}
 
 
 def wheels_dir(environ: Mapping[str, str] | None = None) -> Path:
@@ -275,9 +339,10 @@ def setup_mode(languages: Sequence[str] = (), environ: Mapping[str, str] | None 
 
 def make_plan(selection: gpu_probe.Selection | None = None, environ: Mapping[str, str] | None = None,
               platform: str | None = None, probe: Callable[..., gpu_probe.Selection] = gpu_probe.select_engine,
-              languages: Sequence[str] = ()) -> Plan:
+              languages: Sequence[str] = (), installed: Mapping[str, InstalledWheel | None] | None = None) -> Plan:
     """The plan for this machine (or for `selection`): reads the ROCm manifest first, because the probe needs to know
-    which AMD families have a wheel. `languages` are the interface languages whose alignment model is downloaded."""
+    which AMD families have a wheel. `languages` are the interface languages whose alignment model is downloaded.
+    It diffs the manifest with `installed`, or with what the installed engine has when that is not given."""
     folder = manifests_dir(environ)
     if folder is None:
         raise CodedError("engine-manifest-unreadable", "this app brings no AI engine manifests", path="")
@@ -287,10 +352,14 @@ def make_plan(selection: gpu_probe.Selection | None = None, environ: Mapping[str
         selection = probe(system=platform, rocm_families=families)
     manifest = manifest_for(selection.variant, folder, platform)
     wheels = manifest.wheels_for(selection.gfx)
-    pending_wheels = model_downloads.missing_model_files(wheels_dir(environ), [wheel.model_file() for wheel in wheels])
+    if installed is None:
+        installed = installed_wheels(selection.variant, environ)
+    delta = engine_delta.diff_wheels(installed, wheels)
+    pending_wheels = model_downloads.missing_model_files(wheels_dir(environ),
+                                                         [wheel.model_file() for wheel in delta.install])
     downloads = first_start_downloads.pending_downloads(languages, environ, platform)
-    return Plan(selection, manifest, wheels, sum(wheel.size for wheel in pending_wheels) + sum(
-        item.size for item in downloads), int(sum(wheel.size for wheel in wheels) * INSTALLED_PER_DOWNLOADED)
+    return Plan(selection, manifest, wheels, delta, sum(wheel.size for wheel in pending_wheels) + sum(
+        item.size for item in downloads), int(sum(wheel.size for wheel in delta.install) * INSTALLED_PER_DOWNLOADED)
         + unpacked_bytes(downloads), free_space(environ), pending_wheels, downloads)
 
 
@@ -331,11 +400,12 @@ def find_uv() -> Path:
 
 def install_wheels(wheel_files: Sequence[Path], target: Path, environ: Mapping[str, str] | None = None) -> None:
     """Installs the wheels into a new `target` folder with uv: no index, no network, no cache (the wheels are already
-    verified and a cache would double the disk used), no dependency resolution (the manifest is the full list)."""
+    verified and a cache would double the disk used), no dependency resolution (the manifest is the full list), and no
+    uv configuration (a `pyproject.toml` or `uv.toml` of the folder it runs in would add its own requirements)."""
     shutil.rmtree(target, ignore_errors=True)
-    command = [str(find_uv()), "pip", "install", "--python", console_interpreter(), "--target", str(target),
-               "--no-deps", "--offline", "--no-index", "--no-cache", "--compile-bytecode", "--link-mode", "copy",
-               "--quiet", *map(str, wheel_files)]
+    command = [str(find_uv()), "pip", "install", "--no-config", "--python", console_interpreter(), "--target",
+               str(target), "--no-deps", "--offline", "--no-index", "--no-cache", "--compile-bytecode", "--link-mode",
+               "copy", "--quiet", *map(str, wheel_files)]
     result = subprocess.run(command, capture_output=True, text=True, check=False,
                             env=dict(os.environ if environ is None else environ), **hidden_window_options())
     if result.returncode != 0:
@@ -360,23 +430,46 @@ def check_engine(site_packages: Path, variant: str, environ: Mapping[str, str] |
     return {"ok": False, "device": "", "detail": (result.stderr or result.stdout).strip()[-2000:]}
 
 
-def install_variant(plan: Plan, reporter: ProgressReporter, must_pass: bool,
+def update_copy(live: Path, partial: Path, delta: WheelDelta, wheel_files: Sequence[Path],
+                environ: Mapping[str, str] | None = None) -> None:
+    """Builds in `partial` the live engine with `delta` applied, without writing into the live one (see
+    `zapada.runtime.engine_delta`): hard links to its files, the uninstall by `RECORD`, and the new wheels installed
+    into an empty folder and moved in."""
+    shutil.rmtree(partial, ignore_errors=True)
+    engine_delta.link_tree(live, partial)
+    engine_delta.uninstall(partial, delta.remove)
+    if wheel_files:
+        staging = partial.with_name(f"{engine_environment.SITE_PACKAGES}.staging")
+        install_wheels(wheel_files, staging, environ)
+        engine_delta.move_tree(staging, partial)
+
+
+def install_variant(plan: Plan, reporter: ProgressReporter, must_pass: bool, state: Mapping,
                     environ: Mapping[str, str] | None = None) -> dict:
-    """Downloads and installs the wheels of the plan and checks them; returns the check report. With `must_pass` a
-    failed check fails the step instead (there is nothing left to fall back to)."""
+    """Downloads and installs the wheels of the plan's delta (all of them on a full install) and checks the engine;
+    returns the check report. Once the new packages are in place `state` is written with them (still incomplete).
+    With `must_pass` a failed check fails the step instead (there is nothing left to fall back to)."""
     engines_folder = locations.engines_dir(environ)
-    files = [wheel.model_file() for wheel in plan.wheels]
+    files = [wheel.model_file() for wheel in plan.delta.install]
     with reporter.step(DOWNLOAD_STEP):
         pending = model_downloads.missing_model_files(wheels_dir(environ), files)
         total = sum(model_file.size for model_file in pending)
         download_files(pending, wheels_dir(environ), lambda done: reporter.update(DOWNLOAD_STEP, done, total, "bytes"),
                        lambda names: reporter.subject(DOWNLOAD_STEP, DOWNLOADS_SUBJECT, names))
+    target = engine_environment.engine_site_packages(environ)
     with reporter.step(INSTALL_STEP):
-        partial = engines_folder / f"{engine_environment.SITE_PACKAGES}.partial"
-        install_wheels([wheels_dir(environ) / model_file.name for model_file in files], partial, environ)
-        target = engine_environment.engine_site_packages(environ)
-        shutil.rmtree(target, ignore_errors=True)
-        partial.replace(target)
+        if not plan.delta.is_empty:
+            partial = engines_folder / f"{engine_environment.SITE_PACKAGES}.partial"
+            wheel_files = [wheels_dir(environ) / model_file.name for model_file in files]
+            try:
+                if plan.delta.is_full:
+                    install_wheels(wheel_files, partial, environ)
+                else:
+                    update_copy(target, partial, plan.delta, wheel_files, environ)
+                engine_delta.swap_in(partial, target)
+            except OSError as error:
+                raise CodedError("engine-install-failed", str(error), tool="site-packages") from error
+        write_state({**state, "status": INCOMPLETE, "wheels": engine_delta.wheel_entries(plan.wheels)}, environ)
     with reporter.step(CHECK_STEP):
         report = check_engine(target, plan.selection.variant, environ)
         if must_pass and not report.get("ok"):
@@ -387,9 +480,12 @@ def install_variant(plan: Plan, reporter: ProgressReporter, must_pass: bool,
 def planned_steps(plan: Plan) -> list[PlannedStep]:
     """The steps weighed by the bytes each takes, so the one bar moves at the pace of the whole first start."""
     wheel_bytes = sum(wheel.size for wheel in plan.wheels)
+    install_bytes = sum(wheel.size for wheel in plan.delta.install) * INSTALL_WEIGHT_PER_WHEEL_BYTE
+    if plan.is_update and not plan.delta.is_empty:
+        install_bytes += wheel_bytes * LINK_WEIGHT_PER_WHEEL_BYTE
     pending_wheel_bytes = sum(model_file.size for model_file in plan.pending_wheels)
     downloads_bytes = sum(item.size for item in plan.downloads)
-    weights = ((DOWNLOAD_STEP, pending_wheel_bytes), (INSTALL_STEP, wheel_bytes * INSTALL_WEIGHT_PER_WHEEL_BYTE),
+    weights = ((DOWNLOAD_STEP, pending_wheel_bytes), (INSTALL_STEP, install_bytes),
                (CHECK_STEP, wheel_bytes * CHECK_WEIGHT_PER_WHEEL_BYTE), (MODELS_STEP, downloads_bytes))
     return [PlannedStep(step, weight) for step, weight in weights]
 
@@ -405,9 +501,10 @@ def download_set(downloads: Sequence[PendingDownload], reporter: ProgressReporte
     return [item.to_payload() for item in failed]
 
 
-def install_engines(plan: Plan, reporter: ProgressReporter | None = None, environ: Mapping[str, str] | None = None,
-                    make_cpu_plan: Callable[[], Plan] | None = None) -> dict:
-    """Runs the plan (see the module docstring) and returns the state it wrote."""
+def install_engines(plan: Plan, reporter: ProgressReporter | None = None,
+                    environ: Mapping[str, str] | None = None) -> dict:
+    """Runs the plan (see the module docstring) and returns the state it wrote. Its `wheels` are always those of the
+    live `site-packages`: written right after each swap, and left out while they are not known."""
     reporter = reporter or ProgressReporter()
     reporter.plan(planned_steps(plan))
     if not plan.has_space:
@@ -418,21 +515,28 @@ def install_engines(plan: Plan, reporter: ProgressReporter | None = None, enviro
     selection = plan.selection
     base_state = {"variant": selection.variant, "backend": selection.backend, "gpu_name": selection.gpu_name,
                   "driver": selection.driver, "gfx": selection.gfx, "fallback_reason": selection.fallback_reason,
-                  "fallback_detail": "", "manifest_sha256": plan.manifest.sha256, "python": "3.12"}
-    write_state({**base_state, "status": INCOMPLETE}, environ)
+                  "fallback_detail": "", "manifest_sha256": plan.manifest.sha256, "python": PYTHON_VERSION}
+    previous = read_state(environ) or {}
+    live_wheels = {"wheels": previous["wheels"]} if plan.is_update and "wheels" in previous else {}
+    write_state({**base_state, "status": INCOMPLETE, **live_wheels}, environ)
     is_cpu = selection.variant == gpu_probe.CPU
-    report = install_variant(plan, reporter, is_cpu, environ)
+    report = install_variant(plan, reporter, is_cpu, base_state, environ)
+    installed_plan = plan
     if not report.get("ok"):
-        cpu_plan = make_cpu_plan() if make_cpu_plan is not None else make_plan(
-            gpu_probe.Selection(gpu_probe.CPU, selection.gpu_name, selection.driver), environ)
+        # The CPU engine is a delta of the one just installed: only the torch wheels change.
+        just_installed = {engine_delta.canonical_name(wheel.name): InstalledWheel(wheel.filename, wheel.sha256)
+                          for wheel in plan.wheels}
+        installed_plan = make_plan(gpu_probe.Selection(gpu_probe.CPU, selection.gpu_name, selection.driver), environ,
+                                   installed=just_installed)
         base_state.update({"variant": gpu_probe.CPU, "backend": gpu_probe.CPU, "fallback_reason": "check-failed",
                            "fallback_detail": str(report.get("detail", ""))[-500:],
-                           "manifest_sha256": cpu_plan.manifest.sha256})
-        write_state({**base_state, "status": INCOMPLETE}, environ)
-        report = install_variant(cpu_plan, reporter, True, environ)
+                           "manifest_sha256": installed_plan.manifest.sha256})
+        write_state({**base_state, "status": INCOMPLETE, "wheels": engine_delta.wheel_entries(plan.wheels)}, environ)
+        report = install_variant(installed_plan, reporter, True, base_state, environ)
     failed = download_set(plan.downloads, reporter)
     shutil.rmtree(wheels_dir(environ), ignore_errors=True)
-    state = {**base_state, "status": INSTALLED, "device": report.get("device", ""), "failed_downloads": failed}
+    state = {**base_state, "status": INSTALLED, "device": report.get("device", ""), "failed_downloads": failed,
+             "wheels": engine_delta.wheel_entries(installed_plan.wheels)}
     write_state(state, environ)
     engine_environment.activate(environ)
     return state
@@ -454,7 +558,7 @@ def top_up(plan: TopUpPlan, reporter: ProgressReporter | None = None,
         reporter.fail(MODELS_STEP, error.info)
         raise error
     failed = download_set(plan.downloads, reporter)
-    state = {**{key: value for key, value in state.items() if key != "version"}, "failed_downloads": failed}
+    state = {**without_version(state), "failed_downloads": failed}
     write_state(state, environ)
     return state
 
