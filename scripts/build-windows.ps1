@@ -1,5 +1,6 @@
 # Builds the per-user MSI of Zapada Studio on Windows (GitHub Actions windows-2025; untested outside CI).
 #   scripts/build-windows.ps1 -Work <folder> -Manifests <engine manifests>
+# Builds the MSI in every language of packaging\windows\cultures.json (see the end of this script).
 # Needs Python 3.12 with uv (uv sync), the MSVC tools on PATH (vcvars), WiX v7 (dotnet tool) with its UI extension (wix extension add -g -acceptEula wix7 WixToolset.UI.wixext/7.0.1) and CMake.
 param(
     [Parameter(Mandatory = $true)][string]$Work,
@@ -103,7 +104,33 @@ python "$Repository\scripts\generate-windows-files.py" $Bundle $AppFiles
 if ($LASTEXITCODE) { throw "generate-windows-files failed" }
 
 # WiX v7 asks to accept its license; the Open Source Maintenance Fee does not apply under USD 10,000 a year.
+# One MSI with every language: the MSI is built once per culture (packaging\windows\cultures.json, the texts are the
+# loc\zapada.<culture>.wxl files and WixUI's own), the en-US one is the package and each other culture becomes a
+# language transform (.mst) that embed-windows-transforms.ps1 stores in it as a substorage named by LCID, listing the
+# languages in the Template summary property. Windows Installer then applies the one matching the Windows language by
+# itself. All the builds share the ProductCode, which a language transform requires.
 $Msi = Join-Path $Work "Zapada-Studio-$Version-x64.msi"
-wix build -acceptEula wix7 -ext WixToolset.UI.wixext -arch x64 -d "BundleDir=$Bundle" -d "Version=$Version" -o $Msi "$Repository\packaging\windows\zapada.wxs" $AppFiles
-if ($LASTEXITCODE) { throw "wix build failed" }
+$Languages = Join-Path $Work "languages"
+Remove-Item -Recurse -Force $Languages -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $Languages | Out-Null
+$Cultures = Get-Content "$Repository\packaging\windows\cultures.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$ProductCode = [guid]::NewGuid().ToString().ToUpper()
+function Build-Msi([string]$Culture, [int]$Lcid, [string]$Compression, [string]$Output) {
+    wix build -acceptEula wix7 -ext WixToolset.UI.wixext -arch x64 -culture $Culture -loc "$Repository\packaging\windows\loc\zapada.$Culture.wxl" `
+        -d "BundleDir=$Bundle" -d "Version=$Version" -d "ProductCode={$ProductCode}" -d "ZapadaLanguage=$Lcid" -d "CompressionLevel=$Compression" `
+        -o $Output "$Repository\packaging\windows\zapada.wxs" $AppFiles
+    if ($LASTEXITCODE) { throw "wix build failed for $Culture" }
+}
+$Base = $Cultures | Where-Object { $_.culture -eq "en-US" }
+Build-Msi $Base.culture $Base.lcid "high" $Msi
+foreach ($entry in $Cultures | Where-Object { $_.culture -ne "en-US" }) {
+    # The throwaway build is only compared with the package (tables, not the cabinet), so it is not compressed.
+    $Localized = Join-Path $Languages "$($entry.culture).msi"
+    Build-Msi $entry.culture $entry.lcid "none" $Localized
+    wix msi transform -t language $Msi $Localized -out (Join-Path $Languages "$($entry.culture).mst")
+    if ($LASTEXITCODE) { throw "wix msi transform failed for $($entry.culture)" }
+    Remove-Item $Localized
+}
+& "$Repository\scripts\embed-windows-transforms.ps1" -Msi $Msi -Cultures "$Repository\packaging\windows\cultures.json" -Transforms $Languages
+& "$Repository\scripts\verify-windows-languages.ps1" -Msi $Msi -Cultures "$Repository\packaging\windows\cultures.json"
 Get-Item $Msi | Format-List Name, Length

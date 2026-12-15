@@ -278,6 +278,11 @@ jobs:
           uv sync --frozen --no-dev
           .venv\Scripts\Activate.ps1
           scripts\build-windows.ps1 -Work "$env:RUNNER_TEMP\msi" -Manifests manifests
+      - name: Check the MSI carries every language
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem "$env:RUNNER_TEMP\msi\Zapada-Studio-*.msi" | Select-Object -First 1).FullName
+          scripts\verify-windows-languages.ps1 -Msi $msi -Cultures packaging\windows\cultures.json
       - name: Install silently and self-test
         shell: pwsh
         run: |
