@@ -314,19 +314,33 @@ def show_first_start() -> str:
 # in a group of its own) starts a helper of its own, so the tree is step, engine and helper, and a `finally` leaves
 # a marker that only a graceful cancel reaches.
 CANCEL_STEP_CODE = """
-import os, sys
+import faulthandler, os, sys, time
+START = time.monotonic()
+
+
+def stage(name):
+    print(f"[{time.monotonic() - START:6.2f} s] step {os.getpid()}: {name}", flush=True)
+
+
+faulthandler.dump_traceback_later(10, repeat=False, file=sys.stdout)
+stage("started")
 from zapada import errors
 from zapada.runtime import engines, processes
+stage("imports done")
 processes.cancel_when_stdin_closes_from_environment()
+stage("stdin watcher started")
 ENGINE = (
     "import json, os, subprocess, sys, time\\n"
+    "print('engine', os.getpid(), 'started', flush=True)\\n"
     "helper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\\n"
     "open(sys.argv[1] + '.tmp', 'w').write(json.dumps([os.getpid(), helper.pid]))\\n"
     "os.replace(sys.argv[1] + '.tmp', sys.argv[1])\\n"
+    "print('engine reported', flush=True)\\n"
     "time.sleep(600)\\n")
 
 
 def run_engine():
+    stage("starting the engine")
     try:
         return engines.run_invocation(engines.Invocation([sys.executable, "-c", ENGINE, sys.argv[1]], dict(os.environ)))
     finally:
@@ -346,7 +360,7 @@ def start_cancel_step(report: Path) -> subprocess.Popen:
     subprocess fails with an invalid handle if only some are redirected), the app's pid in the environment and, on
     Windows, a process group of its own."""
     group = processes.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
-    environment = {**os.environ, processes.PARENT_PID_ENV: str(os.getpid())}
+    environment = {**os.environ, "PYTHONUNBUFFERED": "1", processes.PARENT_PID_ENV: str(os.getpid())}
     with open(str(report) + ".log", "wb") as log:
         return subprocess.Popen([console_interpreter(), "-c", CANCEL_STEP_CODE, str(report)], stdin=subprocess.PIPE,
                                 stdout=log, stderr=subprocess.STDOUT, env=environment, creationflags=group,
