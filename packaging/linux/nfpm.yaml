@@ -46,7 +46,7 @@ overrides:
       - libdbus-1-3
       - libharfbuzz0b
       - libglib2.0-0 | libglib2.0-0t64
-      - libasound2 | libasound2t64
+      - libasound2t64 | libasound2
       - libxkbcommon-x11-0
       - libxcb-cursor0
       - libxcb-icccm4
