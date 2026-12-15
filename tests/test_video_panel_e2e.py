@@ -166,7 +166,7 @@ def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(q
 
 def test_without_a_saved_share_the_video_takes_at_most_40_percent_and_a_saved_share_wins(
         qtbot, window, video_work):
-    """A layout saved by an older run (the video over half of the height) no longer leaves the multitrack a few lanes."""
+    """A layout saved by an older run (the video over half of the height) no longer leaves the multitrack few lanes."""
     view = window.work_view
     view.settings.set_splitter_sizes(view.stage.roll_mode, [700, 300, 104, 300])
     open_work(qtbot, window, video_work)
