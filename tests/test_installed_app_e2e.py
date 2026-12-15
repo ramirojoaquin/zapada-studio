@@ -43,6 +43,13 @@ def make_window(qtbot, tmp_path, monkeypatch) -> main_window.MainWindow:
     return window
 
 
+def click(qtbot, button: QPushButton) -> None:
+    """Clicks a button once its layout was applied: a button that has just been shown has no size until the event loop
+    runs the pending layout, and a click at the centre of an empty rectangle misses it under load."""
+    qtbot.waitUntil(lambda: button.isVisible() and button.width() > 0 and button.height() > 0, timeout=5000)
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+
+
 def toast_button(window, text: str) -> QPushButton | None:
     buttons = [button for toast in window.toasts.toasts() for button in toast.findChildren(QPushButton)
                if button.text() == text]
@@ -57,7 +64,7 @@ def test_a_step_without_musescore_offers_to_install_it_and_the_click_queues_it(q
     window.queue._finish(job, JobStatus.FAILED, exit_code=1)
     button = toast_button(window, "Install MuseScore")
     assert button is not None
-    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    click(qtbot, button)
     installs = [queued for queued in window.queue.jobs if queued.stage == "install-addon"]
     assert [queued.arguments for queued in installs] == [["install-addon", "musescore"]]
     assert toast_button(window, "Install Audiveris") is None
@@ -88,7 +95,7 @@ def test_the_first_start_opens_the_engine_window_and_the_appimage_joins_the_menu
     assert "--languages" in arguments
     assert any("applications menu" in label.text() for toast in window.toasts.toasts()
                for label in toast.findChildren(QLabel))
-    QTest.mouseClick(dialog.hide_button, Qt.MouseButton.LeftButton)
+    click(qtbot, dialog.hide_button)
     assert dialog.job.is_active
 
 
@@ -105,7 +112,7 @@ def test_a_new_release_is_offered_and_download_opens_its_page(qtbot, tmp_path, m
     window.start_installed_app_tasks()
     window.update_controller.check()
     qtbot.waitUntil(lambda: toast_button(window, "Download") is not None, timeout=5000)
-    QTest.mouseClick(toast_button(window, "Download"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "Download"))
     assert OpenedUrls.urls == [page]
     window.update_controller.timer.stop()
     wait_for_background_work()
@@ -213,7 +220,7 @@ def test_restart_to_update_downloads_in_the_background_then_closes_and_applies_w
                for label in toast.findChildren(QLabel))
 
     monkeypatch.setattr(update_controller, "HANDOFF_MILLISECONDS", 1500)
-    QTest.mouseClick(toast_button(window, "Restart to update"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "Restart to update"))
 
     # Not silent: a window checks the installer and then says what happens next, before the app closes.
     dialog = window.update_controller.dialog
@@ -234,7 +241,7 @@ def test_the_ready_notice_offers_the_release_notes_before_installing(qtbot, tmp_
                                                     notes="### Fixed\n\n- The updater is never silent.")
     qtbot.waitUntil(lambda: toast_button(window, "Restart to update") is not None, timeout=5000)
     qtbot.waitUntil(lambda: toast_button(window, "What's new") is not None, timeout=5000)
-    QTest.mouseClick(toast_button(window, "What's new"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "What's new"))
     dialog = window.update_controller.notes_dialog
     assert dialog is not None and dialog.isVisible() and launches == []
     assert "The updater is never silent." in dialog.notes_view.toPlainText()
@@ -248,7 +255,7 @@ def test_the_update_window_can_be_cancelled_while_it_checks_and_keeps_the_app_op
     window, _downloads, launches = automatic_window(qtbot, tmp_path, monkeypatch, updates.AUTOMATIC)
     qtbot.waitUntil(lambda: toast_button(window, "Restart to update") is not None, timeout=5000)
     monkeypatch.setattr(update_controller, "HANDOFF_MILLISECONDS", 60_000)
-    QTest.mouseClick(toast_button(window, "Restart to update"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "Restart to update"))
     dialog = window.update_controller.dialog
     qtbot.waitUntil(lambda: "will close now" in dialog.message_label.text(), timeout=5000)
     window.update_controller.cancel_restart()
@@ -263,11 +270,11 @@ def test_an_installer_that_fails_the_check_is_explained_and_nothing_is_closed(qt
     window, _downloads, launches = automatic_window(qtbot, tmp_path, monkeypatch, updates.AUTOMATIC)
     qtbot.waitUntil(lambda: toast_button(window, "Restart to update") is not None, timeout=5000)
     window.update_controller.pending[1].package.write_bytes(b"corrupted")
-    QTest.mouseClick(toast_button(window, "Restart to update"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "Restart to update"))
     dialog = window.update_controller.dialog
     qtbot.waitUntil(lambda: dialog.close_button.isVisible(), timeout=5000)
     assert "did not pass the check" in dialog.message_label.text() and window.update_controller.pending is None
-    QTest.mouseClick(dialog.close_button, Qt.MouseButton.LeftButton)
+    click(qtbot, dialog.close_button)
     qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=5000)
     assert window.isVisible() and launches == []
     window.update_controller.timer.stop()
@@ -305,7 +312,7 @@ def test_restarting_with_jobs_running_and_answering_no_keeps_the_app_and_applies
     qtbot.waitUntil(lambda: toast_button(window, "Restart to update") is not None, timeout=5000)
     monkeypatch.setattr(window.queue, "has_active_jobs", lambda: True)
     monkeypatch.setattr(main_window.QMessageBox, "question", lambda *arguments: QMessageBox.StandardButton.No)
-    QTest.mouseClick(toast_button(window, "Restart to update"), Qt.MouseButton.LeftButton)
+    click(qtbot, toast_button(window, "Restart to update"))
     assert window.isVisible() and launches == [] and not window.update_controller.is_restart_requested
     monkeypatch.setattr(window.queue, "has_active_jobs", lambda: False)
     window.update_controller.timer.stop()
