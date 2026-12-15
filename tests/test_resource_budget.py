@@ -35,19 +35,19 @@ def test_the_first_step_of_its_resource_always_starts_even_without_memory():
 
 
 def test_two_ai_steps_fit_if_the_free_vram_is_enough():
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     assert has_room(cost, True, [gpu_step("separate-stems")], machine(), AUTO, False)
 
 
 def test_it_does_not_start_if_the_free_vram_does_not_cover_the_margin():
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     free = cost.vram_mb + budget.VRAM_MARGIN_MB - 1
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free), AUTO, False)
     assert has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=free + 1), AUTO, False)
 
 
 def test_a_just_started_step_reserves_its_vram_and_an_old_one_is_already_in_the_reading():
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     free = cost.vram_mb + budget.VRAM_MARGIN_MB + 100
     young = [gpu_step("separate-stems", age=1.0)]
     old = [gpu_step("separate-stems", age=budget.RAMP_SECONDS + 1)]
@@ -56,7 +56,7 @@ def test_a_just_started_step_reserves_its_vram_and_an_old_one_is_already_in_the_
 
 
 def test_without_a_vram_reading_a_second_ai_step_is_not_added():
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=None), AUTO, False)
 
 
@@ -74,7 +74,7 @@ def test_the_cpu_steps_are_limited_by_physical_cores():
 
 
 def test_an_ai_step_on_cpu_asks_for_threads_and_ram_not_vram():
-    cost = budget.step_cost("transcribe-audio", True, True)
+    cost = budget.step_cost("transcribe-piano-stem", True, True)
     assert cost.vram_mb == 0
     assert cost.cores >= 1
     assert cost.ram_mb > 0
@@ -82,7 +82,7 @@ def test_an_ai_step_on_cpu_asks_for_threads_and_ram_not_vram():
 
 def test_manual_uses_fixed_quotas_and_does_not_even_look_at_the_machine():
     setting = ParallelSetting(MANUAL, gpu_jobs=2, cpu_jobs=3)
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     nothing = machine(free_vram_mb=0, free_ram_mb=0)
     assert has_room(cost, True, [gpu_step("separate-stems")], nothing, setting, False)
     assert not has_room(cost, True, [gpu_step("separate-stems")] * 2, nothing, setting, False)
@@ -177,7 +177,7 @@ def test_without_resource_the_peak_is_the_resident_memory(monkeypatch):
 
 def test_every_ai_step_in_the_queue_has_a_measured_cost():
     for stage in ("separate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
-                  "transcribe-audio", "transcribe-piano-stem", "transcribe-tracks", "transcribe-track"):
+                  "transcribe-piano-stem", "transcribe-tracks", "transcribe-track"):
         assert budget.vram_needed_mb(stage) > 0
 
 
@@ -242,7 +242,7 @@ def test_the_app_without_a_vram_tool_on_intel_has_no_reading_and_the_budget_is_c
     monkeypatch.delitem(sys.modules, "torch", raising=False)
     monkeypatch.setattr(budget.device, "installed_backend", lambda: "xpu")
     assert budget.read_vram_mb() is None
-    cost = budget.step_cost("transcribe-audio", True, False)
+    cost = budget.step_cost("transcribe-piano-stem", True, False)
     assert not has_room(cost, True, [gpu_step("separate-stems")], machine(free_vram_mb=None), AUTO, False)
     assert has_room(cost, True, [], machine(free_vram_mb=None), AUTO, False)
 

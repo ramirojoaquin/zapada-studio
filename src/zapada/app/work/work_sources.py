@@ -22,6 +22,7 @@ from zapada.app.viewers.note_index import HandNoteIndex, build_note_arrays
 from zapada.app.viewers.note_sources import assign_hands
 from zapada.app.viewers.piano.piano_roll import RollLayer
 from zapada.app.viewers.piano.spectrogram import SpectrogramTiles
+from zapada.app.viewers.song_viewers import file_stamp
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.strings.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.viewers.viewer_catalog import (
@@ -53,6 +54,7 @@ from zapada.audio.track_tree import TrackNode
 from zapada.errors import CodedError, ErrorInfo
 from zapada.formats import OUTDATED_FORMAT
 from zapada.instruments.tablature import TabNotes, build_tab_notes
+from zapada.score.beat_map import read_work_beat_map
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
 from zapada.works import library, pipeline
@@ -93,6 +95,8 @@ class WorkSourcesMixin(WorkViewHost):
         self.tablature_instrument_id = ""
         self._note_cache: dict[str, LoadedSource] = {}
         self._failed_sources: dict[str, int] = {}
+        self._beat_bars_inputs: tuple | None = None
+        self._beat_bars: list[float] = []
         self._is_sources_load_failed = False
         self._signature: tuple = ()
         self._spectrogram_key: tuple[Path, int | None] | None = None
@@ -150,10 +154,30 @@ class WorkSourcesMixin(WorkViewHost):
         self.live_piano.set_events(None)
         self.source_combo.clear()
 
+    def _read_beat_bars(self, marked_downbeats: list[float]) -> list[float]:
+        """The bars of the beat map (the detected beats with the sections and the bars marked by hand); empty without
+        detected beats. Read again only when its files or the marked bars change."""
+        inputs = (self.paths.root, file_stamp(self.paths.beats_file), file_stamp(self.paths.structure_file),
+                  tuple(marked_downbeats))
+        if inputs != self._beat_bars_inputs:
+            self._beat_bars_inputs = inputs
+            try:
+                beat_map = read_work_beat_map(self.paths.beats_file, self.paths.structure_file, marked_downbeats)
+            except CodedError as error:
+                logger.warning("The bars of %s do not follow its beats: %s", self.paths.root, error)
+                beat_map = None
+            self._beat_bars = [] if beat_map is None else beat_map.downbeats
+        return self._beat_bars
+
     def _update_measures(self) -> None:
-        """Bar lines on the falling notes, the drum ruler and the rolls: the bars marked by hand or, without them, the
-        tempo map."""
+        """Bar lines on the falling notes, the drum ruler and the rolls: the bars of the beat map (the detected beats,
+        which follow the bars marked by hand); without detected beats, the bars marked by hand or the tempo map of the
+        score."""
         downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
+        if self.paths is not None:
+            bars = self._read_beat_bars(downbeats)
+            if bars:
+                downbeats = bars
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
             self.stage.set_measure_times(np.array(downbeats, dtype=np.float64))

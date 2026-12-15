@@ -21,7 +21,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "score_work"
 
 def load_fixture_score():
     beats_doc = json.loads((FIXTURE / "Transcription" / "analysis" / "beats.json").read_text())
-    notes = json.loads((FIXTURE / "Transcription" / "midi" / "audio.notes.json").read_text())["notes"]
+    notes = json.loads((FIXTURE / "Transcription" / "midi" / "piano-stem.notes.json").read_text())["notes"]
     for note, hand in zip(notes, split_hands(notes), strict=True):
         note["hand"] = hand
     beats = fit_beats_to_notes(notes, beats_doc["beats"])

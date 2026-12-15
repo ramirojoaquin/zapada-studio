@@ -33,7 +33,6 @@ from zapada.works.stages import (
     STRUCTURE_STAGE,
     TRACKS_ANALYSIS_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
-    TRANSCRIBE_AUDIO_STAGE,
 )
 from zapada.works.work import WorkPaths
 
@@ -69,7 +68,6 @@ STEP_VERSIONS: dict[str, StepVersion] = {
     SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
     SEPARATE_OTHERS_STAGE: StepVersion(1, "MVSep Mega 53", "Separates the other instruments into their own tracks."),
     TRACKS_ANALYSIS_STAGE: StepVersion(1, "", "Draws the spectrogram of each separated track."),
-    TRANSCRIBE_AUDIO_STAGE: StepVersion(1, "Transkun", "Transcribes the piano of the whole mix."),
     ANALYZE_STAGE: StepVersion(1, "", "Draws the spectrogram with the current resolution."),
     BEATS_STAGE: StepVersion(1, "Beat This!", "Detects the beats and downbeats of the song."),
     LYRICS_STAGE: StepVersion(1, "WhisperX", "Transcribes the lyrics with their words and syllables."),
@@ -162,7 +160,8 @@ def report_step(paths: WorkPaths, state: StageState) -> StepReport:
     if status == StageStatus.DONE and (record is None or record.version < current.version):
         status, reason = StageStatus.OUTDATED, OUTDATED_STEP_VERSION
     return StepReport(state.stage, status, state.produced_at, record.engine if record and record.engine else "",
-                      reason, current.improvement, pipeline.STAGES_BY_ID[state.stage].is_on_demand)
+                      reason, current.improvement,
+                      pipeline.STAGES_BY_ID[state.stage].is_on_demand or state.is_declined)
 
 
 def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[StepReport]:

@@ -94,3 +94,40 @@ def test_the_default_fetch_writes_no_choice_keys(tmp_path):
     fetch.main([str(source), str(root), "--title", "Tone"])
     document = pipeline.read_work_document(WorkPaths(root))
     assert "is_video_wanted" not in document and "is_lyrics_wanted" not in document
+
+
+def test_other_left_on_demand_is_not_queued_nor_waited_for_but_stays_offered(tmp_path):
+    """A work imported with "other" on demand (work.json `is_others_separation_wanted` false): the import and "Separate
+    instruments" leave it out, "Complete missing steps" skips it, the fetch keeps the choice and the Steps panel lists
+    it as on demand."""
+    from zapada.works.step_versions import report_steps
+
+    assert pipeline.is_others_separation_wanted({})
+    assert pipeline.separation_steps(wants_others=False) == [stage for stage in pipeline.SEPARATION_STEPS
+                                                             if stage != "separate-others"]
+    paths = make_paths(tmp_path / "work", {"source_url": "https://example.com/v",
+                                           "is_others_separation_wanted": False})
+    assert "separate-others" not in pipeline.steps_after_separation(paths)
+    state = pipeline.derive_stage_state(paths, "separate-others", MediaKind.AUDIO)
+    assert state.status == pipeline.StageStatus.MISSING and state.is_declined
+    assert "--others-on-demand" in pipeline.stage_arguments("fetch", paths, pipeline.read_work_document(paths), False)
+    reports = {report.stage: report for report in report_steps(paths, MediaKind.AUDIO)}
+    lyrics_declined = make_paths(tmp_path / "lyrics", {"is_lyrics_wanted": False})
+    assert {report.stage: report for report in report_steps(lyrics_declined, MediaKind.AUDIO)}["lyrics"].is_on_demand
+    assert all(not report.is_on_demand for stage, report in reports.items() if stage not in ("score", "lyrics",
+                                                                                               "separate-others"))
+
+
+def test_a_separation_by_hand_is_followed_by_what_reads_its_tracks():
+    assert pipeline.follow_up_stages("separate-others") == ("analyze-tracks", "transcribe-tracks", "chords",
+                                                            "structure")
+    assert set(pipeline.follow_up_stages("separate-vocals")) == {"analyze-tracks", "transcribe-tracks"}
+    assert pipeline.follow_up_stages("beats") == ()
+
+
+def test_the_fetch_records_other_left_on_demand(tmp_path):
+    paths = make_paths(tmp_path / "work")
+    fetch.record_import_choices(paths, True, True, is_others_separation_wanted=False)
+    document = pipeline.read_work_document(paths)
+    assert document["is_others_separation_wanted"] is False and "is_lyrics_wanted" not in document
+    assert fetch.parse_arguments(["a.wav", str(tmp_path), "--others-on-demand"]).others_on_demand

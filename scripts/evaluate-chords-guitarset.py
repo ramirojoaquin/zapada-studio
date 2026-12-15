@@ -75,13 +75,13 @@ def score_estimate(reference: tuple[np.ndarray, list[str]], estimate: tuple[np.n
 
 
 def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
-    result = subprocess.run(["flock", str(gpu_lock_file()), sys.executable, "-m", "zapada", "transcribe-audio",
-                             str(paths.root)],
+    result = subprocess.run(["flock", str(gpu_lock_file()), sys.executable, "-m", "zapada", "transcribe-piano-stem",
+                             str(paths.root), "--audio", "mix"],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
+        print(f"  transcribe-piano-stem failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
         return None
-    notes = json.loads(paths.notes_file("audio").read_text(encoding="utf-8"))["notes"]
+    notes = json.loads(paths.notes_file("piano-stem").read_text(encoding="utf-8"))["notes"]
     return (np.array([note["start"] for note in notes]), np.array([note["end"] for note in notes]),
             np.array([note["pitch"] for note in notes]))
 

@@ -1,4 +1,4 @@
-"""Transcribes audio.wav into a raw notes.json with Transkun (model 2.0 shipped in the package).
+"""Transcribes the piano into a raw notes.json with Transkun (model 2.0 shipped in the package).
 
 It runs inside the isolated environment of engines/transkun. It loads the model once and processes the whole piece in
 segments on the GPU, or on the CPU if there is no GPU or the app asks for CPU only (ZAPADA_DEVICE=cpu; see
@@ -32,15 +32,15 @@ from zapada.transcription.notes_io import write_text_atomically
 PEDAL_CONTROLLER = 64
 PEDAL_MIN_SECONDS = 0.02
 # The MIDI is written by zapada.runtime.engines.write_midi with notes_io from the root environment, which also reports
-# the write-midi step. Source of the notes and step group of each input: the mix (audio.wav) or the separated piano
-# track.
-GROUP_BY_SOURCE = {"audio": "transcribe-audio", "piano-stem": "transcribe-piano-stem"}
+# the write-midi step. The notes are the piano's (source and step group), whether the audio is the separated piano or
+# the mix of a solo piano.
+NOTES_SOURCE = "piano-stem"
+STEP_GROUP = "transcribe-piano-stem"
 
 
-def build_plan(group: str) -> tuple[PlannedStep, ...]:
-    return (PlannedStep("load-model", 2, group), PlannedStep("read-audio", 1, group),
-            PlannedStep("transcribe", 30, group),
-            PlannedStep("write-notes", 1, group), PlannedStep("write-midi", 1, group))
+def build_plan() -> tuple[PlannedStep, ...]:
+    return tuple(PlannedStep(step, weight, STEP_GROUP) for step, weight in (
+        ("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1)))
 
 
 def read_stereo_audio(audio_path: Path) -> tuple[int, np.ndarray]:
@@ -114,12 +114,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Audio to notes with Transkun")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path, help="output notes.json")
-    parser.add_argument("--source", choices=sorted(GROUP_BY_SOURCE), default="audio",
-                        help="source recorded in notes.json: audio (the mix) or piano-stem (the separated piano)")
     args = parser.parse_args()
 
     reporter = ProgressReporter()
-    reporter.plan(build_plan(GROUP_BY_SOURCE[args.source]))
+    reporter.plan(build_plan())
     device = select_device(torch)
     reporter.device("transcribe", progress_device(device))
     torch.set_grad_enabled(False)
@@ -140,7 +138,7 @@ def main() -> int:
     infer_seconds = time.perf_counter() - started
 
     notes, pedal = split_notes_and_pedal(events)
-    payload = {"version": 1, "source": args.source, "notes": notes, "pedal": pedal}
+    payload = {"version": 1, "source": NOTES_SOURCE, "notes": notes, "pedal": pedal}
     with reporter.step("write-notes"):
         write_text_atomically(args.output, json.dumps(payload, ensure_ascii=False))
     peak_gpu_mb = peak_memory_mb(torch, device)

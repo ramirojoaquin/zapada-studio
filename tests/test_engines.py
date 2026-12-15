@@ -13,6 +13,7 @@ import pytest
 
 from zapada.runtime import engines
 from zapada.transcription.notes_io import write_notes_file
+from zapada.works.work import WorkPaths
 
 
 def test_the_table_has_the_seven_engines_and_all_run_with_the_app_python():
@@ -172,38 +173,53 @@ def test_the_work_folder_requires_exactly_one_argument(capsys, tmp_path):
     assert engines.work_argument([str(tmp_path)], "usage") == tmp_path.resolve()
 
 
-def test_transcribe_audio_validates_the_arguments_and_requires_the_previous_step(capsys, tmp_path):
-    assert engines.run_transkun([]) == engines.EXIT_FAILURE
-    assert engines.run_transkun([str(tmp_path), "video"]) == engines.EXIT_FAILURE
-    assert "Unknown source: video" in capsys.readouterr().err
-    assert engines.run_transkun([str(tmp_path)]) == engines.EXIT_FAILURE
+def test_the_piano_transcription_validates_the_arguments_and_requires_the_previous_step(capsys, tmp_path):
+    with pytest.raises(SystemExit):
+        engines.run_transkun_piano_stem([])
+    with pytest.raises(SystemExit):
+        engines.run_transkun_piano_stem([str(tmp_path), "--audio", "video"])
+    assert engines.run_transkun_piano_stem([str(tmp_path), "--audio", "mix"]) == engines.EXIT_FAILURE
     assert "run zapada-studio fetch first" in capsys.readouterr().err
-    assert engines.run_transkun([str(tmp_path), "piano-stem"]) == engines.EXIT_FAILURE
+    assert engines.run_transkun_piano_stem([str(tmp_path)]) == engines.EXIT_FAILURE
     assert "run zapada-studio separate-stems first" in capsys.readouterr().err
-    assert engines.run_transkun_piano_stem([]) == engines.EXIT_FAILURE
 
 
-def test_transcribe_audio_leaves_the_notes_and_the_midi_or_the_engine_code(tmp_path, monkeypatch, capsys):
-    audio = tmp_path / "Transcription" / "audio.wav"
-    audio.parent.mkdir(parents=True)
-    audio.write_bytes(b"")
-    ran = []
-
-    def fake_engine(invocation):
+def fake_transkun(ran: list):
+    def run(invocation):
         ran.append(invocation.command[2:])
         notes_path = Path(invocation.command[3])
-        write_notes_file(notes_path, "audio", [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 80}], [])
+        write_notes_file(notes_path, "piano-stem", [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 80}], [])
         return 0
+    return run
 
-    monkeypatch.setattr(engines, "run_invocation", fake_engine)
-    assert engines.run_transkun([str(tmp_path)]) == 0
+
+def test_the_piano_transcription_leaves_the_piano_notes_and_the_midi_or_the_engine_code(tmp_path, monkeypatch,
+                                                                                        capsys):
+    paths = WorkPaths(tmp_path)
+    paths.stem_file("piano").parent.mkdir(parents=True)
+    paths.stem_file("piano").write_bytes(b"")
+    ran = []
+    monkeypatch.setattr(engines, "run_invocation", fake_transkun(ran))
+    assert engines.run_transkun_piano_stem([str(tmp_path)]) == 0
     midi_dir = tmp_path / "Transcription" / "midi"
-    assert (midi_dir / "audio.mid").is_file() and (midi_dir / "audio.notes.json").is_file()
-    assert not (midi_dir / "audio.notes.json.tmp").exists()
-    assert ran[0][0] == str(audio) and ran[0][-2:] == ["--source", "audio"]
+    assert (midi_dir / "piano-stem.mid").is_file() and (midi_dir / "piano-stem.notes.json").is_file()
+    assert not (midi_dir / "piano-stem.notes.json.tmp").exists()
+    assert ran[0][0] == str(paths.stem_file("piano"))
     monkeypatch.setattr(engines, "run_invocation", lambda invocation: 9)
-    assert engines.run_transkun([str(tmp_path)]) == 9
+    assert engines.run_transkun_piano_stem([str(tmp_path)]) == 9
     assert "@@zapada-progress" in capsys.readouterr().out
+
+
+def test_a_solo_piano_is_transcribed_from_the_mix_into_the_piano_notes(tmp_path, monkeypatch):
+    paths = WorkPaths(tmp_path)
+    paths.audio_file.parent.mkdir(parents=True)
+    paths.audio_file.write_bytes(b"")
+    monkeypatch.setattr(engines, "default_piano_audio", lambda _paths: engines.PIANO_AUDIO_MIX)
+    ran = []
+    monkeypatch.setattr(engines, "run_invocation", fake_transkun(ran))
+    assert engines.run_transkun_piano_stem([str(tmp_path)]) == 0
+    assert ran[0][0] == str(paths.audio_file)
+    assert paths.notes_file("piano-stem").is_file() and paths.midi_file("piano-stem").is_file()
 
 
 def test_write_midi_reports_the_failure_with_its_code(tmp_path, capsys):

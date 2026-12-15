@@ -29,8 +29,8 @@ def create_work(base: Path, name: str, source_url: str = "https://example.com/v"
                  "source_url": source_url, "kind": kind}
     (work_root / "work.json").write_text(json.dumps(document))
     if with_midi:
-        (work_root / "midi" / "audio.notes.json").write_text("{}")
-        (work_root / "midi" / "audio.mid").write_bytes(b"MThd-audio")
+        (work_root / "midi" / "piano-stem.notes.json").write_text("{}")
+        (work_root / "midi" / "piano-stem.mid").write_bytes(b"MThd-audio")
         (work_root / "midi" / "omr.notes.json").write_text("{}")
         (work_root / "midi" / "omr.mid").write_bytes(b"MThd-omr")
     return root
@@ -217,7 +217,8 @@ def test_exporting_the_pdf_without_a_score_generates_it_and_then_asks_where_to_s
     target = tmp_path / "score.pdf"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))
     export_as(menu_of(window), "PDF")
-    assert [job.stage for job in window.queue.jobs] == ["score"]
+    # The work is not separated yet: its notes come first from the transcription of its tracks.
+    assert [job.stage for job in window.queue.jobs] == ["transcribe-tracks", "score"]
     session = window.tasks.sessions[-1]
     dialog = window.tasks.dialogs[session]
     assert dialog.isVisible() and dialog.title_label.text() == "Generating score"
@@ -226,9 +227,10 @@ def test_exporting_the_pdf_without_a_score_generates_it_and_then_asks_where_to_s
     paths = WorkPaths(root)
     paths.score_dir.mkdir(parents=True, exist_ok=True)
     for suffix in ("musicxml", "tempo.json"):
-        (paths.score_dir / f"audio.{suffix}").write_text("{}")
-    (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
-    window.queue._finish(window.queue.jobs[0], JobStatus.DONE, exit_code=0)
+        (paths.score_dir / f"piano-stem.{suffix}").write_text("{}")
+    (paths.score_dir / "piano-stem.pdf").write_bytes(b"%PDF-score")
+    for job in list(window.queue.jobs):
+        window.queue._finish(job, JobStatus.DONE, exit_code=0)
     assert target.read_bytes() == b"%PDF-score"
     assert not dialog.isVisible()
 
@@ -238,8 +240,8 @@ def test_exporting_the_pdf_with_the_score_ready_queues_nothing(qtbot, window, tm
     paths = WorkPaths(root)
     paths.score_dir.mkdir(parents=True, exist_ok=True)
     for suffix in ("musicxml", "tempo.json"):
-        (paths.score_dir / f"audio.{suffix}").write_text("{}")
-    (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+        (paths.score_dir / f"piano-stem.{suffix}").write_text("{}")
+    (paths.score_dir / "piano-stem.pdf").write_bytes(b"%PDF-score")
     refresh_library(qtbot, window, 1)
     target = tmp_path / "score.pdf"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(target), ""))

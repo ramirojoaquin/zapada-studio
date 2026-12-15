@@ -76,6 +76,16 @@ def test_lowering_the_priority_on_posix_adds_the_nice(monkeypatch):
     assert process.priorities == [device.CPU_NICENESS]
 
 
+def test_a_step_lowers_its_priority_only_when_the_queue_asks(monkeypatch):
+    lowered = []
+    monkeypatch.setattr(device, "lower_priority", lambda: lowered.append(True))
+    device.lower_priority_from_environment({})
+    device.lower_priority_from_environment({device.LOW_PRIORITY_ENV: "0"})
+    assert lowered == []
+    device.lower_priority_from_environment({device.LOW_PRIORITY_ENV: "1"})
+    assert lowered == [True]
+
+
 def test_lowering_the_priority_on_windows_uses_the_below_normal_class(monkeypatch):
     process = FakeProcess()
     monkeypatch.setattr(device.sys, "platform", "win32")

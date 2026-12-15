@@ -23,7 +23,7 @@ def make_work(root: Path, note_count: int, broken_source: str = "") -> Path:
     (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 30.0}), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 40 + index % 40, "velocity": 64,
               "hand": "L" if index % 2 else "R"} for index in range(note_count)]
-    (transcription / "midi" / "audio.notes.json").write_text(
+    (transcription / "midi" / "piano-stem.notes.json").write_text(
         json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
     if broken_source:
         (transcription / "midi" / f"{broken_source}.notes.json").write_text("{broken", encoding="utf-8")
@@ -60,7 +60,7 @@ def test_a_broken_source_is_reported_to_the_user(qtbot, view, tmp_path):
         view.compare_check.setChecked(True)
         view.compare_combo.setCurrentIndex(view.compare_combo.findData("omr"))
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
-    assert [layer.name for layer in view.roll.layers] == ["Audio"]
+    assert [layer.name for layer in view.roll.layers] == ["Separated piano"]
     view.compare_check.setChecked(False)
     view.compare_check.setChecked(True)
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
@@ -168,8 +168,8 @@ def test_video_and_merged_notes_of_old_works_are_ignored(qtbot, view, tmp_path):
     view.settings.store.setValue("view/default_source", "fused")
     view.open_work(work)
     wait_for_notes(qtbot, view)
-    assert library.list_available_sources(WorkPaths(work)) == ("audio",)
-    assert [view.source_combo.itemData(index) for index in range(view.source_combo.count())] == ["audio"]
-    assert [layer.name for layer in view.roll.layers] == ["Audio"]
+    assert library.list_available_sources(WorkPaths(work)) == ("piano-stem",)
+    assert [view.source_combo.itemData(index) for index in range(view.source_combo.count())] == ["piano-stem"]
+    assert [layer.name for layer in view.roll.layers] == ["Separated piano"]
     assert [len(layer.index) for layer in view.roll.layers] == [4]
     assert (midi / "video.notes.json").is_file() and (midi / "fused.notes.json").is_file()

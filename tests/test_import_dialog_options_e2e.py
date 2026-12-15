@@ -270,3 +270,69 @@ def test_the_new_texts_are_translated_to_spanish(qtbot):
     assert dialog.lyrics_check.text() == "Transcribir la letra"
     dialog.source_edit.setText("/music/song.mid")
     assert dialog.lyrics_check.toolTip().startswith("Un archivo MIDI o una partitura")
+
+
+def test_on_the_processor_the_other_instruments_start_on_demand_and_a_click_separates_them_now(qtbot):
+    dialog = NewWorkDialog("https://example.com/video", True)
+    qtbot.addWidget(dialog)
+    dialog.offer_others_separation(is_on_cpu=True, is_others_separation_on_cpu=False)
+    dialog.show()
+    assert dialog.others_check.isEnabled() and not dialog.others_check.isChecked()
+    assert "on demand" in dialog.others_check.toolTip()
+    assert dialog.request().is_others_separation_wanted is False
+    click_radio(dialog.others_check)
+    assert dialog.request().is_others_separation_wanted is True
+    right_click(dialog.others_check)
+    assert not dialog.others_check.isChecked()
+
+
+def test_the_other_instruments_box_starts_as_the_setting_says_on_the_processor(qtbot):
+    dialog = NewWorkDialog("/music/song.flac", False)
+    qtbot.addWidget(dialog)
+    dialog.offer_others_separation(is_on_cpu=True, is_others_separation_on_cpu=True)
+    dialog.show()
+    assert dialog.others_check.isChecked() and dialog.request().is_others_separation_wanted is True
+    click_radio(dialog.others_check)
+    right_click(dialog.others_check)
+    assert dialog.others_check.isChecked()
+
+
+def test_with_a_graphics_card_the_other_instruments_box_is_checked_and_disabled(qtbot):
+    dialog = NewWorkDialog("https://example.com/video", True)
+    qtbot.addWidget(dialog)
+    dialog.offer_others_separation(is_on_cpu=False, is_others_separation_on_cpu=False)
+    dialog.show()
+    assert dialog.others_check.isChecked() and not dialog.others_check.isEnabled()
+    assert "graphics card" in dialog.others_check.toolTip()
+    assert dialog.request().is_others_separation_wanted is None
+
+
+def test_a_midi_file_or_a_score_has_no_other_instruments_to_separate(qtbot):
+    dialog = NewWorkDialog("", False)
+    qtbot.addWidget(dialog)
+    dialog.offer_others_separation(is_on_cpu=True, is_others_separation_on_cpu=False)
+    dialog.show()
+    for source in ("/music/song.mid", "/music/score.musicxml"):
+        dialog.source_edit.setText(source)
+        assert not dialog.others_check.isEnabled()
+        assert "no recording" in dialog.others_check.toolTip()
+        assert dialog.request().is_others_separation_wanted is None
+    dialog.source_edit.setText("/music/song.flac")
+    assert dialog.others_check.isEnabled()
+
+
+@pytest.mark.parametrize("is_clicked", [False, True], ids=["on-demand", "now"])
+def test_the_import_on_the_processor_follows_the_other_instruments_box(qtbot, window, monkeypatch, is_clicked):
+    monkeypatch.setattr(AppSettings, "is_on_cpu", property(lambda _settings: True))
+
+    def choose(dialog: NewWorkDialog) -> None:
+        assert not dialog.others_check.isChecked()
+        if is_clicked:
+            click_radio(dialog.others_check)
+
+    session = import_with(window, monkeypatch, "https://example.com/video", choose)
+    assert session.request.is_others_separation_wanted is is_clicked
+    assert ("--others-on-demand" in session.fetch_job.arguments) is not is_clicked
+    finish_fetch(window, session, {} if is_clicked else {"is_others_separation_wanted": False})
+    finish_separation(window, session)
+    assert ("separate-others" in queued_stages(session)) is is_clicked

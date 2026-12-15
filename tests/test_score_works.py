@@ -51,10 +51,10 @@ def test_only_images_and_pdf_are_optical_scores():
     assert not any(is_optical_score(f"a{suffix}") for suffix in SCORE_NOTATION_SUFFIXES)
 
 
-def test_a_score_work_runs_only_analyze_and_cannot_transcribe_audio(tmp_path):
+def test_a_score_work_runs_only_analyze_and_does_not_transcribe_notes(tmp_path):
     assert pipeline.import_steps(MediaKind.SCORE) == ["analyze"]
     states = pipeline.derive_stage_states(WorkPaths(tmp_path), kind=MediaKind.SCORE)
-    assert states["transcribe-audio"].reason == pipeline.REASON_SCORE_NOTES
+    assert states["transcribe-tracks"].reason == pipeline.REASON_SCORE_NOTES
     assert states["analyze"].reason == pipeline.REASON_SCORE_NO_AUDIO
 
 

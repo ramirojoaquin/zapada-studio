@@ -169,6 +169,12 @@ def engine_command(request: EngineRequest) -> tuple[Path, list[str]]:
     return directory, [str(python), str(directory / script), str(request.audio), str(request.output), *options]
 
 
+def engine_process_environment() -> dict[str, str]:
+    """The environment of a note engine process: src/ and the engine folders on its PYTHONPATH, no warnings."""
+    return {**os.environ, "PYTHONWARNINGS": "ignore",
+            "PYTHONPATH": engine_environment.append_engine_path(engines.prepend_path(engines.SOURCE_DIR))}
+
+
 def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     """Runs the note engine in its environment and returns what it wrote. Its progress events are forwarded; the rest
     of its output goes to the log. If it fails without having reported the failure, it reports it here on the step in
@@ -176,8 +182,7 @@ def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     directory, command = engine_command(request)
     if not Path(command[0]).is_file():
         raise CodedError("command-not-run", command[0], tool=f"engines/{directory.name}")
-    environment = {**os.environ, "PYTHONWARNINGS": "ignore",
-                   "PYTHONPATH": engine_environment.append_engine_path(engines.prepend_path(engines.SOURCE_DIR))}
+    environment = engine_process_environment()
     current_step, has_failed = "load-model", False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,

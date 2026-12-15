@@ -32,6 +32,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
@@ -106,6 +107,9 @@ MIX_STEM_NAMES = {name: name for name in STEMS_FROM_MIX}
 VOCALS_STEM_NAMES = {"vocals": "lead_vocals", "instrumental": "backing_vocals"}
 DRUMS_STEM_NAMES = {"kick": "kick", "snare": "snare", "toms": "toms", "hh": "hi_hat", "ride": "ride", "crash": "crash"}
 VRAM_SAMPLE_SECONDS = 0.3
+# Threads that write and measure the heads of a pass while the GPU runs the next one: 8 heads of 3 minutes take
+# about 1.3 s on 4 threads against about 20 s of GPU per pass (docs/app.md).
+HEAD_WRITER_THREADS = 4
 MIX_GROUP = "separate-stems"
 MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memory", 1, MIX_GROUP),
             PlannedStep("separate-mix", 8, MIX_GROUP), PlannedStep("write-stems", 1, MIX_GROUP))
@@ -463,18 +467,48 @@ def collect_head(stem: str, head: str, signal: np.ndarray, input_db: float, stem
     return curation.Head(key, head, stem, level, input_db, band, rms)
 
 
-def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: float, stems_dir: Path,
-             on_block: Callable[[int, int], None] | None = None) -> dict[str, curation.Head]:
-    """A Mega pass: separates the heads of `batch` and writes and measures each one. The signals of the pass are
-    released on return, before the next one (so RAM holds a single pass at a time). `on_block` reports each block of
-    audio the model finishes."""
-    model.prune(batch)
+class HeadWriter:
+    """Writes and measures the heads of a pass (collect_head) on HEAD_WRITER_THREADS threads while the GPU runs the
+    next pass. At most one earlier pass is still being written, so RAM holds two passes at most."""
+
+    def __init__(self, stems_dir: Path) -> None:
+        self.stems_dir = stems_dir
+        self.pool = ThreadPoolExecutor(max_workers=HEAD_WRITER_THREADS, thread_name_prefix="mega-heads")
+        self.writing: dict[str, Future] = {}
+        self.heads: dict[str, curation.Head] = {}
+
+    def __enter__(self) -> HeadWriter:
+        return self
+
+    def __exit__(self, *exception) -> None:
+        self.pool.shutdown(wait=True, cancel_futures=True)
+
+    def collect_written(self) -> None:
+        """Waits for the heads being written (an error of one is raised here)."""
+        for key, future in self.writing.items():
+            self.heads[key] = future.result()
+        self.writing = {}
+
+    def write_pass(self, stem: str, outputs: dict[str, np.ndarray], input_db: float) -> None:
+        self.collect_written()
+        self.writing = {f"{stem}/{head}": self.pool.submit(collect_head, stem, head, signal, input_db, self.stems_dir)
+                        for head, signal in outputs.items()}
+
+    def finish(self) -> dict[str, curation.Head]:
+        self.collect_written()
+        return self.heads
+
+
+def run_pass(model, batch: list[str], upcoming: list[str], mix: np.ndarray,
+             on_block: Callable[[int, int], None] | None = None) -> dict[str, np.ndarray]:
+    """A Mega pass: separates the heads of `batch` and returns their signals (HeadWriter writes them). `upcoming` are
+    the heads of the likely next pass, whose masks the model reads while this one runs. `on_block` reports each block
+    of audio the model finishes."""
+    model.prune(batch, upcoming)
     try:
-        outputs = model.separate(mix, on_block)
+        return model.separate(mix, on_block)
     finally:
         model.release_heads()
-    return {f"{stem}/{head}": collect_head(stem, head, signal, input_db, stems_dir)
-            for head, signal in outputs.items()}
 
 
 def fit_next_pass(current: int, ceiling: int, read_free_mb: Callable[[], int | None],
@@ -500,46 +534,52 @@ def separate_heads(model, sources: dict[str, tuple[Path, list[str]]], pass_size:
     """Runs every pass of the Mega over each source and returns the measured heads and the input level of "others".
     Before each pass `choose_pass_size(current)` decides its heads again (on the GPU, from the VRAM free at that
     moment) and the model's slots follow it; a pass that still runs out of GPU memory is repeated with half the heads,
-    down to one. The pass count and the blocks of the progress are recomputed with each new size."""
-    heads: dict[str, curation.Head] = {}
+    down to one. The pass count and the blocks of the progress are recomputed with each new size. The GPU never waits
+    for the disk: the heads of a pass are written while the next one runs (HeadWriter) and the masks of the next pass
+    are read while this one runs (`upcoming`)."""
     other_input_db = SILENCE_DBFS
     block_totals = {stem: model.block_count(soundfile.info(str(audio)).frames) for stem, (audio, _) in sources.items()}
     remaining = {stem: list(names) for stem, (_, names) in sources.items()}
     done = 0
     blocks_done = 0
-    for stem, (audio, _) in sources.items():
-        signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
-        mix = signal.T
-        input_db = curation.signal_level_db(mix)
-        if stem == OTHERS_STEM:
-            other_input_db = input_db
-        while remaining[stem]:
-            if choose_pass_size is not None:
-                pass_size = resize_pass(model, pass_size, choose_pass_size(pass_size))
-            batch = remaining[stem][:pass_size]
-            passes_left = {name: len(chunked(names, pass_size)) for name, names in remaining.items()}
-            passes_total = done + sum(passes_left.values())
-            blocks_total = blocks_done + sum(block_totals[name] * count for name, count in passes_left.items())
-            reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
-            before = blocks_done
+    with HeadWriter(stems_dir) as writer:
+        for stem, (audio, _) in sources.items():
+            signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
+            mix = signal.T
+            input_db = curation.signal_level_db(mix)
+            if stem == OTHERS_STEM:
+                other_input_db = input_db
+            while remaining[stem]:
+                if choose_pass_size is not None:
+                    pass_size = resize_pass(model, pass_size, choose_pass_size(pass_size))
+                batch = remaining[stem][:pass_size]
+                upcoming = remaining[stem][len(batch):len(batch) + pass_size]
+                passes_left = {name: len(chunked(names, pass_size)) for name, names in remaining.items()}
+                passes_total = done + sum(passes_left.values())
+                blocks_total = blocks_done + sum(block_totals[name] * count for name, count in passes_left.items())
+                reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
+                before = blocks_done
 
-            def report_block(block: int, _blocks: int, before: int = before, blocks_total: int = blocks_total) -> None:
-                reporter.update("separate-others", before + block, blocks_total, "blocks")
+                def report_block(block: int, _blocks: int, before: int = before,
+                                 blocks_total: int = blocks_total) -> None:
+                    reporter.update("separate-others", before + block, blocks_total, "blocks")
 
-            try:
-                heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, report_block))
-            except Exception as error:
-                if not is_gpu_memory_exception(error) or pass_size <= resource_budget.MEGA_MIN_PASS_SIZE:
-                    raise
-                print(f"A Mega pass of {pass_size} heads ran out of GPU memory ({error}): it is repeated with "
-                      f"{pass_size // 2}", file=sys.stderr)
-                pass_size = resize_pass(model, pass_size, pass_size // 2)
-                continue
-            remaining[stem] = remaining[stem][len(batch):]
-            done += 1
-            blocks_done += block_totals[stem]
-        del signal, mix
-    return heads, other_input_db
+                try:
+                    outputs = run_pass(model, batch, upcoming, mix, report_block)
+                except Exception as error:
+                    if not is_gpu_memory_exception(error) or pass_size <= resource_budget.MEGA_MIN_PASS_SIZE:
+                        raise
+                    print(f"A Mega pass of {pass_size} heads ran out of GPU memory ({error}): it is repeated with "
+                          f"{pass_size // 2}", file=sys.stderr)
+                    pass_size = resize_pass(model, pass_size, pass_size // 2)
+                    continue
+                writer.write_pass(stem, outputs, input_db)
+                del outputs
+                remaining[stem] = remaining[stem][len(batch):]
+                done += 1
+                blocks_done += block_totals[stem]
+            del signal, mix
+        return writer.finish(), other_input_db
 
 
 def resize_pass(model, current: int, pass_size: int) -> int:
@@ -651,7 +691,10 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
 
     with VramPeak() as vram, reporter.step("separate-others"):
         model = MegaModel(checkpoint, config_path, pass_size)
-        heads, other_input_db = separate_heads(model, sources, pass_size, reporter, stems_dir, choose_pass_size)
+        try:
+            heads, other_input_db = separate_heads(model, sources, pass_size, reporter, stems_dir, choose_pass_size)
+        finally:
+            model.close()
     extra_sources_used = {name: path for name, (path, _) in sources.items() if name != OTHERS_STEM}
     with reporter.step("write-curation"):
         head_features = {key: (head.rms_db, head.band) for key, head in heads.items() if head.band is not None}

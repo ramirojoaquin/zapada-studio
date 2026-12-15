@@ -44,9 +44,9 @@ def test_the_arrays_give_the_same_index_as_the_notes():
 
 
 def test_loads_good_sources_and_reports_the_broken_ones(tmp_path):
-    good = tmp_path / "midi" / "audio.notes.json"
+    good = tmp_path / "midi" / "piano-stem.notes.json"
     broken = tmp_path / "midi" / "omr.notes.json"
-    tempo = tmp_path / "score" / "audio.tempo.json"
+    tempo = tmp_path / "score" / "piano-stem.tempo.json"
     write_notes(good, NOTES)
     write_notes(broken, NOTES, version=7)
     tempo.parent.mkdir(parents=True)
@@ -71,7 +71,7 @@ def test_a_source_that_disappears_is_a_failure(tmp_path):
 
 
 def test_a_dead_process_is_replaced_and_the_reading_runs_again(tmp_path):
-    notes = tmp_path / "midi" / "audio.notes.json"
+    notes = tmp_path / "midi" / "piano-stem.notes.json"
     write_notes(notes, NOTES)
     pool = work_loader.process_pool()
     with pytest.raises(BrokenProcessPool):

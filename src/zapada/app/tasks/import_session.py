@@ -5,9 +5,9 @@ or ends. While the steps are not queued they show as pending in the dialog.
 
 A recording is separated first (pipeline.import_steps). When the curation of the separation (curate-stems) ends, what
 follows depends on which tracks stayed (pipeline.steps_after_separation): the vocals and their lyrics only with vocals,
-DrumSep only with a drum kit, "other" only if it stayed, then the spectrograms of the separated tracks (computed again
-as each separation ends, TaskSession.refresh_track_spectrograms) and the notes of every track or, when a single
-instrument plays, of that one from the original mix (zapada.works.parts.solo_part). The score is made on demand. From
+DrumSep only with a drum kit, the spectrograms of the separated tracks and the notes of every track or, when a single
+instrument plays, of that one from the original mix (zapada.works.parts.solo_part), both computed again as each
+separation ends (TaskSession.refresh_follow_ups), and "other" last, only if it stayed. The score is made on demand. From
 the start the list shows those steps as pending (`expected_stages`); the curation replaces the announcement with the
 real ones.
 """
@@ -43,6 +43,8 @@ class NewWorkRequest:
     kind: MediaKind = MediaKind.VIDEO
     is_video_wanted: bool = True
     is_lyrics_wanted: bool = True
+    # Whether "other" is split during the import; None follows the setting (AppSettings.is_others_separation_at_import).
+    is_others_separation_wanted: bool | None = None
 
 
 class ImportSession(TaskSession):
@@ -56,7 +58,9 @@ class ImportSession(TaskSession):
         self.awaiting_stages: set[str] = set()
         self.is_promotion_pending = False
         self.final_label = lambda: translate("TaskProgress", "Open work")
-        self.expected_stages = self._announce_missing(pipeline.separation_steps(request.is_lyrics_wanted)
+        self.expected_stages = self._announce_missing(pipeline.separation_steps(request.is_lyrics_wanted,
+                                                                                request.is_others_separation_wanted
+                                                                                is not False)
                                                       if request.kind not in (MediaKind.MIDI, MediaKind.SCORE)
                                                       else [])
         self._highest_fraction = 0.0

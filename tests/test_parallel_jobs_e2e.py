@@ -1,6 +1,6 @@
 """Parallel jobs: the queue in automatic mode (simulated machine, read off the UI thread) and the Settings control with
 real events."""
-from job_queue_double import enqueue_stage, idle_queue, job_process
+from job_queue_double import end_job, enqueue_stage, idle_queue, job_process
 from PySide6.QtCore import QSettings, Qt, QThread
 from PySide6.QtWidgets import QApplication
 from ui_clicks import right_click
@@ -9,8 +9,9 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue, JobStatus
-from zapada.runtime import observed_costs
+from zapada.runtime import device, observed_costs
 from zapada.runtime import resource_budget as budget
+from zapada.works.stages import Resource
 
 AUTOMATIC = budget.ParallelSetting(budget.AUTOMATIC)
 
@@ -26,7 +27,7 @@ def wait_for_the_reading(qtbot, queue: JobQueue) -> None:
 
 def test_automatic_starts_a_second_ai_step_if_the_free_vram_is_enough(qtbot, tmp_path):
     queue = automatic_queue(lambda: budget.Machine(16000, 32000, 12))
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     second = enqueue_stage(queue, tmp_path / "b", "separate-others")
     assert first.status == JobStatus.RUNNING
     qtbot.waitUntil(lambda: second.status == JobStatus.RUNNING, timeout=5000)
@@ -35,7 +36,7 @@ def test_automatic_starts_a_second_ai_step_if_the_free_vram_is_enough(qtbot, tmp
 def test_automatic_waits_if_the_free_vram_is_not_enough_and_starts_when_it_frees(qtbot, tmp_path):
     state = {"machine": budget.Machine(2000, 32000, 12)}
     queue = automatic_queue(lambda: state["machine"])
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     second = enqueue_stage(queue, tmp_path / "b", "separate-others")
     wait_for_the_reading(qtbot, queue)
     assert [first.status, second.status] == [JobStatus.RUNNING, JobStatus.QUEUED]
@@ -56,7 +57,7 @@ def test_manual_ignores_the_free_memory_and_never_reads_the_machine(qtbot, tmp_p
     readings = []
     queue = idle_queue(parallel_setting=lambda: budget.ParallelSetting(budget.MANUAL),
                        read_machine=lambda: readings.append(1) or budget.Machine(16000, 32000, 12))
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     second = enqueue_stage(queue, tmp_path / "b", "separate-others")
     assert [first.status, second.status] == [JobStatus.RUNNING, JobStatus.QUEUED]
     assert not queue.is_reading_machine and readings == []
@@ -70,7 +71,7 @@ def test_the_scheduling_pass_never_reads_the_machine_in_the_ui_thread(qtbot, tmp
         return budget.Machine(16000, 32000, 12)
 
     queue = automatic_queue(read_machine)
-    enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     second = enqueue_stage(queue, tmp_path / "b", "separate-others")
     assert second.status == JobStatus.QUEUED and queue.is_reading_machine
     qtbot.waitUntil(lambda: second.status == JobStatus.RUNNING, timeout=5000)
@@ -150,8 +151,46 @@ def test_a_scheduling_pass_reads_the_observed_peaks_once(qtbot, tmp_path, monkey
     monkeypatch.setattr(observed_costs, "read_observed_peaks", lambda: reads.append(1) or {})
     queue = idle_queue(parallel_setting=lambda: AUTOMATIC, read_machine=lambda: budget.Machine(48000, 64000, 16),
                        has_gpu=lambda: True)
-    jobs = [enqueue_stage(queue, tmp_path / name, "transcribe-audio") for name in "abc"]
+    jobs = [enqueue_stage(queue, tmp_path / name, "transcribe-piano-stem") for name in "abc"]
     qtbot.waitUntil(lambda: all(job.status == JobStatus.RUNNING for job in jobs), timeout=5000)
     reads.clear()
     queue.reschedule()
     assert len(reads) == 1
+
+
+def test_notes_of_cpu_parts_start_beside_a_separation_that_fills_the_gpu(qtbot, tmp_path):
+    """The drum kit or the units of "other" (CPU engines) are transcribed at low priority while the Mega holds the
+    VRAM; a run with a GPU part (the piano with Transkun) waits for the VRAM."""
+    resources = {"cpu": Resource.CPU, "gpu": Resource.GPU}
+    queue = idle_queue(parallel_setting=lambda: AUTOMATIC, read_machine=lambda: budget.Machine(2000, 32000, 12),
+                       read_parts_resource=lambda root, _is_redo: resources[root.name])
+    mega = enqueue_stage(queue, tmp_path / "gpu", "separate-others")
+    with_piano = enqueue_stage(queue, tmp_path / "gpu", "transcribe-tracks")
+    cpu_parts = enqueue_stage(queue, tmp_path / "cpu", "transcribe-tracks")
+    qtbot.waitUntil(lambda: cpu_parts.status == JobStatus.RUNNING, timeout=5000)
+    assert [mega.status, with_piano.status] == [JobStatus.RUNNING, JobStatus.QUEUED]
+    environment = job_process(queue, cpu_parts).processEnvironment()
+    assert environment.value(device.LOW_PRIORITY_ENV) == "1"
+    assert cpu_parts.parts_resource == Resource.CPU and with_piano.parts_resource == Resource.GPU
+
+
+def test_the_parts_are_read_again_while_the_notes_wait_and_kept_once_they_start(qtbot, tmp_path):
+    reads = []
+
+    def read_parts_resource(root, is_redo):
+        reads.append((root, is_redo))
+        return Resource.CPU
+
+    queue = idle_queue(parallel_setting=lambda: budget.ParallelSetting(budget.MANUAL, 1, 1),
+                       read_parts_resource=read_parts_resource)
+    blocker = enqueue_stage(queue, tmp_path / "a", "fetch")
+    notes = queue.enqueue("Notes", ["transcribe-tracks", str(tmp_path / "b"), "--redo"], tmp_path / "b",
+                          "transcribe-tracks")
+    assert notes.status == JobStatus.QUEUED and reads[-1] == (tmp_path / "b", True)
+    queue.reschedule()
+    assert len(reads) >= 2
+    end_job(queue, blocker)
+    qtbot.waitUntil(lambda: notes.status == JobStatus.RUNNING, timeout=5000)
+    count = len(reads)
+    queue.reschedule()
+    assert len(reads) == count and notes.parts_resource == Resource.CPU

@@ -29,13 +29,11 @@ ANALYSIS_DIR_NAME = "analysis"
 STEPS_DIR_NAME = "steps"
 BEATS_FILE_NAME = "beats.json"
 AUDIO_FILE_NAME = "audio.wav"
-# Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the separated piano (Transkun
-# over the piano stem) wins over the mix, and an imported score over a MIDI file.
+# Notes sources of a work (`midi/<source>.notes.json`) in the order a viewer picks one: the piano (Transkun over the
+# separated piano, or over the mix when the piano plays alone), then an imported score over a MIDI file.
 PIANO_STEM_SOURCE = "piano-stem"
 SCORE_NOTE_SOURCES = ("notation", "omr")
-# The notes of the whole mix with Transkun (transcribe-audio): the piano of a solo piano work.
-MIX_NOTES_SOURCE = "audio"
-NOTE_SOURCES = (PIANO_STEM_SOURCE, MIX_NOTES_SOURCE, *SCORE_NOTE_SOURCES, "midi")
+NOTE_SOURCES = (PIANO_STEM_SOURCE, *SCORE_NOTE_SOURCES, "midi")
 # The sources the `score` step engraves, in the order it picks one: an imported score already brings its engraving.
 NOTE_SOURCE_ORDER = tuple(source for source in NOTE_SOURCES if source not in SCORE_NOTE_SOURCES)
 # Error code of a work.json that exists but is not a readable JSON object.

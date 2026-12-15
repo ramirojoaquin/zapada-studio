@@ -18,7 +18,6 @@ from zapada.runtime import data_folders, engine_setup, engines
 STEP_IDS = (
     "fetch", "app", "analyze", "analyze-track", "analyze-tracks", "set-tempo", "score", "import-score", "mix-proxy",
     "separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
-    "transcribe-audio",
     "transcribe-piano-stem", "transcribe-track", "transcribe-tracks", "export-video", "export-audio", "export-work",
     "render-parts", "install-piano-sound", "install-sounds", "install-tessdata", "install-desktop",
     "update-translations", "chords", "structure", "beats", "install-addon", "install-engines", "check-engines",
@@ -97,7 +96,7 @@ def test_an_exit_with_text_prints_it_and_exits_with_1(capsys):
 def test_python_m_zapada_is_the_same_entry_point():
     result = subprocess.run([*engines.CLI_PROGRAM, "--help"], capture_output=True, text=True, check=False,
                             env={**os.environ, "PYTHONPATH": str(engines.SOURCE_DIR)})
-    assert result.returncode == 0 and "transcribe-audio" in result.stdout
+    assert result.returncode == 0 and "transcribe-piano-stem" in result.stdout
 
 
 class ParserCaptured(BaseException):
@@ -145,6 +144,7 @@ def parser_of_command(name: str, monkeypatch) -> argparse.ArgumentParser | None:
         return capture_parser(monkeypatch, lambda: exec(code, {"__name__": "__main__", "__file__": origin}))
     parsing_functions = {
         "lyrics": engines.parse_lyrics_arguments,
+        "transcribe-piano-stem": engines.run_transkun_piano_stem,
         "configure-paths": data_folders.run_configure_paths,
         "install-engines": engine_setup.run_install_engines,
         "check-engines": engine_setup.run_check_engines,

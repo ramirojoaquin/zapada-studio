@@ -39,6 +39,7 @@ from zapada.errors import (
 )
 from zapada.progress import ProtocolError, parse_line
 from zapada.runtime import device, engine_options, engines, locations, observed_costs, processes, resource_budget
+from zapada.transcription import tracks_transcription
 from zapada.transcription.track_notes import (
     CHOICE_USER,
     backup_track_outputs,
@@ -222,6 +223,9 @@ class Job:
     has_retried_smaller: bool = False
     # The person asked to run this step on the processor ("Run this step on the CPU (slower)").
     is_forced_cpu: bool = False
+    # transcribe-tracks: what the parts it would transcribe compete for (tracks_transcription.parts_resource), read
+    # from the work at each scheduling pass while it waits and kept once it starts; None before the first reading.
+    parts_resource: Resource | None = None
     # Own VRAM and RAM peak (MB) sampled while it ran, and the last sample (None until the first one).
     peak_vram_mb: int = 0
     peak_ram_mb: int = 0
@@ -536,9 +540,12 @@ class JobQueue(QObject):
                  read_step_usage: Callable[[int], tuple[int, int]] = resource_budget.read_step_usage,
                  record_peak: Callable[..., None] = observed_costs.record_observed_peak,
                  create_process: Callable[[QObject], QProcess] = QProcess,
-                 logs_dir: Callable[[], Path] | None = None) -> None:
+                 logs_dir: Callable[[], Path] | None = None,
+                 read_parts_resource: Callable[[Path, bool], Resource] = lambda root, is_redo:
+                 tracks_transcription.parts_resource(WorkPaths(root), is_redo)) -> None:
         super().__init__(parent)
         self.clock = clock
+        self.read_parts_resource = read_parts_resource
         self.logs_dir = logs_dir or locations.logs_dir
         self.parallel_setting = parallel_setting
         self.read_machine = read_machine
@@ -698,9 +705,12 @@ class JobQueue(QObject):
 
     def _resource_of(self, job: Job) -> Resource:
         """The step's resource; for transcribe-track it depends on the instrument's engine
-        (track_notes.ENGINE_RESOURCES)."""
+        (track_notes.ENGINE_RESOURCES) and for transcribe-tracks on the engines of the parts it would transcribe
+        (`Job.parts_resource`)."""
         if job.stage == TRACK_TRANSCRIPTION_STAGE:
             return transcription_resource(job.arguments)
+        if job.stage == TRACKS_TRANSCRIPTION_STAGE and job.parts_resource is not None:
+            return job.parts_resource
         stage = STAGES_BY_ID.get(job.stage)
         return stage.resource if stage is not None else Resource.CPU
 
@@ -767,6 +777,8 @@ class JobQueue(QObject):
                        reading: PassReading) -> bool:
         if self._is_held_for_exclusive(job, running) or self._is_held_for_memory(job):
             return False
+        if not resource_budget.has_disk_room(job.stage, [other.stage for other in running]):
+            return False
         cost, is_gpu_resource = self._cost_of(job, reading)
         is_waiting = job.is_waiting_for_memory and not self._has_waited_too_long(job)
         has_room = resource_budget.has_room(cost, is_gpu_resource, steps, reading.read, self.parallel_setting(),
@@ -811,6 +823,7 @@ class JobQueue(QObject):
         self._is_scheduling = True
         reading = PassReading(self._machine)
         self._machine = None
+        self._read_parts_resources()
         try:
             while True:
                 launch = self._next_launch(self.running_jobs(), reading)
@@ -823,6 +836,13 @@ class JobQueue(QObject):
         if reading.is_missing and not self.is_reading_machine:
             self._machine_task.start(self.read_machine)
         self._watch_memory_waits()
+
+    def _read_parts_resources(self) -> None:
+        """Reads again what each waiting transcribe-tracks would compete for: a separation that ended since the last
+        pass can have given it parts (a few small files of the work, read once per pass)."""
+        for job in self.jobs:
+            if job.stage == TRACKS_TRANSCRIPTION_STAGE and job.status == JobStatus.QUEUED and job.work_root is not None:
+                job.parts_resource = self.read_parts_resource(job.work_root, "--redo" in job.arguments)
 
     def _watch_memory_waits(self) -> None:
         """Keeps the memory poll running while a step waits for memory, and only then."""
@@ -945,6 +965,9 @@ class JobQueue(QObject):
             for other in self.running_jobs():
                 if other is not job and self._is_gpu_job(other):
                     job.has_gpu_neighbors = other.has_gpu_neighbors = True
+        else:
+            # The CPU steps run beside the AI ones at a lower priority (zapada.runtime.device.LOW_PRIORITY_ENV).
+            environment.insert(device.LOW_PRIORITY_ENV, "1")
         for name, value in sizes.environment.items():
             environment.insert(name, value)
         job.mega_pass_size = sizes.mega_pass_size

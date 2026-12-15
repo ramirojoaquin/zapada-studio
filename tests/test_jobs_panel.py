@@ -4,6 +4,7 @@ import json
 import os
 
 import pytest
+from curated_work import write_stem_curation
 from job_queue_double import held_queue
 from mix_work import mark_separation_done
 from PySide6.QtCore import QSettings, Qt
@@ -32,10 +33,12 @@ def work_paths(tmp_path):
     write_file(paths.work_file, json.dumps({"title": "Nocturne", "source_url": "https://example.com/v"}), 1000)
     write_file(paths.video_dir / "original.mkv", "video", 1000)
     write_file(paths.audio_file, "wav", 1000)
-    write_file(paths.notes_file("audio"), "notes", 2000)
-    write_file(paths.midi_file("audio"), "MThd", 2000)
     write_manifest(paths.stems_manifest_file, StemsManifest(
         44100, [StemEntry("piano", "piano.flac", "m", -20.0)], split_sources=["vocals", "drums"]))
+    write_stem_curation(paths, {"piano": -20.0})
+    # The notes of the piano, written after its separated track.
+    write_file(paths.notes_file("piano-stem"), "notes")
+    write_file(paths.midi_file("piano-stem"), "MThd")
     mark_separation_done(paths)
     return paths
 
@@ -54,7 +57,7 @@ def panel(qtbot, tmp_path, monkeypatch):
 
 def enqueue_in_another_work(panel, root, title):
     """A job of another work, with the title the queue remembers for the strip."""
-    return panel.queue.enqueue("Transcribe audio", ["transcribe-audio", str(root)], root, "transcribe-audio", None,
+    return panel.queue.enqueue("Transcribe notes", ["transcribe-tracks", str(root)], root, "transcribe-tracks", None,
                                title)
 
 
@@ -62,19 +65,19 @@ def test_shows_the_state_of_each_step(panel, work_paths):
     panel.set_work(work_paths.root, "Nocturne")
     rows = panel.pipeline_view.rows
     assert rows["fetch"].status.text().startswith("Done")
-    assert rows["transcribe-audio"].action.text() == "Redo"
+    assert rows["transcribe-tracks"].action.text() == "Redo"
     assert rows["analyze"].action.text() == "Run"
     assert rows["score"].action.isEnabled()
     assert panel.pipeline_view.remaining_button.isVisible()
-    assert "analy" in panel.pipeline_view.remaining_button.toolTip().lower()
+    assert "spectrogram of the mix" in panel.pipeline_view.remaining_button.toolTip().lower()
 
 
 def test_redo_asks_for_confirmation_and_backs_up_first(panel, work_paths):
     panel.set_work(work_paths.root, "Nocturne")
-    row = panel.pipeline_view.rows["transcribe-audio"]
+    row = panel.pipeline_view.rows["transcribe-tracks"]
     row.action.click()
     assert row.confirm_box.isVisible()
-    assert "audio.notes.json" in row.confirm_text.text()
+    assert "piano-stem.notes.json" in row.confirm_text.text()
     assert "backups" in row.confirm_text.text()
     assert panel.queue.jobs == []
     row.keep_button.click()
@@ -83,13 +86,13 @@ def test_redo_asks_for_confirmation_and_backs_up_first(panel, work_paths):
     row.action.click()
     row.confirm_button.click()
     [job] = panel.queue.jobs
-    assert job.stage == "transcribe-audio"
-    assert job.arguments == ["transcribe-audio", str(work_paths.root)]
+    assert job.stage == "transcribe-tracks"
+    assert job.arguments == ["transcribe-tracks", str(work_paths.root), "--redo"]
     assert job.work_title == "Nocturne"
     assert row.action.text() == "Cancel"
     job.before_start(job)
     backups = list((work_paths.transcription_dir / "backups").iterdir())
-    assert len(backups) == 1 and backups[0].name.endswith("-transcribe-audio")
+    assert len(backups) == 1 and backups[0].name.endswith("-transcribe-tracks")
     assert "backups" in job.log
 
 
@@ -107,9 +110,9 @@ def test_run_what_is_missing_queues_the_steps_and_the_row_shows_the_progress(pan
     panel.set_work(work_paths.root, "Nocturne")
     panel.pipeline_view.remaining_button.click()
     stages = [job.stage for job in panel.queue.jobs]
-    assert stages == ["analyze", "beats", "score", "chords", "structure"]
+    assert stages == ["analyze", "beats", "chords", "structure"]
     assert not panel.pipeline_view.remaining_button.isVisible()
-    assert panel.pipeline_view.rows["score"].status.text() == "Queued"
+    assert panel.pipeline_view.rows["chords"].status.text() == "Queued"
     analysis = panel.queue.jobs[0]
     analysis.status, analysis.started_at = JobStatus.RUNNING, panel.queue.clock()
     panel.queue._consume(analysis, '@@zapada-progress {"event": "plan", "steps": [{"id": "cqt", "weight": 1}]}\n'
@@ -119,13 +122,13 @@ def test_run_what_is_missing_queues_the_steps_and_the_row_shows_the_progress(pan
     assert row.action.text() == "Cancel"
     assert row.track_box.isVisible()
     assert row.status.text() == "Running 40%  ·  0:03 left"
-    assert not panel.pipeline_view.rows["score"].track_box.isVisible()
+    assert not panel.pipeline_view.rows["chords"].track_box.isVisible()
 
 
 def test_each_step_has_a_single_state_line(panel, work_paths):
     panel.set_work(work_paths.root, "Nocturne")
     rows = panel.pipeline_view.rows
-    assert rows["transcribe-audio"].status.text().startswith("Done ")
+    assert rows["transcribe-tracks"].status.text().startswith("Done ")
     assert rows["analyze"].status.text() == "Not run"
     assert not rows["analyze"].track_box.isVisible()
     for row in rows.values():
@@ -134,11 +137,11 @@ def test_each_step_has_a_single_state_line(panel, work_paths):
 
 def test_the_done_step_says_how_long_it_took(panel, work_paths):
     panel.set_work(work_paths.root, "Nocturne")
-    job = panel.pipeline_view.runner.run_stage(work_paths.root, "transcribe-audio")
+    job = panel.pipeline_view.runner.run_stage(work_paths.root, "transcribe-tracks")
     panel.queue._finish(job, JobStatus.DONE, exit_code=0)
     job.started_at, job.finished_at = 100.0, 122.0
     panel.pipeline_view.refresh()
-    assert panel.pipeline_view.rows["transcribe-audio"].status.text().endswith(" in 0:22")
+    assert panel.pipeline_view.rows["transcribe-tracks"].status.text().endswith(" in 0:22")
 
 
 def test_a_click_on_the_row_expands_substeps_and_log(panel, work_paths):
@@ -234,7 +237,7 @@ def test_the_strip_lists_only_what_runs_or_waits_in_other_works(panel, work_path
                          is_final=False)
     assert panel.other_works.isVisible()
     [button] = panel.other_works.buttons.values()
-    assert button.text() == "Also running: Vals · Transcribe audio 40%"
+    assert button.text() == "Also running: Vals · Transcribe the notes 40%"
     panel.queue._finish(other_job, JobStatus.DONE, exit_code=0)
     assert not panel.other_works.isVisible()
 

@@ -80,14 +80,6 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
         return (translate("PipelineView", "The notes come from the score"),
                 translate("PipelineView", "A score work already has its notes and its score: there is nothing to "
                                           "transcribe or draw"))
-    if reason == pipeline.REASON_NOTES_FROM_TRACKS:
-        return (translate("PipelineView", "The notes come from the separated tracks"),
-                translate("PipelineView", "Each instrument is transcribed from its own track with the engine that "
-                                          "suits it"))
-    if reason == pipeline.REASON_SOLO_USES_MIX:
-        return (translate("PipelineView", "The notes come from the whole audio"),
-                translate("PipelineView", "The piano plays alone in this recording, so it is transcribed from the "
-                                          "original audio, which gives the same notes or better"))
     if reason == pipeline.REASON_PIANO_DISCARDED:
         return (translate("PipelineView", "The separated piano is in Discarded"),
                 translate("PipelineView", "There is no piano to transcribe in this recording. Recover the track in "

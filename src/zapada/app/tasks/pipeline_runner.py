@@ -100,12 +100,16 @@ class PipelineRunner(QObject):
 
     def stage_task(self, root: Path, stage: str, title: str, score_file: Path | None = None,
                    extra_arguments: tuple[str, ...] = (), is_forced_cpu: bool = False) -> TaskRequest:
-        """The action of running or redoing a step, ready for the progress dialog."""
+        """The action of running or redoing a step, ready for the progress dialog. A separation run by hand is followed
+        by the steps that read its tracks (`pipeline.follow_up_stages`: their spectrograms and notes, and for "other"
+        the chords and the sections), in the same dialog."""
         is_redo = self._is_redo(WorkPaths(root), stage, self.work_kind(root))
         return TaskRequest(root, title, lambda: task_heading(stage, is_redo),
                            lambda: [self.run_stage(root, stage, score_file=score_file,
                                                    extra_arguments=extra_arguments, is_forced_cpu=is_forced_cpu)],
-                           stages=() if "--realign-verse" in extra_arguments else (stage,))
+                           stages=() if "--realign-verse" in extra_arguments else (stage,),
+                           follow_up_stages=(pipeline.follow_up_stages(stage)
+                                             if stage in pipeline.PART_SEPARATION_STAGES else ()))
 
     def tempo_task(self, root: Path, title: str, bpm: float, on_finish=None) -> TaskRequest:
         """Changing the tempo of a score work: rewrites the MIDI and the notes and renders the audio again. For the
@@ -131,15 +135,16 @@ class PipelineRunner(QObject):
     def separate_task(self, root: Path, title: str) -> TaskRequest:
         """The "Separate instruments" action of a work without separated tracks: the separation, the spectrograms
         of its tracks and the transcription of its tracks (or of its solo instrument, from the mix) are queued."""
-        def enqueue() -> list[Job]:
-            paths = WorkPaths(root)
-            steps = pipeline.separation_steps(pipeline.is_lyrics_wanted(pipeline.read_work_document(paths)))
-            group = self.run_full_pipeline(root, steps, title, SEPARATE_STEMS_LABEL)
-            return group.jobs
+        def steps() -> list[str]:
+            document = pipeline.read_work_document(WorkPaths(root))
+            return pipeline.separation_steps(pipeline.is_lyrics_wanted(document),
+                                             pipeline.is_others_separation_wanted(document))
 
-        is_lyrics_wanted = pipeline.is_lyrics_wanted(pipeline.read_work_document(WorkPaths(root)))
+        def enqueue() -> list[Job]:
+            return self.run_full_pipeline(root, steps(), title, SEPARATE_STEMS_LABEL).jobs
+
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
-                           stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
+                           stages=tuple(steps()))
 
     def reprocess_task(self, root: Path, title: str, stages: list[str]) -> TaskRequest:
         """Redoes these steps, in pipeline order, in one group (the ones the Reprocess notice offered)."""

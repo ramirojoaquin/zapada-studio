@@ -1,4 +1,5 @@
-"""The beat map: the one grid of beats and bars that the metronome and the score draft share.
+"""The beat map: the one grid of beats and bars that the metronome, the bar lines of the viewers, the MIDI export and
+the score draft share.
 
 It starts from what a beat tracker gives (beats and downbeats in seconds, `analysis/beats.json`) and from the
 sections of the song (`analysis/structure.json`), and builds the beat grid:
@@ -275,6 +276,17 @@ def grid_from_bars(bars: DownbeatBars) -> tuple[list[float], list[tuple[int, int
         beats.extend(inner)
     beats.append(bars.boundaries[-1])
     return beats, measures
+
+
+def read_work_beat_map(beats_file: Path, structure_file: Path | None,
+                       marked_downbeats: list[float] | None = None) -> BeatMap | None:
+    """The beat map of a work: `analysis/beats.json`, cut by the sections of `structure_file` and with the bars marked
+    by hand. None if the beats were not detected yet or are too few. A file that is not understood raises
+    `beats-unreadable`."""
+    document = read_beats_file(beats_file)
+    if document is None:
+        return None
+    return build_beat_map(document.beats, document.downbeats, read_section_edges(structure_file), marked_downbeats)
 
 
 def build_beat_map(beats: list[float], downbeats: list[float], section_edges: list[float] | None = None,

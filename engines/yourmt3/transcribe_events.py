@@ -9,7 +9,8 @@ root environment.
 
 Progress goes out through the zapada.progress protocol: the plan is announced by whoever launches the engine; here the
 steps load-model (with the download bytes if needed), read-audio, transcribe (model segments) and find-notes are
-reported.
+reported. With `--serve` alone it is a worker that takes `audio output` requests on stdin and keeps the model loaded
+(zapada.runtime.engine_serving).
 """
 from __future__ import annotations
 
@@ -26,8 +27,12 @@ from yourmt3_model import load_model, read_audio, slice_segments, transcribe_seg
 from zapada.errors import run_cli
 from zapada.progress import ProgressReporter
 from zapada.runtime.device import peak_memory_mb, progress_device, select_device
+from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 from zapada.transcription.notes_io import write_text_atomically
+
+# The models this process loaded, by device.
+LOADED_MODELS: dict[str, object] = {}
 
 
 def download_weights(reporter: ProgressReporter) -> Path:
@@ -39,12 +44,20 @@ def download_weights(reporter: ProgressReporter) -> Path:
     return paths[0]
 
 
+def load_model_once(device, reporter: ProgressReporter):
+    """The model on the device, loaded once per process (a worker keeps it across requests)."""
+    key = str(device)
+    if key not in LOADED_MODELS:
+        LOADED_MODELS[key] = load_model(download_weights(reporter), device)
+    return LOADED_MODELS[key]
+
+
 def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) -> None:
     device = select_device(torch)
     reporter.device("transcribe", progress_device(device))
     started = time.perf_counter()
     with reporter.step("load-model"):
-        model = load_model(download_weights(reporter), device)
+        model = load_model_once(device, reporter)
     load_seconds = time.perf_counter() - started
     with reporter.step("read-audio"):
         segments = slice_segments(model, read_audio(model, audio_path))
@@ -69,9 +82,14 @@ def main(arguments: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="transcribe_events", description="Notes of a track with YourMT3")
     parser.add_argument("audio", type=Path)
     parser.add_argument("output", type=Path)
-    options = parser.parse_args(arguments)
-    transcribe(options.audio, options.output, ProgressReporter())
+    if arguments == [SERVE_OPTION]:
+        return serve_requests(lambda request: run_request(parser.parse_args(request)))
+    run_request(parser.parse_args(arguments))
     return 0
+
+
+def run_request(options: argparse.Namespace) -> None:
+    transcribe(options.audio, options.output, ProgressReporter())
 
 
 if __name__ == "__main__":

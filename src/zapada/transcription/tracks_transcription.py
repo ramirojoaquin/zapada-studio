@@ -1,11 +1,19 @@
-"""transcribe-tracks stage: the notes of all the tracks with sound, after all the separation.
+"""transcribe-tracks stage: the notes of all the tracks with sound, each one as soon as its track is final.
 
 `zapada-studio transcribe-tracks <work> [--redo]` transcribes each part the Part menu lists (zapada.works.parts) and can
 be transcribed: the piano with Transkun (its usual notes, `piano-stem.notes.json`, the ones the score reads), the drums
 by hits over their 6 pieces and the rest with its family's engine (track_notes.ENGINE_BY_FAMILY), each with the sheet of
 Part.instrument. The curated units of Others replace the `other` track (they already cover it); without curation, the
 whole `other` is transcribed. A work of a solo instrument (parts.solo_part) transcribes only that part, from the
-original mix: the piano with transcribe-audio (`audio.notes.json`), any other with transcribe-track over audio.wav.
+original mix: the piano with transcribe-piano-stem over audio.wav (`--audio mix`, same notes file), any other with
+transcribe-track over audio.wav.
+
+A part is transcribed once the separation that gives its track is done (`part_separation_stage`): after the curation,
+the bass, the guitar and the piano; after separate-vocals, the lead and backing vocals; after separate-drums, the drum
+kit; after separate-others, its units. The app runs the step again as each separation ends
+(pipeline.FOLLOW_UP_TRIGGERS); each run transcribes the parts that became ready and those whose audio is newer than
+their notes, and skips the rest. A work of a solo instrument waits for every separation, which can still change which
+part is the solo one.
 
 Each part is a plan group (`track:<part>`) with its usual steps prefixed by the part (`bass:transcribe`), and reports
 with a `subject` event which instrument it reads and with which engine. The parts with Transkun (GPU) go one at a time
@@ -29,7 +37,9 @@ from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
 from zapada.runtime.processes import hidden_window_options
+from zapada.separation import stems
 from zapada.separation.stems import PIANO_STEM
+from zapada.transcription.engine_workers import EngineWorkers
 from zapada.transcription.track_notes import (
     DRUM_HITS,
     TRANSKUN,
@@ -37,17 +47,25 @@ from zapada.transcription.track_notes import (
     track_notes_file,
     transcription_engine,
 )
-from zapada.transcription.track_transcription import build_plan, find_instrument, transcribe_track
-from zapada.works.parts import MIX_PART, Part, available_parts, sounding_parts
-from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
-from zapada.works.work import MIX_NOTES_SOURCE, PIANO_STEM_SOURCE, WorkPaths
+from zapada.transcription.track_transcription import NoteEngine, build_plan, find_instrument, transcribe_track
+from zapada.works.parts import MIX_PART, Part, available_parts, mix_stem_of, sounding_parts
+from zapada.works.pipeline import pending_separation_stages
+from zapada.works.stages import (
+    PIANO_STEM_TRANSCRIPTION_STAGE,
+    SEPARATE_DRUMS_STAGE,
+    SEPARATE_OTHERS_STAGE,
+    SEPARATE_VOCALS_STAGE,
+    TRACKS_TRANSCRIPTION_STAGE,
+    Resource,
+)
+from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
 
 logger = logging.getLogger(__name__)
 
 GROUP_PREFIX = "track:"
 STEP_SEPARATOR = ":"
 # The piano's steps are those of engines/transkun/transcribe_audio.py, plus the write-midi that the CLI reports
-# (zapada.runtime.engines.run_transkun).
+# (zapada.runtime.engines.run_transkun_piano_stem).
 PIANO_STEPS = (("load-model", 2), ("read-audio", 1), ("transcribe", 30), ("write-notes", 1), ("write-midi", 1))
 # CPU parts at once. Measured in docs/app.md ("Transcribing the notes"): each CPU engine already uses several cores. The
 # queue (automatic mode) changes it with ZAPADA_TRACK_PARTS according to the free cores and RAM (resource_budget).
@@ -70,15 +88,6 @@ class TrackJob:
     @property
     def is_piano(self) -> bool:
         return self.part.track == PIANO_STEM
-
-    @property
-    def piano_stage(self) -> str:
-        """The stage that transcribes the piano: Transkun over the mix for a solo piano, over its track otherwise."""
-        return TRANSCRIBE_AUDIO_STAGE if self.part.is_solo else PIANO_STEM_TRANSCRIPTION_STAGE
-
-    @property
-    def piano_source(self) -> str:
-        return MIX_NOTES_SOURCE if self.part.is_solo else PIANO_STEM_SOURCE
 
     @property
     def is_gpu(self) -> bool:
@@ -125,8 +134,8 @@ def part_engine(part: Part) -> str | None:
 
 def select_jobs(work_root: Path) -> list[TrackJob]:
     """The parts the step transcribes, in the order of the Part menu; in a work of a solo instrument, only that one.
-    Without separation there are none (the mix belongs to transcribe-audio). The tracks the person recorded are not
-    the work's: they are transcribed on request only (sounding_parts leaves them out)."""
+    Without separation there are none (the mix only has the notes its file brought). The tracks the person recorded are
+    not the work's: they are transcribed on request only (sounding_parts leaves them out)."""
     parts = available_parts(work_root)
     if parts and parts[0].track == MIX_PART:
         return []
@@ -149,12 +158,107 @@ def select_jobs_or_none(paths: WorkPaths) -> list[TrackJob]:
         return []
 
 
+def part_separation_stage(part: Part) -> str:
+    """The separation after which the part's track is final, "" if it is final once curate-stems kept it: the vocals
+    and their children wait for separate-vocals, the drums for separate-drums and "other" and its units for
+    separate-others."""
+    parent = mix_stem_of(part.track)
+    if parent == stems.VOCALS_STEM:
+        return SEPARATE_VOCALS_STAGE
+    if parent == stems.DRUMS_STEM:
+        return SEPARATE_DRUMS_STAGE
+    if parent == stems.OTHERS_STEM:
+        return SEPARATE_OTHERS_STAGE
+    return ""
+
+
+def select_ready_jobs(paths: WorkPaths) -> list[TrackJob]:
+    """The parts whose track is already final (`part_separation_stage`), out of those `select_jobs` gives. A work of a
+    solo instrument gives none while a separation is pending: it can still change which part is the solo one."""
+    jobs = select_jobs(paths.root)
+    pending = pending_separation_stages(paths)
+    if any(job.part.is_solo for job in jobs) and pending:
+        return []
+    return [job for job in jobs if part_separation_stage(job.part) not in pending]
+
+
+def job_audio_files(paths: WorkPaths, manifest: stems.StemsManifest | None, job: TrackJob) -> list[Path]:
+    """The audio the part's notes are read from (zapada.transcription.track_transcription.check_track): the mix for
+    the solo part, the unit's file, the 6 pieces for a drum kit and the track's own file otherwise."""
+    if job.part.is_solo:
+        return [paths.audio_file]
+    if job.part.unit is not None:
+        return [paths.stems_dir / job.part.unit.file]
+    if manifest is None:
+        return []
+    names = stems.STEMS_FROM_DRUMS if job.engine == DRUM_HITS else (job.key,)
+    entries = [manifest.entry(name) for name in names]
+    return [paths.stems_dir / entry.file for entry in entries if entry is not None]
+
+
+def is_part_outdated(paths: WorkPaths, manifest: stems.StemsManifest | None, job: TrackJob) -> bool:
+    """The part has notes, but some of its audio is newer (its separation ran again)."""
+    notes = job_notes_file(paths, job)
+    if not notes.is_file():
+        return False
+    produced = notes.stat().st_mtime
+    return any(audio.is_file() and audio.stat().st_mtime > produced
+               for audio in job_audio_files(paths, manifest, job))
+
+
+def changed_part_audio(paths: WorkPaths) -> Path | None:
+    """The first audio file newer than the notes of the part read from it: each part is compared with its own track,
+    so a separation that gives the tracks of some parts does not outdate the notes of the others."""
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    for job in select_jobs_or_none(paths):
+        if is_part_outdated(paths, manifest, job):
+            notes = job_notes_file(paths, job).stat().st_mtime
+            return next(audio for audio in job_audio_files(paths, manifest, job)
+                        if audio.is_file() and audio.stat().st_mtime > notes)
+    return None
+
+
+def select_pending_jobs(paths: WorkPaths, is_redo: bool = False) -> list[TrackJob]:
+    """The parts a run of the step now would transcribe: the ready ones without notes or with older notes (all the
+    ready ones with `is_redo`). Raises CodedError if tracks.json or curation.json cannot be read."""
+    jobs = select_ready_jobs(paths)
+    if is_redo:
+        return jobs
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    return [job for job in jobs if not job_notes_file(paths, job).is_file() or is_part_outdated(paths, manifest, job)]
+
+
+def has_parts_to_transcribe(paths: WorkPaths) -> bool:
+    """Whether a run of the step now would transcribe something. A broken tracks.json or curation.json gives False
+    (the step itself would fail with the error)."""
+    try:
+        return bool(select_pending_jobs(paths))
+    except CodedError as error:
+        logger.warning("Cannot list the parts of %s: %s", paths.root, error)
+        return False
+
+
+def parts_resource(paths: WorkPaths, is_redo: bool = False) -> Resource:
+    """What a run of the step now competes for in the queue: the CPU when every part it would transcribe has a CPU
+    engine (the drum kit after separate-drums, the units of "other" after separate-others), so it runs at low
+    priority beside a separation that fills the GPU instead of waiting for its VRAM; the GPU when one of them has a GPU
+    engine (`TrackJob.is_gpu`), when there is none or when the parts cannot be read (the stage's own resource)."""
+    try:
+        jobs = select_pending_jobs(paths, is_redo)
+    except CodedError as error:
+        logger.warning("Cannot list the parts of %s: %s", paths.root, error)
+        return Resource.GPU
+    if jobs and not any(job.is_gpu for job in jobs):
+        return Resource.CPU
+    return Resource.GPU
+
+
 def job_notes_file(paths: WorkPaths, job: TrackJob) -> Path:
-    return paths.notes_file(job.piano_source) if job.is_piano else track_notes_file(paths, job.key)
+    return paths.notes_file(PIANO_STEM_SOURCE) if job.is_piano else track_notes_file(paths, job.key)
 
 
 def job_midi_file(paths: WorkPaths, job: TrackJob) -> Path:
-    return paths.midi_file(job.piano_source) if job.is_piano else track_midi_file(paths, job.key)
+    return paths.midi_file(PIANO_STEM_SOURCE) if job.is_piano else track_midi_file(paths, job.key)
 
 
 def expected_notes_files(paths: WorkPaths) -> list[Path]:
@@ -177,13 +281,14 @@ def build_combined_plan(jobs: list[TrackJob]) -> list[PlannedStep]:
             for job in jobs for step, weight in job_steps(job)]
 
 
-def run_piano(work_root: Path, stage: str, reporter: ProgressReporter) -> None:
-    """The piano's notes with the runner of `stage` (transcribe-piano-stem over the separated piano, transcribe-audio
-    over the mix of a solo piano), forwarding its events."""
+def run_piano(work_root: Path, is_solo: bool, reporter: ProgressReporter) -> None:
+    """The piano's notes with transcribe-piano-stem (over the separated piano, or over the mix of a solo piano),
+    forwarding its events."""
     current_step, has_failed = PIANO_STEPS[0][0], False
     last_lines: deque[str] = deque(maxlen=ENGINE_DETAIL_LINES)
-    with subprocess.Popen(engines.cli_command(stage, str(work_root)), stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True, env=os.environ.copy(),
+    audio = engines.PIANO_AUDIO_MIX if is_solo else engines.PIANO_AUDIO_STEM
+    command = engines.cli_command(PIANO_STEM_TRANSCRIPTION_STAGE, str(work_root), "--audio", audio)
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=os.environ.copy(),
                           **hidden_window_options()) as engine:
         for line in engine.stdout:
             event = parse_line(line)
@@ -202,19 +307,19 @@ def run_piano(work_root: Path, stage: str, reporter: ProgressReporter) -> None:
         raise CodedError("pitch-engine-failed", exit_code=engine.returncode)
 
 
-def transcribe_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> None:
+def transcribe_job(work_root: Path, job: TrackJob, reporter: ProgressReporter, note_engine: NoteEngine) -> None:
     part_reporter = PartReporter(reporter, job.key)
     if job.is_piano:
-        run_piano(work_root, job.piano_stage, part_reporter)
+        run_piano(work_root, job.part.is_solo, part_reporter)
     else:
-        transcribe_track(work_root, job.key, job.part.instrument, part_reporter,
+        transcribe_track(work_root, job.key, job.part.instrument, part_reporter, note_engine=note_engine,
                          instrument_choice=job.part.instrument_choice)
 
 
-def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
+def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter, note_engine: NoteEngine) -> str:
     """Transcribes a part; returns empty if it went well or the error (already reported as its step's fail)."""
     try:
-        transcribe_job(work_root, job, reporter)
+        transcribe_job(work_root, job, reporter, note_engine)
     except CodedError as error:
         return str(error)
     except Exception as error:
@@ -226,25 +331,29 @@ def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter) -> str:
 
 def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool = False,
                       cpu_parallel_parts: int = CPU_PARALLEL_PARTS) -> dict[str, str]:
-    """Transcribes all the parts and returns the errors per part (empty if all went well)."""
+    """Transcribes the parts whose track is final (`select_ready_jobs`) and returns the errors per part (empty if all
+    went well). Without `is_redo`, a part whose notes are newer than its audio is skipped. The note engines run as
+    workers that live for the whole run (`EngineWorkers`): each model loads once, not once per part."""
     paths = WorkPaths(Path(work_root))
-    jobs = select_jobs(paths.root)
+    jobs = select_ready_jobs(paths)
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     reporter.plan(build_combined_plan(jobs))
     pending = []
     for job in jobs:
         reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument],
                          engine=job.engine)
-        if not is_redo and job_notes_file(paths, job).is_file():
+        if not is_redo and job_notes_file(paths, job).is_file() and not is_part_outdated(paths, manifest, job):
             for step, _ in job_steps(job):
                 reporter.skip(part_step(job.key, step))
             continue
         pending.append(job)
     errors: dict[str, str] = {}
-    with ThreadPoolExecutor(max_workers=max(1, cpu_parallel_parts)) as pool:
-        futures = {job.key: pool.submit(run_job, paths.root, job, reporter) for job in pending if not job.is_gpu}
+    with EngineWorkers() as workers, ThreadPoolExecutor(max_workers=max(1, cpu_parallel_parts)) as pool:
+        futures = {job.key: pool.submit(run_job, paths.root, job, reporter, workers.run)
+                   for job in pending if not job.is_gpu}
         for job in pending:
             if job.is_gpu:
-                errors[job.key] = run_job(paths.root, job, reporter)
+                errors[job.key] = run_job(paths.root, job, reporter, workers.run)
         for key, future in futures.items():
             errors[key] = future.result()
     return {key: error for key, error in errors.items() if error}

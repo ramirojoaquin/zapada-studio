@@ -633,7 +633,8 @@ class MainWindow(QMainWindow):
                                  fetch.before_start, title)
         request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
                                  is_video_wanted=pipeline.is_video_wanted(document),
-                                 is_lyrics_wanted=pipeline.is_lyrics_wanted(document))
+                                 is_lyrics_wanted=pipeline.is_lyrics_wanted(document),
+                                 is_others_separation_wanted=pipeline.is_others_separation_wanted(document))
         self.tasks.begin_import_session(request, title, root, job)
 
     def export_score(self, root: Path, extension: str) -> None:
@@ -725,6 +726,7 @@ class MainWindow(QMainWindow):
 
     def _ask_new_work(self, is_url: bool, source: str = "", focus_search: bool = False) -> None:
         dialog = NewWorkDialog(source, is_url, self)
+        dialog.offer_others_separation(self.settings.is_on_cpu, self.settings.is_others_separation_on_cpu)
         if focus_search and dialog.search_panel is not None:
             dialog.search_panel.search_edit.setFocus()
         if not run_dialog(dialog):

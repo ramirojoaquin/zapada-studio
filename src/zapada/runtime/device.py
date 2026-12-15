@@ -53,6 +53,9 @@ CUDA_API_BACKENDS = (CUDA, ROCM)
 MAX_CPU_THREADS = 8
 # Priority of a CPU AI process: it yields to the interface and the rest of the desktop.
 CPU_NICENESS = 10
+# Set by the job queue on the steps that run on the CPU beside the AI steps (spectrograms, chords, curation,
+# sections): the step lowers its own priority when it starts, so the interface and the GPU steps go first.
+LOW_PRIORITY_ENV = "ZAPADA_LOW_PRIORITY"
 GPU_QUERY_TIMEOUT_SECONDS = 3
 INTEL_PCI_VENDOR = "0x8086"
 BYTES_PER_MB = 1 << 20
@@ -340,3 +343,9 @@ def lower_priority() -> None:
         process.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     else:
         process.nice(process.nice() + CPU_NICENESS)
+
+
+def lower_priority_from_environment(environ: Mapping[str, str] | None = None) -> None:
+    """Lowers this process's priority when the job queue asked for it (LOW_PRIORITY_ENV)."""
+    if (os.environ if environ is None else environ).get(LOW_PRIORITY_ENV) == "1":
+        lower_priority()

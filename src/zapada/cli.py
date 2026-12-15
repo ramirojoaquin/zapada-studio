@@ -19,6 +19,7 @@ from pathlib import Path
 from zapada.runtime import (
     addons,
     data_folders,
+    device,
     engine_environment,
     engine_setup,
     engines,
@@ -83,13 +84,12 @@ EXPORT_MIX_OPTIONS = "[--fine F] [--original-audio] " + MIX_OPTIONS
 LONG_USAGE = 60
 
 COMMANDS: dict[str, Command] = {
-    "fetch": module_command("fetch <url|file> <work-folder> [--title T] [--force] [--audio-only] [--no-lyrics]",
+    "fetch": module_command("fetch <url|file> <work-folder> [--title T] [--force] [--audio-only] [--no-lyrics] "
+                            "[--others-on-demand]",
                             "Downloads the video and builds the all-intra proxy and audio.wav", "zapada.works.fetch"),
     "app": module_command("app", "Opens the desktop app (library, player, piano roll)", "zapada.app"),
-    "transcribe-audio": Command("transcribe-audio <work-folder>", "Audio to MIDI (Transkun, GPU)",
-                                engines.run_transkun),
-    "transcribe-piano-stem": Command("transcribe-piano-stem <work-folder>",
-                                     "Transkun on the separated piano track (GPU)",
+    "transcribe-piano-stem": Command("transcribe-piano-stem <work-folder> [--audio stem|mix]",
+                                     "Transkun on the separated piano track, or on the mix of a solo piano (GPU)",
                                      engines.run_transkun_piano_stem),
     "separate-stems": Command("separate-stems <work-folder>",
                               "Separates the instruments into Transcription/stems (GPU)",
@@ -237,6 +237,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         parser.print_help(sys.stderr)
         return EXIT_USAGE
     processes.exit_with_parent_from_environment()
+    device.lower_priority_from_environment()
     engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")

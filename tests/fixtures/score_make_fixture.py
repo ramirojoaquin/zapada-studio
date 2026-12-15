@@ -47,8 +47,8 @@ def main() -> None:
     (root / "score").mkdir(parents=True, exist_ok=True)
     (root / "analysis").mkdir(parents=True, exist_ok=True)
     notes = build_notes()
-    (root / "midi" / "audio.notes.json").write_text(
-        json.dumps({"version": 1, "source": "audio", "notes": notes, "pedal": []}, indent=1), encoding="utf-8")
+    (root / "midi" / "piano-stem.notes.json").write_text(
+        json.dumps({"version": 1, "source": "piano-stem", "notes": notes, "pedal": []}, indent=1), encoding="utf-8")
     beats = [warp(beat) for beat in range(BARS * 4 + 1)]
     (root / "analysis" / "beats.json").write_text(
         json.dumps({"version": 1, "beats": beats, "downbeats": beats[::4][:BARS]}), encoding="utf-8")

@@ -128,3 +128,25 @@ def test_every_control_fits_inside_the_dialog_at_a_narrow_width(dialog, width):
         top_left = control.mapTo(viewport, control.rect().topLeft())
         area = QRect(top_left, control.size())
         assert limit.contains(area), (control, area, limit)
+
+
+def test_splitting_other_at_import_is_chosen_only_for_the_processor(qtbot, settings, monkeypatch, dark_theme):
+    """With a graphics card every import splits "other" (the switch is on and disabled); on the processor it starts on
+    demand and a click on the switch makes the imports split it right away."""
+    monkeypatch.setattr(device, "has_gpu_driver", lambda version=None: True)
+    monkeypatch.delenv(device.DEVICE_ENV, raising=False)
+    window = SettingsDialog(settings)
+    qtbot.addWidget(window)
+    window.show()
+    assert window.others_switch.isChecked() and not window.others_switch.isEnabled()
+    click(window.device_choice.button(device.CPU))
+    assert window.others_switch.isEnabled() and not window.others_switch.isChecked()
+    click(window.others_switch)
+    assert window.others_switch.isChecked()
+    window.save()
+    assert settings.is_others_separation_on_cpu and settings.is_others_separation_at_import
+    click(window.others_switch)
+    window.save()
+    assert settings.is_on_cpu and not settings.is_others_separation_at_import
+    click(window.device_choice.button(device.AUTO))
+    assert window.others_switch.isChecked() and not window.others_switch.isEnabled()

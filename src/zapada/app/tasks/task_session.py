@@ -28,10 +28,8 @@ from zapada.app.tasks.jobs import (
 from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_row_label
 from zapada.app.ui.live_text import Text, resolve_text
-from zapada.audio.analyze_tracks import pending_tracks
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
-from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
 
 if TYPE_CHECKING:
@@ -58,6 +56,9 @@ class TaskRequest:
     on_finish: Callable[[], None] | None = None
     finishes_itself: bool = False
     stages: tuple[str, ...] = ()
+    # Steps that are not queued now but run once a step of the action brings them something to do
+    # (pipeline.FOLLOW_UP_TRIGGERS): a separation run by hand is followed by the notes of its tracks.
+    follow_up_stages: tuple[str, ...] = ()
 
 
 @dataclass
@@ -108,8 +109,11 @@ class TaskSession(QObject):
         self.on_finish: Callable[[], None] | None = None
         self.finishes_itself = False
         self.has_finished = False
-        # A step of this action added or rewrote separated tracks since its spectrogram step last listed them.
-        self.is_track_spectrogram_refresh_due = False
+        # Steps of this action whose inputs arrived in pieces (pipeline.FOLLOW_UP_TRIGGERS) and got a new piece since
+        # they last ran.
+        self.due_follow_ups: set[str] = set()
+        # Follow-ups that may join the action without a previous run in it (TaskRequest.follow_up_stages).
+        self.joining_follow_ups: set[str] = set()
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
@@ -121,6 +125,7 @@ class TaskSession(QObject):
         session.final_label = request.final_label
         session.on_finish = request.on_finish
         session.finishes_itself = request.finishes_itself
+        session.joining_follow_ups = set(request.follow_up_stages)
         return session
 
     def owns(self, job: Job) -> bool:
@@ -176,34 +181,49 @@ class TaskSession(QObject):
         group = self.queue.enqueue_group(REMAINING_STEPS_LABEL, self.root, requests)
         self._replace(stale, group.jobs)
 
-    def refresh_track_spectrograms(self, job: Job) -> None:
-        """Keeps the spectrograms of the separated tracks following the separation
-        (pipeline.TRACK_SPECTROGRAM_TRIGGERS): when a step of this action that adds or rewrites tracks ends, the
-        spectrogram step of the action runs again once it is not active, for the tracks still missing or outdated
-        (analyze-tracks computes only those). A queued run sees the new tracks when it starts, so it is not run twice;
-        the new run takes the place of the old one in the list, which keeps a single row."""
+    def refresh_follow_ups(self, job: Job) -> None:
+        """Keeps the steps whose inputs arrive in pieces following them (pipeline.FOLLOW_UP_TRIGGERS): when a step of
+        this action that brings a new piece ends well (a separation gives tracks and parts, separate-others the heads
+        the chords take out, the lyrics the words of the sections), the step that reads it runs again once it is not
+        active, if it has something to do (pipeline.needs_follow_up: the spectrograms and the notes compute only what
+        is missing or outdated). A queued run sees the new piece when it starts, so it is not run twice; the new run
+        takes the place of the old one in the list, which keeps a single row."""
         if not self.owns(job) or job.is_active:
             return
-        if job.stage in pipeline.TRACK_SPECTROGRAM_TRIGGERS and job.status == JobStatus.DONE:
-            self.is_track_spectrogram_refresh_due = True
-        analysis = next((other for other in reversed(self.jobs) if other.stage == TRACKS_ANALYSIS_STAGE), None)
-        if not self.is_track_spectrogram_refresh_due or analysis is None or analysis.is_active:
+        if job.status == JobStatus.DONE:
+            self.due_follow_ups.update(stage for stage, triggers in pipeline.FOLLOW_UP_TRIGGERS.items()
+                                       if job.stage in triggers)
+        for stage in [stage for stage in pipeline.FOLLOW_UP_TRIGGERS if stage in self.due_follow_ups]:
+            self._run_follow_up(stage)
+
+    def _run_follow_up(self, stage: str) -> None:
+        previous = next((other for other in reversed(self.jobs) if other.stage == stage), None)
+        if previous is None and stage not in self.joining_follow_ups:
             return
-        self.is_track_spectrogram_refresh_due = False
-        if analysis.status != JobStatus.DONE:
+        if previous is not None and previous.is_active:
+            return
+        self.due_follow_ups.discard(stage)
+        # A failed run is tried again with the new piece: the error of one part must not leave the parts of a later
+        # separation without notes. A cancelled one stays as the person left it.
+        if previous is not None and previous.status not in (JobStatus.DONE, JobStatus.FAILED):
             return
         try:
-            if not pending_tracks(WorkPaths(self.root)):
+            if not pipeline.needs_follow_up(WorkPaths(self.root), stage):
                 return
-            request = self.runner.request(self.root, TRACKS_ANALYSIS_STAGE)
+            request = self.runner.request(self.root, stage)
         except (OSError, ValueError, CodedError) as error:
-            logger.error("Could not queue the spectrograms of the new tracks of %s: %s", self.root, error)
+            logger.error("Could not queue %s again for the new results of %s: %s", stage, self.root, error)
             self.error = ErrorInfo.from_exception(error)
             self.changed.emit()
             return
-        old_group = self.queue.group_of(analysis)
+        old_group = self.queue.group_of(previous) if previous is not None else None
         group = self.queue.enqueue_group(old_group.label if old_group else REMAINING_STEPS_LABEL, self.root, [request])
-        self._replace([analysis], group.jobs)
+        if previous is None:
+            self.jobs.extend(group.jobs)
+            self.error = NO_ERROR
+            self.changed.emit()
+            return
+        self._replace([previous], group.jobs)
 
     def _replace(self, stale: list[Job], fresh: list[Job]) -> None:
         first = min(self.jobs.index(job) for job in stale)

@@ -94,23 +94,22 @@ def test_a_child_track_is_audible_above_the_silence_threshold(tmp_path, level, i
 
 # State and requirements of the steps.
 
-def test_a_recording_is_separated_and_its_notes_wait_for_the_whole_separation(tmp_path):
+def test_a_recording_is_separated_and_its_notes_wait_for_the_curation(tmp_path):
     paths = make_work(tmp_path)
     states = pipeline.derive_stage_states(paths)
     assert states["separate-stems"].status == StageStatus.MISSING
     assert states["transcribe-tracks"].status == StageStatus.MISSING
-    assert pipeline.missing_requirements("transcribe-tracks", states, set()) == [
-        "separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others"]
-    assert not pipeline.STAGES_BY_ID["transcribe-audio"].is_in_remaining
+    assert pipeline.missing_requirements("transcribe-tracks", states, set()) == ["curate-stems"]
 
 
-def test_a_work_with_the_notes_of_the_mix_and_no_separation_has_its_separation_pending(tmp_path):
+def test_a_work_with_old_notes_of_the_mix_and_no_separation_has_its_separation_pending(tmp_path):
     paths = make_work(tmp_path)
     paths.notes_file("audio").parent.mkdir(parents=True, exist_ok=True)
     paths.notes_file("audio").write_text("{}", encoding="utf-8")
     states = pipeline.derive_stage_states(paths)
     assert states["separate-stems"].status == StageStatus.MISSING
-    assert states["transcribe-audio"].status != StageStatus.NOT_APPLICABLE
+    assert states["transcribe-tracks"].status == StageStatus.MISSING
+    assert pipeline.score_source(paths) == ""
 
 
 def test_separation_is_not_applicable_to_midi_and_score_works(tmp_path):
@@ -124,47 +123,44 @@ def test_a_silent_piano_stem_is_not_transcribed(tmp_path):
     write_stems(paths, -70.0)
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_DISCARDED
-    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
-                                                      "transcribe-tracks"]
+    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums",
+                                                      "separate-others", "transcribe-tracks"]
 
 
-def test_several_tracks_read_their_notes_from_the_tracks_after_all_the_separation(tmp_path):
+def test_several_tracks_read_their_notes_from_the_tracks_as_they_are_separated(tmp_path):
     paths = make_work(tmp_path)
     write_stems(paths, -28.0)
-    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
-                                                      "transcribe-tracks"]
-    # The spectrograms of the separated tracks follow the separation steps; the score is made on demand.
+    assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums",
+                                                      "separate-others", "transcribe-tracks"]
+    # The longest separation ("other") takes its GPU turn first; the spectrograms and the notes start beside it with
+    # the tracks already final; the score is made on demand.
     assert pipeline.SEPARATION_STEPS == ("separate-stems", "curate-stems", "separate-vocals", "lyrics",
                                          "separate-drums", "separate-others", "analyze-tracks", "transcribe-tracks")
     assert pipeline.derive_stage_state(paths, "separate-stems").status == StageStatus.DONE
     assert pipeline.derive_stage_state(paths, "curate-stems").status == StageStatus.DONE
-    state = pipeline.derive_stage_state(paths, "transcribe-audio")
-    assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_NOTES_FROM_TRACKS
 
 
 def test_a_solo_piano_is_transcribed_from_the_mix_and_not_from_its_track(tmp_path):
     paths = make_work(tmp_path)
     write_stems(paths, -20.0, kept=("piano",))
-    state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
-    assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_SOLO_USES_MIX
-    assert pipeline.derive_stage_state(paths, "transcribe-audio").status == StageStatus.MISSING
+    # transcribe-tracks reads the mix for it (the piano notes, `--audio mix`).
     assert pipeline.steps_after_separation(paths) == ["transcribe-tracks"]
-    assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("audio")]
+    assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("piano-stem")]
 
 
 # Source of the notes.
 
-def test_the_separated_piano_is_the_preferred_note_source(tmp_path):
+def test_the_piano_notes_are_the_preferred_note_source(tmp_path):
     paths = make_work(tmp_path)
-    for source in ("audio", "piano-stem"):
+    for source in ("midi", "piano-stem"):
         paths.notes_file(source).parent.mkdir(parents=True, exist_ok=True)
         paths.notes_file(source).write_text("{}", encoding="utf-8")
     assert pipeline.score_source(paths) == "piano-stem"
     paths.notes_file("piano-stem").unlink()
-    assert pipeline.score_source(paths) == "audio"
+    assert pipeline.score_source(paths) == "midi"
 
 
-def test_the_score_needs_one_of_the_two_transcriptions(tmp_path):
+def test_the_score_needs_the_transcription_of_the_tracks(tmp_path):
     paths = make_work(tmp_path)
     assert pipeline.missing_requirements("score", pipeline.derive_stage_states(paths), set()) != []
     write_stems(paths, -28.0)

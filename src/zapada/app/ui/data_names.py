@@ -266,7 +266,6 @@ def track_name(track: str) -> str:
 
 NOTE_SOURCE_NAMES = {
     "piano-stem": QT_TRANSLATE_NOOP("DataNames", "Separated piano"),
-    "audio": QT_TRANSLATE_NOOP("DataNames", "Audio"),
     "notation": QT_TRANSLATE_NOOP("DataNames", "Score (notation)"),
     "omr": QT_TRANSLATE_NOOP("DataNames", "Score (OMR)"),
     "midi": QT_TRANSLATE_NOOP("DataNames", "MIDI file"),
@@ -274,7 +273,7 @@ NOTE_SOURCE_NAMES = {
 
 
 def note_source_name(source: str) -> str:
-    """The name of a note source (separated piano, audio, score, MIDI) in the current language; a separated track
+    """The name of a note source (separated piano, score, MIDI) in the current language; a separated track
     uses the name from `track_name`. Never the raw identifier."""
     if source in NOTE_SOURCE_NAMES:
         return _translate(NOTE_SOURCE_NAMES[source])

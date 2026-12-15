@@ -8,7 +8,6 @@ from enum import Enum
 FETCH_STAGE = "fetch"
 SEPARATE_STEMS_STAGE = "separate-stems"
 CURATE_STEMS_STAGE = "curate-stems"
-TRANSCRIBE_AUDIO_STAGE = "transcribe-audio"
 ANALYZE_STAGE = "analyze"
 SEPARATE_VOCALS_STAGE = "separate-vocals"
 LYRICS_STAGE = "lyrics"

@@ -44,10 +44,10 @@ def test_a_work_without_stems_has_one_mix_part(tmp_path):
     paths.midi_dir.mkdir(parents=True)
     paths.audio_file.write_bytes(b"")
     [part] = available_parts(tmp_path)
-    assert (part.track, part.instrument, part.stage, part.notes_source) == (MIX_PART, "piano", "transcribe-audio",
-                                                                             "audio")
-    assert not part.has_notes and part.can_transcribe
-    paths.notes_file("audio").write_text("{}", encoding="utf-8")
+    assert (part.track, part.instrument, part.stage, part.notes_source) == (MIX_PART, "piano", "", "piano-stem")
+    # A recording is transcribed track by track: its notes wait for the separation.
+    assert not part.has_notes and not part.can_transcribe and part.reason == "work-not-separated"
+    paths.notes_file("piano-stem").write_text("{}", encoding="utf-8")
     assert available_parts(tmp_path)[0].has_notes
 
 
@@ -118,10 +118,11 @@ def make_curated_work(root: Path, levels: dict[str, float], children: dict[str, 
 def test_a_single_track_with_sound_is_the_solo_part_and_a_solo_piano_reads_the_mix(tmp_path):
     paths = make_curated_work(tmp_path, {"piano": 0.0})
     [part] = available_parts(tmp_path)
-    assert (part.track, part.is_solo, part.stage, part.notes_source) == ("piano", True, "transcribe-audio", "audio")
+    assert (part.track, part.is_solo, part.stage, part.notes_source) == ("piano", True, "transcribe-piano-stem",
+                                                                          "piano-stem")
     assert not part.has_notes
     paths.midi_dir.mkdir(parents=True)
-    paths.notes_file("audio").write_text("{}", encoding="utf-8")
+    paths.notes_file("piano-stem").write_text("{}", encoding="utf-8")
     assert available_parts(tmp_path)[0].has_notes and find_solo_part(tmp_path).track == "piano"
 
 

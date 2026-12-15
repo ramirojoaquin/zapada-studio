@@ -53,12 +53,12 @@ from zapada.works.work import (
     ANALYSIS_DIR_NAME,
     AUDIO_FILE_NAME,
     BEATS_FILE_NAME,
+    NOTE_SOURCE_ORDER,
     TRANSCRIPTION_DIR_NAME,
     WORK_FILE_NAME,
     WorkPaths,
 )
 
-SOURCE_ORDER = ("piano-stem", "audio", "midi")
 PARTS_VERSION = 1
 PLAN = (PlannedStep("read-notes", 1), PlannedStep("tempo-map", 10), PlannedStep("quantize", 1),
         PlannedStep("build-score", 3), PlannedStep("write-musicxml", 1), PlannedStep("engrave", 6))
@@ -73,7 +73,7 @@ SOURCE_DESCRIPTIONS = {
 
 
 def find_source(transcription_dir: Path, requested: str | None) -> str:
-    candidates = (requested,) if requested else SOURCE_ORDER
+    candidates = (requested,) if requested else NOTE_SOURCE_ORDER
     for source in candidates:
         if (transcription_dir / "midi" / f"{source}.notes.json").is_file():
             return source
@@ -157,8 +157,8 @@ def output_name(transcription_dir: Path, requested: str | None) -> str:
     or the piano one if the work only has band tracks."""
     if requested:
         return find_source(transcription_dir, requested)
-    return next((source for source in SOURCE_ORDER if (transcription_dir / "midi" / f"{source}.notes.json").is_file()),
-                SOURCE_ORDER[0])
+    return next((source for source in NOTE_SOURCE_ORDER
+                 if (transcription_dir / "midi" / f"{source}.notes.json").is_file()), NOTE_SOURCE_ORDER[0])
 
 
 def parts_for(work_root: Path, name: str, requested: str | None) -> list[ScorePart]:
@@ -248,7 +248,7 @@ def parse_arguments(argv: list[str] | None = None) -> tuple[argparse.Namespace, 
     folder, so options and positionals may come in any order."""
     parser = argparse.ArgumentParser(prog="score", description="notes.json to a score draft (MusicXML and PDF)")
     parser.add_argument("work_dir", type=Path, help="Work folder (with Transcription/) or the Transcription folder")
-    parser.add_argument("source", nargs="?", help="Source: audio or midi (by default the first one that exists)")
+    parser.add_argument("source", nargs="?", help="Source: piano-stem or midi (by default the first one that exists)")
     defaults = DraftLabels()
     parser.add_argument("--composer", default=defaults.composer, help="Composer line of the draft")
     parser.add_argument("--right-hand", default=defaults.right_hand,

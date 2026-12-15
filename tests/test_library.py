@@ -13,7 +13,7 @@ def create_library_work(base: Path, name: str, title: str, with_notes: bool = Fa
     paths = create_work(base / name, title=title, duration=61.0)
     paths.midi_dir.mkdir(parents=True)
     if with_notes:
-        paths.notes_file("audio").write_text("{}")
+        paths.notes_file("piano-stem").write_text("{}")
     return paths.root
 
 
@@ -25,7 +25,7 @@ def test_find_works_joins_projects_and_quick_works(tmp_path):
     works = library.find_works(projects_dir, quick_dir)
     assert {work.title for work in works} == {"Work A", "Quick"}
     by_title = {work.title: work for work in works}
-    assert by_title["Work A"].sources == ("audio",)
+    assert by_title["Work A"].sources == ("piano-stem",)
     assert by_title["Work A"].is_quick is False
     assert by_title["Quick"].is_quick is True
 

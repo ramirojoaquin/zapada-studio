@@ -35,7 +35,7 @@ def make_work(root: Path) -> Path:
     transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 70.0}), encoding="utf-8")
-    for name, notes in (("audio", AUDIO_NOTES), ("omr", OMR_NOTES)):
+    for name, notes in (("piano-stem", AUDIO_NOTES), ("omr", OMR_NOTES)):
         (transcription / "midi" / f"{name}.notes.json").write_text(
             json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
     return root
@@ -56,9 +56,9 @@ def open_audio(qtbot, view, tmp_path) -> Path:
     root = make_work(tmp_path / "work")
     view.open_work(root)
     wait_for_notes(qtbot, view)
-    choose(view.source_combo, "audio")
-    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Audio" and not view.statistics_bar.shows_message(),
-                    timeout=15000)
+    choose(view.source_combo, "piano-stem")
+    qtbot.waitUntil(lambda: texts(view.statistics_bar)["source"] == "Separated piano"
+                    and not view.statistics_bar.shows_message(), timeout=15000)
     return root
 
 
@@ -75,7 +75,7 @@ def test_note_names():
 def test_compute_statistics_counts_by_hand_range_and_duration():
     arrays = (np.array([1.0, 2.0, 3.0]), np.array([2.0, 5.0, 4.0]), np.array([40, 90, 60]),
               np.array([HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN]))
-    statistics = compute_statistics("audio", QColor("red"), *arrays)
+    statistics = compute_statistics("piano-stem", QColor("red"), *arrays)
     assert (statistics.total, statistics.left, statistics.right, statistics.unassigned) == (3, 1, 1, 1)
     assert (statistics.lowest_pitch, statistics.highest_pitch, statistics.duration) == (40, 90, 4.0)
     empty = compute_statistics("x", QColor("red"), *(np.array([]),) * 4)
@@ -86,7 +86,7 @@ def test_the_bar_shows_counts_hands_range_and_duration(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
     bar = view.statistics_bar
     assert not bar.shows_message()
-    assert texts(bar) == {"source": "Audio", "total": "6 notes", "left": "Left 2", "right": "Right 4",
+    assert texts(bar) == {"source": "Separated piano", "total": "6 notes", "left": "Left 2", "right": "Right 4",
                           "range": "A1 to C7", "duration": "1:05"}
     assert not bar.primary.unassigned.isVisibleTo(bar)
 
@@ -94,7 +94,7 @@ def test_the_bar_shows_counts_hands_range_and_duration(qtbot, view, tmp_path):
 def test_a_single_note_uses_the_singular(qtbot):
     bar = NotesStatisticsBar()
     qtbot.addWidget(bar)
-    bar.set_statistics([compute_statistics("audio", QColor("red"), np.array([0.0]), np.array([1.0]),
+    bar.set_statistics([compute_statistics("piano-stem", QColor("red"), np.array([0.0]), np.array([1.0]),
                                            np.array([60]), np.array([HAND_RIGHT]))])
     assert bar.primary.total.label.text() == "1 note"
 
@@ -106,18 +106,18 @@ def test_the_bar_updates_when_the_source_changes_and_when_comparing(qtbot, view,
     assert texts(view.statistics_bar)["total"] == "2 notes"
     assert texts(view.statistics_bar)["range"] == "A1 to A2"
     view.compare_check.setChecked(True)
-    choose(view.compare_combo, "audio")
+    choose(view.compare_combo, "piano-stem")
     bar = view.statistics_bar
     qtbot.waitUntil(lambda: bar.secondary.isVisibleTo(bar) and bar.secondary.total.label.text() == "6 notes",
                     timeout=15000)
-    assert bar.secondary.source.label.text() == "Audio"
+    assert bar.secondary.source.label.text() == "Separated piano"
     view.compare_check.setChecked(False)
     qtbot.waitUntil(lambda: not bar.secondary.isVisibleTo(bar), timeout=15000)
 
 
 def test_refresh_statistics_recomputes_with_the_current_hands(qtbot, view, tmp_path):
     open_audio(qtbot, view, tmp_path)
-    view._note_cache["audio"].index.hands[:] = HAND_RIGHT
+    view._note_cache["piano-stem"].index.hands[:] = HAND_RIGHT
     view.refresh_statistics()
     assert texts(view.statistics_bar)["left"] == "Left 0"
     assert texts(view.statistics_bar)["right"] == "Right 6"
@@ -200,7 +200,7 @@ def test_note_source_name_never_shows_the_raw_identifier():
     install_language("es")
     try:
         assert note_source_name("piano-stem") != "piano-stem"
-        assert note_source_name("audio") != "audio"
+        assert note_source_name("midi") != "midi"
         assert note_source_name("omr") != "omr"
     finally:
         install_language("en")
@@ -211,6 +211,6 @@ def test_the_source_combos_show_names_and_keep_the_identifier(qtbot, view, tmp_p
     open_audio(qtbot, view, tmp_path)
     names = [view.source_combo.itemText(index) for index in range(view.source_combo.count())]
     ids = [view.source_combo.itemData(index) for index in range(view.source_combo.count())]
-    assert ids == ["audio", "omr"]
-    assert names == ["Audio", "Score (OMR)"]
-    assert all(source not in names for source in ids if source != "audio")
+    assert ids == ["piano-stem", "omr"]
+    assert names == ["Separated piano", "Score (OMR)"]
+    assert all(source not in names for source in ids if source != "piano-stem")

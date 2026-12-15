@@ -116,7 +116,8 @@ def wait_for_idle(qtbot, queue: JobQueue) -> None:
 
 def enqueue_neighbor(queue: JobQueue, tmp_path: Path):
     """An AI step that holds the GPU until the test releases it."""
-    return queue.enqueue("Transcribe", ["transcribe-audio", str(tmp_path / "a")], tmp_path / "a", "transcribe-audio")
+    return queue.enqueue("Transcribe", ["transcribe-piano-stem", str(tmp_path / "a")], tmp_path / "a",
+                         "transcribe-piano-stem")
 
 
 def enqueue_others(queue: JobQueue, tmp_path: Path):
@@ -294,7 +295,7 @@ def test_a_step_that_ends_well_leaves_its_peak_in_what_was_learned(qtbot, monkey
     release_the_neighbor(qtbot, tmp_path, lambda: job.peak_vram_mb > 0)
     wait_for_idle(qtbot, queue)
     qtbot.waitUntil(lambda: bool(recorded), timeout=5000)
-    assert recorded[0][0] == "transcribe-audio" and recorded[0][1] == 1000 and recorded[0][3] == 180.0
+    assert recorded[0][0] == "transcribe-piano-stem" and recorded[0][1] == 1000 and recorded[0][3] == 180.0
 
 
 def test_a_gpu_step_out_of_ram_waits_and_runs_lighter_but_never_moves_to_the_cpu(qtbot, monkeypatch, tmp_path):

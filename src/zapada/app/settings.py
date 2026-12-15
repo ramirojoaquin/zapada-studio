@@ -21,6 +21,7 @@ from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT,
 SOURCE_CHOICES = ("auto", *tuple(library.NOTE_SOURCES))
 FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 UPDATE_MODE_KEY = "updates/mode"
+OTHERS_SEPARATION_ON_CPU_KEY = "processing/others_separation_on_cpu"
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
     "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video keys"),
@@ -154,6 +155,22 @@ class AppSettings:
     def is_on_cpu(self) -> bool:
         """Whether the engines will run on the processor: no GPU the installed engine can use, or "CPU only"."""
         return device.resolves_to_cpu(device.merge_preference(self.transcription_device), device.has_gpu_driver())
+
+    @property
+    def is_others_separation_on_cpu(self) -> bool:
+        """The person's choice for imports on the processor: split "other" right away (true) or leave it on demand
+        (false, the default: on the processor it is the longest step)."""
+        return self._flag(OTHERS_SEPARATION_ON_CPU_KEY)
+
+    @is_others_separation_on_cpu.setter
+    def is_others_separation_on_cpu(self, value: bool) -> None:
+        self._set_flag(OTHERS_SEPARATION_ON_CPU_KEY, value)
+
+    @property
+    def is_others_separation_at_import(self) -> bool:
+        """Whether an import splits "other" into its instruments right away: always with a GPU, and on the processor
+        as the person chose (`is_others_separation_on_cpu`)."""
+        return not self.is_on_cpu or self.is_others_separation_on_cpu
 
     @property
     def separation_quality(self) -> str:

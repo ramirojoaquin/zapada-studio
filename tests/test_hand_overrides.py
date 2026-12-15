@@ -50,28 +50,28 @@ def test_vanished_notes_are_kept_and_do_not_break():
 
 
 def test_save_and_read(tmp_path: Path):
-    notes_path = tmp_path / "audio.notes.json"
-    write_notes_file(notes_path, "audio", [note(60, 1.25)], [])
+    notes_path = tmp_path / "piano-stem.notes.json"
+    write_notes_file(notes_path, "piano-stem", [note(60, 1.25)], [])
     overrides = HandOverrideSet([HandOverride(60, 1.25, "L")])
     save_hand_overrides(notes_path, overrides, overrides.apply([note(60, 1.25)]))
-    assert hands_file_for(notes_path).name == "audio.hands.json"
+    assert hands_file_for(notes_path).name == "piano-stem.hands.json"
     assert read_hand_overrides(hands_file_for(notes_path)).entries() == [HandOverride(60, 1.25, "L")]
     save_hand_overrides(notes_path, HandOverrideSet(), [note(60, 1.25)])
     assert not hands_file_for(notes_path).exists()
 
 
 def test_the_read_source_brings_the_corrected_hands(tmp_path: Path):
-    notes_path = tmp_path / "audio.notes.json"
-    write_notes_file(notes_path, "audio", [note(60, 1.0), note(72, 2.0)], [])
+    notes_path = tmp_path / "piano-stem.notes.json"
+    write_notes_file(notes_path, "piano-stem", [note(60, 1.0), note(72, 2.0)], [])
     save_hand_overrides(notes_path, HandOverrideSet([HandOverride(72, 2.0, "L")]), [])
-    data = read_note_source("audio", notes_path, tmp_path / "none.tempo.json")
+    data = read_note_source("piano-stem", notes_path, tmp_path / "none.tempo.json")
     assert list(data.arrays.hands) == [1, 2]
     assert len(data.overrides) == 1
 
 
 def test_export_to_midi_uses_the_corrected_hands(tmp_path: Path):
-    notes_path = tmp_path / "audio.notes.json"
-    write_notes_file(notes_path, "audio", [note(60, 1.0), note(72, 2.0)], [])
+    notes_path = tmp_path / "piano-stem.notes.json"
+    write_notes_file(notes_path, "piano-stem", [note(60, 1.0), note(72, 2.0)], [])
     save_hand_overrides(notes_path, HandOverrideSet([HandOverride(72, 2.0, "L")]), [])
     convert_notes_file_to_midi(notes_path, tmp_path / "out.mid")
     notes, _ = read_midi_file(tmp_path / "out.mid")
@@ -79,10 +79,10 @@ def test_export_to_midi_uses_the_corrected_hands(tmp_path: Path):
 
 
 def test_save_rewrites_the_mid_without_changing_its_date(tmp_path: Path):
-    notes_path = tmp_path / "audio.notes.json"
-    midi_path = tmp_path / "audio.mid"
+    notes_path = tmp_path / "piano-stem.notes.json"
+    midi_path = tmp_path / "piano-stem.mid"
     notes = [note(60, 1.0), note(72, 2.0)]
-    write_notes_file(notes_path, "audio", notes, [])
+    write_notes_file(notes_path, "piano-stem", notes, [])
     write_midi_file(midi_path, notes, [])
     os.utime(midi_path, ns=(10**18, 10**18))
     overrides = HandOverrideSet([HandOverride(72, 2.0, "L")])

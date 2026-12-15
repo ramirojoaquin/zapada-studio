@@ -10,6 +10,7 @@ from pathlib import PureWindowsPath
 import pytest
 from mix_work import make_mix_work, write_tone
 
+from zapada import formats
 from zapada.audio.analyze_tracks import analyze_tracks, prune_track_spectrograms
 from zapada.audio.track_spectrogram import track_spectrogram_dir
 from zapada.progress import ProgressReporter
@@ -36,25 +37,23 @@ def imported_work(root) -> WorkPaths:
 
 def test_states_done_missing_outdated_and_not_applicable(tmp_path):
     paths = imported_work(tmp_path)
-    write_file(paths.notes_file("audio"), "{}", 2000)
-    write_file(paths.midi_file("audio"), "MThd", 2000)
+    write_file(paths.notes_file("piano-stem"), "{}", 2000)
+    write_file(paths.midi_file("piano-stem"), "MThd", 2000)
     write_file(paths.analysis_dir / "cqt.json", "{}", 500)
+    write_file(paths.beats_file, "{}", 2000)
     states = pipeline.derive_stage_states(paths)
     assert states["fetch"].status == StageStatus.DONE
-    assert states["transcribe-audio"].status == StageStatus.DONE
-    assert states["transcribe-audio"].produced_at == datetime.fromtimestamp(2000)
+    assert states["beats"].status == StageStatus.DONE
+    assert states["beats"].produced_at == datetime.fromtimestamp(2000)
     assert states["analyze"].status == StageStatus.OUTDATED
     assert states["analyze"].newer_input == paths.audio_file
     assert states["score"].status == StageStatus.MISSING
-    assert states["score"].note_source == "audio"
+    assert states["score"].note_source == "piano-stem"
 
 
 def test_an_empty_work_only_has_fetch_to_do(tmp_path):
     states = pipeline.derive_stage_states(WorkPaths(tmp_path))
-    # Its notes will come from the separated tracks: the mix is only transcribed for a solo piano.
-    assert states["transcribe-audio"].status == StageStatus.NOT_APPLICABLE
-    assert states["transcribe-audio"].reason == pipeline.REASON_NOTES_FROM_TRACKS
-    assert all(state.status == StageStatus.MISSING for stage, state in states.items() if stage != "transcribe-audio")
+    assert all(state.status == StageStatus.MISSING for state in states.values())
     plan = pipeline.plan_remaining(states, set())
     assert plan.steps == []
     assert plan.blocked["separate-stems"] == ["fetch"]
@@ -92,19 +91,19 @@ def test_redo_says_what_is_backed_up_and_what_is_not(tmp_path):
     impact = pipeline.redo_impact(paths, "fetch")
     assert impact.backed_up == (paths.work_file,)
     assert set(impact.replaced_without_backup) == {paths.video_dir / "original.mkv", paths.audio_file}
-    write_file(paths.notes_file("audio"), "{}")
-    assert pipeline.redo_impact(paths, "transcribe-audio").backed_up == (paths.notes_file("audio"),)
+    write_file(paths.notes_file("piano-stem"), "{}")
+    assert pipeline.redo_impact(paths, "transcribe-piano-stem").backed_up == (paths.notes_file("piano-stem"),)
 
 
 def test_the_backup_keeps_the_relative_paths(tmp_path):
     paths = imported_work(tmp_path)
-    write_file(paths.notes_file("audio"), "old notes")
-    write_file(paths.midi_file("audio"), "MThd stale")
-    destination = pipeline.backup_outputs(paths, "transcribe-audio", datetime(2026, 11, 27, 14, 32, 5))
-    assert destination == paths.transcription_dir / "backups" / "20261127-143205-transcribe-audio"
-    duplicate = destination / paths.notes_file("audio").relative_to(paths.root)
+    write_file(paths.notes_file("piano-stem"), "old notes")
+    write_file(paths.midi_file("piano-stem"), "MThd stale")
+    destination = pipeline.backup_outputs(paths, "transcribe-piano-stem", datetime(2026, 11, 27, 14, 32, 5))
+    assert destination == paths.transcription_dir / "backups" / "20261127-143205-transcribe-piano-stem"
+    duplicate = destination / paths.notes_file("piano-stem").relative_to(paths.root)
     assert duplicate.read_text() == "old notes"
-    assert (destination / paths.midi_file("audio").relative_to(paths.root)).read_text() == "MThd stale"
+    assert (destination / paths.midi_file("piano-stem").relative_to(paths.root)).read_text() == "MThd stale"
     assert pipeline.backup_outputs(paths, "score") is None
 
 
@@ -207,22 +206,26 @@ def test_a_windows_file_uri_keeps_its_drive_or_share(monkeypatch, uri, expected)
     assert path == PureWindowsPath(expected) and path.is_absolute()
 
 
-def test_chords_wait_for_the_whole_separation_and_follow_its_curated_tracks(tmp_path):
-    assert set(pipeline.SEPARATION_STAGES) <= pipeline.prerequisite_stages("chords")
-    order = [stage.id for stage in pipeline.STAGES]
-    assert order.index("chords") > max(order.index(stage) for stage in pipeline.SEPARATION_STAGES)
+def test_chords_wait_only_for_the_curation_and_follow_its_curated_tracks(tmp_path):
+    """The chords start once the curation says which tracks stayed, not after the whole separation; when
+    separate-others later saves the heads of "other" (curation.json) they are outdated and run again."""
+    assert pipeline.prerequisite_stages("chords") == {"fetch", "separate-stems", "curate-stems"}
+    assert pipeline.FOLLOW_UP_TRIGGERS["chords"] == ("separate-others",)
     paths = imported_work(tmp_path)
     plan = pipeline.plan_remaining(pipeline.derive_stage_states(paths), set())
-    assert plan.steps.index("chords") > plan.steps.index("separate-others")
-    assert pipeline.missing_requirements("chords", pipeline.derive_stage_states(paths), set()) == list(
-        pipeline.SEPARATION_STAGES)
+    assert plan.steps.index("chords") > plan.steps.index("curate-stems")
+    assert "separate-others" not in pipeline.missing_requirements("chords", pipeline.derive_stage_states(paths), set())
     write_file(paths.chords_file, "{}", 3000)
     write_file(paths.stem_file("piano"), "x", 4000)
     write_file(paths.stem_file("drums"), "x", 5000)
     state = pipeline.derive_stage_states(paths)["chords"]
     assert state.status == StageStatus.OUTDATED and state.newer_input == paths.stem_file("piano")
+    assert pipeline.needs_follow_up(paths, "chords")
     write_file(paths.stem_file("piano"), "x", 1000)
     assert pipeline.derive_stage_states(paths)["chords"].status == StageStatus.DONE
+    assert not pipeline.needs_follow_up(paths, "chords")
+    write_file(paths.curation_file, "{}", 6000)
+    assert pipeline.derive_stage_states(paths)["chords"].newer_input == paths.curation_file
 
 
 def test_the_spectrograms_of_the_tracks_are_a_step_after_the_separation(tmp_path):
@@ -266,7 +269,7 @@ def test_redoing_the_spectrograms_backs_nothing_up_and_a_discarded_track_loses_i
 
 def test_the_track_spectrograms_wait_for_the_curation_and_follow_the_separation():
     analysis = pipeline.STAGES_BY_ID["analyze-tracks"]
-    assert analysis.requires == ("curate-stems",) and not analysis.requires_any
+    assert analysis.requires == ("curate-stems",)
     order = [stage.id for stage in pipeline.STAGES]
     assert order.index("analyze-tracks") > max(order.index(stage) for stage in pipeline.SEPARATION_STAGES)
     assert order.index("analyze-tracks") < order.index("transcribe-tracks")
@@ -305,3 +308,18 @@ def test_redoing_complete_track_spectrograms_forces_every_track(tmp_path):
     assert pipeline.stage_arguments("analyze-tracks", paths, document, True) == [
         "analyze-tracks", str(paths.root), "--force"]
     assert pipeline.stage_arguments("analyze-tracks", paths, document, False) == ["analyze-tracks", str(paths.root)]
+
+
+def test_the_sections_follow_the_lyrics_unless_corrected_by_hand(tmp_path):
+    """The sections read the words of the lyrics to name the parts: the lyrics, which arrive after the chords, make
+    them run again, but sections the person corrected are never replaced by themselves."""
+    assert pipeline.FOLLOW_UP_TRIGGERS["structure"] == ("lyrics", "chords")
+    paths = imported_work(tmp_path)
+    write_file(paths.chords_file, "{}", 2000)
+    structure = {"version": formats.STRUCTURE_VERSION, "sections": []}
+    write_file(paths.structure_file, json.dumps(structure), 3000)
+    assert not pipeline.needs_follow_up(paths, "structure")
+    write_file(paths.lyrics_file, "{}", 4000)
+    assert pipeline.needs_follow_up(paths, "structure")
+    write_file(paths.structure_file, json.dumps({**structure, "is_edited": True}), 3000)
+    assert not pipeline.needs_follow_up(paths, "structure")

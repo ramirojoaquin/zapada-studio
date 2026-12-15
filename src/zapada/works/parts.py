@@ -3,13 +3,14 @@ notes and whether they can be transcribed.
 
 A part is a separated track that can be shown with notes. Rules:
 
-- Without separation, the work has a single part, `mix` (piano over the mix, stage transcribe-audio).
+- Without separation, the work has a single part, `mix`, with the notes its file brought (a MIDI or a score) and no
+  step of its own: a recording is transcribed from its separated tracks, so it waits for the separation.
 - The separated piano uses its own stage (transcribe-piano-stem, source piano-stem).
 - Solo instrument (`solo_part`): when, after the separation, a single part has real sound, the work is of that
   instrument alone and the part is transcribed from the original mix, not from its separated track (measured in
-  docs/app.md, "Solo instrument": the mix gives the same notes or better). The piano alone is the `audio` source of
-  the mix (stage transcribe-audio, Transkun as always); any other part with pitch keeps its track name and its stage,
-  which read `audio.wav` (`Part.is_solo`). The drum kit alone keeps its 6 DrumSep pieces: its hits need them.
+  docs/app.md, "Solo instrument": the mix gives the same notes or better). Every part keeps its track name, its stage
+  and its notes source (the piano, `piano-stem`); its step reads `audio.wav` instead of the track (`Part.is_solo`).
+  The drum kit alone keeps its 6 DrumSep pieces: its hits need them.
 - Vocals show as their children (`lead_vocals`, `backing_vocals`) when they exist; otherwise as `vocals`.
 - The drum kit is a single part, `drums`, even when separated into 6 tracks: its hits come from all of them together,
   and without those tracks it cannot be transcribed (`drums-not-separated`).
@@ -47,8 +48,8 @@ from zapada.transcription.track_notes import (
     track_notes_file,
     track_source,
 )
-from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE, TRANSCRIBE_AUDIO_STAGE
-from zapada.works.work import MIX_NOTES_SOURCE, NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
+from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
 
 MIX_PART = "mix"
 PIANO_INSTRUMENT = "piano"
@@ -69,6 +70,7 @@ REASON_DRUMS_NOT_SEPARATED = "drums-not-separated"
 REASON_TRACK_MISSING = "track-missing"
 REASON_LINE = "track-is-line"
 REASON_AUDIO_MISSING = "audio-missing"
+REASON_NOT_SEPARATED = "work-not-separated"
 GENERIC_FAMILY = "generic"
 # Solo instrument (see the module): besides a single part with sound, a part counts as the only one when its
 # separated track carries almost the whole mix (at least SOLO_DOMINANT_MIN_DB relative to it) and every other part
@@ -108,11 +110,12 @@ class Part:
 
 
 def mix_part(paths: WorkPaths) -> Part:
-    """The only part of a work without separation: the best notes there are of the mix."""
-    source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), MIX_NOTES_SOURCE)
+    """The only part of a work without separation: the notes its file brought (a MIDI or a score). No step transcribes
+    it: a recording gets its notes once it is separated (`work-not-separated`)."""
+    source = next((source for source in NOTE_SOURCE_ORDER if paths.notes_file(source).is_file()), NOTE_SOURCE_ORDER[0])
     return Part(track=MIX_PART, suggested_instrument=PIANO_INSTRUMENT, instrument=PIANO_INSTRUMENT, notes_source=source,
                 has_notes=paths.notes_file(source).is_file(),
-                reason="" if paths.audio_file.is_file() else REASON_AUDIO_MISSING, stage=TRANSCRIBE_AUDIO_STAGE)
+                reason=REASON_NOT_SEPARATED if paths.audio_file.is_file() else REASON_AUDIO_MISSING, stage="")
 
 
 def listed_tracks(manifest: stems.StemsManifest, curation: StemCuration | None = None) -> list[str]:
@@ -205,7 +208,7 @@ def available_parts(work_root: Path) -> list[Part]:
         parts = parts[:after] + units + parts[after:]
     parts = with_lines(paths, parts, transcribed)
     solo = solo_part(parts, curation)
-    return [as_solo(paths, part) if part is solo else part for part in parts]
+    return [as_solo(part) if part is solo else part for part in parts]
 
 
 def mix_stem_of(track: str) -> str:
@@ -244,13 +247,10 @@ def solo_part(parts: list[Part], curation: StemCuration | None) -> Part | None:
     return dominant[0]
 
 
-def as_solo(paths: WorkPaths, part: Part) -> Part:
-    """The solo part, read from the mix: the piano becomes the `audio` source of transcribe-audio (Transkun over the
-    mix); another part keeps its track and stage, which read audio.wav because of `is_solo`."""
-    if part.track != stems.PIANO_STEM:
-        return replace(part, is_solo=True)
-    return replace(part, notes_source=MIX_NOTES_SOURCE, has_notes=paths.notes_file(MIX_NOTES_SOURCE).is_file(),
-                   stage=TRANSCRIBE_AUDIO_STAGE, is_solo=True)
+def as_solo(part: Part) -> Part:
+    """The solo part: it keeps its track, stage and notes source, and its step reads audio.wav because of
+    `is_solo`."""
+    return replace(part, is_solo=True)
 
 
 def find_solo_part(work_root: Path) -> Part | None:

@@ -1,11 +1,12 @@
 """Export the MIDI of all of a work's parts: a type 1 file with one track per part that has notes, plus the
-tempo track and the markers.
+tempo track and the markers. The tempo follows the detected beats (`analysis/beats.json`, the beat map the metronome
+uses), so every beat of the song falls on a quarter note of the MIDI.
 """
 from __future__ import annotations
 
 import json
 import statistics
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
@@ -15,6 +16,7 @@ import mido
 from zapada.audio.track_tree import TrackNode, build_track_tree
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
+from zapada.score.beat_map import read_work_beat_map
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.transcription.notes_io import (
@@ -28,11 +30,14 @@ from zapada.transcription.notes_io import (
     seconds_to_ticks,
 )
 from zapada.transcription.track_notes import DRUM_TRACK
+from zapada.works.markers import read_markers_file
 from zapada.works.parts import Part, available_parts
 from zapada.works.work import WorkPaths
 
 MIN_BEATS_PER_MINUTE = 30.0
 MAX_BEATS_PER_MINUTE = 300.0
+MICROSECONDS_PER_SECOND = 1_000_000
+MICROSECONDS_PER_MINUTE = 60 * MICROSECONDS_PER_SECOND
 
 
 class ExportError(CodedError):
@@ -102,8 +107,8 @@ def midi_tracks(work_root: Path) -> MidiTracks:
 
 
 def estimate_tempo(work_root: Path, source: str) -> float:
-    """Quarter notes per minute of the work: the median of the interval between beats of `score/<source>.tempo.json`
-    if it exists, otherwise 120."""
+    """Fixed quarter notes per minute for a work without detected beats: the median of the interval between beats of
+    `score/<source>.tempo.json` if it exists, otherwise 120."""
     tempo_file = WorkPaths(Path(work_root)).score_dir / f"{source}.tempo.json"
     try:
         beats = json.loads(tempo_file.read_text(encoding="utf-8")).get("beats", [])
@@ -114,6 +119,30 @@ def estimate_tempo(work_root: Path, source: str) -> float:
         return DEFAULT_BEATS_PER_MINUTE
     bpm = 60.0 / statistics.median(intervals)
     return round(min(max(bpm, MIN_BEATS_PER_MINUTE), MAX_BEATS_PER_MINUTE), 2)
+
+
+def tempo_map_from_beats(beats: Sequence[float]) -> TempoMap | None:
+    """A tempo map that puts each beat on a quarter note: between two beats, the tempo of their interval; before the
+    first one, the tempo of the first interval (so the first beat may fall between quarter notes). None with fewer than
+    2 increasing beats."""
+    times = [float(value) for value in beats]
+    if len(times) < 2 or any(later <= earlier for earlier, later in pairwise(times)):
+        return None
+    # In whole microseconds per quarter note, as the MIDI tempo event stores it: equal intervals give one event.
+    tempos = [MICROSECONDS_PER_MINUTE / round((later - earlier) * MICROSECONDS_PER_SECOND)
+              for earlier, later in pairwise(times)]
+    first_quarter = times[0] * tempos[0] / 60.0
+    return TempoMap([(0.0, tempos[0]), *((first_quarter + index, bpm) for index, bpm in enumerate(tempos))])
+
+
+def read_work_tempo_map(work_root: Path, source: str) -> TempoMap:
+    """The work's tempo: its beat map (detected beats with the bars marked by hand); without detected beats, the fixed
+    tempo of `estimate_tempo`."""
+    paths = WorkPaths(Path(work_root))
+    marked = [beat.time for beat in read_markers_file(paths.markers_file).downbeats]
+    beat_map = read_work_beat_map(paths.beats_file, paths.structure_file, marked)
+    tempo_map = None if beat_map is None else tempo_map_from_beats(beat_map.beats)
+    return tempo_map if tempo_map is not None else TempoMap([(0.0, estimate_tempo(work_root, source))])
 
 
 def read_marker_times(work_root: Path) -> list[tuple[float, str]]:
@@ -128,8 +157,7 @@ def read_marker_times(work_root: Path) -> list[tuple[float, str]]:
 def build_work_midi(work_root: Path, part_names: dict[str, str] | None = None,
                     tracks: Collection[str] | None = None) -> mido.MidiFile:
     parts = collect_part_notes(work_root, part_names, tracks)
-    bpm = estimate_tempo(work_root, parts[0].part.notes_source)
-    tempo_map = TempoMap([(0.0, bpm)])
+    tempo_map = read_work_tempo_map(work_root, parts[0].part.notes_source)
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
     tempo_track = build_tempo_track(tempo_map)
     tempo_track.insert(0, mido.MetaMessage("track_name", name=WorkPaths(Path(work_root)).root.name, time=0))

@@ -3,6 +3,7 @@ finished job."""
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -60,7 +61,9 @@ class TaskCoordinator(QObject):
 
     def start_import(self, request: NewWorkRequest) -> ImportSession | None:
         """Queue the fetch of a new work and open its progress dialog; the pipeline continues by itself when the
-        fetch ends."""
+        fetch ends. A request that does not say whether "other" is split now follows the setting."""
+        if request.is_others_separation_wanted is None:
+            request = replace(request, is_others_separation_wanted=self.runner.settings.is_others_separation_at_import)
         try:
             target = self._target_folder(request)
         except library.LibraryError as error:
@@ -75,6 +78,8 @@ class TaskCoordinator(QObject):
             arguments.append("--audio-only")
         if not request.is_lyrics_wanted:
             arguments.append("--no-lyrics")
+        if not request.is_others_separation_wanted:
+            arguments.append("--others-on-demand")
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, FETCH_STAGE, work_title=title)
@@ -128,7 +133,7 @@ class TaskCoordinator(QObject):
         session = next((session for session in self.dialogs if session.owns(job)), None)
         if session is None:
             return
-        session.refresh_track_spectrograms(job)
+        session.refresh_follow_ups(job)
         if isinstance(session, ImportSession):
             if job is session.fetch_job and job.status == JobStatus.DONE:
                 session.start_pipeline()

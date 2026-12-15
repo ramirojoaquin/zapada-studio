@@ -46,7 +46,8 @@ def confirm_work_deletion(title: str, parent: QWidget | None = None) -> bool:
 
 class NewWorkDialog(QDialog):
     """Asks for the source (URL or file), an optional name, where to save the work (quick or project), what to process
-    (with or without video, with or without the lyrics). Every recording is separated."""
+    (with or without video, with or without the lyrics, and on the processor whether the other instruments are
+    separated now or left on demand). Every recording is separated."""
 
     def __init__(self, source: str = "", is_url: bool = True, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -77,6 +78,15 @@ class NewWorkDialog(QDialog):
         self.lyrics_check.setChecked(True)
         enable_reset_on_right_click(self.lyrics_check, lambda: self.lyrics_check.setChecked(True),
                                     lambda: self.tr("checked"))
+        # Separating "other" into its instruments is the slowest step on the processor: there the person chooses it
+        # per work (`offer_others_separation`); with a graphics card every import does it.
+        self.others_check = QCheckBox(self.tr("Separate the other instruments now (slow without a graphics card)"))
+        self.others_check.setChecked(True)
+        self.is_on_cpu = False
+        self.is_others_separation_on_cpu = False
+        enable_reset_on_right_click(self.others_check,
+                                    lambda: self.others_check.setChecked(self._others_default()),
+                                    self._others_default_text)
         form = QFormLayout()
         form.setSpacing(theme.SPACE_3)
         if not is_url:
@@ -103,7 +113,7 @@ class NewWorkDialog(QDialog):
             layout.addWidget(hint)
         layout.addWidget(self._group(self.tr("Where to save it"), self.quick_radio, self.project_radio))
         layout.addWidget(self._group(self.tr("What to process"), self.video_radio, self.audio_only_radio,
-                                     self.lyrics_check))
+                                     self.lyrics_check, self.others_check))
         layout.addWidget(buttons)
         self.setMinimumWidth(640)
         self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
@@ -132,6 +142,37 @@ class NewWorkDialog(QDialog):
         lyrics_reason = "" if has_voice else self.tr("A MIDI file or a score has no recording to take the lyrics "
                                                      "from.")
         self.lyrics_check.setToolTip(self._with_reset_hint(lyrics_reason, self.tr("checked")))
+        self._update_others_check(has_voice)
+
+    def offer_others_separation(self, is_on_cpu: bool, is_others_separation_on_cpu: bool) -> None:
+        """On the processor the person chooses whether the other instruments are separated now; it starts as their
+        setting (`AppSettings.is_others_separation_on_cpu`, on demand unless they changed it). With a graphics card the
+        box stays checked and disabled."""
+        self.is_on_cpu = is_on_cpu
+        self.is_others_separation_on_cpu = is_others_separation_on_cpu
+        self.others_check.setChecked(self._others_default())
+        self._update_options()
+
+    def _update_others_check(self, has_recording: bool) -> None:
+        self.others_check.setEnabled(self.is_on_cpu and has_recording)
+        if not has_recording:
+            reason = self.tr("A MIDI file or a score has no recording to separate.")
+        elif not self.is_on_cpu:
+            reason = self.tr("With a graphics card every import separates them right away.")
+        else:
+            reason = self.tr("Unchecked, the work is ready sooner and the Steps panel leaves this separation on "
+                             "demand.")
+        self.others_check.setToolTip(self._with_reset_hint(reason, self._others_default_text()))
+
+    def _others_default(self) -> bool:
+        return self.is_others_separation_on_cpu or not self.is_on_cpu
+
+    def _others_default_text(self) -> str:
+        return self.tr("checked") if self._others_default() else self.tr("unchecked")
+
+    def _others_choice(self) -> bool | None:
+        """The choice for "other" when the person could make it; None follows the setting."""
+        return self.others_check.isChecked() if self.others_check.isEnabled() else None
 
     def _update_ok_button(self) -> None:
         """In the URL dialog, Accept needs an address or a chosen result: a plain text is only searched."""
@@ -161,13 +202,15 @@ class NewWorkDialog(QDialog):
             is_video_wanted = not self.audio_only_radio.isChecked()
             return NewWorkRequest(entry.url, self.name_edit.text().strip() or entry.title, self.quick_radio.isChecked(),
                                   kind=MediaKind.VIDEO if is_video_wanted else MediaKind.AUDIO,
-                                  is_video_wanted=is_video_wanted, is_lyrics_wanted=self.lyrics_check.isChecked())
+                                  is_video_wanted=is_video_wanted, is_lyrics_wanted=self.lyrics_check.isChecked(),
+                                  is_others_separation_wanted=self._others_choice())
         kind = self.source_kind()
         is_video_wanted = not (kind == MediaKind.VIDEO and self.audio_only_radio.isChecked())
         return NewWorkRequest(self.source_edit.text().strip(), self.name_edit.text().strip(),
                               self.quick_radio.isChecked(), kind=kind if is_video_wanted else MediaKind.AUDIO,
                               is_video_wanted=is_video_wanted,
-                              is_lyrics_wanted=self.lyrics_check.isChecked())
+                              is_lyrics_wanted=self.lyrics_check.isChecked(),
+                              is_others_separation_wanted=self._others_choice())
 
 
 class EditWorkDialog(QDialog):

@@ -91,9 +91,11 @@ class WorkPracticeToolsMixin(WorkViewHost):
         self._save_view_settings()
 
     def refresh_click_grid_after_job(self, job: Job) -> None:
-        """The beats or the sections changed on disk: the click follows them without reopening the work."""
+        """The beats or the sections changed on disk: the click and the bar lines follow them without reopening the
+        work."""
         if job.stage in (BEATS_STAGE, SCORE_STAGE, STRUCTURE_STAGE) and job.status == JobStatus.DONE:
             self._refresh_click_grid()
+            self._update_measures()
             self.refresh_practice_tools()
 
     def _refresh_click_grid(self) -> None:

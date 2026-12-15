@@ -1,6 +1,6 @@
 """Measures the chords of the audio (ported Chordino) against the chords of the notes, over audio synthesized with known
 chords (there is no freely licensed annotated set at hand). With `--notes-engine` it also transcribes each audio with
-Transkun through the app path (`transcribe-audio`) and reads its notes the way the multitrack does.
+Transkun through the app path (`transcribe-piano-stem --audio mix`) and reads its notes the way the multitrack does.
 
 Usage: uv run python scripts/evaluate-chords.py <work-folder> [--notes-engine] [--seconds-per-chord 2]
 Writes in the work folder (never inside the repository) and prints a table with the accuracy per song.
@@ -106,13 +106,14 @@ def accuracy(spans, moments: list[float], chords: tuple[str, ...], seconds_per_c
 
 def transcribe_notes(paths: WorkPaths) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
     started = time.perf_counter()
-    result = subprocess.run([sys.executable, "-m", "zapada", "transcribe-audio", str(paths.root)],
+    result = subprocess.run([sys.executable, "-m", "zapada", "transcribe-piano-stem", str(paths.root), "--audio",
+                             "mix"],
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        print(f"  transcribe-audio failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
+        print(f"  transcribe-piano-stem failed: {result.stderr.strip().splitlines()[-1:]}", file=sys.stderr)
         return None
     print(f"  transcription: {time.perf_counter() - started:.1f} s", file=sys.stderr)
-    notes = json.loads((paths.notes_file("audio")).read_text(encoding="utf-8"))["notes"]
+    notes = json.loads((paths.notes_file("piano-stem")).read_text(encoding="utf-8"))["notes"]
     return (np.array([note["start"] for note in notes]), np.array([note["end"] for note in notes]),
             np.array([note["pitch"] for note in notes]))
 

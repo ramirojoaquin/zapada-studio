@@ -5,7 +5,8 @@ vocals, the drums and "other" with its curation) and reports which parts stay wi
 instrument each one suggests: a solo recording should leave a single part, of its instrument. Then it transcribes that
 part twice with the app's stages and the engine of its instrument, from the separated track and from the original mix,
 and scores both against the annotation with mir_eval (onset 50 ms, pitch 50 cents, as scripts/bench-transcription.py).
-The piano goes through Transkun: `transcribe-piano-stem` over the separated piano and `transcribe-audio` over the mix.
+The piano goes through Transkun: `transcribe-piano-stem --audio stem` over the separated piano and `--audio mix` over
+the mix.
 The other instruments go through `transcribe-track` on a copy of the work: for the mix the track's file is replaced by
 the mix, for the track audio.wav is removed (the app reads the mix for a solo instrument), so the engine, the range of
 the sheet and the presence check are the app's.
@@ -51,8 +52,8 @@ sys.modules["bench_transcription"] = bench
 BENCH_SPEC.loader.exec_module(bench)
 
 SEPARATION = ("separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others")
-GPU_STAGES = {"separate-stems", "separate-vocals", "separate-drums", "separate-others", "transcribe-audio",
-              "transcribe-piano-stem", "transcribe-track"}
+GPU_STAGES = {"separate-stems", "separate-vocals", "separate-drums", "separate-others", "transcribe-piano-stem",
+              "transcribe-track"}
 SALAMANDER = Path("piano") / "salamander-grand-piano-v3" / "SalamanderGrandPianoV3.sfz"
 SAMPLE_RATE = 48000
 
@@ -219,9 +220,9 @@ def transcribe_part(paths: WorkPaths, track: str, instrument: str, from_mix: boo
                     log: Path) -> tuple[list[dict], float]:
     """The notes of a part from its track or from the mix (see the module)."""
     if track == stems.PIANO_STEM:
-        stage = "transcribe-audio" if from_mix else "transcribe-piano-stem"
-        seconds = run_stage([stage, str(paths.root)], gpu_lock, log)
-        return read_notes(paths.notes_file("audio" if from_mix else PIANO_STEM_SOURCE)), seconds
+        seconds = run_stage(["transcribe-piano-stem", str(paths.root), "--audio", "mix" if from_mix else "stem"],
+                            gpu_lock, log)
+        return read_notes(paths.notes_file(PIANO_STEM_SOURCE)), seconds
     copy = paths.root.with_name(paths.root.name + ("-mix" if from_mix else "-track"))
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(paths.root, copy)

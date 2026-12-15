@@ -286,6 +286,8 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The taps came before the click or too long after it: tap exactly with the click"),
     "backup-failed": lambda: translate("Errors", "Could not back up the previous results"),
     "audio-missing": lambda: translate("Errors", "The work has no audio to transcribe"),
+    "work-not-separated": lambda: translate(
+        "Errors", "Separate the instruments first: each one is transcribed from its own track"),
     "track-missing": lambda: translate("Errors", "The work has no separated track \"{track}\""),
     "track-silent": lambda: translate("Errors", "The track \"{track}\" is silent: there is nothing to transcribe"),
     "track-is-line": lambda: translate(

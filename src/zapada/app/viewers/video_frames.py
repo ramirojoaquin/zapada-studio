@@ -79,6 +79,7 @@ from zapada.errors import CodedError
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.lyrics.timeline import LyricLine, read_lyric_lines
 from zapada.runtime.processes import exit_with_parent
+from zapada.score.beat_map import read_work_beat_map
 from zapada.score.harmony import find_key
 from zapada.works.markers import read_markers_file
 from zapada.works.parts import Part, available_parts
@@ -146,9 +147,13 @@ class WorkNotes:
         return None if is_main_part(part) else track_audio_files(self.paths).get(part.track)
 
     def measure_times(self) -> np.ndarray:
-        """The measures for the drums ruler, as on screen: the ones marked by hand or, without them, those of the tempo
-        map of the main source."""
+        """The measures for the drums ruler, as on screen: those of the beat map (the detected beats with the bars
+        marked by hand); without detected beats, the ones marked by hand or those of the tempo map of the main
+        source."""
         downbeats = [beat.time for beat in read_markers_file(self.paths.markers_file).downbeats]
+        beat_map = read_work_beat_map(self.paths.beats_file, self.paths.structure_file, downbeats)
+        if beat_map is not None and beat_map.downbeats:
+            return np.array(beat_map.downbeats, dtype=np.float64)
         if downbeats:
             return np.array(downbeats, dtype=np.float64)
         sources = self.main_sources()

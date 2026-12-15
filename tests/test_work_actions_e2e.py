@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from curated_work import write_stem_curation
 from mix_work import mark_separation_done
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
@@ -39,11 +40,12 @@ def make_piano_work(root: Path) -> Path:
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
                     str(transcription / "audio.wav")], check=True)
     shutil.copy(transcription / "audio.wav", root / "Video" / "original.wav")
-    (transcription / "midi" / "audio.notes.json").write_text(
-        json.dumps({"version": 1, "source": "audio", "notes": NOTES, "pedal": []}), encoding="utf-8")
-    (transcription / "midi" / "audio.mid").write_bytes(b"")
     write_manifest(WorkPaths(root).stems_manifest_file, StemsManifest(
         44100, [StemEntry("piano", "piano.flac", "m", -20.0)], split_sources=["vocals", "drums"]))
+    write_stem_curation(WorkPaths(root), {"piano": -20.0})
+    (transcription / "midi" / "piano-stem.notes.json").write_text(
+        json.dumps({"version": 1, "source": "piano-stem", "notes": NOTES, "pedal": []}), encoding="utf-8")
+    (transcription / "midi" / "piano-stem.mid").write_bytes(b"")
     mark_separation_done(WorkPaths(root))
     return root
 
@@ -122,7 +124,7 @@ def test_a_job_that_finishes_after_closing_the_work_does_not_touch_it(opened):
     assert view.markers is None and view.annotations is None
     assert view.markers_panel.document is None and view.annotations_panel.document is None
 
-    job = queue.enqueue("Transcribe", ["transcribe-audio", str(root)], root, "transcribe")
+    job = queue.enqueue("Transcribe", ["transcribe-piano-stem", str(root)], root, "transcribe")
     job.status = JobStatus.DONE
     queue.job_finished.emit(job)
     assert refreshes == []
@@ -148,3 +150,19 @@ def test_a_burst_of_queued_jobs_refreshes_complete_missing_steps_once(opened, qt
     assert len(jobs) > 1
     qtbot.waitUntil(lambda: not view.actions_panel.pipeline_button.isEnabled(), timeout=2000)
     assert len(refreshes) == 1
+
+
+def test_the_bar_lines_follow_the_detected_beats_when_the_beats_step_ends(opened):
+    """The bar lines of the falling notes, the stage and the multitrack come from `analysis/beats.json` as soon as the
+    beats step finishes, without reopening the work."""
+    from zapada.app.tasks.jobs import Job
+    from zapada.score.beat_map import write_beats_file
+
+    view, _queue, _requests, root = opened
+    assert view.falling._measure_times.size == 0
+    beats = [0.1 + 0.25 * index for index in range(8)]
+    write_beats_file(WorkPaths(root).beats_file, beats, beats[::4])
+    view.refresh_click_grid_after_job(Job(1, "beats", [], work_root=root, stage=pipeline.BEATS_STAGE,
+                                          status=JobStatus.DONE))
+    assert list(view.falling._measure_times) == pytest.approx([0.1, 1.1])
+    assert list(view.multitrack._measure_times) == pytest.approx([0.1, 1.1])

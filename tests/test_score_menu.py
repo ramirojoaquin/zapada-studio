@@ -28,8 +28,8 @@ def create_work(base: Path, name: str, con_midi: bool = True) -> Path:
                  "source_url": "https://example.com/v", "kind": "video"}
     (transcription / "work.json").write_text(json.dumps(document))
     if con_midi:
-        (transcription / "midi" / "audio.notes.json").write_text("{}")
-        (transcription / "midi" / "audio.mid").write_bytes(b"MThd-audio")
+        (transcription / "midi" / "piano-stem.notes.json").write_text("{}")
+        (transcription / "midi" / "piano-stem.mid").write_bytes(b"MThd-audio")
     return root
 
 
@@ -37,8 +37,8 @@ def leave_score(root: Path) -> None:
     paths = WorkPaths(root)
     paths.score_dir.mkdir(parents=True, exist_ok=True)
     for suffix in ("musicxml", "tempo.json"):
-        (paths.score_dir / f"audio.{suffix}").write_text("<score/>")
-    (paths.score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+        (paths.score_dir / f"piano-stem.{suffix}").write_text("<score/>")
+    (paths.score_dir / "piano-stem.pdf").write_bytes(b"%PDF-score")
 
 
 @pytest.fixture(autouse=True)
@@ -48,7 +48,7 @@ def has_musescore(monkeypatch):
 
 def leave_score_without_pdf(root: Path) -> None:
     leave_score(root)
-    (WorkPaths(root).score_dir / "audio.pdf").unlink()
+    (WorkPaths(root).score_dir / "piano-stem.pdf").unlink()
 
 
 @pytest.fixture
@@ -94,7 +94,7 @@ def test_viewing_the_ready_score_opens_the_pdf_without_queueing(window, tmp_path
     opened = []
     monkeypatch.setattr(score_actions, "open_with_system", lambda path: opened.append(path) or True)
     window.score_actions.view(root, "work")
-    assert opened == [WorkPaths(root).score_dir / "audio.pdf"]
+    assert opened == [WorkPaths(root).score_dir / "piano-stem.pdf"]
     assert not window.queue.jobs
 
 
@@ -103,11 +103,13 @@ def test_viewing_the_missing_score_queues_it_and_opens_it_when_done(window, tmp_
     opened = []
     monkeypatch.setattr(score_actions, "open_with_system", lambda path: opened.append(path) or True)
     window.score_actions.view(root, "work")
-    assert [job.stage for job in window.queue.jobs] == ["score"]
+    # The work is not separated yet: its notes come first from the transcription of its tracks.
+    assert [job.stage for job in window.queue.jobs] == ["transcribe-tracks", "score"]
     assert not opened
     leave_score(root)
-    window.queue._finish(window.queue.jobs[0], JobStatus.DONE, exit_code=0)
-    assert opened == [WorkPaths(root).score_dir / "audio.pdf"]
+    for job in list(window.queue.jobs):
+        window.queue._finish(job, JobStatus.DONE, exit_code=0)
+    assert opened == [WorkPaths(root).score_dir / "piano-stem.pdf"]
 
 
 def test_exporting_musicxml_copies_the_file(window, tmp_path, monkeypatch):
@@ -203,7 +205,7 @@ def test_the_running_step_shows_which_processor_it_runs_on(window):
     from zapada.app.tasks.pipeline_view import describe_running
 
     job = Job(id=1, label="x", arguments=[], status=JobStatus.RUNNING)
-    job.steps = [StepProgress(id="transcribe-audio", status=StepStatus.RUNNING, device="cpu")]
+    job.steps = [StepProgress(id="transcribe-piano-stem", status=StepStatus.RUNNING, device="cpu")]
     assert "CPU" in describe_running(job, 0.0)
 
 
@@ -241,6 +243,6 @@ def test_with_musescore_installed_a_missing_pdf_is_engraved_by_running_the_score
     window.score_actions.view(root, "work")
     assert [job.stage for job in window.queue.jobs] == ["score"]
     assert window.queue.jobs[0].arguments[0] == "score" and not opened
-    (WorkPaths(root).score_dir / "audio.pdf").write_bytes(b"%PDF-score")
+    (WorkPaths(root).score_dir / "piano-stem.pdf").write_bytes(b"%PDF-score")
     window.queue._finish(window.queue.jobs[0], JobStatus.DONE, exit_code=0)
-    assert opened == [WorkPaths(root).score_dir / "audio.pdf"]
+    assert opened == [WorkPaths(root).score_dir / "piano-stem.pdf"]

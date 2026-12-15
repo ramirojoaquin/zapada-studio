@@ -9,12 +9,16 @@ RAM. The model is built on the GPU with PASS_SIZE mask slots (all heads have the
 weights of its heads from the mapped checkpoint into those slots and releases it. The slots change between passes
 (resize_slots) when the free VRAM lets the pass grow or makes it shrink. Each pass accumulates its heads in a
 single array and divides in place.
+
+Pipelining: while the GPU runs a pass, a thread already reads the masks of the next one from the mapped checkpoint
+into RAM (`prune(..., upcoming=...)`), so the next prune is only the copy to the GPU (measured in docs/app.md).
 """
 from __future__ import annotations
 
 import copy
 import sys
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -64,6 +68,17 @@ def head_weights(state: dict[str, torch.Tensor], index: int) -> dict[str, torch.
     return {key[len(prefix):]: value for key, value in state.items() if key.startswith(prefix)}
 
 
+def read_heads_weights(checkpoint: Path, indexes: dict[str, int]) -> dict[str, dict[str, torch.Tensor]]:
+    """The masks of `indexes` (head name to checkpoint index) copied out of the mapped checkpoint into RAM, so loading
+    them later reads no disk."""
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+    try:
+        return {name: {key: value.clone() for key, value in head_weights(state, index).items()}
+                for name, index in indexes.items()}
+    finally:
+        del state
+
+
 class MegaModel:
     """BS-Roformer trunk with the masks of the heads of the current pass; the pass changes with prune. On a GPU it runs
     in fp16 (NVIDIA, AMD and Intel); on Apple (mps) and without a GPU (or with ZAPADA_DEVICE=cpu) in fp32, on the CPU
@@ -91,18 +106,34 @@ class MegaModel:
             raise CodedError("separation-failed", f"the checkpoint does not match the model: missing {missing}, "
                                                   f"unexpected {unexpected}")
         self.active_names: list[str] = []
+        # A single reader thread: it reads the next pass's masks while the GPU runs the current one.
+        self.reader = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mega-masks")
+        self.upcoming: Future | None = None
 
-    def prune(self, head_names: list[str]) -> None:
-        """Loads the masks of `head_names` (up to the pass size) into the slots from the mapped checkpoint."""
+    def prune(self, head_names: list[str], upcoming: list[str] | None = None) -> None:
+        """Loads the masks of `head_names` (up to the pass size) into the slots: those the reader thread already
+        brought to RAM, the rest from the mapped checkpoint. Then it starts reading the masks of `upcoming` (the
+        likely next pass) in the background."""
         if len(head_names) > len(self.slots):
             raise ValueError(f"a pass has at most {len(self.slots)} heads, not {len(head_names)}")
-        state = torch.load(self.checkpoint, map_location="cpu", weights_only=True, mmap=True)
+        prefetched = self.upcoming.result() if self.upcoming is not None else {}
+        self.upcoming = None
+        missing = {name: self.head_names.index(name) for name in head_names if name not in prefetched}
+        weights = {**prefetched, **(read_heads_weights(self.checkpoint, missing) if missing else {})}
         for slot, name in zip(self.slots, head_names, strict=False):
-            slot.load_state_dict(head_weights(state, self.head_names.index(name)))
-        del state
+            slot.load_state_dict(weights[name])
+        del weights, prefetched
         self.model.mask_estimators = nn.ModuleList(self.slots[:len(head_names)])
         self.model.num_stems = len(head_names)
         self.active_names = list(head_names)
+        if upcoming:
+            self.upcoming = self.reader.submit(read_heads_weights, self.checkpoint,
+                                               {name: self.head_names.index(name) for name in upcoming})
+
+    def close(self) -> None:
+        """Stops the reader thread (a pending read is waited for and dropped)."""
+        self.upcoming = None
+        self.reader.shutdown(wait=True)
 
     @property
     def slot_count(self) -> int:

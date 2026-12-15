@@ -122,7 +122,6 @@ GPU_STEP_COSTS: dict[str, StepCost] = {
     "transcribe-tracks": StepCost(vram_mb=1800, ram_mb=3000),
     "separate-others": StepCost(vram_mb=2200, ram_mb=4600),
     "lyrics": StepCost(vram_mb=3800, ram_mb=4500),
-    "transcribe-audio": StepCost(vram_mb=1600, ram_mb=2200),
     "transcribe-piano-stem": StepCost(vram_mb=1600, ram_mb=2200),
     "transcribe-track": StepCost(vram_mb=1800, ram_mb=3000),
 }
@@ -149,9 +148,14 @@ TRACKS_ANALYSIS_WORKER_RAM_MB = 650
 CPU_AI_STEP_RAM_MB: dict[str, int] = {
     "separate-stems": 2700, "separate-vocals": 3300, "separate-drums": 3300,
     "transcribe-tracks": 3000, "separate-others": 3200,
-    "lyrics": 5800, "transcribe-audio": 1800, "transcribe-piano-stem": 1800, "transcribe-track": 3000,
+    "lyrics": 5800, "transcribe-piano-stem": 1800, "transcribe-track": 3000,
 }
 DEFAULT_CPU_AI_RAM_MB = 4000
+# Steps that read or write a lot on the disk: the download and video proxy, the spectrogram tiles of every track,
+# and the 53 Mega heads with their folded tracks. At most MAX_DISK_HEAVY_JOBS of them run at once, so
+# they do not fight for the same disk (the AI and CPU slots alone would let all of them start together).
+DISK_HEAVY_STAGES = frozenset({"fetch", "analyze-tracks", "separate-others"})
+MAX_DISK_HEAVY_JOBS = 2
 
 
 @dataclass(frozen=True)
@@ -552,6 +556,13 @@ def gpu_lock_file(environ: Mapping[str, str] | None = None) -> Path:
     if configured:
         return Path(configured)
     return locations.resolve(locations.CACHE, environ) / GPU_LOCK_NAME
+
+
+def has_disk_room(stage: str, running_stages: list[str]) -> bool:
+    """Whether `stage` can start beside the running steps without exceeding MAX_DISK_HEAVY_JOBS disk-heavy ones."""
+    if stage not in DISK_HEAVY_STAGES:
+        return True
+    return sum(1 for running in running_stages if running in DISK_HEAVY_STAGES) < MAX_DISK_HEAVY_JOBS
 
 
 def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], read_machine_now: Callable[[], Machine],

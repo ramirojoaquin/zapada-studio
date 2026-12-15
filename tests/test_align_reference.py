@@ -36,7 +36,7 @@ TOLERANCE_SECONDS = 0.05
 
 
 def fixture_notes(shift: float = 0.0) -> list[dict]:
-    notes = json.loads((WORK / "midi" / "audio.notes.json").read_text())["notes"]
+    notes = json.loads((WORK / "midi" / "piano-stem.notes.json").read_text())["notes"]
     return [{**note, "start": note["start"] + shift, "end": note["end"] + shift} for note in notes]
 
 

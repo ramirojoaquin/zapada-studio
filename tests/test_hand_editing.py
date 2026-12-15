@@ -37,7 +37,7 @@ def make_work(root: Path) -> Path:
     transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
-    write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
+    write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", NOTES, [])
     return root
 
 
@@ -47,7 +47,7 @@ def view(work_view_factory):
 
 
 def choose_audio(qtbot, view) -> None:
-    view.source_combo.setCurrentIndex(view.source_combo.findData("audio"))
+    view.source_combo.setCurrentIndex(view.source_combo.findData("piano-stem"))
     view.source_combo.activated.emit(view.source_combo.currentIndex())
     qtbot.waitUntil(lambda: view.hand_editor.index is not None and len(view.hand_editor.index) == 3, timeout=15000)
 
@@ -84,8 +84,8 @@ def drag_box(widget, modifier, points: list[QPoint]) -> None:
 
 
 def test_editor_selection_move_swap_and_undo(tmp_path):
-    notes_path = tmp_path / "audio.notes.json"
-    write_notes_file(notes_path, "audio", NOTES, [])
+    notes_path = tmp_path / "piano-stem.notes.json"
+    write_notes_file(notes_path, "piano-stem", NOTES, [])
     index = HandNoteIndex.from_arrays(build_note_arrays(NOTES))
     editor = HandEditor()
     editor.bind(index, HandOverrideSet(), notes_path)
@@ -171,7 +171,7 @@ def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
     assert hands(view) == [HAND_LEFT, HAND_RIGHT, HAND_RIGHT]
     callbacks["clear_selection"]()
     assert not editor.has_selection() and not view.stage.selection_bar.isVisible()
-    saved = root / "Transcription" / "midi" / "audio.hands.json"
+    saved = root / "Transcription" / "midi" / "piano-stem.hands.json"
     assert [(entry.pitch, entry.hand) for entry in read_hand_overrides(saved).entries()] == [(60, "R")]
     view.open_work(root)
     wait_for_notes(qtbot, view)
@@ -181,7 +181,7 @@ def test_shortcuts_bar_statistics_and_persistence(qtbot, view, tmp_path):
 
 def test_context_menu_and_the_mid_use_the_corrected_hands(qtbot, view, tmp_path):
     root = make_work(tmp_path / "work")
-    midi = root / "Transcription" / "midi" / "audio.mid"
+    midi = root / "Transcription" / "midi" / "piano-stem.mid"
     from zapada.transcription.notes_io import write_midi_file
     write_midi_file(midi, NOTES, [])
     open_work(qtbot, view, root)

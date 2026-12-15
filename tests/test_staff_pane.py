@@ -35,8 +35,8 @@ def make_work(root: Path, view_document: dict | None = None) -> Path:
     (transcription / "midi").mkdir(parents=True)
     (transcription / "score").mkdir()
     (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
-    write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
-    shutil.copy(FIXTURE, transcription / "score" / "audio.musicxml")
+    write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", NOTES, [])
+    shutil.copy(FIXTURE, transcription / "score" / "piano-stem.musicxml")
     if view_document is not None:
         (transcription / VIEW_FILE_NAME).write_text(json.dumps(view_document), encoding="utf-8")
     return root
@@ -199,7 +199,7 @@ def make_long_score_work(root: Path, measures: int = 60) -> Path:
     header = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"
     body = "".join(f'<measure number="{number}">{header if number == 1 else ""}{notes}</measure>'
                    for number in range(1, measures + 1))
-    (root / "Transcription" / "score" / "audio.musicxml").write_text(
+    (root / "Transcription" / "score" / "piano-stem.musicxml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1">'
         f'<part-name>Piano</part-name></score-part></part-list><part id="P1">{body}</part></score-partwise>',
         encoding="utf-8")

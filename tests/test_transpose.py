@@ -178,8 +178,8 @@ def make_work(root: Path) -> Path:
     transcription = root / "Transcription"
     (transcription / "midi").mkdir(parents=True)
     (transcription / "work.json").write_text(json.dumps({"title": root.name, "duration": 10.0}), encoding="utf-8")
-    write_notes_file(transcription / "midi" / "audio.notes.json", "audio", NOTES, [])
-    write_midi_file(transcription / "midi" / "audio.mid", NOTES, [])
+    write_notes_file(transcription / "midi" / "piano-stem.notes.json", "piano-stem", NOTES, [])
+    write_midi_file(transcription / "midi" / "piano-stem.mid", NOTES, [])
     return root
 
 
@@ -191,7 +191,7 @@ def view(work_view_factory):
 def open_work(qtbot, view, root: Path) -> None:
     view.open_work(root)
     qtbot.waitUntil(lambda: not view.sources_task.is_running and bool(view.roll.layers), timeout=15000)
-    view.source_combo.setCurrentIndex(view.source_combo.findData("audio"))
+    view.source_combo.setCurrentIndex(view.source_combo.findData("piano-stem"))
     view.source_combo.activated.emit(view.source_combo.currentIndex())
     qtbot.waitUntil(lambda: view.hand_editor.index is not None and len(view.hand_editor.index) == 3, timeout=15000)
     view.controller.clock.jump(2.0)
@@ -233,8 +233,8 @@ def test_with_transposition_the_selection_follows_the_note_and_the_override_is_s
     # Where the note was before transposing there is nothing left to choose.
     assert roll.note_at(QPointF(x + width / 2, y + 2 * roll.plot_rect().height() / 88 + height / 2)) is None
     view.callbacks()["hand_right"]()
-    midi = root / "Transcription" / "midi" / "audio.mid"
-    saved = read_hand_overrides(hands_file_for(root / "Transcription" / "midi" / "audio.notes.json"))
+    midi = root / "Transcription" / "midi" / "piano-stem.mid"
+    saved = read_hand_overrides(hands_file_for(root / "Transcription" / "midi" / "piano-stem.notes.json"))
     assert [(entry.pitch, entry.hand) for entry in saved.entries()] == [(48, "R")]
     exported, _ = read_midi_file(midi)
     assert sorted(note["pitch"] for note in exported) == [48, 60, 72]

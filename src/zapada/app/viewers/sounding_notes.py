@@ -13,10 +13,11 @@ from collections.abc import Sequence
 import numpy as np
 
 from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.works.work import PIANO_STEM_SOURCE
 
 # Sources that come from transcribing audio: they carry almost inaudible notes the viewer drops if they sound with
 # others.
-TRANSCRIBED_SOURCES = frozenset({"audio", "piano-stem"})
+TRANSCRIBED_SOURCES = frozenset({PIANO_STEM_SOURCE})
 # A transcribed note with a known velocity below this one is almost inaudible: it is not shown while another sounds.
 MIN_TRANSCRIBED_VELOCITY = 20
 # The note stays lit an instant after its end, so a staccato does not flicker.

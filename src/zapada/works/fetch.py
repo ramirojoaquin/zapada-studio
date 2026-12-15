@@ -654,10 +654,13 @@ def work_has_no_video(document: dict | None) -> bool:
     return document is not None and document.get("kind", MediaKind.VIDEO.value) == MediaKind.AUDIO.value
 
 
-def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool) -> None:
+def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool,
+                          is_others_separation_wanted: bool = True) -> None:
     """Records in work.json what was asked not to be processed (only what was unchecked: without the key it is true)."""
     choices = {key: False for key, is_wanted in (("is_video_wanted", is_video_wanted),
-                                                  ("is_lyrics_wanted", is_lyrics_wanted)) if not is_wanted}
+                                                  ("is_lyrics_wanted", is_lyrics_wanted),
+                                                  ("is_others_separation_wanted", is_others_separation_wanted))
+               if not is_wanted}
     if choices:
         update_work_document(paths, lambda document: document.update(choices))
 
@@ -670,12 +673,14 @@ def fetch_work(
     reporter: ProgressReporter | None = None,
     is_video_wanted: bool = True,
     is_lyrics_wanted: bool = True,
+    is_others_separation_wanted: bool = True,
 ) -> WorkPaths:
     """Builds the work folder from a URL (any yt-dlp site or a Spotify song) or a local file (video, audio, MIDI or
     score) and returns its paths.
 
     With `is_video_wanted` false a source with video is imported as an audio-only work. `is_lyrics_wanted` false is
-    noted in work.json so the lyrics are not transcribed on their own. It announces the step plan and its progress
+    noted in work.json so the lyrics are not transcribed on their own, and `is_others_separation_wanted` false so
+    "other" is split only when the person asks for it. It announces the step plan and its progress
     through `reporter` (by default, stdout). It raises FetchError if any step fails.
     """
     reporter = reporter or ProgressReporter()
@@ -698,7 +703,7 @@ def fetch_work(
     else:
         fetch_video_work(source, local_file, paths, title, force, existing_work, reporter, is_video_wanted)
     if existing_work is None:
-        record_import_choices(paths, is_video_wanted, is_lyrics_wanted)
+        record_import_choices(paths, is_video_wanted, is_lyrics_wanted, is_others_separation_wanted)
     print(f"Done: {paths.root}", file=sys.stderr)
     return paths
 
@@ -715,6 +720,8 @@ def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--audio-only", action="store_true", help="do not download the video: import only the audio")
     parser.add_argument("--no-lyrics", action="store_true",
                         help="record that the lyrics are not transcribed automatically")
+    parser.add_argument("--others-on-demand", action="store_true",
+                        help="record that \"other\" is split into its instruments only on demand")
     return parser.parse_args(arguments)
 
 
@@ -723,7 +730,8 @@ def main(arguments: list[str] | None = None) -> int:
 
     def run() -> int:
         fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force, is_video_wanted=not parsed.audio_only,
-                   is_lyrics_wanted=not parsed.no_lyrics)
+                   is_lyrics_wanted=not parsed.no_lyrics,
+                   is_others_separation_wanted=not parsed.others_on_demand)
         return 0
 
     return run_cli(run)

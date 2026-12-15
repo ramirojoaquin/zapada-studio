@@ -78,7 +78,7 @@ def test_a_separation_on_the_processor_says_it_is_slow_and_keeps_going(stage, de
 
 
 @pytest.mark.parametrize(("stage", "device"), [("separate-stems", "gpu"), ("separate-stems", ""),
-                                               ("transcribe-audio", "cpu"), ("lyrics", "")])
+                                               ("transcribe-piano-stem", "cpu"), ("lyrics", "")])
 def test_any_other_stall_gets_the_generic_text(stage, device):
     job = stalled_job(stage, device)
     assert not is_separating_on_cpu(job)

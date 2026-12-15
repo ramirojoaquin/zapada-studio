@@ -86,14 +86,14 @@ def test_import_steps_separate_every_recording():
 def test_wav_cache_depends_on_the_midi_date(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
-    paths.midi_file("audio").write_bytes(b"MThd")
-    assert not is_cache_current(paths, "audio")
-    cached_wav_path(paths, "audio").write_bytes(b"RIFF")
-    assert is_cache_current(paths, "audio")
-    paths.midi_file("audio").touch()
+    paths.midi_file("piano-stem").write_bytes(b"MThd")
+    assert not is_cache_current(paths, "piano-stem")
+    cached_wav_path(paths, "piano-stem").write_bytes(b"RIFF")
+    assert is_cache_current(paths, "piano-stem")
+    paths.midi_file("piano-stem").touch()
     import os
-    os.utime(cached_wav_path(paths, "audio"), (1, 1))
-    assert not is_cache_current(paths, "audio")
+    os.utime(cached_wav_path(paths, "piano-stem"), (1, 1))
+    assert not is_cache_current(paths, "piano-stem")
 
 
 def test_fluidsynth_command():

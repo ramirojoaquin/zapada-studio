@@ -20,6 +20,7 @@ from zapada.app.tasks.jobs import (
 )
 from zapada.errors import NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import PREFIX
+from zapada.runtime import device, resource_budget
 from zapada.runtime.resource_budget import DEFAULT_MANUAL_CPU_JOBS
 from zapada.works.work import WorkPaths
 
@@ -111,10 +112,10 @@ def test_remaining_time_from_the_cli_on_the_last_step_and_from_the_slope_otherwi
 
 
 def test_transitive_dependencies():
-    # The score is built from the notes of the transcription (requires_any): if it fails, the score does not run.
-    assert dependent_stages("transcribe-audio") == {"score"}
+    # The score is built from the notes of the transcription: if it fails, the score does not run.
+    assert dependent_stages("transcribe-tracks") == {"score"}
     assert dependent_stages("analyze") == set()
-    assert dependent_stages("fetch") >= {"transcribe-audio", "analyze", "import-score", "score"}
+    assert dependent_stages("fetch") >= {"transcribe-tracks", "analyze", "import-score", "score"}
 
 
 def line(**fields) -> str:
@@ -145,13 +146,13 @@ def test_reading_the_output_splits_progress_from_the_log(qapp):
 def test_when_a_step_fails_what_needed_it_is_cancelled(qapp, tmp_path):
     queue = idle_queue()
     requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in
-                ("fetch", "transcribe-audio", "analyze", "score")]
+                ("fetch", "transcribe-piano-stem", "analyze", "score")]
     group = queue.enqueue_group("What is missing", tmp_path, requests)
     fetch = group.jobs[0]
     assert fetch.status == JobStatus.RUNNING
     end_job(queue, fetch, 1)
     statuses = {job.stage: job.status for job in group.jobs}
-    assert statuses == {"fetch": JobStatus.FAILED, "transcribe-audio": JobStatus.CANCELLED,
+    assert statuses == {"fetch": JobStatus.FAILED, "transcribe-piano-stem": JobStatus.CANCELLED,
                         "analyze": JobStatus.CANCELLED, "score": JobStatus.CANCELLED}
     assert group.jobs[1].error
     assert group.status == JobStatus.FAILED
@@ -172,7 +173,8 @@ def queue_that_starts_nothing(qapp):
 
 def test_when_the_transcription_fails_the_queued_score_does_not_run(queue_without_processes, tmp_path):
     queue = queue_without_processes
-    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in ("transcribe-audio", "analyze", "score")]
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in
+                ("transcribe-tracks", "analyze", "score")]
     transcription, analysis, score = queue.enqueue_group("Import", tmp_path, requests).jobs
     end_job(queue, transcription, 1)
     assert score.status == JobStatus.CANCELLED
@@ -202,12 +204,38 @@ def statuses(*jobs):
 
 def test_the_gpu_runs_one_job_at_a_time_and_the_cpu_in_parallel(queue_without_processes, tmp_path):
     queue = queue_without_processes
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
-    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-piano-stem")
     analysis = enqueue_stage(queue, tmp_path / "b", "analyze")
     assert statuses(first, second, analysis) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
     end_job(queue, first)
     assert first.status == JobStatus.DONE and second.status == JobStatus.RUNNING
+
+
+def test_the_cpu_steps_of_a_work_run_beside_its_gpu_step_at_a_lower_priority(queue_without_processes, tmp_path):
+    """While separate-others holds the GPU, the spectrograms of the tracks and the chords of the same work (they need
+    only the curation) start on the CPU, and only they are asked to lower their priority."""
+    queue = queue_without_processes
+    mega = enqueue_stage(queue, tmp_path, "separate-others")
+    tracks_analysis = enqueue_stage(queue, tmp_path, "analyze-tracks")
+    chords = enqueue_stage(queue, tmp_path, "chords")
+    assert statuses(mega, tracks_analysis, chords) == [JobStatus.RUNNING] * 3
+    priority = [job_process(queue, job).processEnvironment().value(device.LOW_PRIORITY_ENV)
+                for job in (mega, tracks_analysis, chords)]
+    assert priority == ["", "1", "1"]
+
+
+def test_the_disk_heavy_steps_never_all_run_at_once(queue_without_processes, tmp_path):
+    queue = queue_without_processes
+    mega = enqueue_stage(queue, tmp_path / "a", "separate-others")
+    tracks_analysis = enqueue_stage(queue, tmp_path / "a", "analyze-tracks")
+    fetch = enqueue_stage(queue, tmp_path / "b", "fetch")
+    chords = enqueue_stage(queue, tmp_path / "a", "chords")
+    assert resource_budget.MAX_DISK_HEAVY_JOBS == 2
+    assert statuses(mega, tracks_analysis, fetch, chords) == [
+        JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
+    end_job(queue, tracks_analysis)
+    assert fetch.status == JobStatus.RUNNING
 
 
 def test_the_cpu_has_a_limit_of_jobs_at_once(queue_without_processes, tmp_path):
@@ -234,7 +262,7 @@ def test_with_the_audio_ready_the_audio_steps_start_without_waiting_for_the_rest
         queue_without_processes, tmp_path):
     queue = queue_without_processes
     fetch = enqueue_stage(queue, tmp_path, "fetch")
-    transcription = enqueue_stage(queue, tmp_path, "transcribe-audio")
+    transcription = enqueue_stage(queue, tmp_path, "separate-stems")
     analysis = enqueue_stage(queue, tmp_path, "analyze")
     score_import = enqueue_stage(queue, tmp_path, "import-score")
     assert statuses(transcription, analysis) == [JobStatus.QUEUED, JobStatus.QUEUED]
@@ -294,8 +322,8 @@ def test_a_step_running_beside_the_one_that_failed_is_cancelled_and_the_failed_o
 
 def test_a_cancelled_ai_step_keeps_the_gpu_until_its_process_ends(qapp, tmp_path):
     queue = idle_queue(create_process=StubbornProcess)
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
-    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-piano-stem")
     changes = []
     queue.job_changed.connect(changes.append)
     queue.cancel(first)
@@ -334,7 +362,8 @@ def test_cancelling_a_step_of_a_group_does_not_run_what_needed_it(queue_without_
 
 def test_cancelling_a_queued_step_of_a_group_does_not_run_what_needed_it(queue_that_starts_nothing, tmp_path):
     queue = queue_that_starts_nothing
-    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in ("transcribe-audio", "analyze", "score")]
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in
+                ("transcribe-tracks", "analyze", "score")]
     transcription, analysis, score = queue.enqueue_group("Import", tmp_path, requests).jobs
     queue.cancel(transcription)
     assert statuses(transcription, analysis, score) == [JobStatus.CANCELLED, JobStatus.QUEUED, JobStatus.CANCELLED]
@@ -346,8 +375,8 @@ def test_cancelling_a_queued_step_of_a_group_does_not_run_what_needed_it(queue_t
 
 def test_two_transcriptions_on_the_cpu_never_run_together(qapp, tmp_path):
     queue = idle_queue(has_gpu=lambda: False)
-    first = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
-    second = enqueue_stage(queue, tmp_path / "b", "transcribe-audio")
+    first = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
+    second = enqueue_stage(queue, tmp_path / "b", "transcribe-piano-stem")
     assert first.is_cpu_transcription
     assert statuses(first, second) == [JobStatus.RUNNING, JobStatus.QUEUED]
     end_job(queue, first)
@@ -356,7 +385,7 @@ def test_two_transcriptions_on_the_cpu_never_run_together(qapp, tmp_path):
 
 def test_with_a_transcription_on_the_cpu_the_rest_of_the_cpu_drops_to_one_step(qapp, tmp_path):
     queue = idle_queue(has_gpu=lambda: False)
-    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     steps = [enqueue_stage(queue, tmp_path / str(number), "analyze") for number in range(3)]
     assert statuses(transcription, *steps) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
     end_job(queue, transcription)
@@ -365,7 +394,7 @@ def test_with_a_transcription_on_the_cpu_the_rest_of_the_cpu_drops_to_one_step(q
 
 def test_on_the_gpu_the_transcription_does_not_limit_the_cpu(qapp, tmp_path):
     queue = idle_queue(has_gpu=lambda: True)
-    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    transcription = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     steps = [enqueue_stage(queue, tmp_path / str(number), "analyze") for number in range(DEFAULT_MANUAL_CPU_JOBS)]
     assert not transcription.is_cpu_transcription
     assert [job.status for job in steps].count(JobStatus.RUNNING) == DEFAULT_MANUAL_CPU_JOBS
@@ -373,7 +402,7 @@ def test_on_the_gpu_the_transcription_does_not_limit_the_cpu(qapp, tmp_path):
 
 def test_cpu_only_holds_even_with_a_gpu(qapp):
     queue = JobQueue(has_gpu=lambda: True)
-    transcription = Job(1, "Transcribe", ["transcribe-audio"], stage="transcribe-audio")
+    transcription = Job(1, "Transcribe", ["transcribe-piano-stem"], stage="transcribe-piano-stem")
     assert queue._is_cpu_transcription(transcription, "cpu")
     assert not queue._is_cpu_transcription(transcription, "auto")
     assert not queue._is_cpu_transcription(Job(2, "Analyze", ["analyze"], stage="analyze"), "cpu")
@@ -383,7 +412,7 @@ def test_the_gpu_probe_runs_once(qapp, tmp_path):
     probes = []
     queue = idle_queue(has_gpu=lambda: probes.append(1) or True)
     for number in range(3):
-        enqueue_stage(queue, tmp_path / str(number), "transcribe-audio")
+        enqueue_stage(queue, tmp_path / str(number), "transcribe-piano-stem")
     assert probes == [1]
 
 
@@ -391,9 +420,9 @@ def test_the_device_event_stays_in_the_step_and_is_shown(qapp):
     from zapada.app.tasks.job_widgets import group_detail, step_detail
     from zapada.app.tasks.step_groups import job_groups
 
-    job = Job(1, "Transcribe", ["transcribe-audio"], status=JobStatus.RUNNING)
-    apply_event(job, event(event="plan", steps=[{"id": "load-model", "group": "transcribe-audio"},
-                                                 {"id": "transcribe", "group": "transcribe-audio"}]), 0.0)
+    job = Job(1, "Transcribe", ["transcribe-piano-stem"], status=JobStatus.RUNNING)
+    apply_event(job, event(event="plan", steps=[{"id": "load-model", "group": "transcribe-piano-stem"},
+                                                 {"id": "transcribe", "group": "transcribe-piano-stem"}]), 0.0)
     apply_event(job, event(event="device", step="transcribe", device="cpu"), 1.0)
     apply_event(job, event(event="start", step="transcribe"), 2.0)
     apply_event(job, event(event="progress", step="transcribe", done=3, total=10, unit="segments", rate=None,
@@ -471,7 +500,7 @@ def test_another_engine_is_queued_with_its_argument_and_backs_up_its_candidates(
 
 def test_transkun_requested_for_a_track_waits_for_the_gpu(queue_without_processes, tmp_path):
     queue = queue_without_processes
-    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     bass = queue.enqueue_track_transcription(tmp_path / "b", "bass", "bass-4-string", "Bass", engine="transkun")
     assert statuses(piano, bass) == [JobStatus.RUNNING, JobStatus.QUEUED]
 
@@ -485,7 +514,7 @@ def test_progress_by_tracks_reads_as_track_of_total(qapp):
 
 def test_guitar_and_bass_go_on_the_cpu_without_waiting_for_the_gpu(queue_without_processes, tmp_path):
     queue = queue_without_processes
-    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-audio")
+    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
     guitar = queue.enqueue_track_transcription(tmp_path / "b", "guitar", "guitar", "Guitar")
     bass = queue.enqueue_track_transcription(tmp_path / "c", "bass", "bass-4-string", "Bass")
     assert statuses(piano, guitar, bass) == [JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.RUNNING]

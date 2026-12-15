@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.errors import CodedError
-from zapada.score.beat_map import build_beat_map, read_beats_file, read_section_edges
+from zapada.score.beat_map import read_work_beat_map
 
 DEFAULT_BEATS_PER_MEASURE = 4
 MIN_BPM = 20.0
@@ -124,10 +124,7 @@ def grid_from_beat_map(beats_file: Path, structure_file: Path | None, downbeats:
     """Grid of the beat map of `analysis/beats.json` (repaired and smoothed per section of `structure_file`, bars from
     the meter of each section). Bars marked by hand, 2 or more, start exactly where they were marked. None if the file
     does not exist or has too few beats. A file that is not understood raises `beats-unreadable`."""
-    document = read_beats_file(beats_file)
-    if document is None:
-        return None
-    beat_map = build_beat_map(document.beats, document.downbeats, read_section_edges(structure_file), downbeats)
+    beat_map = read_work_beat_map(beats_file, structure_file, downbeats)
     if beat_map is None:
         return None
     return ClickGrid(beat_map.beats, beat_map.is_downbeat)

@@ -113,3 +113,28 @@ def test_the_midi_tree_marks_the_parts_with_notes(tmp_path):
     tracks = midi_tracks(paths.root)
     assert [node.id for node in tracks.tree] == ["drums", "bass"]
     assert tracks.with_notes == {"drums", "bass"}
+
+
+def test_the_midi_tempo_follows_the_detected_beats(tmp_path):
+    """Every detected beat (analysis/beats.json) falls on a quarter note of the MIDI; a tempo change follows it."""
+    from zapada.score.beat_map import write_beats_file
+    from zapada.transcription.notes_io import seconds_to_ticks
+    from zapada.works.midi_export import read_work_tempo_map, tempo_map_from_beats
+
+    paths = make_sample_work(tmp_path / "work")
+    assert read_work_tempo_map(paths.root, "bass").points == [(0.0, 120.0)]
+    beats = [0.3 + 0.6 * index for index in range(40)]
+    write_beats_file(paths.beats_file, beats, beats[::4])
+    tempo_map = read_work_tempo_map(paths.root, "bass")
+    assert [round(seconds_to_ticks(beat, tempo_map) / 480, 3) for beat in beats[:5]] == [0.5, 1.5, 2.5, 3.5, 4.5]
+    assert {round(bpm, 3) for _quarter, bpm in tempo_map.points} == {100.0}
+
+    destination = tmp_path / "work.mid"
+    export_work_midi(paths.root, destination)
+    tempos = [message.tempo for message in mido.MidiFile(str(destination)).tracks[0] if message.type == "set_tempo"]
+    assert [round(mido.tempo2bpm(tempo), 2) for tempo in tempos] == [100.0]
+
+    changing = tempo_map_from_beats([1.0, 1.5, 2.0, 2.4, 2.8])
+    assert [round(changing.seconds_at(quarter), 6) for quarter in (2.0, 3.0, 4.0, 5.0, 6.0)] == [1.0, 1.5, 2.0, 2.4,
+                                                                                               2.8]
+    assert tempo_map_from_beats([1.0]) is None and tempo_map_from_beats([1.0, 1.0]) is None

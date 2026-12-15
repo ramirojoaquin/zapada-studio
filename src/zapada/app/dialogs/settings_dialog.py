@@ -138,6 +138,7 @@ class SettingsDialog(QDialog):
         bind_tooltip(self.device_choice, self._device_tooltip)
         self._build_parallel_controls()
         self._build_engine_controls()
+        self._build_others_separation_controls()
         self._build_library_controls()
         self.update_mode_choice = self._segmented(
             updates.MODES, translated_by(UPDATE_MODE_LABELS),
@@ -183,6 +184,9 @@ class SettingsDialog(QDialog):
             (self.quality_label, self._field(self.quality_choice, lambda: self.tr(
                 "More passes separate the instruments more cleanly but take longer: "
                 "Fast makes 1, Balanced 2 and Maximum as many as each model does."))),
+            (self.others_label, self._field(self.others_switch, lambda: self.tr(
+                "Without a graphics card, splitting Other into its instruments is the longest step. "
+                "Off, each work offers it in its Steps panel when you want it."))),
             (self.threads_label, self._field(self.threads_row, lambda: self.tr(
                 "The most processor threads the engines use. All lets each one decide."))),
             (self.parallel_label, self._field(self.parallel_choice, lambda: self.tr(
@@ -590,6 +594,40 @@ class SettingsDialog(QDialog):
         enable_reset_on_right_click(self.threads_row, lambda: self.threads_slider.setValue(self._all_threads_step),
                                     lambda: self.tr("All"))
 
+    def _build_others_separation_controls(self) -> None:
+        """Whether an import on the processor splits "other" into its instruments at once or leaves it on demand. With
+        a GPU it always does, so the switch is on and disabled; it follows the processor chosen above."""
+        self._others_choice_on_cpu = self.settings.is_others_separation_on_cpu
+        self.others_switch = ToggleSwitch()
+        self.others_label = QLabel()
+        bind_text(self.others_label, lambda: self.tr("Split Other at import"))
+        for widget in (self.others_label, self.others_switch):
+            bind_tooltip(widget, self._others_tooltip)
+        self.others_switch.toggled.connect(self._remember_others_choice)
+        self.device_choice.selected.connect(self._sync_others_switch)
+        self._sync_others_switch()
+
+    def _is_device_choice_on_cpu(self) -> bool:
+        return device.resolves_to_cpu(device.merge_preference(self.device_choice.current()), device.has_gpu_driver())
+
+    def _sync_others_switch(self) -> None:
+        is_on_cpu = self._is_device_choice_on_cpu()
+        self.others_switch.blockSignals(True)
+        self.others_switch.setChecked(self._others_choice_on_cpu or not is_on_cpu)
+        self.others_switch.blockSignals(False)
+        self.others_switch.setEnabled(is_on_cpu)
+        self.others_label.setEnabled(is_on_cpu)
+
+    def _remember_others_choice(self, is_checked: bool) -> None:
+        self._others_choice_on_cpu = is_checked
+
+    def _others_tooltip(self) -> str:
+        if not self._is_device_choice_on_cpu():
+            return self.tr("With a graphics card every import splits Other into its instruments right away.")
+        return self.tr("On: every import also splits Other into piano, guitar and the rest, which on the processor "
+                       "can take longer than everything else together. Off: the import skips it and the Steps panel "
+                       "of each work shows it as On demand, with a Do button.")
+
     def _threads_step(self, thread_limit: int) -> int:
         """The slider step of a saved limit: 1 to the number of cores, and the last step (at the right) is All, which
         is saved as 0."""
@@ -646,6 +684,7 @@ class SettingsDialog(QDialog):
         self.settings.fullscreen_keyboard = self.fullscreen_choice.current()
         self.settings.transcription_device = self.device_choice.current()
         self.settings.separation_quality = self.quality_choice.current()
+        self.settings.is_others_separation_on_cpu = self._others_choice_on_cpu
         self.settings.cpu_thread_limit = (
             0 if self.threads_slider.value() == self._all_threads_step else self.threads_slider.value())
         self.settings.parallel_mode = self.parallel_choice.current()

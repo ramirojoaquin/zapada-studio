@@ -19,7 +19,6 @@ STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Download"),
     "separate-stems": QT_TRANSLATE_NOOP("Pipeline", "General separation"),
     "curate-stems": QT_TRANSLATE_NOOP("Pipeline", "Recognize the instruments"),
-    "transcribe-audio": QT_TRANSLATE_NOOP("Pipeline", "Transcribe audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("Pipeline", "Transcribe the separated piano"),
     "analyze": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of the mix"),
     "analyze-track": QT_TRANSLATE_NOOP("Pipeline", "Spectrogram of a track"),
@@ -56,7 +55,6 @@ STEP_IMPROVEMENTS = {
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
                                          "Separates the other instruments into their own tracks."),
     "analyze-tracks": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram of each separated track."),
-    "transcribe-audio": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the piano of the whole mix."),
     "analyze": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram with the current resolution."),
     "beats": QT_TRANSLATE_NOOP("StepImprovements", "Detects the beats and downbeats of the song."),
     "lyrics": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the lyrics with their words and syllables."),
@@ -72,7 +70,6 @@ ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Downloading"),
     "separate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "General separation"),
     "curate-stems": QT_TRANSLATE_NOOP("ActiveJobs", "Recognizing the instruments"),
-    "transcribe-audio": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing audio"),
     "transcribe-piano-stem": QT_TRANSLATE_NOOP("ActiveJobs", "Transcribing the piano"),
     "analyze": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of the mix"),
     "analyze-track": QT_TRANSLATE_NOOP("ActiveJobs", "Computing the spectrogram of a track"),
@@ -202,7 +199,6 @@ STAGE_GROUPS = {
     "beats": "listen",
     "chords": "listen",
     "structure": "listen",
-    "transcribe-audio": "transcribe",
     "transcribe-tracks": "transcribe",
     "lyrics": "transcribe",
     "score": "transcribe",
@@ -223,14 +219,13 @@ STAGE_DESCRIPTIONS = {
     "beats": QT_TRANSLATE_NOOP("StageDescriptions", "Tempo and bars, for the metronome"),
     "chords": QT_TRANSLATE_NOOP("StageDescriptions", "The chords of the whole song"),
     "structure": QT_TRANSLATE_NOOP("StageDescriptions", "The parts of the song"),
-    "transcribe-audio": QT_TRANSLATE_NOOP("StageDescriptions", "The notes of the whole mix"),
     "transcribe-tracks": QT_TRANSLATE_NOOP("StageDescriptions", "What each instrument plays"),
     "lyrics": QT_TRANSLATE_NOOP("StageDescriptions", "Synchronized word by word"),
     "score": QT_TRANSLATE_NOOP("StageDescriptions", "Made on demand, when you export or open it"),
 }
 WHOLE_STAGE_GROUPS = frozenset({
-    "transcribe-audio", "analyze", "analyze-track", "analyze-tracks", "chords", "structure", "beats", "separate-stems",
-    "curate-stems", "transcribe-piano-stem",
+    "analyze", "analyze-track", "analyze-tracks", "chords", "structure", "beats", "separate-stems", "curate-stems",
+    "transcribe-piano-stem",
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
 # Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.

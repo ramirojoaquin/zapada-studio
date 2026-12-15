@@ -90,7 +90,6 @@ def test_steps_that_do_not_apply_are_not_listed(tmp_path):
     paths = imported_work(tmp_path)
     listed = [report.stage for report in step_versions.report_steps(paths, MediaKind.VIDEO)]
     assert "chords" in listed and "beats" in listed
-    assert "transcribe-audio" not in listed  # a recording takes its notes from the separated tracks
     assert "fetch" not in listed and "import-score" not in listed
 
 

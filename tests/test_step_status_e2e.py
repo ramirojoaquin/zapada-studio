@@ -7,6 +7,7 @@ import shutil
 from datetime import datetime
 
 import pytest
+from curated_work import write_stem_curation
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialogButtonBox, QLabel, QScrollArea, QWidget
@@ -18,8 +19,9 @@ from zapada.app.tasks.step_labels import STAGE_DESCRIPTIONS, STEP_IMPROVEMENTS
 from zapada.app.ui import theme
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.work.reprocess_dialog import ReprocessDialog
+from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.transcription.notes_io import write_notes_file
-from zapada.works import step_versions
+from zapada.works import pipeline, step_versions
 from zapada.works.step_versions import STEP_VERSIONS
 from zapada.works.work import WorkPaths
 
@@ -67,13 +69,14 @@ def open_and_show(view, qtbot, root) -> None:
 @needs_ffmpeg
 def test_every_step_is_listed_with_its_state_and_a_button(opened, qtbot):
     view, _queue, _requests, _notices, root = opened
-    record(root, "transcribe-audio")
+    record(root, "transcribe-tracks")
+    record(root, "separate-stems")
     open_and_show(view, qtbot, root)
     rows = view.actions_panel.steps_section.rows
-    assert "transcribe-audio" in rows and "analyze" in rows
-    assert rows["transcribe-audio"].status_label.text().startswith("Done ")
-    assert "with Transkun" in rows["transcribe-audio"].status_label.text()
-    assert rows["transcribe-audio"].button.text() == "Redo"
+    assert "transcribe-tracks" in rows and "analyze" in rows
+    assert rows["transcribe-tracks"].status_label.text().startswith("Done ")
+    assert "with BS-Roformer-SW" in rows["separate-stems"].status_label.text()
+    assert rows["transcribe-tracks"].button.text() == "Redo"
     assert rows["analyze"].status_label.text() == "Missing"
     assert rows["analyze"].button.text() == "Do"
 
@@ -92,17 +95,17 @@ def test_the_steps_fit_the_sidebar_without_a_horizontal_scroll(opened, qtbot):
 @needs_ffmpeg
 def test_redo_queues_the_step_again_through_the_job_queue(opened, qtbot):
     view, queue, requests, _notices, root = opened
-    record(root, "transcribe-audio")
+    record(root, "transcribe-tracks")
     open_and_show(view, qtbot, root)
-    button = view.actions_panel.steps_section.rows["transcribe-audio"].button
+    button = view.actions_panel.steps_section.rows["transcribe-tracks"].button
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    assert len(requests) == 1 and requests[0].stages == ("transcribe-audio",)
+    assert len(requests) == 1 and requests[0].stages == ("transcribe-tracks",)
     assert requests[0].heading().startswith("Redo")
     jobs = requests[0].enqueue()
-    assert [job.stage for job in jobs] == ["transcribe-audio"]
-    assert jobs[0].arguments[0] == "transcribe-audio"
+    assert [job.stage for job in jobs] == ["transcribe-tracks"]
+    assert jobs[0].arguments[0] == "transcribe-tracks"
     qtbot.waitUntil(lambda: not button.isEnabled(), timeout=2000)
-    assert view.actions_panel.steps_section.rows["transcribe-audio"].status_label.text().startswith("In the queue")
+    assert view.actions_panel.steps_section.rows["transcribe-tracks"].status_label.text().startswith("In the queue")
     queue.cancel_all()
     qtbot.waitUntil(button.isEnabled, timeout=2000)
 
@@ -137,11 +140,11 @@ def click_check(check) -> None:
 @needs_ffmpeg
 def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, monkeypatch):
     view, _queue, requests, notices, root = opened
-    record(root, "transcribe-audio", version=0)
+    record(root, "transcribe-tracks", version=0)
     open_and_show(view, qtbot, root)
     outdated = [report.stage for report in step_versions.report_steps(WorkPaths(root), view.work_kind)
                 if report.is_outdated_by_version]
-    assert len(outdated) > 1 and "transcribe-audio" in outdated
+    assert len(outdated) > 1 and "transcribe-tracks" in outdated
     text, kind, actions = notices[-1]
     assert kind == "info" and text == f"{len(outdated)} step(s) made by an older version"
 
@@ -194,18 +197,18 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
     for stage in STEP_VERSIONS:
         record(root, stage)
     paths = WorkPaths(root)
-    notes_file = paths.notes_file("audio")
-    notes_file.write_text(json.dumps({"version": 2, "source": "audio", "notes": NOTES, "pedal": []}),
+    notes_file = paths.notes_file("piano-stem")
+    notes_file.write_text(json.dumps({"version": 2, "source": "piano-stem", "notes": NOTES, "pedal": []}),
                           encoding="utf-8")
     messages = []
     view.message_posted.connect(messages.append)
     open_and_show(view, qtbot, root)
     # The old notes are not an error: their step shows as outdated and the notice offers to make them again.
     assert not any("notes" in message or "older version" in message for message in messages), messages
-    assert view.actions_panel.steps_section.rows["transcribe-audio"].status_label.text().startswith(
+    assert view.actions_panel.steps_section.rows["transcribe-tracks"].status_label.text().startswith(
         "Outdated: made ")
     assert "by an older version of the app" in view.actions_panel.steps_section.rows[
-        "transcribe-audio"].status_label.text()
+        "transcribe-tracks"].status_label.text()
     text, kind, actions = notices[-1]
     assert kind == "info" and text == "1 step(s) made by an older version"
 
@@ -217,24 +220,24 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
 
     def accept(dialog: ReprocessDialog) -> int:
         dialog.show()
-        assert list(dialog.checks) == ["transcribe-audio"]
+        assert list(dialog.checks) == ["transcribe-tracks"]
         click_center(dialog.accept_button)
         return dialog.result()
 
     monkeypatch.setattr(ReprocessDialog, "exec", accept)
     click_center(toast.action_buttons[0])
     jobs = requests[-1].enqueue()
-    assert [job.stage for job in jobs] == ["transcribe-audio"]
+    assert [job.stage for job in jobs] == ["transcribe-tracks"]
 
     # What the queued step leaves when it runs: the notes again in the current format, and its record.
     queue.cancel_all()
-    write_notes_file(notes_file, "audio", NOTES, [])
-    record(root, "transcribe-audio")
+    write_notes_file(notes_file, "piano-stem", NOTES, [])
+    record(root, "transcribe-tracks")
     notices.clear()
     open_and_show(view, qtbot, root)
     assert notices == []
-    assert view.actions_panel.steps_section.rows["transcribe-audio"].status_label.text().startswith("Done ")
-    assert "audio" in view._note_cache
+    assert view.actions_panel.steps_section.rows["transcribe-tracks"].status_label.text().startswith("Done ")
+    assert "piano-stem" in view._note_cache
 
 
 def test_every_step_improvement_has_its_translatable_text():
@@ -246,7 +249,7 @@ def test_every_step_improvement_has_its_translatable_text():
 @needs_ffmpeg
 def test_the_score_is_on_demand_and_its_button_still_makes_it(opened, qtbot):
     view, _queue, requests, notices, root = opened
-    record(root, "transcribe-audio", version=0)
+    record(root, "transcribe-tracks", version=0)
     open_and_show(view, qtbot, root)
     row = view.actions_panel.steps_section.rows["score"]
     assert row.status_label.text() == "On demand"
@@ -258,3 +261,27 @@ def test_the_score_is_on_demand_and_its_button_still_makes_it(opened, qtbot):
     QTest.mouseClick(row.button, Qt.MouseButton.LeftButton)
     assert requests[-1].stages == ("score",)
     assert [job.stage for job in requests[-1].enqueue()] == ["score"]
+
+
+@needs_ffmpeg
+def test_other_left_on_demand_is_offered_and_its_button_brings_its_notes_along(opened, qtbot):
+    """A work imported with "other" on demand lists that separation as "On demand"; its Do button queues it and the
+    request carries the steps that read its tracks, so they join when it ends."""
+    view, _queue, requests, _notices, root = opened
+    paths = WorkPaths(root)
+    # An audible "other" track not split yet.
+    write_manifest(paths.stems_manifest_file, StemsManifest(44100, [
+        StemEntry("piano", "piano.flac", "m", -20.0), StemEntry("other", "other.flac", "m", -18.0)],
+        split_sources=["vocals", "drums"]))
+    write_stem_curation(paths, {"piano": -20.0, "other": -18.0})
+    for output in pipeline.stage_files(paths, "separate-others")[0]:
+        output.unlink(missing_ok=True)
+    document = json.loads(paths.work_file.read_text(encoding="utf-8"))
+    paths.work_file.write_text(json.dumps({**document, "is_others_separation_wanted": False}), encoding="utf-8")
+    open_and_show(view, qtbot, root)
+    row = view.actions_panel.steps_section.rows["separate-others"]
+    assert row.status_label.text() == "On demand" and row.button.text() == "Do"
+    QTest.mouseClick(row.button, Qt.MouseButton.LeftButton)
+    assert requests[-1].stages == ("separate-others",)
+    assert "transcribe-tracks" in requests[-1].follow_up_stages and "chords" in requests[-1].follow_up_stages
+    assert [job.stage for job in requests[-1].enqueue()] == ["separate-others"]

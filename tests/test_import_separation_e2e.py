@@ -142,20 +142,22 @@ def test_every_recording_imported_with_clicks_is_separated(window, monkeypatch, 
     assert "mode" not in pipeline.read_work_document(WorkPaths(session.root))
 
 
-def test_several_tracks_queue_the_whole_separation_then_the_notes_of_all_tracks(qtbot, window, monkeypatch):
+def test_several_tracks_queue_the_notes_with_the_separations_after_the_curation(qtbot, window, monkeypatch):
     session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
     separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="drum-kit")
     assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
                                                    "analyze-tracks", "transcribe-tracks"]
     stages = queued_stages(window, session)
-    last_separation = max(stages.index(stage) for stage in pipeline.SEPARATION_STAGES)
-    assert stages.index("transcribe-tracks") > last_separation
+    # The longest separation takes its GPU turn first; the notes start beside it with the tracks the curation already
+    # made final.
+    assert stages.index("transcribe-tracks") > stages.index("curate-stems")
+    assert stages.index("separate-others") < stages.index("transcribe-tracks")
     # The spectrograms of the separated tracks are queued once the curation gave the tracks, never before.
     assert stages.index("analyze-tracks") > stages.index("curate-stems")
     # The score is made on demand.
     assert "score" not in stages
-    assert "transcribe-piano-stem" not in stages and "transcribe-audio" not in stages
+    assert "transcribe-piano-stem" not in stages
 
 
 def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
@@ -168,4 +170,4 @@ def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
     assert session.expected_stages == [] and session.pending_stages == []
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.
-    assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("audio")]
+    assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("piano-stem")]

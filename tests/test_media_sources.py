@@ -210,17 +210,18 @@ def test_the_import_of_a_video_or_audio_work_separates_analyzes_and_detects_the_
 def test_derive_stage_states_marks_the_stages_a_midi_work_cannot_run(tmp_path):
     paths = WorkPaths(tmp_path)
     by_id = pipeline.derive_stage_states(paths, kind=MediaKind.MIDI)
-    assert by_id["transcribe-audio"].reason == pipeline.REASON_MIDI_NOTES
+    # A MIDI work has its notes from the file: no note transcription runs.
+    assert by_id["transcribe-tracks"].reason == pipeline.REASON_MIDI_NOTES
+    assert by_id["transcribe-piano-stem"].reason == pipeline.REASON_MIDI_NOTES
     assert by_id["analyze"].reason == pipeline.REASON_MIDI_NO_AUDIO
-    # An audio work reads its notes from its separated tracks, not from the mix.
-    assert pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)["separate-stems"].reason == ""
-    assert (pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)["transcribe-audio"].reason
-            == pipeline.REASON_NOTES_FROM_TRACKS)
+    # An audio work reads its notes from its separated tracks.
+    audio = pipeline.derive_stage_states(paths, kind=MediaKind.AUDIO)
+    assert audio["separate-stems"].reason == "" and audio["transcribe-tracks"].reason == ""
 
 
 def test_the_plan_of_a_video_work_is_fetch_separate_analyze_transcribe_and_score():
     assert [stage.id for stage in pipeline.STAGES] == [
-        "fetch", "separate-stems", "transcribe-audio", "analyze", "beats", "curate-stems", "separate-vocals",
+        "fetch", "separate-stems", "analyze", "beats", "curate-stems", "separate-vocals",
         "lyrics", "separate-drums", "separate-others", "analyze-tracks", "transcribe-tracks", "transcribe-piano-stem",
         "score", "import-score", "chords", "structure"]
-    assert pipeline.STAGES_BY_ID["score"].requires_any == ("transcribe-audio", "transcribe-tracks")
+    assert pipeline.STAGES_BY_ID["score"].requires == ("transcribe-tracks",)

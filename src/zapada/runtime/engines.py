@@ -39,18 +39,22 @@ EXIT_NOT_EXECUTABLE = 126
 EXIT_NOT_FOUND = 127
 TERMINATION_GRACE_SECONDS = 10.0
 
-# The audio each Transkun source transcribes, and the step that writes it.
-TRANSKUN_SOURCES: dict[str, tuple[Callable[[WorkPaths], Path], str]] = {
-    "audio": (lambda paths: paths.audio_file, "fetch"),
-    "piano-stem": (lambda paths: paths.stem_file("piano"), "separate-stems"),
+# The audio transcribe-piano-stem reads (`--audio`), and the step that writes it: the separated piano, or the mix when
+# the piano plays alone (zapada.works.parts.solo_part). Without `--audio` it is the mix for a solo piano, the separated
+# piano otherwise. The notes are the piano's (`piano-stem`) either way.
+PIANO_AUDIO_STEM = "stem"
+PIANO_AUDIO_MIX = "mix"
+PIANO_AUDIO_SOURCES: dict[str, tuple[Callable[[WorkPaths], Path], str]] = {
+    PIANO_AUDIO_MIX: (lambda paths: paths.audio_file, "fetch"),
+    PIANO_AUDIO_STEM: (lambda paths: paths.stem_file("piano"), "separate-stems"),
 }
+PIANO_NOTES_SOURCE = "piano-stem"
 SEPARATION_SCRIPT = "separate.py"
 SEPARATION_STAGES = ("separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others")
 # The engine each step runs in (the steps that run in the app's own process are not here). Only for diagnostics.
 STAGE_ENGINES: dict[str, str] = {
     **dict.fromkeys(SEPARATION_STAGES, "separation"),
     "lyrics": "lyrics",
-    "transcribe-audio": "transkun",
     "transcribe-piano-stem": "transkun",
     "import-score": "omr",
     "beats": "omr",
@@ -246,41 +250,40 @@ def require_file(path: Path, first_step: str) -> bool:
     return False
 
 
-def run_transkun(arguments: Sequence[str]) -> int:
-    """transcribe-audio and transcribe-piano-stem: audio to notes with Transkun and then to MIDI. `audio` transcribes
-    the mix; `piano-stem`, the piano track the separation left."""
-    if not 1 <= len(arguments) <= 2:
-        print("Usage: transcribe-audio <work-folder> [audio|piano-stem]", file=sys.stderr)
-        return EXIT_FAILURE
-    work_root, source = Path(arguments[0]).resolve(), arguments[1] if len(arguments) == 2 else "audio"
-    if source not in TRANSKUN_SOURCES:
-        print(f"Unknown source: {source}", file=sys.stderr)
-        return EXIT_FAILURE
-    audio_of, first_step = TRANSKUN_SOURCES[source]
-    paths = WorkPaths(work_root)
+def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
+    """transcribe-piano-stem: the piano's notes with Transkun and then to MIDI, over the separated piano or, with
+    `--audio mix` (or by itself when the piano plays alone), over the whole mix."""
+    parser = argparse.ArgumentParser(prog="transcribe-piano-stem", description="Transcribes the piano with Transkun")
+    parser.add_argument("work", type=Path, help="work folder")
+    parser.add_argument("--audio", choices=sorted(PIANO_AUDIO_SOURCES),
+                        help="the separated piano (stem) or the whole mix (mix); by default the mix only for a solo "
+                             "piano")
+    options = parser.parse_args(arguments)
+    paths = WorkPaths(options.work.resolve())
+    audio_of, first_step = PIANO_AUDIO_SOURCES[options.audio or default_piano_audio(paths)]
     audio = audio_of(paths)
     if not require_file(audio, first_step):
         return EXIT_FAILURE
-    notes_file = paths.notes_file(source)
+    notes_file = paths.notes_file(PIANO_NOTES_SOURCE)
     notes_file.parent.mkdir(parents=True, exist_ok=True)
     temporary_notes = partial_path(notes_file)
     try:
         code = run_invocation(script_invocation("transkun", "transcribe_audio.py",
-                                                [str(audio), str(temporary_notes), "--source", source]))
+                                                [str(audio), str(temporary_notes)]))
         if code != 0:
             return code
         os.replace(temporary_notes, notes_file)
     finally:
         temporary_notes.unlink(missing_ok=True)
-    return write_midi(notes_file, paths.midi_file(source))
+    return write_midi(notes_file, paths.midi_file(PIANO_NOTES_SOURCE))
 
 
-def run_transkun_piano_stem(arguments: Sequence[str]) -> int:
-    """transcribe-piano-stem: Transkun on the work's separated piano track."""
-    if not arguments:
-        print("Usage: transcribe-piano-stem <work-folder>", file=sys.stderr)
-        return EXIT_FAILURE
-    return run_transkun([arguments[0], "piano-stem"])
+def default_piano_audio(paths: WorkPaths) -> str:
+    """The mix when the piano is the work's solo part, the separated piano otherwise."""
+    # Imported here: the parts come from the curation of the separation, whose modules load SciPy.
+    from zapada.works.parts import find_solo_part
+    solo = find_solo_part(paths.root)
+    return PIANO_AUDIO_MIX if solo is not None and solo.track == "piano" else PIANO_AUDIO_STEM
 
 
 def write_midi(notes_file: Path, midi_file: Path) -> int:

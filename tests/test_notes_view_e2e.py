@@ -35,7 +35,7 @@ def make_kind_work(root: Path, kind: str, original: Path | None = None, notes=No
         (root / "Video").mkdir(exist_ok=True)
         (root / "Video" / f"original{original.suffix}").write_bytes(original.read_bytes())
     if notes is not None:
-        write_notes_file(root / "Transcription" / "midi" / "audio.notes.json", "audio", notes, [])
+        write_notes_file(root / "Transcription" / "midi" / "piano-stem.notes.json", "piano-stem", notes, [])
     return root
 
 

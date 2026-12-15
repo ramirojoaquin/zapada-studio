@@ -20,8 +20,8 @@ def test_a_job_that_fails_to_start_leaves_no_active_job_and_closing_never_asks(q
     monkeypatch.setattr(jobs, "RUN_COMMAND", ["/nonexistent/zapada-tool"])
     questions = []
     monkeypatch.setattr(QMessageBox, "question", lambda *arguments, **keywords: questions.append(arguments))
-    job = window.queue.enqueue("Missing tool", ["transcribe-audio", str(tmp_path)], tmp_path,
-                               "transcribe-audio", None, "Work")
+    job = window.queue.enqueue("Missing tool", ["transcribe-piano-stem", str(tmp_path)], tmp_path,
+                               "transcribe-piano-stem", None, "Work")
 
     def cancel_until_idle() -> bool:
         window.queue.cancel_all()

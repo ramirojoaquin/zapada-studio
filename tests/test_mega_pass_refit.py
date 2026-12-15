@@ -40,14 +40,16 @@ class FakeMega:
         self.failing_passes = failing_passes
         self.batches: list[int] = []
         self.resizes: list[int] = []
+        self.upcoming: list[list[str]] = []
         self._batch: list[str] = []
 
     def block_count(self, _frames: int) -> int:
         return 1
 
-    def prune(self, batch: list[str]) -> None:
+    def prune(self, batch: list[str], upcoming: list[str]) -> None:
         assert len(batch) <= self.pass_size
         self._batch = batch
+        self.upcoming.append(upcoming)
 
     def separate(self, mix: np.ndarray, on_block) -> dict[str, np.ndarray]:
         if self.failing_passes:

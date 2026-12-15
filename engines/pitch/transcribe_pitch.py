@@ -12,6 +12,8 @@ zapada.transcription.track_notes (`transcription_engine`) and arrives with `--en
 - `--section-check` (the curated heads of bowed strings and winds): it runs the Basic Pitch model first and measures
   the polyphony (zapada.transcription.section_polyphony); if the track is a section it gives the Basic Pitch notes,
   otherwise those of the requested engine, and the measure goes out in `polyphony`.
+- `--serve` alone: a worker that takes these same arguments, one request per stdin line, keeping both models loaded
+  across requests (zapada.runtime.engine_serving).
 
 It writes the raw events as JSON: the range filter, the single voice and the intensity are applied by
 zapada.transcription.track_transcription in the root environment (docs/formats.md, "Notes per track").
@@ -23,6 +25,7 @@ find-notes are reported.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import logging
 import sys
@@ -38,6 +41,7 @@ import swift_f0_notes
 from zapada.errors import CodedError, run_cli
 from zapada.progress import ProgressReporter
 from zapada.runtime.engine_options import read_thread_limit
+from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import file_sha256
 from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
 from zapada.transcription.notes_io import write_text_atomically
@@ -63,6 +67,7 @@ OVERLAP_FRAMES = 30
 BATCH_WINDOWS = 16
 
 
+@functools.cache
 def load_model() -> onnxruntime.InferenceSession:
     path = Path(build_icassp_2022_model_path(FilenameSuffix.onnx))
     if not path.is_file() or file_sha256(path) != MODEL_SHA256:
@@ -72,6 +77,12 @@ def load_model() -> onnxruntime.InferenceSession:
     if limit is not None:
         options.intra_op_num_threads = limit
     return onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+
+
+@functools.cache
+def load_detector() -> swift_f0_notes.SwiftF0:
+    """The SwiftF0 tracker, loaded once per process (a worker keeps it across requests)."""
+    return swift_f0_notes.load_detector()
 
 
 def read_audio(path: Path) -> np.ndarray:
@@ -167,7 +178,7 @@ def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool,
 def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, low: int | None, high: int | None,
                         reporter: ProgressReporter) -> None:
     with reporter.step("load-model"):
-        detector = swift_f0_notes.load_detector()
+        detector = load_detector()
     with reporter.step("read-audio"):
         audio = swift_f0_notes.read_audio(audio_path)
     with reporter.step("transcribe"):
@@ -183,7 +194,7 @@ def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str
     is a single line, gives those of the requested engine. The measure goes in `polyphony`."""
     with reporter.step("load-model"):
         session = load_model()
-        detector = swift_f0_notes.load_detector() if engine == swift_f0_notes.ENGINE else None
+        detector = load_detector() if engine == swift_f0_notes.ENGINE else None
     with reporter.step("read-audio"):
         audio = read_audio(audio_path)
     with reporter.step("transcribe"):
@@ -217,7 +228,13 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--high", type=int, help="highest MIDI note of the instrument sheet")
     parser.add_argument("--section-check", action="store_true",
                         help="measure the polyphony and, if the track is a section, transcribe it with Basic Pitch")
-    options = parser.parse_args(arguments)
+    if arguments == [SERVE_OPTION]:
+        return serve_requests(lambda request: transcribe(parser.parse_args(request)))
+    transcribe(parser.parse_args(arguments))
+    return 0
+
+
+def transcribe(options: argparse.Namespace) -> None:
     reporter = ProgressReporter()
     if options.section_check:
         transcribe_checking_section(options.audio, options.output, options.engine, options.curve, options.low,
@@ -226,7 +243,6 @@ def main(arguments: list[str]) -> int:
         transcribe_basic_pitch(options.audio, options.output, options.curve, reporter)
     else:
         transcribe_swift_f0(options.audio, options.output, options.curve, options.low, options.high, reporter)
-    return 0
 
 
 if __name__ == "__main__":

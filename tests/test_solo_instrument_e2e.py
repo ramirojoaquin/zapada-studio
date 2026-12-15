@@ -58,7 +58,7 @@ def test_a_solo_guitar_with_a_phantom_bass_opens_on_the_guitar_and_says_so(qtbot
 
 def test_a_solo_piano_opens_on_the_piano_with_the_notes_of_the_mix(qtbot, window, tmp_path):
     paths = make_solo_work(tmp_path / "piano", {"piano": 0.0})
-    write_notes_file(paths.notes_file("audio"), "audio", NOTES, [])
+    write_notes_file(paths.notes_file("piano-stem"), "audio", NOTES, [])
     open_work(qtbot, window, paths.root)
     view = window.work_view
     assert view.stage.slots == DEFAULT_STAGE_SLOTS

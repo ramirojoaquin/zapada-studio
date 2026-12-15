@@ -62,6 +62,6 @@ def test_drums_and_voice_paint_a_part_in_the_same_color_on_screen_and_in_the_vid
 
 def test_the_main_part_is_painted_with_the_right_hand_color():
     assert part_notes_color(None) == theme.RIGHT_HAND
-    main_part = Part(track=MIX_PART, suggested_instrument="piano", instrument="piano", notes_source="audio",
-                     has_notes=True, reason="", stage="transcribe-audio")
+    main_part = Part(track=MIX_PART, suggested_instrument="piano", instrument="piano", notes_source="piano-stem",
+                     has_notes=True, reason="", stage="")
     assert part_notes_color(main_part) == theme.RIGHT_HAND

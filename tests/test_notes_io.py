@@ -57,7 +57,7 @@ def test_tick_conversion_is_960_per_second():
 @pytest.mark.parametrize("content", ["{broken", "[]", '{"version": 1}', '{"version": 1, "notes": {}}',
                                      '{"version": 1, "notes": [], "pedal": 3}'])
 def test_a_notes_file_of_the_wrong_shape_is_notes_unreadable(tmp_path, content):
-    path = tmp_path / "audio.notes.json"
+    path = tmp_path / "piano-stem.notes.json"
     path.write_text(content, encoding="utf-8")
     with pytest.raises(CodedError) as caught:
         notes_io.read_notes_file(path)

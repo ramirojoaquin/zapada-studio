@@ -22,6 +22,7 @@ from zapada.audio.analyze_tracks import analyze_tracks
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter
 from zapada.separation.stems import StemEntry, read_manifest, write_manifest
+from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
 PLAN = ["metadata", "download-video", "merge"]
@@ -395,11 +396,11 @@ def test_each_separation_that_ends_computes_the_spectrograms_of_its_tracks(separ
     start_job(job_queue, drums)
     add_track(paths, "drums", 80.0)
     finish_job(job_queue, drums)
-    session.refresh_track_spectrograms(drums)
+    session.refresh_follow_ups(drums)
     # The running batch did not see the new track: it waits for it to end.
     assert session.jobs[2] is analysis
     finish_job(job_queue, analysis)
-    session.refresh_track_spectrograms(analysis)
+    session.refresh_follow_ups(analysis)
     rerun = session.jobs[2]
     assert rerun is not analysis and rerun.stage == "analyze-tracks" and rerun.status == JobStatus.QUEUED
     assert [job.stage for job in session.jobs] == ["separate-drums", "separate-others", "analyze-tracks"]
@@ -408,7 +409,7 @@ def test_each_separation_that_ends_computes_the_spectrograms_of_its_tracks(separ
     start_job(job_queue, others)
     add_track(paths, "piano", 440.0)
     finish_job(job_queue, others)
-    session.refresh_track_spectrograms(others)
+    session.refresh_follow_ups(others)
     assert session.jobs[2] is rerun
 
 
@@ -418,7 +419,7 @@ def test_with_every_track_drawn_no_batch_runs_again(separating, job_queue):
     analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
     finish_job(job_queue, analysis)
     finish_job(job_queue, drums)
-    session.refresh_track_spectrograms(drums)
+    session.refresh_follow_ups(drums)
     assert session.jobs[2] is analysis
 
 
@@ -428,5 +429,100 @@ def test_a_failed_separation_asks_for_no_spectrogram(separating, job_queue):
     finish_job(job_queue, analysis)
     add_track(paths, "drums", 80.0)
     finish_job(job_queue, drums, JobStatus.FAILED)
-    session.refresh_track_spectrograms(drums)
+    session.refresh_follow_ups(drums)
     assert session.jobs[2] is analysis
+
+
+@pytest.fixture
+def transcribing(tmp_path, job_queue, app_settings):
+    """A session after the curation: the vocals and "other" being split while the notes of the parts already final
+    are transcribed."""
+    paths = make_mix_work(tmp_path / "band", seconds=1.0)
+    runner = PipelineRunner(job_queue, app_settings)
+    jobs = [job_queue.enqueue(stage, [stage, str(paths.root)], paths.root, stage)
+            for stage in ("separate-vocals", "transcribe-tracks", "separate-others", "chords", "lyrics", "structure")]
+    return paths, TaskSession(job_queue, runner, "Separating instruments", "Band", paths.root, jobs)
+
+
+def test_each_separation_that_ends_transcribes_the_parts_it_gave_in_the_same_row(transcribing, job_queue,
+                                                                                 monkeypatch):
+    _paths, session = transcribing
+    vocals, transcription, others, *_rest = session.jobs
+    monkeypatch.setattr(pipeline, "needs_follow_up", lambda _paths, stage: stage == "transcribe-tracks")
+    start_job(job_queue, transcription)
+    finish_job(job_queue, vocals)
+    session.refresh_follow_ups(vocals)
+    # The running transcription did not see the vocals: it runs again once it ends.
+    assert session.jobs[1] is transcription
+    finish_job(job_queue, transcription)
+    session.refresh_follow_ups(transcription)
+    rerun = session.jobs[1]
+    assert rerun is not transcription and rerun.stage == "transcribe-tracks" and rerun.status == JobStatus.QUEUED
+    assert [job.stage for job in session.jobs].count("transcribe-tracks") == 1
+
+    # A queued run will see the units of "other" when it starts: nothing is queued twice.
+    finish_job(job_queue, others)
+    session.refresh_follow_ups(others)
+    assert session.jobs[1] is rerun
+
+
+def test_a_failed_transcription_runs_again_for_the_parts_of_a_later_separation(transcribing, job_queue, monkeypatch):
+    _paths, session = transcribing
+    vocals, transcription, *_rest = session.jobs
+    monkeypatch.setattr(pipeline, "needs_follow_up", lambda _paths, stage: stage == "transcribe-tracks")
+    finish_job(job_queue, transcription, JobStatus.FAILED)
+    finish_job(job_queue, vocals)
+    session.refresh_follow_ups(vocals)
+    assert session.jobs[1] is not transcription and session.jobs[1].status == JobStatus.QUEUED
+
+
+def test_the_chords_and_the_sections_follow_their_late_inputs(transcribing, job_queue, monkeypatch):
+    _paths, session = transcribing
+    _vocals, _transcription, others, chords, lyrics, structure = session.jobs
+    monkeypatch.setattr(pipeline, "needs_follow_up", lambda _paths, stage: stage in ("chords", "structure"))
+    for job in (chords, structure):
+        finish_job(job_queue, job)
+    finish_job(job_queue, lyrics)
+    session.refresh_follow_ups(lyrics)
+    assert session.jobs[5] is not structure and session.jobs[5].stage == "structure"
+    finish_job(job_queue, others)
+    session.refresh_follow_ups(others)
+    assert session.jobs[3] is not chords and session.jobs[3].stage == "chords"
+    assert [job.stage for job in session.jobs] == ["separate-vocals", "transcribe-tracks", "separate-others",
+                                                   "chords", "lyrics", "structure"]
+
+
+def test_an_import_on_the_processor_leaves_other_on_demand_as_the_setting_says(window, monkeypatch):
+    """On the processor the import follows the setting: by default "other" is left on demand (the fetch records it
+    and it is not announced); chosen in Settings, or asked by the request, it is split right away."""
+    monkeypatch.setattr(AppSettings, "is_on_cpu", property(lambda _settings: True))
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/v", "Nocturne", True))
+    assert "--others-on-demand" in session.fetch_job.arguments
+    assert session.request.is_others_separation_wanted is False
+    assert "separate-others" not in session.expected_stages
+    window.settings.is_others_separation_on_cpu = True
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/w", "Etude", True))
+    assert "--others-on-demand" not in session.fetch_job.arguments
+    assert "separate-others" in session.expected_stages
+    window.settings.is_others_separation_on_cpu = False
+    session = window.tasks.start_import(NewWorkRequest("https://example.com/x", "Prelude", True,
+                                                       is_others_separation_wanted=True))
+    assert "--others-on-demand" not in session.fetch_job.arguments
+
+
+def test_other_split_on_demand_is_followed_by_the_notes_and_chords_of_its_tracks(tmp_path, job_queue, app_settings,
+                                                                                 monkeypatch):
+    """The Do button of "other" queues only that separation; when it ends, the steps that read its tracks join the
+    same dialog (each once, and only if it has something to do)."""
+    paths = make_mix_work(tmp_path / "band", seconds=1.0)
+    runner = PipelineRunner(job_queue, app_settings)
+    request = runner.stage_task(paths.root, "separate-others", "Band")
+    session = TaskSession.from_request(job_queue, runner, request, request.enqueue())
+    assert [job.stage for job in session.jobs] == ["separate-others"]
+    monkeypatch.setattr(pipeline, "needs_follow_up", lambda _paths, stage: stage in ("transcribe-tracks", "chords"))
+    finish_job(job_queue, session.jobs[0])
+    session.refresh_follow_ups(session.jobs[0])
+    assert [job.stage for job in session.jobs] == ["separate-others", "transcribe-tracks", "chords"]
+    assert all(job.status == JobStatus.QUEUED for job in session.jobs[1:])
+    # A step that ran by hand without new tracks to read brings nobody along.
+    assert runner.stage_task(paths.root, "beats", "Band").follow_up_stages == ()
