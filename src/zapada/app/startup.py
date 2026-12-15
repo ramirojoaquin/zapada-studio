@@ -107,6 +107,7 @@ class SplashLayout:
     text: QRect
     bar: QRect
     author: QRect
+    made_in: QRect
 
 
 def snap_up(length: float, pixel_ratio: float) -> int:
@@ -117,10 +118,10 @@ def snap_up(length: float, pixel_ratio: float) -> int:
 
 
 def splash_layout(metrics: QFontMetrics, messages: list[str], logo_size: QSize, pixel_ratio: float,
-                  maximum_width: int, author_height: int = 0) -> SplashLayout:
+                  maximum_width: int, caption_height: int = 0) -> SplashLayout:
     """The splash for these `messages` (the longest decides): as wide as the logo, the bar or the longest message
-    needs (never wider than `maximum_width`), with the messages that do not fit in a line wrapped. The author line
-    (`author_height` tall, none when 0) goes under the bar."""
+    needs (never wider than `maximum_width`), with the messages that do not fit in a line wrapped. Under the bar go
+    the two caption lines, the author and "Made in Argentina" (each `caption_height` tall, none when 0)."""
     line = metrics.height()
     margin = line * 2
     bar_height = max(line // 4, 4)
@@ -135,10 +136,11 @@ def splash_layout(metrics: QFontMetrics, messages: list[str], logo_size: QSize, 
     logo = QRect((width - logo_size.width()) // 2, margin, logo_size.width(), logo_size.height())
     text = QRect(margin, logo.bottom() + 1 + margin, text_width, snap_up(text_height + line // 2, pixel_ratio))
     bar = QRect((width - bar_width) // 2, text.bottom() + 1 + line, min(bar_width, text_width), bar_height)
-    author = QRect(margin, bar.bottom() + 1 + line, text_width, author_height)
-    last_bottom = author.bottom() + 1 if author_height else bar.bottom() + 1
+    author = QRect(margin, bar.bottom() + 1 + line, text_width, caption_height)
+    made_in = QRect(margin, author.bottom() + 1, text_width, caption_height)
+    last_bottom = made_in.bottom() + 1 if caption_height else bar.bottom() + 1
     height = snap_up(last_bottom + margin, pixel_ratio)
-    return SplashLayout(QSize(width, height), logo, text, bar, author)
+    return SplashLayout(QSize(width, height), logo, text, bar, author, made_in)
 
 
 class SplashWindow(QWidget):
@@ -223,10 +225,16 @@ class SplashWindow(QWidget):
         painter.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
         painter.drawText(layout.author, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
                          self.author_text())
+        painter.drawText(layout.made_in, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                         self.made_in_text())
 
     @staticmethod
     def author_text() -> str:
         return QCoreApplication.translate("Startup", "by %1").replace("%1", AUTHOR)
+
+    @staticmethod
+    def made_in_text() -> str:
+        return QCoreApplication.translate("Startup", "Made in Argentina")
 
 
 @dataclass(frozen=True)
