@@ -20,7 +20,6 @@ from zapada.progress import CPU_DEVICE, GPU_DEVICE
 from zapada.works.pipeline import OUTDATED_FORMAT, OUTDATED_LYRICS_LANGUAGE, StageStatus
 from zapada.works.step_versions import OUTDATED_STEP_VERSION, StepReport
 
-CONTEXT = "StepsSection"
 MISSING_ICON = ("ph.circle-dashed", theme.TEXT_FAINT)
 QUEUED_ICON = ("ph.hourglass", theme.TEXT_MUTED)
 ICON_SIZE = 16
@@ -30,21 +29,22 @@ def status_text(report: StepReport, is_active: bool) -> str:
     """One line with the state of a step: what it is doing now, when it was made and with which engine, or why it is
     outdated. A step made on demand (the score) that was never asked for is not missing: it says so."""
     if is_active:
-        return translate(CONTEXT, "In the queue or running")
+        return translate("StepsSection", "In the queue or running")
     if report.status == StageStatus.MISSING:
-        return translate(CONTEXT, "On demand") if report.is_on_demand else translate(CONTEXT, "Missing")
+        return translate("StepsSection", "On demand") if report.is_on_demand else translate("StepsSection", "Missing")
     when = format_when(report.produced_at) if report.produced_at else ""
     if report.status == StageStatus.DONE:
         return done_text(report, when)
     if report.outdated_reason == OUTDATED_LYRICS_LANGUAGE:
-        return translate(CONTEXT, "Outdated: the lyrics language changed")
+        return translate("StepsSection", "Outdated: the lyrics language changed")
     if report.outdated_reason == OUTDATED_FORMAT:
-        return translate(CONTEXT, "Outdated: made {when} by an older version of the app").format(when=when)
+        return translate("StepsSection", "Outdated: made {when} by an older version of the app").format(when=when)
     if report.outdated_reason == OUTDATED_STEP_VERSION:
         if report.engine:
-            return translate(CONTEXT, "Outdated: made {when} with {engine}").format(when=when, engine=report.engine)
-        return translate(CONTEXT, "Outdated: made {when}").format(when=when)
-    return translate(CONTEXT, "Outdated: its input changed after it was made")
+            return translate("StepsSection", "Outdated: made {when} with {engine}").format(
+                when=when, engine=report.engine)
+        return translate("StepsSection", "Outdated: made {when}").format(when=when)
+    return translate("StepsSection", "Outdated: its input changed after it was made")
 
 
 def done_text(report: StepReport, when: str) -> str:
@@ -52,22 +52,22 @@ def done_text(report: StepReport, when: str) -> str:
     devices = set(report.devices)
     if report.engine:
         if devices == {GPU_DEVICE, CPU_DEVICE}:
-            text = translate(CONTEXT, "Done {when} with {engine} on GPU and CPU")
+            text = translate("StepsSection", "Done {when} with {engine} on GPU and CPU")
         elif devices == {GPU_DEVICE}:
-            text = translate(CONTEXT, "Done {when} with {engine} on GPU")
+            text = translate("StepsSection", "Done {when} with {engine} on GPU")
         elif devices == {CPU_DEVICE}:
-            text = translate(CONTEXT, "Done {when} with {engine} on CPU")
+            text = translate("StepsSection", "Done {when} with {engine} on CPU")
         else:
-            text = translate(CONTEXT, "Done {when} with {engine}")
+            text = translate("StepsSection", "Done {when} with {engine}")
         return text.format(when=when, engine=report.engine)
     if devices == {GPU_DEVICE, CPU_DEVICE}:
-        text = translate(CONTEXT, "Done {when} on GPU and CPU")
+        text = translate("StepsSection", "Done {when} on GPU and CPU")
     elif devices == {GPU_DEVICE}:
-        text = translate(CONTEXT, "Done {when} on GPU")
+        text = translate("StepsSection", "Done {when} on GPU")
     elif devices == {CPU_DEVICE}:
-        text = translate(CONTEXT, "Done {when} on CPU")
+        text = translate("StepsSection", "Done {when} on CPU")
     else:
-        text = translate(CONTEXT, "Done {when}")
+        text = translate("StepsSection", "Done {when}")
     return text.format(when=when)
 
 
@@ -130,10 +130,10 @@ class StepRow(QWidget):
         improvement = step_improvement(self.stage)
         self.status_label.setToolTip(improvement if report.status == StageStatus.OUTDATED else "")
         is_missing = report.status == StageStatus.MISSING
-        self.button.setText(translate(CONTEXT, "Do") if is_missing else translate(CONTEXT, "Redo"))
+        self.button.setText(translate("StepsSection", "Do") if is_missing else translate("StepsSection", "Redo"))
         self.button.setToolTip(
-            translate(CONTEXT, "Runs this step") if is_missing else
-            translate(CONTEXT, "Runs this step again; what it replaces is copied to the backups folder first"))
+            translate("StepsSection", "Runs this step") if is_missing else
+            translate("StepsSection", "Runs this step again; what it replaces is copied to the backups folder first"))
         self.button.setEnabled(not is_active)
 
 

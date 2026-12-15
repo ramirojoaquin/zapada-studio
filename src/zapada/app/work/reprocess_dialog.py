@@ -16,8 +16,6 @@ from zapada.app.ui import theme
 from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.live_text import bind_call, translate
 
-CONTEXT = "ReprocessDialog"
-
 
 class ReprocessDialog(QDialog):
     """A check per step (all checked); `chosen_stages()` keeps the order they were given in. The steps in `improved`
@@ -27,13 +25,13 @@ class ReprocessDialog(QDialog):
         super().__init__(parent)
         self.setObjectName("ReprocessDialog")
         self.setMinimumWidth(460)
-        bind_call(self, lambda: self.setWindowTitle(translate(CONTEXT, "Reprocess")))
-        heading = QLabel(translate(CONTEXT, "Choose the steps to reprocess"))
+        bind_call(self, lambda: self.setWindowTitle(translate("ReprocessDialog", "Reprocess")))
+        heading = QLabel(translate("ReprocessDialog", "Choose the steps to reprocess"))
         heading.setObjectName("Title")
         hint = QLabel(translate(
-            CONTEXT, "These steps bring the work up to date: those made by an older version and those that depend on "
-                     "them or are missing. Reprocessing replaces their result; the previous one is copied to the "
-                     "backups folder first."))
+            "ReprocessDialog",
+            "These steps bring the work up to date: those made by an older version and those that depend on them or "
+            "are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first."))
         hint.setObjectName("Caption")
         hint.setWordWrap(True)
         self.checks: dict[str, QCheckBox] = {stage: self._make_check(stage) for stage in stages}
@@ -54,7 +52,7 @@ class ReprocessDialog(QDialog):
                 lines.setContentsMargins(theme.SPACE_6, 0, 0, 0)
                 layout.addWidget(lines)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.accept_button = self.buttons.addButton(translate(CONTEXT, "Reprocess"),
+        self.accept_button = self.buttons.addButton(translate("ReprocessDialog", "Reprocess"),
                                                     QDialogButtonBox.ButtonRole.AcceptRole)
         self.accept_button.setObjectName("ReprocessAccept")
         self.accept_button.setProperty("variant", "primary")
