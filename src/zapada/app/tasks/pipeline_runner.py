@@ -11,7 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject
 
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
+from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest, JobStatus
 from zapada.app.tasks.step_labels import (
     IMPORT_WORK_LABEL,
     REMAINING_STEPS_LABEL,
@@ -27,7 +27,8 @@ from zapada.lyrics.document import REPLACE_EDITED_ARGUMENT
 from zapada.works import pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import RemainingPlan, StageState, StageStatus
-from zapada.works.stages import IMPORT_SCORE_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
+from zapada.works.stages import CURATE_STEMS_STAGE, IMPORT_SCORE_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
+from zapada.works.step_versions import plan_reprocess, reprocess_first_steps
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -146,13 +147,32 @@ class PipelineRunner(QObject):
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
                            stages=tuple(steps()))
 
-    def reprocess_task(self, root: Path, title: str, stages: list[str]) -> TaskRequest:
-        """Redoes these steps, in pipeline order, in one group (the ones the Reprocess notice offered)."""
+    def reprocess_task(self, root: Path, title: str, stages: list[str], declined: list[str] = ()) -> TaskRequest:
+        """Brings the work up to date in one action (step_versions.plan_reprocess): `stages` are the steps the person
+        kept and `declined` those they unchecked. With the curation in it, what does not depend on the curation is
+        queued at once and the rest once the curation ends, planned again from what it left (which separations
+        apply, which tracks exist), as the import does; every step downstream of one redone runs as well."""
+        first = reprocess_first_steps(stages)
+        later = [stage for stage in stages if stage not in first]
+        paths = WorkPaths(root)
+        awaiting = [bool(later)]
+
         def enqueue() -> list[Job]:
-            return self.run_full_pipeline(root, stages, title, REPROCESS_LABEL).jobs
+            return self.run_full_pipeline(root, first, title, REPROCESS_LABEL).jobs
+
+        def continuation(job: Job) -> list[Job] | None:
+            if not awaiting[0] or job.stage != CURATE_STEMS_STAGE:
+                return None
+            awaiting[0] = False
+            if job.status != JobStatus.DONE:
+                return []
+            steps = [stage for stage in plan_reprocess(paths, self.work_kind(root), self.queue.active_stages(root),
+                                                       redone=set(first))
+                     if stage not in declined]
+            return self.run_full_pipeline(root, steps, title, REPROCESS_LABEL).jobs if steps else []
 
         return TaskRequest(root, title, lambda: translate("PipelineRunner", REPROCESS_LABEL), enqueue,
-                           stages=tuple(stages))
+                           stages=tuple(stages), expected_stages=tuple(later), continuation=continuation)
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)

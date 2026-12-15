@@ -19,7 +19,7 @@ from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report,
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
-from zapada.works.step_versions import outdated_by_version, report_steps
+from zapada.works.step_versions import outdated_by_version, plan_reprocess, report_steps
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -96,20 +96,28 @@ class WorkActionsMixin(WorkViewHost):
                                       self.queue.active_stages(self.paths.root))
         if not reports:
             return
-        stages = [report.stage for report in reports]
         # `translate("WorkView", ...)`: a mixin's `self.tr` looks the text up under the class of the instance, while the
         # catalogs extract it under the mixin's own name, so no translation (nor English plural) would be found.
-        text = translate("WorkView", "%n step(s) made by an older version", None, len(stages))
-        self.notice_posted.emit(text, "info", [(translate("WorkView", "Reprocess"), lambda: self.reprocess(stages))])
+        text = translate("WorkView", "%n step(s) made by an older version", None, len(reports))
+        self.notice_posted.emit(text, "info", [(translate("WorkView", "Reprocess"), self.reprocess)])
 
-    def reprocess(self, stages: list[str]) -> None:
-        """Asks which of the outdated steps to reprocess and queues the chosen ones."""
+    def reprocess(self) -> None:
+        """Asks which steps to reprocess, out of everything that leaves the work up to date (step_versions.
+        plan_reprocess: the outdated steps, the missing ones and those that depend on a step that is redone), and
+        queues the chosen ones."""
         if self.paths is None:
             return
-        dialog = ReprocessDialog(stages, self)
+        root = self.paths.root
+        stages = plan_reprocess(self.paths, self.work_kind, self.queue.active_stages(root))
+        if not stages:
+            return
+        improved = {report.stage for report in outdated_by_version(report_steps(self.paths, self.work_kind), set())}
+        dialog = ReprocessDialog(stages, improved, self)
         if dialog.exec() != ReprocessDialog.DialogCode.Accepted or not dialog.chosen_stages():
             return
-        self.task_requested.emit(self.runner.reprocess_task(self.paths.root, self.work_title(), dialog.chosen_stages()))
+        declined = [stage for stage in stages if stage not in dialog.chosen_stages()]
+        self.task_requested.emit(self.runner.reprocess_task(root, self.work_title(), dialog.chosen_stages(),
+                                                            declined))
 
     def _schedule_missing_steps(self, job: Job) -> None:
         """A job of the open work was queued: refresh once the burst of jobs added with it is over."""

@@ -59,6 +59,12 @@ class TaskRequest:
     # Steps that are not queued now but run once a step of the action brings them something to do
     # (pipeline.FOLLOW_UP_TRIGGERS): a separation run by hand is followed by the notes of its tracks.
     follow_up_stages: tuple[str, ...] = ()
+    # Steps of the action that are queued later, when a step of it ends (`continuation`): the dialog shows them as
+    # pending until then.
+    expected_stages: tuple[str, ...] = ()
+    # Called when a job of the action ends: the jobs it queued for what that result allows (Reprocess queues what
+    # follows the curation once it ends), or None if that job was not the one awaited.
+    continuation: Callable[[Job], list[Job] | None] | None = None
 
 
 @dataclass
@@ -114,6 +120,7 @@ class TaskSession(QObject):
         self.due_follow_ups: set[str] = set()
         # Follow-ups that may join the action without a previous run in it (TaskRequest.follow_up_stages).
         self.joining_follow_ups: set[str] = set()
+        self.continuation: Callable[[Job], list[Job] | None] | None = None
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
@@ -126,7 +133,28 @@ class TaskSession(QObject):
         session.on_finish = request.on_finish
         session.finishes_itself = request.finishes_itself
         session.joining_follow_ups = set(request.follow_up_stages)
+        session.expected_stages = list(request.expected_stages)
+        session.continuation = request.continuation
         return session
+
+    def continue_after(self, job: Job) -> None:
+        """A job of this action ended: queues what the action's continuation asks for after it, which replaces the
+        announced steps."""
+        if self.continuation is None or not self.owns(job) or job.is_active:
+            return
+        try:
+            jobs = self.continuation(job)
+        except (OSError, ValueError, CodedError) as error:
+            logger.error("Could not queue what follows %s in %s: %s", job.stage, self.root, error)
+            self.error = ErrorInfo.from_exception(error)
+            self.changed.emit()
+            return
+        if jobs is None:
+            return
+        self.expected_stages = []
+        self.jobs.extend(jobs)
+        self.error = NO_ERROR
+        self.changed.emit()
 
     def owns(self, job: Job) -> bool:
         return job in self.jobs

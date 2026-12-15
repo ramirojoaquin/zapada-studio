@@ -140,7 +140,10 @@ class TaskCoordinator(QObject):
             else:
                 session.continue_after(job)
             self._promote_when_idle(session)
-        elif session.finishes_itself and session.is_succeeded and not session.has_finished:
+        else:
+            session.continue_after(job)
+        if (not isinstance(session, ImportSession) and session.finishes_itself and session.is_succeeded
+                and not session.has_finished):
             session.finish()
             self.dialogs[session].close()
         self._forget_if_finished(session)

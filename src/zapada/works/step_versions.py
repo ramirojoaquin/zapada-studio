@@ -177,3 +177,32 @@ def outdated_by_version(reports: list[StepReport], active_stages: set[str]) -> l
     made on demand (the score: it is redone where it is used, not offered by the Reprocess notice)."""
     return [report for report in reports if report.is_outdated_by_version and not report.is_on_demand
             and report.stage not in active_stages]
+
+
+def plan_reprocess(paths: WorkPaths, kind: MediaKind, active_stages: set[str], chosen: set[str] | None = None,
+                   redone: set[str] | frozenset[str] = frozenset()) -> list[str]:
+    """What Reprocess runs to leave the work up to date, in pipeline order: the outdated steps (made by an older
+    version, in a format no longer read or older than their inputs; only those in `chosen` when the person picked
+    some), the missing ones, and every step downstream of one it redoes (`pipeline.downstream_stages`), as well as
+    those downstream of a step already redone in this same Reprocess (`redone`, left out of the result). Steps made on
+    demand or left out at import, those that do not apply and those already in the queue are not planned."""
+    candidates = {report.stage: report for report in report_steps(paths, kind)
+                  if not report.is_on_demand and report.status != StageStatus.NOT_APPLICABLE
+                  and pipeline.STAGES_BY_ID[report.stage].is_in_remaining
+                  and report.stage not in active_stages and report.stage not in redone}
+    included = {stage for stage, report in candidates.items()
+                if report.status == StageStatus.MISSING
+                or (report.status == StageStatus.OUTDATED and (chosen is None or stage in chosen))}
+    for stage in {*included, *redone}:
+        included |= pipeline.downstream_stages(stage) & set(candidates)
+    return [stage.id for stage in pipeline.STAGES if stage.id in included]
+
+
+def reprocess_first_steps(stages: list[str]) -> list[str]:
+    """The steps of a Reprocess plan that are queued at once: with the curation of the separation in the plan, only
+    those that do not depend on it, because what follows it (which separations apply, which parts exist) is known
+    once it ends (the same order an import follows, pipeline.steps_after_separation)."""
+    if CURATE_STEMS_STAGE not in stages:
+        return list(stages)
+    after_curation = pipeline.downstream_stages(CURATE_STEMS_STAGE)
+    return [stage for stage in stages if stage not in after_curation]

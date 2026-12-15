@@ -1,5 +1,6 @@
-"""Dialog of the Reprocess notice: the steps whose output was made by an older version of the step, each with one line
-on what the current version does better, to pick all or some."""
+"""Dialog of the Reprocess notice: the steps that leave the work up to date (those made by an older version, with one
+line on what the current version does better, and those outdated, missing or depending on a step that is redone), to
+pick all or some."""
 from __future__ import annotations
 
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
@@ -19,9 +20,10 @@ CONTEXT = "ReprocessDialog"
 
 
 class ReprocessDialog(QDialog):
-    """A check per outdated step (all checked); `chosen_stages()` keeps the order they were given in."""
+    """A check per step (all checked); `chosen_stages()` keeps the order they were given in. The steps in `improved`
+    were made by an older version and show what the current one does better."""
 
-    def __init__(self, stages: list[str], parent: QWidget | None = None) -> None:
+    def __init__(self, stages: list[str], improved: set[str] | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("ReprocessDialog")
         self.setMinimumWidth(460)
@@ -29,8 +31,9 @@ class ReprocessDialog(QDialog):
         heading = QLabel(translate(CONTEXT, "Choose the steps to reprocess"))
         heading.setObjectName("Title")
         hint = QLabel(translate(
-            CONTEXT, "These steps were made by an older version. Reprocessing replaces their result; the previous one "
-                     "is copied to the backups folder first."))
+            CONTEXT, "These steps bring the work up to date: those made by an older version and those that depend on "
+                     "them or are missing. Reprocessing replaces their result; the previous one is copied to the "
+                     "backups folder first."))
         hint.setObjectName("Caption")
         hint.setWordWrap(True)
         self.checks: dict[str, QCheckBox] = {stage: self._make_check(stage) for stage in stages}
@@ -44,7 +47,8 @@ class ReprocessDialog(QDialog):
             layout.addWidget(header)
             for stage in members:
                 layout.addWidget(self.checks[stage])
-                lines = QLabel("\n".join(filter(None, (stage_description(stage), step_improvement(stage)))))
+                improvement = step_improvement(stage) if improved is None or stage in improved else ""
+                lines = QLabel("\n".join(filter(None, (stage_description(stage), improvement))))
                 lines.setObjectName("Caption")
                 lines.setWordWrap(True)
                 lines.setContentsMargins(theme.SPACE_6, 0, 0, 0)

@@ -156,6 +156,8 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
     toast = host.show_message(text, kind, actions=actions)
     assert [button.text() for button in toast.action_buttons] == ["Reprocess"]
 
+    closure = step_versions.plan_reprocess(WorkPaths(root), view.work_kind, set())
+    assert set(outdated) <= set(closure) and len(closure) > len(outdated)
     seen = {}
 
     def answer(dialog: ReprocessDialog) -> int:
@@ -163,18 +165,23 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
         seen["stages"] = list(dialog.checks)
         seen["all_checked"] = all(check.isChecked() for check in dialog.checks.values())
         seen["lines"] = [label.text() for label in dialog.findChildren(QLabel)]
-        click_check(dialog.checks[outdated[-1]])
-        assert dialog.chosen_stages() == outdated[:-1]
+        click_check(dialog.checks[closure[-1]])
+        assert dialog.chosen_stages() == closure[:-1]
         click_center(dialog.accept_button)
         return dialog.result()
 
     monkeypatch.setattr(ReprocessDialog, "exec", answer)
     click_center(toast.action_buttons[0])
-    assert seen["stages"] == outdated and seen["all_checked"]
+    # Every step that leaves the work up to date is offered; only those made by an older version say what improved.
+    assert seen["stages"] == closure and seen["all_checked"]
     for stage in outdated:
         assert f"{STAGE_DESCRIPTIONS[stage]}\n{STEP_IMPROVEMENTS[stage]}" in seen["lines"]
-    assert requests[-1].stages == tuple(outdated[:-1])
-    assert [job.stage for job in requests[-1].enqueue()] == outdated[:-1]
+    for stage in set(closure) - set(outdated):
+        assert STAGE_DESCRIPTIONS[stage] in seen["lines"]
+    assert requests[-1].stages == tuple(closure[:-1])
+    first = step_versions.reprocess_first_steps(closure[:-1])
+    assert [job.stage for job in requests[-1].enqueue()] == first
+    assert list(requests[-1].expected_stages) == [stage for stage in closure[:-1] if stage not in first]
 
 
 @needs_ffmpeg
@@ -220,14 +227,15 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
 
     def accept(dialog: ReprocessDialog) -> int:
         dialog.show()
-        assert list(dialog.checks) == ["transcribe-tracks"]
+        # The old notes, and what the work never had (the analysis of the audio) or depends on them.
+        assert "transcribe-tracks" in dialog.checks and "analyze" in dialog.checks
         click_center(dialog.accept_button)
         return dialog.result()
 
     monkeypatch.setattr(ReprocessDialog, "exec", accept)
     click_center(toast.action_buttons[0])
     jobs = requests[-1].enqueue()
-    assert [job.stage for job in jobs] == ["transcribe-tracks"]
+    assert "transcribe-tracks" in [job.stage for job in jobs]
 
     # What the queued step leaves when it runs: the notes again in the current format, and its record.
     queue.cancel_all()
@@ -285,3 +293,4 @@ def test_other_left_on_demand_is_offered_and_its_button_brings_its_notes_along(o
     assert requests[-1].stages == ("separate-others",)
     assert "transcribe-tracks" in requests[-1].follow_up_stages and "chords" in requests[-1].follow_up_stages
     assert [job.stage for job in requests[-1].enqueue()] == ["separate-others"]
+

@@ -197,6 +197,19 @@ def dependent_stages(stage: str) -> set[str]:
     return found
 
 
+def downstream_stages(stage: str) -> set[str]:
+    """Steps that read what `stage` gives, directly or indirectly: those that require it and those that follow its new
+    results (FOLLOW_UP_TRIGGERS: the sections follow the lyrics). Redoing `stage` leaves them outdated."""
+    found: set[str] = set()
+    frontier = {stage}
+    while frontier:
+        frontier = {other.id for other in STAGES if other.id not in found
+                    and frontier & {*other.requires, *FOLLOW_UP_TRIGGERS.get(other.id, ())}}
+        found |= frontier
+    found.discard(stage)
+    return found
+
+
 def prerequisite_stages(stage: str) -> set[str]:
     """Steps that `stage` needs directly or indirectly."""
     found: set[str] = set()
@@ -699,22 +712,39 @@ class RemainingPlan:
     blocked: dict[str, list[str]] = field(default_factory=dict)
 
 
+def outdated_inputs(stage: str, states: dict[str, StageState], planned: set[str]) -> list[str]:
+    """The steps `stage` reads from, directly or indirectly, whose output is outdated and not planned yet, in pipeline
+    order: a step that ran on an outdated input (a curation in a format no longer read, tracks older than the audio)
+    would leave its output missing or outdated again, so the input is made again first."""
+    found: set[str] = set()
+    frontier = {stage}
+    while frontier:
+        frontier = {required for current in frontier for required in STAGES_BY_ID[current].requires
+                    if required not in found and required not in planned
+                    and states[required].status == StageStatus.OUTDATED and STAGES_BY_ID[required].is_in_remaining}
+        found |= frontier
+    return [candidate.id for candidate in STAGES if candidate.id in found]
+
+
 def plan_remaining(states: dict[str, StageState], scheduled: set[str]) -> RemainingPlan:
     """What is missing, in pipeline order: each step goes in if its dependencies are done, queued or chosen earlier in
-    this same plan. Those that cannot go in stay in `blocked` with what they lack."""
+    this same plan, preceded by its outdated inputs (`outdated_inputs`), so a run always leaves the step done. Those
+    that cannot go in stay in `blocked` with what they lack."""
     plan = RemainingPlan()
     planned = set(scheduled)
     for stage in STAGES:
         state = states[stage.id]
-        if not stage.is_in_remaining or state.status != StageStatus.MISSING or stage.id in scheduled \
+        if not stage.is_in_remaining or state.status != StageStatus.MISSING or stage.id in planned \
                 or state.is_declined:
             continue
-        missing = missing_requirements(stage.id, states, planned)
+        inputs = outdated_inputs(stage.id, states, planned)
+        missing = missing_requirements(stage.id, states, planned | set(inputs))
         if missing:
             plan.blocked[stage.id] = missing
             continue
+        plan.steps.extend(inputs)
         plan.steps.append(stage.id)
-        planned.add(stage.id)
+        planned.update(inputs, (stage.id,))
     return plan
 
 
