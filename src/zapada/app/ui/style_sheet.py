@@ -349,7 +349,7 @@ QPushButton#OtherWork:hover {{ background: {accent_faint}; }}
 QLabel#StageLabel {{ font-weight: 600; }}
 QLabel#StageLabel[tone="missing"] {{ color: {text}; }}
 QLabel#StageLabel[tone="not-applicable"] {{ color: {faint}; font-weight: 500; }}
-QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
+QLabel#StageStatus, QLabel#StageStall {{ color: {muted}; font-size: {small}px; }}
 #ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
 QLabel#ConfirmText {{ font-size: {small}px; }}
 /* Progress dialog of an action (import, score, redo) */

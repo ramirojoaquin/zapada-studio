@@ -21,7 +21,7 @@ from omr_tools.musicxml_repair import RepairReport, repair_musicxml
 from omr_tools.paths import resolve_omr_outputs
 from omr_tools.pdf2midi import run_audiveris, write_midi_and_notes
 from zapada.errors import CodedError, ErrorInfo, run_cli
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PHASE_LOADING_MODEL, PlannedStep, ProgressReporter
 from zapada.runtime import locations
 from zapada.runtime.musescore import engrave_pdf_if_available, run_musescore
 from zapada.score.score_report import report_path, write_report
@@ -120,6 +120,7 @@ def convert_optical(score_path: Path, output_dir: Path, reporter: ProgressReport
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch_root, prefix="omr-") as work_name:
         with reporter.step("audiveris"):
+            reporter.phase("audiveris", PHASE_LOADING_MODEL, model="engine:audiveris", device=CPU_DEVICE)
             exported = run_audiveris(score_path, Path(work_name), reporter)
         raw_musicxml = Path(work_name) / "raw.musicxml"
         with reporter.step("extract"):

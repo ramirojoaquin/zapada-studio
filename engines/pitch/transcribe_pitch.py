@@ -39,7 +39,7 @@ import soxr
 import swift_f0_notes
 
 from zapada.errors import CodedError, run_cli
-from zapada.progress import CPU_DEVICE, ProgressReporter
+from zapada.progress import CPU_DEVICE, PHASE_LOADING_MODEL, ProgressReporter
 from zapada.runtime.engine_options import read_thread_limit
 from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import file_sha256
@@ -164,8 +164,14 @@ def model_polyphony(model_output: dict[str, np.ndarray], audio: np.ndarray) -> f
     return measure_polyphony(note, frame_levels(audio, AUDIO_SAMPLE_RATE / ANNOTATIONS_FPS, note.shape[0]))
 
 
+def announce_model_load(reporter: ProgressReporter, engine: str) -> None:
+    """Both pitch models run on the processor: the load step says which one it reads into memory."""
+    reporter.phase("load-model", PHASE_LOADING_MODEL, model=f"engine:{engine}", device=CPU_DEVICE)
+
+
 def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool, reporter: ProgressReporter) -> None:
     with reporter.step("load-model"):
+        announce_model_load(reporter, BASIC_PITCH)
         session = load_model()
     with reporter.step("read-audio"):
         audio = read_audio(audio_path)
@@ -179,6 +185,7 @@ def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool,
 def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, low: int | None, high: int | None,
                         reporter: ProgressReporter) -> None:
     with reporter.step("load-model"):
+        announce_model_load(reporter, swift_f0_notes.ENGINE)
         detector = load_detector()
     with reporter.step("read-audio"):
         audio = swift_f0_notes.read_audio(audio_path)
@@ -195,6 +202,7 @@ def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str
     without the high overtones (zapada.transcription.section_polyphony) even if the requested engine is SwiftF0; if it
     is a single line, gives those of the requested engine. The measure goes in `polyphony`."""
     with reporter.step("load-model"):
+        announce_model_load(reporter, BASIC_PITCH)
         session = load_model()
         detector = load_detector() if engine == swift_f0_notes.ENGINE else None
     with reporter.step("read-audio"):

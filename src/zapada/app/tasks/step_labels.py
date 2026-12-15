@@ -229,7 +229,8 @@ WHOLE_STAGE_GROUPS = frozenset({
     "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-track", "transcribe-tracks",
 })
 # Note engines named by the subject event (docs/formats.md): proper names, except the drum hits.
-ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3"}
+ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3",
+                "audiveris": "Audiveris"}
 DRUM_HITS_ENGINE = "drum-hits"
 
 # Titles of the step groups (they say what the user did): they are stored in English and translated when shown, so they

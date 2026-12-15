@@ -163,8 +163,9 @@ def describe_done(state: StageState, last_job: Job | None, now: float) -> str:
     return text
 
 
-def describe_running(job: Job, now: float) -> str:
-    """"Running 45% · 0:12 left"; without measured progress, only "Running"."""
+def describe_running(job: Job, now: float, has_stall: bool = True) -> str:
+    """"Running 45% · 0:12 left"; without measured progress, only "Running". The stall notice goes at the end unless
+    the caller shows it apart (`has_stall` False): it is long, so the row gives it its own wrapped line."""
     fraction = job.overall_fraction() if job.steps else None
     if job.is_cancel_requested:
         text = translate("PipelineView", "Cancelling...")
@@ -174,7 +175,8 @@ def describe_running(job: Job, now: float) -> str:
         text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
     device = format_device(next((step.device for step in job.steps if step.device), ""))
     remaining = format_remaining(job.remaining(now))
-    return "  ·  ".join(part for part in (text, device, remaining, describe_stall(job, now)) if part)
+    stall = describe_stall(job, now) if has_stall else ""
+    return "  ·  ".join(part for part in (text, device, remaining, stall) if part)
 
 
 def describe_stall(job: Job, now: float) -> str:
@@ -240,6 +242,12 @@ class StageRow(QFrame):
         titles.setSpacing(1)
         titles.addWidget(self.label)
         titles.addWidget(self.status)
+        self.stall_label = QLabel()
+        self.stall_label.setObjectName("StageStall")
+        self.stall_label.setWordWrap(True)
+        self.stall_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.stall_label.hide()
+        titles.addWidget(self.stall_label)
         self.header_area = ClickArea()
         self.header_area.clicked.connect(self.toggle_expanded)
         header = QHBoxLayout(self.header_area)
@@ -400,6 +408,7 @@ class StageRow(QFrame):
         self.paths, self.job, self.failed_job = paths, job, failed_job
         self.detail_job = job or last_job
         self.last_now = now
+        self.show_stall("")
         if job is not None:
             self.hide_confirmation()
             self.show_job(job, now)
@@ -446,6 +455,11 @@ class StageRow(QFrame):
         if job is not None:
             self.report_requested.emit(job)
 
+    def show_stall(self, text: str) -> None:
+        """The reason a quiet step gives, in full on its own wrapped line under the status line (never elided)."""
+        self.stall_label.setText(text)
+        self.stall_label.setVisible(bool(text))
+
     def show_job(self, job: Job, now: float) -> None:
         """The state of the step's queued or running job: what the queue says, without reading the disk."""
         self.action.setEnabled(not job.is_cancel_requested)
@@ -465,8 +479,9 @@ class StageRow(QFrame):
         self.glyph.set_state(JobStatus.RUNNING, fraction)
         self.track.set_state(fraction if job.steps else None)
         self.last_now = now
-        set_text(self.status, describe_running(job, now))
-        self.status.setToolTip(self.status.text() if job.is_stalled(now) else "")
+        set_text(self.status, describe_running(job, now, has_stall=False))
+        self.status.setToolTip("")
+        self.show_stall(describe_stall(job, now))
         self._set_tone("running")
         self._show_report_button(now)
         if self.is_expanded:

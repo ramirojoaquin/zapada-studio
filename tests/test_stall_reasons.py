@@ -105,3 +105,10 @@ def test_the_phase_wins_over_what_the_step_is():
 def test_an_unknown_step_keeps_the_generic_advice():
     job = job_with("fetch", StepProgress("something-new"))
     assert describe_stall(job, QUIET).endswith("Some steps go quiet for minutes, wait or report it")
+
+
+@pytest.mark.parametrize(("engine", "name"), [("basic-pitch", "Basic Pitch"), ("swift-f0", "SwiftF0"),
+                                              ("audiveris", "Audiveris"), ("yourmt3", "YourMT3")])
+def test_every_engine_that_loads_on_the_processor_is_named_in_its_reason(engine, name):
+    text = describe_phase({"phase": "loading-model", "detail": {"model": f"engine:{engine}", "device": "cpu"}})
+    assert text == f"Loading the {name} model into memory. This can take a minute the first time."

@@ -31,7 +31,7 @@ from transcribe_audio import (
 )
 
 from zapada.errors import run_cli
-from zapada.progress import ProgressReporter
+from zapada.progress import PHASE_LOADING_MODEL, ProgressReporter
 from zapada.runtime.device import peak_memory_mb, progress_device, select_device
 from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.transcription.notes_io import write_text_atomically
@@ -59,6 +59,7 @@ def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) 
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):
+        reporter.phase("load-model", PHASE_LOADING_MODEL, model=f"engine:{ENGINE}", device=progress_device(device))
         model = load_model_once(device)
     load_seconds = time.perf_counter() - started
     with reporter.step("read-audio"):
