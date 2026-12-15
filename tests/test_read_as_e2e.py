@@ -69,7 +69,7 @@ def test_the_view_as_picker_reads_a_track_as_a_flute_and_remembers_it(qtbot, win
 
     choose_read_as(qtbot, window, "violin", "winds", "flute")
     view.close_work()
-    open_work_in_part(qtbot, window, root)
+    open_work_in_part(qtbot, window, root, "other")
     assert stage.slots == (StageSlot("woodwind", "other"),)
     assert view.stage_slots.read_as == {"other": "flute"}
     assert bar(window, "woodwind").read_as_button.text() == "Flute"

@@ -33,8 +33,8 @@ class WorkLayoutMixin(WorkViewHost):
     def _init_layout_state(self) -> None:
         self.is_fullscreen = False
         self._is_sidebar_adjusting = False
-        # The part the person opened from the multitrack (empty: every part in its lane). It is kept even while its
-        # lanes are not there yet; the part open right now is `stage_slots.open_part_track`.
+        # The part the person opened from the multitrack (empty: every part in its lane; every work opens that way).
+        # It is kept even while its lanes are not there yet; the part open right now is `stage_slots.open_part_track`.
         self.requested_part_track = ""
         self.overlay_timer = QTimer(self)
         self.overlay_timer.setSingleShot(True)
@@ -315,8 +315,7 @@ class WorkLayoutMixin(WorkViewHost):
 
     def _reveal_stage_of_multitrack(self) -> None:
         """A viewer the person chose (shortcut, palette, Viewer menu or Tracks panel) while the multitrack shows all
-        the parts would change a hidden stage: the part it shows opens, so what is on screen is what view.json keeps
-        and what comes back when the work reopens."""
+        the parts would change a hidden stage: the part it shows opens, so the choice is seen."""
         slots = self.stage.slots
         if (self.stage_slots.is_automatic_change or not self.multitrack.is_multitrack()
                 or self.stage_slots.open_part_track or not slots):

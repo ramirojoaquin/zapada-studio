@@ -354,8 +354,6 @@ class ViewSettings:
     tablature_instrument: str = ""  # sheet the tablature reads with; empty, the part's (or the guitar's)
     # Options of each viewer (the string, fingering, drums, voice and staff ones); without an entry, the defaults.
     viewer_options: ViewerOptions = field(default_factory=dict)
-    # The part opened from the multitrack (its track); empty, all parts.
-    open_part_track: str = ""
     # "View as": the instrument each track is read as (track -> instrument id), set from the View as picker.
     read_as: dict[str, str] = field(default_factory=dict)
     # The mixer docked under the multitrack: open, its height in pixels (0, the default) and whether it takes
@@ -444,9 +442,6 @@ def parse_view_document(document: dict) -> ViewSettings:
         viewer_options = {}
     chord_source, chord_style, is_chord_simplified, chord_capo = _parse_chords(document, defaults)
     multitrack = _object_field(_object_field(document, "stage", "stage"), "multitrack", "stage.multitrack")
-    open_part_track = multitrack.get("open_part", "")
-    if not isinstance(open_part_track, str):
-        raise ViewStateError("view-field-invalid", field="stage.multitrack.open_part", value=repr(open_part_track))
     read_as = _parse_read_as(_object_field(document, "stage", "stage").get("read_as", {}))
     part_shares = _parse_part_shares(_object_field(document, "stage", "stage").get("part_shares", {}))
     mixer = _object_field(multitrack, "mixer", "stage.multitrack.mixer")
@@ -466,7 +461,7 @@ def parse_view_document(document: dict) -> ViewSettings:
                         is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots,
                         split_sizes=split_sizes, part_shares=part_shares,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
-                        open_part_track=open_part_track, read_as=read_as, is_mixer_open=is_mixer_open,
+                        read_as=read_as, is_mixer_open=is_mixer_open,
                         mixer_height=mixer_height,
                         is_mixer_maximized=is_mixer_maximized, click=_parse_click(document))
 
@@ -494,8 +489,7 @@ def build_view_document(settings: ViewSettings) -> dict:
                   "viewer_options": {viewer: dict(values) for viewer, values in settings.viewer_options.items()
                                      if values},
                   "read_as": dict(settings.read_as),
-                  "multitrack": {"open_part": settings.open_part_track,
-                                 "mixer": {"open": settings.is_mixer_open, "height": settings.mixer_height,
+                  "multitrack": {"mixer": {"open": settings.is_mixer_open, "height": settings.mixer_height,
                                            "maximized": settings.is_mixer_maximized}}},
         "click": {"enabled": settings.click.is_enabled, "volume": settings.click.volume_percent,
                   "muted": settings.click.is_muted, "count_in": settings.click.count_in_bars,

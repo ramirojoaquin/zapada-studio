@@ -118,8 +118,8 @@ def test_stage_viewers_and_their_ratio_round_trip(tmp_path):
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
                                  "split_sizes": [420, 300], "part_shares": {}, "tablature_instrument": "",
                                  "viewer_options": {},
-                                 "read_as": {}, "multitrack": {"open_part": "",
-                                                "mixer": {"open": False, "height": 0, "maximized": False}}}
+                                 "read_as": {},
+                                 "multitrack": {"mixer": {"open": False, "height": 0, "maximized": False}}}
     assert read_view_file(path) == settings
 
 
@@ -138,23 +138,12 @@ def test_a_work_without_saved_boundaries_keeps_the_default_proportions(tmp_path)
     assert read_view_file(path).part_shares == {}
 
 
-def test_the_open_multitrack_part_round_trips_inside_the_stage(tmp_path):
+def test_an_open_part_written_by_an_older_version_is_ignored(tmp_path):
     path = tmp_path / "view.json"
-    settings = ViewSettings(open_part_track="guitar")
-    write_view_file(path, settings)
-    document = json.loads(path.read_text(encoding="utf-8"))
-    assert document["stage"]["multitrack"] == {"open_part": "guitar",
-                                               "mixer": {"open": False, "height": 0, "maximized": False}}
-    assert "multitrack" not in document
-    assert read_view_file(path).open_part_track == "guitar"
-
-
-def test_an_open_part_that_is_not_text_is_an_explicit_error(tmp_path):
-    path = tmp_path / "view.json"
-    path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"open_part": 3}}}), encoding="utf-8")
-    with pytest.raises(ViewStateError) as raised:
-        read_view_file(path)
-    assert raised.value.info.code == "view-field-invalid"
+    path.write_text(json.dumps({"version": 1, "stage": {"multitrack": {"open_part": "guitar"}}}), encoding="utf-8")
+    assert read_view_file(path).is_mixer_open is False
+    write_view_file(path, ViewSettings())
+    assert "open_part" not in json.loads(path.read_text(encoding="utf-8"))["stage"]["multitrack"]
 
 
 def test_fingering_viewer_options_round_trip(tmp_path):

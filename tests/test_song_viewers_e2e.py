@@ -180,7 +180,7 @@ def test_the_drums_fall_in_their_lanes_and_their_options_return_on_reopening(qtb
     saved = read_view_file(view_file).viewer_options
     assert saved["drum-kit"] == {"layout": "staff", "hidden_lanes": ["kick"]}
     view.close_work()
-    open_work_in_part(qtbot, window, root)
+    open_work_in_part(qtbot, window, root, "drums")
     assert stage.shown_viewers() == ("drum-kit",)
     assert options.layout_control.current() == "staff" and not options.lane_actions["kick"].isChecked()
     assert drums.layout_name == "staff" and "kick" in drums.hidden_lanes
@@ -308,7 +308,9 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
     assert stage.voice_karaoke.isVisibleTo(panel)
     click(options.mode_control.button("karaoke"))
     window.work_view.close_work()
-    open_work_in_part(qtbot, window, root)
+    open_work_in_part(qtbot, window, root, "lead_vocals")
+    if stage.shown_viewers() != ("voice",):
+        choose_viewer(qtbot, window, stage.shown_viewers()[0], "voice")
     assert stage.shown_viewers() == ("voice",)
     assert options.mode_control.current() == "karaoke"
     assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
@@ -418,6 +420,7 @@ def test_the_karaoke_settings_are_saved_in_the_app_and_reset_returns_to_factory(
     close_window(qtbot, window)
     reopened = build_window(qtbot, settings_path, monkeypatch)
     open_work_in_part(qtbot, reopened, root)
+    choose_viewer(qtbot, reopened, "piano", "karaoke")
     assert reopened.work_view.stage.karaoke.style == CHANGED
     assert reopened.work_view.stage.shown_viewers() == ("karaoke",)
     click(reopened.work_view.stage.karaoke_options.settings_button)

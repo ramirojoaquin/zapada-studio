@@ -691,7 +691,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
         self.multitrack.open_work(paths)
-        self.requested_part_track = self.view_settings.open_part_track
+        self.requested_part_track = ""
         self._update_measures()
         self.apply_chord_view_settings()
         self.load_harmony()
@@ -865,7 +865,6 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             return
         self.view_settings.panels = {part: self.stage.visible_parts[part] for part in STAGE_PARTS}
         self.view_settings.stage_slots = self.stage.slots
-        self.view_settings.open_part_track = self.requested_part_track
         self.view_settings.read_as = dict(self.stage_slots.read_as)
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
         self.view_settings.part_shares = self.stage.part_shares_to_save()

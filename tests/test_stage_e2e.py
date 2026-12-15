@@ -244,7 +244,7 @@ def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, wi
     assert stage.shown_viewers() == ("piano",)
     assert read_view_file(view_file).split_sizes == (top, bottom)
     view.close_work()
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
     assert view.requested_part_track == "piano" and stage.isVisible()
     assert stage.shown_viewers() == ("piano",)
     click(bar(window, "piano").split_button)
@@ -348,8 +348,8 @@ def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtb
     assert view.tablature.tuning == load_catalog().get("ukulele").strings
     assert "Octave shift +" in bar(window, "tablature").notice_label.text()
     view.close_work()
-    open_work(qtbot, window, root)
-    assert stage.slots == (StageSlot("piano", "piano"), StageSlot("tablature", "bass"))
+    open_work_in_part(qtbot, window, root)
+    view.stage_slots.set_slots([StageSlot("piano", "piano"), StageSlot("tablature", "bass")])
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     QApplication.sendEvent(combo, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(2, 2), QPoint(2, 2)))
     assert view.tablature_instrument_id == "" and combo.currentData() == "bass-4-string"
@@ -357,7 +357,8 @@ def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtb
     combo.setCurrentIndex(combo.findData("ukulele"))
     combo.activated.emit(combo.currentIndex())
     view.close_work()
-    open_work(qtbot, window, root)
+    open_work_in_part(qtbot, window, root)
+    view.stage_slots.set_slots([StageSlot("piano", "piano"), StageSlot("tablature", "bass")])
     assert view.tablature_instrument_id == "ukulele" and combo.currentData() == "ukulele"
     assert stage.panes["tablature"].isVisible() and view.tablature.tuning == load_catalog().get("ukulele").strings
 

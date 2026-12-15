@@ -38,7 +38,7 @@ from zapada.score.harmony import find_key
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
-from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
+from zapada.works.view_state import StageSlot
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -173,10 +173,6 @@ def bar(window, index: int = 0):
     return view.stage.panes[view.stage.slots[index].viewer].bar
 
 
-def saved_open_part(root: Path) -> str:
-    return read_view_file(root / "Transcription" / VIEW_FILE_NAME).open_part_track
-
-
 def is_muted(window, track: str) -> bool:
     settings = state(window).tracks.get(track)
     return settings is not None and settings.is_muted
@@ -283,7 +279,6 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     assert lanes.height() == lanes.strip_height() and header(window, "piano").property("open") is True
     assert bar(window).all_parts_button.isVisible() and bar(window).part_button.text() == "Piano"
     assert view.stage.shown_viewers() == ("piano",)
-    qtbot.waitUntil(lambda: saved_open_part(root) == "piano", timeout=3000)
 
     # A click on another row of the strip switches part.
     QTest.mouseClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "bass", 5.0))
@@ -305,16 +300,9 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     click(bar(window, 1).close_button)
     assert len(view.stage.slots) == 1 and view.is_part_open()
 
-    # The open part comes back when the work reopens.
-    qtbot.waitUntil(lambda: saved_open_part(root) == "bass", timeout=3000)
-    window.show_library()
-    open_band_work(qtbot, window, root)
-    assert view.requested_part_track == "bass" and view.stage.isVisible() and lanes.canvas.is_strip
-
     # "All parts" of the breadcrumb goes back to the whole multitrack.
     click(bar(window).all_parts_button)
     assert not view.is_part_open() and not view.stage.isVisible() and not lanes.canvas.is_strip
-    qtbot.waitUntil(lambda: saved_open_part(root) == "", timeout=3000)
 
     # Open in the header; the X of the breadcrumb goes back.
     click(header(window, "guitar").open_button)
@@ -467,7 +455,6 @@ def test_an_open_part_keeps_its_track_when_play_along_changes(qtbot, window, ban
     assert view.requested_part_track == "bass" and view.stage.slots[0].part == "bass"
     assert bar(window).part_button.text() == "Bass"
     assert view.stage_slots.part_of(view.stage.slots[0].viewer).track == "bass"
-    qtbot.waitUntil(lambda: saved_open_part(root) == "bass", timeout=3000)
 
 
 def test_the_waveform_is_recalculated_when_the_separation_is_redone(qtbot, window, band_work):

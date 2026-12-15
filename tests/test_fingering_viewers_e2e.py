@@ -104,9 +104,8 @@ def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window,
     saved = read_view_file(view_file).viewer_options
     assert saved == {"woodwind": {OPTION_INSTRUMENT: "tenor-sax", OPTION_PITCH: PITCH_CONCERT}}
     view.close_work()
-    open_work_in_part(qtbot, window, root)
-    assert stage.slots == (StageSlot("bandoneon", "other"),)
-    click(bar(window, "bandoneon").viewer_button)
+    open_work_in_part(qtbot, window, root, "other")
+    click(bar(window, stage.shown_viewers()[0]).viewer_button)
     viewer_menu = view.stage_slots.viewer_menu
     click_menu_action(qtbot, viewer_menu, viewer_menu.action_for("woodwind"))
     qtbot.waitUntil(lambda: len(view.fingering.line("woodwind")) == len(SAX_NOTES), timeout=15000)

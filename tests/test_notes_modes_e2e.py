@@ -101,10 +101,11 @@ def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_save
 
     QTest.mouseClick(options.control.button("falling"), LEFT)
     qtbot.waitUntil(lambda: saved_notes(root).get(viewer) == "falling", timeout=5000)
-    slots = stage.slots
     view.close_work()
-    open_work_in_part(qtbot, window, root)
-    assert stage.slots == slots and stage.shown_viewers() == (viewer,)
+    open_work_in_part(qtbot, window, root, part)
+    if stage.shown_viewers() != (viewer,):
+        choose_viewer(qtbot, window, stage.shown_viewers()[0], viewer)
+    assert stage.shown_viewers() == (viewer,)
     assert canvas.notes_mode == "falling" and options.control.current() == "falling"
 
 

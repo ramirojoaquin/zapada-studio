@@ -153,7 +153,7 @@ def test_the_guitar_with_capo_and_compact_returns_on_reopening(qtbot, window, tm
     click(options.compact_button)
     assert widget.is_compact and widget.lane_rect() is None
     view.close_work()
-    open_work_in_part(qtbot, window, root)
+    open_work_in_part(qtbot, window, root, "guitar")
     assert stage.slots == (StageSlot("guitar", "guitar"),)
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
     assert widget.scene.capo == 2 and widget.is_compact and options.compact_button.isChecked()
