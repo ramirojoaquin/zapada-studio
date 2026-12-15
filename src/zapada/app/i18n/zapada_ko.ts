@@ -3852,7 +3852,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="427"/>
+        <location filename="../dialogs/export_dialog.py" line="426"/>
         <source>Landscape</source>
         <translation>가로</translation>
     </message>
@@ -3877,19 +3877,19 @@
         <translation>{fps}fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="463"/>
+        <location filename="../dialogs/export_dialog.py" line="462"/>
         <source>This work has no video</source>
         <translation>이 작품에는 비디오가 없습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
-        <location filename="../dialogs/export_dialog.py" line="444"/>
+        <location filename="../dialogs/export_dialog.py" line="298"/>
+        <location filename="../dialogs/export_dialog.py" line="443"/>
         <source>Whole work</source>
         <translation>작품 전체</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Over the video</source>
         <translation>동영상 위</translation>
     </message>
@@ -3900,7 +3900,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="434"/>
+        <location filename="../dialogs/export_dialog.py" line="433"/>
         <source>Viewers only</source>
         <translation>뷰어만</translation>
     </message>
@@ -3921,7 +3921,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="436"/>
+        <location filename="../dialogs/export_dialog.py" line="435"/>
         <source>Bottom</source>
         <translation>아래</translation>
     </message>
@@ -3947,7 +3947,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="438"/>
+        <location filename="../dialogs/export_dialog.py" line="437"/>
         <source>Medium</source>
         <translation>보통</translation>
     </message>
@@ -3962,215 +3962,215 @@
         <translation>뷰어가 동영상을 덮는 비율</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="281"/>
+        <location filename="../dialogs/export_dialog.py" line="280"/>
         <source>Viewer</source>
         <translation>뷰어</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="281"/>
+        <location filename="../dialogs/export_dialog.py" line="280"/>
         <source>Part</source>
         <translation>파트</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
-        <location filename="../dialogs/export_dialog.py" line="440"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
+        <location filename="../dialogs/export_dialog.py" line="439"/>
         <source>Compatible (H.264)</source>
         <translation>호환성 우선(H.264)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <location filename="../dialogs/export_dialog.py" line="289"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>모든 휴대폰, 컴퓨터, 동영상 사이트에서 재생됩니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="290"/>
         <source>Light (AV1)</source>
         <translation>경량(AV1)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="292"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>같은 화질에 파일이 더 작습니다. 일부 오래된 휴대폰과 편집기에서는 재생되지 않습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <location filename="../dialogs/export_dialog.py" line="294"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>모서리에 Zapada Studio 로고 추가</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="300"/>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>해당 부분만 내보내려면 반복 구간을 지정하세요(L)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="309"/>
+        <location filename="../dialogs/export_dialog.py" line="308"/>
         <source>Choose...</source>
         <translation>선택...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="323"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Orientation</source>
         <translation>방향</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="323"/>
         <source>Frame rate</source>
         <translation>프레임 속도</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Layout</source>
         <translation>레이아웃</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="326"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Viewers band</source>
         <translation>뷰어 띠</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Top viewer</source>
         <translation>위쪽 뷰어</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Bottom viewer</source>
         <translation>아래쪽 뷰어</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Format</source>
         <translation>형식</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="330"/>
         <source>Watermark</source>
         <translation>워터마크</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="442"/>
+        <location filename="../dialogs/export_dialog.py" line="441"/>
         <source>on</source>
         <translation>켜짐</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <location filename="../dialogs/export_dialog.py" line="451"/>
         <source>The side of the video where the viewers go</source>
         <translation>뷰어를 배치할 동영상의 면</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="453"/>
+        <location filename="../dialogs/export_dialog.py" line="452"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>세로 방향에서는 옆 띠가 너무 좁아 읽을 수 없습니다. 아래 또는 위를 선택하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="457"/>
+        <location filename="../dialogs/export_dialog.py" line="456"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>더 작은 띠에서는 뷰어를 읽을 수 없습니다. 동영상은 큰 띠를 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="459"/>
+        <location filename="../dialogs/export_dialog.py" line="458"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>더 작은 띠에서는 뷰어를 읽을 수 없습니다. 동영상은 중간 띠를 사용합니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="520"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose at least one viewer</source>
         <translation>뷰어를 하나 이상 선택하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
         <source>Range</source>
         <translation>범위</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="333"/>
+        <location filename="../dialogs/export_dialog.py" line="332"/>
         <source>Save to</source>
         <translation>저장 위치</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="342"/>
+        <location filename="../dialogs/export_dialog.py" line="341"/>
         <source>Export</source>
         <translation>내보내기</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="413"/>
+        <location filename="../dialogs/export_dialog.py" line="412"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>뷰어가 동영상이 남기는 공간을 채웁니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="431"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>the viewers on the stage</source>
         <translation>무대 위의 뷰어</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="467"/>
+        <location filename="../dialogs/export_dialog.py" line="466"/>
         <source>Loop A-B</source>
         <translation>A-B 반복</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="469"/>
+        <location filename="../dialogs/export_dialog.py" line="468"/>
         <source>Loop {start} to {end}</source>
         <translation>반복 {start} ~ {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="475"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>Audio: the original recording</source>
         <translation>오디오: 원본 녹음</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="477"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>오디오: 현재 트랙 믹스(함께 연주, 볼륨, 음소거)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="478"/>
+        <location filename="../dialogs/export_dialog.py" line="477"/>
         <source>at {percent}% speed</source>
         <translation>{percent}% 속도로</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="480"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>{semitones:+d} 반음 이조</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="483"/>
+        <location filename="../dialogs/export_dialog.py" line="482"/>
         <source>pitch and tempo coupled</source>
         <translation>음높이와 템포 연동</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="490"/>
+        <location filename="../dialogs/export_dialog.py" line="489"/>
         <source>Save the video</source>
         <translation>비디오 저장</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="491"/>
+        <location filename="../dialogs/export_dialog.py" line="490"/>
         <source>MP4 video (*.mp4)</source>
         <translation>MP4 비디오 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="513"/>
+        <location filename="../dialogs/export_dialog.py" line="512"/>
         <source>Choose 2 different viewers</source>
         <translation>서로 다른 뷰어 2개를 선택하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="517"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>{viewer} 뷰어는 {part} 파트를 표시할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="523"/>
+        <location filename="../dialogs/export_dialog.py" line="522"/>
         <source>Choose where to save the video</source>
         <translation>비디오를 저장할 위치를 선택하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="525"/>
+        <location filename="../dialogs/export_dialog.py" line="524"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>홈 폴더 자체가 아니라 홈 폴더 안의 폴더(예: 비디오)를 선택하세요</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="553"/>
+        <location filename="../dialogs/export_dialog.py" line="552"/>
         <source>Export video: {work}</source>
         <translation>비디오 내보내기: {work}</translation>
     </message>
