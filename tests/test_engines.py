@@ -311,17 +311,6 @@ def test_cancelling_an_engine_ends_its_children_and_runs_its_cleanup(tmp_path):
     assert not Path(scratch).exists()
 
 
-def test_on_windows_cancelling_walks_the_process_tree_with_taskkill(monkeypatch):
-    calls: list[list[str]] = []
-    process = type("Process", (), {"pid": 4242, "poll": lambda self: None})()
-    monkeypatch.setattr(engines.sys, "platform", "win32")
-    monkeypatch.setattr(engines, "hidden_window_options", dict)
-    monkeypatch.setattr(engines.subprocess, "run", lambda command, **_options: calls.append(command))
-    engines.terminate_process_tree(process)
-    engines.terminate_process_tree(process, force=True)
-    assert calls == [["taskkill", "/PID", "4242", "/T"], ["taskkill", "/PID", "4242", "/T", "/F"]]
-
-
 def test_lyrics_arguments_accept_the_valid_forms_and_reject_the_rest(capsys):
     parse = engines.parse_lyrics_arguments
     assert parse(["work"]).work_folder == "work"

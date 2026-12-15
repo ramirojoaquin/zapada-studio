@@ -171,7 +171,16 @@ def tail_lines(text: str, count: int) -> str:
     return "\n".join(text.strip().splitlines()[-count:])
 
 
+_is_terminating = False
+
+
 def _exit_on_termination(number: int, _frame: object) -> None:
+    """Only the first request ends the step: a cancel arrives through stdin and as a signal, and a second exception
+    in the middle of the cleanup would cut it short."""
+    global _is_terminating
+    if _is_terminating:
+        return
+    _is_terminating = True
     raise SystemExit(SIGNAL_EXIT_OFFSET + number)
 
 

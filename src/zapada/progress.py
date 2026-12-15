@@ -80,7 +80,16 @@ class JobCancelled(StepStopped):
 
 
 def _raise_cancelled(_number: int, _frame: object) -> None:
+    """Raises once: a cancel arrives through stdin and as a signal, and a second exception in the middle of the
+    cleanup would cut it short."""
+    if _CancelState.is_raised:
+        return
+    _CancelState.is_raised = True
     raise JobCancelled()
+
+
+class _CancelState:
+    is_raised = False
 
 
 def _cancel_signals() -> list[int]:
@@ -121,6 +130,7 @@ def run_cancellable_job(job: Callable[[], object], reporter: ProgressReporter, c
     (nothing is reported: the app asked for it) or fails, reported on `current_step()` with its code. `write_error`
     turns a disk error into the code of that CLI; any other unexpected error keeps its text."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    _CancelState.is_raised = False
     previous = {number: signal.signal(number, _raise_cancelled) for number in _cancel_signals()}
     try:
         job()

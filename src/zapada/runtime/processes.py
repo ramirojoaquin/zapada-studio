@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import logging
 import os
+import signal
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 import psutil
 
@@ -24,6 +25,16 @@ logger = logging.getLogger(__name__)
 PARENT_WATCH_SECONDS = 1.0
 # The app passes its pid to the CLI steps it launches: the step watches that process.
 PARENT_PID_ENV = "ZAPADA_PARENT_PID"
+# How long a step gets, after the request to stop, before its whole tree is killed. The engines inside the step get
+# less (engines.TERMINATION_GRACE_SECONDS), so the step ends by itself before the app gives up on it.
+STOP_GRACE_SECONDS = 1.0
+# Windows: the child leads a new process group, the only kind of process CTRL_BREAK_EVENT can be sent to.
+CREATE_NEW_PROCESS_GROUP = 0x00000200
+TASKKILL_TIMEOUT_SECONDS = 5.0
+# The app cancels a step through its standard input first (no console, no signal needed): it closes the pipe, or
+# writes this line. Only a step launched by the app (PARENT_PID_ENV) listens, so a step run from a terminal is not
+# cancelled by a closed or empty stdin.
+CANCEL_LINE = "cancel"
 
 _job_handle: int | None = None
 
@@ -84,6 +95,28 @@ def is_still_running(process: psutil.Process) -> bool:
         return False
 
 
+def cancel_when_stdin_closes_from_environment() -> None:
+    """For the start of a CLI step the app launched (PARENT_PID_ENV is set): a daemon thread reads its stdin and, on
+    end of file or a CANCEL_LINE, raises SIGTERM in the step, which takes the same graceful path as a cancel by signal
+    (partial outputs removed, its engines stopped). It works without a console and on the 3 systems, unlike
+    CTRL_BREAK_EVENT, which needs the app and the step to share a console. Call it before
+    `exit_with_parent_from_environment`, which removes the variable."""
+    if not os.environ.get(PARENT_PID_ENV) or sys.stdin is None:
+        return
+    stdin = sys.stdin
+
+    def watch() -> None:
+        try:
+            for line in stdin:
+                if line.strip() == CANCEL_LINE:
+                    break
+        except (OSError, ValueError) as error:
+            logger.warning("Could not read the stdin of the step, taking it as a cancel: %s", error)
+        signal.raise_signal(signal.SIGTERM)
+
+    threading.Thread(target=watch, name="stdin-cancel", daemon=True).start()
+
+
 def exit_with_parent_from_environment() -> None:
     """A CLI step the app launched watches the app (PARENT_PID_ENV). The variable is removed at once: a CLI the step
     starts in turn has the step as its parent and dies with it through `kill_descendants`, it must not watch the app."""
@@ -103,14 +136,66 @@ def kill_descendants(pid: int) -> list[int]:
 
 
 def kill_process_tree(pid: int) -> list[int]:
-    """Kills `pid` and every process it started (the cancel of a step that ignored SIGTERM), and returns their
-    pids."""
+    """Kills `pid` and every process it started (the cancel of a step that ignored the request to stop), and returns
+    their pids."""
     try:
         root = psutil.Process(pid)
         processes = [*root.children(recursive=True), root]
     except psutil.NoSuchProcess:
         return []
     return _kill(processes)
+
+
+def request_stop(pid: int) -> bool:
+    """The first, graceful half of ending a step or an engine: SIGTERM on POSIX, CTRL_BREAK_EVENT on Windows (for a
+    process that leads its own group, see CREATE_NEW_PROCESS_GROUP), where the child's SIGBREAK handler cleans its
+    partial outputs and stops its own children. QProcess.terminate would post WM_CLOSE on Windows, which a console
+    process ignores. False if the request could not be delivered; the caller then escalates at once."""
+    if pid <= 0:
+        return False
+    try:
+        if sys.platform == "win32":
+            os.kill(pid, signal.CTRL_BREAK_EVENT)
+        else:
+            os.kill(pid, signal.SIGTERM)
+    except OSError as error:
+        logger.warning("Could not ask the process %s to stop: %s", pid, error)
+        return False
+    return True
+
+
+def force_stop_tree(pid: int) -> list[int]:
+    """The second, forceful half: `pid` and every process it started die at once. On Windows `taskkill /T /F` walks the
+    tree by parent links first; the psutil walk then finishes whatever it left. Returns the pids the walk killed."""
+    if sys.platform == "win32":
+        try:
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, check=False,
+                           timeout=TASKKILL_TIMEOUT_SECONDS, **hidden_window_options())
+        except (OSError, subprocess.TimeoutExpired) as error:
+            logger.warning("taskkill of the process %s failed: %s", pid, error)
+    return kill_process_tree(pid)
+
+
+def stop_tree(pid: int, grace_seconds: float = STOP_GRACE_SECONDS, stdin: IO | None = None) -> bool:
+    """Ends `pid` and everything it started, waiting, like the app's queue does: closes the step's `stdin` (the
+    channel that needs no console), asks it to stop with a signal and, if the tree is not gone after `grace_seconds`,
+    kills it. True if the graceful request alone was enough."""
+    try:
+        root = psutil.Process(pid)
+        tree = [*root.children(recursive=True), root]
+    except psutil.NoSuchProcess:
+        return True
+    if stdin is not None:
+        stdin.close()
+    if request_stop(pid):
+        _, alive = psutil.wait_procs(tree, timeout=grace_seconds)
+    else:
+        alive = tree
+    if alive:
+        force_stop_tree(pid)
+        _kill(alive)
+        psutil.wait_procs(alive, timeout=grace_seconds)
+    return not alive
 
 
 def _kill(processes: list[psutil.Process]) -> list[int]:

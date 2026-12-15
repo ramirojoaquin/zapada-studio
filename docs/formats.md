@@ -169,7 +169,7 @@ Readers resolve every stored path with `zapada.works.work.resolve_work_path`, wh
 
 ### Writes
 
-Everything written to the work folder (and the exports to the folder the person chooses) goes through `zapada.files`: the content goes to a hidden temporary file in the same folder, `.<name>.<8 random hex>.part<extension>`, with `fsync`, and is renamed over the destination only once it finishes well; an error or an interruption (SIGTERM) deletes the temporary file and leaves the previous file as it was. The random name keeps 2 processes from sharing a temporary file. On Windows, where a file another handle holds for a moment (an antivirus, a file watcher) cannot be replaced, the rename is retried for up to 2 seconds before the write fails. A temporary file left by an abrupt interruption is never read and the `.zapada` package does not carry it.
+Everything written to the work folder (and the exports to the folder the person chooses) goes through `zapada.files`: the content goes to a hidden temporary file in the same folder, `.<name>.<8 random hex>.part<extension>`, with `fsync`, and is renamed over the destination only once it finishes well; an error or an interruption (SIGTERM, SIGBREAK on Windows) deletes the temporary file and leaves the previous file as it was. The random name keeps 2 processes from sharing a temporary file. On Windows, where a file another handle holds for a moment (an antivirus, a file watcher) cannot be replaced, the rename is retried for up to 2 seconds before the write fails. A temporary file left by an abrupt interruption is never read and the `.zapada` package does not carry it.
 
 `work.json` has a single owner, `zapada.works.work`: `read_work_document` reads it and validates that it is a JSON object (if not, `work-file-unreadable`; without the file, an empty document) and `update_work_document` reads it, applies the change and writes it with the lock `Transcription/.work.json.lock` held (`filelock`), so that the app (mixer, edit work, lyrics language) and the steps (`fetch`) do not overwrite each other's changes. `midi/tracks.json` is updated the same way with `.tracks.json.lock`. The locks are empty files that stay in the folder; the package does not carry them.
 
@@ -1178,7 +1178,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `configure-paths [--library FOLDER] [--cache FOLDER]` | Saves the library and temporary files folders chosen in the Windows installer |
 | `install-engines [--variant auto\|cpu\|cuda\|cuda13\|rocm\|xpu\|mps] [--plan] [--languages L] [--top-up]` | Downloads and installs the AI engine of the installed app (first start) |
 | `check-engines [--variant V]` | Checks that PyTorch computes on the device and every engine imports |
-| `self-test [--show-first-start] [--unpack-sample <installer>]` | Checks an installed app without a window: Qt, its native libraries, the external programs, the steps, the engines and the add-on unpackers (see CONTRIBUTING.md) |
+| `self-test [--show-first-start] [--unpack-sample <installer>]` | Checks an installed app without a window: Qt, its native libraries, the external programs, the steps, the engines, the add-on unpackers and `cancel-tree` (a dummy step with an engine and a helper is cancelled and its whole tree must be gone within 2 s) (see CONTRIBUTING.md) |
 | `update-translations` | Extracts the interface texts to a .ts per language and compiles the finished ones (development) |
 
 ## Progress protocol

@@ -301,6 +301,9 @@ jobs:
           $env:ZAPADA_BUNDLE_DIR = $installed
           $env:QT_QPA_PLATFORM = "offscreen"
           # Also unpacks this MSI with the add-on installer's msiexec command (administrative install).
+          # The self-test also cancels a dummy step with an engine and a helper (check cancel-tree) from pythonw.exe, the
+          # app's interpreter without a console: the tree must be gone within 2 s and the step must have stopped by
+          # itself (through its stdin), not been killed. That proves the graceful Windows cancel.
           & "$installed\python\python.exe" -m zapada self-test --unpack-sample "$($msi.FullName)"
           if ($LASTEXITCODE) { throw "self-test failed" }
           Start-Process msiexec.exe -Wait -ArgumentList "/x", "`"$($msi.FullName)`"", "/qn"

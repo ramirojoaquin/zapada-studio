@@ -21,7 +21,7 @@ from pathlib import Path
 from zapada.errors import SIGNAL_EXIT_OFFSET
 from zapada.files import partial_path
 from zapada.progress import ProgressReporter
-from zapada.runtime import addons, engine_environment, locations
+from zapada.runtime import addons, engine_environment, locations, processes
 from zapada.runtime.processes import console_interpreter, hidden_window_options
 from zapada.transcription import notes_io
 from zapada.works.work import WorkPaths
@@ -37,7 +37,8 @@ ENGINE_INTERPRETER_VARIABLE = "ZAPADA_ENGINE_PYTHON"
 EXIT_FAILURE = 1
 EXIT_NOT_EXECUTABLE = 126
 EXIT_NOT_FOUND = 127
-TERMINATION_GRACE_SECONDS = 10.0
+TERMINATION_GRACE_SECONDS = 0.5
+WAIT_POLL_SECONDS = 0.1
 
 # The audio transcribe-piano-stem reads (`--audio`), and the step that writes it: the separated piano, or the mix when
 # the piano plays alone (zapada.works.parts.solo_part). Without `--audio` it is the mix for a solo piano, the separated
@@ -187,13 +188,13 @@ def omr_invocation(module: str, arguments: Sequence[str]) -> Invocation:
 
 def terminate_process_tree(process: subprocess.Popen, *, force: bool = False) -> None:
     """Ends the engine and every child it started (Audiveris, MuseScore, ffmpeg). On POSIX the engine leads its own
-    process group, so one signal reaches all of them; Windows has no groups to signal, so `taskkill /T` walks the
-    tree."""
+    process group, so one signal reaches all of them. On Windows it leads its own group too: the graceful request is
+    CTRL_BREAK_EVENT to that group, the forceful one `taskkill /T /F` (see zapada.runtime.processes)."""
     if process.poll() is not None:
         return
     if sys.platform == "win32":
-        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", *(["/F"] if force else [])],
-                       capture_output=True, check=False, **hidden_window_options())
+        if force or not processes.request_stop(process.pid):
+            processes.force_stop_tree(process.pid)
         return
     try:
         os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
@@ -228,7 +229,13 @@ def run_invocation(invocation: Invocation) -> int:
     forwarded = [getattr(signal, name) for name in ("SIGTERM", "SIGINT", "SIGBREAK") if hasattr(signal, name)]
     previous = {number: signal.signal(number, cancel) for number in forwarded}
     try:
-        code = process.wait()
+        # Polled: on Windows a wait without timeout blocks in the kernel and never lets the signal handler run.
+        while True:
+            try:
+                code = process.wait(timeout=WAIT_POLL_SECONDS)
+                break
+            except subprocess.TimeoutExpired:
+                continue
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)

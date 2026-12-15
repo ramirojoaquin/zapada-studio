@@ -15,6 +15,7 @@ import functools
 import itertools
 import logging
 import os
+import sys
 import time
 from collections import deque
 from collections.abc import Callable, Mapping
@@ -74,9 +75,9 @@ STALL_THRESHOLD_SECONDS = 120.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # How often the memory of each running AI step is measured (to learn its real peak on this machine).
 USAGE_SAMPLE_MILLISECONDS = 1500
-# A cancelled step gets SIGTERM (the CLI forwards it to its engine and waits for it); one that is still alive after
-# this long is killed, so a stuck engine never keeps its place in the queue.
-CANCEL_KILL_MILLISECONDS = 10_000
+# A cancelled step is asked to stop (SIGTERM, CTRL_BREAK on Windows; the CLI forwards it to its engine and waits);
+# one still alive after this long is killed with its whole tree, so a stuck engine never keeps its place in the queue.
+CANCEL_KILL_MILLISECONDS = int(processes.STOP_GRACE_SECONDS * 1000)
 # A step that ran out of memory waits for the machine to have its peak free, looking every MEMORY_POLL_MILLISECONDS
 # (another program can free it at any time, without any event of the queue). After MEMORY_WAIT_SECONDS without
 # fitting it starts anyway: if it runs out again it goes on to its next lighter way, so a wait never lasts forever.
@@ -467,12 +468,21 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
     return later.stage in prerequisite_stages(earlier.stage)
 
 
+def lead_own_process_group(process: QProcess) -> None:
+    """On Windows the step leads a new process group, so the cancel can send it CTRL_BREAK_EVENT (see
+    processes.request_stop). Elsewhere a step needs nothing: SIGTERM goes to its pid."""
+    if sys.platform == "win32":
+        def add_flag(arguments: QProcess.CreateProcessArguments) -> None:
+            arguments.flags |= processes.CREATE_NEW_PROCESS_GROUP
+        process.setCreateProcessArgumentsModifier(add_flag)
+
+
 def kill_step_tree(process: QProcess) -> None:
     """The last resort of a cancel: the step and every process it started, at any depth, are killed (a plain
     QProcess.kill would leave the engine of the step running on the GPU)."""
     pid = process.processId()
     if pid:
-        killed = processes.kill_process_tree(pid)
+        killed = processes.force_stop_tree(pid)
         logger.warning("Step %s ignored the cancel: killed %s and the processes it started %s", process.objectName(),
                        pid, killed)
     process.kill()
@@ -709,7 +719,10 @@ class JobQueue(QObject):
         elif job.status == JobStatus.RUNNING and not job.is_cancel_requested and job.id in self._processes:
             job.is_cancel_requested = True
             process = self._processes[job.id]
-            process.terminate()
+            # First the channel that needs no console (the step reads its stdin, see processes), then the signal.
+            process.closeWriteChannel()
+            if not processes.request_stop(process.processId()):
+                process.terminate()
             kill_timer = QTimer(process)
             kill_timer.setSingleShot(True)
             kill_timer.timeout.connect(functools.partial(kill_step_tree, process))
@@ -970,6 +983,7 @@ class JobQueue(QObject):
         process = self.create_process(self)
         process.setObjectName(process_name(job))
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
+        lead_own_process_group(process)
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("PYTHONUNBUFFERED", "1")
         # The step watches the app and ends with its whole tree if the app dies (zapada.runtime.processes).

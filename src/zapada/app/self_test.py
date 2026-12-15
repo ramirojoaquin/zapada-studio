@@ -29,9 +29,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mido
+import psutil
 
 from zapada.audio import sfizz_library, soundfont, stretch
-from zapada.runtime import addons, bundle
+from zapada.runtime import addons, bundle, processes
 from zapada.runtime.processes import console_interpreter, hidden_window_options
 from zapada.works import media_download
 from zapada.works.media_listing import YT_DLP_COMMAND
@@ -308,6 +309,106 @@ def show_first_start() -> str:
     return text
 
 
+# A step like the real ones: it listens to its stdin for the cancel, its engine (run through engines.run_invocation,
+# in a group of its own) starts a helper of its own, so the tree is step, engine and helper, and a `finally` leaves
+# a marker that only a graceful cancel reaches.
+CANCEL_STEP_CODE = """
+import os, sys
+from zapada import errors
+from zapada.runtime import engines, processes
+processes.cancel_when_stdin_closes_from_environment()
+ENGINE = (
+    "import json, os, subprocess, sys, time\\n"
+    "helper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\\n"
+    "open(sys.argv[1] + '.tmp', 'w').write(json.dumps([os.getpid(), helper.pid]))\\n"
+    "os.replace(sys.argv[1] + '.tmp', sys.argv[1])\\n"
+    "time.sleep(600)\\n")
+
+
+def run_engine():
+    try:
+        return engines.run_invocation(engines.Invocation([sys.executable, "-c", ENGINE, sys.argv[1]], dict(os.environ)))
+    finally:
+        open(sys.argv[1] + ".cleaned", "w").write("cleaned")
+
+
+raise SystemExit(errors.run_cli(run_engine))
+"""
+CANCEL_DEADLINE_SECONDS = 2.0
+# What the app does on Windows: it has no console (pythonw.exe), which is what the cancel has to work without.
+CANCEL_APP_CODE = "from zapada.app import self_test; self_test.run_cancel_tree_as_app(r'{result}')"
+
+
+def start_cancel_step(report: Path) -> subprocess.Popen:
+    """The dummy step of `check_cancel_tree`, started like the app starts a step: with a pipe for stdin, the app's
+    pid in the environment and, on Windows, a process group of its own."""
+    group = processes.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
+    environment = {**os.environ, processes.PARENT_PID_ENV: str(os.getpid())}
+    return subprocess.Popen([console_interpreter(), "-c", CANCEL_STEP_CODE, str(report)], stdin=subprocess.PIPE,
+                            env=environment, creationflags=group, **hidden_window_options())
+
+
+def run_cancel_tree() -> dict:
+    """Starts the dummy step, cancels it the way the app's queue does and measures: seconds until the step, its engine
+    and its helper are gone, whether the app had to force it, and whether the step ran its cleanup."""
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "pids.json"
+        step = start_cancel_step(report)
+        try:
+            deadline = time.monotonic() + 30
+            while not report.is_file():
+                if step.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError("the dummy step did not start its engine")
+                time.sleep(0.05)
+            descendants = [psutil.Process(pid) for pid in json.loads(report.read_text(encoding="utf-8"))]
+            started = time.monotonic()
+            is_graceful = processes.stop_tree(step.pid, processes.STOP_GRACE_SECONDS, stdin=step.stdin)
+            step.wait(timeout=CANCEL_DEADLINE_SECONDS)
+            survivors = [process.pid for process in descendants
+                         if process.is_running() and process.status() != psutil.STATUS_ZOMBIE]
+            elapsed = time.monotonic() - started
+            has_cleaned = Path(str(report) + ".cleaned").is_file()
+        finally:
+            if step.poll() is None:
+                processes.kill_process_tree(step.pid)
+    return {"elapsed": elapsed, "survivors": survivors, "is_graceful": is_graceful, "has_cleaned": has_cleaned}
+
+
+def run_cancel_tree_as_app(result_file: str) -> None:
+    """Entry of the program that plays the app (CANCEL_APP_CODE): writes the measurements as JSON."""
+    outcome = run_cancel_tree()
+    Path(result_file).write_text(json.dumps(outcome), encoding="utf-8")
+
+
+def measure_cancel_tree() -> dict:
+    """On Windows run_cancel_tree runs inside pythonw.exe, the interpreter of the installed app, which has no console;
+    elsewhere in this process."""
+    windowed = Path(console_interpreter()).with_name("pythonw.exe")
+    if sys.platform != "win32" or not windowed.is_file():
+        return run_cancel_tree()
+    with tempfile.TemporaryDirectory() as folder:
+        result = Path(folder) / "result.json"
+        subprocess.run([str(windowed), "-c", CANCEL_APP_CODE.format(result=result)], check=False, timeout=60,
+                       **hidden_window_options())
+        if not result.is_file():
+            raise RuntimeError("the windowed program that plays the app wrote no result")
+        return json.loads(result.read_text(encoding="utf-8"))
+
+
+def check_cancel_tree() -> str:
+    """Cancelling a step ends it and everything it started within CANCEL_DEADLINE_SECONDS, and gracefully: the step
+    runs its cleanup and the app does not have to kill anything. Fails if the stop was forced."""
+    outcome = measure_cancel_tree()
+    if outcome["survivors"]:
+        raise RuntimeError(f"cancelling left processes running: {outcome['survivors']}")
+    if outcome["elapsed"] > CANCEL_DEADLINE_SECONDS:
+        raise RuntimeError(f"cancelling took {outcome['elapsed']:.1f} s, more than {CANCEL_DEADLINE_SECONDS} s")
+    if not outcome["is_graceful"] or not outcome["has_cleaned"]:
+        raise RuntimeError(f"the step was killed instead of stopping by itself (graceful {outcome['is_graceful']}, "
+                           f"cleaned {outcome['has_cleaned']})")
+    return f"step, engine and helper gone in {outcome['elapsed']:.2f} s, graceful and cleaned"
+
+
 CHECKS: dict[str, Callable[[], str]] = {
     "qt": check_qt,
     "libmpv": check_mpv,
@@ -325,6 +426,7 @@ CHECKS: dict[str, Callable[[], str]] = {
     "engine-manifests": check_engine_manifests,
     "unpack-deb": check_unpack_deb,
     "fluidsynth": check_fluidsynth_render,
+    "cancel-tree": check_cancel_tree,
 }
 
 

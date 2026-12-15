@@ -236,6 +236,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print(f"Unknown command: {received[0]}", file=sys.stderr)
         parser.print_help(sys.stderr)
         return EXIT_USAGE
+    processes.cancel_when_stdin_closes_from_environment()
     processes.exit_with_parent_from_environment()
     device.lower_priority_from_environment()
     engine_environment.activate()

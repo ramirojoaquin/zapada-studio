@@ -330,8 +330,8 @@ def test_cancelling_the_transcription_from_the_jobs_panel(qtbot, window, tmp_pat
     window.jobs_dock.show()
     pipeline_row.set_expanded(True)
     click(pipeline_row.action)
-    # The fake engine has no termination handler and Windows has no SIGTERM for QProcess.terminate: there the queue's
-    # kill after CANCEL_KILL_MILLISECONDS is what ends it, so the wait covers that fallback plus a margin.
+    # The fake engine has no termination handler (it does not watch its stdin either): the queue's kill after
+    # CANCEL_KILL_MILLISECONDS is what may end it, so the wait covers that fallback plus a margin.
     qtbot.waitUntil(lambda: job.status == JobStatus.CANCELLED and not window.queue.running_jobs(),
                     timeout=jobs_module.CANCEL_KILL_MILLISECONDS + 10000)
     menu = open_part_menu(qtbot, window, "piano")
