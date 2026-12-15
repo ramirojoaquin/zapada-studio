@@ -296,6 +296,8 @@ SHORTCUTS: tuple[ShortcutSpec, ...] = (
           "ph.circle-half", is_global=True),
     ShortcutSpec("show_help", APP, QT_TRANSLATE_NOOP("Shortcuts", "Keyboard shortcuts"), ("F1",), "ph.keyboard",
                  is_global=True),
+    ShortcutSpec("check_for_updates", APP, QT_TRANSLATE_NOOP("Shortcuts", "Check for updates"), (),
+                 "ph.arrow-circle-up", is_global=True),
     ShortcutSpec("show_about", APP, QT_TRANSLATE_NOOP("Shortcuts", "About Zapada Studio"), (), "ph.info",
                  is_global=True),
     ShortcutSpec("report_problem", APP, QT_TRANSLATE_NOOP("Shortcuts", "Report a problem..."), (), "ph.bug",

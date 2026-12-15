@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.dialogs.sound_packs_section import SoundPacksSection
 from zapada.app.dialogs.tap_calibration_dialog import TapCalibrationDialog
+from zapada.app.dialogs.update_panel import UpdatePanel
 from zapada.app.i18n import SYSTEM_LANGUAGE, available_languages
 from zapada.app.library.library_folder import ask_library_folder
 from zapada.app.settings import (
@@ -52,6 +53,7 @@ from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SEC
 
 if TYPE_CHECKING:
     from zapada.app.tasks.sound_packs import SoundPackInstaller
+    from zapada.app.update_controller import UpdateController
 
 logger = logging.getLogger(__name__)
 
@@ -77,11 +79,6 @@ PARALLEL_LABELS = {
     resource_budget.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic (based on the machine)"),
     resource_budget.MANUAL: QT_TRANSLATE_NOOP("Settings", "Manual"),
 }
-UPDATE_MODE_LABELS = {
-    updates.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic"),
-    updates.NOTIFY: QT_TRANSLATE_NOOP("Settings", "Notify only"),
-    updates.OFF: QT_TRANSLATE_NOOP("Settings", "Off"),
-}
 AUTOMATIC_SOURCE = "auto"
 LOOKAHEAD_STEPS_PER_SECOND = 10
 VALUE_LABEL_WIDTH = 56
@@ -106,7 +103,8 @@ def source_label(code: str) -> str:
 class SettingsDialog(QDialog):
     def __init__(self, settings: AppSettings, parent: QWidget | None = None,
                  audio_input: AudioInput | None = None,
-                 sound_packs: SoundPackInstaller | None = None) -> None:
+                 sound_packs: SoundPackInstaller | None = None,
+                 updater: UpdateController | None = None) -> None:
         super().__init__(parent)
         self.sound_packs_section = None if sound_packs is None else SoundPacksSection(sound_packs)
         self.settings = settings
@@ -140,11 +138,7 @@ class SettingsDialog(QDialog):
         self._build_engine_controls()
         self._build_others_separation_controls()
         self._build_library_controls()
-        self.update_mode_choice = self._segmented(
-            updates.MODES, translated_by(UPDATE_MODE_LABELS),
-            settings.update_mode if updates.is_update_check_allowed() else updates.OFF)
-        self.update_mode_choice.setEnabled(updates.is_update_check_allowed())
-        bind_tooltip(self.update_mode_choice, self._update_check_tooltip)
+        self._build_update_controls(updater)
         self.status_label = QLabel()
         self.status_label.setObjectName("Caption")
         self.status_label.setWordWrap(True)
@@ -163,8 +157,7 @@ class SettingsDialog(QDialog):
                 "The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart."))),
             (self.tr("High contrast"), self._field(self.high_contrast_switch, lambda: self.tr(
                 "Stronger text, lines and focus outlines for low vision. It works with any colors."))),
-            (self.tr("Updates"), self._field(self.update_mode_choice, lambda: self.tr(
-                "How the app finds out about new versions."))))))
+            (self.tr("Updates"), self.update_box))))
         groups.addWidget(self._section_title(self.tr("LIBRARY")))
         groups.addLayout(self._form_of((
             (self.tr("Library folder"), self.library_row), ("", self.library_caption))))
@@ -660,12 +653,63 @@ class SettingsDialog(QDialog):
         return self.tr("Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine "
                        "allow it, leaving alone what other programs use. Manual uses the fixed numbers below.")
 
+    def _build_update_controls(self, updater: UpdateController | None) -> None:
+        """The Updates block: the result of a manual check in place (the same panel as the update card) and the 2
+        switches. Checking only asks the project's GitHub page for the latest release; installing automatically is
+        off until the person turns it on."""
+        is_allowed = updates.is_update_check_allowed()
+        self.check_updates_switch = ToggleSwitch()
+        self.check_updates_switch.setChecked(self.settings.is_update_check_automatic and is_allowed)
+        self.install_updates_switch = ToggleSwitch()
+        self.install_updates_switch.setChecked(self.settings.is_update_install_automatic and is_allowed)
+        for switch in (self.check_updates_switch, self.install_updates_switch):
+            switch.setEnabled(is_allowed)
+        bind_tooltip(self.check_updates_switch, self._update_check_tooltip)
+        bind_tooltip(self.install_updates_switch, self._update_install_tooltip)
+        self.update_panel = None if updater is None else UpdatePanel(updater, is_card=False)
+        rows = QVBoxLayout()
+        rows.setSpacing(theme.SPACE_3)
+        if self.update_panel is not None:
+            rows.addWidget(self.update_panel)
+            self.update_panel.setEnabled(is_allowed)
+        for switch, label_text, help_text in (
+                (self.check_updates_switch, lambda: self.tr("Check for updates automatically"),
+                 lambda: self.tr("Looks for a new version when the app starts and once a day. It never downloads "
+                                 "anything by itself.")),
+                (self.install_updates_switch, lambda: self.tr("Install updates automatically"),
+                 lambda: self.tr("Downloads and installs a new version in the background, with the same checks. You "
+                                 "only get a notice to restart."))):
+            row = QHBoxLayout()
+            row.setSpacing(theme.SPACE_3)
+            text_label = QLabel()
+            text_label.setWordWrap(True)
+            bind_text(text_label, label_text)
+            help_label = QLabel()
+            help_label.setObjectName("Caption")
+            help_label.setWordWrap(True)
+            bind_text(help_label, help_text)
+            column = QVBoxLayout()
+            column.setSpacing(0)
+            column.addWidget(text_label)
+            column.addWidget(help_label)
+            row.addLayout(column, 1)
+            row.addWidget(switch, 0, Qt.AlignmentFlag.AlignTop)
+            rows.addLayout(row)
+        self.update_box = QWidget()
+        self.update_box.setLayout(rows)
+        rows.setContentsMargins(0, 0, 0, 0)
+
     def _update_check_tooltip(self) -> str:
         if not updates.is_update_check_allowed():
             return self.tr("Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable")
-        return self.tr("Once a day the installed app asks the project's GitHub page for the latest release. Automatic "
-                       "downloads it in the background and installs it when you restart or quit; Notify only just "
-                       "tells you; Off never asks. Nothing about you or your works is sent.")
+        return self.tr("The installed app asks the project's GitHub page for the latest release when it starts and "
+                       "once a day. Nothing about you or your works is sent.")
+
+    def _update_install_tooltip(self) -> str:
+        if not updates.is_update_check_allowed():
+            return self.tr("Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable")
+        return self.tr("A new version is downloaded and installed in the background, with the same signature and "
+                       "checksum checks, and you choose when to restart. A version you skipped is left alone.")
 
     def _device_tooltip(self) -> str:
         return self.tr("Transcription, beat tracking, separation and lyrics use the GPU when there is one "
@@ -690,8 +734,9 @@ class SettingsDialog(QDialog):
         self.settings.parallel_mode = self.parallel_choice.current()
         self.settings.manual_gpu_jobs = self.manual_gpu_slider.value()
         self.settings.manual_cpu_jobs = self.manual_cpu_slider.value()
-        if self.update_mode_choice.isEnabled():
-            self.settings.update_mode = self.update_mode_choice.current()
+        if self.check_updates_switch.isEnabled():
+            self.settings.is_update_check_automatic = self.check_updates_switch.isChecked()
+            self.settings.is_update_install_automatic = self.install_updates_switch.isChecked()
         if self.audio_input is not None:
             self.settings.input_device = self.input_device_combo.currentData()
             self.settings.input_latency_ms = self.input_latency_ms

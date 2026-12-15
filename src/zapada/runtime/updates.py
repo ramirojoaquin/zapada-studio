@@ -1,5 +1,7 @@
 """Whether a newer Zapada Studio was released: the installed app reads `latest.json` of the newest GitHub release
-(`zapada.project.LATEST_RELEASE_URL`) when it starts and every day, and offers the download of its system's installer.
+(`zapada.project.LATEST_RELEASE_URL`) when it starts and every day (or when asked), and offers the download of its
+system's installer. Nothing is downloaded without the person's choice, except when they turned on "Install updates
+automatically" (`decide`).
 
 `latest.json` (written by the release workflow, format in docs/formats.md):
 `{"version": "1.2.0", "page": "<release page>", "notes": "<what changed, Markdown>",
@@ -35,12 +37,10 @@ USER_AGENT = "zapada-studio-update-check"
 # Any value turns the release check off for good, whatever the setting says: for distributions that update the app
 # themselves and for machines without network.
 NO_UPDATE_CHECK_ENV = "ZAPADA_NO_UPDATE_CHECK"
-# The "Updates" setting: automatic downloads and installs, notify only announces, off never asks.
-AUTOMATIC = "automatic"
-NOTIFY = "notify"
-OFF = "off"
-MODES = (AUTOMATIC, NOTIFY, OFF)
-DEFAULT_MODE = AUTOMATIC
+# What to do with an update the check found (`decide`).
+IGNORE = "ignore"
+ANNOUNCE = "announce"
+INSTALL = "install"
 VERSION_PATTERN = re.compile(r"^v?(\d+(?:\.\d+)*)(.*)$")
 ASSET_KEYS = {("linux", "x86_64"): "linux-x86_64", ("win32", "AMD64"): "windows-x86_64",
               ("darwin", "arm64"): "macos-arm64"}
@@ -144,3 +144,21 @@ def check_for_update(current: str | None = None, key: str | None = None,
     return find_update(project.read_version() if current is None else current, release.document,
                        asset_key() if key is None else key, release.is_authentic)
 
+
+
+def is_skipped(update: Update, skipped_version: str) -> bool:
+    """Whether the person chose "Skip this version" for this release or for a later one; only a release newer than the
+    skipped one asks again."""
+    return bool(skipped_version) and version_key(update.version) <= version_key(skipped_version)
+
+
+def decide(update: Update, skipped_version: str, is_manual: bool, is_install_automatic: bool,
+           can_install: bool) -> str:
+    """What the app does with the update a check found. A check the person asked for always shows it, whatever they
+    skipped; an automatic check says nothing about a skipped version, installs by itself only when the person turned
+    that on and this installation can replace itself (`can_install`), and otherwise announces it."""
+    if is_manual:
+        return ANNOUNCE
+    if is_skipped(update, skipped_version):
+        return IGNORE
+    return INSTALL if is_install_automatic and can_install else ANNOUNCE

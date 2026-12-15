@@ -103,10 +103,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
         self.toasts = ToastHost(self)
-        # The getter closes over the settings, not over the window: a lambda that names its owner and lives in a child
-        # is a cycle only the collector frees.
-        settings = self.settings
-        self.update_controller = UpdateController(self.toasts, lambda: settings.update_mode, self)
+        self.update_controller = UpdateController(self.toasts, self.settings, self)
         self.update_controller.restart_requested.connect(self.close)
         self.sound_packs = SoundPackInstaller(self.queue, self.toasts, self)
         self.tasks = TaskCoordinator(self, self.queue, self.runner, self.library_view, self.toasts)
@@ -180,6 +177,7 @@ class MainWindow(QMainWindow):
             "toggle_high_contrast": self.toggle_high_contrast,
             "cycle_theme": self.cycle_theme,
             "show_help": self.show_help,
+            "check_for_updates": lambda: self.update_controller.check_now(show_card=True),
             "show_about": self.show_about,
             "report_problem": self.show_problem_report,
             "quit": self.close,
@@ -480,7 +478,7 @@ class MainWindow(QMainWindow):
         self.tuner_dialog.activateWindow()
 
     def show_settings(self, calibrate: bool = False, tap_calibrate: bool = False) -> None:
-        dialog = SettingsDialog(self.settings, self, self.audio_input, self.sound_packs)
+        dialog = SettingsDialog(self.settings, self, self.audio_input, self.sound_packs, self.update_controller)
         if calibrate:
             QTimer.singleShot(0, dialog.calibrate_latency)
         if tap_calibrate:

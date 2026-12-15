@@ -34,7 +34,8 @@ def dialog(qtbot, settings, dark_theme) -> SettingsDialog:
 def test_each_segmented_choice_saves_the_clicked_option(dialog, settings):
     click(dialog.theme_choice.button(theme.LIGHT))
     click(dialog.palette_choice.button(color_palettes.COLORBLIND))
-    click(dialog.update_mode_choice.button(updates.NOTIFY))
+    click(dialog.check_updates_switch)
+    click(dialog.install_updates_switch)
     click(dialog.fullscreen_choice.button("below"))
     click(dialog.device_choice.button(device.CPU))
     click(dialog.quality_choice.button(engine_options.BALANCED))
@@ -42,7 +43,7 @@ def test_each_segmented_choice_saves_the_clicked_option(dialog, settings):
     dialog.save()
     assert settings.theme == theme.LIGHT
     assert settings.color_palette == color_palettes.COLORBLIND
-    assert settings.update_mode == updates.NOTIFY
+    assert not settings.is_update_check_automatic and settings.is_update_install_automatic
     assert settings.fullscreen_keyboard == "below"
     assert settings.transcription_device == device.CPU
     assert settings.separation_quality == engine_options.BALANCED

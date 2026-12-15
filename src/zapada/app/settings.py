@@ -14,13 +14,16 @@ from zapada.app.startup import APPLICATION, HIGH_CONTRAST_KEY, LANGUAGE_KEY, ORG
 from zapada.app.ui import color_palettes, theme
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE
-from zapada.runtime import device, engine_options, resource_budget, updates
+from zapada.runtime import device, engine_options, resource_budget
 from zapada.works import library
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT, clamp_lookahead
 
 SOURCE_CHOICES = ("auto", *tuple(library.NOTE_SOURCES))
 FULLSCREEN_KEYBOARD_CHOICES = ("hidden", "overlay", "floating", "below")
 UPDATE_MODE_KEY = "updates/mode"
+CHECK_UPDATES_KEY = "updates/check_automatically"
+INSTALL_UPDATES_KEY = "updates/install_automatically"
+SKIPPED_VERSION_KEY = "updates/skipped_version"
 OTHERS_SEPARATION_ON_CPU_KEY = "processing/others_separation_on_cpu"
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
@@ -404,14 +407,34 @@ class AppSettings:
         self.store.remove(f"works/{work_key(root)}")
 
     @property
-    def update_mode(self) -> str:
-        """What the installed app does about new releases (checked once a day): Automatic downloads and installs them,
-        Notify only announces them, Off never asks. Automatic unless the person chose another."""
-        return self._text(UPDATE_MODE_KEY, updates.DEFAULT_MODE, updates.MODES)
+    def is_update_check_automatic(self) -> bool:
+        """Whether the installed app looks for new releases by itself (when it starts and once a day); it only checks,
+        never downloads. On unless the person turned it off (or chose Off in the old three-way "Updates" setting)."""
+        if self.store.contains(CHECK_UPDATES_KEY):
+            return self._flag(CHECK_UPDATES_KEY)
+        return str(self.store.value(UPDATE_MODE_KEY, "")) != "off"
 
-    @update_mode.setter
-    def update_mode(self, value: str) -> None:
-        self.store.setValue(UPDATE_MODE_KEY, value)
+    @is_update_check_automatic.setter
+    def is_update_check_automatic(self, value: bool) -> None:
+        self._set_flag(CHECK_UPDATES_KEY, value)
+
+    @property
+    def is_update_install_automatic(self) -> bool:
+        """Whether a new release is downloaded and installed in the background without asking. Off by default."""
+        return self._flag(INSTALL_UPDATES_KEY)
+
+    @is_update_install_automatic.setter
+    def is_update_install_automatic(self, value: bool) -> None:
+        self._set_flag(INSTALL_UPDATES_KEY, value)
+
+    @property
+    def skipped_version(self) -> str:
+        """The release the person chose "Skip this version" for; empty if none. Later releases ask again."""
+        return str(self.store.value(SKIPPED_VERSION_KEY, ""))
+
+    @skipped_version.setter
+    def skipped_version(self, value: str) -> None:
+        self.store.setValue(SKIPPED_VERSION_KEY, value)
 
     @property
     def is_jobs_visible(self) -> bool:

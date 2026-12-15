@@ -3,7 +3,7 @@ happens next. An update is never silent: after this the installation shows its o
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QProgressBar, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QProgressBar, QVBoxLayout, QWidget
 
 from zapada.app.ui.content_height import ContentHeight
 
@@ -68,22 +68,3 @@ class UpdateDialog(QDialog):
         self.progress_bar.setVisible(False)
         self.cancel_button.setVisible(False)
         self.close_button.setVisible(True)
-
-
-class ReleaseNotesDialog(QDialog):
-    """What changed in a release (its section of the changelog, Markdown), shown before installing it."""
-
-    def __init__(self, version: str, notes: str, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setObjectName("ReleaseNotesDialog")
-        self.setWindowTitle(self.tr("What's new in Zapada Studio {version}").format(version=version))
-        self.setMinimumSize(*NOTES_MINIMUM_SIZE)
-        self.notes_view = QTextBrowser()
-        self.notes_view.setObjectName("ReleaseNotes")
-        self.notes_view.setOpenExternalLinks(True)
-        self.notes_view.setMarkdown(notes)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.rejected.connect(self.reject)
-        layout = QVBoxLayout(self)
-        layout.addWidget(self.notes_view)
-        layout.addWidget(buttons)

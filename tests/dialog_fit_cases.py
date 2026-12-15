@@ -253,12 +253,51 @@ def update_failure(scene: Scene) -> QWidget:
     return dialog
 
 
-def release_notes(scene: Scene) -> QWidget:
-    from zapada.app.dialogs.update_dialog import ReleaseNotesDialog
+LONG_NOTES = "### Added\n\n" + "\n".join(
+    f"- A change of the release with a long explanation number {index} that wraps over several lines in the window."
+    for index in range(20))
 
-    notes = "### Added\n\n" + "\n".join(f"- A change of the release with a long explanation number {index} that "
-                                         "wraps over several lines in the window." for index in range(20))
-    return show(ReleaseNotesDialog("0.12.10", notes))
+
+def update_controller_in(scene: Scene, state_name: str, install_kind: str = "app", notes: str = LONG_NOTES):
+    """An update controller put in one state with the longest figures (the state machine is not run)."""
+    from zapada.app.ui.toasts import ToastHost
+    from zapada.app.update_controller import UpdateController
+    from zapada.app.update_state import UpdateState
+    from zapada.runtime import updates
+    from zapada.runtime.transfer_meter import TransferMeter
+
+    host = QWidget()
+    scene.keep.append(host)
+    controller = UpdateController(ToastHost(host), app_settings(scene), host)
+    controller.update = updates.Update("0.12.10", "https://github.com/ramirojoaquin/zapada-studio/releases/tag/v0.12.10",
+                                       "https://example.invalid/z.AppImage", 1, "", True, notes)
+    controller.install_kind = install_kind
+    controller.state = UpdateState(state_name)
+    seconds = iter((0.0, 60.0))
+    controller.meter = TransferMeter(clock=lambda: next(seconds))
+    controller.meter.update(0, 3 * GB)
+    controller.meter.update(2 * GB, 3 * GB)
+    scene.keep.append(controller)
+    return controller
+
+
+def update_card(state_name: str, install_kind: str = "app") -> Case:
+    def build(scene: Scene) -> QWidget:
+        from zapada.app.dialogs.update_panel import UpdateCard
+
+        controller = update_controller_in(scene, state_name, install_kind)
+        card = UpdateCard(controller)
+        controller.card = card
+        return show(card)
+
+    return build
+
+
+def settings_with_updates(scene: Scene) -> QWidget:
+    from zapada.app.dialogs.settings_dialog import SettingsDialog
+
+    controller = update_controller_in(scene, "available", notes="")
+    return show(SettingsDialog(app_settings(scene), updater=controller))
 
 
 def reprocess(scene: Scene) -> QWidget:
@@ -511,7 +550,15 @@ CASES: dict[str, Case] = {
     "problem-report-failed": problem_report_failed,
     "update-handoff": update_handoff,
     "update-failure": update_failure,
-    "release-notes": release_notes,
+    "update-card-available": update_card("available"),
+    "update-card-available-page": update_card("available", "page"),
+    "update-card-available-system": update_card("available", "system"),
+    "update-card-downloading": update_card("downloading"),
+    "update-card-ready": update_card("ready"),
+    "update-card-up-to-date": update_card("up-to-date"),
+    "update-card-check-failed": update_card("check-failed"),
+    "update-card-download-failed": update_card("download-failed"),
+    "settings-updates": settings_with_updates,
     "reprocess": reprocess,
     "audio-export": audio_export,
     "video-export": video_export,
