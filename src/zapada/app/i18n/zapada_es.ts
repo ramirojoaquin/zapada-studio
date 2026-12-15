@@ -1163,22 +1163,22 @@
         <translation>Distingue una batería de la percusión, y su estilo, en la CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>Soundfont General MIDI que traen los instaladores; entrenamiento del clasificador de sonidos de percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>Soundfont del sistema, se usa si GeneralUser GS no está instalado; entrenamiento del clasificador de sonidos de percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>Instrumentos de orquesta; entrenamiento del clasificador de sonidos de percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>Arpa, clave, flauta dulce, xilófono y vibráfono; entrenamiento del clasificador de sonidos de percusión</translation>
     </message>
@@ -1316,62 +1316,62 @@
         <translation>Notas de las cuerdas frotadas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI para los instrumentos sin muestras</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>Batería y percusión; entrenamiento del clasificador de sonidos de percusión</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>Saxofones</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>Bajos eléctricos</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Guitarras, mandolina y bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>Sintetizador</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>Contrabajo</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Dibujados para Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Consultados para comprobar la disposición del bandoneón</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>Números de nota de la batería</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Escritos para Zapada Studio, a revisar con un músico</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Código del servidor. Búsqueda de letras solo cuando apretás Buscar la letra en LRCLIB; las letras no tienen licencia declarada y siguen siendo de sus autores</translation>
     </message>
@@ -5346,7 +5346,7 @@
         <translation>El programa todavía no escribió nada</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcribir la parte: {part}</translation>
     </message>
@@ -9123,20 +9123,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>Reprocesar</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>Elegí los pasos a reprocesar</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>Estos pasos ponen la obra al día: los hechos con una versión anterior y los que dependen de ellos o faltan. Reprocesar reemplaza su resultado; antes se copia el anterior a la carpeta de copias.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Estos pasos ponen la obra al día: los hechos con una versión anterior o que faltan. Reprocesar reemplaza su resultado; el anterior se copia antes a la carpeta de copias de seguridad.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>Se rehacen solo si cambia lo anterior</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>Comprobando los pasos…</translation>
     </message>
 </context>
 <context>
@@ -11131,37 +11141,37 @@ Las obras que ya existen no se mueven.</translation>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>No se pudo abrir el micrófono</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>No se pudo leer la letra: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>No se pudo guardar la letra: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>No se pudo leer la altura de la voz: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Octava corrida {octaves:+d}: la parte no entra en esta voz</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Sin letra todavía: transcribila desde el panel de trabajos</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n golpe de percusión junto a la batería: miralo en el visor Percusión</numerusform>
@@ -11669,47 +11679,47 @@ Las obras que ya existen no se mueven.</translation>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>Cargando la interfaz</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>Leyendo tus ajustes</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>Preparando los procesos en segundo plano</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>Armando la ventana principal</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>Preparando la zona de práctica</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>Abriendo tu biblioteca</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>Aplicando el tema</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>de %1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>Hecho en Argentina</translation>
     </message>
@@ -14680,40 +14690,56 @@ Hacé clic para probar de nuevo.</translation>
         <translation>No se pudo guardar el idioma de la letra: {error}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n paso hecho con una versión anterior</numerusform>
             <numerusform>%n pasos hechos con una versión anterior</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>%n paso hecho con una versión anterior o que falta</numerusform>
+            <numerusform>%n pasos hechos con una versión anterior o que faltan</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>%n paso desactualizado o que falta</numerusform>
+            <numerusform>%n pasos desactualizados o que faltan</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>Reprocesar</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>El tempo no se puede cambiar mientras esta obra tiene trabajos en curso: esperá a que terminen.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Negras por minuto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>Convertir en proyecto</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>La obra no se puede convertir en proyecto mientras tiene trabajos en curso: esperá a que terminen.</translation>
     </message>
@@ -14723,12 +14749,12 @@ Hacé clic para probar de nuevo.</translation>
         <translation>Exportando el audio a {path}: seguilo en el panel de trabajos</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>Nombre del proyecto:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14737,7 +14763,7 @@ Details: {detail}</source>
 Detalle: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>Obra convertida en proyecto: {path}</translation>
     </message>

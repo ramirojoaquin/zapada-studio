@@ -1158,22 +1158,22 @@
         <translation>드럼 세트와 타악기, 그 스타일을 CPU에서 구분</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>설치 프로그램에 포함된 General MIDI 사운드폰트; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>시스템 사운드폰트. GeneralUser GS가 설치되어 있지 않을 때 사용합니다; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>오케스트라 악기; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>하프, 하프시코드, 리코더, 실로폰, 비브라폰; 타악기 소리 분류기 학습</translation>
     </message>
@@ -1311,62 +1311,62 @@
         <translation>활 악기의 음표</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>샘플이 없는 악기를 위한 General MIDI 사운드폰트</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>드럼과 타악기; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>색소폰</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>일렉트릭 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>기타, 만돌린, 부주키</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>신시사이저</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>더블 베이스</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Zapada Studio를 위해 그림</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>반도네온 배열을 확인하려고 참고함</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>드럼 노트 번호</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Zapada Studio를 위해 작성했으며 음악가의 검토가 필요합니다</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>서버 코드. 가사 검색은 LRCLIB에서 가사 검색을 누를 때만 이루어집니다. 가사에는 라이선스가 명시되어 있지 않으며 저작자의 것으로 남습니다</translation>
     </message>
@@ -5208,7 +5208,7 @@
         <translation>프로그램이 아직 아무것도 쓰지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>파트 채보: {part}</translation>
     </message>
@@ -9101,20 +9101,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>다시 처리</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>다시 처리할 단계 선택</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>이 단계들은 작품을 최신 상태로 만듭니다: 이전 버전으로 만든 단계와 그에 의존하거나 빠진 단계입니다. 다시 처리하면 결과가 바뀌며, 이전 결과는 먼저 백업 폴더에 복사됩니다.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>이 단계들은 작품을 최신 상태로 만듭니다. 이전 버전으로 만들었거나 누락된 단계입니다. 다시 처리하면 결과가 교체되며, 이전 결과는 먼저 백업 폴더에 복사됩니다.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>앞 단계가 바뀐 경우에만 다시 실행됩니다</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>단계를 확인하는 중…</translation>
     </message>
 </context>
 <context>
@@ -11107,37 +11117,37 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>마이크를 열 수 없었습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>가사를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>가사를 저장할 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>보컬의 음높이를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>옥타브 이동 {octaves:+d}: 이 파트는 이 음역에 맞지 않습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>아직 가사가 없습니다: 작업 패널에서 채보하세요</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>드럼 세트 옆의 타악기 타격 %n개: 타악기 보기에서 확인하세요</numerusform>
@@ -11641,47 +11651,47 @@ Existing works are not moved.</source>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>인터페이스를 불러오는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>설정을 읽는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>백그라운드 작업을 준비하는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>메인 창을 만드는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>연습 영역을 준비하는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>라이브러리를 여는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>테마를 적용하는 중</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>%1 제작</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>아르헨티나에서 만듦</translation>
     </message>
@@ -14357,49 +14367,63 @@ Click to try again.</source>
         <translation>음표를 불러올 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>이전 버전에서 만든 단계가 %n개 있습니다</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>이전 버전에서 만들었거나 누락된 단계가 %n개 있습니다</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>오래되었거나 누락된 단계가 %n개 있습니다</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>다시 처리</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>템포</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 템포를 바꿀 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>분당 비트 수(4분음표):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>프로젝트로 변환</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 프로젝트로 변환할 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>프로젝트 이름:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14408,7 +14432,7 @@ Details: {detail}</source>
 세부 정보: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>작품을 프로젝트로 변환했습니다: {path}</translation>
     </message>

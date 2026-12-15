@@ -1163,22 +1163,22 @@
         <translation>Skiljer ett trumset från slagverk, och stilen, på CPU:n</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>General MIDI-soundfont som följer med installationsprogrammen; träning av klassificeraren för slagverksljud</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>Systemets soundfont, används om GeneralUser GS inte är installerad; träning av klassificeraren för slagverksljud</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>Orkesterinstrument; träning av klassificeraren för slagverksljud</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>Harpa, cembalo, blockflöjt, xylofon och vibrafon; träning av klassificeraren för slagverksljud</translation>
     </message>
@@ -1316,62 +1316,62 @@
         <translation>Toner för stråkinstrument</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI-soundfont för instrument utan samplingar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>Trummor och slagverk; träning av klassificeraren för slagverksljud</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>Saxofoner</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>Elbasar</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitarrer, mandolin och bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>Synthesizer</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>Kontrabas</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Ritad för Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Konsulterad för att kontrollera bandoneónens layout</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>Notnummer för trummor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Skriven för Zapada Studio, ska granskas av en musiker</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Serverkod. Sångtextsökning bara när du trycker på Sök sångtext på LRCLIB; sångtexterna har ingen angiven licens och tillhör sina upphovspersoner</translation>
     </message>
@@ -5221,7 +5221,7 @@
         <translation>Programmet har inte skrivit något än</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transkribera stämman: {part}</translation>
     </message>
@@ -9123,20 +9123,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>Bearbeta igen</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>Välj stegen som ska bearbetas igen</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>De här stegen uppdaterar verket: de som gjorts med en äldre version och de som beror på dem eller saknas. Att bearbeta igen ersätter deras resultat; det tidigare kopieras först till säkerhetskopiemappen.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Dessa steg uppdaterar verket: de som gjorts med en äldre version eller saknas. Omarbetning ersätter deras resultat; det tidigare kopieras först till säkerhetskopiemappen.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>Görs om bara om det som kommer före ändras</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>Kontrollerar stegen…</translation>
     </message>
 </context>
 <context>
@@ -11131,37 +11141,37 @@ Befintliga verk flyttas inte.</translation>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>Mikrofonen kunde inte öppnas</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>Det gick inte att läsa sångtexten: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>Kunde inte spara sångtexten: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Det gick inte att läsa röstens tonhöjd: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Oktavförskjutning {octaves:+d}: stämman passar inte den här rösten</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Ingen sångtext än: transkribera den från panelen Jobb</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n slagverksslag bredvid trumsetet: se det i vyn Slagverk</numerusform>
@@ -11669,47 +11679,47 @@ Befintliga verk flyttas inte.</translation>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>Läser in gränssnittet</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>Läser dina inställningar</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>Förbereder bakgrundsprocesser</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>Bygger huvudfönstret</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>Förbereder övningsytan</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>Öppnar ditt bibliotek</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>Tillämpar temat</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>av %1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>Gjort i Argentina</translation>
     </message>
@@ -14393,50 +14403,66 @@ Klicka för att försöka igen.</translation>
         <translation>Det gick inte att läsa in tonerna.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n steg gjort av en äldre version</numerusform>
             <numerusform>%n steg gjorda av en äldre version</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>%n steg gjort av en äldre version eller saknas</numerusform>
+            <numerusform>%n steg gjorda av en äldre version eller saknas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>%n steg föråldrat eller saknas</numerusform>
+            <numerusform>%n steg föråldrade eller saknas</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>Bearbeta igen</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Tempot kan inte ändras medan det här verket har pågående jobb: vänta tills de är klara.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Slag per minut (fjärdedelsnoter):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>Konvertera till projekt</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Verket kan inte bli ett projekt medan det har pågående jobb: vänta tills de är klara.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>Projektnamn:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14445,7 +14471,7 @@ Details: {detail}</source>
 Detaljer: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>Verket konverterades till ett projekt: {path}</translation>
     </message>

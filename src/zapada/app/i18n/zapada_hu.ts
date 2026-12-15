@@ -1158,22 +1158,22 @@
         <translation>Megkülönbözteti a dobfelszerelést az ütőhangszerektől, a stílusukkal együtt, a CPU-n</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>A telepítőkkel együtt érkező General MIDI hangbank; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>Rendszer hangbank, a GeneralUser GS hiányában használatos; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>Zenekari hangszerek; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>Hárfa, csembaló, furulya, xilofon és vibrafon; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
@@ -1311,62 +1311,62 @@
         <translation>Vonós hangszerek hangjai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI hangbank a minták nélküli hangszerekhez</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>Dobok és ütőhangszerek; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>Szaxofonok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>Elektromos basszusgitárok</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Gitárok, mandolin és bouzouki</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>Szintetizátor</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>Nagybőgő</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>A Zapada Studióhoz rajzolva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>A bandoneon kiosztásának ellenőrzéséhez használva</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>Dobhangok számai</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>A Zapada Studióhoz írva, zenésznek át kell néznie</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Szerverkód. A szövegkeresés csak akkor működik, ha a Szöveg keresése gombot nyomod az LRCLIB-en; a szövegeknek nincs megadott licencük, és a szerzőiké maradnak</translation>
     </message>
@@ -5208,7 +5208,7 @@
         <translation>A program még nem írt semmit</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>A szólam átírása: {part}</translation>
     </message>
@@ -9101,20 +9101,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>Újrafeldolgozás</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>Válaszd ki az újrafeldolgozandó lépéseket</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>Ezek a lépések naprakésszé teszik a művet: a régebbi verzióval készültek és az azoktól függők vagy hiányzók. Az újrafeldolgozás lecseréli az eredményüket; az előzőt előbb a biztonsági mentések mappájába másolja.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Ezek a lépések frissítik a művet: a régebbi verzióval készültek vagy a hiányzók. Az újrafeldolgozás lecseréli az eredményüket; az előzőt előbb a biztonsági mentések mappájába másolja.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>Csak akkor készülnek újra, ha az előzőek változnak</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>A lépések ellenőrzése…</translation>
     </message>
 </context>
 <context>
@@ -11107,37 +11117,37 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>Nem sikerült megnyitni a mikrofont</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>Nem sikerült beolvasni a szöveget: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>Nem sikerült menteni a szöveget: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Nem sikerült beolvasni az ének hangmagasságát: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Oktávváltás: {octaves:+d}: a szólam nem fér el ezen a hangon</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Még nincs szöveg: írd át a Feladatok panelről</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n ütőhangszer-ütés a dobfelszerelés mellett: a(z) Ütőhangszerek nézetben látható</numerusform>
@@ -11641,47 +11651,47 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>A felület betöltése</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>A beállítások beolvasása</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>A háttérfolyamatok előkészítése</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>A főablak felépítése</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>A gyakorlóterület előkészítése</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>A könyvtár megnyitása</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>A téma alkalmazása</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>készítette: %1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>Argentínában készült</translation>
     </message>
@@ -14357,49 +14367,63 @@ Kattints az újrapróbáláshoz.</translation>
         <translation>Nem sikerült betölteni a hangokat.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n lépést régebbi verzió készített</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>%n lépést régebbi verzió készített, vagy hiányzik</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>%n lépés elavult vagy hiányzik</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>Újrafeldolgozás</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>Tempó</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>A tempó nem módosítható, amíg ezen a művön feladatok futnak: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ütés per perc (negyedhangok):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>Átalakítás projektté</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>A mű nem alakítható projektté, amíg feladatok futnak rajta: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>Projekt neve:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14408,7 +14432,7 @@ Details: {detail}</source>
 Részletek: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>A mű projektté alakítva: {path}</translation>
     </message>

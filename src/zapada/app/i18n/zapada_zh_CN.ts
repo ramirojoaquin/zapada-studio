@@ -1158,22 +1158,22 @@
         <translation>在 CPU 上区分架子鼓与打击乐及其风格</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>安装程序附带的 General MIDI 音色库; 训练打击乐声音分类器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>系统音色库,在未安装 GeneralUser GS 时使用; 训练打击乐声音分类器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>管弦乐器; 训练打击乐声音分类器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>竖琴、拨弦古钢琴、竖笛、木琴和颤音琴; 训练打击乐声音分类器</translation>
     </message>
@@ -1311,62 +1311,62 @@
         <translation>弓弦乐器的音符</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>适用于没有采样的乐器的 General MIDI 音色库</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>鼓和打击乐; 训练打击乐声音分类器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>萨克斯</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>电贝斯</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>吉他、曼陀林和布祖基琴</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>合成器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>低音提琴</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>为 Zapada Studio 绘制</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>用于核对班多钮手风琴的键位布局</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>鼓音符编号</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>为 Zapada Studio 编写,需由音乐人审阅</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>服务器代码。仅在你点击“搜索歌词”时才会在 LRCLIB 上搜索歌词;歌词未声明许可证,版权归其作者所有</translation>
     </message>
@@ -5208,7 +5208,7 @@
         <translation>程序尚未输出任何内容</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>转写声部:{part}</translation>
     </message>
@@ -9101,20 +9101,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>重新处理</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>选择要重新处理的步骤</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>这些步骤会让作品保持最新：用旧版本完成的步骤，以及依赖它们或缺失的步骤。重新处理会替换其结果；之前的结果会先复制到备份文件夹。</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>这些步骤会让作品保持最新：由旧版本生成的或缺失的步骤。重新处理会替换它们的结果；之前的结果会先复制到备份文件夹。</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>仅在前面的内容发生变化时才重做</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>正在检查步骤…</translation>
     </message>
 </context>
 <context>
@@ -11107,37 +11117,37 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>无法打开麦克风</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>无法读取歌词:{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>无法保存歌词：{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>无法读取人声的音高:{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>八度移位 {octaves:+d}:该声部不适合这个声音</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>还没有歌词:请在“任务”面板中转写</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>鼓组旁有 %n 次打击乐击打：请在“打击乐”查看器中查看</numerusform>
@@ -11641,47 +11651,47 @@ Existing works are not moved.</source>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>正在加载界面</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>正在读取您的设置</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>正在准备后台进程</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>正在构建主窗口</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>正在准备练习区域</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>正在打开您的资料库</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>正在应用主题</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>作者：%1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>阿根廷制造</translation>
     </message>
@@ -14357,49 +14367,63 @@ Click to try again.</source>
         <translation>无法加载音符。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>有 %n 个步骤由旧版本制作</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>有 %n 个步骤由旧版本制作或缺失</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>有 %n 个步骤已过时或缺失</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>重新处理</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>此作品有任务正在进行,无法更改速度:请等它们完成。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>每分钟拍数(四分音符):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>转换为项目</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>此作品有任务正在进行,无法转换为项目:请等它们完成。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>项目名称:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14408,7 +14432,7 @@ Details: {detail}</source>
 详情:{detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品已转换为项目:{path}</translation>
     </message>

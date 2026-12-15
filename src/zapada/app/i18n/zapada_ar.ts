@@ -1183,22 +1183,22 @@
         <translation>يميّز طقم الطبول عن الإيقاع وأسلوبه، على المعالج</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>بنك أصوات General MIDI مضمّن مع المثبِّتات; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>بنك أصوات النظام، يُستخدم إن لم يكن GeneralUser GS مثبّتًا; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>آلات الأوركسترا; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>الهارب والهاربسيكورد والريكوردر والزيلوفون والفيبرافون; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
@@ -1336,62 +1336,62 @@
         <translation>نوتات الآلات الوترية بالقوس</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>بنك أصوات General MIDI للآلات التي بلا عينات</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>الطبول والإيقاع; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>الساكسفونات</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>الباسات الكهربائية</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>الغيتارات والماندولين والبوزوكي</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>السينثيسايزر</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>الكونترباص</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>رُسم خصيصًا لـ Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>رُجع إليه للتحقق من توزيع الباندونيون</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>أرقام نوتات الطبول</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>كُتب خصيصًا لـ Zapada Studio، ويحتاج إلى مراجعة موسيقي</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>شيفرة الخادم. يُبحث عن الكلمات فقط عند الضغط على «بحث عن الكلمات» في LRCLIB؛ وكلمات الأغاني بلا رخصة معلنة وتبقى لأصحابها</translation>
     </message>
@@ -5273,7 +5273,7 @@
         <translation>لم يكتب البرنامج شيئًا بعد</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>تفريغ الجزء: {part}</translation>
     </message>
@@ -9211,20 +9211,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>إعادة المعالجة</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>اختر الخطوات المراد إعادة معالجتها</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>هذه الخطوات تجعل العمل محدّثًا: المنجزة بإصدار أقدم وتلك التي تعتمد عليها أو الناقصة. إعادة المعالجة تستبدل نتيجتها؛ وتُنسخ النتيجة السابقة أولًا إلى مجلد النسخ الاحتياطية.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>تحدّث هذه الخطوات العمل: التي أُنجزت بإصدار أقدم أو المفقودة. تستبدل إعادة المعالجة نتيجتها، وتُنسخ النتيجة السابقة أولًا إلى مجلد النسخ الاحتياطية.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>تُعاد فقط إذا تغيّر ما قبلها</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>جارٍ فحص الخطوات…</translation>
     </message>
 </context>
 <context>
@@ -11227,37 +11237,37 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>تعذّر فتح الميكروفون</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>تعذّرت قراءة الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>تعذّر حفظ الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>تعذّرت قراءة درجة الصوت: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>إزاحة الأوكتاف {octaves:+d}: الجزء لا يناسب هذا الصوت</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>لا كلمات بعد: فرّغها من لوحة المهام</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n ضربة إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
@@ -11781,47 +11791,47 @@ Existing works are not moved.</source>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>جارٍ تحميل الواجهة</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>جارٍ قراءة إعداداتك</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>جارٍ تجهيز العمليات في الخلفية</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>جارٍ إنشاء النافذة الرئيسية</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>جارٍ تجهيز منطقة التدريب</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>جارٍ فتح مكتبتك</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>جارٍ تطبيق السمة</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>بواسطة %1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>صُنع في الأرجنتين</translation>
     </message>
@@ -14537,7 +14547,7 @@ Click to try again.</source>
         <translation>تعذّر تحميل النوتات.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
@@ -14548,43 +14558,67 @@ Click to try again.</source>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
+            <numerusform>%n خطوتان أُنشئتا بإصدار أقدم أو مفقودتان</numerusform>
+            <numerusform>%n خطوات أُنشئت بإصدار أقدم أو مفقودة</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
+            <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
+            <numerusform>%n خطوتان قديمتان أو مفقودتان</numerusform>
+            <numerusform>%n خطوات قديمة أو مفقودة</numerusform>
+            <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
+            <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>إعادة المعالجة</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>الإيقاع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تغيير الإيقاع ما دامت لهذا العمل مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>نبضات في الدقيقة (النوتات الرُبعية):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>تحويل إلى مشروع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تحويل العمل إلى مشروع ما دامت له مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>اسم المشروع:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14593,7 +14627,7 @@ Details: {detail}</source>
 التفاصيل: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>حُوّل العمل إلى مشروع: {path}</translation>
     </message>

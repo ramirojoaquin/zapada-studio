@@ -19,6 +19,7 @@ from zapada import formats
 from zapada.errors import CodedError
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
 from zapada.separation import stem_curation, stems
+from zapada.works import input_fingerprints
 from zapada.works.media import MediaKind
 from zapada.works.stages import (
     ANALYZE_STAGE,
@@ -208,6 +209,13 @@ def downstream_stages(stage: str) -> set[str]:
         found |= frontier
     found.discard(stage)
     return found
+
+
+def direct_upstream_stages(stage: str) -> set[str]:
+    """Steps whose output `stage` reads straight away: what it requires and what brings it new results
+    (FOLLOW_UP_TRIGGERS)."""
+    definition = STAGES_BY_ID[stage]
+    return {*definition.requires, *FOLLOW_UP_TRIGGERS.get(stage, ())}
 
 
 def prerequisite_stages(stage: str) -> set[str]:
@@ -634,6 +642,8 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
         newer = changed_part_audio(paths)
     else:
         newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
+    if newer is not None and input_fingerprints.is_rewrite_of_same_content(paths, stage):
+        newer = None
     outdated_reason = ""
     if newer is None and stage == LYRICS_STAGE and is_lyrics_language_changed(paths, snapshot.document):
         newer, outdated_reason = paths.work_file, OUTDATED_LYRICS_LANGUAGE

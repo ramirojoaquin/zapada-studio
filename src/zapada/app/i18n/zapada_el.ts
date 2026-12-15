@@ -1163,22 +1163,22 @@
         <translation>Ξεχωρίζει ένα σετ ντραμς από κρουστά, και το ύφος τους, στη CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>Soundfont General MIDI που περιλαμβάνεται στα προγράμματα εγκατάστασης· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="442"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>Soundfont του συστήματος, χρησιμοποιείται αν δεν είναι εγκατεστημένο το GeneralUser GS· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="445"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>Συμφωνικά όργανα· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="446"/>
+        <location filename="../dialogs/credits.py" line="448"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>Άρπα, τσέμπαλο, φλογέρα, ξυλόφωνο και βιμπράφωνο· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
@@ -1316,62 +1316,62 @@
         <translation>Νότες εγχόρδων με δοξάρι</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="436"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI για τα όργανα χωρίς δείγματα ήχου</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="451"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>Ντραμς και κρουστά· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="452"/>
+        <location filename="../dialogs/credits.py" line="454"/>
         <source>Saxophones</source>
         <translation>Σαξόφωνα</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Electric basses</source>
         <translation>Ηλεκτρικά μπάσα</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Κιθάρες, μαντολίνο και μπουζούκι</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Synthesizer</source>
         <translation>Συνθεσάιζερ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Double bass</source>
         <translation>Κοντραμπάσο</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="467"/>
+        <location filename="../dialogs/credits.py" line="469"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Σχεδιασμένο για το Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="473"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Συμβουλεύτηκε για τον έλεγχο της διάταξης του μπαντονεόν</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="477"/>
         <source>Drum note numbers</source>
         <translation>Αριθμοί νότας των ντραμς</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="478"/>
+        <location filename="../dialogs/credits.py" line="480"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Γραμμένο για το Zapada Studio, να ελεγχθεί από μουσικό</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="481"/>
+        <location filename="../dialogs/credits.py" line="483"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Κώδικας διακομιστή. Αναζήτηση στίχων μόνο όταν πατάτε Αναζήτηση στίχων στο LRCLIB· οι στίχοι δεν έχουν δηλωμένη άδεια και παραμένουν των δημιουργών τους</translation>
     </message>
@@ -5221,7 +5221,7 @@
         <translation>Το πρόγραμμα δεν έχει γράψει ακόμη τίποτα</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="677"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>Μεταγραφή του μέρους: {part}</translation>
     </message>
@@ -9123,20 +9123,30 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="28"/>
-        <location filename="../work/reprocess_dialog.py" line="55"/>
+        <location filename="../work/reprocess_dialog.py" line="33"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Reprocess</source>
         <translation>Επανεπεξεργασία</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="29"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
         <source>Choose the steps to reprocess</source>
         <translation>Επιλέξτε τα βήματα για επανεπεξεργασία</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="31"/>
-        <source>These steps bring the work up to date: those made by an older version and those that depend on them or are missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
-        <translation>Αυτά τα βήματα ενημερώνουν το έργο: όσα έγιναν με παλαιότερη έκδοση και όσα εξαρτώνται από αυτά ή λείπουν. Η επανεπεξεργασία αντικαθιστά το αποτέλεσμά τους· το προηγούμενο αντιγράφεται πρώτα στον φάκελο αντιγράφων ασφαλείας.</translation>
+        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
+        <translation>Αυτά τα βήματα ενημερώνουν το έργο: όσα έγιναν με παλαιότερη έκδοση ή λείπουν. Η επανεπεξεργασία αντικαθιστά το αποτέλεσμά τους· το προηγούμενο αντιγράφεται πρώτα στον φάκελο αντιγράφων ασφαλείας.</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <source>Redone only if what comes before changes</source>
+        <translation>Ξαναγίνονται μόνο αν αλλάξει ό,τι προηγείται</translation>
+    </message>
+    <message>
+        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <source>Checking the steps…</source>
+        <translation>Έλεγχος των βημάτων…</translation>
     </message>
 </context>
 <context>
@@ -11131,37 +11141,37 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="264"/>
+        <location filename="../viewers/song_viewers.py" line="268"/>
         <source>The microphone could not be opened</source>
         <translation>Δεν ήταν δυνατό το άνοιγμα του μικροφώνου</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="328"/>
+        <location filename="../viewers/song_viewers.py" line="332"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση των στίχων: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="345"/>
+        <location filename="../viewers/song_viewers.py" line="349"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>Δεν ήταν δυνατή η αποθήκευση των στίχων: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="395"/>
+        <location filename="../viewers/song_viewers.py" line="401"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση του ύψους της φωνής: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="421"/>
+        <location filename="../viewers/song_viewers.py" line="427"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Μετατόπιση οκτάβας {octaves:+d}: το μέρος δεν χωράει σε αυτή τη φωνή</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="424"/>
+        <location filename="../viewers/song_viewers.py" line="430"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Δεν υπάρχουν ακόμη στίχοι: μεταγράψτε τους από τον πίνακα Εργασιών</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="432"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n χτύπημα κρουστών δίπλα στο σετ: δείτε το στην προβολή Κρουστά</numerusform>
@@ -11669,47 +11679,47 @@ Existing works are not moved.</source>
 <context>
     <name>Startup</name>
     <message>
-        <location filename="../startup.py" line="49"/>
+        <location filename="../startup.py" line="50"/>
         <source>Loading the interface</source>
         <translation>Φόρτωση της διεπαφής</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="50"/>
+        <location filename="../startup.py" line="51"/>
         <source>Reading your settings</source>
         <translation>Ανάγνωση των ρυθμίσεών σας</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="51"/>
+        <location filename="../startup.py" line="52"/>
         <source>Preparing the background workers</source>
         <translation>Προετοιμασία των διεργασιών παρασκηνίου</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="52"/>
+        <location filename="../startup.py" line="53"/>
         <source>Building the main window</source>
         <translation>Δημιουργία του κύριου παραθύρου</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="53"/>
+        <location filename="../startup.py" line="54"/>
         <source>Preparing the practice area</source>
         <translation>Προετοιμασία της περιοχής εξάσκησης</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="54"/>
+        <location filename="../startup.py" line="55"/>
         <source>Opening your library</source>
         <translation>Άνοιγμα της βιβλιοθήκης σας</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="55"/>
+        <location filename="../startup.py" line="56"/>
         <source>Applying the theme</source>
         <translation>Εφαρμογή του θέματος</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="233"/>
+        <location filename="../startup.py" line="234"/>
         <source>by %1</source>
         <translation>από %1</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="237"/>
+        <location filename="../startup.py" line="238"/>
         <source>Made in Argentina</source>
         <translation>Φτιαγμένο στην Αργεντινή</translation>
     </message>
@@ -14393,50 +14403,66 @@ Click to try again.</source>
         <translation>Δεν ήταν δυνατή η φόρτωση των νοτών.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="101"/>
+        <location filename="../work/work_actions.py" line="110"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n βήμα έγινε από παλαιότερη έκδοση</numerusform>
             <numerusform>%n βήματα έγιναν από παλαιότερη έκδοση</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="112"/>
+        <source>%n step(s) made by an older version or missing</source>
+        <translation>
+            <numerusform>%n βήμα έγινε από παλαιότερη έκδοση ή λείπει</numerusform>
+            <numerusform>%n βήματα έγιναν από παλαιότερη έκδοση ή λείπουν</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="114"/>
+        <source>%n step(s) out of date or missing</source>
+        <translation>
+            <numerusform>%n βήμα είναι ξεπερασμένο ή λείπει</numerusform>
+            <numerusform>%n βήματα είναι ξεπερασμένα ή λείπουν</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="102"/>
+        <location filename="../work/work_actions.py" line="115"/>
         <source>Reprocess</source>
         <translation>Επεξεργασία ξανά</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="214"/>
+        <location filename="../work/work_actions.py" line="233"/>
         <source>Tempo</source>
         <translation>Τέμπο</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Το τέμπο δεν μπορεί να αλλάξει όσο αυτό το έργο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Παλμοί ανά λεπτό (τέταρτα):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="234"/>
+        <location filename="../work/work_actions.py" line="253"/>
         <source>Convert to project</source>
         <translation>Μετατροπή σε project</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="255"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Το έργο δεν μπορεί να γίνει project όσο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="240"/>
+        <location filename="../work/work_actions.py" line="259"/>
         <source>Project name:</source>
         <translation>Όνομα project:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="248"/>
+        <location filename="../work/work_actions.py" line="267"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14445,7 +14471,7 @@ Details: {detail}</source>
 Λεπτομέρειες: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="252"/>
+        <location filename="../work/work_actions.py" line="271"/>
         <source>Work converted to a project: {path}</source>
         <translation>Το έργο μετατράπηκε σε project: {path}</translation>
     </message>

@@ -12,6 +12,7 @@ from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
@@ -19,7 +20,12 @@ from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report,
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
-from zapada.works.step_versions import outdated_by_version, plan_reprocess, report_steps
+from zapada.works.step_versions import (
+    outdated_by_version,
+    plan_reprocess_sections,
+    prepare_reprocess_inputs,
+    report_steps,
+)
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -88,36 +94,49 @@ class WorkActionsMixin(WorkViewHost):
             (lambda: instrument_name(solo.instrument)) if solo is not None else None)
 
     def offer_reprocess(self) -> None:
-        """A work that opens with steps made by older versions: a notice offers to reprocess them (the ones already in
-        the queue are left out)."""
-        if self.paths is None:
-            return
-        reports = outdated_by_version(report_steps(self.paths, self.work_kind),
-                                      self.queue.active_stages(self.paths.root))
-        if not reports:
-            return
-        # `translate("WorkView", ...)`: a mixin's `self.tr` looks the text up under the class of the instance, while the
-        # catalogs extract it under the mixin's own name, so no translation (nor English plural) would be found.
-        text = translate("WorkView", "%n step(s) made by an older version", None, len(reports))
-        self.notice_posted.emit(text, "info", [(translate("WorkView", "Reprocess"), self.reprocess)])
-
-    def reprocess(self) -> None:
-        """Asks which steps to reprocess, out of everything that leaves the work up to date (step_versions.
-        plan_reprocess: the outdated steps, the missing ones and those that depend on a step that is redone), and
-        queues the chosen ones."""
+        """A work that opens with steps made by older versions or missing: a notice offers to reprocess them (the ones
+        already in the queue are left out). Its count is that of the steps the dialog checks."""
         if self.paths is None:
             return
         root = self.paths.root
-        stages = plan_reprocess(self.paths, self.work_kind, self.queue.active_stages(root))
-        if not stages:
+        required = plan_reprocess_sections(self.paths, self.work_kind, self.queue.active_stages(root)).required
+        if not required:
+            return
+        old = [report for report in outdated_by_version(report_steps(self.paths, self.work_kind), set())
+               if report.stage in required]
+        # `translate("WorkView", ...)`: a mixin's `self.tr` looks the text up under the class of the instance, while the
+        # catalogs extract it under the mixin's own name, so no translation (nor English plural) would be found.
+        if len(old) == len(required):
+            text = translate("WorkView", "%n step(s) made by an older version", None, len(required))
+        elif old:
+            text = translate("WorkView", "%n step(s) made by an older version or missing", None, len(required))
+        else:
+            text = translate("WorkView", "%n step(s) out of date or missing", None, len(required))
+        self.notice_posted.emit(text, "info", [(translate("WorkView", "Reprocess"), self.reprocess)])
+
+    def reprocess(self) -> None:
+        """Asks which steps to reprocess: the outdated and missing ones, checked, and apart the done steps that read
+        them, which are redone only if what they read changes (step_versions.plan_reprocess_sections), and queues the
+        chosen ones. The files the comparisons need are read in the background while the dialog is open."""
+        if self.paths is None:
+            return
+        root = self.paths.root
+        plan = plan_reprocess_sections(self.paths, self.work_kind, self.queue.active_stages(root))
+        if not plan.required:
             return
         improved = {report.stage for report in outdated_by_version(report_steps(self.paths, self.work_kind), set())}
-        dialog = ReprocessDialog(stages, improved, self)
-        if dialog.exec() != ReprocessDialog.DialogCode.Accepted or not dialog.chosen_stages():
+        dialog = ReprocessDialog(plan.required, improved, self, conditional=plan.conditional, is_checking=True)
+        inputs_task = LatestTask("read the inputs of the steps", self)
+        inputs_task.finished.connect(lambda _result: dialog.finish_checking())
+        inputs_task.failed.connect(lambda _message: dialog.finish_checking())
+        inputs_task.start(prepare_reprocess_inputs, self.paths, plan)
+        is_accepted = dialog.exec() == ReprocessDialog.DialogCode.Accepted
+        inputs_task.cancel()
+        inputs_task.deleteLater()
+        if not is_accepted or not dialog.chosen_stages():
             return
-        declined = [stage for stage in stages if stage not in dialog.chosen_stages()]
         self.task_requested.emit(self.runner.reprocess_task(root, self.work_title(), dialog.chosen_stages(),
-                                                            declined))
+                                                            dialog.declined_stages(), dialog.forced_stages()))
 
     def _schedule_missing_steps(self, job: Job) -> None:
         """A job of the open work was queued: refresh once the burst of jobs added with it is over."""

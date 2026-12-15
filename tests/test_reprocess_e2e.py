@@ -131,6 +131,7 @@ def test_one_reprocess_click_leaves_every_step_done(window, qtbot, tmp_path, mon
 
     def accept(dialog: ReprocessDialog) -> int:
         dialog.show()
+        qtbot.waitUntil(dialog.accept_button.isEnabled, timeout=5000)
         QTest.mouseClick(dialog.accept_button, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                          QPoint(dialog.accept_button.width() // 2, dialog.accept_button.height() // 2))
         return dialog.result()

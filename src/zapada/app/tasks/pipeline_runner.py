@@ -147,29 +147,41 @@ class PipelineRunner(QObject):
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
                            stages=tuple(steps()))
 
-    def reprocess_task(self, root: Path, title: str, stages: list[str], declined: list[str] = ()) -> TaskRequest:
+    def reprocess_task(self, root: Path, title: str, stages: list[str], declined: list[str] = (),
+                       forced: list[str] = ()) -> TaskRequest:
         """Brings the work up to date in one action (step_versions.plan_reprocess): `stages` are the steps the person
-        kept and `declined` those they unchecked. With the curation in it, what does not depend on the curation is
-        queued at once and the rest once the curation ends, planned again from what it left (which separations
-        apply, which tracks exist), as the import does; every step downstream of one redone runs as well."""
+        kept, `declined` the outdated or missing ones they unchecked and `forced` the done ones they asked to redo
+        anyway; the fingerprints of what they read are already stored (`prepare_reprocess_inputs`, which the dialog
+        runs in the background). With the curation in it, what does not depend on the curation is queued at once and
+        the rest once the curation ends, planned again from what it left (which separations apply, which tracks
+        exist), as the import does. After every step that ends, the steps that read its output are redone only if what
+        they read changed."""
         first = reprocess_first_steps(stages)
-        later = [stage for stage in stages if stage not in first]
         paths = WorkPaths(root)
+        later = [stage for stage in stages if stage not in first]
+        finished: set[str] = set()
         awaiting = [bool(later)]
 
         def enqueue() -> list[Job]:
             return self.run_full_pipeline(root, first, title, REPROCESS_LABEL).jobs
 
         def continuation(job: Job) -> list[Job] | None:
-            if not awaiting[0] or job.stage != CURATE_STEMS_STAGE:
+            if job.status != JobStatus.DONE:
+                if awaiting[0] and job.stage == CURATE_STEMS_STAGE:
+                    awaiting[0] = False
+                    return []
+                return None
+            finished.add(job.stage)
+            has_curated = awaiting[0] and job.stage == CURATE_STEMS_STAGE
+            if awaiting[0] and not has_curated:
                 return None
             awaiting[0] = False
-            if job.status != JobStatus.DONE:
-                return []
             steps = [stage for stage in plan_reprocess(paths, self.work_kind(root), self.queue.active_stages(root),
-                                                       redone=set(first))
+                                                       redone=finished, forced=set(forced) - finished)
                      if stage not in declined]
-            return self.run_full_pipeline(root, steps, title, REPROCESS_LABEL).jobs if steps else []
+            if steps:
+                return self.run_full_pipeline(root, steps, title, REPROCESS_LABEL).jobs
+            return [] if has_curated else None
 
         return TaskRequest(root, title, lambda: translate("PipelineRunner", REPROCESS_LABEL), enqueue,
                            stages=tuple(stages), expected_stages=tuple(later), continuation=continuation)
