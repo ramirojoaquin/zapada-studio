@@ -204,6 +204,30 @@ def test_with_torch_on_apple_or_cpu_there_is_no_vram_reading(monkeypatch, backen
     assert budget.read_vram_mb() is None
 
 
+def fail_to_read(message: str):
+    def mem_get_info():
+        raise RuntimeError(message)
+    return mem_get_info
+
+
+def test_an_engine_on_a_gpu_too_full_for_torch_to_ask_reads_the_vram_from_nvidia_smi(monkeypatch):
+    torch = FakeTorch("cuda")
+    torch.cuda.mem_get_info = fail_to_read("CUDA error: out of memory")
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "cuda")
+    monkeypatch.setattr(budget, "read_nvidia_vram_mb", lambda: (300, 8192))
+    assert budget.read_free_vram_mb() == 300
+
+
+def test_any_other_failure_of_torch_reading_the_vram_is_not_hidden(monkeypatch):
+    torch = FakeTorch("cuda")
+    torch.cuda.mem_get_info = fail_to_read("CUDA error: device-side assert triggered")
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setattr(budget.device, "installed_backend", lambda: "cuda")
+    with pytest.raises(RuntimeError, match="device-side assert"):
+        budget.read_vram_mb()
+
+
 def test_the_app_without_torch_uses_nvidia_smi_on_nvidia_and_rocm_smi_on_amd(monkeypatch):
     monkeypatch.delitem(sys.modules, "torch", raising=False)
     monkeypatch.setattr(budget, "read_nvidia_vram_mb", lambda: (7000, 8192))
@@ -276,3 +300,64 @@ def test_the_gpu_lock_is_the_configured_file_or_the_one_in_the_cache(tmp_path):
     cache = tmp_path / "cache"
     assert budget.gpu_lock_file({"ZAPADA_CACHE_DIR": str(cache), "ZAPADA_CONFIG_DIR": str(tmp_path)}) == \
         cache / budget.GPU_LOCK_NAME
+
+
+def lyrics_step(age: float, used_vram_mb: int | None, used_ram_mb: int | None = None) -> RunningStep:
+    return RunningStep(budget.step_cost("lyrics", True, False), True, age, used_vram_mb, used_ram_mb)
+
+
+def test_a_running_step_keeps_the_rest_of_its_peak_reserved_for_its_whole_run():
+    """The lyrics use little now (between Whisper and the alignment): what is free now is not all for a new step."""
+    lyrics = budget.step_cost("lyrics", True, False)
+    others = budget.step_cost("separate-others", True, False)
+    free = others.vram_mb + budget.VRAM_MARGIN_MB + 100
+    reading = Machine(free, 32000, 12)
+    assert budget.fits_free_memory(others, [lyrics_step(600.0, lyrics.vram_mb)], reading)
+    assert not budget.fits_free_memory(others, [lyrics_step(600.0, 200)], reading)
+
+
+def test_a_step_without_a_sample_keeps_its_whole_peak_only_while_it_starts():
+    others = budget.step_cost("separate-others", True, False)
+    reading = Machine(others.vram_mb + budget.VRAM_MARGIN_MB + 100, 32000, 12)
+    assert not budget.fits_free_memory(others, [lyrics_step(1.0, None)], reading)
+    assert budget.fits_free_memory(others, [lyrics_step(budget.RAMP_SECONDS + 1, None)], reading)
+
+
+def test_the_ram_reserve_follows_the_same_rule():
+    lyrics = budget.step_cost("lyrics", True, False)
+    cost = budget.StepCost(0, 1000, 1)
+    reading = Machine(None, cost.ram_mb + budget.RAM_MARGIN_MB + 100, 12)
+    assert budget.fits_free_memory(cost, [lyrics_step(600.0, lyrics.vram_mb, lyrics.ram_mb)], reading)
+    assert not budget.fits_free_memory(cost, [lyrics_step(600.0, lyrics.vram_mb, 10)], reading)
+
+
+def test_a_step_waiting_for_memory_starts_only_when_its_peak_is_free_even_as_the_first_one():
+    cost = budget.step_cost("separate-vocals", True, False)
+    short = machine(free_vram_mb=100)
+    assert has_room(cost, True, [], short, AUTO, False)
+    assert not has_room(cost, True, [], short, AUTO, False, is_waiting_for_memory=True)
+    assert not has_room(cost, True, [], short, ParallelSetting(MANUAL, 4, 4), False, is_waiting_for_memory=True)
+    assert has_room(cost, True, [], machine(), AUTO, False, is_waiting_for_memory=True)
+
+
+def test_the_mega_ceiling_is_the_retry_limit_or_the_start_size_or_eight(monkeypatch):
+    monkeypatch.delenv(budget.MEGA_PASS_LIMIT_ENV, raising=False)
+    monkeypatch.delenv(budget.MEGA_PASS_SIZE_ENV, raising=False)
+    assert budget.mega_pass_ceiling() == budget.MEGA_BASE_PASS_SIZE
+    monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "1")
+    assert budget.mega_pass_ceiling() == budget.MEGA_BASE_PASS_SIZE
+    monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "20")
+    assert budget.mega_pass_ceiling() == 20
+    monkeypatch.setenv(budget.MEGA_PASS_LIMIT_ENV, "4")
+    assert budget.mega_pass_ceiling() == 4
+    assert budget.pick_mega_pass_size(None) == 4
+
+
+def test_the_mega_refit_grows_and_shrinks_with_the_available_vram_up_to_the_ceiling():
+    def fitting(pass_size: int) -> int:
+        return budget.vram_needed_mb(budget.MEGA_STAGE, pass_size) + budget.VRAM_MARGIN_MB
+
+    assert budget.refit_mega_pass_size(fitting(3), 8) == 3
+    assert budget.refit_mega_pass_size(fitting(8), 8) == 8
+    assert budget.refit_mega_pass_size(fitting(budget.MEGA_MAX_PASS_SIZE), 8) == 8
+    assert budget.refit_mega_pass_size(100, 8) == budget.MEGA_MIN_PASS_SIZE

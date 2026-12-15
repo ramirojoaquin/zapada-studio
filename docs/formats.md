@@ -37,7 +37,7 @@ Only the `[paths]` table exists; each key is a location and its value an absolut
 | `bin` | `ZAPADA_BIN_DIR` | `<data>/bin` | Programs the installation leaves (sfizz_render, MuseScore) |
 | `lib` | `ZAPADA_LIB_DIR` | `<data>/lib` | Libraries the installation leaves (libsfizz) |
 | `engines` | `ZAPADA_ENGINES_DIR` | `<data>/engines` | AI engine of the installed app (see "AI engine of the installed app") |
-| `logs` | `ZAPADA_LOGS_DIR` | `<data>/logs` | Readable logs of the long jobs (see "AI engine of the installed app") |
+| `logs` | `ZAPADA_LOGS_DIR` | `<data>/logs` | Readable logs of every job of the queue (see "AI engine of the installed app") |
 | `vendor` | `ZAPADA_VENDOR_DIR` | `<data>/vendor` | Third-party programs installed with 1 click: `audiveris/`, `tessdata/`, `musescore/` |
 | `omr_state` | `ZAPADA_OMR_STATE_DIR` | `<cache>/omr-state` | What Audiveris, the JVM, Qt and MuseScore write while the score engine runs |
 
@@ -51,6 +51,7 @@ Other environment variables (not locations):
 | `ZAPADA_DEVICE` | `runtime/device.py` | Processor of the engines: `auto`, `cpu` or a pinned backend (`cuda`, `rocm`, `xpu`, `mps`); the app sets it from Settings |
 | `ZAPADA_SEPARATION_QUALITY`, `ZAPADA_MEMORY_PROFILE`, `ZAPADA_CPU_THREADS` | `runtime/engine_options.py` | Engine options the app sets from Settings (see "Curation", "Engine options") |
 | `ZAPADA_MEGA_PASS_SIZE` | `runtime/resource_budget.py` | Heads per pass of the Mega (`separate-others`): the queue sets it when the step starts (`JobQueue._base_launch_sizes`), in manual mode to 8 and in automatic mode from the free VRAM |
+| `ZAPADA_MEGA_PASS_LIMIT` | `runtime/resource_budget.py` | Most heads per pass the Mega may use while it re-plans each pass: the queue sets it only on the retry at a smaller size after running out of memory (half the heads of the failed run); without it the ceiling is `ZAPADA_MEGA_PASS_SIZE` or 8, whichever is more |
 | `ZAPADA_TRACK_PARTS` | `transcription/tracks_transcription.py` | CPU parts of `transcribe-tracks` at once; the queue sets it in automatic mode (`runtime/resource_budget.py`) |
 | `ZAPADA_GPU_LOCK` | `runtime/resource_budget.py` | GPU lock file; by default `<cache>/gpu.lock` |
 | `ZAPADA_PARENT_PID` | `runtime/processes.py` | Process id of the app, passed to every CLI step it launches; the step removes it from its environment and ends when the app ends |
@@ -89,7 +90,7 @@ The same window leaves the rest of the first song's downloads ready (`zapada.run
 
 Only one process installs at a time: `install-engines` takes the lock `<engines>/.install.lock` (`filelock`) before downloading or installing, a second one prints that it waits and, once it gets the lock, leaves if the first one finished the job. The wheels download several at a time (up to 6 files, and no more than 24 connections in the whole process, largest file first), each with its `.part` that resumes and its sha256; `download-engine` and `download-models` send a `downloads` subject with the files in flight.
 
-The `install-engines` job also writes a readable log in `<logs>/install-engines-<YYYYmmdd-HHMMSS>.log` (the 10 newest are kept): the command, the output of the process, each step starting, ending or failing, the downloads in flight, the progress every 10 seconds and how the job ended. The first start window shows its path when the job fails.
+Every job of the queue (each step of a work, the import and `install-engines`) writes a readable log in `<logs>/<stage>-<YYYYmmdd-HHMMSS>.log` (`-2`, `-3` when two runs of a step start in the same second; the 10 newest of each step are kept): the command, the output of the process, each step starting, ending or failing, the downloads in flight, the progress every 10 seconds, the free VRAM and RAM and the expected peak when it starts, runs out of memory or waits for memory, and how the job ended. A job retried after running out of memory keeps writing to the same file. The first start window shows the path of the `install-engines` log when the job fails.
 
 `engines` folder (see the locations table):
 
@@ -1309,6 +1310,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `separation-no-gpu` | - | Separating instruments needs a GPU that reports its free memory, and none is available (or the processor is set to CPU only) |
 | `separation-low-memory` | `free_mb`, `needed_mb` | The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU |
 | `gpu-out-of-memory` | - | The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry, or run this step on the CPU |
+| `ram-out-of-memory` | - | The computer ran out of memory (RAM) |
 | `separation-failed` | - | The separation did not produce all the instrument tracks |
 | `separation-bad-source` | - | An extra separation source is not written as track=file |
 | `model-missing` | `path`, `origin` | The model file {path} is missing (official origin: {origin}) |
@@ -1448,12 +1450,20 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `engine-not-available` | `engine`, `instrument` | The {engine} engine cannot transcribe {instrument} |
 | `note-candidates-unreadable` | `path` | Could not read the saved transcriptions of a part |
 
-Lack of GPU memory: an engine that ends because the GPU ran out of memory (`torch.OutOfMemoryError`, or the
-codes `gpu-out-of-memory`, `separation-low-memory` and `lyrics-low-memory`) exits with exit code 75
-(`EXIT_GPU_MEMORY`, EX_TEMPFAIL) besides emitting the `fail` event with its code and torch's raw text in `detail`.
-The app's queue recognizes the code (never the text): if the step shared the GPU with another, it queues it again without
-marking it failed and runs it alone (the only AI step running, with the 8 base heads if it is the Mega); if it fails
-again while alone, it retries it once more at a smaller size (the Mega with half its heads, the memory-saving way; the learned costs ignore these runs), and if that fails too it shows the human message of `gpu-out-of-memory` and leaves the raw text in the detail.
+Lack of memory: an engine that ends because the GPU or the RAM ran out of memory exits with exit code 75
+(`EXIT_OUT_OF_MEMORY`, EX_TEMPFAIL) besides emitting the `fail` event with its code and the raw text in `detail`, and
+writes the free VRAM and RAM at that moment to stderr ("Out of memory: VRAM 300 of 8192 MB free, RAM 9000 MB
+available"). `run_cli` maps the exception to the code (`errors.memory_error_code`): `gpu-out-of-memory` for
+`torch.OutOfMemoryError`, a CUDA, MPS or HIP "out of memory", cuBLAS or cuDNN `ALLOC_FAILED` and onnxruntime's "Failed to
+allocate memory" on CUDA; `ram-out-of-memory` for `MemoryError`, PyTorch's CPU allocator and onnxruntime's allocator on
+the CPU. The codes `separation-low-memory` and `lyrics-low-memory` count as GPU memory too.
+The app's queue recognizes the exit code (never the text) and does not mark the step failed: it puts it back in the
+queue "Waiting for memory" until the free memory, minus what the running steps still have committed up to their
+peaks, covers the step's peak, and runs it again each time a lighter way: 1st the same way (alone if it shared the GPU
+with another AI step), 2nd the memory-saving way if the step has one (the Mega with half its heads as a ceiling,
+`ZAPADA_MEGA_PASS_LIMIT`, and `ZAPADA_MEMORY_PROFILE=reduced`; the learned costs ignore these runs), then on the CPU if
+it ran out of GPU memory (not after running out of RAM, since the CPU way needs more RAM). When no lighter way is left
+it shows the human message of the code and leaves the raw text in the detail.
 
 ## Observed costs (`<cache>/observed-costs.json`)
 

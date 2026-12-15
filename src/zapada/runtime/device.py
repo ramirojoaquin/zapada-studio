@@ -310,6 +310,13 @@ def peak_memory_mb(torch: Any, torch_device: str) -> float:
     return measure() / BYTES_PER_MB if measure is not None else 0.0
 
 
+def reserved_memory_mb(torch: Any, torch_device: str) -> int:
+    """GPU memory this process holds now (torch's reserved pool), in MB; 0 on CPU and where torch does not measure it
+    (mps)."""
+    measure = getattr(accelerator(torch, torch_device), "memory_reserved", None)
+    return int(measure() // BYTES_PER_MB) if measure is not None else 0
+
+
 def empty_cache(torch: Any, torch_device: str) -> None:
     """Gives torch's cached memory back to the GPU; does nothing on CPU."""
     release = getattr(accelerator(torch, torch_device), "empty_cache", None)

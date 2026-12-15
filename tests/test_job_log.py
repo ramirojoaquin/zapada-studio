@@ -65,3 +65,15 @@ def test_a_write_that_fails_is_given_up_without_raising(tmp_path):
     log.write("x")
     log.write("y")
     assert log._is_broken
+
+
+def test_two_runs_of_a_stage_in_the_same_second_get_their_own_file(tmp_path):
+    first, second, third = (make_log(tmp_path, lambda: 0.0, "separate-stems") for _ in range(3))
+    assert [log.path.name for log in (first, second, third)] == [
+        "separate-stems-20261212-103005.log", "separate-stems-20261212-103005-2.log",
+        "separate-stems-20261212-103005-3.log"]
+
+
+def test_any_step_gets_a_log(tmp_path):
+    log = make_log(tmp_path, lambda: 0.0, "transcribe-lyrics")
+    assert log is not None and log.path.is_file()

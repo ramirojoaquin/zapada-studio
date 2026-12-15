@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada.errors import CodedError, run_cli
+from zapada.errors import CodedError, is_gpu_memory_exception, run_cli
 from zapada.files import file_lock, write_json_atomically
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import resource_budget
@@ -463,16 +463,92 @@ def collect_head(stem: str, head: str, signal: np.ndarray, input_db: float, stem
 
 
 def run_pass(model, batch: list[str], stem: str, mix: np.ndarray, input_db: float, stems_dir: Path,
-             pass_size: int, on_block: Callable[[int, int], None] | None = None) -> dict[str, curation.Head]:
-    """A Mega pass: waits for the GPU, separates the heads of `batch` and writes and measures each one. The signals of
-    the pass are released on return, before the next one (so RAM holds a single pass at a time). `on_block` reports
-    each block of audio the model finishes."""
-    wait_for_free_vram(vram_needed_mb("separate-others", pass_size))
+             on_block: Callable[[int, int], None] | None = None) -> dict[str, curation.Head]:
+    """A Mega pass: separates the heads of `batch` and writes and measures each one. The signals of the pass are
+    released on return, before the next one (so RAM holds a single pass at a time). `on_block` reports each block of
+    audio the model finishes."""
     model.prune(batch)
-    outputs = model.separate(mix, on_block)
-    model.release_heads()
+    try:
+        outputs = model.separate(mix, on_block)
+    finally:
+        model.release_heads()
     return {f"{stem}/{head}": collect_head(stem, head, signal, input_db, stems_dir)
             for head, signal in outputs.items()}
+
+
+def fit_next_pass(current: int, ceiling: int, read_free_mb: Callable[[], int | None],
+                  read_held_mb: Callable[[], int]) -> int:
+    """Heads for the next Mega pass on the GPU, decided again before each pass: the widest that fits in the VRAM free
+    now plus what the Mega already holds, up to `ceiling`, so it grows when another program frees memory and shrinks
+    when it is short. When not even a single head fits it waits for the memory (wait_for_free_vram). Without a
+    reading (Apple) it keeps `current`."""
+    free = read_free_mb()
+    if free is None:
+        return current
+    held = read_held_mb()
+    pass_size = resource_budget.refit_mega_pass_size(free + held, ceiling)
+    needed = vram_needed_mb(resource_budget.MEGA_STAGE, pass_size) + resource_budget.VRAM_MARGIN_MB - held
+    if free < needed:
+        wait_for_free_vram(needed)
+    return pass_size
+
+
+def separate_heads(model, sources: dict[str, tuple[Path, list[str]]], pass_size: int, reporter: ProgressReporter,
+                   stems_dir: Path, choose_pass_size: Callable[[int], int] | None = None
+                   ) -> tuple[dict[str, curation.Head], float]:
+    """Runs every pass of the Mega over each source and returns the measured heads and the input level of "others".
+    Before each pass `choose_pass_size(current)` decides its heads again (on the GPU, from the VRAM free at that
+    moment) and the model's slots follow it; a pass that still runs out of GPU memory is repeated with half the heads,
+    down to one. The pass count and the blocks of the progress are recomputed with each new size."""
+    heads: dict[str, curation.Head] = {}
+    other_input_db = SILENCE_DBFS
+    block_totals = {stem: model.block_count(soundfile.info(str(audio)).frames) for stem, (audio, _) in sources.items()}
+    remaining = {stem: list(names) for stem, (_, names) in sources.items()}
+    done = 0
+    blocks_done = 0
+    for stem, (audio, _) in sources.items():
+        signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
+        mix = signal.T
+        input_db = curation.signal_level_db(mix)
+        if stem == OTHERS_STEM:
+            other_input_db = input_db
+        while remaining[stem]:
+            if choose_pass_size is not None:
+                pass_size = resize_pass(model, pass_size, choose_pass_size(pass_size))
+            batch = remaining[stem][:pass_size]
+            passes_left = {name: len(chunked(names, pass_size)) for name, names in remaining.items()}
+            passes_total = done + sum(passes_left.values())
+            blocks_total = blocks_done + sum(block_totals[name] * count for name, count in passes_left.items())
+            reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
+            before = blocks_done
+
+            def report_block(block: int, _blocks: int, before: int = before, blocks_total: int = blocks_total) -> None:
+                reporter.update("separate-others", before + block, blocks_total, "blocks")
+
+            try:
+                heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, report_block))
+            except Exception as error:
+                if not is_gpu_memory_exception(error) or pass_size <= resource_budget.MEGA_MIN_PASS_SIZE:
+                    raise
+                print(f"A Mega pass of {pass_size} heads ran out of GPU memory ({error}): it is repeated with "
+                      f"{pass_size // 2}", file=sys.stderr)
+                pass_size = resize_pass(model, pass_size, pass_size // 2)
+                continue
+            remaining[stem] = remaining[stem][len(batch):]
+            done += 1
+            blocks_done += block_totals[stem]
+        del signal, mix
+    return heads, other_input_db
+
+
+def resize_pass(model, current: int, pass_size: int) -> int:
+    """Moves the model to `pass_size` heads per pass when it changes, logging (stderr, the job's log) the change and
+    the free memory."""
+    if pass_size != current:
+        print(f"Mega pass size {current} -> {pass_size} heads ({resource_budget.describe_free_memory()})",
+              file=sys.stderr)
+        model.resize_slots(pass_size)
+    return pass_size
 
 
 def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curation.Head], other_input_db: float,
@@ -517,36 +593,6 @@ def download_models(reporter: ProgressReporter | None, model_ids: list[str], dir
                            lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
 
 
-def separate_heads(model, sources: dict[str, tuple[Path, list[str]]], pass_size: int, reporter: ProgressReporter,
-                   stems_dir: Path) -> tuple[dict[str, curation.Head], float]:
-    """Runs every pass of the Mega over each source and returns the measured heads and the input level of "others"."""
-    heads: dict[str, curation.Head] = {}
-    other_input_db = SILENCE_DBFS
-    passes_total = sum(len(chunked(names, pass_size)) for _, names in sources.values())
-    block_totals = {stem: model.block_count(soundfile.info(str(audio)).frames) for stem, (audio, _) in sources.items()}
-    blocks_total = sum(block_totals[stem] * len(chunked(names, pass_size)) for stem, (_, names) in sources.items())
-    done = 0
-    blocks_done = 0
-    for stem, (audio, names) in sources.items():
-        signal, _ = soundfile.read(str(audio), dtype="float32", always_2d=True)
-        mix = signal.T
-        input_db = curation.signal_level_db(mix)
-        if stem == OTHERS_STEM:
-            other_input_db = input_db
-        for batch in chunked(names, pass_size):
-            reporter.subject("separate-others", "heads", batch, done + 1, passes_total)
-            before = blocks_done
-
-            def report_block(block: int, _blocks: int, before: int = before) -> None:
-                reporter.update("separate-others", before + block, blocks_total, "blocks")
-
-            heads.update(run_pass(model, batch, stem, mix, input_db, stems_dir, pass_size, report_block))
-            done += 1
-            blocks_done += block_totals[stem]
-        del signal, mix
-    return heads, other_input_db
-
-
 def pick_pass_size(others_audio: Path) -> int:
     """Heads per Mega pass: on a GPU the widest that fits the free VRAM; on the CPU the widest the free RAM holds for
     this audio (every pass repeats the whole trunk, so fewer passes is the biggest saving without VRAM limit)."""
@@ -573,8 +619,8 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     checkpoint = MEGA_DIR / mega_others.MEGA_CHECKPOINT_NAME
     config_path = MEGA_DIR / mega_others.MEGA_CONFIG_NAME
     download_models(reporter, [MEGA_MODEL_ID], MEGA_DIR)
-    # The pass size is read once: the memory check and the model must use the same one. The queue's size is a ceiling:
-    # with less memory than the queue saw (the desktop or another step took it) the pass narrows down to one head.
+    # The first pass takes the queue's size, narrowed to one head if the memory is less than the queue saw (the
+    # desktop or another program took it); on the GPU each later pass is decided again from the VRAM free then.
     with reporter.step("check-memory"):
         fit_gpu_memory("separate-others")
         pass_size = pick_pass_size(stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}")
@@ -585,9 +631,16 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
     for stem, path in (extra_sources or {}).items():
         sources[stem] = (path, list(DEV_SOURCE_HEADS))
     started = time.perf_counter()
+    choose_pass_size = None
+    if uses_gpu():
+        ceiling = resource_budget.mega_pass_ceiling()
+
+        def choose_pass_size(current: int) -> int:
+            return fit_next_pass(current, ceiling, read_free_vram_if_gpu, model.held_vram_mb)
+
     with VramPeak() as vram, reporter.step("separate-others"):
         model = MegaModel(checkpoint, config_path, pass_size)
-        heads, other_input_db = separate_heads(model, sources, pass_size, reporter, stems_dir)
+        heads, other_input_db = separate_heads(model, sources, pass_size, reporter, stems_dir, choose_pass_size)
     extra_sources_used = {name: path for name, (path, _) in sources.items() if name != OTHERS_STEM}
     with reporter.step("write-curation"):
         head_features = {key: (head.rms_db, head.band) for key, head in heads.items() if head.band is not None}

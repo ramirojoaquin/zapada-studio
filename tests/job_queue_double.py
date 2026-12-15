@@ -70,9 +70,11 @@ def enqueue_stage(queue: JobQueue, root: Path, stage: str) -> Job:
 
 
 def job_process(queue: JobQueue, job: Job) -> IdleProcess:
-    process = queue.findChild(IdleProcess, process_name(job))
-    assert process is not None, f"job {job.id} ({job.stage}) has no process"
-    return process
+    """The job's current process: the last one started with its name (a job retried after running out of memory
+    starts another one while the previous one waits for its deletion)."""
+    processes = queue.findChildren(IdleProcess, process_name(job))
+    assert processes, f"job {job.id} ({job.stage}) has no process"
+    return processes[-1]
 
 
 def end_job(queue: JobQueue, job: Job, exit_code: int = 0) -> None:

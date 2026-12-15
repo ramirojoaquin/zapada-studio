@@ -16,11 +16,14 @@ from typing import Any
 
 ParamValue = str | int | float
 
-# GPU out of memory: the step is not broken, it competed with another for the card. The queue retries it by itself.
+# Out of memory: the step is not broken, it competed for the GPU or the RAM with another step or another program. The
+# queue waits for the memory and retries it by itself (docs/app.md, "Running on small graphics cards").
 GPU_OUT_OF_MEMORY = "gpu-out-of-memory"
+RAM_OUT_OF_MEMORY = "ram-out-of-memory"
 GPU_MEMORY_CODES = frozenset({GPU_OUT_OF_MEMORY, "separation-low-memory", "lyrics-low-memory"})
-# Exit code of an engine that ended for lack of GPU memory (EX_TEMPFAIL from sysexits.h).
-EXIT_GPU_MEMORY = 75
+MEMORY_CODES = GPU_MEMORY_CODES | {RAM_OUT_OF_MEMORY}
+# Exit code of an engine that ended for lack of GPU or RAM memory (EX_TEMPFAIL from sysexits.h).
+EXIT_OUT_OF_MEMORY = 75
 # Shell convention: a process killed by a signal exits with 128 plus its number.
 SIGNAL_EXIT_OFFSET = 128
 # An exception without a code ended a background step or process: the app shows a generic message with the exception's
@@ -29,17 +32,49 @@ UNEXPECTED_ERROR = "unexpected-error"
 
 
 GPU_MEMORY_MESSAGES = ("cuda", "mps backend", "hip")
+# Allocation failures that carry no "out of memory": cuBLAS and cuDNN when the card is full, and onnxruntime's
+# allocator ("Failed to allocate memory for requested buffer"), which says CUDA in its text when it is the GPU's.
+GPU_ALLOCATION_MESSAGES = ("cublas_status_alloc_failed", "cudnn_status_alloc_failed")
+ALLOCATION_FAILED_MESSAGE = "failed to allocate memory"
+# PyTorch on the CPU: "DefaultCPUAllocator: can't allocate memory: you tried to allocate ... bytes".
+CPU_ALLOCATOR_MESSAGE = "can't allocate memory"
+
+
+def _is_runtime_failure(error: BaseException) -> bool:
+    """A RuntimeError, or the exception of onnxruntime's bindings (`RuntimeException`, `Fail`), which does not derive
+    from it; recognized by class name so onnxruntime is not imported."""
+    return isinstance(error, RuntimeError) or type(error).__module__.startswith("onnxruntime")
 
 
 def is_gpu_memory_exception(error: BaseException) -> bool:
     """Whether the exception is a GPU out-of-memory error: PyTorch's `OutOfMemoryError` (recognized by class name so
     torch is not imported), or, for engines without torch (CTranslate2, onnxruntime) and Apple GPUs (a RuntimeError
-    "MPS backend out of memory"), a RuntimeError that says so in its text, which is all they carry."""
+    "MPS backend out of memory"), a runtime error that says so in its text, which is all they carry."""
     if any(kind.__name__ == "OutOfMemoryError" for kind in type(error).__mro__):
         return True
+    if not _is_runtime_failure(error):
+        return False
     text = str(error).lower()
-    return isinstance(error,
-                      RuntimeError) and "out of memory" in text and any(name in text for name in GPU_MEMORY_MESSAGES)
+    if any(message in text for message in GPU_ALLOCATION_MESSAGES):
+        return True
+    is_memory_text = "out of memory" in text or ALLOCATION_FAILED_MESSAGE in text
+    return is_memory_text and any(name in text for name in GPU_MEMORY_MESSAGES)
+
+
+def is_ram_memory_exception(error: BaseException) -> bool:
+    """Whether the exception is a lack of RAM: Python's MemoryError (NumPy's allocation error derives from it),
+    PyTorch's CPU allocator or onnxruntime's allocator on the CPU. Checked after `is_gpu_memory_exception`."""
+    if isinstance(error, MemoryError):
+        return True
+    text = str(error).lower()
+    return _is_runtime_failure(error) and (CPU_ALLOCATOR_MESSAGE in text or ALLOCATION_FAILED_MESSAGE in text)
+
+
+def memory_error_code(error: BaseException) -> str:
+    """GPU_OUT_OF_MEMORY or RAM_OUT_OF_MEMORY when the exception is a lack of memory, else ""."""
+    if is_gpu_memory_exception(error):
+        return GPU_OUT_OF_MEMORY
+    return RAM_OUT_OF_MEMORY if is_ram_memory_exception(error) else ""
 
 
 def exception_summary(error: BaseException) -> str:
@@ -84,13 +119,14 @@ class ErrorInfo:
         """A CodedError carries its information; any other exception is a failure without a code with its text."""
         if isinstance(error, CodedError):
             return error.info
-        if is_gpu_memory_exception(error):
-            return cls(GPU_OUT_OF_MEMORY, detail=str(error))
+        memory_code = memory_error_code(error)
+        if memory_code:
+            return cls(memory_code, detail=str(error) or type(error).__name__)
         return cls(detail=str(error) or type(error).__name__)
 
     @classmethod
     def from_process_exception(cls, error: BaseException) -> ErrorInfo:
-        """The error a background step or process reports: a CodedError or a GPU out-of-memory error keeps its code;
+        """The error a background step or process reports: a CodedError or an out-of-memory error keeps its code;
         any other exception is UNEXPECTED_ERROR with its summary (its traceback goes to stderr, the job's log)."""
         info = cls.from_exception(error)
         return info if info.code else cls(UNEXPECTED_ERROR, detail=exception_summary(error))
@@ -98,6 +134,11 @@ class ErrorInfo:
     @property
     def is_gpu_memory(self) -> bool:
         return self.code in GPU_MEMORY_CODES
+
+    @property
+    def is_out_of_memory(self) -> bool:
+        """Lack of GPU or RAM memory: the queue waits for memory and retries the step instead of failing it."""
+        return self.code in MEMORY_CODES
 
     def __str__(self) -> str:
         """Text for developers (log and CLI stderr): code, parameters and detail, untranslated."""
@@ -145,8 +186,9 @@ def report_process_error(info: ErrorInfo) -> None:
 def run_cli(main: Callable[[], int]) -> int:
     """Exit code of a CLI. An exception nobody handled is reported through the protocol (`report_process_error`): a
     CodedError with its code, written to stderr for developers instead of a traceback; any other exception as
-    UNEXPECTED_ERROR, with its full traceback on stderr. A GPU out-of-memory error exits with EXIT_GPU_MEMORY: the
-    app's queue recognizes that code and retries the step on its own.
+    UNEXPECTED_ERROR, with its full traceback on stderr. An out-of-memory error (GPU or RAM) exits with
+    EXIT_OUT_OF_MEMORY and writes the free memory at that moment to stderr: the app's queue recognizes that code, waits
+    for memory and retries the step on its own.
 
     Cancelling a step sends SIGTERM (SIGBREAK on Windows). Python's default would die on the spot, skipping every
     `finally` and leaving temporary folders and child processes (Audiveris, MuseScore, ffmpeg) behind. The handler
@@ -157,18 +199,29 @@ def run_cli(main: Callable[[], int]) -> int:
     except CodedError as error:
         report_process_error(error.info)
         print(f"Error: {error}", file=sys.stderr)
-        return EXIT_GPU_MEMORY if error.info.is_gpu_memory else 1
+        if error.info.is_out_of_memory:
+            print_free_memory()
+            return EXIT_OUT_OF_MEMORY
+        return 1
     except Exception as error:
         info = ErrorInfo.from_process_exception(error)
         report_process_error(info)
-        if info.is_gpu_memory:
+        if info.is_out_of_memory:
             print(f"Error: {info}", file=sys.stderr)
-            return EXIT_GPU_MEMORY
+            print_free_memory()
+            return EXIT_OUT_OF_MEMORY
         traceback.print_exc()
         return 1
     finally:
         for number, handler in previous.items():
             signal.signal(number, handler)
+
+
+def print_free_memory() -> None:
+    """Writes to stderr (the job's log) the free VRAM and RAM at the moment a step ran out of memory. The reading lives
+    in zapada.runtime.resource_budget, imported here so this module keeps importing only the standard library."""
+    from zapada.runtime.resource_budget import describe_free_memory
+    print(f"Out of memory: {describe_free_memory()}", file=sys.stderr)
 
 
 def _install_termination_handlers() -> dict[int, Any]:

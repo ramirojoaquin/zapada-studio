@@ -7,8 +7,12 @@ does not load torch), available RAM according to psutil and physical cores. What
 desktop, other programs) is not available: it is read from the machine, not assumed. Without Qt or torch, so the app
 and the tests can import it.
 
-A step that has just started has not loaded its model yet, so the free memory reading does not reflect it: for
-RAMP_SECONDS what it asks for is reserved. After that time it is already in the reading.
+A running step keeps its expected peak reserved for its whole run, not only while it starts: the free reading already
+holds what it uses now, so what is reserved is the rest of its peak (the peak minus its own sampled use). A step that
+uses less now than it will (the lyrics free Whisper and then load the alignment model, the Mega between passes) never
+leaves that memory to a step admitted later. A step whose own use cannot be sampled (no sample yet, or VRAM on a GPU
+without per-process readings) keeps the whole peak reserved for RAMP_SECONDS and none after: by then its memory is in
+the reading.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ from typing import Any
 
 import psutil
 
+from zapada.errors import is_gpu_memory_exception
 from zapada.runtime import device, locations
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks
 from zapada.runtime.processes import hidden_window_options
@@ -56,6 +61,9 @@ RAMP_SECONDS = 45.0
 # Variable with which manual mode pins the Mega's heads per pass to the usual 8 (automatic mode computes them).
 MEGA_PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
 MANUAL_MEGA_PASS_SIZE = 8
+# Ceiling of heads per pass a retry after running out of memory leaves (the queue passes it); without it the Mega grows
+# its pass, as VRAM frees, up to what the queue gave it at the start or the usual 8, whichever is more.
+MEGA_PASS_LIMIT_ENV = "ZAPADA_MEGA_PASS_LIMIT"
 # Heads per Mega pass (separate-others): each pass repeats the trunk, so more heads means fewer passes (measured in
 # docs/app.md: from 8 to 27 heads, 2.0 times faster). Each extra slot costs about 170 MB of VRAM.
 # Below 8 the pass shrinks down to a single head (MEGA_MIN_PASS_SIZE) when the card is small or busy. Measured with 20 s
@@ -173,11 +181,14 @@ MANUAL_DEFAULT = ParallelSetting(MANUAL)
 
 @dataclass(frozen=True)
 class RunningStep:
-    """A step that is already running: what it asks for and how many seconds ago it started."""
+    """A step that is already running: its expected peak (`cost`), how many seconds ago it started and its own VRAM and
+    RAM use in the last sample (None while it has not been sampled)."""
 
     cost: StepCost
     is_gpu_resource: bool
     age_seconds: float
+    used_vram_mb: int | None = None
+    used_ram_mb: int | None = None
 
 
 def read_nvidia_vram_mb() -> tuple[int, int] | None:
@@ -215,12 +226,20 @@ def read_vram_mb(can_import_torch: bool = False) -> tuple[int, int] | None:
     queue and the engines use it. A process that already loaded torch (the engines) asks torch, which works for
     NVIDIA, AMD and Intel; the app, which cannot import it, uses the vendor tool (nvidia-smi, rocm-smi). Where there
     is no tool (Intel) the app has no reading and the queue runs one AI step at a time; an engine that does not have
-    torch loaded yet imports it with `can_import_torch`."""
+    torch loaded yet imports it with `can_import_torch`. When the GPU is so full that torch cannot even open its
+    context to ask (a CUDA "out of memory"), the vendor tool answers instead, so a step can wait for the memory."""
     torch = sys.modules.get("torch")
-    if torch is not None:
-        return read_torch_vram_mb(torch)
     backend = device.installed_backend()
-    reading = {device.CUDA: read_nvidia_vram_mb, device.ROCM: read_amd_vram_mb}.get(backend, lambda: None)()
+    read_vendor_vram_mb = {device.CUDA: read_nvidia_vram_mb, device.ROCM: read_amd_vram_mb}.get(backend, lambda: None)
+    if torch is not None:
+        try:
+            return read_torch_vram_mb(torch)
+        except RuntimeError as error:
+            if not is_gpu_memory_exception(error):
+                raise
+            logger.warning("torch cannot read the free VRAM while the GPU is full (%s); asking the vendor tool", error)
+            return read_vendor_vram_mb()
+    reading = read_vendor_vram_mb()
     if reading is None and can_import_torch and backend in device.GPU_BACKENDS:
         import torch as imported_torch
         return read_torch_vram_mb(imported_torch)
@@ -355,17 +374,43 @@ def vram_needed_mb(stage: str, pass_size: int = MEGA_BASE_PASS_SIZE,
     return _gpu_cost_with_mega_extra(stage, pass_size, observed).vram_mb
 
 
-def _fixed_mega_pass_size() -> int | None:
-    """The pass size forced by ZAPADA_MEGA_PASS_SIZE, or None when unset or not a whole number (a typo must not
+def _read_pass_size_env(name: str) -> int | None:
+    """A pass size set in the environment variable `name`, or None when unset or not a whole number (a typo must not
     take the queue down: it is logged and ignored)."""
-    value = os.environ.get(MEGA_PASS_SIZE_ENV)
+    value = os.environ.get(name)
     if not value:
         return None
     try:
         return max(1, int(value))
     except ValueError:
-        logger.warning("%s=%r is not a whole number: ignored", MEGA_PASS_SIZE_ENV, value)
+        logger.warning("%s=%r is not a whole number: ignored", name, value)
         return None
+
+
+def _fixed_mega_pass_size() -> int | None:
+    """The pass size the queue asked for (ZAPADA_MEGA_PASS_SIZE), capped by a retry's limit (ZAPADA_MEGA_PASS_LIMIT)."""
+    fixed, limit = _read_pass_size_env(MEGA_PASS_SIZE_ENV), _read_pass_size_env(MEGA_PASS_LIMIT_ENV)
+    if fixed is None or limit is None:
+        return fixed if limit is None else limit
+    return min(fixed, limit)
+
+
+def mega_pass_ceiling() -> int:
+    """The most heads per pass the Mega may grow to while it runs: the retry's limit when there is one, else what the
+    queue gave it at the start or the usual 8, whichever is more (a start narrowed by a busy card can grow back to 8
+    when the memory frees; above 8 only if the queue saw room for it, so it does not take what other steps reserved)."""
+    limit = _read_pass_size_env(MEGA_PASS_LIMIT_ENV)
+    if limit is not None:
+        return limit
+    return max(MEGA_BASE_PASS_SIZE, _read_pass_size_env(MEGA_PASS_SIZE_ENV) or MEGA_BASE_PASS_SIZE)
+
+
+def refit_mega_pass_size(available_vram_mb: int, ceiling: int,
+                         observed: Mapping[str, ObservedPeak] | None = None) -> int:
+    """Heads for the next Mega pass, decided again before each pass: the widest that fits in `available_vram_mb` (the
+    free VRAM now plus what the Mega itself holds), never above `ceiling`. It grows when memory frees and shrinks when
+    it is short."""
+    return min(ceiling, fit_mega_pass_size(available_vram_mb, observed))
 
 
 def fit_mega_pass_size(available_vram_mb: int, observed: Mapping[str, ObservedPeak] | None = None) -> int:
@@ -455,24 +500,49 @@ def wait_for_gpu_fit(stage: str, read_free_mb: Callable[[], int | None], is_redu
 
 
 def mega_pass_size_for_queue(machine: Machine, running: Iterable[RunningStep]) -> int:
-    """Heads per pass with which the queue starts the Mega: the free VRAM minus what the running steps have not shown
-    in the reading yet (the just-started ones), so as not to take what another step is going to occupy."""
+    """Heads per pass with which the queue starts the Mega: the free VRAM minus what the running steps still have
+    committed up to their peaks, so the Mega never takes what another step is going to occupy."""
     if machine.free_vram_mb is None:
         return MEGA_BASE_PASS_SIZE
     reserved_vram, _, _ = _reserved(running)
     return pick_mega_pass_size(machine.free_vram_mb - reserved_vram)
 
 
+def _headroom_mb(peak_mb: int, used_mb: int | None, age_seconds: float) -> int:
+    """What a running step may still take on top of what the reading already shows: its peak minus its sampled use; a
+    step without a sample (or with a use of 0, which is no reading) keeps its whole peak during RAMP_SECONDS."""
+    if used_mb:
+        return max(0, peak_mb - used_mb)
+    return peak_mb if age_seconds < RAMP_SECONDS else 0
+
+
 def _reserved(running: Iterable[RunningStep]) -> tuple[int, int, int]:
-    """VRAM, RAM and cores the steps in progress already have committed. The memory of an old step is already in the
-    machine's readings; that of a just-started one is not yet."""
+    """VRAM, RAM and cores the steps in progress still have committed beyond the machine's readings: the rest of each
+    one's expected peak, for its whole run."""
     vram = ram = cores = 0
     for step in running:
         cores += step.cost.cores
-        if step.age_seconds < RAMP_SECONDS:
-            vram += step.cost.vram_mb
-            ram += step.cost.ram_mb
+        vram += _headroom_mb(step.cost.vram_mb, step.used_vram_mb, step.age_seconds)
+        ram += _headroom_mb(step.cost.ram_mb, step.used_ram_mb, step.age_seconds)
     return vram, ram, cores
+
+
+def fits_free_memory(cost: StepCost, running: Iterable[RunningStep], machine: Machine) -> bool:
+    """Whether the step's peak fits in what the machine has free now minus what the running steps still have
+    committed, with the margins. Without a VRAM reading the VRAM is not checked (the engine checks it)."""
+    vram, ram, _ = _reserved(running)
+    if cost.vram_mb and machine.free_vram_mb is not None \
+            and machine.free_vram_mb - vram < cost.vram_mb + VRAM_MARGIN_MB:
+        return False
+    return machine.free_ram_mb - ram >= cost.ram_mb + RAM_MARGIN_MB
+
+
+def describe_free_memory() -> str:
+    """The free VRAM (with the total) and the available RAM now, for logs: "VRAM 1200 of 8192 MB free, RAM 9000 MB
+    available"."""
+    vram = read_vram_mb() if device.has_gpu_driver() else None
+    vram_text = "VRAM not readable" if vram is None else f"VRAM {vram[0]} of {vram[1]} MB free"
+    return f"{vram_text}, RAM {read_available_ram_mb()} MB available"
 
 
 def gpu_lock_file(environ: Mapping[str, str] | None = None) -> Path:
@@ -485,10 +555,14 @@ def gpu_lock_file(environ: Mapping[str, str] | None = None) -> Path:
 
 
 def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], read_machine_now: Callable[[], Machine],
-             setting: ParallelSetting, is_cpu_transcription_running: bool) -> bool:
+             setting: ParallelSetting, is_cpu_transcription_running: bool, is_waiting_for_memory: bool = False) -> bool:
     """Whether a step with that cost can start now. Manual: the fixed slots (1 CPU one while an AI transcription runs on
     CPU). Automatic: it fits in the free VRAM, the available RAM and the cores that remain; the first of its resource
-    always starts, so the queue never gets stuck (the engine reports with its error if there is no memory)."""
+    always starts, so the queue never gets stuck (the engine reports with its error if there is no memory). A step
+    `is_waiting_for_memory` (it ran out of memory and waits to be retried) starts only when its peak fits in the free
+    memory, in both modes and even if it would be the first of its resource."""
+    if is_waiting_for_memory and not fits_free_memory(cost, running, read_machine_now()):
+        return False
     same_resource = [step for step in running if step.is_gpu_resource == is_gpu_resource]
     if not setting.is_automatic:
         if is_gpu_resource:
@@ -499,9 +573,9 @@ def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], 
     if not same_resource:
         return True
     machine = read_machine_now()
-    vram, ram, cores = _reserved(running)
-    if cost.vram_mb and (machine.free_vram_mb is None or machine.free_vram_mb - vram < cost.vram_mb + VRAM_MARGIN_MB):
+    if cost.vram_mb and machine.free_vram_mb is None:
         return False
-    if machine.free_ram_mb - ram < cost.ram_mb + RAM_MARGIN_MB:
+    if not fits_free_memory(cost, running, machine):
         return False
+    _, _, cores = _reserved(running)
     return cores + cost.cores <= machine.physical_cores

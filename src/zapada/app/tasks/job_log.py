@@ -7,6 +7,7 @@ gone. A write that fails is logged once and the file is given up, the job goes o
 """
 from __future__ import annotations
 
+import itertools
 import logging
 from collections.abc import Callable
 from datetime import datetime
@@ -17,8 +18,7 @@ from zapada.progress import describe_event
 
 logger = logging.getLogger(__name__)
 
-# What the app logs to disk: the first start's install of the engine, whose failures are the hardest to diagnose.
-LOGGED_STAGES = frozenset({"install-engines"})
+# Every step that runs as a process is logged to disk; of each stage the last KEPT_LOGS stay.
 KEPT_LOGS = 10
 PROGRESS_INTERVAL_SECONDS = 10.0
 LOG_SUFFIX = ".log"
@@ -33,12 +33,19 @@ class JobLogFile:
 
     @classmethod
     def create(cls, folder: Path, stage: str, now: datetime, clock: Callable[[], float]) -> JobLogFile | None:
-        """A new log for a run of `stage`; the oldest ones beyond KEPT_LOGS are deleted. None if the folder cannot be
+        """A new log for a run of `stage`; the oldest ones beyond KEPT_LOGS are deleted. Two runs of a stage that start
+        in the same second (the parts of a work) get a number each, never the same file. None if the folder cannot be
         written (it is logged)."""
-        path = folder / f"{stage}-{now:%Y%m%d-%H%M%S}{LOG_SUFFIX}"
+        name = f"{stage}-{now:%Y%m%d-%H%M%S}"
+        path = folder / f"{name}{LOG_SUFFIX}"
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            path.write_text("", encoding="utf-8")
+            for number in itertools.count(2):
+                try:
+                    with path.open("x", encoding="utf-8"):
+                        break
+                except FileExistsError:
+                    path = folder / f"{name}-{number}{LOG_SUFFIX}"
             for old in sorted(folder.glob(f"{stage}-*{LOG_SUFFIX}"))[:-KEPT_LOGS]:
                 old.unlink(missing_ok=True)
         except OSError as error:

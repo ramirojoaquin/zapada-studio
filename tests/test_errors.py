@@ -1,4 +1,4 @@
-"""Exit handling of background-process CLIs: cancellation by signal and GPU memory detection."""
+"""Exit handling of background-process CLIs: cancellation by signal and GPU and RAM memory detection."""
 from __future__ import annotations
 
 import os
@@ -8,11 +8,16 @@ import sys
 import pytest
 
 from zapada.errors import (
+    EXIT_OUT_OF_MEMORY,
+    GPU_OUT_OF_MEMORY,
+    RAM_OUT_OF_MEMORY,
     SIGNAL_EXIT_OFFSET,
     UNEXPECTED_ERROR,
     CodedError,
+    ErrorInfo,
     exception_summary,
     is_gpu_memory_exception,
+    memory_error_code,
     run_cli,
 )
 from zapada.progress import parse_line
@@ -75,3 +80,39 @@ def test_an_exception_without_a_code_is_unexpected_with_its_useful_line_and_the_
 
 def test_the_summary_of_an_exception_without_a_message_is_its_type():
     assert exception_summary(KeyError()) == "KeyError"
+
+
+def onnx_error(message: str) -> Exception:
+    """An exception like onnxruntime's bindings raise: it does not derive from RuntimeError."""
+    kind = type("RuntimeException", (Exception,), {"__module__": "onnxruntime.capi.onnxruntime_pybind11_state"})
+    return kind(message)
+
+
+@pytest.mark.parametrize(("error", "code"), [
+    (type("OutOfMemoryError", (RuntimeError,), {})("Tried to allocate 2.00 GiB"), GPU_OUT_OF_MEMORY),
+    (RuntimeError("CUDA error: CUBLAS_STATUS_ALLOC_FAILED when calling cublasCreate(handle)"), GPU_OUT_OF_MEMORY),
+    (onnx_error("Failed to allocate memory for requested buffer of size 8 (CUDA_CALL)"), GPU_OUT_OF_MEMORY),
+    (onnx_error("Failed to allocate memory for requested buffer of size 8"), RAM_OUT_OF_MEMORY),
+    (MemoryError("Unable to allocate 3.1 GiB for an array"), RAM_OUT_OF_MEMORY),
+    (RuntimeError("DefaultCPUAllocator: can't allocate memory: you tried to allocate 8 bytes"), RAM_OUT_OF_MEMORY),
+    (RuntimeError("out of memory on the host"), ""),
+    (onnx_error("Invalid input name"), ""),
+])
+def test_each_lack_of_memory_gets_its_code(error, code):
+    assert memory_error_code(error) == code
+
+
+def test_a_lack_of_ram_exits_with_the_out_of_memory_code_and_logs_the_free_memory(capsys):
+    def failing() -> int:
+        raise MemoryError("Unable to allocate 3.1 GiB for an array")
+
+    assert run_cli(failing) == EXIT_OUT_OF_MEMORY
+    captured = capsys.readouterr()
+    assert read_protocol_events(captured.out)[0]["error"]["code"] == RAM_OUT_OF_MEMORY
+    assert "Out of memory: " in captured.err and "RAM " in captured.err
+
+
+def test_both_memory_codes_are_out_of_memory_and_only_the_gpu_one_is_a_gpu_error():
+    assert ErrorInfo(RAM_OUT_OF_MEMORY).is_out_of_memory and not ErrorInfo(RAM_OUT_OF_MEMORY).is_gpu_memory
+    assert ErrorInfo(GPU_OUT_OF_MEMORY).is_out_of_memory and ErrorInfo(GPU_OUT_OF_MEMORY).is_gpu_memory
+    assert not ErrorInfo("model-download").is_out_of_memory

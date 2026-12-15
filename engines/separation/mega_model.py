@@ -6,11 +6,13 @@ Music-Source-Separation-Training, MIT; code in vendor_msst/).
 
 Memory (measured in docs/app.md): the checkpoint (fp16, 1368 MB) is read memory-mapped (mmap) and never whole into
 RAM. The model is built on the GPU with PASS_SIZE mask slots (all heads have the same shape); each pass copies the
-weights of its heads from the mapped checkpoint into those slots and releases it. Each pass accumulates its heads in a
+weights of its heads from the mapped checkpoint into those slots and releases it. The slots change between passes
+(resize_slots) when the free VRAM lets the pass grow or makes it shrink. Each pass accumulates its heads in a
 single array and divides in place.
 """
 from __future__ import annotations
 
+import copy
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -101,6 +103,25 @@ class MegaModel:
         self.model.mask_estimators = nn.ModuleList(self.slots[:len(head_names)])
         self.model.num_stems = len(head_names)
         self.active_names = list(head_names)
+
+    @property
+    def slot_count(self) -> int:
+        return len(self.slots)
+
+    def resize_slots(self, pass_size: int) -> None:
+        """Changes the mask slots to `pass_size` between passes: new slots are copies of the first (their weights come
+        with the next prune) and dropped ones give their memory back to the GPU."""
+        if pass_size > len(self.slots):
+            self.slots.extend(copy.deepcopy(self.slots[0]) for _ in range(pass_size - len(self.slots)))
+        else:
+            del self.slots[pass_size:]
+        self.model.mask_estimators = nn.ModuleList(self.slots)
+        self.model.num_stems = len(self.slots)
+        zapada_device.empty_cache(torch, self.device)
+
+    def held_vram_mb(self) -> int:
+        """GPU memory the model holds now (trunk and slots between passes), in MB; 0 on the CPU and on Apple."""
+        return zapada_device.reserved_memory_mb(torch, self.device)
 
     def release_heads(self) -> None:
         """Ends the pass and frees the GPU cache (the slots stay for the next one)."""

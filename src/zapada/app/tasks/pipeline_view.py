@@ -435,10 +435,12 @@ class StageRow(QFrame):
         self.label.update()
 
     def _show_fallbacks(self, job: Job | None, failed_job: Job | None) -> None:
-        """After a step ran out of GPU memory and no smaller size is left: run it on the CPU, or (the separation) with
-        the fast quality, besides the advice to close the programs that use the card."""
-        has_memory_error = job is None and failed_job is not None and failed_job.error.is_gpu_memory
-        self.cpu_button.setVisible(has_memory_error and not failed_job.is_forced_cpu)
+        """After a step ran out of memory and the queue had no lighter way left: run it on the CPU (if it ran out of GPU
+        memory and did not run there yet), or (the separation) with the fast quality, besides the advice to close the
+        programs that use the memory."""
+        has_memory_error = job is None and failed_job is not None and failed_job.error.is_out_of_memory
+        self.cpu_button.setVisible(has_memory_error and failed_job.error.is_gpu_memory
+                                   and not failed_job.is_forced_cpu)
         self.fast_button.setVisible(has_memory_error and self.is_fast_offered
                                     and self.stage in SEPARATION_QUALITY_STAGES)
         self._show_report_button(self.last_now)
@@ -465,7 +467,14 @@ class StageRow(QFrame):
         self.action.setEnabled(not job.is_cancel_requested)
         if job.status == JobStatus.QUEUED:
             self.glyph.set_state(JobStatus.QUEUED)
-            set_text(self.status, translate("PipelineView", "Queued"))
+            if job.is_waiting_for_memory:
+                set_text(self.status, translate("PipelineView", "Waiting for memory"))
+                self.status.setToolTip(translate(
+                    "PipelineView", "It ran out of memory. It starts again on its own as soon as the computer has "
+                                    "enough free memory."))
+            else:
+                set_text(self.status, translate("PipelineView", "Queued"))
+                self.status.setToolTip("")
             self._set_tone("queued")
             return
         fraction = job.overall_fraction()

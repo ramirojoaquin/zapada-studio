@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, CodedError, ErrorInfo, run_cli
+from zapada.errors import EXIT_OUT_OF_MEMORY, GPU_OUT_OF_MEMORY, CodedError, ErrorInfo, run_cli
 from zapada.runtime import locations, observed_costs
 from zapada.runtime import resource_budget as budget
 from zapada.runtime.observed_costs import ObservedPeak, read_observed_peaks, record_observed_peak
@@ -119,7 +119,7 @@ def test_a_cli_that_ends_for_lack_of_memory_exits_with_the_retry_code(capsys):
     def other_failure() -> int:
         raise CodedError("command-failed", "other")
 
-    assert run_cli(out_of_memory) == EXIT_GPU_MEMORY
+    assert run_cli(out_of_memory) == EXIT_OUT_OF_MEMORY
     assert run_cli(other_failure) == 1
     assert run_cli(lambda: 0) == 0
     assert "raw" in capsys.readouterr().err

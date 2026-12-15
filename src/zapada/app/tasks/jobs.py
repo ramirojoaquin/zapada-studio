@@ -26,10 +26,17 @@ from pathlib import Path
 import soundfile
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
 
-from zapada.app.tasks.job_log import LOGGED_STAGES, JobLogFile
+from zapada.app.tasks.job_log import JobLogFile
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
-from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
+from zapada.errors import (
+    EXIT_OUT_OF_MEMORY,
+    GPU_OUT_OF_MEMORY,
+    NO_ERROR,
+    RAM_OUT_OF_MEMORY,
+    UNEXPECTED_ERROR,
+    ErrorInfo,
+)
 from zapada.progress import ProtocolError, parse_line
 from zapada.runtime import device, engine_options, engines, locations, observed_costs, processes, resource_budget
 from zapada.transcription.track_notes import (
@@ -68,6 +75,11 @@ USAGE_SAMPLE_MILLISECONDS = 1500
 # A cancelled step gets SIGTERM (the CLI forwards it to its engine and waits for it); one that is still alive after
 # this long is killed, so a stuck engine never keeps its place in the queue.
 CANCEL_KILL_MILLISECONDS = 10_000
+# A step that ran out of memory waits for the machine to have its peak free, looking every MEMORY_POLL_MILLISECONDS
+# (another program can free it at any time, without any event of the queue). After MEMORY_WAIT_SECONDS without
+# fitting it starts anyway: if it runs out again it goes on to its next lighter way, so a wait never lasts forever.
+MEMORY_POLL_MILLISECONDS = 5000
+MEMORY_WAIT_SECONDS = 600.0
 # What a scheduling pass sees while its machine reading has not arrived: no room for anything, so nothing that
 # depends on the reading starts on a guess.
 UNREAD_MACHINE = resource_budget.Machine(free_vram_mb=None, free_ram_mb=0, physical_cores=0)
@@ -182,7 +194,7 @@ class Job:
     status: JobStatus = JobStatus.QUEUED
     steps: list[StepProgress] = field(default_factory=list)
     log: str = ""
-    # The readable log kept on disk, for the stages in LOGGED_STAGES (None for the rest, or if it could not be created).
+    # The readable log kept on disk, one per job across its retries (None if it could not be created).
     log_file: JobLogFile | None = field(default=None, repr=False)
     error: ErrorInfo = NO_ERROR
     # The error the process reported outside any step (`error` event of the protocol), if any.
@@ -210,9 +222,21 @@ class Job:
     has_retried_smaller: bool = False
     # The person asked to run this step on the processor ("Run this step on the CPU (slower)").
     is_forced_cpu: bool = False
-    # Own VRAM and RAM peak (MB) sampled while it ran.
+    # Own VRAM and RAM peak (MB) sampled while it ran, and the last sample (None until the first one).
     peak_vram_mb: int = 0
     peak_ram_mb: int = 0
+    used_vram_mb: int | None = None
+    used_ram_mb: int | None = None
+    # Times it ran out of memory (GPU or RAM): each one moves it to its next way (see JobQueue._retry_out_of_memory).
+    memory_failures: int = 0
+    # It ran out of memory and waits in the queue until the machine has its peak free (the row says "Waiting for
+    # memory"); since when (queue clock).
+    is_waiting_for_memory: bool = False
+    memory_wait_since: float | None = None
+    # The current wait was already logged (once per wait, with the memory it saw).
+    has_logged_memory_wait: bool = False
+    # The free memory the queue saw when it started this attempt (None in manual mode, which does not read it).
+    start_machine: resource_budget.Machine | None = None
     # The user cancelled it while it ran: it stays RUNNING (holding its resources) until its process really ends.
     is_cancel_requested: bool = False
     # When the process last sent anything (a progress event or an output line); None until it starts.
@@ -544,6 +568,10 @@ class JobQueue(QObject):
         self._usage_timer = QTimer(self)
         self._usage_timer.setInterval(USAGE_SAMPLE_MILLISECONDS)
         self._usage_timer.timeout.connect(self._sample_usage)
+        # While a step waits for memory, the queue looks again on its own: other programs free it without telling.
+        self._memory_timer = QTimer(self)
+        self._memory_timer.setInterval(MEMORY_POLL_MILLISECONDS)
+        self._memory_timer.timeout.connect(self._schedule)
         # The open work goes first among what waits in the queue; what already runs is not interrupted.
         self.priority_root: Path | None = None
 
@@ -647,8 +675,10 @@ class JobQueue(QObject):
         process it started (an engine, ffmpeg, MuseScore). In a
         group, what needed the cancelled step does not run (see `_cancel_dependents`)."""
         if job.status == JobStatus.QUEUED:
-            job.status = JobStatus.CANCELLED
+            job.status, job.is_waiting_for_memory = JobStatus.CANCELLED, False
             job.finished_at, job.finished_wall = self.clock(), datetime.now()
+            if job.log_file is not None:
+                job.log_file.finished(job.status.value, None, job.error)
             self.job_changed.emit(job)
             self.job_finished.emit(job)
             self._cancel_dependents(job)
@@ -700,9 +730,17 @@ class JobQueue(QObject):
                 and engine_options.wants_reduced_memory(self.engine_environment()))
 
     def _running_steps(self, running: list[Job], reading: PassReading) -> list[resource_budget.RunningStep]:
+        """Each running step with its expected peak (its cost, or the higher peak it already showed in this run) and
+        its last sampled use, so the budget keeps the rest of the peak reserved for the whole run."""
         now = self.clock()
-        return [resource_budget.RunningStep(*self._cost_of(other, reading), now - (other.started_at or now))
-                for other in running]
+        steps = []
+        for other in running:
+            cost, is_gpu_resource = self._cost_of(other, reading)
+            peak = replace(cost, vram_mb=max(cost.vram_mb, other.peak_vram_mb),
+                           ram_mb=max(cost.ram_mb, other.peak_ram_mb))
+            steps.append(resource_budget.RunningStep(peak, is_gpu_resource, now - (other.started_at or now),
+                                                     other.used_vram_mb, other.used_ram_mb))
+        return steps
 
     def _is_gpu_job(self, job: Job) -> bool:
         return self._resource_of(job) == Resource.GPU
@@ -719,13 +757,27 @@ class JobQueue(QObject):
         return any(other.is_exclusive for other in gpu_running) or any(
             other.is_exclusive and other.status == JobStatus.QUEUED for other in self.jobs[:position])
 
+    def _is_held_for_memory(self, job: Job) -> bool:
+        """A step behind one of its resource that waits for memory does not take that memory first: it waits too."""
+        position = self.jobs.index(job)
+        return any(other.is_waiting_for_memory and other.status == JobStatus.QUEUED
+                   and self._is_gpu_job(other) == self._is_gpu_job(job) for other in self.jobs[:position])
+
     def _has_free_slot(self, job: Job, running: list[Job], steps: list[resource_budget.RunningStep],
                        reading: PassReading) -> bool:
-        if self._is_held_for_exclusive(job, running):
+        if self._is_held_for_exclusive(job, running) or self._is_held_for_memory(job):
             return False
         cost, is_gpu_resource = self._cost_of(job, reading)
-        return resource_budget.has_room(cost, is_gpu_resource, steps, reading.read, self.parallel_setting(),
-                                        any(other.is_cpu_transcription for other in running))
+        is_waiting = job.is_waiting_for_memory and not self._has_waited_too_long(job)
+        has_room = resource_budget.has_room(cost, is_gpu_resource, steps, reading.read, self.parallel_setting(),
+                                            any(other.is_cpu_transcription for other in running), is_waiting)
+        if is_waiting and not reading.is_missing and not has_room and not job.has_logged_memory_wait:
+            job.has_logged_memory_wait = True
+            self._log_memory(job, "waits for memory", cost, reading.read())
+        return has_room
+
+    def _has_waited_too_long(self, job: Job) -> bool:
+        return job.memory_wait_since is not None and self.clock() - job.memory_wait_since >= MEMORY_WAIT_SECONDS
 
     def reschedule(self) -> None:
         """Looks at the queue again (the parallel jobs setting changed)."""
@@ -764,11 +816,21 @@ class JobQueue(QObject):
                 launch = self._next_launch(self.running_jobs(), reading)
                 if launch is None:
                     break
-                self._start(*launch)
+                job, sizes = launch
+                self._start(job, sizes, reading)
         finally:
             self._is_scheduling = False
         if reading.is_missing and not self.is_reading_machine:
             self._machine_task.start(self.read_machine)
+        self._watch_memory_waits()
+
+    def _watch_memory_waits(self) -> None:
+        """Keeps the memory poll running while a step waits for memory, and only then."""
+        is_waiting = any(job.is_waiting_for_memory and job.status == JobStatus.QUEUED for job in self.jobs)
+        if is_waiting and not self._memory_timer.isActive():
+            self._memory_timer.start()
+        elif not is_waiting:
+            self._memory_timer.stop()
 
     def _next_launch(self, running: list[Job], reading: PassReading) -> tuple[Job, LaunchSizes] | None:
         """The first queued job that can start now, with the sizes it starts with; None if there is none or the
@@ -800,7 +862,8 @@ class JobQueue(QObject):
         if not self.parallel_setting().is_automatic:
             pass_size = self._limited_pass_size(job, resource_budget.MANUAL_MEGA_PASS_SIZE)
             return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(pass_size),
-                                resource_budget.TRACK_PARTS_ENV: str(resource_budget.MANUAL_TRACK_PARTS)}, pass_size)
+                                resource_budget.TRACK_PARTS_ENV: str(resource_budget.MANUAL_TRACK_PARTS),
+                                **self._pass_limit_environment(job)}, pass_size)
         if job.stage == resource_budget.MEGA_STAGE:
             if self._is_cpu_transcription(job, self.device_preference()):
                 return self._cpu_mega_sizes(job)
@@ -809,7 +872,8 @@ class JobQueue(QObject):
             else:
                 pass_size = resource_budget.mega_pass_size_for_queue(reading.read(), steps)
             pass_size = self._limited_pass_size(job, pass_size)
-            return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(pass_size)}, pass_size)
+            return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(pass_size),
+                                **self._pass_limit_environment(job)}, pass_size)
         if job.stage == TRACKS_TRANSCRIPTION_STAGE:
             base_ram_mb = resource_budget.step_cost(TRACKS_TRANSCRIPTION_STAGE, True, False,
                                                     observed=reading.observed_peaks()).ram_mb
@@ -823,12 +887,18 @@ class JobQueue(QObject):
         repeats the whole model: fewer passes is faster); the queue only passes the ceiling a failed attempt left."""
         if job.mega_pass_limit is None:
             return LaunchSizes({}, resource_budget.MEGA_BASE_PASS_SIZE)
-        return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(job.mega_pass_limit)},
+        return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(job.mega_pass_limit),
+                            resource_budget.MEGA_PASS_LIMIT_ENV: str(job.mega_pass_limit)},
                            min(resource_budget.MEGA_BASE_PASS_SIZE, job.mega_pass_limit))
 
     @staticmethod
     def _limited_pass_size(job: Job, pass_size: int) -> int:
         return pass_size if job.mega_pass_limit is None else min(pass_size, job.mega_pass_limit)
+
+    @staticmethod
+    def _pass_limit_environment(job: Job) -> dict[str, str]:
+        """The ceiling a retry after running out of memory left: the Mega does not grow its passes above it."""
+        return {} if job.mega_pass_limit is None else {resource_budget.MEGA_PASS_LIMIT_ENV: str(job.mega_pass_limit)}
 
     def _on_machine_read(self, machine: resource_budget.Machine) -> None:
         self._machine = machine
@@ -840,9 +910,13 @@ class JobQueue(QObject):
                      USAGE_SAMPLE_MILLISECONDS)
         QTimer.singleShot(USAGE_SAMPLE_MILLISECONDS, self, self._schedule)
 
-    def _start(self, job: Job, sizes: LaunchSizes) -> None:
+    def _start(self, job: Job, sizes: LaunchSizes, reading: PassReading | None = None) -> None:
+        reading = reading or PassReading(None)
         job.status = JobStatus.RUNNING
         job.started_at = job.last_news_at = self.clock()
+        job.start_machine, job.used_vram_mb, job.used_ram_mb = reading.machine, None, None
+        if job.is_waiting_for_memory:
+            job.is_waiting_for_memory, job.memory_wait_since, job.has_logged_memory_wait = False, None, False
         if job.before_start is not None:
             try:
                 job.before_start(job)
@@ -852,7 +926,7 @@ class JobQueue(QObject):
                 job.log += f"{job.error}\n"
                 self._finish(job, JobStatus.FAILED, exit_code=None)
                 return
-        if job.stage in LOGGED_STAGES:
+        if job.stage and job.log_file is None:
             job.log_file = JobLogFile.create(self.logs_dir(), job.stage, datetime.now(), self.clock)
             if job.log_file is not None:
                 job.log_file.started(job.label, job.arguments)
@@ -876,6 +950,7 @@ class JobQueue(QObject):
         job.mega_pass_size = sizes.mega_pass_size
         job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
         process.setProcessEnvironment(environment)
+        self._log_memory(job, "starts", self._cost_of(job, reading)[0], reading.machine)
         # Bound methods and not closures: a closure would hold the queue from its own child process, and destroying
         # that process (deleteLater) could then destroy the queue, which destroys the process a second time.
         process.readyReadStandardOutput.connect(self._on_process_output)
@@ -890,8 +965,9 @@ class JobQueue(QObject):
         self._usage_timer.start()
 
     def _sample_usage(self) -> None:
-        """Measures, on the background pool, the own VRAM and RAM of each AI step running on the GPU. A sample that
-        is still being taken is not stacked with another one."""
+        """Measures, on the background pool, the own VRAM and RAM of each running step: the budget reserves the rest
+        of each one's peak, and an AI step on the GPU learns its real peak. A sample that is still being taken is not
+        stacked with another one."""
         running = self.running_jobs()
         if not running:
             self._usage_timer.stop()
@@ -901,17 +977,30 @@ class JobQueue(QObject):
         pids_by_job = {}
         for job in running:
             process = self._processes.get(job.id)
-            if self._is_gpu_job(job) and not job.is_cpu_transcription and process is not None and process.processId():
+            if process is not None and process.processId():
                 pids_by_job[job.id] = process.processId()
         if pids_by_job:
             self._usage_task.start(read_usage_by_job, self.read_step_usage, pids_by_job)
 
     def _apply_usage(self, usage_by_job: dict[int, tuple[int, int]]) -> None:
-        """Keeps the highest sample of each step that is still running."""
+        """Keeps the last sample and the highest one of each step that is still running."""
         for job in self.running_jobs():
             if job.id in usage_by_job:
                 vram_mb, ram_mb = usage_by_job[job.id]
+                job.used_vram_mb, job.used_ram_mb = vram_mb, ram_mb
                 job.peak_vram_mb, job.peak_ram_mb = max(job.peak_vram_mb, vram_mb), max(job.peak_ram_mb, ram_mb)
+
+    def _log_memory(self, job: Job, action: str, cost: resource_budget.StepCost,
+                    machine: resource_budget.Machine | None) -> None:
+        """One line, in the app's log and the job's log, with the free memory the queue saw and the expected peak."""
+        free = f"free {describe_machine(machine)}"
+        where = "on the CPU" if job.is_forced_cpu or job.is_cpu_transcription else "on its device"
+        text = (f"Job {job.id} ({job.stage}) {action} {where}: {free}; expected peak VRAM {cost.vram_mb} MB, "
+                f"RAM {cost.ram_mb} MB; attempt {job.memory_failures + 1}"
+                + (", memory-saving way" if self._is_reduced(job) else ""))
+        logger.info(text)
+        if job.log_file is not None:
+            job.log_file.stamped(text)
 
     def _learn_peak(self, job: Job) -> None:
         """An AI step that finished well leaves in the cache the real peak it showed: the queue admits the next ones
@@ -1018,43 +1107,68 @@ class JobQueue(QObject):
             traceback_text = last_traceback(job.log)
             logger.error("Job %s (%s) ended with code %s: %s%s", job.id, job.label, exit_code, job.error,
                          f"\n{traceback_text}" if traceback_text else "")
-            if exit_code == EXIT_GPU_MEMORY and not job.error.is_gpu_memory:
-                job.error = ErrorInfo(GPU_OUT_OF_MEMORY, detail=job.error.detail)
-            if job.error.is_gpu_memory and self._can_retry_alone(job):
-                self._requeue_alone(job)
-                return
-            if job.error.code == GPU_OUT_OF_MEMORY and self._can_retry_smaller(job):
-                self._requeue_smaller(job)
+            if exit_code == EXIT_OUT_OF_MEMORY and not job.error.is_out_of_memory:
+                job.error = ErrorInfo(self._memory_code_of(job), detail=job.error.detail)
+            if job.error.is_out_of_memory and self._retry_out_of_memory(job):
                 return
             self._finish(job, JobStatus.FAILED, exit_code)
 
-    def _can_retry_alone(self, job: Job) -> bool:
-        """An AI step that ran out of GPU memory while it shared the card with another step: the cause is the
-        competition, so it is retried once alone. If it already ran alone or never shared, the error is real."""
-        return self._is_gpu_job(job) and not job.is_cpu_transcription and job.has_gpu_neighbors and not job.is_exclusive
+    def _memory_code_of(self, job: Job) -> str:
+        """The code of an exit for lack of memory that reported none: the GPU's for an AI step on the GPU, else RAM."""
+        return GPU_OUT_OF_MEMORY if self._is_on_gpu(job) else RAM_OUT_OF_MEMORY
+
+    def _is_on_gpu(self, job: Job) -> bool:
+        return self._is_gpu_job(job) and not job.is_cpu_transcription
+
+    def _retry_out_of_memory(self, job: Job) -> bool:
+        """A step that ran out of memory is not failed: it goes back to the queue, which waits until the machine has
+        its peak free and runs it again, each time a lighter way. 1st time: the same way (alone, if it shared the GPU
+        with another AI step: the competition was the cause). 2nd: its memory-saving way, if it has one (the Mega
+        with half the heads; the others in half precision or small batches). Then an AI step that ran out of GPU
+        memory moves to the CPU; one that ran out of RAM does not (the CPU way needs more RAM). Only when none is left
+        is it failed (False)."""
+        job.memory_failures += 1
+        if job.memory_failures == 1:
+            if self._is_on_gpu(job) and job.has_gpu_neighbors:
+                job.is_exclusive, job.mega_pass_size = True, resource_budget.MEGA_BASE_PASS_SIZE
+            way = "the same way" + (" alone" if job.is_exclusive else "")
+        elif not job.has_retried_smaller and self._can_retry_smaller(job):
+            job.has_retried_smaller, job.is_reduced = True, True
+            if job.stage == resource_budget.MEGA_STAGE:
+                job.mega_pass_limit = max(resource_budget.MEGA_MIN_PASS_SIZE, job.mega_pass_size // 2)
+            way = "at a smaller size"
+        elif self._is_on_gpu(job) and job.error.is_gpu_memory:
+            job.is_forced_cpu, job.is_exclusive, job.is_reduced, job.mega_pass_limit = True, False, False, None
+            way = "on the CPU"
+        else:
+            logger.error("Job %s (%s) ran out of memory %s times and has no lighter way left: %s", job.id, job.label,
+                         job.memory_failures, job.error)
+            return False
+        cost, _ = self._cost_of(job, PassReading(job.start_machine))
+        logger.warning("Job %s (%s) ran out of memory (%s); free memory when it started: %s; it waits for %s MB of "
+                       "VRAM and %s MB of RAM and runs again %s", job.id, job.label, job.error,
+                       describe_machine(job.start_machine), cost.vram_mb, cost.ram_mb, way)
+        if job.log_file is not None:
+            job.log_file.stamped(f"Out of memory ({job.error}); it waits for memory and runs again {way}")
+        self._requeue_waiting_for_memory(job)
+        return True
 
     def _can_retry_smaller(self, job: Job) -> bool:
-        """A real out-of-memory error of the GPU (the step sized itself to the memory it saw and it still was not
-        enough): once, automatically, at the next smaller size. The Mega halves its pass if it can; the others take
-        their
-        memory-saving way if they have one and were not already running it."""
-        if not self._is_gpu_job(job) or job.is_cpu_transcription or job.has_retried_smaller:
+        """Whether the step has a lighter way on the GPU it did not run yet: the Mega with fewer heads per pass, the
+        others their memory-saving way (half precision, small batches) if they have one."""
+        if not self._is_on_gpu(job):
             return False
         if job.stage == resource_budget.MEGA_STAGE:
             return job.mega_pass_size > resource_budget.MEGA_MIN_PASS_SIZE
         return resource_budget.reduced_vram_mb(job.stage) is not None and not self._is_reduced(job)
 
-    def _requeue_smaller(self, job: Job) -> None:
-        """Puts the job back in the queue, with no failure shown, to run at the next smaller size."""
-        logger.warning("Job %s (%s): out of GPU memory (%s); retrying it at a smaller size", job.id, job.label,
-                       job.error)
+    def _requeue_waiting_for_memory(self, job: Job) -> None:
+        """Puts the job back in the queue with no failure shown; it starts when its peak fits in the free memory."""
         self._release_process(job)
         job.log += f"{job.error}\n"
         job.status, job.error, job.exit_code = JobStatus.QUEUED, NO_ERROR, None
         job.steps, job.started_at, job.throughput = [], None, ThroughputWindow()
-        job.has_retried_smaller, job.is_reduced = True, True
-        if job.stage == resource_budget.MEGA_STAGE:
-            job.mega_pass_limit = max(resource_budget.MEGA_MIN_PASS_SIZE, job.mega_pass_size // 2)
+        job.is_waiting_for_memory, job.memory_wait_since, job.has_logged_memory_wait = True, self.clock(), False
         self.job_changed.emit(job)
         self._schedule()
 
@@ -1064,17 +1178,6 @@ class JobQueue(QObject):
         if process is not None:
             self._jobs_by_process.pop(process.objectName(), None)
             process.deleteLater()
-
-    def _requeue_alone(self, job: Job) -> None:
-        """Puts the job back in the queue, with no failure shown, to run when it is the only AI step running."""
-        logger.warning("Job %s (%s): out of GPU memory (%s); retrying it alone", job.id, job.label, job.error)
-        self._release_process(job)
-        job.log += f"{job.error}\n"
-        job.status, job.error, job.exit_code = JobStatus.QUEUED, NO_ERROR, None
-        job.steps, job.started_at, job.throughput = [], None, ThroughputWindow()
-        job.is_exclusive, job.mega_pass_size = True, resource_budget.MEGA_BASE_PASS_SIZE
-        self.job_changed.emit(job)
-        self._schedule()
 
     def _finish(self, job: Job, status: JobStatus, exit_code: int | None) -> None:
         now = self.clock()
@@ -1106,6 +1209,13 @@ class JobQueue(QObject):
                 continue
             job.error = ErrorInfo("step-not-run")
             self.cancel(job)
+
+
+def describe_machine(machine: resource_budget.Machine | None) -> str:
+    if machine is None or machine is UNREAD_MACHINE:
+        return "not read"
+    vram = "unknown" if machine.free_vram_mb is None else f"{machine.free_vram_mb} MB"
+    return f"VRAM {vram}, RAM {machine.free_ram_mb} MB"
 
 
 def read_audio_seconds(paths: WorkPaths) -> float:

@@ -240,7 +240,7 @@ def test_a_failed_job_shows_where_its_log_was_saved(qtbot, queue, tmp_path):
     assert "failed" in job.log_file.path.read_text(encoding="utf-8")
 
 
-def test_the_install_job_keeps_its_log_on_disk_from_start_to_end_and_other_jobs_none(tmp_path):
+def test_the_install_job_keeps_its_log_on_disk_from_start_to_end_and_so_does_every_other_job(tmp_path):
     created = idle_queue(logs_dir=lambda: tmp_path / "logs")
     install = created.enqueue("Install", ["install-engines", "--variant", "cpu"], None, "install-engines")
     other = created.enqueue("Other", ["fetch"], None, "fetch")
@@ -253,6 +253,7 @@ def test_the_install_job_keeps_its_log_on_disk_from_start_to_end_and_other_jobs_
     process.end(0)
     text = install.log_file.path.read_text(encoding="utf-8")
     assert "install-engines --variant cpu" in text and "plain output" in text and "done (exit code 0)" in text
+    assert other.log_file is not None and other.log_file.path.name.startswith("fetch-")
 
 
 def test_advanced_hides_the_folders_until_clicked_and_saves_the_chosen_ones(qtbot, queue, tmp_path):

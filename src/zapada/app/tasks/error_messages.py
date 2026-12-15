@@ -89,6 +89,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "gpu-out-of-memory": lambda: translate("Errors",
                                            "The GPU ran out of memory: close the programs that use it (browsers, "
                                            "games, video editors) and press Retry, or run this step on the CPU"),
+    "ram-out-of-memory": lambda: translate("Errors",
+                                           "The computer ran out of memory (RAM), also after waiting for free memory "
+                                           "and trying again: close the programs that use a lot of it (browsers, "
+                                           "video editors) and press Retry"),
     "lyrics-no-gpu": lambda: translate("Errors",
                                        "Transcribing the lyrics needs a GPU that reports its free memory, and none is "
                                        "available"),

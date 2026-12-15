@@ -57,6 +57,8 @@ class OtherWorksStrip(QWidget):
     def describe(self, job: Job) -> str:
         title = job_work_title(job)
         step = stage_label(job.stage)
+        if job.status == JobStatus.QUEUED and job.is_waiting_for_memory:
+            return translate("JobsPanel", "Waiting for memory: {work} · {step}").format(work=title, step=step)
         if job.status == JobStatus.QUEUED:
             return translate("JobsPanel", "Queued: {work} · {step}").format(work=title, step=step)
         fraction = job.overall_fraction() if job.steps else None
