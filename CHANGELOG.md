@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-15
+
+### Added
+
+- Graphics cards from AMD on Windows run the AI engine with AMD's ROCm PyTorch; when a card cannot be used, the setup window says why in one paragraph.
+- When a step goes quiet, its row says what it is doing (loading a model, waiting for graphics memory, downloading) on a line of its own, in every engine.
+- A part without notes shows a card over its viewer with a Transcribe button.
+- The drum separation asks "drum kit or percussion?" right in its row when it is not sure, instead of leaving the step out.
+
+### Changed
+
+- An update of the AI engine downloads only the packages that changed: going from 0.3.1 to 0.3.3 on Windows now takes about 1 MB instead of 2.9 GB, and an interrupted update leaves the engine as it was.
+- The video sits beside the multitrack as a sibling panel, with the instrument viewers below both; on narrow windows the video goes above the multitrack.
+- The import window folds the steps that have tracks and the stages already done into one line each, and never grows past the screen.
+- Programmed and electronic drums count as a drum kit, so their pieces are separated, alongside the vocals again.
+- In the string, bandoneon and button accordion viewers, alternative positions light up only with their main note, and the next note has its own solid ring.
+
+### Fixed
+
+- Preparing the video works with NVIDIA cards; if no encoder can make the playback proxy, the step is skipped and the work plays the original video.
+- A failed import no longer starts the steps that need it, which used to fail one by one.
+- Doubtful and family tracks keep their name (such as "Keyboards (doubtful)" or "Winds") in the import window instead of a generic "Roll".
+- Wide chords on the guitar neck are drawn at their frets instead of at the nut.
+- The saved sizes of the piano and voice viewers are kept again.
+
 ## [0.3.3] - 2026-12-15
 
 ### Added
