@@ -47,7 +47,7 @@ def make_video(path: Path, seconds: float) -> None:
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=size=160x90:rate=25:duration={seconds}",
          "-f", "lavfi", "-i", f"sine=frequency=440:sample_rate={RATE}:duration={seconds}",
-         "-c:v", "libx264", "-g", "1", "-preset", "ultrafast", "-c:a", "flac", "-shortest", str(path)],
+         "-c:v", "mpeg4", "-q:v", "2", "-g", "1", "-c:a", "flac", "-shortest", str(path)],
         check=True)
 
 

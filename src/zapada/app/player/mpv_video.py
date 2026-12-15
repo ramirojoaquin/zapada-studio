@@ -145,6 +145,14 @@ class MpvVideoWidget(RhiCanvas):
         self._click_timer.setInterval(QGuiApplication.styleHints().mouseDoubleClickInterval())
         self._click_timer.timeout.connect(self.clicked)
 
+    def displayed_video_size(self) -> tuple[int, int] | None:
+        """The width and height the open video is shown at (mpv's video-params dw and dh, rotation applied), or None
+        while no video is decoded."""
+        params = self.player.video_params
+        if not params or not params.get("dw") or not params.get("dh"):
+            return None
+        return int(params["dw"]), int(params["dh"])
+
     def is_ready_for_playback(self) -> bool:
         """mpv can only open the libmpv vo once the render context exists."""
         return self.is_headless or self._render_context is not None

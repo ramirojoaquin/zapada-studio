@@ -43,7 +43,7 @@ The installers (AppImage, deb, rpm, MSI and dmg) redistribute LGPL binaries (lib
 | platformdirs | MIT | `METADATA` of `platformdirs` 4.14.9 (`License-Expression`) |
 | filelock | Unlicense | PyPI `filelock` 4.3.3 |
 | psutil | BSD-3-Clause | PyPI `psutil` 7.2.2 |
-| FFmpeg 9.1 (libraries and the `ffmpeg` and `ffprobe` programs) | LGPL as shipped, never GPL: Linux and Windows use the `lgpl-shared` build of FFmpeg-Builds (`--enable-version3`, so LGPL-3.0-or-later; no `--enable-gpl`, `--enable-nonfree`, x264, x265, libpostproc or a GPL time-stretch library), macOS builds FFmpeg 9.1 from source in `scripts/build-macos.sh` with no `--enable-gpl` or `--enable-version3` (LGPL-2.1-or-later). The software H.264 encoder is therefore OpenH264 (BSD-2-Clause), not libx264 (`zapada.runtime.video_encoders`). The libmpv of Windows carries its own FFmpeg inside, also the LGPL build. Each build script fails if `ffmpeg -buildconf` shows `--enable-gpl` or a library needs a GPL time-stretch library, x264 or x265. | `LICENSE.md` of FFmpeg; `ffmpeg -buildconf` of each build |
+| FFmpeg 9.1 (libraries and the `ffmpeg` and `ffprobe` programs) | LGPL as shipped, never GPL: Linux and Windows use the `lgpl-shared` build of FFmpeg-Builds (`--enable-version3`, so LGPL-3.0-or-later; no `--enable-gpl`, `--enable-nonfree`, x264, x265, libpostproc or a GPL time-stretch library), macOS builds FFmpeg 9.1 from source in `scripts/build-macos.sh` with no `--enable-gpl` or `--enable-version3` (LGPL-2.1-or-later). The software encoders are therefore OpenH264 for H.264 and SVT-AV1 for AV1, never libx264; the graphics card encoders (NVENC, Quick Sync, AMF, VideoToolbox) come first when a test encode works (`zapada.runtime.video_encoders`). The libmpv of Windows carries its own FFmpeg inside, also the LGPL build. Each build script fails if `ffmpeg -buildconf` shows `--enable-gpl` or a library needs a GPL time-stretch library, x264 or x265. | `LICENSE.md` of FFmpeg; `ffmpeg -buildconf` of each build |
 | OpenH264 (inside the FFmpeg builds) | BSD-2-Clause | `LICENSE` of cisco/openh264; `--enable-libopenh264` in `ffmpeg -buildconf` |
 | yt-dlp | Unlicense | PyPI and GitHub API |
 | NumPy | BSD-3-Clause (with 0BSD, MIT, Zlib, CC0-1.0 parts) | PyPI `numpy` 2.5.5 |
@@ -77,7 +77,7 @@ The FFmpeg, libmpv, FluidSynth and sfizz binaries carry these libraries (static 
 | [LAME (libmp3lame)](https://lame.sourceforge.io) | LGPL-2.0-or-later | All installers |
 | [libaom](https://aomedia.googlesource.com/aom) | BSD-2-Clause | Linux and Windows installers |
 | [dav1d](https://code.videolan.org/videolan/dav1d) | BSD-2-Clause | All installers |
-| [SVT-AV1](https://gitlab.com/AOMediaCodec/SVT-AV1) | BSD-3-Clause-Clear | Linux and Windows installers |
+| [SVT-AV1](https://gitlab.com/AOMediaCodec/SVT-AV1) | BSD-3-Clause-Clear, with the Alliance for Open Media Patent License 1.0 (`PATENTS.md`) | Linux, Windows and macOS installers (inside FFmpeg; the software AV1 encoder of the video export) |
 | [rav1e](https://github.com/xiph/rav1e) | BSD-2-Clause | Linux and Windows installers |
 | [libvpx](https://www.webmproject.org/code/) | BSD-3-Clause | All installers |
 | [libwebp](https://developers.google.com/speed/webp) | BSD-3-Clause | Linux and Windows installers |

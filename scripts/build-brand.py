@@ -31,6 +31,8 @@ TOP_NOTE, BOTTOM_NOTE = (26, 26, 76, 17), (26, 85, 76, 17)
 BLUE_NOTES = [(72, 47, 30, 10), (49, 59, 30, 10), (26, 71, 30, 10)]
 MARK_VIEWBOX = (22, 22, 84, 84)
 PNG_SIZES = (16, 32, 48, 64, 128, 256, 512)
+# The video watermark: wide enough for the export to scale it down to any size it uses.
+WATERMARK_WIDTH = 640
 
 
 def split_contours(recording):
@@ -132,6 +134,26 @@ def write_pngs():
                         "-o", str(BRAND / "png" / f"zapada-icon-{size}.png")], check=True)
 
 
+def write_watermark():
+    """The mark of the exported videos: the light-text logo with a soft dark shadow, so it reads over any image. The
+    export lays it semi-transparent in a corner (zapada.app.export.video_export)."""
+    lockup = (BRAND / "zapada-studio-dark.svg").read_text(encoding="utf-8")
+    lockup = lockup[lockup.index("<svg"):]
+    width, height = (float(lockup.split(f'{name}="', 1)[1].split('"', 1)[0]) for name in ("width", "height"))
+    margin = 8
+    outer_width, outer_height = width + 2 * margin, height + 2 * margin
+    with tempfile.TemporaryDirectory() as directory:
+        source = Path(directory) / "watermark.svg"
+        source.write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{outer_width:.2f}" height="{outer_height:.2f}"'
+            f' viewBox="{-margin} {-margin} {outer_width:.2f} {outer_height:.2f}">'
+            '<filter id="shadow" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="1.5"'
+            ' stdDeviation="2.5" flood-color="#000000" flood-opacity="0.75"/></filter>'
+            f'<g filter="url(#shadow)">{lockup}</g></svg>', encoding="utf-8")
+        subprocess.run(["rsvg-convert", "-w", str(WATERMARK_WIDTH), str(source),
+                        "-o", str(BRAND / "png" / "zapada-studio-watermark.png")], check=True)
+
+
 def write_windows_icon():
     """Packs the PNGs of up to 256 px into zapada.ico (PNG-compressed entries, which Windows Vista and newer read)."""
     sizes = [size for size in PNG_SIZES if size <= 256]
@@ -216,8 +238,10 @@ def main():
         write_lockup("zapada-studio-light.svg", shapes, font, fontconfig_file, with_circle=True,
                      text_color=TEXT_ON_LIGHT)
     write_pngs()
+    write_watermark()
     write_windows_icon()
-    print("Generated: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ and assets/brand/tokens/tokens.css")
+    print("Generated: assets/zapada.svg, assets/brand/*.svg, assets/brand/png/ (icons and video watermark) and "
+          "assets/brand/tokens/tokens.css")
 
 
 if __name__ == "__main__":

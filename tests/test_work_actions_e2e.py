@@ -133,7 +133,8 @@ def test_export_video_opens_without_an_audio_input(opened):
     view, _queue, _requests, _root = opened
     view.open_export_dialog()
     assert view.export_dialog is not None and view.export_dialog.isVisible()
-    assert not view.export_dialog.video_check.isEnabled()
+    assert not view.export_dialog.layout_choice.button("overlay").isEnabled()
+    assert view.export_dialog.layout_choice.current() == "viewers"
     view.export_dialog.reject()
 
 

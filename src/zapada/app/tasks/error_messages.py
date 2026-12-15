@@ -181,6 +181,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "export-viewer-unsuitable": lambda: translate("Errors", "The {viewer} viewer cannot show the part {part}"),
     "export-part-missing": lambda: translate("Errors", "This work has no part {part}"),
     "export-encoder-failed": lambda: translate("Errors", "The video encoder ({encoder}) failed"),
+    "export-band-unsuitable": lambda: translate(
+        "Errors", "In portrait the viewers go at the top or the bottom of the video"),
+    "video-encoder-missing": lambda: translate(
+        "Errors", "No {format} video encoder works on this computer, neither on the graphics card nor in software"),
     "export-render-failed": lambda: translate("Errors", "Drawing the video frames failed"),
     "export-write-failed": lambda: translate("Errors", "Could not save the video in {path}"),
     "audio-export-nothing": lambda: translate("Errors", "Choose the mix or at least one track to export"),

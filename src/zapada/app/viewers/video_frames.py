@@ -354,8 +354,8 @@ OFFSCREEN_VIEWERS: dict[str, OffscreenViewerBuilder] = {viewer: offscreen_builde
 
 
 class StageFrames:
-    """The video stage: the viewers stacked with the share of the splitter, below the band of the original video (which
-    ffmpeg adds) if there is one. It builds the scenes once; each frame only changes the time."""
+    """The viewers of the video stacked with the share of the splitter, filling the image of the plan (the whole video
+    or the band ffmpeg lays over the original video). It builds the scenes once; each frame only changes the time."""
 
     def __init__(self, plan: FramePlan) -> None:
         self.plan = plan
@@ -370,11 +370,10 @@ class StageFrames:
         """Frame `frame_index` as a BGRA QImage of the video size."""
         plan = self.plan
         image = new_frame_image(plan.width, plan.height, 1.0, self.background)
-        top = plan.stage_top()
-        if self.frames and top < plan.height:
+        if self.frames:
             painter = QPainter(image)
             SplitFrame(self.frames, self.weights, is_vertical=True).paint_frame(
-                painter, QRectF(0, top, plan.width, plan.height - top), plan.media_seconds(frame_index))
+                painter, QRectF(0, 0, plan.width, plan.height), plan.media_seconds(frame_index))
             painter.end()
         return image
 

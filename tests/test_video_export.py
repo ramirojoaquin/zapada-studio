@@ -1,7 +1,7 @@
 """Video export: the building of the frames (time of each frame, video strip, stacked
 viewers, transposition), the round-trip request through the CLI, the choice of viewers and audio, and the whole job
-on a 5 s work that leaves a valid MP4 (NVENC if the GPU is free, otherwise libx264) or that is cancelled
-leaving no intermediates."""
+on a 5 s work that leaves a valid MP4 in each layout (with the free software encoders, OpenH264 and SVT-AV1) or
+that is cancelled leaving no intermediates."""
 from __future__ import annotations
 
 import json
@@ -16,7 +16,6 @@ import numpy as np
 import psutil
 import pytest
 from child_processes import wait_for_exit
-from filelock import FileLock, Timeout
 from PySide6.QtWidgets import QApplication
 from video_work import make_video_work
 
@@ -26,25 +25,27 @@ from zapada.app.export.video_export import (
     FramePlan,
     build_arguments,
     build_plan,
-    encoder_arguments,
+    fitted_video_size,
     frame_count,
+    is_band_size_fixed,
     mux_command,
+    overlay_box,
+    overlay_positions,
+    probe_video_size,
+    readable_overlay_size,
     request_from_arguments,
-    video_band_height,
     video_command,
 )
-from zapada.app.ui import theme
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.viewers.viewer_engine import SplitFrame
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
 from zapada.audio.mix_state import MixState, TrackSettings, save_mix_state
 from zapada.errors import CodedError
 from zapada.progress import PREFIX
-from zapada.runtime import engines
+from zapada.runtime import engines, video_encoders
 from zapada.works.view_state import VIEWERS
 
 ROOT = Path(__file__).resolve().parents[1]
-GPU_LOCK = Path(os.environ["ZAPADA_GPU_LOCK"]) if os.environ.get("ZAPADA_GPU_LOCK") else None
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -74,10 +75,12 @@ def test_each_frame_shows_the_work_instant_at_the_asked_speed():
     assert frame_count(28.0 / 0.8, 30) == 1050 and frame_count(0.001, 60) == 1
 
 
-def test_the_video_band_is_an_even_40_percent_or_the_whole_image_without_viewers():
-    assert video_band_height(1080, has_viewers=True) == 432
-    assert video_band_height(1920, has_viewers=True) == 768
-    assert video_band_height(1080, has_viewers=False) == 1080
+def test_the_viewers_band_runs_along_the_chosen_side_with_an_even_size():
+    assert overlay_box(1920, 1080, "bottom", "medium") == (0, 702, 1920, 378)
+    assert overlay_box(1920, 1080, "top", "small") == (0, 0, 1920, 270)
+    assert overlay_box(1920, 1080, "left", "large") == (0, 0, 960, 1080)
+    assert overlay_box(1080, 1920, "right", "small") == (810, 0, 270, 1920)
+    assert overlay_box(1080, 1920, "bottom", "medium") == (0, 1248, 1080, 672)
 
 
 def test_the_plan_takes_the_viewers_from_view_json_and_respects_speed_and_range(work, tmp_path):
@@ -100,14 +103,16 @@ def test_the_request_round_trips_through_the_run_sh_arguments(work, tmp_path):
     request = request_for(work, tmp_path, orientation="portrait", fps=60, viewers=[("roll", ""), ("piano", "bass")],
                           split_sizes=(2, 1), piano_sizes=(104, 300), roll_mode="scroll", lookahead_seconds=5.0,
                           source="piano-stem", compare="audio", tablature_instrument="ukulele",
-                          play_along_track="bass", has_background_video=True, start_seconds=1.5, end_seconds=3.0,
-                          speed=0.75, pitch_semitones=-2, is_coupled=True, gains={"bass": 0.0, "vocals": 0.5},
-                          encoder="libx264", workers=2, language="es", palette="colorblind", is_high_contrast=True)
+                          play_along_track="bass", layout="overlay", overlay_position="left", overlay_size="large",
+                          has_watermark=False, start_seconds=1.5, end_seconds=3.0, speed=0.75, pitch_semitones=-2,
+                          is_coupled=True, gains={"bass": 0.0, "vocals": 0.5}, video_format="av1",
+                          encoder="libsvtav1", workers=2, language="es", palette="colorblind", is_high_contrast=True)
     arguments = build_arguments(request)
     assert arguments[:2] == ["export-video", str(work.root)]
     assert request_from_arguments(arguments[1:]) == request
-    silent = request_for(work, tmp_path, viewers=[], is_original_audio=True)
-    assert request_from_arguments(build_arguments(silent)[1:]) == silent
+    for silent in (request_for(work, tmp_path, layout="video", is_original_audio=True), request_for(work, tmp_path)):
+        assert request_from_arguments(build_arguments(silent)[1:]) == silent
+    assert "--overlay-position" not in build_arguments(request_for(work, tmp_path, layout="video"))
 
 
 def test_an_unknown_viewer_or_one_unfit_for_the_part_fails_with_its_code(work, tmp_path):
@@ -119,9 +124,10 @@ def test_an_unknown_viewer_or_one_unfit_for_the_part_fails_with_its_code(work, t
         with pytest.raises(CodedError) as raised:
             build_plan(request_for(work, tmp_path, viewers=viewers))
         assert raised.value.info.code == code
-    with pytest.raises(CodedError) as raised:
-        build_plan(request_for(work, tmp_path, has_background_video=True))
-    assert raised.value.info.code == "export-no-video"
+    for layout in ("overlay", "video"):
+        with pytest.raises(CodedError) as raised:
+            build_plan(request_for(work, tmp_path, layout=layout))
+        assert raised.value.info.code == "export-no-video"
     with pytest.raises(CodedError) as raised:
         build_plan(request_for(work, tmp_path, start_seconds=5.0, end_seconds=2.0))
     assert raised.value.info.code == "export-range-invalid"
@@ -138,38 +144,128 @@ def test_the_audio_is_the_saved_mix_or_the_original_with_the_same_math_as_optimi
     assert build_plan(request_for(work, tmp_path, is_original_audio=True)).audio.gains == {"original": 1.0}
 
 
-def test_the_ffmpeg_commands_ask_for_h264_bt709_and_the_background_video_at_the_speed(work, tmp_path):
+def with_proxy(work) -> Path:
+    """The work gets a (fake) video proxy: enough for the plan and the commands."""
     (work.root / "Video").mkdir(exist_ok=True)
     proxy = work.root / "Video" / "proxy.mkv"
     proxy.write_bytes(b"")
     document = json.loads(work.work_file.read_text())
     work.work_file.write_text(json.dumps({**document, "proxy": str(proxy)}))
-    plan = build_plan(request_for(work, tmp_path, has_background_video=True, speed=0.8, start_seconds=2.0))
-    assert plan.frames.video_band_height == 432 and plan.background_video == proxy
+    return proxy
+
+
+def test_portrait_keeps_the_band_off_the_sides_and_each_viewer_gets_a_readable_band():
+    assert overlay_positions("landscape") == ("bottom", "top", "left", "right")
+    assert overlay_positions("portrait") == ("bottom", "top")
+    # Landscape at the bottom: piano and roll share 378 pixels in Medium (189 each) but not 270 in Small.
+    assert readable_overlay_size("landscape", "bottom", "small", ["piano", "roll"]) == "medium"
+    assert readable_overlay_size("landscape", "bottom", "small", ["roll"]) == "small"
+    # The splitter share counts: a piano with a third of the band needs the Large one.
+    assert readable_overlay_size("landscape", "bottom", "medium", ["piano", "roll"], (1, 2)) == "large"
+    # On a side the band is narrow: the 88 keys need the Large band (960 pixels), the roll fits in Small.
+    assert readable_overlay_size("landscape", "right", "small", ["piano", "roll"]) == "large"
+    assert readable_overlay_size("landscape", "left", "small", ["roll"]) == "small"
+    assert readable_overlay_size("portrait", "top", "small", ["piano", "tablature"]) == "small"
+    # A viewer with no measure of its own takes the default minimum; the largest when none is enough.
+    assert readable_overlay_size("landscape", "bottom", "small", ["staff", "voice"]) == "small"
+    assert readable_overlay_size("portrait", "right", "small", ["piano"]) == "large"
+
+
+def test_the_plan_widens_an_unreadable_band_and_refuses_a_side_band_in_portrait(work, tmp_path):
+    with_proxy(work)
+    small = build_plan(request_for(work, tmp_path, layout="overlay", viewers=[("piano", ""), ("roll", "bass")],
+                                   overlay_size="small", split_sizes=(1, 1)))
+    assert small.composition.viewers_box == (0, 702, 1920, 378)
+    with pytest.raises(CodedError) as raised:
+        build_plan(request_for(work, tmp_path, layout="overlay", orientation="portrait", overlay_position="left"))
+    assert raised.value.info.code == "export-band-unsuitable"
+
+
+def test_the_band_grows_to_meet_the_video_so_no_empty_strip_is_left():
+    # A 16:9 video in portrait is 1080 x 606 (rounded down to even): the band takes the other 1314 rows.
+    assert fitted_video_size(1080, 1920, (1920, 1080)) == (1080, 606)
+    assert overlay_box(1080, 1920, "bottom", "medium", (1920, 1080)) == (0, 606, 1080, 1314)
+    assert overlay_box(1080, 1920, "top", "small", (1920, 1080)) == (0, 0, 1080, 1314)
+    # A video that already reaches the band, or no known size, leaves the band at its share.
+    assert overlay_box(1920, 1080, "bottom", "medium", (1920, 1080)) == (0, 702, 1920, 378)
+    assert overlay_box(1080, 1920, "bottom", "medium", (1080, 1920)) == (0, 1248, 1080, 672)
+    assert overlay_box(1080, 1920, "bottom", "medium") == (0, 1248, 1080, 672)
+    # A 4:3 video in landscape leaves 480 columns: a right band grows to them.
+    assert overlay_box(1920, 1080, "right", "small", (1440, 1080)) == (1440, 0, 480, 1080)
+    assert overlay_box(1920, 1080, "left", "small", (1024, 768)) == (0, 0, 480, 1080)
+
+
+def test_the_band_size_is_fixed_only_when_the_band_fills_what_the_video_leaves():
+    assert is_band_size_fixed("portrait", "bottom", (1920, 1080)) and is_band_size_fixed("portrait", "top", (160, 90))
+    assert not is_band_size_fixed("landscape", "bottom", (1920, 1080))
+    assert not is_band_size_fixed("portrait", "bottom", (1080, 1920))
+    assert not is_band_size_fixed("portrait", "top", None)
+
+
+def test_the_plan_lets_the_viewers_take_all_the_height_the_video_leaves_in_portrait(tmp_path):
+    work = make_video_work(tmp_path / "work", 3.0, with_video=True)
+    assert probe_video_size(Path(work.root) / "Video" / "proxy.mkv") == (160, 90)
+    bottom = build_plan(request_for(work, tmp_path, layout="overlay", orientation="portrait"))
+    assert bottom.composition.viewers_box == (0, 606, 1080, 1314) and bottom.composition.video_anchor == "top"
+    assert (bottom.frames.width, bottom.frames.height) == (1080, 1314)
+    top = build_plan(request_for(work, tmp_path, layout="overlay", orientation="portrait", overlay_position="top"))
+    assert top.composition.viewers_box == (0, 0, 1080, 1314) and top.composition.video_anchor == "bottom"
+    assert probe_video_size(tmp_path / "missing.mp4") is None
+
+
+def test_the_viewers_go_over_the_video_at_the_speed_with_the_watermark_in_the_free_corner(work, tmp_path):
+    proxy = with_proxy(work)
+    plan = build_plan(request_for(work, tmp_path, layout="overlay", speed=0.8, start_seconds=2.0))
+    assert plan.background_video == proxy and (plan.frames.width, plan.frames.height) == (1920, 378)
+    assert plan.composition.viewers_box == (0, 702, 1920, 378) and plan.composition.watermark_corner == "top-right"
     command = video_command(replace(plan, encoder="h264_nvenc"), tmp_path / "v.mp4")
-    assert command[command.index("-s") + 1] == "1920x1080" and command[command.index("-pix_fmt") + 1] == "bgra"
+    assert command[command.index("-s") + 1] == "1920x378" and command[command.index("-pix_fmt") + 1] == "bgra"
     assert command[command.index("-ss") + 1] == "2.000000"
+    assert command[command.index("-i", command.index("-ss")) + 1] == str(proxy)
     graph = command[command.index("-filter_complex") + 1]
-    assert "setpts=(PTS-STARTPTS)/0.8" in graph and "pad=1920:432" in graph and "bt709" in graph
+    # The video fills the image pushed away from the viewers and repeats its last image if it is shorter.
+    assert "setpts=(PTS-STARTPTS)/0.8" in graph and "pad=1920:1080:(ow-iw)/2:0" in graph and "tpad=" in graph
+    assert "colorchannelmixer=aa=0.88" in graph and "overlay=0:702:shortest=1" in graph
+    # The mark: 16 % of the short side, 2.5 % from the edges, and the card's pixel format.
+    assert str(video_export.WATERMARK_PATH) in command and video_export.WATERMARK_PATH.is_file()
+    assert "scale=172:-2" in graph and "overlay=main_w-overlay_w-28:28" in graph and "format=nv12" in graph
     assert command[command.index("-c:v") + 1] == "h264_nvenc" and "-cq" in command
     assert command[command.index("-frames:v") + 1] == str(plan.frames.frame_count)
-    assert encoder_arguments("libx264", 60)[-2:] == ["-g", "120"]
     mux = mux_command(plan, tmp_path / "v.mp4", tmp_path / "a.wav", tmp_path / "o.mp4")
     assert mux[mux.index("-c:v") + 1] == "copy" and mux[mux.index("-c:a") + 1] == "aac"
 
 
-def test_the_viewers_stack_under_the_band_and_the_frame_depends_only_on_time(work, tmp_path):
-    plan = replace(build_plan(request_for(work, tmp_path)).frames, width=640, height=360, video_band_height=144)
+def test_each_layout_places_its_layers(work, tmp_path):
+    with_proxy(work)
+    viewers_only = build_plan(request_for(work, tmp_path, has_watermark=False))
+    assert viewers_only.background_video is None and viewers_only.composition.viewers_box == (0, 0, 1920, 1080)
+    command = video_command(replace(viewers_only, encoder="libopenh264"), tmp_path / "v.mp4")
+    assert "-filter_complex" not in command and command[command.index("-vf") + 1].endswith("format=yuv420p")
+    marked = video_command(replace(build_plan(request_for(work, tmp_path)), encoder="libsvtav1"), tmp_path / "v.mp4")
+    assert "overlay=main_w-overlay_w-28:main_h-overlay_h-28" in marked[marked.index("-filter_complex") + 1]
+    # Video only: the viewers are left out and a transparent frame of 2 pixels keeps the clock.
+    video_only = build_plan(request_for(work, tmp_path, layout="video", orientation="portrait"))
+    assert video_only.frames.slots == () and (video_only.frames.width, video_only.frames.height) == (2, 2)
+    graph = video_command(replace(video_only, encoder="libopenh264"), tmp_path / "v.mp4")
+    graph = graph[graph.index("-filter_complex") + 1]
+    assert "pad=1080:1920:(ow-iw)/2:(oh-ih)/2" in graph and "colorchannelmixer=aa=0.0" in graph
+    # On the right, the video moves left and the mark goes to the bottom left corner.
+    right = build_plan(request_for(work, tmp_path, layout="overlay", overlay_position="right", overlay_size="small",
+                                   viewers=[("roll", "")]))
+    assert right.composition.viewers_box == (1440, 0, 480, 1080) and right.composition.video_anchor == "left"
+    assert right.composition.watermark_corner == "bottom-left"
+    # Over the video with no viewer chosen: the video alone.
+    assert build_plan(request_for(work, tmp_path, layout="overlay", viewers=[])).frames.slots == ()
+
+
+def test_the_viewers_fill_their_image_and_the_frame_depends_only_on_time(work, tmp_path):
+    plan = replace(build_plan(request_for(work, tmp_path)).frames, width=640, height=360)
     stage = StageFrames(plan)
     first = stage.render(30)
     assert first == stage.render(30) and first == StageFrames(plan).render(30)
     assert first != stage.render(45)
-    pixels = image_bytes(first).reshape(360, 640, 4)
-    background = np.array([theme.BACKGROUND.blue(), theme.BACKGROUND.green(), theme.BACKGROUND.red(), 255])
-    assert (pixels[:144] == background).all(), "ffmpeg draws the video band"
-    assert not (pixels[144:] == background).all()
     # The 2 viewers with the 3:2 proportion: the piano keyboard is in the first and the tablature in the second.
-    piano_bottom = 144 + round(216 * 3 / 5)
+    piano_bottom = round(360 * 3 / 5)
 
     def row_lightness(y: int) -> float:
         return float(np.median([first.pixelColor(x, y).lightness() for x in range(0, 640, 3)]))
@@ -265,16 +361,11 @@ def probe(path: Path) -> dict:
     return json.loads(output)
 
 
-def gpu_lock():
-    """The machine's GPU lock if it is free (otherwise the test uses libx264)."""
-    if GPU_LOCK is None or not GPU_LOCK.parent.is_dir() or not video_export.is_nvenc_working():
-        return None
-    lock = FileLock(GPU_LOCK)
-    try:
-        lock.acquire(blocking=False)
-    except Timeout:
-        return None
-    return lock
+def require_encoder(encoder: str) -> str:
+    """A free software encoder if this FFmpeg has it and it works (the card stays out of the tests)."""
+    if encoder not in video_encoders.listed_encoders() or not video_encoders.is_encoder_working(encoder):
+        pytest.skip(f"this FFmpeg has no working {encoder}")
+    return encoder
 
 
 def run_export(arguments: list[str]) -> subprocess.CompletedProcess:
@@ -282,36 +373,41 @@ def run_export(arguments: list[str]) -> subprocess.CompletedProcess:
                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, check=False)
 
 
-def test_the_job_leaves_a_valid_mp4_of_a_5_second_work(tmp_path):
+@pytest.mark.parametrize(("layout", "encoder", "codec"), [("overlay", "libopenh264", "h264"),
+                                                          ("viewers", "libsvtav1", "av1"),
+                                                          ("video", "libopenh264", "h264")])
+def test_the_job_leaves_a_valid_mp4_of_a_5_second_work_in_each_layout(tmp_path, layout, encoder, codec):
     work = make_video_work(tmp_path / "short", 5.0, with_video=True)
     output = tmp_path / "videos" / "short.mp4"
-    lock = gpu_lock()
-    encoder = "nvenc" if lock is not None else "libx264"
-    try:
-        result = run_export(build_arguments(ExportRequest(
-            work.root, output, viewers=[("piano", ""), ("roll", "bass")], has_background_video=True, speed=1.25,
-            pitch_semitones=-1, encoder=encoder)))
-    finally:
-        if lock is not None:
-            lock.release()
+    result = run_export(build_arguments(ExportRequest(
+        work.root, output, viewers=[("piano", ""), ("roll", "bass")], layout=layout, speed=1.25, pitch_semitones=-1,
+        video_format=codec, encoder=require_encoder(encoder))))
     assert result.returncode == 0, result.stdout[-2000:]
     events = [json.loads(line[len(PREFIX):]) for line in result.stdout.splitlines() if line.startswith(PREFIX)]
     assert [event["step"] for event in events if event["event"] == "done"][-1] == "mux-video"
     streams = {stream["codec_type"]: stream for stream in probe(output)["streams"]}
     video, audio = streams["video"], streams["audio"]
-    assert (video["codec_name"], video["width"], video["height"], video["r_frame_rate"]) == ("h264", 1920, 1080, "30/1")
-    assert video["color_space"] == "bt709" and int(video["nb_frames"]) == 120
+    assert (video["codec_name"], video["width"], video["height"], video["r_frame_rate"]) == (codec, 1920, 1080, "30/1")
+    assert video["color_space"] == "bt709" and count_frames(output) == 120
     assert audio["codec_name"] == "aac"
     assert float(probe(output)["format"]["duration"]) == pytest.approx(5.0 / 1.25, abs=0.05)
     assert sorted(path.name for path in output.parent.iterdir()) == ["short.mp4"], "no intermediate files"
 
 
+def count_frames(path: Path) -> int:
+    """The frames of the video stream, decoded (an AV1 MP4 does not always say how many it has)."""
+    output = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
+                             "stream=nb_read_frames", "-of", "csv=p=0", str(path)],
+                            capture_output=True, text=True, check=True).stdout
+    return int(output.strip())
+
+
 def test_cancelling_the_job_leaves_nothing_half_written(tmp_path):
     work = make_video_work(tmp_path / "long", 20.0)
     output = tmp_path / "videos" / "long.mp4"
-    process = subprocess.Popen([*engines.CLI_PROGRAM, *build_arguments(ExportRequest(
-        work.root, output, fps=60, encoder="libx264", workers=1))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+    request = ExportRequest(work.root, output, fps=60, encoder=require_encoder("libopenh264"), workers=1)
+    process = subprocess.Popen([*engines.CLI_PROGRAM, *build_arguments(request)], stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     for line in process.stdout:
         if '"render-frames", "done"' in line or ('"progress"' in line and '"render-frames"' in line):
             break

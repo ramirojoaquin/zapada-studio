@@ -1,7 +1,8 @@
-"""Export video dialog: orientation, frames per second, up to 2 viewers with their part, the original video
-on top (off by default), the range (the whole work or the A-B loop) and the destination. The audio is the current
-mix (I play, volumes and mutes) with the view's speed and transposition; the dialog says so and does not change
-it.
+"""Export video dialog: orientation, frames per second, the layout (the viewers over the original video, with
+the position and size of their band, the viewers only or the video only), up to 2 viewers with their part, the
+format (compatible H.264 or light AV1), the watermark (on by default), the range (the whole work or the A-B loop)
+and the destination. The audio is the current mix (I play, volumes and mutes) with the view's speed and
+transposition; the dialog says so and does not change it.
 
 The viewers come from the catalog (`view_state.VIEWERS`), with no fixed list, and all of them can be drawn
 offscreen (`video_frames.OFFSCREEN_VIEWERS`): a part that the chosen viewer cannot show is turned off with its
@@ -36,18 +37,33 @@ from zapada.app.dialogs.export_common import (
     selected_loop,
     videos_folder,
 )
-from zapada.app.export.video_export import DEFAULT_FPS, DEFAULT_ORIENTATION, FRAME_RATES, ExportRequest
+from zapada.app.export.video_export import (
+    DEFAULT_FPS,
+    DEFAULT_ORIENTATION,
+    DEFAULT_OVERLAY_POSITION,
+    DEFAULT_OVERLAY_SIZE,
+    FRAME_RATES,
+    OVERLAY_LAYOUT,
+    OVERLAY_POSITIONS,
+    VIDEO_LAYOUT,
+    VIEWERS_LAYOUT,
+    ExportRequest,
+    is_band_size_fixed,
+    overlay_positions,
+    readable_overlay_size,
+)
 from zapada.app.player.transport import format_precise_time
 from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
-from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.ui.track_visuals import indented_label
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
 from zapada.app.viewers.viewer_menus import part_label, part_name, viewer_label, viewer_reason_text
 from zapada.audio.equalizer import EqChain
 from zapada.audio.track_tree import TreeRow
 from zapada.errors import CodedError
+from zapada.runtime.video_encoders import AV1_FORMAT, H264_FORMAT
 from zapada.works.parts import Part, part_tree_rows
 from zapada.works.view_state import VIEWERS, StageSlot
 
@@ -93,6 +109,8 @@ class ExportContext:
     split_sizes: tuple[int, int]
     tablature_instrument: str
     sources: tuple[str, ...] = ()
+    # The displayed width and height of the work's video (None: unknown or no video).
+    video_size: tuple[int, int] | None = None
     fine_semitones: float = 0.0
     language: str = ""
     palette: str = color_palettes.STANDARD
@@ -210,14 +228,73 @@ class ExportDialog(ValidatedDialog):
         self.fps = SegmentedControl()
         for rate in FRAME_RATES:
             self.fps.add_option(str(rate), lambda rate=rate: translate("ExportDialog", "{fps} fps").format(fps=rate))
+        self.layout_choice = SegmentedControl()
+        self.layout_choice.add_option(OVERLAY_LAYOUT, lambda: translate("ExportDialog", "Over the video"),
+                                      lambda: self._needs_video_tooltip(translate(
+                                          "ExportDialog", "The viewers in a band over the original video")),
+                                      "ph.picture-in-picture")
+        self.layout_choice.add_option(VIEWERS_LAYOUT, lambda: translate("ExportDialog", "Viewers only"),
+                                      lambda: translate("ExportDialog", "The viewers fill the image"), "ph.rows")
+        self.layout_choice.add_option(VIDEO_LAYOUT, lambda: translate("ExportDialog", "Video only"),
+                                      lambda: self._needs_video_tooltip(translate(
+                                          "ExportDialog", "The original video with the sound of the mix")),
+                                      "ph.film-strip")
+        for key in (OVERLAY_LAYOUT, VIDEO_LAYOUT):
+            self.layout_choice.button(key).setEnabled(context.has_video)
+        self.overlay_position = SegmentedControl()
+        positions = (("bottom", lambda: translate("ExportDialog", "Bottom")),
+                     ("top", lambda: translate("ExportDialog", "Top")),
+                     ("left", lambda: translate("ExportDialog", "Left")),
+                     ("right", lambda: translate("ExportDialog", "Right")))
+        for key, text in positions:
+            self.overlay_position.add_option(key, text, lambda key=key: self._position_tooltip(key))
+        self.overlay_size = SegmentedControl()
+        sizes = (("small", lambda: translate("ExportDialog", "Small")),
+                 ("medium", lambda: translate("ExportDialog", "Medium")),
+                 ("large", lambda: translate("ExportDialog", "Large")))
+        for key, text in sizes:
+            self.overlay_size.add_option(key, text, lambda: translate(
+                "ExportDialog", "How much of the video the viewers cover"))
+        # What the person picked; the band shown can be larger when the viewers would not be readable in it, and
+        # in portrait it is never on a side.
+        self.chosen_position = DEFAULT_OVERLAY_POSITION
+        self.chosen_size = DEFAULT_OVERLAY_SIZE
+        self.overlay_note = QLabel()
+        self.overlay_note.setObjectName("Caption")
+        self.overlay_note.setWordWrap(True)
+        self.overlay_note.hide()
+        self.overlay_row = QWidget()
+        overlay_layout = QVBoxLayout(self.overlay_row)
+        overlay_layout.setContentsMargins(0, 0, 0, 0)
+        overlay_layout.setSpacing(theme.SPACE_1)
+        controls_layout = QHBoxLayout()
+        controls_layout.setSpacing(theme.SPACE_3)
+        controls_layout.addWidget(self.overlay_position)
+        controls_layout.addWidget(self.overlay_size)
+        controls_layout.addStretch(1)
+        overlay_layout.addLayout(controls_layout)
+        overlay_layout.addWidget(self.overlay_note)
+        self.viewer_header = QWidget()
+        header_layout = QHBoxLayout(self.viewer_header)
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(theme.SPACE_2)
+        for text in (lambda: translate("ExportDialog", "Viewer"), lambda: translate("ExportDialog", "Part")):
+            header = QLabel()
+            header.setObjectName("Caption")
+            bind_text(header, text)
+            header_layout.addWidget(header, 1)
         self.top_viewer = ViewerRow(context, is_optional=False)
         self.bottom_viewer = ViewerRow(context, is_optional=True)
-        self.video_check = QCheckBox()
-        bind_text(self.video_check, lambda: translate("ExportDialog", "Show the original video above the viewers"))
-        self.video_check.setEnabled(context.has_video)
-        self.video_check.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
-        bind_tooltip(self.video_check, lambda: "" if context.has_video else translate(
-            "ExportDialog", "This work has no video"))
+        self.video_format = SegmentedControl()
+        self.video_format.add_option(H264_FORMAT, lambda: translate("ExportDialog", "Compatible (H.264)"),
+                                     lambda: translate("ExportDialog", "Plays on every phone, computer and video site"))
+        self.video_format.add_option(AV1_FORMAT, lambda: translate("ExportDialog", "Light (AV1)"),
+                                     lambda: translate("ExportDialog", "A smaller file with the same quality; some "
+                                                                       "older phones and editors cannot play it"))
+        self.watermark_check = QCheckBox()
+        bind_text(self.watermark_check, lambda: translate("ExportDialog", "Add the Zapada Studio logo in a corner"))
+        self.watermark_check.setChecked(True)
+        self.watermark_check.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
         self.range = SegmentedControl()
         self.range.add_option(RANGE_WHOLE, lambda: translate("ExportDialog", "Whole work"))
         self.range.add_option(RANGE_LOOP, self._loop_text, lambda: "" if context.loop else translate(
@@ -245,9 +322,13 @@ class ExportDialog(ValidatedDialog):
         rows = (
             (lambda: translate("ExportDialog", "Orientation"), self.orientation),
             (lambda: translate("ExportDialog", "Frame rate"), self.fps),
+            (lambda: translate("ExportDialog", "Layout"), self.layout_choice),
+            (lambda: translate("ExportDialog", "Viewers band"), self.overlay_row),
+            (lambda: "", self.viewer_header),
             (lambda: translate("ExportDialog", "Top viewer"), self.top_viewer),
             (lambda: translate("ExportDialog", "Bottom viewer"), self.bottom_viewer),
-            (lambda: translate("ExportDialog", "Video"), self.video_check),
+            (lambda: translate("ExportDialog", "Format"), self.video_format),
+            (lambda: translate("ExportDialog", "Watermark"), self.watermark_check),
             (lambda: translate("ExportDialog", "Range"), self.range),
             (lambda: translate("ExportDialog", "Save to"), output_row),
         )
@@ -274,14 +355,65 @@ class ExportDialog(ValidatedDialog):
         for row in (self.top_viewer, self.bottom_viewer):
             row.viewer_combo.currentIndexChanged.connect(self.validate)
             row.part_combo.currentIndexChanged.connect(self.validate)
+            row.viewer_combo.currentIndexChanged.connect(self.refresh_band)
         self.output_edit.textChanged.connect(self.validate)
         self.output_edit.textChanged.connect(self.output_edit.setToolTip)
         self.output_edit.setToolTip(self.output_edit.text())
-        self.video_check.toggled.connect(self.validate)
+        self.layout_choice.selected.connect(self.refresh_layout)
+        self.orientation.selected.connect(self.refresh_band)
+        self.overlay_position.selected.connect(self.choose_position)
+        self.overlay_size.selected.connect(self.choose_size)
+        self.layout_choice.set_current(self.default_layout())
+        self.overlay_position.set_current(DEFAULT_OVERLAY_POSITION)
+        self.overlay_size.set_current(DEFAULT_OVERLAY_SIZE)
+        self.refresh_layout()
+        bind_call(self.overlay_note, self.refresh_band)
         bind_call(self, self.validate)
         self._enable_resets()
 
     # Defaults ---------------------------------------------------------------------------------------------------------
+
+    def default_layout(self) -> str:
+        """The viewers over the video when the work has one; otherwise the viewers alone."""
+        return OVERLAY_LAYOUT if self.context.has_video else VIEWERS_LAYOUT
+
+    def refresh_layout(self) -> None:
+        """The band options count only over the video, and the viewers not at all in the video alone."""
+        layout = self.layout_choice.current()
+        self.overlay_row.setEnabled(layout == OVERLAY_LAYOUT)
+        for row in (self.top_viewer, self.bottom_viewer):
+            row.setEnabled(layout != VIDEO_LAYOUT)
+        self.validate()
+
+    def choose_position(self, position: str) -> None:
+        self.chosen_position = position
+        self.refresh_band()
+
+    def choose_size(self, size: str) -> None:
+        self.chosen_size = size
+        self.refresh_band()
+
+    def refresh_band(self) -> None:
+        """The band the video will have: the chosen side if the orientation allows it (Bottom otherwise) and the
+        chosen size, or the next one up where the viewers are readable, said under the control."""
+        orientation = self.orientation.current()
+        positions = overlay_positions(orientation)
+        for key in OVERLAY_POSITIONS:
+            button = self.overlay_position.button(key)
+            button.setEnabled(key in positions)
+            set_tooltip_keeping_reset_hint(button, self._position_tooltip(key))
+        position = self.chosen_position if self.chosen_position in positions else DEFAULT_OVERLAY_POSITION
+        self.overlay_position.set_current(position)
+        viewers = [viewer for viewer, _track in self.viewers()]
+        is_fixed = is_band_size_fixed(orientation, position, self.context.video_size)
+        self.overlay_size.setEnabled(not is_fixed)
+        size = readable_overlay_size(orientation, position, self.chosen_size, viewers, self.context.split_sizes)
+        self.overlay_size.set_current(size)
+        if is_fixed:
+            self.overlay_note.setText(translate("ExportDialog", "The viewers fill the space the video leaves."))
+        else:
+            self.overlay_note.setText(self._band_note(size) if size != self.chosen_size else "")
+        self.overlay_note.setVisible(is_fixed or size != self.chosen_size)
 
     def reset_viewers(self) -> None:
         """The stage viewers (the ones that can be exported), with their part."""
@@ -297,14 +429,38 @@ class ExportDialog(ValidatedDialog):
         for row in (self.top_viewer, self.bottom_viewer):
             enable_reset_on_right_click(row, self.reset_viewers,
                                         lambda: translate("ExportDialog", "the viewers on the stage"))
-        enable_reset_on_right_click(self.video_check, lambda: self.video_check.setChecked(False),
-                                    lambda: translate("ExportDialog", "off"))
+        enable_reset_on_right_click(self.layout_choice, lambda: self.layout_choice.choose(self.default_layout()),
+                                    lambda: translate("ExportDialog", "Over the video") if self.context.has_video
+                                    else translate("ExportDialog", "Viewers only"))
+        enable_reset_on_right_click(self.overlay_position, lambda: self.overlay_position.choose(
+            DEFAULT_OVERLAY_POSITION), lambda: translate("ExportDialog", "Bottom"))
+        enable_reset_on_right_click(self.overlay_size, lambda: self.overlay_size.choose(DEFAULT_OVERLAY_SIZE),
+                                    lambda: translate("ExportDialog", "Medium"))
+        enable_reset_on_right_click(self.video_format, lambda: self.video_format.choose(H264_FORMAT),
+                                    lambda: translate("ExportDialog", "Compatible (H.264)"))
+        enable_reset_on_right_click(self.watermark_check, lambda: self.watermark_check.setChecked(True),
+                                    lambda: translate("ExportDialog", "on"))
         enable_reset_on_right_click(self.range, lambda: self.range.choose(RANGE_WHOLE),
                                     lambda: translate("ExportDialog", "Whole work"))
         enable_reset_on_right_click(self.output_edit, lambda: self.output_edit.setText(
             str(default_output(self.context.title, self.context.output_folder))))
 
-    # Textos ----------------------------------------------------------------------------------------------------------
+    # Texts ------------------------------------------------------------------------------------------------------------
+
+    def _position_tooltip(self, position: str) -> str:
+        if position in overlay_positions(self.orientation.current()):
+            return translate("ExportDialog", "The side of the video where the viewers go")
+        return translate("ExportDialog", "In portrait a band on the side is too narrow to read: choose Bottom or Top")
+
+    def _band_note(self, size: str) -> str:
+        if size == "large":
+            return translate("ExportDialog", "The viewers would not be readable in a smaller band: the video uses "
+                                             "the Large band.")
+        return translate("ExportDialog", "The viewers would not be readable in a smaller band: the video uses the "
+                                         "Medium band.")
+
+    def _needs_video_tooltip(self, text: str) -> str:
+        return text if self.context.has_video else translate("ExportDialog", "This work has no video")
 
     def _loop_text(self) -> str:
         if self.context.loop is None:
@@ -351,7 +507,8 @@ class ExportDialog(ValidatedDialog):
 
     def problem(self) -> str:
         """Why it cannot be exported yet (empty if it can)."""
-        viewers = self.viewers()
+        layout = self.layout_choice.current()
+        viewers = self.viewers() if layout != VIDEO_LAYOUT else []
         if len({viewer for viewer, _track in viewers}) < len(viewers):
             return translate("ExportDialog", "Choose 2 different viewers")
         for viewer, track in viewers:
@@ -359,8 +516,8 @@ class ExportDialog(ValidatedDialog):
             if part is None or viewer_block_reason(viewer, part.instrument):
                 return translate("ExportDialog", "The {viewer} viewer cannot show the part {part}").format(
                     viewer=viewer_label(viewer), part=part_name(part) if part is not None else track)
-        if not viewers and not self.video_check.isChecked():
-            return translate("ExportDialog", "Choose at least one viewer or the original video")
+        if not viewers and layout == VIEWERS_LAYOUT:
+            return translate("ExportDialog", "Choose at least one viewer")
         output = self.output_path()
         if output is None:
             return translate("ExportDialog", "Choose where to save the video")
@@ -374,13 +531,16 @@ class ExportDialog(ValidatedDialog):
         context = self.context
         start_seconds, end_seconds = selected_loop(context.loop, self.range.current() == RANGE_LOOP)
         sources = list(context.sources)
+        layout = self.layout_choice.current()
         return ExportRequest(
             work_root=context.work_root, output=self.output_path(), orientation=self.orientation.current(),
-            fps=int(self.fps.current()), viewers=self.viewers(), split_sizes=context.split_sizes,
+            fps=int(self.fps.current()), viewers=self.viewers() if layout != VIDEO_LAYOUT else [],
+            layout=layout, overlay_position=self.overlay_position.current(), overlay_size=self.overlay_size.current(),
+            has_watermark=self.watermark_check.isChecked(), video_format=self.video_format.current(),
+            split_sizes=context.split_sizes,
             piano_sizes=context.piano_sizes, roll_mode=context.roll_mode, lookahead_seconds=context.lookahead_seconds,
             source=sources[0] if sources else None, compare=sources[1] if len(sources) > 1 else None,
             tablature_instrument=context.tablature_instrument or None, play_along_track=context.my_track,
-            has_background_video=self.video_check.isChecked() and context.has_video,
             start_seconds=start_seconds, end_seconds=end_seconds,
             speed=context.speed_percent / 100, pitch_semitones=context.transpose, fine_semitones=context.fine_semitones,
             is_coupled=context.is_coupled,

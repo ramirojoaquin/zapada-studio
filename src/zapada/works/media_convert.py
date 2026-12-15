@@ -12,7 +12,7 @@ from zapada.errors import CodedError, tail_lines
 from zapada.files import atomic_destination
 from zapada.progress import ProgressReporter
 from zapada.runtime.processes import hidden_window_options
-from zapada.runtime.video_encoders import software_h264_arguments
+from zapada.runtime.video_encoders import H264_FORMAT, PROXY_PURPOSE, choose_encoder, encoder_arguments, pixel_format
 from zapada.works import library
 
 logger = logging.getLogger(__name__)
@@ -157,10 +157,19 @@ def build_remux_command(source: Path, destination: Path) -> list[str]:
     ]
 
 
+PROXY_HEIGHT = 720
+# The size and rate the bitrate of OpenH264 is computed for: the source's are not known when the command is built.
+PROXY_NOMINAL_SIZE = (1280, PROXY_HEIGHT)
+PROXY_NOMINAL_FPS = 30
+
+
 def proxy_video_arguments() -> list[str]:
-    """720p, every frame a key frame (seeks land on any frame), with the software H.264 encoder of the FFmpeg."""
-    encoder = software_h264_arguments(quality=18, preset="veryfast", keyframe_interval=1, is_fast_decode=True)
-    return ["-vf", "scale=-2:720", *encoder, "-pix_fmt", "yuv420p"]
+    """720p H.264, every frame a key frame (seeks land on any frame): the graphics card's encoder when it works,
+    OpenH264 with more bitrate otherwise (`zapada.runtime.video_encoders`)."""
+    encoder = choose_encoder(H264_FORMAT, PROXY_PURPOSE)
+    width, height = PROXY_NOMINAL_SIZE
+    arguments = encoder_arguments(encoder, width=width, height=height, fps=PROXY_NOMINAL_FPS, purpose=PROXY_PURPOSE)
+    return ["-vf", f"scale=-2:{PROXY_HEIGHT}", *arguments, "-pix_fmt", pixel_format(encoder)]
 
 
 def build_proxy_command(original: Path, audio_codec: str, destination: Path) -> list[str]:

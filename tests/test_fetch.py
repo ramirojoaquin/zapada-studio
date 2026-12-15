@@ -16,6 +16,19 @@ from zapada.works import fetch, media_convert, media_download, media_listing
 from zapada.works.media_convert import FetchError
 from zapada.works.work import mix_proxy_owner
 
+CARD_SUFFIXES = ("_nvenc", "_qsv", "_amf")
+
+
+@pytest.fixture(autouse=True)
+def proxy_encoder_without_card(monkeypatch):
+    """The proxies these tests make leave the graphics card alone: OpenH264, or VideoToolbox on a Mac (Apple's
+    software encoder where there is no hardware one)."""
+    def is_working_without_card(encoder: str, purpose: str) -> bool:
+        return not encoder.endswith(CARD_SUFFIXES) and video_encoders.is_encoder_working(encoder, purpose)
+
+    monkeypatch.setattr(media_convert, "choose_encoder", lambda video_format, purpose: video_encoders.choose_encoder(
+        video_format, purpose, is_working=is_working_without_card))
+
 
 def test_slugify_filename_removes_accents_and_symbols():
     assert fetch.slugify_filename("Piece Nº 1 (Example).mp4") == "Piece-No-1-Example"
@@ -199,14 +212,24 @@ def test_find_js_runtime_raises_when_nothing_is_installed(monkeypatch, tmp_path)
 
 
 def test_proxy_command_matches_contract(monkeypatch):
-    monkeypatch.setattr(video_encoders, "find_software_h264_encoder", lambda: video_encoders.X264_ENCODER)
+    monkeypatch.setattr(media_convert, "choose_encoder", lambda video_format, purpose: video_encoders.OPENH264_ENCODER)
     command = media_convert.build_proxy_command(Path("o.mkv"), "opus", Path("p.mp4"))
     joined = " ".join(command)
-    assert "-vf scale=-2:720 -c:v libx264 -preset veryfast -crf 18 -g 1 -tune fastdecode -pix_fmt yuv420p" in joined
+    assert ("-vf scale=-2:720 -c:v libopenh264 -rc_mode bitrate -b:v 8294k -profile:v high -g 1 -bf 0 -pix_fmt yuv420p"
+            in joined)
     assert "-c:a copy -movflags +faststart" in joined
 
 
-def test_proxy_command_reencodes_audio_that_mp4_cannot_copy():
+def test_the_proxy_uses_the_card_encoder_with_nv12_and_all_key_frames(monkeypatch):
+    monkeypatch.setattr(media_convert, "choose_encoder", lambda video_format, purpose: "h264_nvenc")
+    command = media_convert.build_proxy_command(Path("o.mkv"), "opus", Path("p.mp4"))
+    assert command[command.index("-c:v") + 1] == "h264_nvenc" and command[command.index("-cq") + 1] == "18"
+    assert command[command.index("-g") + 1] == "1" and command[command.index("-bf") + 1] == "0"
+    assert command[command.index("-pix_fmt") + 1] == "nv12"
+
+
+def test_proxy_command_reencodes_audio_that_mp4_cannot_copy(monkeypatch):
+    monkeypatch.setattr(media_convert, "choose_encoder", lambda video_format, purpose: video_encoders.OPENH264_ENCODER)
     command = media_convert.build_proxy_command(Path("o.mkv"), "pcm_s16le", Path("p.mp4"))
     assert command[command.index("-c:a") + 1] == "aac"
 
@@ -243,7 +266,7 @@ def sample_clip(tmp_path_factory):
     clip = tmp_path_factory.mktemp("clip") / "Test piece.mp4"
     subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25:duration=2",
-         "-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:v", "libx264", "-c:a", "aac",
+         "-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-c:v", "mpeg4", "-c:a", "aac",
          "-pix_fmt", "yuv420p", str(clip)],
         check=True,
     )

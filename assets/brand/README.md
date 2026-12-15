@@ -20,6 +20,7 @@ a dark toasted circle.
 | `zapada-studio-dark.svg` | Full logo for dark backgrounds |
 | `zapada-studio-light.svg` | Full logo for light backgrounds (with the circle) |
 | `png/zapada-icon-<px>.png` | The icon from 16 to 512 px |
+| `png/zapada-studio-watermark.png` | The watermark of the exported videos: the icon with the name in a light color and a soft shadow, 640 px wide on a transparent background (`scripts/build-brand.py`) |
 | `zapada.ico` | The icon of the Windows installer (16 to 256 px, packed from the PNGs) |
 | `tokens/tokens.json` | Design tokens in the W3C DTCG format: the source of truth for the web |
 | `tokens/tokens.css` | `--zs-*` CSS variables generated from `tokens.json`; light theme with `data-theme="light"` |

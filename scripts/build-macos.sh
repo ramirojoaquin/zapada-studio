@@ -20,8 +20,8 @@ VERSION=$("$PYTHON" "$REPOSITORY/scripts/check-release-version.py")
 # time-stretch library) and its FluidSynth links GNU readline (GPL-3.0), and the native libraries the app ships must be
 # LGPL or more permissive (docs/licenses.md). Homebrew only supplies the libraries they build
 # against, all of them LGPL or more permissive (libass ISC, libplacebo LGPL-2.1+, soxr LGPL-2.1+, LAME LGPL, Opus,
-# Vorbis, libvpx, dav1d and OpenH264 BSD, LuaJIT MIT).
-brew install --quiet meson pkgconf libass luajit libplacebo libsoxr lame opus libvorbis libvpx dav1d openh264 \
+# Vorbis, libvpx, dav1d and OpenH264 BSD, SVT-AV1 BSD-3-Clause-Clear, LuaJIT MIT).
+brew install --quiet meson pkgconf libass luajit libplacebo libsoxr lame opus libvorbis libvpx dav1d openh264 svt-av1 \
     glib libsndfile vulkan-headers vulkan-loader molten-vk dylibbundler create-dmg cmake ninja
 "$PYTHON" "$REPOSITORY/scripts/fetch-sources.py" "$SOURCES" --platform darwin
 
@@ -49,7 +49,8 @@ cp "$WORK/stretch-build/libzapada-stretch.dylib" "$NATIVE/lib/"
 
 # FFmpeg 9.1 as the LGPL build (no --enable-gpl, --enable-nonfree or --enable-version3; no x264, x265 or GPL time-stretch library;
 # soxr is what the app's mpv resampler option asks for), with the system encoders and decoders of Apple (VideoToolbox,
-# AudioToolbox) and OpenH264 as the software H.264 encoder (the app falls back to it without libx264).
+# AudioToolbox), OpenH264 as the software H.264 encoder and SVT-AV1 as the software AV1 encoder (the app falls
+# back to them when VideoToolbox does not work; it never uses libx264).
 MEDIA=$WORK/media-prefix
 rm -rf "$WORK/ffmpeg-9.1" "$WORK/mpv-0.42.0" "$MEDIA" && mkdir -p "$MEDIA"
 tar xf "$SOURCES/ffmpeg-9.1.tar.xz" -C "$WORK"
@@ -62,7 +63,7 @@ export PKG_CONFIG_PATH="$MEDIA/lib/pkgconfig:$BREW/lib/pkgconfig"
     --enable-shared --disable-static --disable-doc \
     --disable-ffplay --arch=arm64 --cc=clang --enable-pic --enable-videotoolbox --enable-audiotoolbox \
     --enable-libsoxr --enable-libmp3lame --enable-libopus --enable-libvorbis --enable-libvpx --enable-libdav1d \
-    --enable-libopenh264 && make -j"$(sysctl -n hw.ncpu)" && make install)
+    --enable-libopenh264 --enable-libsvtav1 && make -j"$(sysctl -n hw.ncpu)" && make install)
 
 # The license of the FFmpeg that was just built, before anything touches it.
 if "$MEDIA/bin/ffmpeg" -hide_banner -buildconf | grep -E -- '--enable-(gpl|nonfree|version3|librubberband|libx264|libx265)'; then

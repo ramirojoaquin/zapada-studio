@@ -74,6 +74,24 @@ jobs:
       - name: Install Python and the dependencies
         run: uv sync --locked ${{ matrix.extras }}
 
+      # The LGPL FFmpeg the installers ship, first on the PATH: its encoders (OpenH264 and SVT-AV1, no libx264) are the
+      # ones the app uses, which the distribution's FFmpeg does not all have. macOS builds it from source in the release,
+      # so its runner keeps Homebrew's, whose VideoToolbox encodes H.264.
+      - name: Put the app's LGPL FFmpeg on the PATH (Ubuntu and Windows)
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          platform=$([ "$RUNNER_OS" = Windows ] && echo win32 || echo linux)
+          name=$([ "$RUNNER_OS" = Windows ] && echo ffmpeg-windows.zip || echo ffmpeg-linux.tar.xz)
+          uv run python scripts/fetch-sources.py "$RUNNER_TEMP/sources" --platform "$platform" --name "$name"
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z x "$RUNNER_TEMP/sources/$name" -o"$RUNNER_TEMP/ffmpeg" -y
+          else
+            tar -xJf "$RUNNER_TEMP/sources/$name" -C "$RUNNER_TEMP/ffmpeg"
+          fi
+          dirname "$(find "$RUNNER_TEMP/ffmpeg" -path '*/bin/ffmpeg*' -type f | head -1)" >> "$GITHUB_PATH"
+
       # The pitch and tempo engine (native/stretch) into native/stretch/build, where a checkout finds it.
       - name: Build the pitch and tempo library
         run: uv run zapada-studio build-stretch

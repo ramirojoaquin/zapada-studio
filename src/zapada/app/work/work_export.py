@@ -123,6 +123,7 @@ class WorkExportMixin(WorkViewHost):
             work_root=self.paths.root, title=self.work_title(), parts=tuple(self.stage_slots.parts),
             slots=self.stage.slots, my_track=self.stage_slots.my_track(),
             has_video=self.background_video is not None,
+            video_size=self.video.displayed_video_size() if self.background_video else None,
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones,
