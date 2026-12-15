@@ -13,7 +13,9 @@ from urllib.parse import urlparse
 
 from zapada.errors import CodedError
 from zapada.runtime import locations
+from zapada.separation import stems
 from zapada.works.media import MediaKind, work_kind
+from zapada.works.multitrack import build_lanes
 from zapada.works.work import (
     NOTE_SOURCES,
     TRANSCRIPTION_DIR_NAME,
@@ -56,9 +58,12 @@ class WorkEntry:
     source_url: str = ""
     original: Path | None = None
     artist: str = ""
-    # Separated tracks with their own transcription (`midi/track-<track>.notes.json`): a band work has these and no
-    # notes source of the whole work, and its card must not say it is not transcribed.
+    # The tracks the work shows (the lanes of its multitrack, see count_work_tracks), how many have notes, and whether
+    # they come from a separation: a band work has its tracks transcribed and no notes source of the whole work, and
+    # its card must not say it is not transcribed.
     track_count: int = 0
+    transcribed_track_count: int = 0
+    has_separated_tracks: bool = False
     # When the work was last opened in the app (ISO 8601, as `created`); empty if it never was.
     opened: str = ""
 
@@ -82,6 +87,30 @@ def count_transcribed_tracks(paths: WorkPaths) -> int:
     return sum("~" not in path.name for path in paths.midi_dir.glob("track-*.notes.json"))
 
 
+@dataclass(frozen=True)
+class WorkTrackCount:
+    """The tracks of a work as the user sees them: `total` is the number of lanes of the multitrack (the header shows
+    the same), `transcribed` how many of them have notes, `separated` whether they come from a separation."""
+
+    total: int
+    transcribed: int
+    separated: bool
+
+
+def count_work_tracks(paths: WorkPaths) -> WorkTrackCount:
+    """The tracks the library card and the work header count: the lanes of the multitrack. A work without a readable
+    stems.json has no lanes, so its tracks are the ones with their own notes (`track-<track>.notes.json`)."""
+    if stems.read_manifest_or_none(paths.stems_manifest_file) is None:
+        notes = count_transcribed_tracks(paths)
+        return WorkTrackCount(total=notes, transcribed=notes, separated=False)
+    try:
+        lanes = build_lanes(paths.root)
+    except CodedError as error:
+        logger.warning("Counting the tracks of the work %s: %s", paths.root, error)
+        return WorkTrackCount(total=0, transcribed=0, separated=True)
+    return WorkTrackCount(total=len(lanes), transcribed=sum(lane.has_notes for lane in lanes), separated=True)
+
+
 def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
     """Reads one work for the library; None (and a log line) if its work.json is broken, so one bad work never empties
     the whole library."""
@@ -91,6 +120,7 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
     except CodedError as error:
         logger.warning("Skipping the work %s: %s", root, error)
         return None
+    tracks = count_work_tracks(paths)
     return WorkEntry(
         root=root,
         title=str(document.get("title") or root.name),
@@ -103,7 +133,9 @@ def read_work_entry(root: Path, is_quick: bool) -> WorkEntry | None:
         source_url=str(document.get("source_url") or ""),
         original=resolve_work_path(root, document["original"]) if document.get("original") else None,
         artist=str(document.get("artist") or ""),
-        track_count=count_transcribed_tracks(paths),
+        track_count=tracks.total,
+        transcribed_track_count=tracks.transcribed,
+        has_separated_tracks=tracks.separated,
         opened=str(document.get("opened") or ""),
     )
 
