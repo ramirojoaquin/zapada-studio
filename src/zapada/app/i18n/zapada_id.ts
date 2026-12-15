@@ -3852,7 +3852,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="426"/>
+        <location filename="../dialogs/export_dialog.py" line="423"/>
         <source>Landscape</source>
         <translation>Lanskap</translation>
     </message>
@@ -3877,19 +3877,19 @@
         <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="462"/>
+        <location filename="../dialogs/export_dialog.py" line="459"/>
         <source>This work has no video</source>
         <translation>Karya ini tidak memiliki video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <location filename="../dialogs/export_dialog.py" line="443"/>
+        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <location filename="../dialogs/export_dialog.py" line="440"/>
         <source>Whole work</source>
         <translation>Seluruh karya</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="432"/>
+        <location filename="../dialogs/export_dialog.py" line="429"/>
         <source>Over the video</source>
         <translation>Di atas video</translation>
     </message>
@@ -3900,7 +3900,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>Viewers only</source>
         <translation>Hanya penampil</translation>
     </message>
@@ -3921,7 +3921,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="435"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Bottom</source>
         <translation>Bawah</translation>
     </message>
@@ -3947,7 +3947,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="437"/>
+        <location filename="../dialogs/export_dialog.py" line="434"/>
         <source>Medium</source>
         <translation>Sedang</translation>
     </message>
@@ -3962,215 +3962,215 @@
         <translation>Seberapa banyak video yang ditutupi penampil</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Viewer</source>
         <translation>Penampil</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Part</source>
         <translation>Bagian</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="288"/>
-        <location filename="../dialogs/export_dialog.py" line="439"/>
+        <location filename="../dialogs/export_dialog.py" line="285"/>
+        <location filename="../dialogs/export_dialog.py" line="436"/>
         <source>Compatible (H.264)</source>
         <translation>Kompatibel (H.264)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="286"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>Diputar di semua ponsel, komputer, dan situs video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <location filename="../dialogs/export_dialog.py" line="287"/>
         <source>Light (AV1)</source>
         <translation>Ringan (AV1)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>File lebih kecil dengan kualitas sama; tidak diputar di sebagian ponsel dan editor lama</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="294"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>Tambahkan logo Zapada Studio di sudut</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="296"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Tandai loop (L) untuk mengekspor bagian itu saja</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="308"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
         <source>Choose...</source>
         <translation>Pilih...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="322"/>
+        <location filename="../dialogs/export_dialog.py" line="319"/>
         <source>Orientation</source>
         <translation>Orientasi</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="323"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Frame rate</source>
         <translation>Frame rate</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="321"/>
         <source>Layout</source>
         <translation>Tata letak</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Viewers band</source>
         <translation>Pita penampil</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Top viewer</source>
         <translation>Penampil atas</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Bottom viewer</source>
         <translation>Penampil bawah</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="326"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Watermark</source>
         <translation>Tanda air</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="441"/>
+        <location filename="../dialogs/export_dialog.py" line="438"/>
         <source>on</source>
         <translation>aktif</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="451"/>
+        <location filename="../dialogs/export_dialog.py" line="448"/>
         <source>The side of the video where the viewers go</source>
         <translation>Sisi video tempat penampil ditempatkan</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <location filename="../dialogs/export_dialog.py" line="449"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>Dalam orientasi vertikal, pita samping terlalu sempit untuk dibaca: pilih Bawah atau Atas</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="456"/>
+        <location filename="../dialogs/export_dialog.py" line="453"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>Penampil tidak akan terbaca di pita yang lebih kecil: video memakai pita besar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="458"/>
+        <location filename="../dialogs/export_dialog.py" line="455"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>Penampil tidak akan terbaca di pita yang lebih kecil: video memakai pita sedang.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="519"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>Choose at least one viewer</source>
         <translation>Pilih setidaknya satu penampil</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Range</source>
         <translation>Rentang</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Save to</source>
         <translation>Simpan ke</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="341"/>
+        <location filename="../dialogs/export_dialog.py" line="338"/>
         <source>Export</source>
         <translation>Ekspor</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="412"/>
+        <location filename="../dialogs/export_dialog.py" line="409"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>Penampil mengisi ruang yang disisakan video.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="430"/>
+        <location filename="../dialogs/export_dialog.py" line="427"/>
         <source>the viewers on the stage</source>
         <translation>penampil di panggung</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="466"/>
+        <location filename="../dialogs/export_dialog.py" line="463"/>
         <source>Loop A-B</source>
         <translation>Loop A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="468"/>
+        <location filename="../dialogs/export_dialog.py" line="465"/>
         <source>Loop {start} to {end}</source>
         <translation>Loop {start} sampai {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="474"/>
+        <location filename="../dialogs/export_dialog.py" line="471"/>
         <source>Audio: the original recording</source>
         <translation>Audio: rekaman asli</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="473"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Audio: campuran trek saat ini (Main bersama, volume, dan bisu)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="477"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>at {percent}% speed</source>
         <translation>pada kecepatan {percent}%</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="479"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>ditranspos {semitones:+d} semiton</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="482"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>pitch and tempo coupled</source>
         <translation>nada dan tempo terkait</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="489"/>
+        <location filename="../dialogs/export_dialog.py" line="486"/>
         <source>Save the video</source>
         <translation>Simpan video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="490"/>
+        <location filename="../dialogs/export_dialog.py" line="487"/>
         <source>MP4 video (*.mp4)</source>
         <translation>Video MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="512"/>
+        <location filename="../dialogs/export_dialog.py" line="509"/>
         <source>Choose 2 different viewers</source>
         <translation>Pilih 2 penampil yang berbeda</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="516"/>
+        <location filename="../dialogs/export_dialog.py" line="513"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Penampil {viewer} tidak dapat menampilkan bagian {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="522"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose where to save the video</source>
         <translation>Pilih tempat menyimpan video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="524"/>
+        <location filename="../dialogs/export_dialog.py" line="521"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Pilih folder di dalam folder rumah Anda (misalnya video), bukan folder rumahnya sendiri</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="552"/>
+        <location filename="../dialogs/export_dialog.py" line="549"/>
         <source>Export video: {work}</source>
         <translation>Ekspor video: {work}</translation>
     </message>

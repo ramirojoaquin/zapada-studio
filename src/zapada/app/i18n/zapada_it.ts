@@ -3857,7 +3857,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="426"/>
+        <location filename="../dialogs/export_dialog.py" line="423"/>
         <source>Landscape</source>
         <translation>Orizzontale</translation>
     </message>
@@ -3882,19 +3882,19 @@
         <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="462"/>
+        <location filename="../dialogs/export_dialog.py" line="459"/>
         <source>This work has no video</source>
         <translation>Questa opera non ha video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <location filename="../dialogs/export_dialog.py" line="443"/>
+        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <location filename="../dialogs/export_dialog.py" line="440"/>
         <source>Whole work</source>
         <translation>Intera opera</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="432"/>
+        <location filename="../dialogs/export_dialog.py" line="429"/>
         <source>Over the video</source>
         <translation>Sopra il video</translation>
     </message>
@@ -3905,7 +3905,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>Viewers only</source>
         <translation>Solo visualizzatori</translation>
     </message>
@@ -3926,7 +3926,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="435"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Bottom</source>
         <translation>In basso</translation>
     </message>
@@ -3952,7 +3952,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="437"/>
+        <location filename="../dialogs/export_dialog.py" line="434"/>
         <source>Medium</source>
         <translation>Media</translation>
     </message>
@@ -3967,173 +3967,173 @@
         <translation>Quanta parte del video coprono i visualizzatori</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Viewer</source>
         <translation>Visualizzatore</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Part</source>
         <translation>Parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="288"/>
-        <location filename="../dialogs/export_dialog.py" line="439"/>
+        <location filename="../dialogs/export_dialog.py" line="285"/>
+        <location filename="../dialogs/export_dialog.py" line="436"/>
         <source>Compatible (H.264)</source>
         <translation>Compatibile (H.264)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="286"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>Si riproduce su qualsiasi telefono, computer e sito video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <location filename="../dialogs/export_dialog.py" line="287"/>
         <source>Light (AV1)</source>
         <translation>Leggero (AV1)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>Un file più piccolo con la stessa qualità; alcuni telefoni ed editor meno recenti non lo riproducono</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="294"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>Aggiungi il logo di Zapada Studio in un angolo</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="296"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Segna un loop (L) per esportare solo quella parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="308"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
         <source>Choose...</source>
         <translation>Scegli...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="322"/>
+        <location filename="../dialogs/export_dialog.py" line="319"/>
         <source>Orientation</source>
         <translation>Orientamento</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="323"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Frame rate</source>
         <translation>Frequenza dei fotogrammi</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="321"/>
         <source>Layout</source>
         <translation>Disposizione</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Viewers band</source>
         <translation>Fascia dei visualizzatori</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Top viewer</source>
         <translation>Visualizzatore superiore</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Bottom viewer</source>
         <translation>Visualizzatore inferiore</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="326"/>
         <source>Format</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Watermark</source>
         <translation>Filigrana</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="441"/>
+        <location filename="../dialogs/export_dialog.py" line="438"/>
         <source>on</source>
         <translation>attiva</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="451"/>
+        <location filename="../dialogs/export_dialog.py" line="448"/>
         <source>The side of the video where the viewers go</source>
         <translation>Il lato del video dove stanno i visualizzatori</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <location filename="../dialogs/export_dialog.py" line="449"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>In verticale una fascia laterale è troppo stretta per leggere: scegli In basso o In alto</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="456"/>
+        <location filename="../dialogs/export_dialog.py" line="453"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>I visualizzatori non sarebbero leggibili in una fascia più piccola: il video usa la fascia Grande.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="458"/>
+        <location filename="../dialogs/export_dialog.py" line="455"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>I visualizzatori non sarebbero leggibili in una fascia più piccola: il video usa la fascia Media.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="519"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>Choose at least one viewer</source>
         <translation>Scegli almeno un visualizzatore</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Range</source>
         <translation>Intervallo</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Save to</source>
         <translation>Salva in</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="341"/>
+        <location filename="../dialogs/export_dialog.py" line="338"/>
         <source>Export</source>
         <translation>Esporta</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="412"/>
+        <location filename="../dialogs/export_dialog.py" line="409"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>I visualizzatori riempiono lo spazio lasciato dal video.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="430"/>
+        <location filename="../dialogs/export_dialog.py" line="427"/>
         <source>the viewers on the stage</source>
         <translation>i visualizzatori sul palco</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="466"/>
+        <location filename="../dialogs/export_dialog.py" line="463"/>
         <source>Loop A-B</source>
         <translation>Loop A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="468"/>
+        <location filename="../dialogs/export_dialog.py" line="465"/>
         <source>Loop {start} to {end}</source>
         <translation>Loop da {start} a {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="474"/>
+        <location filename="../dialogs/export_dialog.py" line="471"/>
         <source>Audio: the original recording</source>
         <translation>Audio: la registrazione originale</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="473"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Audio: il mix attuale delle tracce (Suona con, volumi e mute)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="477"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>at {percent}% speed</source>
         <translation>a velocità {percent}%</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="479"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>trasposto di {semitones:+d} semitono</numerusform>
@@ -4141,42 +4141,42 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="482"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>pitch and tempo coupled</source>
         <translation>altezza e tempo legati</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="489"/>
+        <location filename="../dialogs/export_dialog.py" line="486"/>
         <source>Save the video</source>
         <translation>Salva il video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="490"/>
+        <location filename="../dialogs/export_dialog.py" line="487"/>
         <source>MP4 video (*.mp4)</source>
         <translation>Video MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="512"/>
+        <location filename="../dialogs/export_dialog.py" line="509"/>
         <source>Choose 2 different viewers</source>
         <translation>Scegli 2 visualizzatori diversi</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="516"/>
+        <location filename="../dialogs/export_dialog.py" line="513"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Il visualizzatore {viewer} non può mostrare la parte {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="522"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose where to save the video</source>
         <translation>Scegli dove salvare il video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="524"/>
+        <location filename="../dialogs/export_dialog.py" line="521"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Scegli una cartella dentro la tua cartella personale (per esempio video), non la cartella personale stessa</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="552"/>
+        <location filename="../dialogs/export_dialog.py" line="549"/>
         <source>Export video: {work}</source>
         <translation>Esporta video: {work}</translation>
     </message>

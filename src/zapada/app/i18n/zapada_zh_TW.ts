@@ -3852,7 +3852,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="426"/>
+        <location filename="../dialogs/export_dialog.py" line="423"/>
         <source>Landscape</source>
         <translation>橫向</translation>
     </message>
@@ -3877,19 +3877,19 @@
         <translation>{fps} 影格/秒</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="462"/>
+        <location filename="../dialogs/export_dialog.py" line="459"/>
         <source>This work has no video</source>
         <translation>此作品沒有影片</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <location filename="../dialogs/export_dialog.py" line="443"/>
+        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <location filename="../dialogs/export_dialog.py" line="440"/>
         <source>Whole work</source>
         <translation>整個作品</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="432"/>
+        <location filename="../dialogs/export_dialog.py" line="429"/>
         <source>Over the video</source>
         <translation>影片上方</translation>
     </message>
@@ -3900,7 +3900,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>Viewers only</source>
         <translation>僅檢視器</translation>
     </message>
@@ -3921,7 +3921,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="435"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Bottom</source>
         <translation>下方</translation>
     </message>
@@ -3947,7 +3947,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="437"/>
+        <location filename="../dialogs/export_dialog.py" line="434"/>
         <source>Medium</source>
         <translation>中</translation>
     </message>
@@ -3962,215 +3962,215 @@
         <translation>檢視器覆蓋影片的比例</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Viewer</source>
         <translation>檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Part</source>
         <translation>聲部</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="288"/>
-        <location filename="../dialogs/export_dialog.py" line="439"/>
+        <location filename="../dialogs/export_dialog.py" line="285"/>
+        <location filename="../dialogs/export_dialog.py" line="436"/>
         <source>Compatible (H.264)</source>
         <translation>相容（H.264）</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="286"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>可在所有手機、電腦與影片網站上播放</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <location filename="../dialogs/export_dialog.py" line="287"/>
         <source>Light (AV1)</source>
         <translation>輕量（AV1）</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>畫質相同但檔案較小；部分較舊的手機與編輯器無法播放</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="294"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>在角落加入 Zapada Studio 標誌</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="296"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>標記一個循環 (L)，即可只匯出該部分</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="308"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
         <source>Choose...</source>
         <translation>選擇...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="322"/>
+        <location filename="../dialogs/export_dialog.py" line="319"/>
         <source>Orientation</source>
         <translation>方向</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="323"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Frame rate</source>
         <translation>影格率</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="321"/>
         <source>Layout</source>
         <translation>版面配置</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Viewers band</source>
         <translation>檢視器條帶</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Top viewer</source>
         <translation>上方檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Bottom viewer</source>
         <translation>下方檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="326"/>
         <source>Format</source>
         <translation>格式</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Watermark</source>
         <translation>浮水印</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="441"/>
+        <location filename="../dialogs/export_dialog.py" line="438"/>
         <source>on</source>
         <translation>開</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="451"/>
+        <location filename="../dialogs/export_dialog.py" line="448"/>
         <source>The side of the video where the viewers go</source>
         <translation>檢視器所在的影片一側</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <location filename="../dialogs/export_dialog.py" line="449"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>直向時，側邊條帶太窄，無法閱讀：請選擇「下方」或「上方」</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="456"/>
+        <location filename="../dialogs/export_dialog.py" line="453"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>較小的條帶中檢視器將無法閱讀：影片使用大條帶。</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="458"/>
+        <location filename="../dialogs/export_dialog.py" line="455"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>較小的條帶中檢視器將無法閱讀：影片使用中條帶。</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="519"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>Choose at least one viewer</source>
         <translation>請至少選擇一個檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Range</source>
         <translation>範圍</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Save to</source>
         <translation>儲存到</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="341"/>
+        <location filename="../dialogs/export_dialog.py" line="338"/>
         <source>Export</source>
         <translation>匯出</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="412"/>
+        <location filename="../dialogs/export_dialog.py" line="409"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>檢視器佔滿影片留下的空間。</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="430"/>
+        <location filename="../dialogs/export_dialog.py" line="427"/>
         <source>the viewers on the stage</source>
         <translation>舞台上的檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="466"/>
+        <location filename="../dialogs/export_dialog.py" line="463"/>
         <source>Loop A-B</source>
         <translation>A-B 循環</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="468"/>
+        <location filename="../dialogs/export_dialog.py" line="465"/>
         <source>Loop {start} to {end}</source>
         <translation>循環 {start} 至 {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="474"/>
+        <location filename="../dialogs/export_dialog.py" line="471"/>
         <source>Audio: the original recording</source>
         <translation>音訊：原始錄音</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="473"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>音訊：目前的音軌混音（跟奏、音量和靜音）</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="477"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>at {percent}% speed</source>
         <translation>速度 {percent}%</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="479"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>升降 {semitones:+d} 個半音</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="482"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>pitch and tempo coupled</source>
         <translation>音高與速度連動</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="489"/>
+        <location filename="../dialogs/export_dialog.py" line="486"/>
         <source>Save the video</source>
         <translation>儲存影片</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="490"/>
+        <location filename="../dialogs/export_dialog.py" line="487"/>
         <source>MP4 video (*.mp4)</source>
         <translation>MP4 影片 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="512"/>
+        <location filename="../dialogs/export_dialog.py" line="509"/>
         <source>Choose 2 different viewers</source>
         <translation>請選擇 2 個不同的檢視器</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="516"/>
+        <location filename="../dialogs/export_dialog.py" line="513"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>檢視器 {viewer} 無法顯示聲部 {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="522"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose where to save the video</source>
         <translation>請選擇影片的儲存位置</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="524"/>
+        <location filename="../dialogs/export_dialog.py" line="521"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>請選擇家目錄內的資料夾（例如「影片」），而不是家目錄本身</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="552"/>
+        <location filename="../dialogs/export_dialog.py" line="549"/>
         <source>Export video: {work}</source>
         <translation>匯出影片：{work}</translation>
     </message>

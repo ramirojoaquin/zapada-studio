@@ -3857,7 +3857,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="426"/>
+        <location filename="../dialogs/export_dialog.py" line="423"/>
         <source>Landscape</source>
         <translation>Liggande</translation>
     </message>
@@ -3882,19 +3882,19 @@
         <translation>{fps} bilder/s</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="462"/>
+        <location filename="../dialogs/export_dialog.py" line="459"/>
         <source>This work has no video</source>
         <translation>Det här verket har ingen video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="298"/>
-        <location filename="../dialogs/export_dialog.py" line="443"/>
+        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <location filename="../dialogs/export_dialog.py" line="440"/>
         <source>Whole work</source>
         <translation>Hela verket</translation>
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="432"/>
+        <location filename="../dialogs/export_dialog.py" line="429"/>
         <source>Over the video</source>
         <translation>Över videon</translation>
     </message>
@@ -3905,7 +3905,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>Viewers only</source>
         <translation>Bara visare</translation>
     </message>
@@ -3926,7 +3926,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="435"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Bottom</source>
         <translation>Nederst</translation>
     </message>
@@ -3952,7 +3952,7 @@
     </message>
     <message>
         <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="437"/>
+        <location filename="../dialogs/export_dialog.py" line="434"/>
         <source>Medium</source>
         <translation>Medel</translation>
     </message>
@@ -3967,173 +3967,173 @@
         <translation>Hur mycket av videon visarna täcker</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Viewer</source>
         <translation>Visare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="280"/>
+        <location filename="../dialogs/export_dialog.py" line="277"/>
         <source>Part</source>
         <translation>Stämma</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="288"/>
-        <location filename="../dialogs/export_dialog.py" line="439"/>
+        <location filename="../dialogs/export_dialog.py" line="285"/>
+        <location filename="../dialogs/export_dialog.py" line="436"/>
         <source>Compatible (H.264)</source>
         <translation>Kompatibel (H.264)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="286"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>Spelas på alla telefoner, datorer och videosajter</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <location filename="../dialogs/export_dialog.py" line="287"/>
         <source>Light (AV1)</source>
         <translation>Lätt (AV1)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>En mindre fil med samma kvalitet; vissa äldre telefoner och redigerare kan inte spela den</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="294"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>Lägg till Zapada Studio-logotypen i ett hörn</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="296"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Markera en loop (L) för att bara exportera den delen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="308"/>
+        <location filename="../dialogs/export_dialog.py" line="305"/>
         <source>Choose...</source>
         <translation>Välj...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="322"/>
+        <location filename="../dialogs/export_dialog.py" line="319"/>
         <source>Orientation</source>
         <translation>Orientering</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="323"/>
+        <location filename="../dialogs/export_dialog.py" line="320"/>
         <source>Frame rate</source>
         <translation>Bildfrekvens</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="321"/>
         <source>Layout</source>
         <translation>Layout</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Viewers band</source>
         <translation>Visarband</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Top viewer</source>
         <translation>Övre visare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Bottom viewer</source>
         <translation>Nedre visare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="326"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Watermark</source>
         <translation>Vattenstämpel</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="441"/>
+        <location filename="../dialogs/export_dialog.py" line="438"/>
         <source>on</source>
         <translation>på</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="451"/>
+        <location filename="../dialogs/export_dialog.py" line="448"/>
         <source>The side of the video where the viewers go</source>
         <translation>Den sida av videon där visarna placeras</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <location filename="../dialogs/export_dialog.py" line="449"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>I stående läge är ett band vid sidan för smalt för att läsa: välj Nederst eller Överst</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="456"/>
+        <location filename="../dialogs/export_dialog.py" line="453"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>Visarna skulle inte vara läsbara i ett mindre band: videon använder det stora bandet.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="458"/>
+        <location filename="../dialogs/export_dialog.py" line="455"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>Visarna skulle inte vara läsbara i ett mindre band: videon använder det mellanstora bandet.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="519"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>Choose at least one viewer</source>
         <translation>Välj minst en visare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Range</source>
         <translation>Område</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="332"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Save to</source>
         <translation>Spara i</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="341"/>
+        <location filename="../dialogs/export_dialog.py" line="338"/>
         <source>Export</source>
         <translation>Exportera</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="412"/>
+        <location filename="../dialogs/export_dialog.py" line="409"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>Visarna fyller utrymmet som videon lämnar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="430"/>
+        <location filename="../dialogs/export_dialog.py" line="427"/>
         <source>the viewers on the stage</source>
         <translation>visarna på scenen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="466"/>
+        <location filename="../dialogs/export_dialog.py" line="463"/>
         <source>Loop A-B</source>
         <translation>Loop A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="468"/>
+        <location filename="../dialogs/export_dialog.py" line="465"/>
         <source>Loop {start} to {end}</source>
         <translation>Loop {start} till {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="474"/>
+        <location filename="../dialogs/export_dialog.py" line="471"/>
         <source>Audio: the original recording</source>
         <translation>Ljud: originalinspelningen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="473"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Ljud: den aktuella spårmixen (Spela med, volymer och tystade spår)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="477"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>at {percent}% speed</source>
         <translation>i {percent} % hastighet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="479"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transponerad {semitones:+d} halvton</numerusform>
@@ -4141,42 +4141,42 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="482"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>pitch and tempo coupled</source>
         <translation>tonhöjd och tempo kopplade</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="489"/>
+        <location filename="../dialogs/export_dialog.py" line="486"/>
         <source>Save the video</source>
         <translation>Spara videon</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="490"/>
+        <location filename="../dialogs/export_dialog.py" line="487"/>
         <source>MP4 video (*.mp4)</source>
         <translation>MP4-video (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="512"/>
+        <location filename="../dialogs/export_dialog.py" line="509"/>
         <source>Choose 2 different viewers</source>
         <translation>Välj 2 olika visare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="516"/>
+        <location filename="../dialogs/export_dialog.py" line="513"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Visaren {viewer} kan inte visa stämman {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="522"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose where to save the video</source>
         <translation>Välj var videon ska sparas</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="524"/>
+        <location filename="../dialogs/export_dialog.py" line="521"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Välj en mapp i din hemmapp (till exempel videor), inte själva hemmappen</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="552"/>
+        <location filename="../dialogs/export_dialog.py" line="549"/>
         <source>Export video: {work}</source>
         <translation>Exportera video: {work}</translation>
     </message>
