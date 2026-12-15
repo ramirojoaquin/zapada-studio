@@ -46,8 +46,11 @@ MIN_CHORD_NAME_GAP = 90
 DOT_RADIUS = 13
 OPEN_DOT_RADIUS = 10
 NEXT_DOT_RADIUS = 12
-ALTERNATIVE_DOT_RADIUS = 6
-NEXT_DOT_BEADS = 14
+ALTERNATIVE_RING_RADIUS = 10
+ALTERNATIVE_DASHES = 9
+DASH_BEADS = 4
+DASH_ARC = 0.42  # radians of each dash; the gap between dashes is the rest of its share of the circle
+NEXT_RING_WIDTH = 1.5
 MAX_ALTERNATIVE_NOTES = 2
 UPCOMING_NOTES = 3
 TAB_NOTE_HEIGHT = 18
@@ -67,8 +70,11 @@ BOARD_COLOR = theme.FRETBOARD
 INLAY_COLOR = theme.INLAY
 PAST_SHADE = theme.PAST_SHADE
 TAB_LINE = theme.TAB_LINE
-BEAD_ANGLES = 2 * np.pi * np.arange(NEXT_DOT_BEADS) / NEXT_DOT_BEADS
-BEAD_COS, BEAD_SIN = np.cos(BEAD_ANGLES), np.sin(BEAD_ANGLES)
+DASH_ANGLES = (2 * np.pi * np.arange(ALTERNATIVE_DASHES)[:, None] / ALTERNATIVE_DASHES
+               + DASH_ARC * np.linspace(-0.5, 0.5, DASH_BEADS)[None, :]).ravel()
+DASH_COS, DASH_SIN = np.cos(DASH_ANGLES), np.sin(DASH_ANGLES)
+RING_ANGLES = 2 * np.pi * np.arange(64) / 64
+RING_COS, RING_SIN = np.cos(RING_ANGLES), np.sin(RING_ANGLES)
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 
@@ -95,6 +101,15 @@ def role_name(role: str) -> str:
 def fret_x(fret: float, nut: float, length: float, count: int) -> float:
     """The x of a fret (0 the nut) by the equal temperament rule: each fret is narrower."""
     return nut + length * (1 - 2 ** (-fret / 12)) / (1 - 2 ** (-count / 12))
+
+
+@dataclass(frozen=True)
+class AlternativePlace:
+    """Another string and fret that give the note `main` (an index into the notes), drawn faint while it sounds."""
+
+    main: int
+    string: int
+    fret: int
 
 
 @dataclass(frozen=True)

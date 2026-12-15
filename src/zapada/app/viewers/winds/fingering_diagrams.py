@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -96,6 +96,7 @@ class PanelContext:
     note_rgba: int
     system: str = ""
     row_count: int = 0
+    has_alternatives: bool = True  # False for the next step: alternatives are lit only while their note sounds
 
     @property
     def note_color(self) -> QColor:
@@ -146,6 +147,8 @@ def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is
     _paint_info(painter, info_rect, info_lines(context, step, is_next), is_next)
     if diagram_rect.width() > 20:
         painter.setOpacity(0.55 if is_next else 1.0)
+        if is_next:
+            context = replace(context, has_alternatives=False)
         DIAGRAM_PAINTERS[context.viewer](painter, diagram_rect, context, step)
         painter.setOpacity(1.0)
     painter.restore()
@@ -687,16 +690,51 @@ def bandoneon_geometry(rect: QRectF) -> BandoneonGeometry:
     return BandoneonGeometry(boards, backgrounds, places, bellows)
 
 
+@dataclass(frozen=True)
+class BandoneonLit:
+    """What the bandoneon lights: the buttons that sound (place to (direction, note played)) and, for each lit note
+    and in its own direction, the places that give the same note: `same` in its direction, `other` in the opposite one
+    (place to the direction of the note they are an alternative of)."""
+
+    lit: dict[tuple[str, int], tuple[str, int]]
+    same: dict[tuple[str, int], str]
+    other: dict[tuple[str, int], str]
+
+
+def bandoneon_lit(step: BandoneonStep | None) -> BandoneonLit:
+    """The lit buttons of a step and their alternatives. The alternatives come only from the notes lit in the step,
+    each with the direction of its own note (a bass held from an earlier attack keeps its direction while the melody
+    moves the bellows the other way)."""
+    lit: dict[tuple[str, int], tuple[str, int]] = {}
+    same: dict[tuple[str, int], str] = {}
+    other: dict[tuple[str, int], str] = {}
+    if step is None:
+        return BandoneonLit(lit, same, other)
+    for note in step.notes:
+        chosen = note.choice.chosen
+        lit[(chosen.hand, chosen.number)] = (chosen.direction, note.shown)
+    for note in step.notes:
+        direction = note.choice.chosen.direction
+        for candidate in note.choice.same_direction:
+            same.setdefault((candidate.hand, candidate.number), direction)
+        for candidate in note.choice.other_direction:
+            other.setdefault((candidate.hand, candidate.number), direction)
+    for place in lit:
+        same.pop(place, None)
+        other.pop(place, None)
+    return BandoneonLit(lit, same, other)
+
+
+def bandoneon_lit_without_alternatives(step: BandoneonStep | None) -> BandoneonLit:
+    """The lit buttons of a step shown only as the next one: no alternatives, since no note sounds yet."""
+    state = bandoneon_lit(step)
+    return BandoneonLit(state.lit, {}, {})
+
+
 def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step: BandoneonStep | None) -> None:
     geometry = bandoneon_geometry(rect)
     direction = step.direction if step is not None else None
-    lit, same, other = {}, set(), set()
-    if step is not None:
-        for note in step.notes:
-            choice = note.choice
-            lit[(choice.chosen.hand, choice.chosen.number)] = (choice.chosen.direction, note.shown)
-            same.update((candidate.hand, candidate.number) for candidate in choice.same_direction)
-            other.update((candidate.hand, candidate.number) for candidate in choice.other_direction)
+    state = bandoneon_lit(step) if context.has_alternatives else bandoneon_lit_without_alternatives(step)
     label_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold)
     hand_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium)
     hand_labels = {"left": translate("FingeringViewers", "Left hand"),
@@ -706,26 +744,28 @@ def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step
         painter.setBrush(theme.SURFACE)
         painter.drawRoundedRect(geometry.backgrounds[hand], 10, 10)
         _draw_line(painter, board, board.top(), hand_labels[hand], hand_font, theme.TEXT_MUTED)
-    other_direction = bandoneon.DIRECTION_CLOSE if direction == DIRECTION_OPEN else DIRECTION_OPEN
     for place, (center, radius) in geometry.buttons.items():
-        if place in lit:
-            button_direction, midi = lit[place]
+        if place in state.lit:
+            button_direction, midi = state.lit[place]
             fill = direction_color(button_direction)
             _circle(painter, center, radius, fill, fill.lighter(130), 2.0)
             _centered_text(painter, center, format_note(midi), _font(radius * 0.62, QFont.Weight.Bold),
                            theme.ON_ACCENT)
-        elif place in same and direction is not None:
-            # Alternative in the same direction: faint, with a solid line.
-            faint = QColor(direction_color(direction))
-            faint.setAlpha(70)
-            _circle(painter, center, radius, faint, direction_color(direction), 1.5)
-        elif place in other and direction is not None:
-            # Alternative in the other direction: dotted, with "↔".
-            _circle(painter, center, radius, None, direction_color(other_direction), 1.5, Qt.PenStyle.DotLine)
-            _centered_text(painter, center, "↔", label_font, direction_color(other_direction))
+        elif place in state.same:
+            # Alternative in the direction of its note: a dashed ring.
+            _circle(painter, center, radius, None, direction_color(state.same[place]), 1.5, Qt.PenStyle.DashLine)
+        elif place in state.other:
+            # Alternative in the opposite direction: a dashed ring in that direction, with "↔".
+            opposite = _opposite_direction(state.other[place])
+            _circle(painter, center, radius, None, direction_color(opposite), 1.5, Qt.PenStyle.DashLine)
+            _centered_text(painter, center, "↔", label_font, direction_color(opposite))
         else:
             _circle(painter, center, radius, theme.SURFACE_RAISED, theme.BORDER_STRONG, 1.0)
     _paint_bellows(painter, geometry.bellows, direction)
+
+
+def _opposite_direction(direction: str) -> str:
+    return bandoneon.DIRECTION_CLOSE if direction == DIRECTION_OPEN else DIRECTION_OPEN
 
 
 def _paint_bellows(painter: QPainter, rect: QRectF, direction: str | None) -> None:
@@ -799,7 +839,8 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
     if step is not None:
         for note in step.notes:
             lit[(note.button.row, note.button.number)] = note.shown
-            alternatives.update((button.row, button.number) for button in note.alternatives)
+            if context.has_alternatives:
+                alternatives.update((button.row, button.number) for button in note.alternatives)
     accent = context.note_color
     painter.setPen(QPen(theme.BORDER, 1.0))
     painter.setBrush(theme.SURFACE)
@@ -821,9 +862,8 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
             continue
         is_natural = button.midi % 12 in NATURAL_PITCH_CLASSES
         if place in alternatives:
-            faint = QColor(accent)
-            faint.setAlpha(70)
-            _circle(painter, center, radius, faint, accent, 1.5)
+            _circle(painter, center, radius, theme.SURFACE_RAISED if is_natural else theme.BACKGROUND, accent, 1.5,
+                    Qt.PenStyle.DashLine)
         else:
             _circle(painter, center, radius, theme.SURFACE_RAISED if is_natural else theme.BACKGROUND,
                     theme.BORDER_STRONG, 1.0)

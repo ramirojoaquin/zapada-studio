@@ -33,15 +33,15 @@ from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_note
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.strings.string_lanes import StringLaneScene
 from zapada.app.viewers.strings.string_layout import (
-    ALTERNATIVE_DOT_RADIUS,
+    ALTERNATIVE_RING_RADIUS,
     BASS_KIND,
-    BEAD_COS,
-    BEAD_SIN,
     BOARD_COLOR,
     BOWED_KIND,
     BOWED_POSITION_LABELS,
     BOWED_SEMITONES,
     CHORD_PANEL_HEIGHT,
+    DASH_COS,
+    DASH_SIN,
     DOT_INK,
     DOT_RADIUS,
     DOUBLE_INLAY_FRETS,
@@ -66,8 +66,8 @@ from zapada.app.viewers.strings.string_layout import (
     MIN_LANE_HEIGHT,
     MIN_PANEL_WIDTH,
     MIN_VIBRATION_STRENGTH,
-    NEXT_DOT_BEADS,
     NEXT_DOT_RADIUS,
+    NEXT_RING_WIDTH,
     NOTE_LANE,
     NOTE_PANEL_HEIGHT,
     NOTES,
@@ -76,6 +76,8 @@ from zapada.app.viewers.strings.string_layout import (
     OPEN_DOT_RADIUS,
     PANEL_GAP,
     PANEL_WIDTH,
+    RING_COS,
+    RING_SIN,
     STRING_COLOR,
     STRUM_LANE,
     TABLATURE_LANE,
@@ -84,6 +86,7 @@ from zapada.app.viewers.strings.string_layout import (
     UPCOMING_NOTES,
     VIBRATION_FADE_SECONDS,
     VISIBLE_FRETS,
+    AlternativePlace,
     Board,
     position_name,
 )
@@ -113,6 +116,17 @@ LOADING_STATUS, FAILED_STATUS, NO_NOTES_STATUS = "loading", "failed", "no-notes"
 
 class StringSceneError(ValueError):
     """The notes of the scene do not match its tuning."""
+
+
+@dataclass(frozen=True)
+class LitState:
+    """What a string viewer lights at an instant: the board it shows, the notes that sound, the next attack and the
+    alternative places of the sounding notes."""
+
+    board: Board
+    sounding: np.ndarray
+    upcoming: list[int]
+    alternatives: tuple[AlternativePlace, ...]
 
 
 @dataclass
@@ -322,10 +336,12 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             return BOWED_SEMITONES
         return max(1, min(VISIBLE_FRETS, self.scene.neck_frets))
 
-    def fret_window(self, frets: list[int], has_open: bool) -> tuple[int, int]:
+    def fret_window(self, frets: list[int], has_open: bool, keeps_all: bool = False) -> tuple[int, int]:
         """From which fret and how many frets the neck shows. From the nut (fret 0), with the usual frets, unless
         what sounds and what comes next asks for higher frets: with an open string among them the neck stretches to
-        the last fret needed (the nut and the open strings are not lost); without open strings, the window moves up."""
+        the last fret needed (the nut and the open strings are not lost); without open strings, the window moves up.
+        With `keeps_all`, a span wider than the usual frets stretches the neck instead, so that every fret asked is
+        drawn at its own place."""
         count = self.visible_frets()
         if self.is_bowed or not frets:
             return 0, count
@@ -334,7 +350,12 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             return 0, count
         if has_open and highest < self.scene.neck_frets:
             return 0, highest + 1
-        return min(max(0, self.scene.neck_frets - count), highest - count + 2), count
+        first = min(max(0, self.scene.neck_frets - count), highest - count + 2)
+        lowest = min((fret for fret in frets if fret > 0), default=highest)
+        if keeps_all and lowest <= first:
+            first = max(0, lowest - 1)
+            return first, max(count, min(highest, self.scene.neck_frets) - first)
+        return first, count
 
     def roll_rect(self) -> QRectF | None:
         """Where the roll is (on top in Falling, in the place of the lane in Scroll), or None if there is no roll."""
@@ -418,14 +439,11 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
         notes = self.scene.notes
-        sounding = notes.sounding(now) if len(notes) else np.zeros(0, dtype=np.int64)
-        upcoming = self._upcoming(now, sounding)
-        shown = [*sounding, *upcoming]
-        board = self.board(*self.fret_window([int(notes.frets[index]) for index in shown],
-                                             any(int(notes.fingers[index]) == 0 for index in shown)))
+        state = self.lit_state(now)
+        board, sounding, upcoming = state.board, state.sounding, state.upcoming
         chord = self._context_chord(now, sounding)
         self._paint_board(batch, board, ratio, now, sounding, chord)
-        self._paint_alternatives(batch, board, sounding)
+        self._paint_alternatives(batch, board, state.alternatives)
         taken = {(int(notes.strings[index]), int(notes.frets[index])) for index in sounding}
         for index in upcoming:
             if (int(notes.strings[index]), int(notes.frets[index])) not in taken:
@@ -442,6 +460,58 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             self._paint_lane(batch, lane, now, ratio)
         for atlas in self._atlases():
             atlas.register(renderer)
+
+    def lit_state(self, now: float) -> LitState:
+        """What is lit at `now`: the board window, the notes that sound, the next attack and the alternative places.
+        The alternatives come from the sounding notes of this very state, never from another query, so they appear and
+        disappear with their main note."""
+        notes = self.scene.notes
+        sounding = notes.sounding(now) if len(notes) else np.zeros(0, dtype=np.int64)
+        upcoming = self._upcoming(now, sounding)
+        board = self.board(*self._lit_window(sounding, upcoming))
+        upcoming = [index for index in upcoming if self.is_main_visible(board.first_fret, board.count, index)]
+        return LitState(board, sounding, upcoming, self.alternative_places(board, sounding))
+
+    def _lit_window(self, sounding: np.ndarray, upcoming: list[int]) -> tuple[int, int]:
+        """The fret window of what is lit: it shows the next attack too, unless that would push a sounding note out of
+        the neck: what sounds always has priority over what comes next."""
+        notes = self.scene.notes
+
+        def window(indexes, keeps_all: bool) -> tuple[int, int]:
+            return self.fret_window([int(notes.frets[index]) for index in indexes],
+                                    any(int(notes.fingers[index]) == 0 for index in indexes), keeps_all)
+
+        first, count = window([*sounding, *upcoming], False)
+        if all(self.is_main_visible(first, count, int(index)) for index in sounding):
+            return first, count
+        return window(sounding, True)
+
+    def is_main_visible(self, first_fret: int, count: int, index: int) -> bool:
+        """Whether the place of a note is on the neck of a window: its open chip, or a fret inside it."""
+        notes = self.scene.notes
+        fret = int(notes.frets[index])
+        if self.is_bowed or int(notes.fingers[index]) == 0:
+            return True
+        return first_fret < fret <= first_fret + count
+
+    def alternative_places(self, board: Board, sounding: np.ndarray) -> tuple[AlternativePlace, ...]:
+        """The other strings and frets that give the same note, for each sounding note, while 1 or 2 notes sound."""
+        if self.is_bowed or not 0 < len(sounding) <= MAX_ALTERNATIVE_NOTES:
+            return ()
+        notes = self.scene.notes
+        last = board.first_fret + board.count
+        places = []
+        for index in sounding:
+            if not self.is_main_visible(board.first_fret, board.count, int(index)):
+                continue
+            midi, chosen = int(notes.pitches[index]), int(notes.strings[index])
+            for string, open_midi in enumerate(self.scene.tuning):
+                fret = midi - open_midi
+                if string == chosen or fret <= board.first_fret or fret < max(1, self.scene.capo) \
+                        or fret > min(last, self.scene.neck_frets):
+                    continue
+                places.append(AlternativePlace(int(index), string, fret))
+        return tuple(places)
 
     def _upcoming(self, now: float, sounding: np.ndarray) -> list[int]:
         """What comes next: the next attack (guitar and ukulele) or the next 3 notes (bass and bowed)."""
@@ -584,9 +654,6 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             center = (board.fret_line_x(fret - 1) + board.fret_line_x(fret)) / 2
             self._centered(self._title, batch, str(fret), center, board.bottom + 17,
                            theme.TEXT_MUTED if fret in INLAY_FRETS + DOUBLE_INLAY_FRETS else theme.TEXT_FAINT, ratio)
-        if board.first_fret:
-            self._title.add_text(batch, str(board.first_fret + 1), board.nut - 8, board.top - 6, theme.TEXT_MUTED,
-                                 ratio)
         capo = self.scene.capo
         if capo and board.first_fret < capo <= last:
             x = board.fret_line_x(capo) - 7
@@ -662,38 +729,39 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
 
     def _paint_next_dot(self, batch: QuadBatch, board: Board, index: int, chord: ChordReading | None,
                         ratio: float) -> None:
-        """What comes next, dotted: a very faint fill and a ring of dots."""
+        """What comes next: a faint filled dot with a thin solid outline (the legend shows the same swatch). Never a
+        dashed ring, which is how the alternatives of a sounding note look."""
         x, y = self._note_point(board, index)
         radius = OPEN_CHIP_RADIUS + 4 if self._is_on_chip(index) else NEXT_DOT_RADIUS
-        fill = QColor(self.color)
-        fill.setAlpha(26)
-        batch.add_rect(x - radius, y - radius, 2 * radius, 2 * radius, fill, radius)
-        bead = QColor(self.color)
-        bead.setAlpha(170)
-        beads = np.column_stack([x + radius * BEAD_COS - 1.5, y + radius * BEAD_SIN - 1.5,
-                                 np.full(NEXT_DOT_BEADS, 3.0), np.full(NEXT_DOT_BEADS, 3.0)])
-        batch.add_shapes(beads, premultiplied(bead), radius=1.5)
+        self._add_next_swatch(batch, x, y, radius)
         label = self._label(index, chord)
         if label and not self._is_on_chip(index):
-            self._centered(self._title, batch, label, x, y + 4, bead, ratio)
+            outline = QColor(self.color)
+            outline.setAlpha(170)
+            self._centered(self._title, batch, label, x, y + 4, outline, ratio)
 
-    def _paint_alternatives(self, batch: QuadBatch, board: Board, sounding: np.ndarray) -> None:
-        """The other strings and frets that give the same note, faint, while 1 or 2 notes sound."""
-        if self.is_bowed or not 0 < len(sounding) <= MAX_ALTERNATIVE_NOTES:
-            return
-        notes = self.scene.notes
+    def _add_next_swatch(self, batch: QuadBatch, x: float, y: float, radius: float) -> None:
+        """The faint fill and the thin solid ring of what comes next (over whatever is below, like an open chip)."""
+        fill = QColor(self.color)
+        fill.setAlpha(40)
+        batch.add_rect(x - radius, y - radius, 2 * radius, 2 * radius, fill, radius)
+        outline = QColor(self.color)
+        outline.setAlpha(150)
+        half = NEXT_RING_WIDTH / 2
+        beads = np.column_stack([x + radius * RING_COS - half, y + radius * RING_SIN - half,
+                                 np.full(len(RING_COS), NEXT_RING_WIDTH), np.full(len(RING_COS), NEXT_RING_WIDTH)])
+        batch.add_shapes(beads, premultiplied(outline), radius=half)
+
+    def _paint_alternatives(self, batch: QuadBatch, board: Board, places: tuple[AlternativePlace, ...]) -> None:
+        """The alternative places of the sounding notes: a dashed ring in the color of the note."""
         color = QColor(self.color)
-        color.setAlpha(64)
-        last = board.first_fret + board.count
-        for index in sounding:
-            midi, chosen = int(notes.pitches[index]), int(notes.strings[index])
-            for string, open_midi in enumerate(self.scene.tuning):
-                fret = midi - open_midi
-                if string == chosen or fret < max(1, self.scene.capo) or fret > min(last, self.scene.neck_frets):
-                    continue
-                x, y = board.note_x(fret, False), board.string_ys[string]
-                batch.add_rect(x - ALTERNATIVE_DOT_RADIUS, y - ALTERNATIVE_DOT_RADIUS, 2 * ALTERNATIVE_DOT_RADIUS,
-                               2 * ALTERNATIVE_DOT_RADIUS, color, ALTERNATIVE_DOT_RADIUS)
+        color.setAlpha(200)
+        for place in places:
+            x, y = board.note_x(place.fret, False), board.string_ys[place.string]
+            beads = np.column_stack([x + ALTERNATIVE_RING_RADIUS * DASH_COS - 1.25,
+                                     y + ALTERNATIVE_RING_RADIUS * DASH_SIN - 1.25,
+                                     np.full(len(DASH_COS), 2.5), np.full(len(DASH_COS), 2.5)])
+            batch.add_shapes(beads, premultiplied(color), radius=1.25)
 
     def _paint_legend(self, batch: QuadBatch, board: Board, now: float, chord: ChordReading | None,
                       ratio: float) -> None:
@@ -704,9 +772,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         x += 16 + self._caption.add_text(batch, sounding_text, x + 16, baseline, theme.TEXT_MUTED, ratio)
         following = self._following_text(now, chord)
         if following:
-            fill = QColor(self.color)
-            fill.setAlpha(40)
-            batch.add_rect(x + 14, baseline - 9, 10, 10, fill, 5.0)
+            self._add_next_swatch(batch, x + 19, baseline - 4, 5.5)
             self._caption.add_text(batch, following, x + 30, baseline, theme.TEXT_MUTED, ratio)
         hint = {FINGERS: translate("StringViewer", "Number: left-hand finger"),
                 NOTES: translate("StringViewer", "Letter: note name"),

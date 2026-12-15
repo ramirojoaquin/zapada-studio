@@ -243,3 +243,38 @@ def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, w
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).chord_capo == 5
     right_click(options.suggest_capo_button)
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0
+
+
+# A low note while a very high one comes next, a chord and a fast passage: the cases that pushed the neck window away
+# from a sounding note.
+WIDE_NOTES = [{"pitch": pitch, "start": start, "end": start + length, "velocity": 90, "hand": None}
+              for pitch, start, length in [(50, 0.5, 1.0), (84, 1.2, 0.8), (52, 2.2, 0.2), (55, 2.4, 0.2),
+                                           (57, 2.6, 0.2), (45, 3.0, 1.0), (47, 3.0, 1.0), (86, 4.2, 0.6)]]
+
+
+def test_the_guitar_lights_the_alternatives_only_with_their_main_note_while_seeking(qtbot, window, tmp_path):
+    root = make_band_work(tmp_path / "band", has_bass_notes=True)
+    write_notes_file(root / "Transcription" / "midi" / "track-guitar.notes.json", "track-guitar", WIDE_NOTES, [])
+    open_work_in_part(qtbot, window, root)
+    view, stage = window.work_view, window.work_view.stage
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["guitar"])
+    click(window.header.part_buttons[HEADER["viewer"]])
+    menu = view.stage_slots.viewer_menu
+    qtbot.waitUntil(menu.isVisible)
+    click_menu_action(qtbot, menu, menu.action_for("guitar"))
+    widget = stage.strings.canvases["guitar"]
+    qtbot.waitUntil(lambda: len(widget.scene.notes) == len(WIDE_NOTES), timeout=15000)
+    seen = 0
+    for seconds in [0.6, 1.0, 1.4, 2.3, 2.5, 2.7, 3.2, 4.4, 1.0, 0.7]:
+        view.controller.seek(seconds)
+        qtbot.waitUntil(lambda: abs(widget.clock.now() - seconds) < 0.05, timeout=5000)
+        widget.grab()
+        state = widget.lit_state(widget.clock.now())
+        lit = {int(index) for index in state.sounding}
+        assert lit
+        for index in lit:
+            assert widget.is_main_visible(state.board.first_fret, state.board.count, index)
+        for place in state.alternatives:
+            seen += 1
+            assert place.main in lit
+    assert seen > 0

@@ -25,6 +25,7 @@ from test_stage_e2e import (  # noqa: F401
     window,
 )
 
+from zapada.app.viewers.winds.fingering_diagrams import bandoneon_lit
 from zapada.app.viewers.winds.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
@@ -101,3 +102,27 @@ def test_the_button_accordion_changes_system_and_rows_and_saves_the_options(qtbo
     canvas.seek_requested.connect(seeks.append)
     click_lane(canvas)
     assert len(seeks) == 1
+
+
+def test_the_bandoneon_lights_the_alternatives_only_with_their_lit_notes_while_seeking(qtbot, window, tmp_path):
+    root = make_sax_work(tmp_path / "band")
+    view, canvas = open_button_viewer(qtbot, window, "bandoneon", root)
+    line = canvas.line
+    seen = 0
+    for note in SAX_NOTES:
+        seconds = note["start"] + 0.1
+        view.controller.seek(seconds)
+        qtbot.waitUntil(lambda: abs(canvas.clock.now() - seconds) < 0.05, timeout=5000)
+        canvas.grab()
+        step, is_next = canvas.panel_state(canvas.clock.now())
+        assert step is not None and not is_next
+        state = bandoneon_lit(step)
+        assert state.lit
+        for places, kind in ((state.same, "same_direction"), (state.other, "other_direction")):
+            for place, direction in places.items():
+                seen += 1
+                assert place not in state.lit
+                assert any(lit_note.choice.chosen.direction == direction and place in {
+                    (candidate.hand, candidate.number) for candidate in getattr(lit_note.choice, kind)}
+                    for lit_note in step.notes)
+    assert len(line) == len(SAX_NOTES) and seen > 0
