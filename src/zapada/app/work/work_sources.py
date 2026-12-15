@@ -150,22 +150,22 @@ class WorkSourcesMixin(WorkViewHost):
         self.source_combo.clear()
 
     def _update_measures(self) -> None:
-        """Bar lines on the falling notes and the drum ruler: the bars marked by hand or, without them, the tempo
-        map."""
+        """Bar lines on the falling notes, the drum ruler and the rolls: the bars marked by hand or, without them, the
+        tempo map."""
         downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
-            self.stage.drums.set_measure_times(np.array(downbeats, dtype=np.float64))
+            self.stage.set_measure_times(np.array(downbeats, dtype=np.float64))
             self.multitrack.set_measures(downbeats)
             return
         loaded = self._note_cache.get(self.chosen_source())
         if loaded is None:
             self.falling.set_measures([])
-            self.stage.drums.set_measure_times(np.zeros(0))
+            self.stage.set_measure_times(np.zeros(0))
             self.multitrack.set_measures([])
             return
         self.falling.set_measures(loaded.measure_times, loaded.measure_numbers)
-        self.stage.drums.set_measure_times(loaded.measure_times)
+        self.stage.set_measure_times(loaded.measure_times)
         self.multitrack.set_measures(loaded.measure_times, loaded.measure_numbers)
 
     def _source_path_state(self) -> tuple:

@@ -11,12 +11,11 @@ from zapada.app.viewers.drums.drum_viewer import (
     DRUM_LANES,
     OffscreenDrums,
     build_drum_hits,
-    count_marks,
     hit_alpha,
     hit_scale,
     is_ghost,
 )
-from zapada.app.viewers.time_window import window_bounds
+from zapada.app.viewers.time_window import count_marks, window_bounds
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400

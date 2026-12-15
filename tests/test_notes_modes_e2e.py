@@ -1,8 +1,7 @@
 """The Notes option of each viewer with pitches, with real clicks on the whole window: its own representation,
 the Scroll piano roll or the Falling one. Choosing it, seeking with a click on the roll, the zoom with the wheel, the
-right click that
-goes back to its own representation, saving per work and coming back on reopening, and the drums falling toward their
-kit.
+right click that goes back to the default (Scroll in the viewers with a lane, their own in the rest), saving per work
+only what differs from the default and coming back on reopening, and the drums falling toward their kit.
 
 It uses the window and the band work of test_song_viewers_e2e (double player, no audio or models)."""
 from __future__ import annotations
@@ -16,7 +15,7 @@ from test_song_viewers_e2e import choose_part, choose_viewer, make_song_work, wi
 from test_stage_e2e import bar, english, open_work_in_part  # noqa: F401 (autouse fixtures of the module)
 from ui_clicks import right_click
 
-from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.works.view_state import VIEW_FILE_NAME, default_notes_mode, read_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -77,13 +76,17 @@ def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_save
     view, stage = window.work_view, window.work_view.stage
     show_viewer(qtbot, window, viewer, part)
     canvas, options = stage.notes_modes.canvases[viewer], stage.notes_options[viewer]
-    assert options.isVisible() and options.control.current() == "" and canvas.notes_mode == ""
+    default = default_notes_mode(viewer)
+    assert options.isVisible() and options.control.current() == default and canvas.notes_mode == default
     assert [options.control.button(key).isVisible() for key in ("", "scroll", "falling")] == [True] * 3
+    other = "" if default else "scroll"
 
-    for mode in ("scroll", "falling"):
+    for mode in (other, "falling"):
         QTest.mouseClick(options.control.button(mode), LEFT)
         assert canvas.notes_mode == mode and options.control.current() == mode
         qtbot.waitUntil(lambda mode=mode: saved_notes(root).get(viewer) == mode, timeout=5000)
+    for mode in ("scroll", "falling"):
+        QTest.mouseClick(options.control.button(mode), LEFT)
         # Without notes in the viewer to click on: the click seeks on the roll; the wheel zoom zooms in or out.
         assert click_to_seek(view, canvas), f"{viewer} {mode}"
         before = window_seconds(canvas)
@@ -93,7 +96,7 @@ def test_the_notes_option_switches_to_scroll_and_falling_seeks_zooms_and_is_save
         assert window_seconds(canvas) == pytest.approx(before)
 
     right_click(options.control)
-    assert canvas.notes_mode == "" and options.control.current() == ""
+    assert canvas.notes_mode == default and options.control.current() == default
     qtbot.waitUntil(lambda: viewer not in saved_notes(root), timeout=5000)
 
     QTest.mouseClick(options.control.button("falling"), LEFT)
@@ -119,7 +122,8 @@ def test_the_v_key_cycles_the_focused_viewer_modes_and_the_palette_chooses_them(
     for _ in range(3):
         QTest.keyClick(canvas, Qt.Key.Key_V)
         modes.append(canvas.notes_mode)
-    assert modes == ["scroll", "falling", ""]
+    # The woodwinds open in Scroll: the cycle goes on to Falling, their own lane (Compact) and back.
+    assert modes == ["falling", "", "scroll"]
     window.actions_by_id["notes_mode_falling"].trigger()
     assert canvas.notes_mode == "falling" and view.checked_state("notes_mode_falling") is True
     assert view.checked_state("notes_mode_scroll") is False

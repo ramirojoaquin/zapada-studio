@@ -97,14 +97,18 @@ DEFAULT_STAGE_SLOTS = (StageSlot("piano"),)
 # of `StringViewerSettings` with the type of each; those of the drums, voice and staff, those of `SONG_VIEWER_OPTIONS`.
 ViewerOptions = dict[str, dict[str, str | int | bool | list[str]]]
 # "notes" option of the viewers with a timeline (R12): how the notes passing the playhead are drawn. Empty is the
-# viewer's own representation (the default); "scroll" and "falling" are the piano viewer's horizontal roll and
-# waterfall, with their own pitch axis, instead of the time lane. The drums have no pitches: their "scroll" is the usual
-# one and "falling" drops their pieces as columns toward the kit.
+# viewer's own representation (chips, buttons, tablature, bars); "scroll" and "falling" are the piano viewer's
+# horizontal roll and waterfall, with their own pitch axis, instead of the time lane. The viewers with a lane
+# (`LANE_ROLL_VIEWERS`) draw it as the Scroll roll by default, with the fingering on each note; the others draw their
+# own representation by default. Only a choice that differs from the default is saved. The drums have no pitches:
+# their "scroll" is the usual one and "falling" drops their pieces as columns toward the kit.
 NOTES_OPTION = "notes"
 NOTES_OWN = ""
 NOTES_MODES = ROLL_MODES
 NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
                  "button-accordion", "drum-kit", "voice")
+LANE_ROLL_VIEWERS = ("tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
+                     "button-accordion")
 # Options of the drums, voice and staff viewers, with their default value: drums in lanes (`lanes`) or staff
 # (`staff`) and the lanes that are not shown and whether the kit drawing is seen (`kit`); the lyrics and the original
 # voice curve in the voice viewer; the staff in written (`written`) or real (`concert`) pitch.
@@ -221,9 +225,15 @@ def merge_viewer_options(*groups: ViewerOptions) -> ViewerOptions:
     return merged
 
 
+def default_notes_mode(viewer: str) -> str:
+    """How a viewer draws the notes when nothing was chosen: the Scroll roll in the viewers with a lane, its own
+    representation in the rest."""
+    return NOTES_MODES[0] if viewer in LANE_ROLL_VIEWERS else NOTES_OWN
+
+
 def viewer_notes_mode(options: ViewerOptions, viewer: str) -> str:
     """How the viewer draws the notes: `NOTES_OWN` (its representation) or one of `NOTES_MODES`."""
-    return str(options.get(viewer, {}).get(NOTES_OPTION, NOTES_OWN))
+    return str(options.get(viewer, {}).get(NOTES_OPTION, default_notes_mode(viewer)))
 
 
 def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]) -> ViewerOptions:
@@ -235,7 +245,7 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
         if viewer not in viewers or not isinstance(options, dict) or not all(isinstance(name, str)
                                                                             for name in options):
             raise ViewStateError("view-field-invalid", field=field_path, value=repr({viewer: options}))
-        notes_mode = NOTES_OWN
+        notes_mode = default_notes_mode(viewer)
         if viewer in NOTES_VIEWERS and NOTES_OPTION in options:
             notes_mode = options[NOTES_OPTION]
             if notes_mode not in (NOTES_OWN, *NOTES_MODES):
@@ -251,7 +261,7 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
         else:
             # In the fingering ones, an empty text is the default value.
             options = {name: value for name, value in options.items() if value}
-        if notes_mode:
+        if notes_mode != default_notes_mode(viewer):
             options = {**options, NOTES_OPTION: notes_mode}
         if options:
             parsed[viewer] = dict(options)

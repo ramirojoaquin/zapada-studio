@@ -34,7 +34,7 @@ from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, ki
 from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
-from zapada.app.viewers.time_window import falling_lookahead
+from zapada.app.viewers.time_window import BEATS_PER_MEASURE, count_marks, falling_lookahead
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.percussion import LANES, piece_for_gm_note
@@ -51,7 +51,6 @@ MIN_HIT_SCALE = 0.45
 MIN_HIT_ALPHA = 0.35
 # A hit shows lit for this long after it sounds.
 STRIKE_SECONDS = 0.12
-BEATS_PER_MEASURE = 4
 # The eighths ("and") are written only if they fit with this spacing in pixels.
 MIN_EIGHTH_SPACING = 18.0
 DEFAULT_DRUM_WINDOW_SECONDS = 4.0
@@ -158,45 +157,6 @@ def hit_alpha(velocities: np.ndarray) -> np.ndarray:
 def is_ghost(velocities: np.ndarray) -> np.ndarray:
     values = np.asarray(velocities)
     return (values > 0) & (values < GHOST_VELOCITY)
-
-
-@dataclass(frozen=True)
-class CountMark:
-    """A mark of the ruler: its time, its label ("1".."4" or the eighth) and whether it is the first beat of the
-    measure."""
-
-    time: float
-    beat: int  # 1 to BEATS_PER_MEASURE; 0 is the eighth between beats
-    is_downbeat: bool
-
-
-def count_marks(measure_times: np.ndarray, start: float, end: float,
-                beats_per_measure: int = BEATS_PER_MEASURE) -> list[CountMark]:
-    """Beats and eighths between `start` and `end`: each measure is split into equal beats and each beat into 2
-    eighths. After the last measure it goes on with the length of the last one; before the first there is no ruler."""
-    times = np.asarray(measure_times, dtype=np.float64)
-    if len(times) < 2:
-        return []
-    last_length = float(times[-1] - times[-2])
-    if last_length <= 0:
-        return []
-    marks: list[CountMark] = []
-    first = max(0, int(np.searchsorted(times, start, side="right")) - 1)
-    measure = first
-    while True:
-        measure_start = float(times[measure]) if measure < len(times) else float(times[-1]) + (
-            measure - len(times) + 1) * last_length
-        if measure_start > end:
-            break
-        measure_end = float(times[measure + 1]) if measure + 1 < len(times) else measure_start + last_length
-        eighth = (measure_end - measure_start) / (2 * beats_per_measure)
-        for step in range(2 * beats_per_measure):
-            time = measure_start + step * eighth
-            if start <= time <= end:
-                beat = step // 2 + 1 if step % 2 == 0 else 0
-                marks.append(CountMark(time, beat, step == 0))
-        measure += 1
-    return marks
 
 
 class DrumScene(ScrollingScene, PartSplitScene):

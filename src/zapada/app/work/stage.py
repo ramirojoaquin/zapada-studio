@@ -23,6 +23,7 @@ from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
 from zapada.app.viewers.score.score_view import ScoreView
+from zapada.app.viewers.scrolling_scene import ScrollingCanvas
 from zapada.app.viewers.song_viewer_options import (
     DrumOptions,
     KaraokeOptions,
@@ -41,6 +42,7 @@ from zapada.app.viewers.viewer_catalog import (
     TABLATURE_VIEWER,
     VOICE_VIEWER,
 )
+from zapada.app.viewers.viewer_engine import RollLaneScene
 from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_panel import VoicePanel
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
@@ -123,6 +125,8 @@ class Stage(QWidget):
     all_parts_requested = Signal()
     restore_requested = Signal(str)
     viewer_restore_requested = Signal()
+    # The pointer described a note of a roll: its first time hint is no longer needed.
+    roll_note_hovered = Signal()
 
     def __init__(self, video: MpvVideoWidget, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -212,6 +216,11 @@ class Stage(QWidget):
         for viewer, options in self.notes_options.items():
             self.panes[viewer].bar.add_options(options)
         self.notes_modes = NotesModes(self.notes_options, notes_canvases, self)
+        self.roll_canvases = tuple(notes_canvases[viewer] for viewer in NOTES_VIEWERS
+                                   if isinstance(notes_canvases[viewer], RollLaneScene))
+        for canvas in self.roll_canvases:
+            if isinstance(canvas, ScrollingCanvas):
+                canvas.note_hovered.connect(self.roll_note_hovered)
         # Sensitivity and Engine of the part, after the own options of each viewer; the karaoke shows no
         # notes.
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
@@ -302,6 +311,17 @@ class Stage(QWidget):
     def set_manual_alignment(self, alignment: ManualAlignment | None) -> None:
         for widget in self.visual_widgets():
             widget.set_manual_alignment(alignment)
+
+    def set_measure_times(self, times) -> None:
+        """The start of each bar of the work: the drum ruler and the bar grid of every roll."""
+        self.drums.set_measure_times(times)
+        for canvas in self.roll_canvases:
+            canvas.set_measure_times(times)
+
+    def set_roll_help(self, is_shown: bool) -> None:
+        """Shows or hides the first time hint of every roll (how to read the blocks)."""
+        for canvas in self.roll_canvases:
+            canvas.set_roll_help(is_shown)
 
     def set_roll_mode(self, mode: str) -> None:
         """Reorders the keyboard and the notes inside the piano viewer and restores the sizes of that mode."""

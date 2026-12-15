@@ -61,6 +61,10 @@ OPTION_SYSTEM = "system"
 OPTION_ROWS = "rows"
 OPTION_RINGS = "rings"
 RINGS_ON = "on"
+# The harmonic number of each brass note, written beside its valves or position in the roll (a lip guide).
+OPTION_HARMONICS = "harmonics"
+HARMONICS_ON = "on"
+HARMONICS_VIEWERS = (VALVES_VIEWER, SLIDE_VIEWER)
 PITCH_WRITTEN = "written"
 PITCH_CONCERT = "concert"
 PITCH_MODES = (PITCH_WRITTEN, PITCH_CONCERT)

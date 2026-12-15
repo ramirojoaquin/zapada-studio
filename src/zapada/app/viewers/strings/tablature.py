@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, add_note_outlines, premultiplied
+from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import pitch_class_name
 from zapada.app.viewers.roll_lane import RollLane, build_roll_lane_notes
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -22,6 +23,22 @@ from zapada.instruments.tablature import TabNotes
 
 DEFAULT_TAB_WINDOW_SECONDS = 6.0
 LABEL_COLUMN_WIDTH = 34
+
+
+def string_roll_labels(strings, values, string_count: int) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(label, detail) of each note in the roll: the fret (or the finger) inside the block and the string as the
+    player numbers it (1 the highest), for the tooltip."""
+    labels = tuple(str(int(value)) for value in values)
+    details = tuple(str(string_count - int(string)) for string in strings)
+    return labels, details
+
+
+def describe_fret(fret: str, string: str) -> str:
+    return translate("RollLane", "String {string}, fret {fret}").format(string=string, fret=fret)
+
+
+def describe_finger(finger: str, string: str) -> str:
+    return translate("RollLane", "String {string}, finger {finger}").format(string=string, finger=finger)
 LANE_MARGIN = 22
 NOTE_HEIGHT = 18
 NOTE_PADDING = 5
@@ -40,6 +57,7 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         self.tuning: tuple[int, ...] = ()
         self.note_color = QColor(theme.ACCENT)
         self.roll_lane = RollLane("tablature")
+        self.roll_lane.fingering_text = describe_fret
         self.notes_mode = ""
         font = QFont()
         font.setPixelSize(12)
@@ -59,8 +77,10 @@ class TablatureScene(ScrollingScene, RollLaneScene):
         else:
             pitches = np.asarray(self.tuning, dtype=np.int32)[notes.strings] + notes.frets
         velocities = notes.velocities if len(notes.velocities) == len(notes) else None
+        labels, details = string_roll_labels(notes.strings, notes.frets, len(self.tuning))
         self.roll_lane.set_notes(build_roll_lane_notes(
-            notes.starts, notes.ends, pitches, np.zeros(len(notes), dtype=np.int32), (self.note_color,), velocities))
+            notes.starts, notes.ends, pitches, np.zeros(len(notes), dtype=np.int32), (self.note_color,), velocities,
+            labels=labels, details=details))
 
     def roll_rect(self) -> QRectF:
         return QRectF(0.0, 0.0, float(self.width()), float(self.height()))

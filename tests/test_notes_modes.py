@@ -40,37 +40,43 @@ def test_the_control_has_the_3_options_and_the_current_one():
     assert widget.control.current() == "falling"
 
 
-def test_by_default_it_is_the_own_representation_and_nothing_is_saved(family):
-    modes, _, canvases = family
-    assert modes.mode("woodwind") == NOTES_OWN and modes.options() == {}
-    assert canvases["woodwind"].notes_mode == NOTES_OWN
+def test_by_default_a_lane_viewer_is_in_scroll_the_rest_in_their_own_and_nothing_is_saved(family):
+    modes, widgets, canvases = family
+    assert modes.mode("woodwind") == "scroll" and modes.mode("drum-kit") == NOTES_OWN and modes.options() == {}
+    assert canvases["woodwind"].notes_mode == "scroll" and widgets["woodwind"].control.current() == "scroll"
+    assert canvases["drum-kit"].notes_mode == NOTES_OWN
+
+
+def test_the_own_lane_of_the_fingering_viewers_is_called_compact():
+    assert {OWN_LABELS[viewer] for viewer in ("woodwind", "valves", "slide", "harmonica", "bandoneon",
+                                              "button-accordion")} == {"Compact"}
 
 
 def test_choosing_gives_the_mode_to_the_canvas_notifies_and_is_saved(family):
     modes, widgets, canvases = family
     changes = []
     modes.options_changed.connect(lambda: changes.append(1))
-    modes.choose("woodwind", "scroll")
-    assert canvases["woodwind"].notes_mode == "scroll" and widgets["woodwind"].control.current() == "scroll"
-    assert modes.options() == {"woodwind": {NOTES_OPTION: "scroll"}} and len(changes) == 1
-    modes.choose("woodwind", "scroll")
-    assert len(changes) == 1
     modes.choose("woodwind", NOTES_OWN)
-    assert modes.options() == {} and canvases["woodwind"].notes_mode == NOTES_OWN and len(changes) == 2
+    assert canvases["woodwind"].notes_mode == NOTES_OWN and widgets["woodwind"].control.current() == NOTES_OWN
+    assert modes.options() == {"woodwind": {NOTES_OPTION: NOTES_OWN}} and len(changes) == 1
+    modes.choose("woodwind", NOTES_OWN)
+    assert len(changes) == 1
+    modes.choose("woodwind", "scroll")
+    assert modes.options() == {} and canvases["woodwind"].notes_mode == "scroll" and len(changes) == 2
 
 
 def test_the_control_chooses_by_the_viewer(family):
     _, widgets, canvases = family
     widgets["drum-kit"].mode_chosen.emit("falling")
-    assert canvases["drum-kit"].notes_mode == "falling" and canvases["woodwind"].notes_mode == NOTES_OWN
+    assert canvases["drum-kit"].notes_mode == "falling" and canvases["woodwind"].notes_mode == "scroll"
 
 
 def test_the_cycle_goes_through_own_scroll_falling_and_back(family):
     modes, _, _ = family
     seen = []
     for _ in range(4):
-        modes.cycle("woodwind")
-        seen.append(modes.mode("woodwind"))
+        modes.cycle("drum-kit")
+        seen.append(modes.mode("drum-kit"))
     assert seen == ["scroll", "falling", NOTES_OWN, "scroll"]
 
 
@@ -83,7 +89,7 @@ def test_set_options_applies_what_was_saved_without_notifying_and_discards_the_i
     assert canvases["woodwind"].notes_mode == "falling" and canvases["drum-kit"].notes_mode == NOTES_OWN
     assert modes.options() == {"woodwind": {NOTES_OPTION: "falling"}} and not changes
     modes.set_options({})
-    assert canvases["woodwind"].notes_mode == NOTES_OWN
+    assert canvases["woodwind"].notes_mode == "scroll"
 
 
 def test_viewer_of_finds_the_viewer_of_the_widget_or_of_its_parent(family):
