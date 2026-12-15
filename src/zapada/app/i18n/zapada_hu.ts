@@ -11126,12 +11126,12 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="181"/>
+        <location filename="../work/stage.py" line="184"/>
         <source>Show the video</source>
         <translation>A videó megjelenítése</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="182"/>
+        <location filename="../work/stage.py" line="185"/>
         <source>Show a viewer</source>
         <translation>Megjelenítő megjelenítése</translation>
     </message>
@@ -13678,21 +13678,6 @@ Kattints az újrapróbáláshoz.</translation>
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>%n lépést régebbi verzió készített</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../work/work_actions.py" line="101"/>
-        <source>Reprocess</source>
-        <translation>Újrafeldolgozás</translation>
-    </message>
-</context>
-<context>
     <name>WorkActionsPanel</name>
     <message>
         <location filename="../work/panels.py" line="410"/>
@@ -13809,38 +13794,50 @@ Kattints az újrapróbáláshoz.</translation>
         <source>Could not load the notes.</source>
         <translation>Nem sikerült betölteni a hangokat.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n lépést régebbi verzió készített</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="203"/>
+        <location filename="../work/work_actions.py" line="103"/>
+        <source>Reprocess</source>
+        <translation>Újrafeldolgozás</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="205"/>
         <source>Tempo</source>
         <translation>Tempó</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="206"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>A tempó nem módosítható, amíg ezen a művön feladatok futnak: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="212"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ütés per perc (negyedhangok):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Convert to project</source>
         <translation>Átalakítás projektté</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="227"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>A mű nem alakítható projektté, amíg feladatok futnak rajta: várd meg, amíg befejeződnek.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="231"/>
         <source>Project name:</source>
         <translation>Projekt neve:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="237"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13849,7 +13846,7 @@ Details: {detail}</source>
 Részletek: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Work converted to a project: {path}</source>
         <translation>A mű projektté alakítva: {path}</translation>
     </message>

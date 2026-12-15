@@ -11180,12 +11180,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="181"/>
+        <location filename="../work/stage.py" line="184"/>
         <source>Show the video</source>
         <translation>Показать видео</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="182"/>
+        <location filename="../work/stage.py" line="185"/>
         <source>Show a viewer</source>
         <translation>Показать визуализатор</translation>
     </message>
@@ -13742,23 +13742,6 @@ Click to try again.</source>
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>%n шаг выполнен более старой версией</numerusform>
-            <numerusform>%n шага выполнено более старой версией</numerusform>
-            <numerusform>%n шагов выполнено более старой версией</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../work/work_actions.py" line="101"/>
-        <source>Reprocess</source>
-        <translation>Обработать заново</translation>
-    </message>
-</context>
-<context>
     <name>WorkActionsPanel</name>
     <message>
         <location filename="../work/panels.py" line="410"/>
@@ -13877,38 +13860,52 @@ Click to try again.</source>
         <source>Could not load the notes.</source>
         <translation>Не удалось загрузить ноты.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n шаг выполнен более старой версией</numerusform>
+            <numerusform>%n шага выполнено более старой версией</numerusform>
+            <numerusform>%n шагов выполнено более старой версией</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="203"/>
+        <location filename="../work/work_actions.py" line="103"/>
+        <source>Reprocess</source>
+        <translation>Обработать заново</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="205"/>
         <source>Tempo</source>
         <translation>Темп</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="206"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Темп нельзя изменить, пока у этого произведения есть выполняющиеся задачи: дождитесь их завершения.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="212"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ударов в минуту (четвертных нот):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Convert to project</source>
         <translation>Преобразовать в проект</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="227"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Произведение нельзя преобразовать в проект, пока у него есть выполняющиеся задачи: дождитесь их завершения.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="231"/>
         <source>Project name:</source>
         <translation>Название проекта:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="237"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13917,7 +13914,7 @@ Details: {detail}</source>
 Подробности: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Work converted to a project: {path}</source>
         <translation>Произведение преобразовано в проект: {path}</translation>
     </message>

@@ -11126,12 +11126,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="181"/>
+        <location filename="../work/stage.py" line="184"/>
         <source>Show the video</source>
         <translation>顯示影片</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="182"/>
+        <location filename="../work/stage.py" line="185"/>
         <source>Show a viewer</source>
         <translation>顯示檢視器</translation>
     </message>
@@ -13678,21 +13678,6 @@ Click to try again.</source>
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>有 %n 個步驟由舊版製作</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../work/work_actions.py" line="101"/>
-        <source>Reprocess</source>
-        <translation>重新處理</translation>
-    </message>
-</context>
-<context>
     <name>WorkActionsPanel</name>
     <message>
         <location filename="../work/panels.py" line="410"/>
@@ -13809,38 +13794,50 @@ Click to try again.</source>
         <source>Could not load the notes.</source>
         <translation>無法載入音符。</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>有 %n 個步驟由舊版製作</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="203"/>
+        <location filename="../work/work_actions.py" line="103"/>
+        <source>Reprocess</source>
+        <translation>重新處理</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="205"/>
         <source>Tempo</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="206"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法變更速度：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="212"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>每分鐘拍數（四分音符）：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Convert to project</source>
         <translation>轉換為專案</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="227"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法轉換為專案：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="231"/>
         <source>Project name:</source>
         <translation>專案名稱：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="237"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13849,7 +13846,7 @@ Details: {detail}</source>
 詳細資料：{detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品已轉換為專案：{path}</translation>
     </message>

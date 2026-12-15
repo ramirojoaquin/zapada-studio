@@ -146,7 +146,7 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
                 if report.is_outdated_by_version]
     assert len(outdated) > 1 and "transcribe-tracks" in outdated
     text, kind, actions = notices[-1]
-    assert kind == "info" and text == f"{len(outdated)} step(s) made by an older version"
+    assert kind == "info" and text == f"{len(outdated)} steps made by an older version"
 
     window = QWidget()
     qtbot.addWidget(window)
@@ -210,7 +210,7 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
     assert "by an older version of the app" in view.actions_panel.steps_section.rows[
         "transcribe-tracks"].status_label.text()
     text, kind, actions = notices[-1]
-    assert kind == "info" and text == "1 step(s) made by an older version"
+    assert kind == "info" and text == "1 step made by an older version"
 
     window = QWidget()
     qtbot.addWidget(window)
@@ -257,7 +257,7 @@ def test_the_score_is_on_demand_and_its_button_still_makes_it(opened, qtbot):
     # The notice about older versions never offers the score.
     outdated = [report.stage for report in step_versions.outdated_by_version(
         step_versions.report_steps(WorkPaths(root), view.work_kind), set())]
-    assert "score" not in outdated and notices[-1][0] == f"{len(outdated)} step(s) made by an older version"
+    assert "score" not in outdated and notices[-1][0] == f"{len(outdated)} steps made by an older version"
     QTest.mouseClick(row.button, Qt.MouseButton.LeftButton)
     assert requests[-1].stages == ("score",)
     assert [job.stage for job in requests[-1].enqueue()] == ["score"]

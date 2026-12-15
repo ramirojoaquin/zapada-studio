@@ -11261,12 +11261,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="181"/>
+        <location filename="../work/stage.py" line="184"/>
         <source>Show the video</source>
         <translation>إظهار الفيديو</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="182"/>
+        <location filename="../work/stage.py" line="185"/>
         <source>Show a viewer</source>
         <translation>إظهار عارض</translation>
     </message>
@@ -13838,26 +13838,6 @@ Click to try again.</source>
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
-            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
-            <numerusform>%n خطوتان أُنشئتا بإصدار أقدم</numerusform>
-            <numerusform>%n خطوات أُنشئت بإصدار أقدم</numerusform>
-            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
-            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../work/work_actions.py" line="101"/>
-        <source>Reprocess</source>
-        <translation>إعادة المعالجة</translation>
-    </message>
-</context>
-<context>
     <name>WorkActionsPanel</name>
     <message>
         <location filename="../work/panels.py" line="410"/>
@@ -13979,38 +13959,55 @@ Click to try again.</source>
         <source>Could not load the notes.</source>
         <translation>تعذّر تحميل النوتات.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
+            <numerusform>%n خطوتان أُنشئتا بإصدار أقدم</numerusform>
+            <numerusform>%n خطوات أُنشئت بإصدار أقدم</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
+            <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="203"/>
+        <location filename="../work/work_actions.py" line="103"/>
+        <source>Reprocess</source>
+        <translation>إعادة المعالجة</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="205"/>
         <source>Tempo</source>
         <translation>الإيقاع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="206"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تغيير الإيقاع ما دامت لهذا العمل مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="212"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>نبضات في الدقيقة (النوتات الرُبعية):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Convert to project</source>
         <translation>تحويل إلى مشروع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="227"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تحويل العمل إلى مشروع ما دامت له مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="231"/>
         <source>Project name:</source>
         <translation>اسم المشروع:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="237"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14019,7 +14016,7 @@ Details: {detail}</source>
 التفاصيل: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Work converted to a project: {path}</source>
         <translation>حُوّل العمل إلى مشروع: {path}</translation>
     </message>

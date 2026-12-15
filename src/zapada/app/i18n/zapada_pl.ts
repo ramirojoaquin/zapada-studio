@@ -11180,12 +11180,12 @@ Istniejące utwory nie są przenoszone.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="181"/>
+        <location filename="../work/stage.py" line="184"/>
         <source>Show the video</source>
         <translation>Pokaż wideo</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="182"/>
+        <location filename="../work/stage.py" line="185"/>
         <source>Show a viewer</source>
         <translation>Pokaż widok</translation>
     </message>
@@ -13742,23 +13742,6 @@ Kliknij, by spróbować ponownie.</translation>
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>%n krok wykonany przez starszą wersję</numerusform>
-            <numerusform>%n kroki wykonane przez starszą wersję</numerusform>
-            <numerusform>%n kroków wykonanych przez starszą wersję</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../work/work_actions.py" line="101"/>
-        <source>Reprocess</source>
-        <translation>Przetwórz ponownie</translation>
-    </message>
-</context>
-<context>
     <name>WorkActionsPanel</name>
     <message>
         <location filename="../work/panels.py" line="410"/>
@@ -13877,38 +13860,52 @@ Kliknij, by spróbować ponownie.</translation>
         <source>Could not load the notes.</source>
         <translation>Nie udało się wczytać nut.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n krok wykonany przez starszą wersję</numerusform>
+            <numerusform>%n kroki wykonane przez starszą wersję</numerusform>
+            <numerusform>%n kroków wykonanych przez starszą wersję</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../work/work_actions.py" line="203"/>
+        <location filename="../work/work_actions.py" line="103"/>
+        <source>Reprocess</source>
+        <translation>Przetwórz ponownie</translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="205"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="206"/>
+        <location filename="../work/work_actions.py" line="208"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Nie można zmienić tempa, dopóki ten utwór ma zadania w toku: poczekaj na ich zakończenie.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="212"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Uderzenia na minutę (ćwierćnuty):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="223"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>Convert to project</source>
         <translation>Zamień na projekt</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="225"/>
+        <location filename="../work/work_actions.py" line="227"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Nie można zamienić utworu na projekt, dopóki ma zadania w toku: poczekaj na ich zakończenie.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="229"/>
+        <location filename="../work/work_actions.py" line="231"/>
         <source>Project name:</source>
         <translation>Nazwa projektu:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="237"/>
+        <location filename="../work/work_actions.py" line="239"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -13917,7 +13914,7 @@ Details: {detail}</source>
 Szczegóły: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="241"/>
+        <location filename="../work/work_actions.py" line="243"/>
         <source>Work converted to a project: {path}</source>
         <translation>Utwór zamieniono na projekt: {path}</translation>
     </message>

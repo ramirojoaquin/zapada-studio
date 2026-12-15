@@ -97,8 +97,10 @@ class WorkActionsMixin(WorkViewHost):
         if not reports:
             return
         stages = [report.stage for report in reports]
-        text = self.tr("%n step(s) made by an older version", None, len(stages))
-        self.notice_posted.emit(text, "info", [(self.tr("Reprocess"), lambda: self.reprocess(stages))])
+        # `translate("WorkView", ...)`: a mixin's `self.tr` looks the text up under the class of the instance, while the
+        # catalogs extract it under the mixin's own name, so no translation (nor English plural) would be found.
+        text = translate("WorkView", "%n step(s) made by an older version", None, len(stages))
+        self.notice_posted.emit(text, "info", [(translate("WorkView", "Reprocess"), lambda: self.reprocess(stages))])
 
     def reprocess(self, stages: list[str]) -> None:
         """Asks which of the outdated steps to reprocess and queues the chosen ones."""

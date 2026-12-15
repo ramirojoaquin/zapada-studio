@@ -317,17 +317,6 @@
     </message>
 </context>
 <context>
-    <name>WorkActionsMixin</name>
-    <message numerus="yes">
-        <location filename="../work/work_actions.py" line="100"/>
-        <source>%n step(s) made by an older version</source>
-        <translation>
-            <numerusform>%n step made by an older version</numerusform>
-            <numerusform>%n steps made by an older version</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>WorkChips</name>
     <message numerus="yes">
         <location filename="../mixer/mix_view.py" line="155"/>
@@ -335,6 +324,17 @@
         <translation>
             <numerusform>%n track</numerusform>
             <numerusform>%n tracks</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>WorkView</name>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="102"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n step made by an older version</numerusform>
+            <numerusform>%n steps made by an older version</numerusform>
         </translation>
     </message>
 </context>

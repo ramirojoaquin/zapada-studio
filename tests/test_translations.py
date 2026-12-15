@@ -3,7 +3,9 @@ source texts and has every plural form its language needs. English has a catalog
 gives a count of 1 its singular."""
 from __future__ import annotations
 
+import re
 from functools import cache
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QCoreApplication
@@ -13,6 +15,8 @@ from zapada.app.i18n import TRANSLATIONS_DIR
 from zapada.app.i18n_plurals import plural_forms
 from zapada.runtime.translation_catalog import TranslationCatalog, marker_problems
 from zapada.runtime.translation_languages import CATALOG_TARGETS, ENGLISH_CODE, TRANSLATION_TARGETS
+
+SOURCE_DIR = Path(__file__).resolve().parents[1] / "src"
 
 
 @cache
@@ -65,3 +69,20 @@ def test_english_gives_a_count_of_one_its_singular(qapp):
     assert QCoreApplication.translate("LibraryView", "%n works", None, 1) == "1 work"
     assert QCoreApplication.translate("LibraryView", "%n works", None, 3) == "3 works"
     assert QCoreApplication.translate("LibraryView", "%n works", None, 0) == "0 works"
+
+
+def test_english_renders_the_plural_of_the_reprocess_notice(qapp):
+    i18n.install_language(ENGLISH_CODE)
+    source = "%n step(s) made by an older version"
+    assert QCoreApplication.translate("WorkView", source, None, 2) == "2 steps made by an older version"
+    assert QCoreApplication.translate("WorkView", source, None, 1) == "1 step made by an older version"
+
+
+def test_every_counted_text_of_the_code_is_in_the_english_catalog_under_the_context_it_is_asked_with():
+    """A count asked under a context the catalog does not have shows its source ("2 step(s)"): `self.tr` in a
+    mixin asks under the class of the instance, not the mixin's, so a mixin asks with `translate("Context", ...)`."""
+    pattern = re.compile(r'translate\(\s*"(\w+)",\s*"([^"]*%n[^"]*)"\s*[,)]')
+    asked = {(context, text) for path in SOURCE_DIR.rglob("*.py")
+             for context, text in pattern.findall(path.read_text("utf-8"))}
+    english = {message.key[:2] for message in catalog(ENGLISH_CODE).messages}
+    assert asked and not sorted(asked - english)
