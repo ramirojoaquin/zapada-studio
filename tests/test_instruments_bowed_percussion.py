@@ -67,6 +67,41 @@ def test_range_without_an_octave_that_fits_does_not_move_the_note():
     assert fit.adjustment is RangeAdjustment.NO_FIT and fit.midi == parse_note("C4")
 
 
+def test_note_one_semitone_above_the_range_moves_down_one_octave():
+    fit = fit_to_range(82, 70, 81)
+    assert fit.adjustment is RangeAdjustment.OCTAVES_SHIFTED
+    assert fit.midi == 70 and fit.octaves == -1
+
+
+def test_note_eleven_semitones_above_the_range_moves_down_one_octave():
+    fit = fit_to_range(92, 70, 81)
+    assert fit.adjustment is RangeAdjustment.OCTAVES_SHIFTED
+    assert fit.midi == 80 and fit.octaves == -1
+
+
+def test_note_one_octave_above_the_range_moves_down_one_octave():
+    fit = fit_to_range(93, 70, 81)
+    assert fit.adjustment is RangeAdjustment.OCTAVES_SHIFTED
+    assert fit.midi == 81 and fit.octaves == -1
+
+
+def test_note_thirteen_semitones_above_the_range_moves_down_two_octaves():
+    fit = fit_to_range(94, 70, 81)
+    assert fit.adjustment is RangeAdjustment.OCTAVES_SHIFTED
+    assert fit.midi == 70 and fit.octaves == -2
+
+
+def test_note_above_a_range_narrower_than_an_octave_that_no_octave_fits_does_not_move():
+    fit = fit_to_range(72, parse_note("E4"), parse_note("G4"))
+    assert fit.adjustment is RangeAdjustment.NO_FIT and fit.midi == 72 and fit.octaves == 0
+
+
+def test_note_above_a_narrow_range_moves_down_when_an_octave_fits():
+    fit = fit_to_range(79, parse_note("E4"), parse_note("G4"))
+    assert fit.adjustment is RangeAdjustment.OCTAVES_SHIFTED
+    assert fit.midi == parse_note("G4") and fit.octaves == -1
+
+
 def test_inverted_range_raises_error():
     with pytest.raises(ValueError):
         fit_to_range(60, 70, 60)

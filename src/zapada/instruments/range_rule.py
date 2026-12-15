@@ -29,7 +29,7 @@ def fit_to_range(midi: int, low: int, high: int) -> RangeFit:
         raise ValueError("the range is inverted: low is higher than high")
     if low <= midi <= high:
         return RangeFit(midi=midi, adjustment=RangeAdjustment.IN_RANGE, octaves=0)
-    octaves = -(-(low - midi) // OCTAVE_SEMITONES) if midi < low else -((midi - high) // OCTAVE_SEMITONES)
+    octaves = -(-(low - midi) // OCTAVE_SEMITONES) if midi < low else (high - midi) // OCTAVE_SEMITONES
     shifted = midi + octaves * OCTAVE_SEMITONES
     if not low <= shifted <= high:
         return RangeFit(midi=midi, adjustment=RangeAdjustment.NO_FIT, octaves=0)
