@@ -1,5 +1,6 @@
-"""Layout of the work view: the video panel, full screen with its floating controls and the viewers over the video,
-the sidebar, the docked mixer, the open part on its own and the place of the keyboard in full screen."""
+"""Layout of the work view: the top row (multitrack and video side by side), full screen with its floating controls and
+the viewers over the video, the sidebar, the docked mixer, the open part on its own and the place of the keyboard in
+full screen."""
 from __future__ import annotations
 
 import logging
@@ -14,6 +15,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.work.fullscreen_bar import FullscreenBar, FullscreenControls
 from zapada.app.work.stage import KEYBOARD_FLOATING, KEYBOARD_HIDDEN
+from zapada.app.work.video_row import QWIDGET_MAX_SIZE
 from zapada.works.view_state import StageSlot
 
 if TYPE_CHECKING:
@@ -23,8 +25,6 @@ else:
 
 logger = logging.getLogger(__name__)
 
-# The maximum height of a widget in Qt (QWIDGETSIZE_MAX, which PySide6 does not export).
-QWIDGET_MAX_SIZE = (1 << 24) - 1
 MIN_WORK_AREA_HEIGHT = 160
 
 
@@ -222,16 +222,15 @@ class WorkLayoutMixin(WorkViewHost):
         is_overlay = self.is_overlay_shown()
         self.stage.set_fullscreen(self.is_fullscreen, self.fullscreen_keyboard_placement(), is_overlay)
         if is_overlay and frame.overlay_stage is None:
-            self.work_layout.removeWidget(self.stage)
             self.stage.setParent(frame)
             frame.overlay_stage = self.stage
         elif not is_overlay and frame.overlay_stage is not None:
             frame.overlay_stage = None
-            self.work_layout.insertWidget(1, self.stage, 1)
+            self.work_area.insertWidget(1, self.stage)
+            self.work_area.setStretchFactor(1, 1)
         if self.is_fullscreen:
             is_below = not is_overlay and self.is_viewer_open() and self.stage.has_shown_viewer()
             self.stage.setVisible(is_overlay or is_below)
-            self.work_area.setVisible(is_below)
         self._sync_fullscreen_bar()
         frame.place_overlays()
 
@@ -349,18 +348,25 @@ class WorkLayoutMixin(WorkViewHost):
         self.stage_slots.open_part_track = self.requested_part_track if is_open else ""
         self.stage_slots.refresh_bars()
         view = section.view
+        was_stage_hidden = self.stage.isHidden()
+        was_capped = self.video_splitter.maximumHeight() < QWIDGET_MAX_SIZE
         view.set_strip(is_open, self.requested_part_track if is_open else "")
+        self.stage.set_awaiting_render_context(self._is_awaiting_render_context())
+        self.stage.set_video_collapsed(not self.has_video)
+        # The strip is as tall as its lanes unless the video sits beside it: then the row's height is the person's.
+        is_video_beside = is_open and not self.stage.video_frame.isHidden() and not self.is_fullscreen
+        is_strip_capped = is_open and not is_video_beside and not self.is_fullscreen
         if is_open:
             view.setMinimumHeight(view.strip_minimum_height())
-            view.setMaximumHeight(view.strip_height())
+            view.setMaximumHeight(QWIDGET_MAX_SIZE if is_video_beside else view.strip_height())
         else:
             view.setMinimumHeight(0)
             view.setMaximumHeight(QWIDGET_MAX_SIZE)
-        self.work_layout.setStretchFactor(view, 0 if is_open else 1)
-        view.setVisible(is_multitrack and not self.is_fullscreen)
-        self.stage.setVisible(not is_multitrack or is_open)
-        self.stage.set_awaiting_render_context(self._is_awaiting_render_context())
-        self.stage.set_video_collapsed(not self.has_video)
+        self.video_splitter.setMaximumHeight(view.strip_height() if is_strip_capped else QWIDGET_MAX_SIZE)
+        self.work_area.setStretchFactor(0, 0 if is_strip_capped else 1)
+        self._apply_work_widgets_visibility()
+        self._divide_work_area(is_capped=is_strip_capped, was_capped=was_capped,
+                               was_stage_hidden=was_stage_hidden)
         # Only the lanes of a single track take its M, S and volume off its row: a family (Vocals, Other) keeps them
         # in the Tracks panel, where its children fold, besides its own lane.
         self.mix.panel.set_lane_tracks(frozenset(lane.track for lane in section.lanes) if is_multitrack
@@ -368,6 +374,32 @@ class WorkLayoutMixin(WorkViewHost):
         self._apply_mixer_layout()
         self._arrange_fullscreen_stage()
         self._repaint_visuals()
+
+    def _divide_work_area(self, is_capped: bool, was_capped: bool, was_stage_hidden: bool) -> None:
+        """Gives the top row and the viewers their heights when the stage appears or the row stops or starts being as
+        tall as the strip (a splitter does not give back the space a capped widget could not take)."""
+        if self.stage.isHidden() or self.is_fullscreen:
+            return
+        if is_capped:
+            total = sum(self.work_area.sizes())
+            cap = self.video_splitter.maximumHeight()
+            if total > cap:
+                self.work_area.setSizes([cap, total - cap])
+        elif was_capped or was_stage_hidden:
+            self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
+
+    def _apply_work_widgets_visibility(self) -> None:
+        """The multitrack, the stage and the top row. The row stays (with the video alone) in full screen and while
+        the maximized mixer waits for the video's render context; the multitrack and the stage do not."""
+        is_video_only = self.is_fullscreen or self._is_mixer_covering()
+        self.multitrack.view.setVisible(self.multitrack.is_multitrack() and not is_video_only)
+        is_stage_open = not self.multitrack.is_multitrack() or self.is_part_open()
+        self.stage.setVisible(is_stage_open and not self._is_mixer_covering())
+        self.video_splitter.fit_sizes()
+
+    def _is_mixer_covering(self) -> bool:
+        """The maximized mixer takes the whole work area (out of full screen)."""
+        return self.is_mixer_shown() and self.view_settings.is_mixer_maximized
 
     def is_mixer_shown(self) -> bool:
         """The mixer is shown with the multitrack and out of full screen."""
@@ -378,10 +410,10 @@ class WorkLayoutMixin(WorkViewHost):
         is_shown = self.is_mixer_shown()
         is_maximized = is_shown and self.view_settings.is_mixer_maximized
         dock.setVisible(is_shown)
-        if not self.is_fullscreen:
-            self.work_area.setVisible(not is_maximized)
         # The maximized mixer takes the place of the video too (unless mpv still waits for its render context).
-        self.stage.video_splitter.setVisible(not is_maximized or self._is_awaiting_render_context())
+        self.work_area.setVisible(not is_maximized or self._is_awaiting_render_context())
+        if not self.is_fullscreen:
+            self._apply_work_widgets_visibility()
         dock.set_maximized(self.view_settings.is_mixer_maximized)
         self.multitrack.view.set_mixer_open(self.view_settings.is_mixer_open)
         if is_shown and not is_maximized:

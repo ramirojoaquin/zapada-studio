@@ -125,11 +125,18 @@ def test_stage_viewers_and_their_ratio_round_trip(tmp_path):
 
 def test_the_boundaries_the_person_moved_round_trip_per_work(tmp_path):
     path = tmp_path / "view.json"
-    shares = {"video": 0.4, "piano": 0.25, "guitar": 0.5, "woodwind:falling": 0.35, "drum-kit:kit-width": 0.3,
-              "voice": 0.7}
+    shares = {"top-row": 0.4, "video-width": 0.3, "piano": 0.25, "guitar": 0.5, "woodwind:falling": 0.35,
+              "drum-kit:kit-width": 0.3, "voice": 0.7}
     write_view_file(path, ViewSettings(part_shares=shares))
     assert json.loads(path.read_text(encoding="utf-8"))["stage"]["part_shares"] == shares
     assert read_view_file(path).part_shares == shares
+
+
+def test_the_video_height_share_of_an_older_version_is_ignored(tmp_path):
+    path = tmp_path / "view.json"
+    stage = {"part_shares": {"video": 0.4, "top-row": 0.3}}
+    path.write_text(json.dumps({"version": 1, "stage": stage}), encoding="utf-8")
+    assert read_view_file(path).part_shares == {"top-row": 0.3}
 
 
 def test_a_work_without_saved_boundaries_keeps_the_default_proportions(tmp_path):
@@ -156,10 +163,10 @@ def test_fingering_viewer_options_round_trip(tmp_path):
 
 
 @pytest.mark.parametrize("stage", [
-    {"part_shares": {"video": 0.0}},
-    {"part_shares": {"video": 1}},
-    {"part_shares": {"video": True}},
-    {"part_shares": {"video": "0.5"}},
+    {"part_shares": {"video-width": 0.0}},
+    {"part_shares": {"video-width": 1}},
+    {"part_shares": {"video-width": True}},
+    {"part_shares": {"video-width": "0.5"}},
     {"part_shares": {"banjo": 0.5}},
     {"part_shares": {"piano:falling:extra": 0.5}},
     {"part_shares": [0.5]},

@@ -285,20 +285,16 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.center_layout = QVBoxLayout(self.center)
         self.center_layout.setContentsMargins(0, 0, 0, 0)
         self.center_layout.setSpacing(0)
-        self.work_area = QWidget()
-        self.work_layout = QVBoxLayout(self.work_area)
-        self.work_layout.setContentsMargins(0, 0, 0, 0)
-        self.work_layout.setSpacing(0)
-        self.work_layout.addWidget(self.multitrack.view, 1)
-        self.work_layout.addWidget(self.stage, 1)
-        # The video is a panel of its own above the work area (the multitrack, the stage or both), with any of them.
+        # The top row (the multitrack and the video side by side) above the stage with its viewers.
         self.video_splitter = self.stage.video_splitter
-        self.video_splitter.addWidget(self.work_area)
-        self.video_splitter.setStretchFactor(0, 1)
-        self.video_splitter.setStretchFactor(1, 1)
-        # Below the video and the work area and above the transport goes the mixer.
+        self.video_splitter.set_lead(self.multitrack.view)
+        self.work_area = self.stage.work_splitter
+        self.work_area.addWidget(self.stage)
+        self.work_area.setStretchFactor(0, 1)
+        self.work_area.setStretchFactor(1, 1)
+        # Below the top row and the stage and above the transport goes the mixer.
         self.center_splitter = ThemedSplitter(Qt.Orientation.Vertical)
-        self.center_splitter.addWidget(self.video_splitter)
+        self.center_splitter.addWidget(self.work_area)
         self.center_splitter.addWidget(self.multitrack.dock)
         self.center_splitter.setStretchFactor(0, 1)
         self.center_splitter.setStretchFactor(1, 0)
@@ -390,7 +386,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage.close_requested.connect(self.close_part)
         self.stage.restore_requested.connect(self.show_part)
         self.stage.part_toggle_requested.connect(self.toggle_part)
-        self.stage.video_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
+        self.stage.work_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.piano_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.layout_changed.connect(self.split_save_timer.start)
         self.stage.layout_changed.connect(self._save_splitter_sizes)
@@ -1099,6 +1095,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             self.stage_slots.show_viewer(PIANO_VIEWER)
             return
         self.stage.set_parts_visible({part: not self.stage.visible_parts[part]})
+        if part == "video" and self.paths is not None:
+            self._apply_work_layout()
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self._repaint_visuals()
         self._save_view_settings()

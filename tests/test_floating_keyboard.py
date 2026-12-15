@@ -152,10 +152,10 @@ def test_the_transport_compacts_when_a_label_grows_without_a_width_change(qtbot)
 
 
 def shown_stage(qtbot, width: int = 1200, height: int = 700):
-    """A stage with its video panel on top, as the work view docks them: the video panel holds the stage below it."""
+    """A stage with its top row on top, as the work view docks them: the work splitter holds the stage below it."""
     from zapada.app.work.stage import Stage
     stage_widget = Stage(video_stand_in(), PlaybackClock())
-    panel = stage_widget.video_splitter
+    panel = stage_widget.work_splitter
     panel.addWidget(stage_widget)
     qtbot.addWidget(panel)
     panel.resize(width, height)

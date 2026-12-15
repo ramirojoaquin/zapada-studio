@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from PySide6.QtCore import QTimer, SignalInstance
-from PySide6.QtWidgets import QSlider, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QSlider, QSplitter, QVBoxLayout
 
 if TYPE_CHECKING:
     from zapada.app.mixer.mix_view import MixSection
@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from zapada.app.work.sidebar import Sidebar
     from zapada.app.work.stage import Stage
     from zapada.app.work.stage_slots import StageSlots
+    from zapada.app.work.video_row import VideoRow
     from zapada.works.media import MediaKind
     from zapada.works.view_state import ViewSettings
     from zapada.works.work import WorkPaths
@@ -123,8 +124,8 @@ class WorkViewHost(Protocol):
     score_actions: ScoreActions
 
     # Layout of the view.
-    work_area: QWidget
-    work_layout: QVBoxLayout
+    work_area: QSplitter
+    video_splitter: VideoRow
     center_layout: QVBoxLayout
     center_splitter: QSplitter
     split_save_timer: QTimer

@@ -443,7 +443,8 @@ def test_a_part_open_leaves_no_black_gap_under_the_compact_lanes(qtbot, window, 
     assert not stage.video_frame.isVisible()
     first_viewer_top = min(pane.mapTo(work_view.work_area, pane.rect().topLeft()).y()
                            for pane in stage.panes.values() if pane.isVisible())
-    assert first_viewer_top - lane_bottom_in_work_area(window) <= 1
+    # Only the handle between the top row and the viewers separates them.
+    assert first_viewer_top - lane_bottom_in_work_area(window) <= work_view.work_area.handleWidth() + 1
     work_view.show_all_parts()
     qtbot.waitUntil(lambda: not work_view.is_part_open(), timeout=5000)
     # A work without video has no video panel, with or without a part open.

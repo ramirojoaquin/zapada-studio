@@ -41,7 +41,7 @@ from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.view_state import (
     MAX_PART_SHARE,
-    PART_SHARE_VIDEO,
+    PART_SHARE_TOP_ROW,
     VIEW_FILE_NAME,
     StageSlot,
     ViewSettings,
@@ -285,7 +285,8 @@ def test_open_a_part_with_the_strip_breadcrumb_viewer_menu_split_and_escape(qtbo
     # Double click on the lane: the multitrack becomes a strip and the stage shows the part in its viewer.
     QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
     assert view.requested_part_track == "piano" and view.stage.isVisible() and lanes.canvas.is_strip
-    assert lanes.height() == lanes.strip_height() and header(window, "piano").property("open") is True
+    # With the video beside it the strip is as tall as the top row; its lanes keep the strip's height.
+    assert lanes.height() >= lanes.strip_height() and header(window, "piano").property("open") is True
     assert bar(window).all_parts_button.isVisible() and bar(window).part_button.text() == "Piano"
     assert view.stage.shown_viewers() == ("piano",)
 
@@ -610,7 +611,7 @@ def test_extreme_saved_shares_and_a_huge_mixer_still_leave_the_strip_and_the_way
     paths = WorkPaths(band_work)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
     write_view_file(paths.transcription_dir / VIEW_FILE_NAME, ViewSettings(
-        part_shares={PART_SHARE_VIDEO: MAX_PART_SHARE, "piano": MAX_PART_SHARE}, is_mixer_open=True,
+        part_shares={PART_SHARE_TOP_ROW: MAX_PART_SHARE, "piano": MAX_PART_SHARE}, is_mixer_open=True,
         mixer_height=5000))
     window.resize(1366, 768)
     open_band_work(qtbot, window, band_work)
@@ -661,6 +662,9 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     lanes = multitrack(window)
     canvas = lanes.canvas
     lanes.set_following(False)
+    click(window.header.part_buttons[0])
+    qtbot.waitUntil(lambda: not view.stage.video_frame.isVisible() and lanes.width() == view.video_splitter.width(),
+                    timeout=3000)
 
     # New loop on the ruler; handle A is dragged back, B forward and the body moves the loop.
     QTest.mousePress(canvas, LEFT, NO_MODIFIER, ruler_point(window, 8.0))

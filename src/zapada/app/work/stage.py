@@ -1,5 +1,6 @@
 """Center of the work view: the stage, up to 2 viewers (piano, staff, roll or tablature), each with its bar, and the
-video panel that the work view docks above the multitrack and the stage (`video_splitter`). The piano viewer has the
+top row that the work view puts above it (`video_splitter`: the multitrack and the video side by side, `video_row.py`;
+`work_splitter` holds the row and the stage, one above the other). The piano viewer has the
 keyboard and the notes, which reorder by the notes view (scroll: keyboard and notes; falling: falling notes and
 keyboard) and are shown or hidden separately. In full screen the transport and, as chosen, the viewers, a keyboard over
 the keys of the video or a separate floating keyboard go over the video. With the mouse over the video a full screen
@@ -8,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtWidgets import QFrame, QStackedWidget, QVBoxLayout, QWidget
 
 from zapada.app.player.mpv_video import MpvVideoWidget
@@ -58,6 +59,7 @@ from zapada.app.work.stage_bars import (
     ViewerBar,
 )
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
+from zapada.app.work.video_row import QWIDGET_MAX_SIZE, VideoRow
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import ManualAlignment, VideoRect, fit_video_rect
 from zapada.works.view_state import (
@@ -68,7 +70,8 @@ from zapada.works.view_state import (
     DRUM_KIT_WIDTH_SHARE,
     FALLING_PART_SUFFIX,
     NOTES_VIEWERS,
-    PART_SHARE_VIDEO,
+    PART_SHARE_TOP_ROW,
+    PART_SHARE_VIDEO_WIDTH,
     STAGE_SIZE_COUNT,
     VIEWERS,
     StageSlot,
@@ -79,12 +82,12 @@ STAGE_PARTS = ("video", "keyboard", "roll")
 # The parts of the piano viewer, shown or hidden separately.
 PIANO_PARTS = ("keyboard", "roll")
 PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboard")}
-# Relative heights [video, viewers, first and second part of the piano]: video on top, keyboard of 104 and notes of
-# 300 below.
+# Relative heights [top row, viewers, first and second part of the piano]: the multitrack and the video on top, keyboard
+# of 104 and notes of 300 below.
 DEFAULT_SIZES = {"scroll": [270, 404, 104, 300], "falling": [260, 404, 300, 104]}
-# The most the video takes of the height it shares with the work area while the work remembers no share of its own: the
-# multitrack or the viewers below keep the larger part (the default sizes give the video exactly this much).
-MAX_DEFAULT_VIDEO_SHARE = 0.4
+# The most the top row takes of the height it shares with the viewers while the work remembers no share of its own: the
+# viewers below keep the larger part (the default sizes give the row exactly this much).
+MAX_DEFAULT_TOP_ROW_SHARE = 0.4
 SPLIT_REFERENCE_HEIGHT = 1000
 DEFAULT_FRAME_SIZE = (1920, 1080)
 # Where the keyboard goes in full screen, in the order of the settings choices.
@@ -109,7 +112,7 @@ class ViewerPane(QFrame):
 
 
 class Stage(QWidget):
-    """The stage: the video on top and below up to 2 viewers, each with its bar. The viewers are piano
+    """The stage: below the top row (multitrack and video), up to 2 viewers, each with its bar. The viewers are piano
     (keyboard with the roll or the falling notes), staff, roll, tablature, the string and
     fingering ones, drums, voice and karaoke; each one has a single pane, ordered and shown
     by the slots (`slots`). Inside the piano, the keyboard and the notes are shown or hidden separately
@@ -245,10 +248,12 @@ class Stage(QWidget):
         for viewer in VIEWERS:
             self.viewer_splitter.addWidget(self.panes[viewer])
         self.viewer_splitter.splitterMoved.connect(lambda _position, _index: self.split_moved.emit())
-        # The video panel: the video on top and, below it, what the work view adds (the multitrack and the stage).
-        # The video share of this splitter is the one the work remembers (`part_shares["video"]`).
-        self.video_splitter = ThemedSplitter(Qt.Orientation.Vertical)
-        self.video_splitter.addWidget(self.video_frame)
+        # The top row: the multitrack (added by the work view) and the video side by side; the video width is the one
+        # the work remembers (`part_shares["video-width"]`). Above the stage, in a splitter whose boundary the work
+        # remembers as well (`part_shares["top-row"]`).
+        self.video_splitter = VideoRow(self.video_frame)
+        self.work_splitter = ThemedSplitter(Qt.Orientation.Vertical)
+        self.work_splitter.addWidget(self.video_splitter)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -265,8 +270,9 @@ class Stage(QWidget):
         self.frame_size = DEFAULT_FRAME_SIZE
         self.video_frame.resized.connect(self.update_video_rect)
         self.part_shares: dict[str, float] = {}
-        self.video_splitter.splitterMoved.connect(self._on_video_split_moved)
-        self.video_splitter.handle_reset_requested.connect(self._reset_video_split)
+        self.video_splitter.width_share_changed.connect(self._on_video_width_changed)
+        self.work_splitter.splitterMoved.connect(self._on_work_split_moved)
+        self.work_splitter.handle_reset_requested.connect(self._reset_work_split)
         self.piano_splitter.splitterMoved.connect(self._on_piano_split_moved)
         self.piano_splitter.handle_reset_requested.connect(self._reset_piano_split)
         self.viewer_splitter.handle_reset_requested.connect(self._reset_viewer_split)
@@ -309,6 +315,7 @@ class Stage(QWidget):
             self.frame_size = frame_size
         else:
             self.frame_size = DEFAULT_FRAME_SIZE
+        self.video_splitter.set_aspect_ratio(*self.frame_size)
         self.update_video_rect()
 
     def set_keyboard_mode(self, mode: str) -> None:
@@ -403,14 +410,13 @@ class Stage(QWidget):
     # Heights: video and viewers, and inside the piano the keyboard and the notes.
 
     def sizes_to_save(self, saved: list[int]) -> list[int]:
-        """[video, work area below it, first and second part of the piano in the order of the mode]: the ones shown now
+        """[top row, viewers below it, first and second part of the piano in the order of the mode]: the ones shown now
         and, for the hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
         sizes = list(saved) if len(saved) == STAGE_SIZE_COUNT else list(DEFAULT_SIZES[self.roll_mode])
-        video_size, area_size = self._video_split_sizes()
-        if self.is_part_shown("video") and video_size > 0:
-            sizes[0] = video_size
-        if area_size > 0:
-            sizes[1] = area_size
+        top_size, viewers_size = self._work_split_sizes()
+        is_row_capped = self.video_splitter.maximumHeight() < QWIDGET_MAX_SIZE
+        if top_size > 0 and viewers_size > 0 and not is_row_capped:
+            sizes[0], sizes[1] = top_size, viewers_size
         for position, (name,
                        size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(),
                                               strict=False)):
@@ -427,17 +433,20 @@ class Stage(QWidget):
 
     def apply_sizes(self, sizes: list[int]) -> None:
         """Sets the heights (the app's), except those of the boundaries this work remembers (`part_shares`). Without a
-        video share of its own the video takes at most `MAX_DEFAULT_VIDEO_SHARE` of its height with the work area."""
+        share of its own the top row takes at most `MAX_DEFAULT_TOP_ROW_SHARE` of its height with the viewers."""
         sizes = list(sizes if len(sizes) == STAGE_SIZE_COUNT else DEFAULT_SIZES[self.roll_mode])
-        video_share = self.part_shares.get(PART_SHARE_VIDEO)
-        if video_share is None:
-            video_share = min(MAX_DEFAULT_VIDEO_SHARE, sizes[0] / max(1, sizes[0] + sizes[1]))
-        sizes[:2] = self._divide(sizes[0] + sizes[1], video_share)
+        top_share = self.part_shares.get(PART_SHARE_TOP_ROW)
+        if top_share is None:
+            top_share = min(MAX_DEFAULT_TOP_ROW_SHARE, sizes[0] / max(1, sizes[0] + sizes[1]))
+        sizes[:2] = self._divide(sizes[0] + sizes[1], top_share)
+        cap = self.video_splitter.maximumHeight()
+        if cap < QWIDGET_MAX_SIZE:
+            sizes[:2] = [cap, max(0, sizes[0] + sizes[1] - cap)]
         piano_share = self.part_shares.get(PIANO_VIEWER)
         if piano_share is not None:
             keyboard, notes = self._divide(sizes[2] + sizes[3], piano_share)
             sizes[2:] = [keyboard, notes] if PIANO_PART_ORDER[self.roll_mode][0] == "keyboard" else [notes, keyboard]
-        self.video_splitter.setSizes(sizes[:2])
+        self.work_splitter.setSizes(sizes[:2])
         self.piano_splitter.setSizes(sizes[2:])
 
     @staticmethod
@@ -448,9 +457,10 @@ class Stage(QWidget):
     # Boundaries the person moved: remembered per work (`part_shares`, see `works.view_state`) and given back on open.
 
     def set_part_shares(self, shares: Mapping[str, float]) -> None:
-        """The boundaries a work remembers: the viewers' parts take theirs and the voice panel its split; the video
-        and the piano take theirs in the next `apply_sizes`."""
+        """The boundaries a work remembers: the viewers' parts take theirs and the voice panel its split, the video
+        its width in the top row; the top row and the piano take theirs in the next `apply_sizes`."""
         self.part_shares = dict(shares)
+        self.video_splitter.set_width_share(self.part_shares.get(PART_SHARE_VIDEO_WIDTH))
         self.voice_panel.set_roll_share(self.part_shares.get(VOICE_VIEWER))
         for viewer, pane in self.panes.items():
             if pane.part_handle is not None:
@@ -483,16 +493,27 @@ class Stage(QWidget):
                 self.part_shares[keys[spot]] = share
         self.layout_changed.emit()
 
-    def _video_split_sizes(self) -> tuple[int, int]:
-        """Heights of the video and of the work area below it (0 for the area while the work view has not docked
-        it)."""
-        sizes = self.video_splitter.sizes()
+    def _work_split_sizes(self) -> tuple[int, int]:
+        """Heights of the top row and of the viewers below it (0 for the viewers while they are hidden or the work
+        view has not docked the stage)."""
+        sizes = self.work_splitter.sizes()
         return sizes[0], sum(sizes[1:])
 
-    def _on_video_split_moved(self) -> None:
-        video_size, area_size = self._video_split_sizes()
-        if self.is_part_shown("video") and video_size > 0 and area_size > 0:
-            self.part_shares[PART_SHARE_VIDEO] = video_size / (video_size + area_size)
+    def _on_work_split_moved(self) -> None:
+        """The boundary between the top row and the viewers: remembered only with the video beside the multitrack,
+        the only case where the person sets the row's height (without the video it is the height of the strip)."""
+        top_size, viewers_size = self._work_split_sizes()
+        if self.video_splitter.is_beside() and top_size > 0 and viewers_size > 0:
+            self.part_shares[PART_SHARE_TOP_ROW] = top_size / (top_size + viewers_size)
+        self.update_video_rect()
+        self.layout_changed.emit()
+
+    def _on_video_width_changed(self) -> None:
+        share = self.video_splitter.width_share
+        if share is None:
+            self.part_shares.pop(PART_SHARE_VIDEO_WIDTH, None)
+        else:
+            self.part_shares[PART_SHARE_VIDEO_WIDTH] = share
         self.update_video_rect()
         self.layout_changed.emit()
 
@@ -503,13 +524,12 @@ class Stage(QWidget):
         self.update_video_rect()
         self.layout_changed.emit()
 
-    def _reset_video_split(self, _index: int) -> None:
-        """Double click on the handle under the video: back to the default proportion of the video and the work
-        area."""
-        self.part_shares.pop(PART_SHARE_VIDEO, None)
-        video, viewers = DEFAULT_SIZES[self.roll_mode][:2]
-        self.video_splitter.reset_sizes((video / (video + viewers), viewers / (video + viewers)),
-                                        SPLIT_REFERENCE_HEIGHT)
+    def _reset_work_split(self, _index: int) -> None:
+        """Double click on the handle under the top row: back to the default proportion of the row and the
+        viewers."""
+        self.part_shares.pop(PART_SHARE_TOP_ROW, None)
+        top, viewers = DEFAULT_SIZES[self.roll_mode][:2]
+        self.work_splitter.reset_sizes((top / (top + viewers), viewers / (top + viewers)), SPLIT_REFERENCE_HEIGHT)
         self.update_video_rect()
         self.layout_changed.emit()
 
@@ -589,12 +609,13 @@ class Stage(QWidget):
         self.video_frame.floating_keyboard = self.floating_keyboard if floating else None
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
         self.piano_parts_options.sync(self.visible_parts)
+        self.video_splitter.fit_sizes()
         self.update_video_rect()
 
     def _apply_restore_buttons_visibility(self) -> None:
         """The show-again strips: only out of full screen and only for what was closed (the video of a work without
         video is not offered; without any viewer, the strip opens the Viewer menu). The video strip goes above the
-        video panel, where the work view places it."""
+        top row, where the work view places it."""
         can_restore = not self.is_fullscreen
         self.restore_buttons["video"].setVisible(
             can_restore and not self.visible_parts["video"] and not self.is_video_collapsed)
@@ -617,11 +638,16 @@ class Stage(QWidget):
         self.selection_bar.raise_()
 
     def update_video_rect(self) -> None:
-        """Tells each visualization where the video shows, in its own coordinates (same x as the splitter)."""
+        """Tells each visualization where the video shows, in its own coordinates (the x of the stage: the video is
+        beside the multitrack, so the keyboard aligned with it sits under the video, not under the stage's left edge;
+        in full screen the video and the stage share the same x)."""
         frame_width, frame_height = self.frame_size
         if self.is_part_shown("video"):
             rect = fit_video_rect(self.video_frame.width(), self.video_frame.height(), frame_width, frame_height)
-            shared = VideoRect(rect.x, 0.0, rect.width, 0.0)
+            offset = 0
+            if not self.is_fullscreen:
+                offset = self.video_frame.mapTo(self.work_splitter, QPoint(0, 0)).x() - self.x()
+            shared = VideoRect(offset + rect.x, 0.0, rect.width, 0.0)
         else:
             rect, shared = None, None
         for widget in (self.keyboard, self.falling):

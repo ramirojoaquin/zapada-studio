@@ -177,7 +177,7 @@ def test_the_timeline_repaints_only_if_the_playhead_changes_pixel(qtbot, monkeyp
 def test_the_video_closes_with_its_button(qtbot):
     from zapada.app.work.stage import Stage
     stage = Stage(video_stand_in(), PlaybackClock())
-    panel = stage.video_splitter
+    panel = stage.work_splitter
     panel.addWidget(stage)
     qtbot.addWidget(panel)
     panel.show()

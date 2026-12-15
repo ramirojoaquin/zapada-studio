@@ -45,14 +45,18 @@ DEFAULT_SPLIT_SIZES = (1, 1)
 # Heights remembered in the app settings per roll mode: video, viewers and, within the piano viewer, the two parts in
 # the mode's order (scroll: keyboard and notes; falling: notes and keyboard).
 STAGE_SIZE_COUNT = 4
-# Resizable boundaries remembered per work (`stage.part_shares`): the video against the viewers and, inside a viewer,
-# the boundary between its parts, each one as the share the part named below takes of the length it divides. Absent
-# means the default proportion. `video`: the video of the height of video and viewers; `piano`: the keyboard of the
+# Resizable boundaries remembered per work (`stage.part_shares`): the top row (multitrack and video) against the
+# viewers, the video in the top row and, inside a viewer, the boundary between its parts, each one as the share the part
+# named below takes of the length it divides. Absent means the default proportion. `top-row`: the row of the height of
+# row and viewers; `video-width`: the video of the width of the row; `piano`: the keyboard of the
 # height of the piano viewer; `voice`: the roll of the width of the roll and the karaoke; `<viewer>`: in the string and
 # fingering viewers the lane of the viewer's height in Scroll; `<viewer>:falling`: the roll on top of the string and
 # fingering viewers, or the kit of the drums, of the height in Falling; `drum-kit:kit-width`: the kit drawing of the
 # width in the lanes.
-PART_SHARE_VIDEO = "video"
+PART_SHARE_TOP_ROW = "top-row"
+PART_SHARE_VIDEO_WIDTH = "video-width"
+# The boundary of the video above the work area (before the video went beside the multitrack): read and dropped.
+LEGACY_PART_SHARE_VIDEO = "video"
 FALLING_PART_SUFFIX = ":falling"
 DRUM_KIT_WIDTH_SHARE = "drum-kit:kit-width"
 MIN_PART_SHARE, MAX_PART_SHARE = 0.05, 0.95
@@ -67,8 +71,8 @@ CAPO_VIEWERS = ("guitar", "ukulele")  # the viewers that use the work's capo
 MAX_POSITION = 12
 
 
-PART_SHARE_KEYS = (PART_SHARE_VIDEO, *VIEWERS, *(viewer + FALLING_PART_SUFFIX for viewer in VIEWERS),
-                   DRUM_KIT_WIDTH_SHARE)
+PART_SHARE_KEYS = (PART_SHARE_TOP_ROW, PART_SHARE_VIDEO_WIDTH, *VIEWERS,
+                   *(viewer + FALLING_PART_SUFFIX for viewer in VIEWERS), DRUM_KIT_WIDTH_SHARE)
 
 
 class ViewStateError(CodedError):
@@ -269,6 +273,8 @@ def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]
 
 def _parse_part_shares(raw: object) -> dict[str, float]:
     """`stage.part_shares`: boundary -> share, a number from 0.05 to 0.95 of a known boundary."""
+    if isinstance(raw, dict):
+        raw = {key: share for key, share in raw.items() if key != LEGACY_PART_SHARE_VIDEO}
     if not isinstance(raw, dict) or not all(
             key in PART_SHARE_KEYS and isinstance(share, (int, float)) and not isinstance(share, bool)
             and MIN_PART_SHARE <= share <= MAX_PART_SHARE for key, share in raw.items()):

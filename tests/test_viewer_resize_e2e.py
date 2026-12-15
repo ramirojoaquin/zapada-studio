@@ -1,7 +1,7 @@
-"""Resizing the stage with real mouse drags on the whole window: the handle under the video, the one between 2
-viewers, the ones inside a viewer (the piano's keyboard and notes, the guitar's fingerboard and lane, the drum kit,
-the voice's roll and karaoke), what each one saves in view.json, what comes back on reopening the work and the double
-click that returns to the default proportion.
+"""Resizing the stage with real mouse drags on the whole window: the handle under the top row, the one beside the
+video, the one between 2 viewers, the ones inside a viewer (the piano's keyboard and notes, the guitar's fingerboard
+and lane, the drum kit, the voice's roll and karaoke), what each one saves in view.json, what comes back on reopening
+the work and the double click that returns to the default proportion.
 
 It uses the window, the synthetic band work and the clicks of test_stage_e2e (double player, no audio or models)."""
 from __future__ import annotations
@@ -70,23 +70,50 @@ def keyboard_share(stage) -> float:
     return sizes["keyboard"] / (sizes["keyboard"] + sizes["roll"])
 
 
-def test_the_handle_under_the_video_moves_it_and_a_double_click_resets_it(qtbot, window, tmp_path):
-    root, _view, stage = open_tall_stage(qtbot, window, tmp_path)
-    stage.set_video_collapsed(False)
+def show_video_beside(qtbot, window, tmp_path):
+    """The synthetic band work has no video: its panel is shown as a video work would (the strip then gives the top
+    row the height the person chose)."""
+    root, view, stage = open_tall_stage(qtbot, window, tmp_path)
+    view.has_video = True
+    view._apply_work_layout()
     QApplication.processEvents()
-    video, _viewers = stage.video_splitter.sizes()
-    assert video > 0 and stage.video_splitter.handle(1).cursor().shape() == Qt.CursorShape.SplitVCursor
-    drag(stage.video_splitter.handle(1), QPoint(0, 70))
-    moved_video, moved_viewers = stage.video_splitter.sizes()
-    assert moved_video > video + 40
-    share = saved_shares(qtbot, root, "video")["video"]
-    assert share == pytest.approx(moved_video / (moved_video + moved_viewers), abs=0.005)
-    double_click(stage.video_splitter.handle(1))
-    default_video, default_viewers = DEFAULT_SIZES["scroll"][:2]
-    reset_video, reset_viewers = stage.video_splitter.sizes()
-    assert reset_video / (reset_video + reset_viewers) == pytest.approx(
-        default_video / (default_video + default_viewers), abs=0.01)
-    assert "video" not in saved_shares(qtbot, root, "video", is_present=False)
+    assert stage.video_splitter.is_beside()
+    return root, stage
+
+
+def test_the_handle_under_the_top_row_moves_it_and_a_double_click_resets_it(qtbot, window, tmp_path):
+    root, stage = show_video_beside(qtbot, window, tmp_path)
+    handle = stage.work_splitter.handle(1)
+    top, _viewers = stage.work_splitter.sizes()
+    assert top > 0 and handle.cursor().shape() == Qt.CursorShape.SplitVCursor
+    drag(handle, QPoint(0, 70))
+    moved_top, moved_viewers = stage.work_splitter.sizes()
+    assert moved_top > top + 40
+    share = saved_shares(qtbot, root, "top-row")["top-row"]
+    assert share == pytest.approx(moved_top / (moved_top + moved_viewers), abs=0.005)
+    double_click(handle)
+    default_top, default_viewers = DEFAULT_SIZES["scroll"][:2]
+    reset_top, reset_viewers = stage.work_splitter.sizes()
+    assert reset_top / (reset_top + reset_viewers) == pytest.approx(
+        default_top / (default_top + default_viewers), abs=0.01)
+    assert "top-row" not in saved_shares(qtbot, root, "top-row", is_present=False)
+
+
+def test_the_handle_between_the_multitrack_and_the_video_moves_it_and_a_double_click_resets_it(
+        qtbot, window, tmp_path):
+    root, stage = show_video_beside(qtbot, window, tmp_path)
+    row = stage.video_splitter
+    handle = row.handle(1)
+    video = row.sizes()[1]
+    assert video > 0 and handle.cursor().shape() == Qt.CursorShape.SplitHCursor
+    drag(handle, QPoint(60, 0))
+    moved_lead, moved_video = row.sizes()
+    assert moved_video < video - 30
+    share = saved_shares(qtbot, root, "video-width")["video-width"]
+    assert share == pytest.approx(moved_video / (moved_lead + moved_video), abs=0.005)
+    double_click(handle)
+    assert row.sizes()[1] == video
+    assert "video-width" not in saved_shares(qtbot, root, "video-width", is_present=False)
 
 
 def test_the_handle_between_2_viewers_moves_them_and_a_double_click_evens_them(qtbot, window, tmp_path):

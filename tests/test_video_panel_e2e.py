@@ -1,5 +1,5 @@
-"""Video panel with real clicks: it sits above the multitrack and the viewers, the Video button of the header hides and
-shows it and view.json keeps it per work. Full screen from the multitrack shows the video alone; from a viewer, the
+"""Video panel with real clicks: it sits beside the multitrack, over the viewers; the Video button of the header hides
+and shows it and view.json keeps it per work. Full screen from the multitrack shows the video alone; from a viewer, the
 viewer goes over the video and the bar of full screen (viewer on or off, Part, Viewer, View as and the floating
 keyboard) acts on it. mpv keeps 1 player and the video widget never moves, so its time stays with the mixer clock after
 each move. mpv runs without audio or video output; the render context of the video is simulated as in
@@ -118,8 +118,9 @@ def test_the_video_button_hides_and_shows_the_panel_with_the_multitrack_and_with
     panel = video_panel(window)
     assert view.multitrack.view.isVisible() and not view.stage.isVisible()
     assert panel.isVisible()
-    panel_bottom = panel.mapTo(view, QPoint(0, panel.height())).y()
-    assert panel_bottom <= view.multitrack.view.mapTo(view, QPoint(0, 0)).y()
+    lanes_right = view.multitrack.view.mapTo(view, QPoint(view.multitrack.view.width(), 0)).x()
+    assert panel.mapTo(view, QPoint(0, 0)).x() >= lanes_right
+    assert panel.mapTo(view, QPoint(0, 0)).y() == view.multitrack.view.mapTo(view, QPoint(0, 0)).y()
     click(video_button(window))
     qtbot.waitUntil(lambda: not panel.isVisible(), timeout=3000)
     assert view.multitrack.view.isVisible()
@@ -128,9 +129,13 @@ def test_the_video_button_hides_and_shows_the_panel_with_the_multitrack_and_with
     open_guitar(qtbot, window)
     assert panel.isVisible() and view.stage.has_shown_viewer()
     assert panel.mapTo(view, QPoint(0, panel.height())).y() <= view.stage.mapTo(view, QPoint(0, 0)).y()
+    assert view.stage.width() == view.work_area.width()
     click(video_button(window))
     qtbot.waitUntil(lambda: not panel.isVisible(), timeout=3000)
     assert view.stage.isVisible()
+    row = view.video_splitter
+    row_bottom = row.mapTo(view, QPoint(0, row.height())).y()
+    qtbot.waitUntil(lambda: view.stage.mapTo(view, QPoint(0, 0)).y() - row_bottom <= view.work_area.handleWidth() + 1)
     assert saved_view(video_work).panels["video"] is False
     click(video_button(window))
     qtbot.waitUntil(panel.isVisible, timeout=3000)
@@ -141,43 +146,122 @@ def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(q
     open_work(qtbot, window, video_work)
     view = window.work_view
     splitter = view.stage.video_splitter
+    assert splitter.is_beside()
     handle = splitter.handle(1)
     start = handle.rect().center()
     QTest.mousePress(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
-    QTest.mouseMove(handle, start + QPoint(0, -80))
-    QTest.mouseRelease(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(0, -80))
-    qtbot.waitUntil(lambda: "video" in saved_view(video_work).part_shares, timeout=3000)
-    share = saved_view(video_work).part_shares["video"]
+    QTest.mouseMove(handle, start + QPoint(120, 0))
+    QTest.mouseRelease(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(120, 0))
+    qtbot.waitUntil(lambda: "video-width" in saved_view(video_work).part_shares, timeout=3000)
+    share = saved_view(video_work).part_shares["video-width"]
     assert 0.05 <= share <= 0.95
     sizes = splitter.sizes()
-    assert share == pytest.approx(sizes[0] / sum(sizes), abs=0.01)
+    assert share == pytest.approx(sizes[1] / sum(sizes), abs=0.01)
     click(video_button(window))
     qtbot.waitUntil(lambda: not video_panel(window).isVisible(), timeout=3000)
+    qtbot.waitUntil(lambda: view.multitrack.view.width() == splitter.width(), timeout=3000)
     window.show_library()
     open_work(qtbot, window, video_work)
     assert not video_panel(window).isVisible()
-    assert saved_view(video_work).part_shares["video"] == share
+    assert saved_view(video_work).part_shares["video-width"] == share
     click(video_button(window))
     qtbot.waitUntil(video_panel(window).isVisible, timeout=3000)
     QApplication.processEvents()
     sizes = splitter.sizes()
-    assert sizes[0] / sum(sizes) == pytest.approx(share, abs=0.02)
+    assert sizes[1] / sum(sizes) == pytest.approx(share, abs=0.02)
 
 
-def test_without_a_saved_share_the_video_takes_at_most_40_percent_and_a_saved_share_wins(
+def test_the_video_width_follows_its_ratio_and_a_double_click_on_the_handle_goes_back_to_it(
         qtbot, window, video_work):
-    """A layout saved by an older run (the video over half of the height) no longer leaves the multitrack few lanes."""
+    open_work(qtbot, window, video_work)
+    splitter = window.work_view.stage.video_splitter
+    video_width = splitter.sizes()[1]
+    assert video_width <= splitter.width() // 2
+    handle = splitter.handle(1)
+    start = handle.rect().center()
+    QTest.mousePress(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(handle, start + QPoint(100, 0))
+    QTest.mouseRelease(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(100, 0))
+    qtbot.waitUntil(lambda: splitter.sizes()[1] < video_width - 50, timeout=3000)
+    QTest.mouseDClick(handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, handle.rect().center())
+    qtbot.waitUntil(lambda: splitter.sizes()[1] == video_width, timeout=3000)
+    assert "video-width" not in saved_view(video_work).part_shares
+
+
+def test_a_narrow_window_stacks_the_video_above_the_multitrack(qtbot, window, video_work):
+    window.resize(900, 900)
+    open_work(qtbot, window, video_work)
+    view = window.work_view
+    splitter = view.stage.video_splitter
+    assert not splitter.is_beside()
+    panel = video_panel(window)
+    assert panel.mapTo(view, QPoint(0, panel.height())).y() <= view.multitrack.view.mapTo(view, QPoint(0, 0)).y() + 1
+    assert panel.width() == view.multitrack.view.width()
+    window.resize(1600, 1000)
+    qtbot.waitUntil(splitter.is_beside, timeout=3000)
+
+
+def test_without_a_saved_share_the_row_takes_at_most_40_percent_and_a_saved_share_wins(
+        qtbot, window, video_work):
+    """A layout saved by an older run (the top row over half of the height) no longer leaves the viewers little."""
     view = window.work_view
     view.settings.set_splitter_sizes(view.stage.roll_mode, [700, 300, 104, 300])
     open_work(qtbot, window, video_work)
-    sizes = view.stage.video_splitter.sizes()
+    open_guitar(qtbot, window)
+    sizes = view.work_area.sizes()
     assert sizes[0] / sum(sizes) == pytest.approx(0.4, abs=0.02)
     window.show_library()
     view_file = video_work / "Transcription" / VIEW_FILE_NAME
-    write_view_file(view_file, replace(read_view_file(view_file), part_shares={"video": 0.7}))
+    write_view_file(view_file, replace(read_view_file(view_file), part_shares={"top-row": 0.7}))
     open_work(qtbot, window, video_work)
-    sizes = view.stage.video_splitter.sizes()
+    open_guitar(qtbot, window)
+    sizes = view.work_area.sizes()
     assert sizes[0] / sum(sizes) == pytest.approx(0.7, abs=0.02)
+
+
+def test_the_sizes_of_the_row_and_the_viewer_survive_hiding_the_video_closing_the_viewer_and_reopening(
+        qtbot, window, video_work):
+    open_work(qtbot, window, video_work)
+    view = window.work_view
+    row = view.video_splitter
+    open_guitar(qtbot, window)
+    QApplication.processEvents()
+    with_viewer = view.work_area.sizes()
+    assert with_viewer[0] > 0 and with_viewer[1] > 0 and view.stage.width() == view.work_area.width()
+    video_handle = row.handle(1)
+    start = video_handle.rect().center()
+    QTest.mousePress(video_handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(video_handle, start + QPoint(-90, 0))
+    QTest.mouseRelease(video_handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(-90, 0))
+    row_handle = view.work_area.handle(1)
+    start = row_handle.rect().center()
+    QTest.mousePress(row_handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    QTest.mouseMove(row_handle, start + QPoint(0, 60))
+    QTest.mouseRelease(row_handle, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start + QPoint(0, 60))
+    qtbot.waitUntil(lambda: {"video-width", "top-row"} <= set(saved_view(video_work).part_shares), timeout=3000)
+    shares = saved_view(video_work).part_shares
+    video_share = row.sizes()[1] / sum(row.sizes())
+    top_share = view.work_area.sizes()[0] / sum(view.work_area.sizes())
+    assert shares["video-width"] == pytest.approx(video_share, abs=0.01)
+    assert shares["top-row"] == pytest.approx(top_share, abs=0.01)
+    click(video_button(window))
+    qtbot.waitUntil(lambda: not video_panel(window).isVisible(), timeout=3000)
+    assert view.stage.isVisible() and view.multitrack.view.isVisible()
+    click(video_button(window))
+    qtbot.waitUntil(video_panel(window).isVisible, timeout=3000)
+    QApplication.processEvents()
+    assert row.sizes()[1] / sum(row.sizes()) == pytest.approx(video_share, abs=0.02)
+    view.show_all_parts()
+    qtbot.waitUntil(lambda: not view.stage.isVisible(), timeout=3000)
+    qtbot.waitUntil(lambda: row.height() == view.work_area.height(), timeout=3000)
+    assert view.multitrack.view.height() == row.height()
+    window.show_library()
+    open_work(qtbot, window, video_work)
+    open_guitar(qtbot, window)
+    QApplication.processEvents()
+    assert row.sizes()[1] / sum(row.sizes()) == pytest.approx(video_share, abs=0.02)
+    sizes = view.work_area.sizes()
+    assert sizes[0] / sum(sizes) == pytest.approx(top_share, abs=0.02)
 
 
 def test_a_work_without_video_shows_no_panel(qtbot, window, audio_work):
@@ -200,7 +284,7 @@ def test_full_screen_from_the_multitrack_shows_the_video_alone(qtbot, window, vi
     enter_fullscreen(qtbot, window)
     panel = video_panel(window)
     assert panel.isVisible()
-    assert not view.multitrack.view.isVisible() and not view.work_area.isVisible()
+    assert not view.multitrack.view.isVisible() and view.work_area.isVisible()
     assert not view.stage.isVisible() and panel.overlay_stage is None
     assert not view.sidebar.isVisible()
     assert view.fullscreen_controls.isVisible() and view.transport.parent() is view.fullscreen_controls
@@ -220,7 +304,7 @@ def test_full_screen_from_a_viewer_puts_the_viewer_over_the_video(qtbot, window,
     panel = video_panel(window)
     assert is_over_video(window)
     assert view.fullscreen_bar.overlay_button.isChecked()
-    assert not view.work_area.isVisible() and not view.multitrack.view.isVisible()
+    assert not view.multitrack.view.isVisible()
     stage_top = view.stage.geometry().top()
     assert stage_top > panel.height() // 2
     leave_fullscreen(qtbot, window)
