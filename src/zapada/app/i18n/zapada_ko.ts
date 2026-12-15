@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Transcribing the piano</source>
         <translation>피아노 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Computing the spectrogram of a track</source>
         <translation>트랙의 스펙트로그램 계산 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Generating the score</source>
         <translation>악보 생성 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Importing the score</source>
         <translation>악보 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Transcribing the lyrics</source>
         <translation>가사 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Optimizing the mix</source>
         <translation>믹스 최적화 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="71"/>
         <source>Downloading</source>
         <translation>다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>General separation</source>
         <translation>전체 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Recognizing the instruments</source>
         <translation>악기 인식 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>믹스의 스펙트로그램 계산 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>트랙의 스펙트로그램 계산 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Working out the chords</source>
         <translation>코드 분석 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Finding verses and choruses</source>
         <translation>벌스와 후렴 찾는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Finding the beat</source>
         <translation>박자 찾는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Fine separation of the vocals</source>
         <translation>보컬 정밀 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Fine separation of the drums</source>
         <translation>드럼 정밀 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Fine separation of the rest</source>
         <translation>나머지 정밀 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Transcribing the notes</source>
         <translation>음표 채보 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Exporting the video</source>
         <translation>비디오 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Exporting the audio</source>
         <translation>오디오 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Exporting the work</source>
         <translation>작품 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Exporting the score</source>
         <translation>악보 내보내는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Installing the AI engine</source>
         <translation>AI 엔진 설치 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Installing a program</source>
         <translation>프로그램 설치 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Downloading instrument sounds</source>
         <translation>악기 소리 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="281"/>
+        <location filename="../tasks/step_labels.py" line="282"/>
         <source>Transcribing {part}</source>
         <translation>{part} 채보 중</translation>
     </message>
@@ -2184,222 +2184,222 @@
         <translation>MIDI 파일</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <source>E with the right little finger</source>
         <translation>오른손 새끼손가락 E</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="349"/>
         <source>F with the left little finger</source>
         <translation>왼손 새끼손가락 F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="345"/>
+        <location filename="../ui/data_names.py" line="350"/>
         <source>Forked Eb</source>
         <translation>포크 Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="346"/>
+        <location filename="../ui/data_names.py" line="351"/>
         <source>Throat Bb with side keys</source>
         <translation>사이드 키를 쓰는 스로트 Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="347"/>
+        <location filename="../ui/data_names.py" line="352"/>
         <source>Bb one and one</source>
         <translation>원 앤 원 Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="348"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>Lever Bb</source>
         <translation>레버 Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>Left Eb</source>
         <translation>왼손 Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="355"/>
         <source>Forked F</source>
         <translation>포크 F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="351"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Left F</source>
         <translation>왼손 F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Side Bb</source>
         <translation>사이드 Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="358"/>
         <source>Side C</source>
         <translation>사이드 C</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="354"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>낮은 Eb 키는 모델에 따라 오른손 엄지나 새끼손가락으로 누릅니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="356"/>
+        <location filename="../ui/data_names.py" line="361"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>왼손 엄지의 어떤 저음 키를 함께 누르는지는 바순마다 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="357"/>
+        <location filename="../ui/data_names.py" line="362"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>C# 키를 어떤 손가락으로 누르는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="358"/>
+        <location filename="../ui/data_names.py" line="363"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Eb 키를 어떤 손가락으로 누르는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="359"/>
+        <location filename="../ui/data_names.py" line="364"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>키와 손가락은 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="360"/>
+        <location filename="../ui/data_names.py" line="365"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>왼손은 열고 오른손은 막음, 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="361"/>
+        <location filename="../ui/data_names.py" line="366"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>높은 A 키는 어택 때 누릅니다. 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="362"/>
+        <location filename="../ui/data_names.py" line="367"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>어택 때 키를 더하는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="363"/>
+        <location filename="../ui/data_names.py" line="368"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>어택 때의 키는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="364"/>
+        <location filename="../ui/data_names.py" line="369"/>
         <source>Still to be confirmed.</source>
         <translation>아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="365"/>
+        <location filename="../ui/data_names.py" line="370"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>모든 뵘식 클라리넷에 왼손 새끼손가락용 F/C 키가 있는 것은 아닙니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="366"/>
+        <location filename="../ui/data_names.py" line="371"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>오른손 가운뎃손가락 포크. 일부 운지표는 사이드 키를 제시합니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="367"/>
+        <location filename="../ui/data_names.py" line="372"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>C#/G# 키의 위치는 모델마다 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="368"/>
+        <location filename="../ui/data_names.py" line="373"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>어떤 사이드 키를 더하는지는 유파에 따라 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="369"/>
+        <location filename="../ui/data_names.py" line="374"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>일부 운지표는 다른 왼손 조합을 제시합니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="370"/>
+        <location filename="../ui/data_names.py" line="375"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>새끼손가락은 플루트에 따라 낮은 C나 C#으로 갑니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="371"/>
+        <location filename="../ui/data_names.py" line="376"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>음역 최상단의 운지, 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="372"/>
+        <location filename="../ui/data_names.py" line="377"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>포크 F: F 공명 키가 있으면 오른손 Eb가 필요 없습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="373"/>
+        <location filename="../ui/data_names.py" line="378"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>왼손 F: 오른손의 어떤 손가락을 내리는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="374"/>
+        <location filename="../ui/data_names.py" line="379"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>오른손 약지인지 오른손 가운뎃손가락인지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="376"/>
+        <location filename="../ui/data_names.py" line="381"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>일부 오보에는 별도의 Bb 키가 있습니다. 일반적인 운지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="377"/>
+        <location filename="../ui/data_names.py" line="382"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>왼손의 어떤 손가락을 내리는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="378"/>
+        <location filename="../ui/data_names.py" line="383"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>아직 확인되지 않았습니다. 여러 오보에가 공명 키를 더합니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="379"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>피콜로의 B6: C 풋 조인트가 없으면 새끼손가락은 Eb에 둡니다. 고음 운지는 모델마다 다릅니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>포크로도 연주합니다(왼손 엄지, 가운뎃손가락, 약지).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>많은 케나 연주자는 G4 운지로 더 세게 붑니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="388"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>고음역(G4의 네 번째 배음), 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="384"/>
+        <location filename="../ui/data_names.py" line="389"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>고음역(G#4의 네 번째 배음), 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="385"/>
+        <location filename="../ui/data_names.py" line="390"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>고음역(A4의 네 번째 배음), 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="386"/>
+        <location filename="../ui/data_names.py" line="391"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>일부 운지표는 음정을 맞추려고 오른손 검지와 가운뎃손가락을 더합니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="387"/>
+        <location filename="../ui/data_names.py" line="392"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>오른손 새끼손가락을 더하는지는 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="388"/>
+        <location filename="../ui/data_names.py" line="393"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>고음 포크 운지, 아직 확인되지 않았습니다.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="389"/>
+        <location filename="../ui/data_names.py" line="394"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>일부 모델은 사이드 E도 필요합니다. 많은 소프라노에는 높은 F# 키가 없습니다.</translation>
     </message>
@@ -4366,7 +4366,7 @@
     </message>
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="57"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="861"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="901"/>
         <source>Bass</source>
         <translation>베이스</translation>
     </message>
@@ -4376,236 +4376,236 @@
         <translation>코드</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="160"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="163"/>
         <source>Written {note}</source>
         <translation>기보음 {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="162"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="165"/>
         <source>Concert {note}</source>
         <translation>실음 {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="168"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="171"/>
         <source>Octave shift {octaves:+d}</source>
         <translation>옥타브 이동 {octaves:+d}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="181"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="184"/>
         <source>Not in the fingering table: no fingering shown</source>
         <translation>운지표에 없음: 운지를 표시하지 않습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="184"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>Register {register}</source>
         <translation>음역 {register}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="189"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="192"/>
         <source>In doubt: {reason}</source>
         <translation>불확실: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="198"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="201"/>
         <source>No valve or slide gives this note</source>
         <translation>이 음을 내는 밸브나 슬라이드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="203"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="206"/>
         <source>Harmonica in {key}</source>
         <translation>{key} 하모니카</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="206"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="209"/>
         <source>No hole gives this note in this key</source>
         <translation>이 조에서는 이 음을 내는 구멍이 없습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="190"/>
         <source>(%n alternates)</source>
         <translation>
             <numerusform>(대체 %n개)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="211"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="807"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="848"/>
         <source>System {system}, %n rows</source>
         <translation>
             <numerusform>{system}식, %n열</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="217"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="220"/>
         <source>Opening the bellows</source>
         <translation>벨로즈 열기</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="218"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="221"/>
         <source>Closing the bellows</source>
         <translation>벨로즈 닫기</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="226"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="229"/>
         <source>Left hand {buttons}</source>
         <translation>왼손 {buttons}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="253"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="256"/>
         <source>Next: {instrument}</source>
         <translation>다음: {instrument}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="267"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
         <source>Row {row}, button {number}</source>
         <translation>{row}열, 버튼 {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
         <source>(also row {row})</source>
         <translation>({row}열도 가능)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="279"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="282"/>
         <source>Position {position}</source>
         <translation>{position}번 포지션</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="287"/>
         <source>Trigger, valves {valves}</source>
         <translation>트리거, 밸브 {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="285"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
         <source>Trigger, open</source>
         <translation>트리거, 개방</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="287"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="290"/>
         <source>Valves {valves}</source>
         <translation>밸브 {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
         <source>Open</source>
         <translation>개방</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="294"/>
         <source>(also {options})</source>
         <translation>(또는 {options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="296"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="633"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="636"/>
         <source>Blow</source>
         <translation>불기</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="296"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="634"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="637"/>
         <source>Draw</source>
         <translation>들이마시기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="302"/>
         <source>bend %n semitones</source>
         <translation>
             <numerusform>%n반음 벤딩</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="301"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="304"/>
         <source>slide in</source>
         <translation>슬라이드 인</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="642"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="645"/>
         <source>Slide</source>
         <translation>슬라이드</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="702"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
         <source>Left hand</source>
         <translation>왼손</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="703"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="741"/>
         <source>Right hand</source>
         <translation>오른손</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="755"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="795"/>
         <source>Opening</source>
         <translation>열기</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="755"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="795"/>
         <source>Closing</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="860"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="900"/>
         <source>Counterbass</source>
         <translation>카운터베이스</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="862"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="902"/>
         <source>Major</source>
         <translation>메이저</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="863"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="903"/>
         <source>Minor</source>
         <translation>마이너</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="864"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="904"/>
         <source>7th</source>
         <translation>7</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="865"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="905"/>
         <source>Dim.</source>
         <translation>감</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="871"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="911"/>
         <source>Counterbass {note} (column {root})</source>
         <translation>카운터베이스 {note}({root} 열)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="872"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="912"/>
         <source>Bass {root}</source>
         <translation>베이스 {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="873"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="913"/>
         <source>Major chord {root}</source>
         <translation>메이저 코드 {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="874"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="914"/>
         <source>Minor chord {root}</source>
         <translation>마이너 코드 {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="875"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="915"/>
         <source>7th chord {root}</source>
         <translation>세븐스 코드 {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="876"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="916"/>
         <source>Diminished chord {root}</source>
         <translation>감화음 {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="965"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="1005"/>
         <source>Right hand: treble keyboard</source>
         <translation>오른손: 고음 건반</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="967"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="1007"/>
         <source>Left hand: Stradella bass</source>
         <translation>왼손: 스트라델라 베이스</translation>
     </message>
@@ -4843,22 +4843,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Download</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Read the file</source>
         <translation>파일 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Read the score</source>
         <translation>악보 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Prepare the video</source>
         <translation>동영상 준비</translation>
     </message>
@@ -5078,118 +5078,118 @@
         <translation>파트 채보: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="318"/>
+        <location filename="../tasks/step_labels.py" line="322"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} ({passes}회 중 {pass_number}회차)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="339"/>
+        <location filename="../tasks/step_labels.py" line="345"/>
         <source>Lyrics alignment ({language})</source>
         <translation>가사 정렬 ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="363"/>
+        <location filename="../tasks/step_labels.py" line="369"/>
         <source>drum hits</source>
         <translation>드럼 타격</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="403"/>
+        <location filename="../tasks/step_labels.py" line="409"/>
         <source>Downloading {amount}</source>
         <translation>{amount} 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="414"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} / {total} {unit} 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="433"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Frame {done} of {total}</source>
         <translation>프레임 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="433"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Frame {done}</source>
         <translation>프레임 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Segment {done} of {total}</source>
         <translation>구간 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="435"/>
+        <location filename="../tasks/step_labels.py" line="441"/>
         <source>Segment {done}</source>
         <translation>구간 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Block {done} of {total}</source>
         <translation>블록 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Block {done}</source>
         <translation>블록 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Tile {done} of {total}</source>
         <translation>타일 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Tile {done}</source>
         <translation>타일 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Sheet {done} of {total}</source>
         <translation>악보 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Sheet {done}</source>
         <translation>악보 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Track {done} of {total}</source>
         <translation>트랙 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Track {done}</source>
         <translation>트랙 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>{rate} fps</source>
         <translation>{rate}fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="457"/>
         <source>on GPU</source>
         <translation>GPU 사용</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="453"/>
+        <location filename="../tasks/step_labels.py" line="459"/>
         <source>on CPU (slower)</source>
         <translation>CPU 사용 (더 느림)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="461"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>almost done</source>
         <translation>거의 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="462"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>{time} left</source>
         <translation>{time} 남음</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
-        <location filename="../tasks/step_labels.py" line="343"/>
+        <location filename="../tasks/step_labels.py" line="349"/>
         <source>Instrument sounds</source>
         <translation>악기 소리</translation>
     </message>
@@ -7912,132 +7912,132 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Transcribe the separated piano</source>
         <translation>분리된 피아노 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of a track</source>
         <translation>트랙의 스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Import score</source>
         <translation>악보 가져오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Transcribe the lyrics</source>
         <translation>가사 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Optimize the mix</source>
         <translation>믹스 최적화</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="19"/>
+        <location filename="../tasks/step_labels.py" line="20"/>
         <source>Download</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>General separation</source>
         <translation>전체 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>Recognize the instruments</source>
         <translation>악기 인식</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Spectrogram of the mix</source>
         <translation>믹스의 스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Spectrograms of the tracks</source>
         <translation>트랙의 스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Work out the chords</source>
         <translation>코드 분석</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Find verses and choruses</source>
         <translation>벌스와 후렴 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Find the beat</source>
         <translation>박자 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Score</source>
         <translation>악보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Fine separation: vocals</source>
         <translation>정밀 분리: 보컬</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Fine separation: drums</source>
         <translation>정밀 분리: 드럼</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Fine separation: the rest</source>
         <translation>정밀 분리: 나머지</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Transcribe a part</source>
         <translation>파트 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Transcribe the notes</source>
         <translation>음표 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Export video</source>
         <translation>비디오 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export audio</source>
         <translation>오디오 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Export the work</source>
         <translation>작품 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Export the score</source>
         <translation>악보 내보내기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Install the AI engine</source>
         <translation>AI 엔진 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Install a program</source>
         <translation>프로그램 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Download instrument sounds</source>
         <translation>악기 소리 다운로드</translation>
     </message>
@@ -8050,27 +8050,27 @@
         <translation>이전 결과를 {path}에 복사했습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Complete missing steps</source>
         <translation>누락된 단계 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Reprocess steps</source>
         <translation>단계 다시 처리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Import work</source>
         <translation>작품 가져오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Separate instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Generate score</source>
         <translation>악보 생성</translation>
     </message>
@@ -11206,77 +11206,77 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>The audio and video of the work</source>
         <translation>작품의 오디오와 동영상</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>So it plays smoothly at any speed</source>
         <translation>어떤 속도에서도 부드럽게 재생되도록</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>보컬, 드럼, 각 악기 그룹</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>What plays in each track</source>
         <translation>각 트랙에서 연주되는 내용</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>메인 보컬과 코러스를 따로</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Each piece of the kit in its own track</source>
         <translation>드럼 세트의 각 부분을 별도의 트랙으로</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>관악기, 건반, 아코디언 등을 각각 별도의 트랙으로</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>The frequencies of the whole song</source>
         <translation>곡 전체의 주파수</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>They appear as each track is separated</source>
         <translation>각 트랙이 분리되는 대로 나타납니다</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>메트로놈을 위한 템포와 마디</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>The chords of the whole song</source>
         <translation>곡 전체의 코드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>The parts of the song</source>
         <translation>곡의 구성</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>What each instrument plays</source>
         <translation>각 악기의 연주 내용</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Synchronized word by word</source>
         <translation>단어별로 동기화</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Made on demand, when you export or open it</source>
         <translation>내보내거나 열 때 필요에 따라 만들어집니다</translation>
     </message>
@@ -11284,22 +11284,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Prepare</source>
         <translation>준비</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Separate</source>
         <translation>분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Listen</source>
         <translation>듣기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Transcribe</source>
         <translation>채보</translation>
     </message>
@@ -11512,67 +11512,67 @@ Existing works are not moved.</source>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>현재 모델로 6개 악기를 분리합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Sorts the separated tracks and tells a drum kit from percussion.</source>
         <translation>분리된 트랙을 정리하고 드럼 세트와 타악기를 구분합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="54"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>메인 보컬과 코러스를 분리합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Splits the drum kit into its 6 pieces.</source>
         <translation>드럼 세트를 6개 부분으로 나눕니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Separates the other instruments into their own tracks.</source>
         <translation>나머지 악기를 각각의 트랙으로 분리합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>분리된 각 트랙의 스펙트로그램을 그립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>현재 해상도로 스펙트로그램을 그립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>곡의 박과 첫 박을 찾습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>가사를 단어와 음절 단위로 채보합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>각 트랙을 알맞은 엔진으로 채보합니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Builds the score draft from the notes.</source>
         <translation>음표로 악보 초안을 만듭니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>오디오에서 곡의 코드를 읽습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Finds the sections of the song.</source>
         <translation>곡의 구성을 찾습니다.</translation>
     </message>
@@ -11580,377 +11580,377 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Read the video information</source>
         <translation>비디오 정보 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the video</source>
         <translation>비디오 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Download the audio</source>
         <translation>오디오 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Merge video and audio</source>
         <translation>비디오와 오디오 합치기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Read the file</source>
         <translation>파일 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Copy the file into the work</source>
         <translation>파일을 작품에 복사</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Read the MIDI notes</source>
         <translation>MIDI 음표 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Write the work package</source>
         <translation>작품 패키지 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Render the MIDI to audio</source>
         <translation>MIDI를 오디오로 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Read the Spotify track</source>
         <translation>Spotify 트랙 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Find the song on YouTube</source>
         <translation>YouTube에서 곡 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Copy the video into the work</source>
         <translation>비디오를 작품에 복사</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Create the playback proxy</source>
         <translation>재생용 프록시 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Extract the audio</source>
         <translation>오디오 추출</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Make the thumbnail</source>
         <translation>썸네일 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Save the work file</source>
         <translation>작품 파일 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Load the model</source>
         <translation>모델 불러오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Read the audio</source>
         <translation>오디오 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Transcribe the notes</source>
         <translation>음표 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Save the notes</source>
         <translation>음표 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Save the MIDI</source>
         <translation>MIDI 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Save the score</source>
         <translation>악보 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Download the AI engine</source>
         <translation>AI 엔진 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Install the AI engine</source>
         <translation>AI 엔진 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Check the AI engine</source>
         <translation>AI 엔진 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Download the models and programs</source>
         <translation>모델과 프로그램 내려받기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Download the program</source>
         <translation>프로그램 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Install the program</source>
         <translation>프로그램 설치</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Download instrument sounds</source>
         <translation>악기 소리 다운로드</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Compute the spectrogram</source>
         <translation>스펙트로그램 계산</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Save the spectrogram tiles</source>
         <translation>스펙트로그램 타일 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Read the notes</source>
         <translation>음표 읽기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Build the tempo map</source>
         <translation>템포 맵 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Quantize the notes</source>
         <translation>음표 퀀타이즈</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Build the score</source>
         <translation>악보 만들기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Save the MusicXML</source>
         <translation>MusicXML 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>PDF 조판 (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Read the score (Audiveris)</source>
         <translation>악보 읽기 (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Extract the MusicXML</source>
         <translation>MusicXML 추출</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Repair the MusicXML</source>
         <translation>MusicXML 복구</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Convert the score to MusicXML</source>
         <translation>악보를 MusicXML로 변환</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Listen to the audio</source>
         <translation>오디오 듣기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Check the piano in a short excerpt</source>
         <translation>짧은 구간에서 피아노 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Decide the kind of work</source>
         <translation>작품 종류 결정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Check the graphics memory</source>
         <translation>그래픽 메모리 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Separate the instruments</source>
         <translation>악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Separate the lead and backing vocals</source>
         <translation>리드 보컬과 백킹 보컬 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Separate the drum kit</source>
         <translation>드럼 세트 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Save the stems</source>
         <translation>스템 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Download the model (first time only)</source>
         <translation>모델 다운로드 (처음에만)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>&quot;기타&quot; 안의 악기 분리</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Sort and save the found instruments</source>
         <translation>찾은 악기를 분류하고 저장</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Measure each track against the mix</source>
         <translation>믹스 대비 각 트랙 측정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>드럼 세트와 오케스트라 타악기 구별</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Load the lyrics models</source>
         <translation>가사 모델 불러오기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Transcribe the vocals</source>
         <translation>보컬 채보</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Align the words and syllables</source>
         <translation>단어와 음절 정렬</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Write the lyrics file</source>
         <translation>가사 파일 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Render the mix</source>
         <translation>믹스 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Check the track and the instrument</source>
         <translation>트랙과 악기 확인</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Find the notes</source>
         <translation>음표 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>고스트 노트 제거 (무음, 번짐, 잡음)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Detect the drum hits</source>
         <translation>드럼 타격 감지</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>뷰어와 인코더 준비</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Render the audio of the video</source>
         <translation>비디오의 오디오 렌더링</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Write the audio files</source>
         <translation>오디오 파일 쓰기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Draw and encode the frames</source>
         <translation>프레임 그리기 및 인코딩</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Join the image and the audio</source>
         <translation>영상과 오디오 합치기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>화성 읽기 (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Choose the chords</source>
         <translation>코드 선택</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Measure the sound of each bar</source>
         <translation>각 마디의 소리 측정</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Find where the sections change</source>
         <translation>구간이 바뀌는 지점 찾기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Name the sections by their repetitions</source>
         <translation>반복으로 구간 이름 붙이기</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Find the beats (Beat This)</source>
         <translation>비트 찾기 (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Save the beats</source>
         <translation>비트 저장</translation>
     </message>
@@ -12087,17 +12087,17 @@ Existing works are not moved.</source>
         <translation>이 파트에는 스트럼할 코드가 없습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="83"/>
+        <location filename="../viewers/strings/string_layout.py" line="89"/>
         <source>{ordinal} position</source>
         <translation>{number}번 포지션</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="90"/>
+        <location filename="../viewers/strings/string_layout.py" line="96"/>
         <source>the root</source>
         <translation>근음</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="92"/>
+        <location filename="../viewers/strings/string_layout.py" line="98"/>
         <source>the {ordinal}</source>
         <translation>{number}도</translation>
     </message>
@@ -12143,7 +12143,7 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
-        <location filename="../viewers/strings/string_viewer.py" line="734"/>
+        <location filename="../viewers/strings/string_viewer.py" line="800"/>
         <source>Next {notes}</source>
         <translation>다음 {notes}</translation>
     </message>
@@ -12163,67 +12163,67 @@ Existing works are not moved.</source>
         <translation>{string}번 줄, {fret}프렛, {finger}번 손가락</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="380"/>
+        <location filename="../viewers/strings/string_viewer.py" line="401"/>
         <source>guitar</source>
         <translation>기타</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="380"/>
+        <location filename="../viewers/strings/string_viewer.py" line="401"/>
         <source>bass</source>
         <translation>베이스</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="381"/>
+        <location filename="../viewers/strings/string_viewer.py" line="402"/>
         <source>ukulele</source>
         <translation>우쿨렐레</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="382"/>
+        <location filename="../viewers/strings/string_viewer.py" line="403"/>
         <source>violin</source>
         <translation>바이올린</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="383"/>
+        <location filename="../viewers/strings/string_viewer.py" line="404"/>
         <source>This part has no {instrument} notes.</source>
         <translation>이 파트에는 {instrument} 음표가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="385"/>
+        <location filename="../viewers/strings/string_viewer.py" line="406"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>{instrument} 파트를 선택하거나 파트 메뉴에서 채보하세요.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="703"/>
+        <location filename="../viewers/strings/string_viewer.py" line="771"/>
         <source>Sounding now</source>
         <translation>지금 소리 나는 음</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="711"/>
+        <location filename="../viewers/strings/string_viewer.py" line="777"/>
         <source>Number: left-hand finger</source>
         <translation>숫자: 왼손 손가락</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="712"/>
+        <location filename="../viewers/strings/string_viewer.py" line="778"/>
         <source>Letter: note name</source>
         <translation>글자: 음 이름</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="713"/>
+        <location filename="../viewers/strings/string_viewer.py" line="779"/>
         <source>Degree in the chord</source>
         <translation>코드 내 도수</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="722"/>
+        <location filename="../viewers/strings/string_viewer.py" line="788"/>
         <source>No notes to show</source>
         <translation>표시할 음표가 없습니다</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="727"/>
+        <location filename="../viewers/strings/string_viewer.py" line="793"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>다음 {chord}, {seconds}초 후</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="740"/>
+        <location filename="../viewers/strings/string_viewer.py" line="806"/>
         <source>{note} open</source>
         <translation>{note} 개방</translation>
     </message>
@@ -12630,47 +12630,47 @@ Details: {error}</source>
         <translation>악기 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="375"/>
+        <location filename="../tasks/step_labels.py" line="381"/>
         <source>Redoing: {step}</source>
         <translation>다시 실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="377"/>
+        <location filename="../tasks/step_labels.py" line="383"/>
         <source>Generating score</source>
         <translation>악보 생성 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="379"/>
+        <location filename="../tasks/step_labels.py" line="385"/>
         <source>Importing score</source>
         <translation>악보 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="380"/>
+        <location filename="../tasks/step_labels.py" line="386"/>
         <source>Running: {step}</source>
         <translation>실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="125"/>
+        <location filename="../tasks/task_progress.py" line="135"/>
         <source>Pending</source>
         <translation>대기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="123"/>
+        <location filename="../tasks/task_progress.py" line="133"/>
         <source>Done</source>
         <translation>완료</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="126"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Skipped</source>
         <translation>건너뜀</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="127"/>
+        <location filename="../tasks/task_progress.py" line="137"/>
         <source>Failed</source>
         <translation>실패</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="128"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Not run</source>
         <translation>실행하지 않음</translation>
     </message>
@@ -12678,56 +12678,75 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="379"/>
+        <location filename="../tasks/task_progress.py" line="436"/>
         <source>Run in background</source>
         <translation>백그라운드에서 실행</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="381"/>
+        <location filename="../tasks/task_progress.py" line="438"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="383"/>
+        <location filename="../tasks/task_progress.py" line="440"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="650"/>
+        <location filename="../tasks/task_progress.py" line="660"/>
+        <source>Expand {name}</source>
+        <translation>{name} 펼치기</translation>
+    </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="651"/>
+        <location filename="../tasks/task_progress.py" line="661"/>
+        <source>Collapse {name}</source>
+        <translation>{name} 접기</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="591"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <source>{stage}: %n steps done</source>
+        <translation>
+            <numerusform>{stage}: %n단계 완료</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="743"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n단계 중 {done}단계</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="612"/>
+        <location filename="../tasks/task_progress.py" line="764"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 이 창을 닫으세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="614"/>
+        <location filename="../tasks/task_progress.py" line="766"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 작품을 현재 상태로 여세요.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="616"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>아직 끝나지 않았습니다. %n단계가 남았습니다. 백그라운드에서 실행되는 동안에도 앱을 계속 사용할 수 있습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="619"/>
+        <location filename="../tasks/task_progress.py" line="771"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>작업 중입니다. 앱을 계속 사용할 수 있습니다: 작업은 백그라운드에서 실행됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="621"/>
+        <location filename="../tasks/task_progress.py" line="773"/>
         <source>The task was cancelled.</source>
         <translation>작업이 취소되었습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="623"/>
+        <location filename="../tasks/task_progress.py" line="775"/>
         <source>Finished: every step is done.</source>
         <translation>완료: 모든 단계가 끝났습니다.</translation>
     </message>
@@ -12735,9 +12754,16 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="263"/>
+        <location filename="../tasks/task_progress.py" line="274"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="367"/>
+        <source>{done} of %n tracks done</source>
+        <translation>
+            <numerusform>%n개 트랙 중 {done}개 완료</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -14092,13 +14118,13 @@ Click to try again.</source>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="377"/>
+        <location filename="../viewers/strings/string_viewer.py" line="398"/>
         <location filename="../work/work_sources.py" line="473"/>
         <source>Loading notes...</source>
         <translation>음표 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="379"/>
+        <location filename="../viewers/strings/string_viewer.py" line="400"/>
         <location filename="../work/work_sources.py" line="528"/>
         <source>Could not load the notes.</source>
         <translation>음표를 불러올 수 없습니다.</translation>

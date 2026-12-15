@@ -7,12 +7,13 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app import i18n
-from zapada.app.ui.data_names import head_name, instrument_name, track_name
+from zapada.app.ui.data_names import head_name, instrument_name, stored_unit_name, track_name
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
 from zapada.runtime import addons, first_start_downloads, model_downloads
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
+from zapada.works.parts import FALLBACK_INSTRUMENT
 from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
 STAGE_LABELS = {
@@ -300,8 +301,11 @@ def part_label(key: str, subject: dict) -> str:
     if not is_curated_unit(key):
         return track_name(key)
     items = subject.get("items") or []
-    if subject.get("kind") == "instrument" and items:
+    if subject.get("kind") == "instrument" and items and items[0] != FALLBACK_INSTRUMENT:
         return instrument_name(items[0])
+    unit = subject.get("unit")
+    if unit:
+        return stored_unit_name(unit["head"], unit["name"])
     return head_name(key.rsplit(UNIT_SEPARATOR, 1)[1])
 
 
@@ -319,7 +323,9 @@ def format_subject(subject: dict) -> str:
             names=names, pass_number=subject["pass"], passes=subject["passes"])
     if kind == "instrument" and items:
         engine = engine_name(subject.get("engine", ""))
-        return "  ·  ".join(part for part in (instrument_name(items[0]), engine) if part)
+        # The roll is how a track with no instrument yet is shown, not an instrument: it names nothing.
+        instrument = instrument_name(items[0]) if items[0] != FALLBACK_INSTRUMENT else ""
+        return "  ·  ".join(part for part in (instrument, engine) if part)
     if kind == "downloads":
         return format_downloads(items)
     return ""

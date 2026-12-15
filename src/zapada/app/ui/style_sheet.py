@@ -358,6 +358,8 @@ QLabel#TaskTitle {{ font-size: {title}px; font-weight: 600; }}
 #TaskRow {{ border-radius: {radius_small}px; }}
 #TaskRow[state="running"] {{ background: {accent_faint}; }}
 #TaskRow[state="failed"] {{ background: {danger_soft}; }}
+#TaskRow:focus, #TaskPhaseHeader:focus {{ border: 1px solid {accent_line}; }}
+#TaskPhaseHeader {{ border-radius: {radius_small}px; }}
 QLabel#TaskLabel {{ color: {text}; }}
 QLabel#TaskLabel[state="running"] {{ font-weight: 600; }}
 QLabel#TaskLabel[state="pending"], QLabel#TaskLabel[state="skipped"], QLabel#TaskLabel[state="cancelled"] {{

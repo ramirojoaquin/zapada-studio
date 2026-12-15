@@ -300,17 +300,22 @@ def candidate_name(stored_name: str) -> str:
 def unit_name(unit: CuratedUnit) -> str:
     """The name of a curated track in the current language: that of its head, of the doubt or of the sheet the user
     picked when answering the question. Whatever it does not recognize stays as it was stored."""
-    if unit.name == DRUMS_DOUBT_NAME:
+    return stored_unit_name(unit.head, unit.name)
+
+
+def stored_unit_name(head: str, name: str) -> str:
+    """`unit_name` from the two stored fields of a unit (its head and its name), for what only carries those."""
+    if name == DRUMS_DOUBT_NAME:
         return _translate(DRUMS_DOUBT_LABEL)
-    ambiguity = AMBIGUOUS.get(unit.head)
-    if ambiguity is not None and unit.name == ambiguity["name"]:
-        return _translate(DOUBT_NAMES[unit.head])
-    entry = TAXONOMY.get(unit.head)
-    if entry is not None and unit.name == entry.name:
-        return head_name(unit.head, unit.name)
-    if entry is not None and unit.name == f"{entry.name} (doubtful)":
-        return _translate(DOUBTFUL_NAME).format(name=head_name(unit.head))
-    return candidate_name(unit.name)
+    ambiguity = AMBIGUOUS.get(head)
+    if ambiguity is not None and name == ambiguity["name"]:
+        return _translate(DOUBT_NAMES[head])
+    entry = TAXONOMY.get(head)
+    if entry is not None and name == entry.name:
+        return head_name(head, name)
+    if entry is not None and name == f"{entry.name} (doubtful)":
+        return _translate(DOUBTFUL_NAME).format(name=head_name(head))
+    return candidate_name(name)
 
 
 def unit_question(unit: CuratedUnit) -> str:

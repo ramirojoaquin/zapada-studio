@@ -15,10 +15,11 @@ from __future__ import annotations
 import logging
 import os
 import time
+from dataclasses import dataclass
 from pathlib import PurePath
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QFontMetrics, QGuiApplication, QPainter
 from PySide6.QtWidgets import (
     QDialog,
@@ -39,6 +40,15 @@ from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
 from zapada.app.tasks.step_labels import format_remaining, format_subject
+from zapada.app.tasks.task_sections import (
+    PhaseHeader,
+    ToggleFrame,
+    dialog_height_limit,
+    is_short_screen,
+    is_stage_done,
+    stage_duration,
+    summarize_tracks,
+)
 from zapada.app.tasks.task_session import JOB_STATUS_TO_STEP, TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, set_property, set_text, small_button
@@ -234,9 +244,10 @@ class EdgeElidedLabel(ElidedLabel):
         painter.end()
 
 
-class TaskStepRow(QFrame):
+class TaskStepRow(ToggleFrame):
     """A step in one line: glyph, name and, at the right, its time or state. The running one adds its thin bar and its
-    detail under the name; a failed one, its error and a retry button."""
+    detail under the name; a failed one, its error and a retry button. The row of a step that works track by track folds
+    its tracks: folded, it says how many are done, which ones run and the progress of all of them together."""
 
     retry_requested = Signal(object)
 
@@ -280,6 +291,24 @@ class TaskStepRow(QFrame):
         top.addWidget(self.label, 1)
         top.addWidget(self.meta)
         top.addWidget(self.retry_button)
+        top.addWidget(self.caret)
+        self.summary_count = make_label("TaskDetail", theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
+        self.summary_names = EdgeElidedLabel()
+        self.summary_names.setObjectName("TaskDetail")
+        self.summary_names.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
+        self.summary_track = ProgressTrack(ROW_TRACK_HEIGHT)
+        summary_line = QHBoxLayout()
+        summary_line.setContentsMargins(0, 0, 0, 0)
+        summary_line.setSpacing(theme.SPACE_2)
+        summary_line.addWidget(self.summary_count)
+        summary_line.addWidget(self.summary_names, 1)
+        self.summary_box = QWidget()
+        summary_layout = QVBoxLayout(self.summary_box)
+        summary_layout.setContentsMargins(0, 0, 0, 0)
+        summary_layout.setSpacing(2)
+        summary_layout.addLayout(summary_line)
+        summary_layout.addWidget(self.summary_track)
+        self.summary_box.hide()
         below = QVBoxLayout()
         below.setContentsMargins(GLYPH_SIZE + theme.SPACE_2, 0, 0, 0)
         below.setSpacing(2)
@@ -287,6 +316,7 @@ class TaskStepRow(QFrame):
         below.addWidget(self.trail)
         below.addWidget(self.detail)
         below.addWidget(self.track)
+        below.addWidget(self.summary_box)
         below.addWidget(self.error)
         layout = QVBoxLayout(self)
         indent = GLYPH_SIZE + theme.SPACE_2 if level == TRACK_LEVEL else 0
@@ -330,6 +360,24 @@ class TaskStepRow(QFrame):
         self.retry_button.setVisible(is_failed)
 
 
+    def refresh_summary(self, tracks: list[TaskRow]) -> None:
+        """The line of a folded step that works track by track (hidden while its tracks show)."""
+        summary = summarize_tracks(tracks)
+        names = ", ".join(summary.running_names)
+        set_text(self.summary_count, self.tr("{done} of %n tracks done", None, summary.total).format(
+            done=summary.done))
+        self.summary_names.set_content(names, False)
+        self.summary_names.setVisible(bool(names))
+        is_running = self.row.status == StepStatus.RUNNING
+        if is_running:
+            self.summary_track.set_state(summary.fraction)
+        self.summary_track.setVisible(is_running)
+        is_summarized = self.is_toggleable and not self.is_expanded
+        self.summary_box.setVisible(is_summarized)
+        # The summary carries the bar of all the tracks together, so the step's own bar is not shown twice.
+        self.track.setVisible(is_running and not is_summarized)
+
+
 class FittingScrollArea(QScrollArea):
     """Asks for the whole height of its rows (a plain QScrollArea caps its hint at 24 lines), so the dialog grows to
     show every step; its scroll bar only appears when the screen is too short for them."""
@@ -339,6 +387,16 @@ class FittingScrollArea(QScrollArea):
         frame = 2 * self.frameWidth()
         content = widget.sizeHint() if widget is not None else QSize()
         return QSize(content.width() + frame, content.height() + frame)
+
+
+@dataclass
+class RowEntry:
+    """A step row of the dialog with where it sits: its phase and, for a track, the key of the step it belongs to."""
+
+    phase: str
+    level: str
+    widget: TaskStepRow
+    parent_key: str = ""
 
 
 class TaskProgressDialog(QDialog):
@@ -373,6 +431,8 @@ class TaskProgressDialog(QDialog):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setWidget(self.rows_host)
         self.rows_host.installEventFilter(self)
+        # `actionTriggered` only comes from the user (wheel, bar, keys), never from the dialog's own scrolling.
+        self.scroll.verticalScrollBar().actionTriggered.connect(self._on_scrolled_by_user)
         self.status_label = make_label("TaskStatus")
         self.status_label.setWordWrap(True)
         self.background_button = QPushButton()
@@ -416,11 +476,19 @@ class TaskProgressDialog(QDialog):
         layout.addLayout(buttons)
         self.row_keys: list[str] = []
         self.step_rows: list[TaskStepRow] = []
-        self.phase_headers: list[QLabel] = []
+        self.phase_headers: list[PhaseHeader] = []
         self._widgets: list[QWidget] = []
+        self._entries: list[RowEntry] = []
+        self._headers_by_phase: dict[str, PhaseHeader] = {}
+        # What the user chose (True is open); it overrides what the dialog decides on its own.
+        self._step_choice: dict[str, bool] = {}
+        self._phase_choice: dict[str, bool] = {}
+        self._failed_tracks: set[str] = set()
+        self._unfinished_phases: set[str] = set()
+        self._decided_phases: set[str] = set()
+        self._folded_phases: set[str] = set()
         self._fitted_hint = QSize()
-        self._followed_key = ""
-        self._is_follow_pending = False
+        self._is_scrolled_by_user = False
         self._work_file_stamp: tuple[str, int] | None = None
         self._work_title = ""
         self._timer = QTimer(self)
@@ -484,11 +552,12 @@ class TaskProgressDialog(QDialog):
             self.row_keys = keys
         for widget, row in zip(self.step_rows, rows, strict=False):
             widget.refresh(row, now)
+        self._refresh_sections()
         # A step that works track by track counts once, as its own row.
         steps = [row for _phase, row, level in phased if level != TRACK_LEVEL]
         self._refresh_header(steps, now)
         self._refresh_footer(steps)
-        self._follow_running_row()
+        QTimer.singleShot(0, self, self._scroll_to_running)
         should_tick = self.isVisible() and session.is_active
         if should_tick and not self._timer.isActive():
             self._timer.start()
@@ -503,28 +572,106 @@ class TaskProgressDialog(QDialog):
             widget.setParent(None)
             widget.deleteLater()
         self._widgets, self.step_rows, self.phase_headers = [], [], []
+        self._entries, self._headers_by_phase = [], {}
         has_headers = len({phase for phase, _row, _level in phased if phase}) > 1
         previous = None
         for phase, row, level in phased:
             if has_headers and phase and phase != previous:
-                header = make_label("TaskPhase", theme.ui_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
-                header.setText(step_labels.stage_group_label(phase))
-                header.setContentsMargins(theme.SPACE_2, theme.SPACE_1 + 2 if self._widgets else 0, theme.SPACE_2, 1)
+                header = PhaseHeader(is_first=not self._widgets)
+                header.toggle_requested.connect(lambda phase=phase: self._toggle_phase(phase))
                 header.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
                 self.phase_headers.append(header)
+                self._headers_by_phase[phase] = header
                 self._widgets.append(header)
                 self.rows_layout.insertWidget(len(self._widgets) - 1, header)
             previous = phase
             widget = TaskStepRow(row, level)
             widget.retry_requested.connect(self.session.retry)
+            if level == TRACKS_LEVEL:
+                widget.toggle_requested.connect(lambda key=row.key: self._toggle_step(key))
             self.step_rows.append(widget)
             self._widgets.append(widget)
+            self._entries.append(RowEntry(phase if has_headers else "", level, widget,
+                                          step_parent_row(row).key if level == TRACK_LEVEL else ""))
             self.rows_layout.insertWidget(len(self._widgets) - 1, widget)
-        self._followed_key = ""
+
+    def _toggle_step(self, key: str) -> None:
+        self._step_choice[key] = not self._is_step_open(key)
+        self._refresh_sections()
+
+    def _toggle_phase(self, phase: str) -> None:
+        self._phase_choice[phase] = not self._is_phase_open(phase)
+        self._refresh_sections()
+
+    def _is_step_open(self, key: str) -> bool:
+        return self._step_choice.get(key, False)
+
+    def _phase_rows(self, phase: str) -> list[TaskRow]:
+        """The steps of a phase (a step that works track by track counts once)."""
+        return [entry.widget.row for entry in self._entries if entry.phase == phase and entry.level != TRACK_LEVEL]
+
+    def _is_phase_open(self, phase: str) -> bool:
+        """A stage that is not done is always open; a done one is as the user left it, else as the dialog decided."""
+        if not self._headers_by_phase or not is_stage_done(self._phase_rows(phase)):
+            return True
+        return self._phase_choice.get(phase, phase not in self._folded_phases)
+
+    def _decide_folds(self) -> None:
+        """A step whose track fails opens by itself (once); a stage that is done folds if it finished while the dialog
+        was open and the task goes on, or from the start on a short screen."""
+        tracks: dict[str, list[TaskRow]] = {}
+        for entry in self._entries:
+            if entry.level == TRACK_LEVEL:
+                tracks.setdefault(entry.parent_key, []).append(entry.widget.row)
+        for key, rows in tracks.items():
+            failed = {row.key for row in rows if row.status == StepStatus.FAILED}
+            if failed - self._failed_tracks:
+                self._step_choice[key] = True
+            self._failed_tracks |= failed
+        is_short = is_short_screen(self.available_area().height())
+        for phase in self._headers_by_phase:
+            if not is_stage_done(self._phase_rows(phase)):
+                self._unfinished_phases.add(phase)
+                self._decided_phases.discard(phase)
+                self._folded_phases.discard(phase)
+            elif phase not in self._decided_phases:
+                self._decided_phases.add(phase)
+                if is_short or (phase in self._unfinished_phases and self.session.is_active):
+                    self._folded_phases.add(phase)
+
+    def _refresh_sections(self) -> None:
+        """Brings the folding controls, the summaries and the visibility of every row up to date."""
+        self._decide_folds()
+        tracks: dict[str, list[TaskRow]] = {}
+        for entry in self._entries:
+            if entry.level == TRACK_LEVEL:
+                tracks.setdefault(entry.parent_key, []).append(entry.widget.row)
+        for entry in self._entries:
+            if entry.level == TRACKS_LEVEL:
+                row = entry.widget.row
+                is_open = self._is_step_open(row.key)
+                entry.widget.show_toggle(True, is_open, self.tr("Expand {name}").format(name=row.label),
+                                         self.tr("Collapse {name}").format(name=row.label))
+                entry.widget.refresh_summary(tracks.get(row.key, []))
+        for phase, header in self._headers_by_phase.items():
+            rows = self._phase_rows(phase)
+            name = step_labels.stage_group_label(phase)
+            is_done, is_open = is_stage_done(rows), self._is_phase_open(phase)
+            title = name if is_open else self.tr("{stage}: %n steps done", None, len(rows)).format(stage=name)
+            duration = stage_duration(rows) if is_done else None
+            header.set_content(title, format_clock(duration) if duration is not None else "")
+            header.show_toggle(is_done, is_open, self.tr("Expand {name}").format(name=name),
+                               self.tr("Collapse {name}").format(name=name))
+        for entry in self._entries:
+            is_visible = self._is_phase_open(entry.phase)
+            if is_visible and entry.level == TRACK_LEVEL:
+                is_visible = self._is_step_open(entry.parent_key) or entry.widget.row.status == StepStatus.FAILED
+            entry.widget.setVisible(is_visible)
 
     def _fit_to_screen(self) -> None:
-        """Grows (or shrinks) the dialog to the height its rows ask for whenever that changes, within the available
-        area of its screen; the width the user chose is kept unless the content needs more."""
+        """Grows (or shrinks) the dialog to the height its rows ask for whenever that changes, never taller than a share
+        of the available area of its screen (`dialog_height_limit`): the header and the footer stay and the step list
+        scrolls in between. The width the user chose is kept unless the content needs more."""
         self.scroll.updateGeometry()
         self.layout().activate()
         hint = self.sizeHint()
@@ -533,8 +680,9 @@ class TaskProgressDialog(QDialog):
         self._fitted_hint = hint
         area = self.available_area()
         frame_height = self.frameGeometry().height() - self.geometry().height() if self.isVisible() else 0
-        size = QSize(min(max(self.width(), hint.width()), area.width()),
-                     min(hint.height(), area.height() - frame_height))
+        limit = dialog_height_limit(area.height(), frame_height)
+        self.setMaximumHeight(max(limit, self.minimumSizeHint().height()))
+        size = QSize(min(max(self.width(), hint.width()), area.width()), min(hint.height(), self.maximumHeight()))
         if not self.isVisible():
             self.resize(size)
             return
@@ -542,23 +690,30 @@ class TaskProgressDialog(QDialog):
                                    area.adjusted(0, 0, 0, -frame_height), self.minimumSize())
         self.setGeometry(geometry)
 
-    def _follow_running_row(self) -> None:
-        """When the rows do not fit, the step that starts running is scrolled into view (once, so the user can scroll
-        away from it)."""
-        running = next((widget for widget in self.step_rows if widget.row.status == StepStatus.RUNNING), None)
-        key = running.row.key if running is not None else ""
-        if key == self._followed_key:
+    def _running_widget(self) -> TaskStepRow | None:
+        """The row of the step that runs now (the last one shown if several do): a folded step stands for its tracks."""
+        shown = [entry.widget for entry in self._entries
+                 if entry.widget.row.status == StepStatus.RUNNING and not entry.widget.isHidden()]
+        return shown[-1] if shown else None
+
+    def _on_scrolled_by_user(self, _action: int) -> None:
+        """Once the user scrolls, the dialog stops following the running step until it is in view again."""
+        self._is_scrolled_by_user = True
+        QTimer.singleShot(0, self, self._release_scroll_if_running_in_view)
+
+    def _release_scroll_if_running_in_view(self) -> None:
+        running = self._running_widget()
+        if running is None:
             return
-        self._followed_key = key
-        self._is_follow_pending = running is not None
-        QTimer.singleShot(0, self, self._scroll_to_running)
+        viewport = self.scroll.viewport()
+        if viewport.rect().contains(QRect(running.mapTo(viewport, QPoint(0, 0)), running.size())):
+            self._is_scrolled_by_user = False
 
     def _scroll_to_running(self) -> None:
-        """Runs once the new size of the dialog and its rows is laid out; while every row fits it waits."""
-        if not self._is_follow_pending or self.scroll.verticalScrollBar().maximum() <= 0:
+        """Keeps the running step in view while the rows do not fit, unless the user scrolled by hand."""
+        if self._is_scrolled_by_user or self.scroll.verticalScrollBar().maximum() <= 0:
             return
-        running = next((widget for widget in self.step_rows if widget.row.status == StepStatus.RUNNING), None)
-        self._is_follow_pending = False
+        running = self._running_widget()
         if running is not None:
             self.scroll.ensureWidgetVisible(running, 0, theme.SPACE_2)
 

@@ -340,8 +340,9 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
     reporter.plan(build_combined_plan(jobs))
     pending = []
     for job in jobs:
+        unit = job.part.unit
         reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument],
-                         engine=job.engine)
+                         engine=job.engine, unit={"head": unit.head, "name": unit.name} if unit is not None else None)
         if not is_redo and job_notes_file(paths, job).is_file() and not is_part_outdated(paths, manifest, job):
             for step, _ in job_steps(job):
                 reporter.skip(part_step(job.key, step))

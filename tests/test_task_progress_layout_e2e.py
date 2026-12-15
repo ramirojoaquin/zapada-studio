@@ -204,7 +204,7 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     assert not failed.retry_button.isHidden()
     assert failed.error.text() == error_message(separation.error) and "CUDA" not in failed.error.text()
     assert failed.error.toolTip() == "CUDA out of memory"
-    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
+    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows if not row.isHidden()))
     QTest.mouseClick(failed.retry_button, Qt.MouseButton.LeftButton)
     assert session.jobs[1] is not separation and session.jobs[1].status == JobStatus.QUEUED
     assert session.failed_row() is None
@@ -284,10 +284,13 @@ def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_scree
                                                                                   runner, tmp_path, long_descriptions):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     assert len(dialog.step_rows) == 16
-    assert [header.text() for header in dialog.phase_headers] == ["Prepare", "Separate", "Listen", "Transcribe"]
-    steps = [row for row in dialog.step_rows if row.level != TRACK_LEVEL]
+    # The fetch finished while the dialog was open: its stage is folded into one line.
+    assert [header.text() for header in dialog.phase_headers] == ["Prepare: 2 steps done", "Separate", "Listen",
+                                                                  "Transcribe"]
+    steps = [row for row in dialog.step_rows if row.level != TRACK_LEVEL and not row.isHidden()]
     assert all(row.description.text() == LONG_DESCRIPTION and not row.description.isHidden() for row in steps)
-    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
+    shown = [row for row in dialog.step_rows if not row.isHidden() and row.level != TRACK_LEVEL]
+    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in shown))
     assert dialog.scroll.verticalScrollBar().maximum() == 0
     assert all(is_row_visible(dialog, header) for header in dialog.phase_headers)
     assert dialog.frameGeometry().height() <= TALL_SCREEN.height()

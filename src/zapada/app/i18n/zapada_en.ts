@@ -67,7 +67,7 @@
 <context>
     <name>FingeringViewers</name>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="190"/>
         <source>(%n alternates)</source>
         <translation>
             <numerusform>(%n alternate)</numerusform>
@@ -75,8 +75,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="211"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="807"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="848"/>
         <source>System {system}, %n rows</source>
         <translation>
             <numerusform>System {system}, %n row</numerusform>
@@ -84,7 +84,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="302"/>
         <source>bend %n semitones</source>
         <translation>
             <numerusform>bend %n semitone</numerusform>
@@ -280,7 +280,15 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="591"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <source>{stage}: %n steps done</source>
+        <translation>
+            <numerusform>{stage}: %n step done</numerusform>
+            <numerusform>{stage}: %n steps done</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="743"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
@@ -288,11 +296,22 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="616"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Not finished yet: %n step left. You can keep using the app while it runs in the background.</numerusform>
             <numerusform>Not finished yet: %n steps left. You can keep using the app while they run in the background.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>TaskStepRow</name>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="367"/>
+        <source>{done} of %n tracks done</source>
+        <translation>
+            <numerusform>{done} of %n track done</numerusform>
+            <numerusform>{done} of %n tracks done</numerusform>
         </translation>
     </message>
 </context>

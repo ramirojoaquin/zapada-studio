@@ -235,9 +235,10 @@ class ProgressReporter:
         self._write({"event": "device", "step": step, "device": device})
 
     def subject(self, step: str, kind: str, items: Sequence[str], pass_number: int | None = None,
-                passes: int | None = None, engine: str = "") -> None:
+                passes: int | None = None, engine: str = "", unit: dict[str, str] | None = None) -> None:
         """What the step takes out or reads (the instruments it separates, the heads of one pass, the instrument it
-        transcribes and with which engine): the interface shows it in the step's row."""
+        transcribes and with which engine): the interface shows it in the step's row. `unit` ({"head", "name"}) names
+        the curated track an `instrument` subject reads, for the units that have no catalog instrument yet."""
         if kind not in SUBJECT_KINDS:
             raise ProtocolError(f"Unknown subject kind: {kind}")
         event = {"event": "subject", "step": step, "kind": kind, "items": list(items)}
@@ -245,6 +246,8 @@ class ProgressReporter:
             event.update({"pass": pass_number, "passes": passes})
         if engine:
             event["engine"] = engine
+        if unit:
+            event["unit"] = unit
         self._write(event)
 
     def phase(self, step: str, phase: str, **detail: str | int | float) -> None:
@@ -347,6 +350,10 @@ def parse_line(line: str) -> dict | None:
         if event.get("kind") not in SUBJECT_KINDS or not isinstance(items, list) or not all(
                 isinstance(item, str) for item in items):
             raise ProtocolError(f"Invalid subject: {line[len(PREFIX):][:80]}")
+        unit = event.get("unit")
+        if unit is not None and not (isinstance(unit, dict) and all(
+                isinstance(unit.get(field), str) for field in ("head", "name"))):
+            raise ProtocolError(f"Invalid subject unit: {line[len(PREFIX):][:80]}")
         return event
     if event["event"] == "phase" and (
             event.get("phase") not in PHASES or not isinstance(event.get("detail", {}), dict)):
