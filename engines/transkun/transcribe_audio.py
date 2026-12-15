@@ -25,7 +25,7 @@ import soxr
 import torch
 
 from zapada.errors import run_cli
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PHASE_LOADING_MODEL, PlannedStep, ProgressReporter
 from zapada.runtime.device import peak_memory_mb, progress_device, select_device
 from zapada.transcription.notes_io import write_text_atomically
 
@@ -123,6 +123,7 @@ def main() -> int:
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):
+        reporter.phase("load-model", PHASE_LOADING_MODEL, model="engine:transkun", device=progress_device(device))
         model = load_model(device)
     load_seconds = time.perf_counter() - started
 

@@ -140,3 +140,12 @@ def test_the_fast_quality_and_the_reduced_profile_ask_for_the_memory_saving_way(
 def test_the_first_start_picks_fast_quality_below_8_gb_of_total_vram(total_mb, expected):
     assert engine_options.default_quality(False, total_mb) == expected
     assert engine_options.default_quality(True, total_mb) == engine_options.FAST
+
+
+def test_it_announces_the_wait_once_with_the_free_memory_and_what_the_step_needs():
+    clock = FakeClock()
+    waits = []
+    readings = iter([1000, 1000, 9000])
+    budget.wait_for_gpu_fit("separate-stems", lambda: next(readings), sleep=clock.sleep, now=lambda: clock.now,
+                            wait_seconds=60.0, on_wait=lambda free, needed: waits.append((free, needed)))
+    assert waits == [(1000, budget.reduced_vram_mb("separate-stems"))]

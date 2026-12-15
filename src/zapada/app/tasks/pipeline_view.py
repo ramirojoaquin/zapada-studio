@@ -18,6 +18,7 @@ from zapada.app.tasks.job_widgets import LogView, StepList, make_label
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
+from zapada.app.tasks.stall_reasons import describe_reason
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, format_remaining, stage_label
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
@@ -28,7 +29,7 @@ from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.lyrics.document import ALIGNMENT_VERSE, read_alignment
 from zapada.runtime import engine_options
 from zapada.works import pipeline
-from zapada.works.pipeline import ON_DEMAND_STAGES, SEPARATION_STAGES, STAGES, StageState, StageStatus
+from zapada.works.pipeline import ON_DEMAND_STAGES, STAGES, StageState, StageStatus
 from zapada.works.stages import (
     FETCH_STAGE,
     IMPORT_SCORE_STAGE,
@@ -177,24 +178,15 @@ def describe_running(job: Job, now: float) -> str:
 
 
 def describe_stall(job: Job, now: float) -> str:
-    """"Still working, no news for 2:10" and what the step is likely doing and what to do: a step that sends nothing
-    for STALL_THRESHOLD_SECONDS; on a slow processor one block of work can take minutes, so it says it is alive, how
-    long it has been silent and, for a separation on the processor, that it is only slow. The choice stays with the
-    person, who can also report it."""
+    """"Still working, no news for 2:10. Loading the model into the graphics card (2.1 GB)...": a step that sends
+    nothing for STALL_THRESHOLD_SECONDS is alive, and the notice says how long it has been silent and, in concrete
+    words, what it is doing (stall_reasons). The choice stays with the person, who can also report it."""
     if not job.is_stalled(now):
         return ""
     duration = format_clock(job.seconds_without_news(now) or 0.0)
-    if is_separating_on_cpu(job):
-        return translate("PipelineView", "Still working, no news for {duration}. Separating on the processor is slow, "
-                                         "it keeps going").format(duration=duration)
-    return translate("PipelineView", "Still working, no news for {duration}. Some steps go quiet for minutes, "
-                                     "wait or report it").format(
-        duration=duration)
-
-
-def is_separating_on_cpu(job: Job) -> bool:
-    """A separation step that runs on the processor, the one the person asked for or the one the machine has."""
-    return job.stage in SEPARATION_STAGES and (job.is_forced_cpu or any(step.device == "cpu" for step in job.steps))
+    text = translate("PipelineView", "Still working, no news for {duration}.").format(duration=duration)
+    reason = describe_reason(job) or translate("PipelineView", "Some steps go quiet for minutes, wait or report it")
+    return f"{text} {reason}"
 
 
 # The steps whose quality is the separation quality of Settings: the fast one is offered after they run out of memory.

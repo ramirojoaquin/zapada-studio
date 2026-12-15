@@ -262,3 +262,33 @@ def test_a_cancel_not_checked_inside_checkpoints_is_raised_when_they_end():
 
     assert progress.run_cancellable_job(job, ProgressReporter(io.StringIO()), lambda: "write", "a test") == 1
     assert reached == ["after the signal"]
+
+
+def test_phase_says_what_a_step_does_while_it_may_go_quiet():
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    reporter.phase("separate-mix", "loading-model", model="model:bs-roformer-sw", size_mb=680, device="gpu")
+    reporter.phase("check-memory", "waiting-for-memory", needed_mb=3000, free_mb=1200)
+    events = read_events(stream)
+    assert events[0] == {"event": "phase", "step": "separate-mix", "phase": "loading-model",
+                         "detail": {"model": "model:bs-roformer-sw", "size_mb": 680, "device": "gpu"}}
+    assert events[1]["detail"] == {"needed_mb": 3000, "free_mb": 1200}
+
+
+def test_phase_rejects_an_unknown_phase_in_the_emitter_and_the_parser():
+    with pytest.raises(ProtocolError):
+        ProgressReporter(io.StringIO()).phase("x", "daydreaming")
+    with pytest.raises(ProtocolError):
+        parse_line(PREFIX + json.dumps({"event": "phase", "step": "x", "phase": "daydreaming"}))
+    with pytest.raises(ProtocolError):
+        parse_line(PREFIX + json.dumps({"event": "phase", "step": "x", "phase": "loading-model", "detail": [1]}))
+
+
+def test_a_terminal_shows_the_phase_as_a_line():
+    class Terminal(io.StringIO):
+        def isatty(self) -> bool:
+            return True
+
+    stream = Terminal()
+    ProgressReporter(stream).phase("load-model", "loading-model", model="engine:transkun")
+    assert stream.getvalue() == "[load-model] loading-model (model=engine:transkun)\n"

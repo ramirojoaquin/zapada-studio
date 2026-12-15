@@ -1,6 +1,7 @@
 """Which device and arguments the engines receive on each backend (cuda, rocm, xpu, mps and cpu), with a simulated
 torch."""
 import importlib.util
+import io
 import sys
 import types
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 from fake_torch import FakeTorch
 
 from zapada.errors import CodedError
+from zapada.progress import ProgressReporter, parse_line
 from zapada.runtime import device
 
 ENGINES = Path(__file__).resolve().parent.parent / "engines"
@@ -122,3 +124,23 @@ def test_the_mega_model_uses_half_precision_on_nvidia_amd_and_intel_gpu_and_fp32
     mega_model = load_engine_module(monkeypatch, "separation/mega_model.py", "mega_model_under_test")
     selected = device.select_device(FakeTorch(backend))
     assert (selected in mega_model.HALF_PRECISION_DEVICES) is is_half
+
+
+def test_the_separation_announces_the_memory_it_waits_for_and_the_model_it_loads(monkeypatch, separate_module):
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    monkeypatch.setattr(separate_module.resource_budget, "FIT_WAIT_SECONDS", 0.05)
+    monkeypatch.setattr(separate_module.resource_budget, "FIT_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(separate_module, "gpu_backend", lambda: "cuda")
+    monkeypatch.setattr(separate_module.resource_budget, "read_free_vram_mb", lambda can_import_torch=False: 1000)
+    announce = separate_module.announce_memory_wait(reporter, "check-memory")
+    with pytest.raises(CodedError):
+        separate_module.fit_gpu_memory("separate-stems", announce)
+    separate_module.announce_model_load(reporter, "separate-mix", separate_module.MIX_MODEL)
+    memory, loading = [parse_line(line) for line in stream.getvalue().splitlines()]
+    assert (memory["step"], memory["phase"]) == ("check-memory", "waiting-for-memory")
+    assert memory["detail"]["free_mb"] == 1000
+    assert memory["detail"]["needed_mb"] > 1000
+    assert (loading["step"], loading["phase"], loading["detail"]["model"], loading["detail"]["device"]) == (
+        "separate-mix", "loading-model", "model:bs-roformer-sw", "gpu")
+    assert loading["detail"]["size_mb"] > 100

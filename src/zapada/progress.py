@@ -7,8 +7,8 @@ Each job first announces its plan (stable step ids, a relative weight for the ov
 of steps the interface shows as a single row) and then, per step: start, progress (done and total in a unit, with
 measured rate and remaining time), done, skip or fail. A job can also announce a milestone (`ready`): something other
 jobs were waiting for from it is already available even though it keeps running (fetch announces that the audio is
-already there), and which processor a step uses (`device`: gpu or cpu). The interface translates the ids into texts: the
-CLI never sends the visible label.
+already there), what a step is doing while it may go quiet (`phase`), and which processor a step uses (`device`: gpu
+or cpu). The interface translates the ids into texts: the CLI never sends the visible label.
 """
 from __future__ import annotations
 
@@ -28,13 +28,18 @@ from zapada.errors import CodedError, ErrorInfo
 logger = logging.getLogger(__name__)
 
 PREFIX = "@@zapada-progress "
-EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "error", "ready", "device", "subject")
+EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "error", "ready", "device", "subject", "phase")
 GPU_DEVICE, CPU_DEVICE = "gpu", "cpu"
 DEVICES = (GPU_DEVICE, CPU_DEVICE)
 # What a `subject` event names: tracks (stems.json ids), heads of the curation (mega_model ids) or the instrument being
 # transcribed (track_notes id), along with the engine that reads it, or the files a download step has in flight
 # (`downloads`: wheel file names or `kind:name` of the first start items).
 SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads")
+# What a `phase` event says a step is doing during a stretch that may send nothing: the concrete reason the app gives
+# when the step goes quiet. `detail` carries what it names (model, size_mb, device, needed_mb, free_mb).
+PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY = (
+    "downloading-model", "loading-model", "waiting-for-memory")
+PHASES = (PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY)
 UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
@@ -237,6 +242,14 @@ class ProgressReporter:
             event["engine"] = engine
         self._write(event)
 
+    def phase(self, step: str, phase: str, **detail: str | int | float) -> None:
+        """What the step is doing during a stretch that can send nothing (loading the model, waiting for graphics
+        memory): the app shows it as the reason if the step goes quiet. The next progress, or the end of the step,
+        replaces it."""
+        if phase not in PHASES:
+            raise ProtocolError(f"Unknown phase: {phase}")
+        self._write({"event": "phase", "step": step, "phase": phase, "detail": detail})
+
     def forward(self, event: dict) -> None:
         """Forwards as is an event another process emitted (for example the OMR engine): fetch announces it in its
         plan."""
@@ -282,6 +295,9 @@ def describe_event(event: dict) -> str:
         passes = f" ({event['pass']}/{event['passes']})" if "pass" in event else ""
         engine = f" [{event['engine']}]" if event.get("engine") else ""
         return f"[{event['step']}] {event['kind']}: {', '.join(event['items'])}{passes}{engine}"
+    if kind == "phase":
+        detail = ", ".join(f"{key}={value}" for key, value in event.get("detail", {}).items())
+        return f"[{event['step']}] {event['phase']}" + (f" ({detail})" if detail else "")
     if kind != "progress":
         suffix = f": {ErrorInfo.from_payload(event.get('error'))}" if kind == "fail" else ""
         return f"[{event['step']}] {kind}{suffix}"
@@ -327,6 +343,9 @@ def parse_line(line: str) -> dict | None:
                 isinstance(item, str) for item in items):
             raise ProtocolError(f"Invalid subject: {line[len(PREFIX):][:80]}")
         return event
+    if event["event"] == "phase" and (
+            event.get("phase") not in PHASES or not isinstance(event.get("detail", {}), dict)):
+        raise ProtocolError(f"Invalid phase: {line[len(PREFIX):][:80]}")
     if event["event"] == "device" and event.get("device") not in DEVICES:
         raise ProtocolError(f"Invalid processor: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress" and (

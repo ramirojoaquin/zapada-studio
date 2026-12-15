@@ -489,10 +489,13 @@ def fit_gpu_step(stage: str, available_vram_mb: int, is_reduced_requested: bool 
 def wait_for_gpu_fit(stage: str, read_free_mb: Callable[[], int | None], is_reduced_requested: bool = False,
                      observed: Mapping[str, ObservedPeak] | None = None,
                      wait_seconds: float | None = None, sleep: Callable[[float], None] = time.sleep,
-                     now: Callable[[], float] = time.monotonic) -> tuple[GpuFit, int | None]:
+                     now: Callable[[], float] = time.monotonic,
+                     on_wait: Callable[[int, int], None] | None = None) -> tuple[GpuFit, int | None]:
     """Fits `stage` to the free VRAM, waiting up to `wait_seconds` for the memory another step of the app (or a program
-    that is closing) holds to come back before giving up. Returns the fit and the last reading (None without GPU)."""
+    that is closing) holds to come back before giving up. Returns the fit and the last reading (None without GPU).
+    `on_wait(free_mb, needed_mb)` is called once, when the wait starts."""
     deadline = now() + (FIT_WAIT_SECONDS if wait_seconds is None else wait_seconds)
+    has_announced_wait = False
     while True:
         free = read_free_mb()
         if free is None:
@@ -500,6 +503,9 @@ def wait_for_gpu_fit(stage: str, read_free_mb: Callable[[], int | None], is_redu
         fit = fit_gpu_step(stage, free, is_reduced_requested, observed)
         if fit.fits or now() >= deadline:
             return fit, free
+        if on_wait is not None and not has_announced_wait:
+            has_announced_wait = True
+            on_wait(free, fit.needed_mb)
         sleep(FIT_POLL_SECONDS)
 
 

@@ -42,7 +42,14 @@ import soundfile
 
 from zapada.errors import CodedError, is_gpu_memory_exception, run_cli
 from zapada.files import file_lock, write_json_atomically
-from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
+from zapada.progress import (
+    CPU_DEVICE,
+    PHASE_DOWNLOADING_MODEL,
+    PHASE_LOADING_MODEL,
+    PHASE_WAITING_FOR_MEMORY,
+    PlannedStep,
+    ProgressReporter,
+)
 from zapada.runtime import resource_budget
 from zapada.runtime.device import (
     CPU,
@@ -55,7 +62,13 @@ from zapada.runtime.device import (
     torch_device_name,
 )
 from zapada.runtime.engine_options import limit_passes, wants_reduced_memory
-from zapada.runtime.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
+from zapada.runtime.model_downloads import (
+    ensure_model_files,
+    load_models,
+    missing_model_files,
+    model_files,
+    models_directory,
+)
 from zapada.runtime.resource_budget import vram_needed_mb
 from zapada.separation import curation, recuration, track_naming
 from zapada.separation.recuration import (
@@ -218,11 +231,18 @@ def prepare_device() -> None:
     select_device(torch)
 
 
-def fit_gpu_memory(stage: str) -> resource_budget.GpuFit:
+def announce_memory_wait(reporter: ProgressReporter, step: str) -> Callable[[int, int], None]:
+    """What a step tells the app when it has to wait for graphics memory another program holds."""
+    return lambda free_mb, needed_mb: reporter.phase(step, PHASE_WAITING_FOR_MEMORY, free_mb=free_mb,
+                                                     needed_mb=needed_mb)
+
+
+def fit_gpu_memory(stage: str, on_wait: Callable[[int, int], None] | None = None) -> resource_budget.GpuFit:
     """How `stage` runs with the VRAM it has: the normal way, the memory-saving one (half precision) or, for the Mega,
     a narrower pass. It waits a little for the memory other steps of the app hold; if not even the lightest way fits it
     fails with the least it needs. On the CPU it asks for no VRAM."""
-    fit, free = resource_budget.wait_for_gpu_fit(stage, read_free_vram_if_gpu, wants_reduced_memory())
+    fit, free = resource_budget.wait_for_gpu_fit(stage, read_free_vram_if_gpu, wants_reduced_memory(),
+                                                 on_wait=on_wait)
     if free is not None and not fit.fits:
         raise CodedError("separation-low-memory", f"{free} MB free", free_mb=free, needed_mb=fit.needed_mb)
     return fit
@@ -309,11 +329,19 @@ def package_version(name: str) -> str:
         return ""
 
 
+def announce_model_load(reporter: ProgressReporter, step: str, model_name: str) -> None:
+    """The model is read into memory before the first block: tell which one, how big and on which processor."""
+    model = load_models()[MODEL_IDS[model_name]]
+    reporter.phase(step, PHASE_LOADING_MODEL, model=f"model:{model.id}", size_mb=round(model.weights.size / 1_000_000),
+                   device=progress_device(gpu_backend()))
+
+
 def run_model(reporter: ProgressReporter, step: str, model_name: str, audio: Path, output_dir: Path,
               names: dict[str, str], timings: dict[str, float], passes: int | None = None,
               is_half: bool = False) -> dict[str, Path]:
     with reporter.step(step):
         route_block_progress(lambda done, total: reporter.update(step, done, total, "blocks"))
+        announce_model_load(reporter, step, model_name)
         started = time.perf_counter()
         produced = separate_with(model_name, audio, output_dir, names, passes, is_half)
         timings[step] = round(time.perf_counter() - started, 1)
@@ -328,7 +356,7 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     reporter.device("separate-mix", progress_device(gpu_backend()))
     reporter.subject("separate-mix", "tracks", STEMS_FROM_MIX)
     with reporter.step("check-memory"):
-        fit = fit_gpu_memory("separate-stems")
+        fit = fit_gpu_memory("separate-stems", announce_memory_wait(reporter, "check-memory"))
     stems_dir.mkdir(parents=True, exist_ok=True)
     work_dir = Path(tempfile.mkdtemp(prefix=".separating-", dir=stems_dir))
     timings: dict[str, float] = {}
@@ -370,7 +398,7 @@ def run_split(stems_dir: Path, source: str) -> int:
             download_models(reporter, [MODEL_IDS[split.model]])
             reporter.device(split.stage, progress_device(gpu_backend()))
             with reporter.step("check-memory"):
-                fit = fit_gpu_memory(split.stage)
+                fit = fit_gpu_memory(split.stage, announce_memory_wait(reporter, "check-memory"))
             with VramPeak() as vram:
                 produced.append((run_model(reporter, split.stage, split.model, stems_dir / f"{source}.{STEM_FORMAT}",
                                            work_dir, split.names, timings, pass_count(split.model),
@@ -514,7 +542,7 @@ def run_pass(model, batch: list[str], upcoming: list[str], mix: np.ndarray,
 
 
 def fit_next_pass(current: int, ceiling: int, read_free_mb: Callable[[], int | None],
-                  read_held_mb: Callable[[], int]) -> int:
+                  read_held_mb: Callable[[], int], on_wait: Callable[[int, int], None] | None = None) -> int:
     """Heads for the next Mega pass on the GPU, decided again before each pass: the widest that fits in the VRAM free
     now plus what the Mega already holds, up to `ceiling`, so it grows when another program frees memory and shrinks
     when it is short. When not even a single head fits it waits for the memory (wait_for_free_vram). Without a
@@ -526,6 +554,8 @@ def fit_next_pass(current: int, ceiling: int, read_free_mb: Callable[[], int | N
     pass_size = resource_budget.refit_mega_pass_size(free + held, ceiling)
     needed = vram_needed_mb(resource_budget.MEGA_STAGE, pass_size) + resource_budget.VRAM_MARGIN_MB - held
     if free < needed:
+        if on_wait is not None:
+            on_wait(free, needed)
         wait_for_free_vram(needed)
     return pass_size
 
@@ -644,6 +674,9 @@ def download_models(reporter: ProgressReporter | None, model_ids: list[str], dir
         reporter.skip("download-model")
         return
     with reporter.step("download-model"):
+        missing = missing_model_files(directory, files)
+        reporter.phase("download-model", PHASE_DOWNLOADING_MODEL, model=f"model:{model_ids[0]}",
+                       size_mb=round(sum(model_file.size for model_file in missing) / 1_000_000))
         ensure_model_files(files, directory,
                            lambda done, total: reporter.update("download-model", done, total or None, "bytes"))
 
@@ -691,7 +724,8 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         ceiling = resource_budget.mega_pass_ceiling()
 
         def choose_pass_size(current: int) -> int:
-            return fit_next_pass(current, ceiling, read_free_vram_if_gpu, model.held_vram_mb)
+            return fit_next_pass(current, ceiling, read_free_vram_if_gpu, model.held_vram_mb,
+                                 announce_memory_wait(reporter, "separate-others"))
 
     with VramPeak() as vram, reporter.step("separate-others"):
         model = MegaModel(checkpoint, config_path, pass_size)

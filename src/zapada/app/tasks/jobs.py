@@ -135,6 +135,9 @@ class StepProgress:
     # Last `subject` event of the step without `event` or `step`: which instruments or heads it extracts, or which
     # instrument it reads.
     subject: dict = field(default_factory=dict)
+    # Last `phase` event (`{phase, detail}`) while the step is in it: what it is doing in a stretch that may go quiet.
+    # A progress, a restart or the end of the step clears it.
+    phase: dict = field(default_factory=dict)
     # The subjects it finished before the current one (each earlier `subject` event), in order.
     finished_subjects: list[dict] = field(default_factory=list)
 
@@ -385,6 +388,11 @@ def apply_event(job: Job, event: dict, now: float) -> None:
             step.finished_subjects.append(step.subject)
         step.subject = subject
         return
+    if kind == "phase":
+        step.phase = {"phase": str(event["phase"]), "detail": dict(event.get("detail") or {})}
+        return
+    if kind in ("start", "progress", "done", "skip", "fail"):
+        step.phase = {}
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
         step.done = step.total = step.rate = step.remaining = None

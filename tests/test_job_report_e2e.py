@@ -104,6 +104,27 @@ def test_a_stalled_step_says_so_and_the_button_opens_the_report_with_its_context
     assert "other.flac" in context["log_tail"]
 
 
+def test_a_stalled_step_says_why_in_concrete_words_and_keeps_the_report_button(panel, clock, qtbot):
+    job = start_separation(panel)
+    emit(panel.queue, job, event="phase", step=STAGE, phase="waiting-for-memory",
+         detail={"needed_mb": 3000, "free_mb": 1200})
+    row = panel.pipeline_view.rows[STAGE]
+    clock[0] += STALL_THRESHOLD_SECONDS + 15
+    panel.pipeline_view.tick()
+    assert row.status.text().endswith(
+        "Waiting for 3.0 GB of free graphics memory (1.2 GB free now); another app is using it. "
+        "Close what you do not need and it goes on by itself.")
+    assert "Some steps go quiet" not in row.status.text()
+    assert row.status.toolTip() == row.status.text()
+    assert row.report_button.isVisible()
+    with qtbot.waitSignal(panel.report_requested) as received:
+        click(row.report_button)
+    assert received.args == [job]
+    emit(panel.queue, job, event="progress", step=STAGE, done=4, total=14, unit="blocks", rate=None, remaining=None)
+    panel.pipeline_view.tick()
+    assert "Waiting for" not in row.status.text() and not row.report_button.isVisible()
+
+
 def test_news_hides_the_notice_and_the_button_again(panel, clock):
     job = start_separation(panel)
     row = panel.pipeline_view.rows[STAGE]

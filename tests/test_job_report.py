@@ -8,7 +8,8 @@ from zapada import problem_report
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.job_context import build_job_context
 from zapada.app.tasks.jobs import STALL_THRESHOLD_SECONDS, Job, JobStatus, StepProgress, apply_event
-from zapada.app.tasks.pipeline_view import describe_running, describe_stall, is_separating_on_cpu
+from zapada.app.tasks.pipeline_view import describe_running, describe_stall
+from zapada.app.tasks.stall_reasons import is_separating_on_cpu
 from zapada.errors import ErrorInfo
 
 

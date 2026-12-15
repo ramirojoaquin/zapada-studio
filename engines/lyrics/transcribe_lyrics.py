@@ -43,7 +43,7 @@ from zapada.lyrics.editing import LyricsEditSession, verse_text
 from zapada.lyrics.language import pick_language
 from zapada.lyrics.provided import alignment_segments, build_provided_document, build_provided_verse_document
 from zapada.lyrics.sources import read_provided
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY, PlannedStep, ProgressReporter
 from zapada.runtime import locations, resource_budget, whisper_model
 from zapada.runtime.device import (
     BYTES_PER_MB,
@@ -114,10 +114,13 @@ def require_gpu_memory(needed_mb: int, torch_device: str) -> None:
         raise CodedError("lyrics-low-memory", f"{free} MB free", free_mb=free, needed_mb=needed_mb)
 
 
-def fit_whisper_memory(torch_device: str) -> int:
+def fit_whisper_memory(torch_device: str, reporter: ProgressReporter) -> int:
     """The batch size Whisper runs with: the normal one if it fits in the free VRAM, one window at a time if only that
     does (it waits a little for the memory other steps hold first); fails with the least it needs if neither fits."""
-    fit, free = resource_budget.wait_for_gpu_fit("lyrics", read_free_vram_mb, wants_reduced_memory())
+    fit, free = resource_budget.wait_for_gpu_fit(
+        "lyrics", read_free_vram_mb, wants_reduced_memory(),
+        on_wait=lambda free_mb, needed_mb: reporter.phase("check-memory", PHASE_WAITING_FOR_MEMORY, free_mb=free_mb,
+                                                          needed_mb=needed_mb))
     if free is None:
         require_gpu_memory(0, torch_device)
     elif not fit.fits:
@@ -306,10 +309,12 @@ def transcribe_and_write(audio, document: dict, reporter: ProgressReporter, outp
     batch_size = BATCH_SIZE
     with reporter.step("check-memory"):
         if is_transcribing_on_gpu:
-            batch_size = fit_whisper_memory(align_device)
+            batch_size = fit_whisper_memory(align_device, reporter)
     reporter.device("load-models", progress_device(transcribe_device))
     started = time.perf_counter()
     with reporter.step("load-models"):
+        reporter.phase("load-models", PHASE_LOADING_MODEL, model=f"whisper:{MODEL_NAME}",
+                       device=progress_device(transcribe_device))
         model = whisperx.load_model(str(whisper_model.ensure_whisper_model()), device=transcribe_device,
                                     compute_type=compute_type, language=fixed_language,
                                     threads=4 if is_transcribing_on_gpu else cpu_thread_count())
