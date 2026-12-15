@@ -275,6 +275,7 @@ jobs:
         run: |
           dotnet tool install --global wix --version 7.0.1
           wix extension add -g -acceptEula wix7 WixToolset.UI.wixext/7.0.1
+          wix extension add -g -acceptEula wix7 WixToolset.Util.wixext/7.0.1
           uv sync --frozen --no-dev
           .venv\Scripts\Activate.ps1
           scripts\build-windows.ps1 -Work "$env:RUNNER_TEMP\msi" -Manifests manifests

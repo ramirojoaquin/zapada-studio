@@ -144,6 +144,13 @@ Download the `.msi` and open it with a double click. It installs for your user, 
 rights, and appears in the Start menu. If Windows shows "Windows protected your PC", choose "More info" and then "Run
 anyway".
 
+If the installation stops with error 1926 ("Could not set file security for file ...\AppData\Roaming\Microsoft\Installer\"),
+that folder of your profile has permissions that keep Windows Installer from using it; the installer repairs it by
+itself. On an older installer, open Command Prompt as your own user and run
+`icacls "%APPDATA%\Microsoft\Installer" /grant *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F`, then install again. If that is not allowed either, rename the folder to `Installer.old` (as your own user) and
+install again.
+To report another failure, install with `msiexec /i "<file>.msi" /l*v "%TEMP%\zapada-install.log"` and send that log.
+
 The installer is one click by default. Choose "Advanced" in its first page to pick the install folder, the folder for
 your projects and the folder for temporary files. On macOS and Linux, which have no installer window, the same two
 folders are offered under "Advanced" in the first start window of the app.

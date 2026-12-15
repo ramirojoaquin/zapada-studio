@@ -1,7 +1,7 @@
 # Builds the per-user MSI of Zapada Studio on Windows (GitHub Actions windows-2025; untested outside CI).
 #   scripts/build-windows.ps1 -Work <folder> -Manifests <engine manifests>
 # Builds the MSI in every language of packaging\windows\cultures.json (see the end of this script).
-# Needs Python 3.12 with uv (uv sync), the MSVC tools on PATH (vcvars), WiX v7 (dotnet tool) with its UI extension (wix extension add -g -acceptEula wix7 WixToolset.UI.wixext/7.0.1) and CMake.
+# Needs Python 3.12 with uv (uv sync), the MSVC tools on PATH (vcvars), WiX v7 (dotnet tool) with its UI and Util extensions (wix extension add -g -acceptEula wix7 WixToolset.UI.wixext/7.0.1, and the same for WixToolset.Util.wixext/7.0.1) and CMake.
 param(
     [Parameter(Mandatory = $true)][string]$Work,
     [Parameter(Mandatory = $true)][string]$Manifests
@@ -126,7 +126,7 @@ function Write-FreeSpace([string]$Label) {
 function Build-Msi([string]$Culture, [int]$Lcid, [string]$Output) {
     $intermediate = Join-Path $Work "wix-intermediate-$Culture"
     Write-FreeSpace "before $Culture"
-    wix build -acceptEula wix7 -ext WixToolset.UI.wixext -arch x64 -culture $Culture -loc "$Repository\packaging\windows\loc\zapada.$Culture.wxl" `
+    wix build -acceptEula wix7 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext -arch x64 -culture $Culture -loc "$Repository\packaging\windows\loc\zapada.$Culture.wxl" `
         -d "BundleDir=$Bundle" -d "Version=$Version" -d "ProductCode={$ProductCode}" -d "ZapadaLanguage=$Lcid" `
         -cc $CabinetCache -intermediatefolder $intermediate -o $Output "$Repository\packaging\windows\zapada.wxs" $AppFiles
     $exitCode = $LASTEXITCODE

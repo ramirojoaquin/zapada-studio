@@ -338,3 +338,31 @@ def test_the_windows_files_fragment_has_one_component_per_folder_with_stable_ids
     assert {element.get("Name") for element in root.findall(".//w:Directory", namespace)} == {
         "python", "python-extra", "Lib", "sub"}
     assert len({component.get("Guid") for component in components}) == 5
+
+
+def test_the_msi_repairs_the_installer_folder_of_the_profile_before_installing_and_ignores_a_failure():
+    from xml.etree import ElementTree
+
+    namespace = {"w": "http://wixtoolset.org/schemas/v4/wxs"}
+    root = ElementTree.parse(REPOSITORY_DIR / "packaging" / "windows" / "zapada.wxs").getroot()
+    action = root.find(".//w:CustomAction[@Id='RepairInstallerFolder']", namespace)
+    assert action is not None
+    assert action.get("DllEntry") == "WixQuietExec"
+    assert action.get("Execute") == "immediate"
+    assert action.get("Return") == "ignore"
+    command = root.find(".//w:SetProperty[@Id='WixQuietExecCmdLine']", namespace)
+    assert command.get("Before") == "RepairInstallerFolder"
+    assert command.get("Sequence") == "execute"
+    value = command.get("Value")
+    assert "[System64Folder]icacls.exe" in value and "[AppDataFolder]Microsoft\\Installer" in value
+    assert "*S-1-5-18:(OI)(CI)F" in value and "*S-1-5-32-544:(OI)(CI)F" in value
+    step = root.find(".//w:InstallExecuteSequence/w:Custom[@Action='RepairInstallerFolder']", namespace)
+    assert step.get("Before") == "InstallInitialize"
+    assert step.get("Condition") == command.get("Condition") == "NOT ALLUSERS"
+
+
+def test_the_msi_builds_load_the_util_extension_the_repair_needs():
+    build = (REPOSITORY_DIR / "scripts" / "build-windows.ps1").read_text(encoding="utf-8")
+    workflow = (REPOSITORY_DIR / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "-ext WixToolset.Util.wixext" in build
+    assert "wix extension add -g -acceptEula wix7 WixToolset.Util.wixext/7.0.1" in workflow
