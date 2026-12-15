@@ -120,7 +120,7 @@ def make_window(qtbot, settings, monkeypatch) -> main_window.MainWindow:
     window = main_window.MainWindow(settings)
     monkeypatch.setattr(window.queue, "_schedule", lambda: None)
     window.show()
-    qtbot.addWidget(window, before_close_func=lambda widget: widget.queue.cancel_all())
+    qtbot.addWidget(window)
     return window
 
 

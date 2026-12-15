@@ -138,7 +138,7 @@ def test_the_dmg_background_has_a_retina_twin_matching_the_window_of_the_build_s
 
 def test_the_msi_and_the_workflow_embed_and_verify_every_language():
     build = (REPOSITORY_DIR / "scripts" / "build-windows.ps1").read_text(encoding="utf-8")
-    assert "wix msi transform -t language" in build and "embed-windows-transforms.ps1" in build
+    assert "wix msi transform -acceptEula wix7 -t language" in build and "embed-windows-transforms.ps1" in build
     verify = (REPOSITORY_DIR / "scripts" / "verify-windows-languages.ps1").read_text(encoding="utf-8")
     assert "_Storages" in verify and "Property(7)" in verify
     workflow = (REPOSITORY_DIR / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")

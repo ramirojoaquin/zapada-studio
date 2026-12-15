@@ -76,7 +76,7 @@ def test_silent_lead_vocals_leave_the_lyrics_not_applicable_and_the_dialog_ready
 
     assert lyrics_job.status == JobStatus.DONE
     assert dialog.step_rows[-1].row.status == StepStatus.SKIPPED
-    assert dialog.status_label.text() == "Ready."
+    assert dialog.status_label.text() == "Finished: every step is done."
     assert not dialog.retry_button.isVisible()
     qtbot.mouseClick(dialog.close_button, Qt.MouseButton.LeftButton)
     assert not dialog.isVisible()

@@ -148,7 +148,7 @@ def test_a_work_without_them_asks_for_the_batch_once_and_shows_the_track_when_it
 
     choose_in_combo(qtbot, combo, "bass")
     [job] = analysis_jobs(queue)
-    assert job.label == "Spectrogram of the separated tracks"
+    assert job.label == "Spectrograms of the tracks"
     assert notice.isVisible()
     assert notice.text() == "Computing the spectrogram of Bass. Meanwhile it shows the mix."
     assert view.roll.spectrogram.directory == paths.analysis_dir

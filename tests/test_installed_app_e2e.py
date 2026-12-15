@@ -39,13 +39,8 @@ def make_window(qtbot, tmp_path, monkeypatch) -> main_window.MainWindow:
     window = main_window.MainWindow(settings)
     monkeypatch.setattr(window.queue, "_schedule", lambda: None)
     window.show()
-    yield_cleanup(qtbot, window)
+    qtbot.addWidget(window)
     return window
-
-
-def yield_cleanup(qtbot, window) -> None:
-    """Queued jobs never run here; they are cancelled before the window closes so it does not ask about them."""
-    qtbot.addWidget(window, before_close_func=lambda widget: widget.queue.cancel_all())
 
 
 def toast_button(window, text: str) -> QPushButton | None:

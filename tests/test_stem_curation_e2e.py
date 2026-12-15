@@ -70,19 +70,13 @@ def _scale(path: Path, factor: float) -> None:
     soundfile.write(str(path), signal * factor, rate, subtype="FLOAT")
 
 
-def cancel_jobs(qtbot, window) -> None:
-    for job in list(window.queue.jobs):
-        window.queue.cancel(job)
-    qtbot.waitUntil(lambda: not window.queue.running_jobs(), timeout=10000)
-
-
 @pytest.fixture
 def window(qtbot, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)
-    # pytest-qt closes the window before this fixture's teardown: the jobs still running (the spectrograms a curation
-    # change queues) are cancelled first, or closing would block on the question whether to quit.
-    qtbot.addWidget(window, before_close_func=lambda window: cancel_jobs(qtbot, window))
+    # The jobs still running (the spectrograms a curation change queues) are cancelled by the conftest before pytest-qt
+    # closes the window, so closing never asks whether to quit.
+    qtbot.addWidget(window)
     window.resize(1600, 1000)
     window.show()
     yield window

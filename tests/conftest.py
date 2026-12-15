@@ -102,11 +102,40 @@ def pytest_runtest_setup(item: pytest.Item):
     return (yield)
 
 
+# A cancelled job gets its kill after CANCEL_KILL_MILLISECONDS; the wait for the jobs of an open window allows that and
+# the process to end.
+WINDOW_JOBS_CANCEL_TIMEOUT_MILLISECONDS = 15_000
+
+
+def cancel_jobs_of_open_windows() -> None:
+    """Cancels the jobs of every main window still open and waits for them to end. pytest-qt closes the windows its
+    fixtures registered before any fixture is torn down, and a window with jobs in progress would then ask whether to
+    quit and block the test forever; this runs before that close, for every window fixture."""
+    from PySide6.QtCore import QDeadlineTimer
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    from zapada.app.main_window import MainWindow
+
+    windows = [widget for widget in QApplication.topLevelWidgets() if isinstance(widget, MainWindow)]
+    for window in windows:
+        window.queue.cancel_all()
+    deadline = QDeadlineTimer(WINDOW_JOBS_CANCEL_TIMEOUT_MILLISECONDS)
+    while any(window.queue.has_active_jobs() for window in windows) and not deadline.hasExpired():
+        QTest.qWait(20)
+    left = [f"{job.stage} ({job.status.name})" for window in windows for job in window.queue.jobs if job.is_active]
+    if left:
+        raise RuntimeError("Jobs still active after cancelling them at teardown: " + ", ".join(left))
+
+
 @pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_teardown(item: pytest.Item, nextitem: pytest.Item | None):
     """A test ends with every child process it started already ended: one still alive after a short grace is killed
     with its descendants and the test fails. Checked after every fixture is torn down (the ones that cancel jobs and
-    close windows, and monkeypatch, which some tests use on psutil itself)."""
+    close windows, and monkeypatch, which some tests use on psutil itself). Before that, the jobs of the windows still
+    open are cancelled, so closing them never asks whether to quit."""
+    if "zapada.app.main_window" in sys.modules:
+        cancel_jobs_of_open_windows()
     result = yield
     left = stop_left_children(psutil.Process(), item.stash.get(CHILDREN_BEFORE, set()))
     if left:

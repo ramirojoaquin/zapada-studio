@@ -163,6 +163,9 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self._arrows = self._atlas(26, QFont.Weight.Bold, "arrows")
 
     def _atlas(self, size: int, weight: QFont.Weight, name: str, family: str = theme.FONT_FAMILY) -> TextAtlas:
+        # Off screen (video export) this can be the first font of the process: Inter is registered first, or the
+        # atlas would draw with the system fallback.
+        theme.load_bundled_fonts()
         font = QFont(family)
         font.setPixelSize(size)
         font.setWeight(weight)
@@ -271,7 +274,9 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         panel_height = 0
         if self.panel_width():
             panel_height = CHORD_PANEL_HEIGHT if self.kind in (GUITAR_KIND, UKULELE_KIND) else NOTE_PANEL_HEIGHT
-        above = LEGEND_HEIGHT + 6 + max(board_height, panel_height) + LANE_CAPTION_HEIGHT
+        # The default never leaves the fingerboard less than a drag can (MIN_BOARD_AREA), so the boundary starts
+        # inside its own limits.
+        above = LEGEND_HEIGHT + 6 + max(board_height, panel_height, MIN_BOARD_AREA) + LANE_CAPTION_HEIGHT
         height = max(MIN_LANE_HEIGHT, self.height() - above)
         share = self.part_shares.get(MAIN_PART)
         if share is not None:

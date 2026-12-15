@@ -19,7 +19,7 @@ STEP_IDS = (
     "fetch", "app", "analyze", "analyze-track", "analyze-tracks", "set-tempo", "score", "import-score", "mix-proxy",
     "separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others", "lyrics",
     "transcribe-piano-stem", "transcribe-track", "transcribe-tracks", "export-video", "export-audio", "export-work",
-    "render-parts", "install-piano-sound", "install-sounds", "install-tessdata", "install-desktop",
+    "export-score", "render-parts", "install-piano-sound", "install-sounds", "install-tessdata", "install-desktop",
     "update-translations", "chords", "structure", "beats", "install-addon", "install-engines", "check-engines",
     "self-test", "configure-paths", "build-stretch",
 )

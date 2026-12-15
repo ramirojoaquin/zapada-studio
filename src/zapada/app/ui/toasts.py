@@ -119,6 +119,12 @@ class Toast(QFrame):
         self._fade.start()
 
 
+def toast_height(toast: Toast) -> int:
+    """The height the notice needs at its fixed width: its word-wrapped text can take more lines than the size hint
+    (computed without knowing the width) counts, and then the last line would be cut."""
+    return max(toast.sizeHint().height(), toast.heightForWidth(TOAST_WIDTH))
+
+
 class ToastHost(QWidget):
     """Transparent layer over the window that only takes the place of the notices, stacked at the bottom right of the
     area given by `window.toast_area()` (in window coordinates) or, if the window has none, of the whole window.
@@ -164,7 +170,7 @@ class ToastHost(QWidget):
     def reposition(self) -> None:
         window = self.parentWidget()
         area = window.toast_area() if hasattr(window, "toast_area") else window.rect()
-        height = max(1, sum(toast.sizeHint().height() + theme.SPACE_2 for toast in self.findChildren(Toast)))
+        height = max(1, sum(toast_height(toast) + theme.SPACE_2 for toast in self.findChildren(Toast)))
         margin = theme.SPACE_4
         self.setGeometry(area.x() + area.width() - TOAST_WIDTH - margin, area.y() + area.height() - height - margin,
                          TOAST_WIDTH, height)

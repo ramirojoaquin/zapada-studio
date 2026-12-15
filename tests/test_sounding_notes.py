@@ -85,8 +85,8 @@ def test_the_minimum_figure_is_a_sixteenth_at_the_tempo_of_the_work():
     assert minimum_figure_seconds([1.0]) == DEFAULT_MINIMUM_FIGURE_SECONDS
 
 
-def test_audio_and_separated_piano_count_as_transcribed():
-    assert frozenset({"audio", "piano-stem"}) == TRANSCRIBED_SOURCES
+def test_the_separated_piano_counts_as_transcribed():
+    assert frozenset({"piano-stem"}) == TRANSCRIBED_SOURCES
 
 
 ARPEGGIO = ((45, 1.0, 1.3, 80, "L"), (52, 1.3, 1.6, 80, "L"), (57, 1.6, 1.9, 80, "L"), (64, 1.9, 2.6, 80, "R"))

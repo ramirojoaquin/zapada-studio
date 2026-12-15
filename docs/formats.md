@@ -1166,7 +1166,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--layout L] [--overlay-position P] [--overlay-size S] [--no-watermark] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--palette P] [--high-contrast] [--format F] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
 | `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
 | `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml ...] [--track <track> ...] [--part-name <track>=<name> ...]` | The whole score or the sheet of some parts as PDF and/or MusicXML ("Score export") |
-| `export-work <work-folder> --format midi\|package --output <file> [--no-audio]` | MIDI of every part or .zapada package of the work |
+| `export-work <work-folder> --format midi\|package --output <file> [--no-audio] [--track <track> ...] [--part-name <track>=<name> ...]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
 | `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |
 | `install-sounds [woodwinds\|brass\|strings\|keys-and-mallets\|drums\|guitar\|bass\|double-bass\|synth]` | Downloads the instrument sound libraries (all of them without arguments) |
@@ -1451,6 +1451,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `start-failed` | `script` | Could not start {script} |
 | `backup-failed` | - | Could not back up the previous results |
 | `audio-missing` | - | The work has no audio to transcribe |
+| `work-not-separated` | - | Separate the instruments first: each one is transcribed from its own track |
 | `track-missing` | `track` | The work has no separated track "{track}" |
 | `track-is-line` | `track` | "{track}" is a line of its section: it is transcribed when the section is transcribed |
 | `notes-unreadable` | `path` | Could not read the notes {path} |

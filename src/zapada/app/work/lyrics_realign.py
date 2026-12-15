@@ -6,6 +6,8 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer
 
+from zapada.app.work.stage_slots import weak_callable
+
 QUIET_MILLISECONDS = 3000
 
 
@@ -17,8 +19,9 @@ class LyricsRealignScheduler(QObject):
     def __init__(self, pending_verses: Callable[[], list[int]], enqueue: Callable[[list[int]], None],
                  quiet_milliseconds: int = QUIET_MILLISECONDS, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self._pending_verses = pending_verses
-        self._enqueue = enqueue
+        # Bound methods of the work view, its parent: held weakly so the view and its scheduler make no cycle.
+        self._pending_verses = weak_callable(pending_verses, [])
+        self._enqueue = weak_callable(enqueue, None)
         self._is_busy = False
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)

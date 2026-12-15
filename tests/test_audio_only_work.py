@@ -14,6 +14,7 @@ from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.ui.toasts import Toast
 from zapada.works import library
 from zapada.works.media import MediaKind
+from zapada.works.work import PIANO_STEM_SOURCE
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -29,7 +30,8 @@ def make_media_work(root: Path, kind: str, has_audio: bool = True) -> Path:
     (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
     notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
              for index in range(6)]
-    source = "midi" if kind == "midi" else "audio"
+    # A recording takes its notes from its tracks; a solo piano keeps them in the piano-stem source.
+    source = "midi" if kind == "midi" else PIANO_STEM_SOURCE
     (transcription / "midi" / f"{source}.notes.json").write_text(
         json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
     if has_audio:

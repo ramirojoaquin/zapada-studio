@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from zapada.app.work.markers_store import MarkersDocument
     from zapada.app.work.notes_statistics import NotesStatisticsBar
     from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, WorkActionsPanel
+    from zapada.app.work.score_actions import ScoreActions
     from zapada.app.work.sidebar import Sidebar
     from zapada.app.work.stage import Stage
     from zapada.app.work.stage_slots import StageSlots
@@ -119,6 +120,7 @@ class WorkViewHost(Protocol):
     audio_panel: AudioPanel
     actions_panel: WorkActionsPanel
     export_panel: ExportPanel
+    score_actions: ScoreActions
 
     # Layout of the view.
     work_area: QWidget
@@ -156,3 +158,5 @@ class WorkViewHost(Protocol):
     def reload_harmony_after_job(self, job: Job) -> None: ...
     def reload_lyrics_after_job(self, job: Job) -> None: ...
     def note_lyrics_job_ended(self, job: Job) -> None: ...
+    def _update_measures(self) -> None: ...
+    def show_chord_sheet(self) -> None: ...

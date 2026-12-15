@@ -112,6 +112,8 @@ def test_the_hidden_parts_are_restored_when_the_work_is_opened_again(qtbot, wind
     click(chip_of(view.stage, "keyboard"))
     qtbot.waitUntil(lambda: saved_panels(root)["keyboard"] is False, timeout=3000)
     open_work(qtbot, window, root)
+    # A work opens on the multitrack; the piano comes back with its parts as they were left.
+    open_lane_part(qtbot, window, "piano")
     stage = window.work_view.stage
     qtbot.waitUntil(lambda: stage.shown_viewers() == ("piano",), timeout=15000)
     # The work opens again with every part in its lane: the piano part opens to show its viewer.

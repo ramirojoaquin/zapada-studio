@@ -9,6 +9,7 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.runtime.addons import find_musescore, is_musescore_available
+from zapada.runtime.processes import hidden_window_options
 
 ENGRAVE_TIMEOUT_SECONDS = 900
 LOG_ERROR_MARKERS = ("failed load notation", "failed convert")
@@ -38,6 +39,7 @@ def run_musescore(source_path: Path, target_path: Path) -> None:
         result = subprocess.run(
             [str(musescore), "-o", str(target_path), str(source_path)],
             capture_output=True, text=True, env=environment, timeout=ENGRAVE_TIMEOUT_SECONDS, check=False,
+            **hidden_window_options(),
         )
     except subprocess.TimeoutExpired as error:
         raise CodedError("musescore-timeout", seconds=ENGRAVE_TIMEOUT_SECONDS) from error

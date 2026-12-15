@@ -96,9 +96,6 @@ def window(qtbot, tmp_path):
     window.show()
     assert QTest.qWaitForWindowActive(window)
     yield window
-    for job in list(window.queue.jobs):
-        window.queue.cancel(job)
-    qtbot.waitUntil(lambda: not window.queue.running_jobs(), timeout=10000)
     window.work_view.mix.popover.hide()
     window.work_view.shutdown()
 

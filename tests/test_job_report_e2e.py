@@ -67,7 +67,7 @@ def start_separation(panel):
     emit(panel.queue, job, event="plan", steps=[{"id": STAGE, "weight": 1}])
     emit(panel.queue, job, event="start", step=STAGE)
     emit(panel.queue, job, event="device", step=STAGE, device="cpu")
-    emit(panel.queue, job, event="progress", step=STAGE, done=3, total=14, unit="blocks")
+    emit(panel.queue, job, event="progress", step=STAGE, done=3, total=14, unit="blocks", rate=None, remaining=None)
     panel.pipeline_view.refresh()
     return job
 
@@ -110,7 +110,7 @@ def test_news_hides_the_notice_and_the_button_again(panel, clock):
     clock[0] += STALL_THRESHOLD_SECONDS + 15
     panel.pipeline_view.tick()
     assert row.report_button.isVisible()
-    emit(panel.queue, job, event="progress", step=STAGE, done=4, total=14, unit="blocks")
+    emit(panel.queue, job, event="progress", step=STAGE, done=4, total=14, unit="blocks", rate=None, remaining=None)
     panel.pipeline_view.tick()
     assert "Still working" not in row.status.text()
     assert not row.report_button.isVisible()

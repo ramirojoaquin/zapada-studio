@@ -378,8 +378,10 @@ class Stage(QWidget):
     def apply_split_sizes(self, split: tuple[int, int]) -> None:
         if len(self.slots) < 2:
             return
-        # Before showing, the splitter has no heights: a reference one is split and Qt scales it when shown.
-        total = sum(self._viewer_sizes()) or SPLIT_REFERENCE_HEIGHT
+        # A hidden splitter has no real heights (only what is left from its last layout, which the minimums of the
+        # panes distort): a reference one is split and Qt scales it when shown.
+        total = sum(self._viewer_sizes()) if self.viewer_splitter.isVisible() else 0
+        total = total or SPLIT_REFERENCE_HEIGHT
         first = round(total * split[0] / max(1, sum(split)))
         sizes = {self.slots[0].viewer: first, self.slots[1].viewer: total - first}
         self.viewer_splitter.setSizes([sizes.get(self.viewer_splitter.widget(index).viewer, 0)

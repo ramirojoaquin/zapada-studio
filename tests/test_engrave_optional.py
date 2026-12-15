@@ -17,6 +17,7 @@ from omr_tools import import_score, score_cli
 
 from zapada.progress import PREFIX, ProgressReporter
 from zapada.runtime import musescore as engrave
+from zapada.works.work import PIANO_STEM_SOURCE
 
 FIXTURES = Path(__file__).parent / "fixtures"
 WORK = FIXTURES / "score_work" / "Transcription"
@@ -85,8 +86,8 @@ def draft_in(tmp_path: Path):
     work = tmp_path / "Transcription"
     shutil.copytree(WORK, work)
     stream = io.StringIO()
-    parts = score_cli.parts_for(tmp_path, "audio", "audio")
-    return score_cli.draft_score(work, "audio", parts, "Draft", ProgressReporter(stream)), stream
+    parts = score_cli.parts_for(tmp_path, PIANO_STEM_SOURCE, PIANO_STEM_SOURCE)
+    return score_cli.draft_score(work, PIANO_STEM_SOURCE, parts, "Draft", ProgressReporter(stream)), stream
 
 
 def test_the_draft_score_without_musescore_skips_the_engraving(tmp_path, missing_musescore):

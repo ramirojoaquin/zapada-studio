@@ -157,7 +157,7 @@ COMMANDS: dict[str, Command] = {
         "zapada.works.audio_export"),
     "export-work": module_command(
         "export-work <work-folder> --format midi|package --output <file> [--no-audio] "
-        "[--part-name <track>=<name> ...]",
+        "[--track <track> ...] [--part-name <track>=<name> ...]",
         "MIDI of every part or .zapada package of the work",
         "zapada.works.export_job"),
     "export-score": module_command(

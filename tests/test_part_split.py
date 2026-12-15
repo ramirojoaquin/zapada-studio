@@ -11,7 +11,7 @@ from zapada.app.viewers.drums.drum_viewer import DrumWidget
 from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, MAIN_PART, clamp_share
 from zapada.app.viewers.roll_lane import FALLING, SCROLL
 from zapada.app.viewers.strings.string_layout import GUITAR_KIND, LANE_CAPTION_HEIGHT, MIN_LANE_HEIGHT
-from zapada.app.viewers.strings.string_viewer import StringViewerWidget
+from zapada.app.viewers.strings.string_viewer import StringScene, StringViewerWidget
 from zapada.app.viewers.viewer_catalog import VALVES_VIEWER
 from zapada.app.viewers.winds.fingering_viewers import FingeringCanvas
 from zapada.audio.playback_clock import PlaybackClock
@@ -28,8 +28,12 @@ def sized(widget, width: int = 900, height: int = 560):
     return widget
 
 
+STANDARD_GUITAR_TUNING = (40, 45, 50, 55, 59, 64)
+
+
 def test_the_string_lane_boundary_follows_the_dragged_share_and_resets():
     viewer = sized(StringViewerWidget(PlaybackClock(10.0), GUITAR_KIND))
+    viewer.set_string_scene(StringScene(tuning=STANDARD_GUITAR_TUNING))
     spot = viewer.part_spot()
     assert spot is not None and spot.key == MAIN_PART and spot.orientation == Qt.Orientation.Vertical
     default_top = viewer.lane_rect().top()
@@ -48,6 +52,11 @@ def test_a_stored_share_gives_the_same_lane_when_the_viewer_is_restored():
     second = sized(StringViewerWidget(PlaybackClock(10.0), GUITAR_KIND))
     second.set_part_shares(first.part_shares)
     assert second.lane_rect() == first.lane_rect()
+
+
+def test_an_empty_string_viewer_starts_its_boundary_inside_its_limits():
+    spot = sized(StringViewerWidget(PlaybackClock(10.0), GUITAR_KIND)).part_spot()
+    assert spot.minimum <= spot.position <= spot.maximum
 
 
 def test_the_string_boundary_stops_where_each_part_stays_readable():

@@ -85,7 +85,10 @@ def test_the_mixer_opens_by_button_palette_and_shortcut_and_has_a_strip_per_lane
     lanes = multitrack(window)
     assert not dock(window).isVisible() and not lanes.mixer_chip.isChecked()
     open_mixer(qtbot, window)
-    assert lanes.mixer_chip.isChecked() and list(dock(window).strips) == [lane.track for lane in lanes.canvas.lanes]
+    # A family lane (Vocals split into its children) has no strip: the dock keeps one strip per child.
+    assert lanes.mixer_chip.isChecked()
+    assert list(dock(window).strips) == [lane.track for lane in lanes.canvas.lanes if not lane.is_family]
+    assert [lane.track for lane in lanes.canvas.lanes if lane.is_family] == ["vocals"]
     click(lanes.mixer_chip)
     assert not dock(window).isVisible()
     run_from_palette(window, "mixer", "Show or hide the mixer")

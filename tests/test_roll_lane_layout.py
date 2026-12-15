@@ -3,6 +3,8 @@ the note name go, the next note of each line, the names on the edge, the staff l
 the pointer, the harmonic number and the tooltip; and the notes each lane viewer gives the roll."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from PySide6.QtCore import QRectF
@@ -201,8 +203,13 @@ def test_the_trumpet_section_gives_one_named_line_per_row_at_the_written_pitch()
 
 def test_the_trombone_writes_the_slide_position_and_an_uncovered_note_stays_empty():
     row = brass_row("Trombone", SLIDE_VIEWER, "trombone-tenor", "A2", "C8")
-    notes = build_fingering_roll_notes(SLIDE_VIEWER, (row,))
-    assert notes.labels == ("2", "")
+    # C8 is above the range: it drops 3 octaves to C5, which has a slide position.
+    assert build_fingering_roll_notes(SLIDE_VIEWER, (row,)).labels == ("2", "1")
+    # A range narrower than an octave leaves a note that no octave fits uncovered.
+    narrow = replace(CATALOG.get("trombone-tenor"), range_low=parse_note("E2"), range_high=parse_note("G2"))
+    context = PanelContext(SLIDE_VIEWER, narrow, PITCH_WRITTEN, "C", theme.ACCENT.rgba())
+    uncovered = FingeringRow("Trombone", build_brass_line(*melody("A2", "C4"), narrow), context)
+    assert build_fingering_roll_notes(SLIDE_VIEWER, (uncovered,)).labels == ("", "")
     assert describe_fingering(SLIDE_VIEWER, "2", "") == "Slide position 2"
     assert describe_fingering(HARMONICA_VIEWER, "-4", "") == "Hole -4"
 

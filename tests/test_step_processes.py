@@ -45,9 +45,10 @@ time.sleep(600)
 
 
 def is_gone(pid: int) -> bool:
-    """An ended process counts as gone even if its parent has not reaped it yet (zombie state)."""
+    """An ended process counts as gone even if its parent has not reaped it yet (zombie state) or is reaping it right
+    now (dead state, the instant between zombie and leaving the process table)."""
     try:
-        return psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
+        return psutil.Process(pid).status() in (psutil.STATUS_ZOMBIE, psutil.STATUS_DEAD)
     except psutil.NoSuchProcess:
         return True
 

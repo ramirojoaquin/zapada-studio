@@ -13,7 +13,7 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.jobs_panel import JobsPanel
 from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.tasks.task_progress import TaskProgressDialog
+from zapada.app.tasks.task_progress import TRACK_LEVEL, TRACKS_LEVEL, TaskProgressDialog
 from zapada.app.tasks.task_session import TaskSession
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.transcription.track_transcription import build_plan
@@ -87,13 +87,16 @@ def test_one_row_per_part_with_instrument_and_engine_and_retry_of_the_failed_one
     job = dialog.session.jobs[0]
     start_job(job_queue, job)
     job_queue._consume(job, events_of(plan_and_subjects), is_final=False)
-    assert [row.label.text() for row in dialog.step_rows] == ["Bass", "Drums"]
+    # One row for the step, with a row per track indented under it.
+    assert [row.level for row in dialog.step_rows] == [TRACKS_LEVEL, TRACK_LEVEL, TRACK_LEVEL]
+    assert [row.label.text() for row in dialog.step_rows[1:]] == ["Bass", "Drums"]
     job_queue._consume(job, events_of(lambda reporter: reporter.start(first_step("bass"))), is_final=False)
-    bass, _drums = dialog.step_rows
+    _step, bass, _drums = dialog.step_rows
     assert bass.row.status == StepStatus.RUNNING
-    assert bass.detail.text().startswith("4-string bass  ·  SwiftF0")
+    # The instrument and the engine of the running track go in its trail of pieces.
+    assert bass.trail.text().startswith("4-string bass  ·  SwiftF0")
     job_queue._consume(job, events_of(lambda reporter: reporter.start(first_step("drums"))), is_final=False)
-    assert dialog.step_rows[1].detail.text().startswith("Drum kit  ·  drum hits")
+    assert dialog.step_rows[2].trail.text().startswith("Drum kit  ·  drum hits")
     job_queue._consume(job, events_of(lambda reporter: reporter.fail(first_step("drums"), "no hits")), False)
     job_queue._finish(job, JobStatus.FAILED, exit_code=1)
     failed_job = next(row for row in dialog.step_rows if row.label.text() == "Drums")

@@ -158,15 +158,16 @@ def test_the_import_popup_shows_the_translated_error_and_changes_language(qtbot,
     qtbot.addWidget(dialog)
     dialog.show()
     fail_download(job_queue, job)
-    def error_visible():
-        return next(row.error.text() for row in dialog.step_rows if not row.error.isHidden())
+    def error_label():
+        return next(row.error for row in dialog.step_rows if not row.error.isHidden())
 
-    assert "The video download failed (exit code 1)" in error_visible()
-    assert "ERROR: HTTP Error 404" in error_visible()
+    # The row shows the translated message of the code; the raw text of the engine stays in its tooltip.
+    assert "The video download failed (exit code 1)" in error_label().text()
+    assert "ERROR: HTTP Error 404" in error_label().toolTip()
     assert install_language("es")
     try:
-        assert "Falló la descarga del video (código de salida 1)" in error_visible()
-        assert "ERROR: HTTP Error 404" in error_visible()
+        assert "Falló la descarga del video (código de salida 1)" in error_label().text()
+        assert "ERROR: HTTP Error 404" in error_label().toolTip()
     finally:
         install_language("en")
 
