@@ -1,16 +1,17 @@
 """Processor of the AI engines: whatever GPU is there (NVIDIA, AMD, Intel or Apple) or CPU only.
 
-It is the only place that decides the backend. There are 5: `cuda` (NVIDIA), `rocm` (AMD, Linux), `xpu` (Intel Arc and
-Core Ultra with Arc, Windows and Linux), `mps` (Apple Silicon) and `cpu`. For torch, `cuda` and `rocm` are the same
-device (`"cuda"`, because ROCm reuses that API and is told apart by `torch.version.hip`); `xpu` and `mps` have their
-own.
+It is the only place that decides the backend. There are 5: `cuda` (NVIDIA), `rocm` (AMD, Linux and Windows), `xpu`
+(Intel Arc and Core Ultra with Arc, Windows and Linux), `mps` (Apple Silicon) and `cpu`. For torch, `cuda` and `rocm`
+are the same device (`"cuda"`, because ROCm reuses that API and is told apart by `torch.version.hip`); `xpu` and `mps`
+have their own.
 
 The app passes the user's preference to the engine processes in the ZAPADA_DEVICE variable: `auto` (the best GPU torch
 sees, or CPU), `cpu` (never GPU) or a specific backend (`cuda`, `rocm`, `xpu`, `mps`) to pin it by hand; a pinned
 backend that torch does not see falls back to CPU. The engines read it here. It only uses the standard library and
 psutil (torch arrives as an argument) so every environment can import it: the root, engines/transkun and engines/omr,
 and the app, which cannot import torch: that is why GPU detection without torch (`read_gpu`) looks at the suffix of
-the installed torch version (+cu126, +rocm7.14, +xpu, +cpu) and at the vendor tools.
+the installed torch version (+cu126, +rocm7.14 or AMD's +rocm10.2.0 on Windows, +xpu, +cpu) and at the vendor
+tools.
 
 CPU threads, measured with 60 s of audio on a 12-core CPU (12 cores, 24 threads): 4 threads 40.9 s, 8 threads 27.2 s,
 12 threads 28.2 s, 24 threads even slower (docs/app.md). Past a certain point more threads do not help, so the
@@ -153,6 +154,10 @@ def has_intel_gpu() -> bool:
 
 
 def has_amd_gpu() -> bool:
+    """Whether there is an AMD GPU: on Linux by the ROCm kernel driver or tools; on Windows, like Intel, it is taken as
+    good (the engine install already chose ROCm by the card) and the engine confirms it with torch."""
+    if sys.platform == "win32":
+        return True
     return Path("/dev/kfd").exists() or shutil.which("rocm-smi") is not None or shutil.which("amd-smi") is not None
 
 
@@ -204,9 +209,25 @@ def read_nvidia_gpu() -> dict[str, str] | None:
     return {"backend": CUDA, "name": name, "driver": driver}
 
 
+def read_windows_gpu(backend: str, vendor: str) -> dict[str, str] | None:
+    """Name and driver of the first Windows video controller whose maker starts with `vendor`, via CIM; None if there
+    is none or the query fails."""
+    command = ["powershell", "-NoProfile", "-Command",
+               "Get-CimInstance Win32_VideoController | "
+               f"Where-Object {{ $_.AdapterCompatibility -like '{vendor}*' }} | "
+               "Select-Object -First 1 Name, DriverVersion | ConvertTo-Json"]
+    try:
+        entry = json.loads(run_tool(command) or "")
+        return {"backend": backend, "name": str(entry.get("Name", "")), "driver": str(entry.get("DriverVersion", ""))}
+    except (ValueError, AttributeError):
+        return None
+
+
 def read_amd_gpu() -> dict[str, str] | None:
-    """Name and driver of the AMD GPU according to rocm-smi; if the tool does not respond but there is a GPU, the
-    backend without a name."""
+    """Name and driver of the AMD GPU according to rocm-smi (Linux) or the video controller (Windows); if neither
+    answers but there is a GPU, the backend without a name."""
+    if sys.platform == "win32":
+        return read_windows_gpu(ROCM, "Advanced Micro Devices") or {"backend": ROCM, "name": "", "driver": ""}
     output = run_tool(["rocm-smi", "--showproductname", "--showdriverversion", "--json"])
     try:
         report = json.loads(output or "")
@@ -229,14 +250,7 @@ def read_intel_gpu() -> dict[str, str] | None:
     except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         pass
     if sys.platform == "win32":
-        command = ["powershell", "-NoProfile", "-Command",
-                   "Get-CimInstance Win32_VideoController | Where-Object { $_.AdapterCompatibility -like 'Intel*' } | "
-                   "Select-Object -First 1 Name, DriverVersion | ConvertTo-Json"]
-        try:
-            entry = json.loads(run_tool(command) or "")
-            return {"backend": XPU, "name": str(entry.get("Name", "")), "driver": str(entry.get("DriverVersion", ""))}
-        except (ValueError, AttributeError):
-            return None
+        return read_windows_gpu(XPU, "Intel")
     return {"backend": XPU, "name": "", "driver": ""} if has_intel_gpu() else None
 
 

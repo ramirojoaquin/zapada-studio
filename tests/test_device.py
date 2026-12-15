@@ -193,8 +193,8 @@ def test_settings_offer_auto_and_cpu_and_the_environment_pins_a_backend_only_if_
 
 
 @pytest.mark.parametrize("version, expected", [
-    ("2.14.1+cu126", "cuda"), ("2.14.1+rocm7.14", "rocm"), ("2.14.1+xpu", "xpu"), ("2.14.1+cpu", "cpu"),
-    ("2.14.1", None), (None, None)])
+    ("2.14.1+cu126", "cuda"), ("2.14.1+rocm7.14", "rocm"), ("2.14.0+rocm10.2.0", "rocm"), ("2.14.1+xpu", "xpu"),
+    ("2.14.1+cpu", "cpu"), ("2.14.1", None), (None, None)])
 def test_the_backend_of_an_installed_torch_comes_from_its_version_suffix(version, expected):
     assert device.backend_of_build(version) == expected
 
@@ -247,6 +247,24 @@ def test_without_an_amd_or_intel_tool_the_backend_is_reported_without_a_name_if_
     monkeypatch.setattr(device.sys, "platform", "linux")
     assert device.read_gpu("2.14.1+rocm7.14") == {"backend": "rocm", "name": "", "driver": ""}
     assert device.read_gpu("2.14.1+xpu") is None
+
+
+def test_on_windows_the_amd_gpu_is_the_video_controller_of_amd(monkeypatch):
+    queries = []
+
+    def run_tool(command):
+        queries.append(command[-1])
+        return json.dumps({"Name": "AMD Radeon RX 9070 XT", "DriverVersion": "32.0.21025.1024"})
+
+    monkeypatch.setattr(device, "run_tool", run_tool)
+    monkeypatch.setattr(device.sys, "platform", "win32")
+    assert device.has_amd_gpu()
+    assert device.has_gpu_driver("2.14.0+rocm10.2.0")
+    assert device.read_gpu("2.14.0+rocm10.2.0") == {"backend": "rocm", "name": "AMD Radeon RX 9070 XT",
+                                                    "driver": "32.0.21025.1024"}
+    assert "'Advanced Micro Devices*'" in queries[0]
+    monkeypatch.setattr(device, "run_tool", lambda command: None)
+    assert device.read_gpu("2.14.0+rocm10.2.0") == {"backend": "rocm", "name": "", "driver": ""}
 
 
 def test_the_peak_and_the_memory_box_come_from_the_torch_module_of_each_device():

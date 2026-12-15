@@ -117,8 +117,9 @@ class EngineSetupDialog(QDialog):
         self.notice.setObjectName("EngineSetupNotice")
         self.notice.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.notice.hide()
-        self.slow_notice = QLabel(self.tr("The engines will run on the processor, which is much slower than on a "
-                                          "graphics card: separating a song can take many minutes."))
+        self.fallback: tuple[str, str] | None = None
+        self.is_fast_quality_set = False
+        self.slow_notice = QLabel()
         self.slow_notice.setWordWrap(True)
         self.slow_notice.setObjectName("EngineSetupSlowNotice")
         self.slow_notice.hide()
@@ -240,7 +241,7 @@ class EngineSetupDialog(QDialog):
                            "{disk} on disk.").format(gpu=plan["gpu_name"] or plan["backend"].upper(), **sizes)
         self.message.setText(text)
         if plan.get("fallback_reason"):
-            self._show_notice(self.cpu_notice(plan["fallback_reason"], plan.get("gpu_name", "")))
+            self.fallback = (plan["fallback_reason"], plan.get("gpu_name", ""))
         if (plan.get("backend") == engine_setup.gpu_probe.CPU or plan.get("fallback_reason")
                 or (self.settings is not None and self.settings.is_on_cpu)):
             self._show_slow_notice()
@@ -257,16 +258,34 @@ class EngineSetupDialog(QDialog):
         self.message.setText(self.tr("Could not prepare the AI engine download: {error}").format(error=message))
         self._show_final_buttons()
 
-    def cpu_notice(self, reason: str, gpu_name: str) -> str:
+    def fallback_reason_text(self, reason: str) -> str:
         reasons = {
             "old-driver": self.tr("its driver is too old; update it to use the card"),
             "old-gpu": self.tr("it is too old for PyTorch"),
             "no-kfd-access": self.tr("your user is not in the render group"),
             "unsupported-gfx": self.tr("PyTorch has no engine for this AMD family"),
+            "unsupported-intel": self.tr("PyTorch supports only Intel Arc graphics"),
             "check-failed": self.tr("it did not answer the test"),
         }
-        return self.tr("We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they "
-                       "work the same, only slower.").format(gpu=gpu_name, reason=reasons.get(reason, reason))
+        return reasons.get(reason, reason)
+
+    def slow_notice_text(self) -> str:
+        """One paragraph: why the card is not used, when there is a reason, and then once what the processor means."""
+        if self.fallback is None:
+            return self.tr("The engines will run on the processor, which is much slower than on a graphics card: "
+                           "separating a song can take many minutes.")
+        reason, gpu_name = self.fallback
+        return self.tr("We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, "
+                       "which is much slower than on a graphics card: separating a song can take many minutes.").format(
+            gpu=gpu_name, reason=self.fallback_reason_text(reason))
+
+    def fast_quality_text(self) -> str:
+        if self.fallback is None:
+            return self.tr("Separation quality is now Fast. You can change it in Settings.")
+        reason, gpu_name = self.fallback
+        return self.tr("We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can "
+                       "change it in Settings.").format(
+            gpu=gpu_name, reason=self.fallback_reason_text(reason))
 
     def install_arguments(self) -> list[str]:
         if self.plan and self.plan.get("mode") == engine_setup.TOP_UP_MODE:
@@ -329,8 +348,9 @@ class EngineSetupDialog(QDialog):
                 self.accept()
                 return
             self.message.setText(self.tr("The AI engine is ready."))
-            if state.get("fallback_reason"):
-                self._show_notice(self.cpu_notice(state["fallback_reason"], state.get("gpu_name", "")))
+            if state.get("fallback_reason") and self.fallback is None:
+                self.fallback = (state["fallback_reason"], state.get("gpu_name", ""))
+                self._show_slow_notice()
             if failed:
                 self._show_notice(self.tr("These could not be downloaded and will be tried again the next time "
                                           "Zapada Studio starts: {names}.").format(names=", ".join(failed)))
@@ -358,7 +378,9 @@ class EngineSetupDialog(QDialog):
 
     def _show_slow_notice(self) -> None:
         """Says once that everything will be slow on the processor and offers the fast quality right there (unless it
-        is already the chosen one). It counts as the notice the main window would otherwise show."""
+        is already the chosen one), after why the card is not used when there is a reason. It counts as the notice
+        the main window would otherwise show."""
+        self.slow_notice.setText(self.fast_quality_text() if self.is_fast_quality_set else self.slow_notice_text())
         self.slow_notice.show()
         if self.settings is None:
             return
@@ -369,8 +391,9 @@ class EngineSetupDialog(QDialog):
         if self.settings is not None:
             self.settings.separation_quality = engine_options.FAST
             self.settings.store.sync()
+        self.is_fast_quality_set = True
         self.fast_button.hide()
-        self.slow_notice.setText(self.tr("Separation quality is now Fast. You can change it in Settings."))
+        self.slow_notice.setText(self.fast_quality_text())
 
     def _show_notice(self, text: str) -> None:
         self.notice.setText(text)

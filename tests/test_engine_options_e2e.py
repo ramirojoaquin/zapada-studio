@@ -100,6 +100,17 @@ def test_the_first_start_window_says_it_is_slow_and_the_button_sets_fast(qtbot, 
     assert not dialog.fast_button.isVisibleTo(dialog)
 
 
+def test_a_card_that_is_not_used_is_named_once_with_the_slow_notice_and_stays_after_fast(qtbot, settings, monkeypatch):
+    set_gpu(monkeypatch, False)
+    settings.separation_quality = "maximum"
+    plan = dict(CPU_PLAN, gpu_name="Intel(R) UHD Graphics 770", fallback_reason="unsupported-intel")
+    dialog = open_setup(qtbot, settings, plan)
+    assert "Intel(R) UHD Graphics 770" in dialog.slow_notice.text() and "only Intel Arc" in dialog.slow_notice.text()
+    assert dialog.slow_notice.text().count("processor") == 1 and not dialog.notice.isVisibleTo(dialog)
+    QTest.mouseClick(dialog.fast_button, Qt.MouseButton.LeftButton)
+    assert "Intel(R) UHD Graphics 770" in dialog.slow_notice.text() and "now Fast" in dialog.slow_notice.text()
+
+
 def test_the_first_start_window_with_a_gpu_says_nothing_about_the_processor(qtbot, settings, monkeypatch):
     set_gpu(monkeypatch, True)
     plan = dict(CPU_PLAN, variant="cuda", backend="cuda", gpu_name="A graphics card")

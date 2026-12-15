@@ -11,11 +11,13 @@ without extras) and picks the wheel of each package for the system (manylinux up
 Silicon, Windows x64). The PyTorch index does not publish sizes: they come from a HEAD request, which also proves the
 URL exists. Packages published only as source (diffq, sox, ...) need the wheels CI builds (`--built-wheels`, served
 from the release at `--built-wheels-url`); `--allow-missing` leaves them out with a warning (local builds only). The
-ROCm wheels of each GPU family carry their `gfx` so the app downloads only its own. Format in docs/formats.md.
+ROCm wheels of each GPU family (or group of families) carry their `gfx` so the app downloads only its own. Format in
+docs/formats.md.
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -39,14 +41,16 @@ PYTHON_TAG = "cp312"
 # build image's), macOS 14 (the PySide6 wheel).
 LINUX_GLIBC = (2, 34)
 MACOS_VERSION = (14, 0)
-PLATFORM_VARIANTS = {"linux": ("cpu", "cuda", "cuda13", "rocm", "xpu"), "win32": ("cpu", "cuda", "cuda13", "xpu"),
-                     "darwin": ("mps",)}
+PLATFORM_VARIANTS = {"linux": ("cpu", "cuda", "cuda13", "rocm", "xpu"),
+                     "win32": ("cpu", "cuda", "cuda13", "rocm", "xpu"), "darwin": ("mps",)}
 MARKER_ENVIRONMENTS = {
     "linux": {"sys_platform": "linux", "platform_machine": "x86_64", "platform_system": "Linux"},
     "win32": {"sys_platform": "win32", "platform_machine": "AMD64", "platform_system": "Windows"},
     "darwin": {"sys_platform": "darwin", "platform_machine": "arm64", "platform_system": "Darwin"},
 }
-ROCM_FAMILY_PATTERN = re.compile(r"^rocm-sdk-device-(gfx[0-9a-f]+)$")
+# The packages with the code of one AMD GPU family (gfx1100) or of a group of them (gfx110x, gfx12-0): the ROCm SDK's
+# and, on Windows, those of AMD's torch and torchvision.
+ROCM_FAMILY_PATTERN = re.compile(r"^(?:rocm-sdk-device|amd-torch-device|amd-torchvision-device)-(gfx[0-9a-z-]+)$")
 HEAD_CONNECTIONS = 16
 HEAD_TIMEOUT_SECONDS = 30
 
@@ -120,14 +124,22 @@ def platform_packages(lock: dict, platform: str) -> list[dict]:
     return [package for package in lock.get("packages", []) if applies(package, platform)]
 
 
-def export_lock(extras: list[str]) -> dict:
-    """The pylock.toml of uv.lock with these extras and without the development groups, as a dictionary."""
+@functools.cache
+def export_lock(extras: tuple[str, ...]) -> dict:
+    """The pylock.toml of uv.lock with these extras and without the development groups, as a dictionary. Each set of
+    extras is exported once: uv downloads every wheel the lock has no hash for (the ROCm ones) to hash it, and the
+    ROCm extra serves both Linux and Windows."""
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "pylock.toml"
         options = [option for extra in extras for option in ("--extra", extra)]
         subprocess.run(["uv", "export", "--format", "pylock.toml", "--frozen", "--no-dev", "--no-emit-project",
                         "--quiet", *options, "-o", str(output)], cwd=REPOSITORY, check=True)
         return tomllib.loads(output.read_text(encoding="utf-8"))
+
+
+def engine_extras(variant: str) -> tuple[str, ...]:
+    """The extras of a variant's engine: the engines and the variant's PyTorch (macOS takes PyPI's)."""
+    return ("engines",) if variant == "mps" else ("engines", variant)
 
 
 def find_built_wheel(folder: Path | None, name: str, version: str, platform: str) -> Path | None:
@@ -200,10 +212,10 @@ def build_manifest(platform: str, variant: str, wheels: list[Wheel], lock_sha256
 def source_requirements(platform: str) -> list[str]:
     """The packages of any variant that have no wheel for the system, as pip requirement lines with their sdist URL
     and sha256 from the lock (what CI builds with `pip wheel --require-hashes`)."""
-    base_names = {package["name"] for package in platform_packages(export_lock([]), platform)}
+    base_names = {package["name"] for package in platform_packages(export_lock(()), platform)}
     lines: set[str] = set()
     for variant in PLATFORM_VARIANTS[platform]:
-        for package in platform_packages(export_lock(["engines", *([] if variant == "mps" else [variant])]), platform):
+        for package in platform_packages(export_lock(engine_extras(variant)), platform):
             if package["name"] in base_names or pick_wheel(package, platform) is not None or "sdist" not in package:
                 continue
             sdist = package["sdist"]
@@ -226,10 +238,10 @@ def main() -> int:
         return 0
     arguments.output.mkdir(parents=True, exist_ok=True)
     lock_sha256 = sha256_of(REPOSITORY / "uv.lock")
-    base_lock = export_lock([])
+    base_lock = export_lock(())
     for platform in arguments.platform or sorted(PLATFORM_VARIANTS):
         for variant in PLATFORM_VARIANTS[platform]:
-            engine_lock = export_lock(["engines", *([] if variant == "mps" else [variant])])
+            engine_lock = export_lock(engine_extras(variant))
             wheels = fill_sizes(engine_wheels(engine_lock, base_lock, platform, arguments.built_wheels,
                                               arguments.built_wheels_url, arguments.allow_missing))
             manifest = build_manifest(platform, variant, wheels, lock_sha256)

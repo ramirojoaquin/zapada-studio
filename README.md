@@ -62,7 +62,7 @@ The screenshots show "Soy Milonga" by Luciano Tobaldi ([YouTube](https://www.you
 ## Hardware: made for a graphics card
 
 Zapada Studio runs AI models (separation, transcription, lyrics), and it is **meant to run on a GPU**: NVIDIA
-(the tested path), AMD on Linux, Intel Arc or Apple Silicon. With one, a song is ready in minutes. The app picks the
+(the tested path), AMD (Radeon RX 5000 to 9000 and Ryzen graphics, on Linux and Windows), Intel Arc or Apple Silicon. With one, a song is ready in minutes. The app picks the
 card on its own and tells you when it falls back to the processor.
 
 **A processor-only mode exists, but it is much slower.** Use it to try the app or for short clips, not as the way to
@@ -98,8 +98,8 @@ The first time you open the app, Zapada Studio looks at your graphics card and d
 progress bar, everything the first song needs: its AI engine (the one that separates instruments, transcribes and
 extracts the lyrics), all the models, Whisper, the lyrics alignment models of your language and English, and the
 MuseScore and Audiveris add-ons. It tells you first how much it will download (about 7 GB, 8.5 GB if your language is
-not English, plus the engine: from 0.5 GB without a card to about 4 GB with an NVIDIA one and 9 GB with an AMD one on
-Linux) and you can postpone it with "Later". If the download is interrupted, it resumes where it stopped, and when it
+not English, plus the engine: from 0.5 GB without a card to about 4 GB with an NVIDIA one, 2 GB with an AMD one on
+Windows and 9 GB with an AMD one on Linux) and you can postpone it with "Later". If the download is interrupted, it resumes where it stopped, and when it
 ends the window closes by itself. After an update, the same window only downloads what is new.
 
 ### Linux

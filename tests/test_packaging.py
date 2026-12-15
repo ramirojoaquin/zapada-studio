@@ -54,6 +54,32 @@ def test_the_manifests_take_the_wheels_python_3_12_loads(interpreter, abi, loads
     assert load_script("build-engine-manifests.py").runs_on_python(interpreter, abi) is loads
 
 
+def test_windows_gets_a_rocm_manifest_whose_family_wheels_carry_their_gfx():
+    manifests = load_script("build-engine-manifests.py")
+    assert "rocm" in manifests.PLATFORM_VARIANTS["win32"]
+    index = "https://stable.repo.amd.com/rocm/whl-next"
+
+    def package(name: str, filename: str) -> dict:
+        return {"name": name, "version": "1.0", "marker": "sys_platform == 'win32'",
+                "wheels": [{"url": f"{index}/{name}/{filename}", "hashes": {"sha256": "0" * 64}, "size": 1}]}
+
+    engine_lock = {"packages": [
+        package("torch", "torch-2.14.0%2Brocm10.2.0-cp312-cp312-win_amd64.whl"),
+        package("amd-torch-device-gfx1100", "amd_torch_device_gfx1100-2.14.0%2Brocm10.2.0-cp312-cp312-win_amd64.whl"),
+        package("amd-torch-device-gfx12-0", "amd_torch_device_gfx12_0-2.14.0%2Brocm10.2.0-cp312-cp312-win_amd64.whl"),
+        package("amd-torchvision-device-gfx1201", "amd_torchvision_device_gfx1201-0.29.0-cp312-cp312-win_amd64.whl"),
+        package("rocm-sdk-device-gfx1151", "rocm_sdk_device_gfx1151-10.2.0-py3-none-win_amd64.whl"),
+        package("rocm-sdk-core", "rocm_sdk_core-10.2.0-py3-none-win_amd64.whl"),
+        package("rocm-sdk-device-gfx1100", "rocm_sdk_device_gfx1100-10.2.0-py3-none-linux_x86_64.whl"),
+    ]}
+    engine_lock["packages"][-1]["marker"] = "sys_platform == 'linux'"
+    wheels = manifests.engine_wheels(engine_lock, {"packages": []}, "win32", None, "", False)
+    assert {wheel.name: wheel.gfx for wheel in wheels} == {
+        "amd-torch-device-gfx1100": "gfx1100", "amd-torch-device-gfx12-0": "gfx12-0",
+        "amd-torchvision-device-gfx1201": "gfx1201", "rocm-sdk-core": "", "rocm-sdk-device-gfx1151": "gfx1151",
+        "torch": ""}
+
+
 def test_the_self_test_runs_its_checks_and_counts_the_failures(capsys):
     from zapada.app import self_test
 

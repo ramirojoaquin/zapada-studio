@@ -19,11 +19,13 @@ EXPECTED_TORCH_WHEELS = {
     ("cpu", "manylinux_2_28_x86_64"): "2.14.1+cpu",
     ("cpu", "win_amd64"): "2.14.1+cpu",
     ("rocm", "manylinux_2_28_x86_64"): "2.14.1+rocm7.14",
+    ("rocm", "win_amd64"): "2.14.0+rocm10.2.0",
     ("xpu", "manylinux_2_28_x86_64"): "2.14.1+xpu",
     ("xpu", "win_amd64"): "2.14.1+xpu",
 }
-# PyTorch for ROCm is only published for Linux: on Windows and Mac the extra brings no torch of its own.
+# PyTorch's own ROCm build is only published for Linux (Windows takes AMD's, macOS none).
 ROCM_ABSENT_PLATFORMS = ("win_amd64", "macosx_14_0_arm64")
+AMD_WINDOWS_INDEX = "https://stable.repo.amd.com/rocm/whl-next"
 
 
 @pytest.fixture(scope="module")
@@ -63,10 +65,25 @@ def test_the_triton_of_each_gpu_comes_from_the_pytorch_index(packages, name, ind
     assert all(any(platform in wheel for wheel in wheel_names(matching[0])) for platform in platforms)
 
 
-@pytest.mark.parametrize("tag", ["+cpu", "+cu126", "+cu130", "+rocm7.14", "+xpu"])
+@pytest.mark.parametrize("tag", ["+cpu", "+cu126", "+cu130", "+rocm7.14", "+rocm10.2.0", "+xpu"])
 @pytest.mark.parametrize("name", ["torchaudio", "torchvision"])
 def test_torchaudio_and_torchvision_of_each_extra_carry_the_tag_of_their_torch(packages, name, tag):
     assert any(package["name"] == name and package["version"].endswith(tag) for package in packages)
+
+
+def test_amd_windows_packages_come_only_from_amd_index(packages):
+    """Some names of AMD's Windows packages are taken on PyPI by other people: they must never resolve there."""
+    amd = [package for package in packages
+           if package["name"].startswith(("amd-torch-device-", "amd-torchvision-device-", "rocm-bootstrap"))
+           or package["version"].endswith("+rocm10.2.0")]
+    assert {package["name"] for package in amd} >= {"torch", "torchaudio", "torchvision", "amd-torch-device-gfx1100",
+                                                    "amd-torch-device-gfx110x", "amd-torchvision-device-gfx1201"}
+    assert all(package["source"].get("registry") == AMD_WINDOWS_INDEX for package in amd)
+
+
+def test_amd_windows_torch_does_not_ask_for_the_linux_only_triton(packages):
+    torch = next(package for package in packages if package["version"] == "2.14.0+rocm10.2.0")
+    assert not any(dependency["name"].startswith("triton") for dependency in torch.get("dependencies", []))
 
 
 def test_the_5_torch_extras_exclude_each_other_in_pyproject():

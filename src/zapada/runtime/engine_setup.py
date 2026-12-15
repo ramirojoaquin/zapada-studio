@@ -3,7 +3,7 @@ model, Whisper, the lyrics alignment models of the interface language and the Mu
 first song never waits for a download. It is what the first start window queues (`install-engines`).
 
 1. Plan: `gpu_probe` picks the variant, its manifest (`<bundle>/share/engines/<system>-<variant>.json`, built by
-   scripts/build-engine-manifests.py) lists the wheels (for ROCm only the GPU family's one), and the plan adds up what
+   scripts/build-engine-manifests.py) lists the wheels (for ROCm only the GPU family's ones), and the plan adds up what
    is still to download, what it takes installed and the free space. Without room for both it does not start.
 2. Download the wheels to `<engines>/wheels` with the models downloader (ranges over several connections, a `.part`
    that resumes, sha256 before keeping a file), several files at a time with the connections shared among them.
@@ -96,11 +96,26 @@ class Manifest:
 
     def wheels_for(self, gfx: str) -> list[EngineWheel]:
         """Every wheel, except the ROCm GPU family wheels of other families."""
-        return [wheel for wheel in self.wheels if not wheel.gfx or wheel.gfx == gfx]
+        return [wheel for wheel in self.wheels if not wheel.gfx or covers_family(wheel.gfx, gfx)]
 
     @property
     def gfx_families(self) -> set[str]:
-        return {wheel.gfx for wheel in self.wheels if wheel.gfx}
+        """The GPU families with wheels of their own (not the groups)."""
+        return {wheel.gfx for wheel in self.wheels if wheel.gfx and not is_family_group(wheel.gfx)}
+
+
+def is_family_group(wheel_gfx: str) -> bool:
+    """Whether a wheel's `gfx` names a group of families: AMD ships the code several families share as `gfx110x`
+    (gfx1100 to gfx110f) or `gfx12-0` (gfx1200 to gfx120f)."""
+    return wheel_gfx.endswith("x") or "-" in wheel_gfx
+
+
+def covers_family(wheel_gfx: str, gfx: str) -> bool:
+    """Whether a wheel of one GPU family or of a group of them (`is_family_group`) belongs to the family `gfx`."""
+    if not is_family_group(wheel_gfx):
+        return wheel_gfx == gfx
+    major, _, minor = wheel_gfx.removesuffix("x").partition("-")
+    return bool(gfx) and gfx.startswith(major + minor)
 
 
 @dataclass(frozen=True)

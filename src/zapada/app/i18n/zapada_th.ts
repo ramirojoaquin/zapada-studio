@@ -187,7 +187,7 @@
         <translation>กำลังดาวน์โหลดเสียงเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="280"/>
+        <location filename="../tasks/step_labels.py" line="281"/>
         <source>Transcribing {part}</source>
         <translation>กำลังถอดเสียง {part}</translation>
     </message>
@@ -1221,147 +1221,147 @@
         <translation>แพ็กเกจรันไทม์ GPU ของ AMD ที่เอนจินรุ่น ROCm ดาวน์โหลดจาก repo.amd.com; ไลเซนส์ของแต่ละส่วนอยู่ในไฟล์ของส่วนนั้น แพ็กเกจไลบรารีไม่ได้ระบุไลเซนส์ไว้</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="317"/>
+        <location filename="../dialogs/credits.py" line="318"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>โน้ตของแทร็กที่แยกแล้ว โค้ดและโมเดล ONNX ที่รวมมาให้</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="319"/>
+        <location filename="../dialogs/credits.py" line="320"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>โน้ตของเสียงร้อง เบส เครื่องทองเหลือง เชลโล และดับเบิลเบส โค้ดและโมเดล ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="329"/>
+        <location filename="../dialogs/credits.py" line="330"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>โค้ด BS-RoFormer ที่รวมอยู่ในเอนจินแยกเสียง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="331"/>
+        <location filename="../dialogs/credits.py" line="332"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>โค้ดแท็กเสียงที่รวมอยู่ในเอนจินแยกเสียง (ชุดกลองหรือเพอร์คัชชัน)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="352"/>
+        <location filename="../dialogs/credits.py" line="353"/>
         <source>Beat tracking, code and published weights</source>
         <translation>การติดตามบีต โค้ดและน้ำหนักโมเดลที่เผยแพร่</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="357"/>
+        <location filename="../dialogs/credits.py" line="358"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>การแยก 6 สเต็ม ที่เก็บต้นฉบับไม่ได้ออนไลน์อีกต่อไปแล้ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="360"/>
+        <location filename="../dialogs/credits.py" line="361"/>
         <source>Lead and backing vocals</source>
         <translation>เสียงร้องนำและเสียงร้องประสาน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="364"/>
+        <location filename="../dialogs/credits.py" line="365"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>กลอง 6 ชิ้น ที่เก็บต้นฉบับไม่ได้ออนไลน์อีกต่อไปแล้ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="368"/>
+        <location filename="../dialogs/credits.py" line="369"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>เครื่องดนตรีใน &quot;อื่น ๆ&quot;</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="371"/>
+        <location filename="../dialogs/credits.py" line="372"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>แยกชุดกลองออกจากเพอร์คัชชันออร์เคสตราบน CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="373"/>
+        <location filename="../dialogs/credits.py" line="374"/>
         <source>Lyrics</source>
         <translation>เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="377"/>
+        <location filename="../dialogs/credits.py" line="378"/>
         <source>Voice activity in WhisperX</source>
         <translation>การตรวจจับเสียงพูดใน WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="380"/>
+        <location filename="../dialogs/credits.py" line="381"/>
         <source>Notes of bowed strings</source>
         <translation>โน้ตของเครื่องสาย</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="420"/>
+        <location filename="../dialogs/credits.py" line="421"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>ซาวด์ฟอนต์ General MIDI สำหรับเครื่องดนตรีที่ไม่มีตัวอย่างเสียง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="423"/>
+        <location filename="../dialogs/credits.py" line="424"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>ซาวด์ฟอนต์ General MIDI ที่รวมมากับตัวติดตั้ง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="425"/>
+        <location filename="../dialogs/credits.py" line="426"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>ซาวด์ฟอนต์ของระบบ ใช้เมื่อไม่ได้ติดตั้ง GeneralUser GS</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="427"/>
+        <location filename="../dialogs/credits.py" line="428"/>
         <source>Orchestral instruments</source>
         <translation>เครื่องดนตรีออร์เคสตรา</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="429"/>
+        <location filename="../dialogs/credits.py" line="430"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>พิณฮาร์ป ฮาร์ปซิคอร์ด ขลุ่ยรีคอร์เดอร์ ไซโลโฟน และไวบราโฟน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="431"/>
+        <location filename="../dialogs/credits.py" line="432"/>
         <source>Drums and percussion</source>
         <translation>กลองและเพอร์คัชชัน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="433"/>
+        <location filename="../dialogs/credits.py" line="434"/>
         <source>Saxophones</source>
         <translation>แซกโซโฟน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="436"/>
+        <location filename="../dialogs/credits.py" line="437"/>
         <source>Electric basses</source>
         <translation>เบสไฟฟ้า</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="438"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>กีตาร์ แมนโดลิน และบูซูกิ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="441"/>
         <source>Synthesizer</source>
         <translation>ซินธิไซเซอร์</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="442"/>
+        <location filename="../dialogs/credits.py" line="443"/>
         <source>Double bass</source>
         <translation>ดับเบิลเบส</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="448"/>
+        <location filename="../dialogs/credits.py" line="449"/>
         <source>Drawn for Zapada Studio</source>
         <translation>วาดขึ้นสำหรับ Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="454"/>
+        <location filename="../dialogs/credits.py" line="455"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>ใช้อ้างอิงเพื่อตรวจสอบการจัดวางของบันโดเนียน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="456"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Drum note numbers</source>
         <translation>หมายเลขโน้ตของกลอง</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="460"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>เขียนขึ้นสำหรับ Zapada Studio รอให้นักดนตรีตรวจทาน</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="462"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>โค้ดฝั่งเซิร์ฟเวอร์ ค้นหาเนื้อเพลงเฉพาะเมื่อคุณกดค้นหาเนื้อเพลงบน LRCLIB เนื้อเพลงไม่ได้ระบุใบอนุญาตและยังเป็นของผู้ประพันธ์</translation>
     </message>
@@ -2594,172 +2594,182 @@
         <translation>กำลังตรวจสอบคอมพิวเตอร์ของคุณ...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
         <source>Later</source>
         <translation>ภายหลัง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>หยุดการดาวน์โหลด: จะดาวน์โหลดต่อเมื่อเปิด Zapada Studio ครั้งถัดไป</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
         <source>Hide</source>
         <translation>ซ่อน</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="143"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>ดาวน์โหลดต่อไปในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="144"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
         <source>Try again</source>
         <translation>ลองอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Close</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="233"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="234"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio จะดาวน์โหลดสิ่งที่ยังขาดอยู่ เพื่อให้เพลงแรกของคุณเริ่มได้ทันที: ต้องดาวน์โหลด {download}, ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="236"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="237"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio ดาวน์โหลดเอนจิน AI สำหรับโปรเซสเซอร์: ดาวน์โหลด {download} ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="239"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="240"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>พบ {gpu} ของคุณ Zapada Studio ดาวน์โหลดเอนจิน AI: ดาวน์โหลด {download} ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>พื้นที่ดิสก์ว่างไม่เพียงพอ: ต้องการ {needed} ว่าง {free} เพิ่มพื้นที่ว่างแล้วเปิด Zapada Studio ใหม่</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="258"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>เตรียมการดาวน์โหลดเอนจิน AI ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="262"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>ไดรเวอร์เก่าเกินไป อัปเดตไดรเวอร์เพื่อใช้การ์ดนี้</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
         <source>it is too old for PyTorch</source>
         <translation>เก่าเกินไปสำหรับ PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
         <source>your user is not in the render group</source>
         <translation>ผู้ใช้ของคุณไม่ได้อยู่ในกลุ่ม render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch ไม่มีเอนจินสำหรับ AMD ตระกูลนี้</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="267"/>
+        <source>PyTorch supports only Intel Arc graphics</source>
+        <translation>PyTorch รองรับเฉพาะกราฟิก Intel Arc</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>it did not answer the test</source>
         <translation>ไม่ตอบสนองต่อการทดสอบ</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
-        <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
-        <translation>ใช้การ์ดจอ {gpu} ของคุณไม่ได้ ({reason}) เอนจินจะทำงานบนโปรเซสเซอร์แทน ใช้งานได้เหมือนกัน เพียงช้ากว่า</translation>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
+        <translation>ใช้การ์ดจอ {gpu} ของคุณไม่ได้ ({reason}) คุณภาพการแยกตอนนี้เป็นแบบเร็ว เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>Install the AI engine</source>
         <translation>ติดตั้งเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>Download the missing models</source>
         <translation>ดาวน์โหลดโมเดลที่ยังขาด</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="331"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="350"/>
         <source>The AI engine is ready.</source>
         <translation>เอนจิน AI พร้อมใช้งานแล้ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="335"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="355"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>ดาวน์โหลดไม่สำเร็จ และจะลองใหม่เมื่อเปิด Zapada Studio ครั้งถัดไป: {names}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="339"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="359"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>ติดตั้งเอนจิน AI ไม่สำเร็จ: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="342"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="362"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>บันทึกของความพยายามนี้ถูกจัดเก็บไว้ที่ {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="275"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>เอนจินจะทำงานบนโปรเซสเซอร์ ซึ่งช้ากว่าการ์ดจอมาก การแยกเพลงหนึ่งเพลงอาจใช้เวลาหลายนาที</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
         <source>Use Fast separation quality</source>
         <translation>ใช้คุณภาพการแยกแบบเร็ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>แยกด้วยการประมวลผลรอบเดียวต่อโมเดล เร็วกว่ามากแต่ละเอียดน้อยลงเล็กน้อย เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="373"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="278"/>
+        <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
+        <translation>ใช้การ์ดจอ {gpu} ของคุณไม่ได้ ({reason}) เอนจินจะทำงานบนโปรเซสเซอร์ ซึ่งช้ากว่าการ์ดจอมาก การแยกเพลงหนึ่งเพลงอาจใช้เวลาหลายนาที</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>คุณภาพการแยกตอนนี้เป็นแบบเร็ว เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="179"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
         <source>Advanced</source>
         <translation>ขั้นสูง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>เลือกที่เก็บโปรเจกต์และไฟล์ชั่วคราวของคุณ</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="190"/>
         <source>Projects folder</source>
         <translation>โฟลเดอร์โปรเจกต์</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="191"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
         <source>Temporary files folder</source>
         <translation>โฟลเดอร์ไฟล์ชั่วคราว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="204"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="205"/>
         <source>Choose...</source>
         <translation>เลือก...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="215"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="216"/>
         <source>Choose the projects folder</source>
         <translation>เลือกโฟลเดอร์โปรเจกต์</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="222"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="223"/>
         <source>Choose the temporary files folder</source>
         <translation>เลือกโฟลเดอร์ไฟล์ชั่วคราว</translation>
     </message>
@@ -5030,118 +5040,118 @@
         <translation>ถอดเสียงส่วน: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="317"/>
+        <location filename="../tasks/step_labels.py" line="318"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (รอบที่ {pass_number} จาก {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="338"/>
+        <location filename="../tasks/step_labels.py" line="339"/>
         <source>Lyrics alignment ({language})</source>
         <translation>การจัดแนวเนื้อเพลง ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="362"/>
+        <location filename="../tasks/step_labels.py" line="363"/>
         <source>drum hits</source>
         <translation>จังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="402"/>
+        <location filename="../tasks/step_labels.py" line="403"/>
         <source>Downloading {amount}</source>
         <translation>กำลังดาวน์โหลด {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>กำลังดาวน์โหลด {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="433"/>
         <source>Frame {done} of {total}</source>
         <translation>เฟรม {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="433"/>
         <source>Frame {done}</source>
         <translation>เฟรม {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="433"/>
+        <location filename="../tasks/step_labels.py" line="434"/>
         <source>Segment {done} of {total}</source>
         <translation>ช่วง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="435"/>
         <source>Segment {done}</source>
         <translation>ช่วง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="435"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Block {done} of {total}</source>
         <translation>บล็อก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="435"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Block {done}</source>
         <translation>บล็อก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Tile {done} of {total}</source>
         <translation>ไทล์ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Tile {done}</source>
         <translation>ไทล์ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Sheet {done} of {total}</source>
         <translation>แผ่น {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Sheet {done}</source>
         <translation>แผ่น {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Track {done} of {total}</source>
         <translation>แทร็ก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Track {done}</source>
         <translation>แทร็ก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>on GPU</source>
         <translation>บน GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="453"/>
         <source>on CPU (slower)</source>
         <translation>บน CPU (ช้ากว่า)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="460"/>
+        <location filename="../tasks/step_labels.py" line="461"/>
         <source>almost done</source>
         <translation>เกือบเสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="461"/>
+        <location filename="../tasks/step_labels.py" line="462"/>
         <source>{time} left</source>
         <translation>เหลืออีก {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="354"/>
-        <location filename="../tasks/step_labels.py" line="342"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="374"/>
+        <location filename="../tasks/step_labels.py" line="343"/>
         <source>Instrument sounds</source>
         <translation>เสียงเครื่องดนตรี</translation>
     </message>
@@ -8002,27 +8012,27 @@
         <translation>คัดลอกผลลัพธ์ก่อนหน้าไปที่ {path} แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="238"/>
         <source>Complete missing steps</source>
         <translation>ทำขั้นตอนที่ขาดให้ครบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Reprocess steps</source>
         <translation>ประมวลผลขั้นตอนใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Import work</source>
         <translation>นำเข้างาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Generate score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
@@ -8200,164 +8210,164 @@
         <translation>จากโน้ต {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="170"/>
+        <location filename="../tasks/pipeline_view.py" line="171"/>
         <source>Cancelling...</source>
         <translation>กำลังยกเลิก...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="172"/>
+        <location filename="../tasks/pipeline_view.py" line="173"/>
         <source>Running</source>
         <translation>กำลังทำงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="174"/>
+        <location filename="../tasks/pipeline_view.py" line="175"/>
         <source>Running {percent}</source>
         <translation>กำลังทำงาน {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <location filename="../tasks/pipeline_view.py" line="189"/>
         <source>Still working, no news for {duration}.</source>
         <translation>ยังทำงานอยู่ ไม่มีความคืบหน้ามา {duration} แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="188"/>
+        <location filename="../tasks/pipeline_view.py" line="190"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>บางขั้นตอนเงียบไปหลายนาที: รอสักครู่หรือรายงานปัญหา</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="199"/>
+        <location filename="../tasks/pipeline_view.py" line="201"/>
         <source>Failed: {error}</source>
         <translation>ล้มเหลว: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="200"/>
+        <location filename="../tasks/pipeline_view.py" line="202"/>
         <source>Failed</source>
         <translation>ล้มเหลว</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="232"/>
-        <location filename="../tasks/pipeline_view.py" line="393"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="234"/>
+        <location filename="../tasks/pipeline_view.py" line="401"/>
+        <location filename="../tasks/pipeline_view.py" line="539"/>
         <source>Run</source>
         <translation>เรียกใช้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="235"/>
+        <location filename="../tasks/pipeline_view.py" line="237"/>
         <source>Show what the last run did</source>
         <translation>แสดงสิ่งที่การทำงานครั้งล่าสุดทำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="252"/>
+        <location filename="../tasks/pipeline_view.py" line="260"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>รันขั้นตอนนี้บน CPU (ช้ากว่า)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="254"/>
+        <location filename="../tasks/pipeline_view.py" line="262"/>
         <source>Use Fast quality and retry</source>
         <translation>ใช้คุณภาพเร็วแล้วลองอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="256"/>
+        <location filename="../tasks/pipeline_view.py" line="264"/>
         <source>Report a problem</source>
         <translation>รายงานปัญหา</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="279"/>
+        <location filename="../tasks/pipeline_view.py" line="287"/>
         <source>This step has not run since the app opened.</source>
         <translation>ขั้นตอนนี้ยังไม่ได้ทำงานตั้งแต่เปิดแอป</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="295"/>
+        <location filename="../tasks/pipeline_view.py" line="303"/>
         <source>Keep</source>
         <translation>เก็บไว้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="296"/>
-        <location filename="../tasks/pipeline_view.py" line="389"/>
-        <location filename="../tasks/pipeline_view.py" line="519"/>
+        <location filename="../tasks/pipeline_view.py" line="304"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="534"/>
         <source>Redo</source>
         <translation>ทำใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="389"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="539"/>
         <source>Run...</source>
         <translation>เรียกใช้...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="390"/>
-        <location filename="../tasks/pipeline_view.py" line="516"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="531"/>
         <source>Retry</source>
         <translation>ลองใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="390"/>
-        <location filename="../tasks/pipeline_view.py" line="509"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="455"/>
+        <location filename="../tasks/pipeline_view.py" line="469"/>
         <source>Waiting for memory</source>
         <translation>รอหน่วยความจำ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="456"/>
+        <location filename="../tasks/pipeline_view.py" line="470"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>หน่วยความจำหมด จะเริ่มใหม่เองเมื่อคอมพิวเตอร์มีหน่วยความจำว่างพอ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="460"/>
+        <location filename="../tasks/pipeline_view.py" line="474"/>
         <source>Queued</source>
         <translation>อยู่ในคิว</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="488"/>
+        <location filename="../tasks/pipeline_view.py" line="503"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>ล้าสมัย: ภาษาของเนื้อเพลงเปลี่ยน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="490"/>
+        <location filename="../tasks/pipeline_view.py" line="505"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>ล้าสมัย: สร้างด้วยแอปรุ่นเก่ากว่า</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="493"/>
+        <location filename="../tasks/pipeline_view.py" line="508"/>
         <source>Outdated: {file} changed after it</source>
         <translation>ล้าสมัย: {file} เปลี่ยนหลังจากนั้น</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="497"/>
+        <location filename="../tasks/pipeline_view.py" line="512"/>
         <source>Not run</source>
         <translation>ไม่ได้ทำงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="533"/>
+        <location filename="../tasks/pipeline_view.py" line="548"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>ทำอีกครั้ง คุณจะได้ยืนยันก่อนว่าอะไรจะถูกแทนที่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="583"/>
+        <location filename="../tasks/pipeline_view.py" line="598"/>
         <source>Steps of this work</source>
         <translation>ขั้นตอนของงานนี้</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="587"/>
+        <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Show progress</source>
         <translation>แสดงความคืบหน้า</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="629"/>
+        <location filename="../tasks/pipeline_view.py" line="644"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>เปิดงาน หรือเลือก &quot;แสดงขั้นตอน&quot; ที่งานในคลังงาน เพื่อดูขั้นตอนที่นี่</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="682"/>
+        <location filename="../tasks/pipeline_view.py" line="697"/>
         <source>The work does not say where its video came from</source>
         <translation>งานไม่ได้ระบุว่าวิดีโอมาจากไหน</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="689"/>
+        <location filename="../tasks/pipeline_view.py" line="704"/>
         <source>Runs in order: {steps}</source>
         <translation>ทำงานตามลำดับ: {steps}</translation>
     </message>
@@ -12567,22 +12577,22 @@ Details: {error}</source>
         <translation>กำลังแยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="374"/>
+        <location filename="../tasks/step_labels.py" line="375"/>
         <source>Redoing: {step}</source>
         <translation>กำลังทำใหม่: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="376"/>
+        <location filename="../tasks/step_labels.py" line="377"/>
         <source>Generating score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="378"/>
+        <location filename="../tasks/step_labels.py" line="379"/>
         <source>Importing score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="379"/>
+        <location filename="../tasks/step_labels.py" line="380"/>
         <source>Running: {step}</source>
         <translation>กำลังทำงาน: {step}</translation>
     </message>

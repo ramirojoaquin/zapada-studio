@@ -187,7 +187,7 @@
         <translation>Загрузка звуков инструментов</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="280"/>
+        <location filename="../tasks/step_labels.py" line="281"/>
         <source>Transcribing {part}</source>
         <translation>Транскрипция: {part}</translation>
     </message>
@@ -1231,147 +1231,147 @@
         <translation>Пакеты среды выполнения GPU AMD, которые вариант ROCm загружает с repo.amd.com; лицензия каждого компонента указана в его собственных файлах, у пакета библиотек её нет</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="317"/>
+        <location filename="../dialogs/credits.py" line="318"/>
         <source>Notes of a separated track, code and the included ONNX model</source>
         <translation>Ноты разделённой дорожки, код и включённая модель ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="319"/>
+        <location filename="../dialogs/credits.py" line="320"/>
         <source>Notes of voices, bass, brass, cello and double bass, code and ONNX model</source>
         <translation>Ноты голосов, баса, меди, виолончели и контрабаса, код и модель ONNX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="329"/>
+        <location filename="../dialogs/credits.py" line="330"/>
         <source>BS-RoFormer code included in the separation engine</source>
         <translation>Код BS-RoFormer входит в движок разделения</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="331"/>
+        <location filename="../dialogs/credits.py" line="332"/>
         <source>Audio tagging code included in the separation engine (drum kit or percussion)</source>
         <translation>Код разметки аудио входит в движок разделения (ударная установка или перкуссия)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="352"/>
+        <location filename="../dialogs/credits.py" line="353"/>
         <source>Beat tracking, code and published weights</source>
         <translation>Определение долей, код и опубликованные веса</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="357"/>
+        <location filename="../dialogs/credits.py" line="358"/>
         <source>6 stem separation; the original repository is no longer online</source>
         <translation>Разделение на 6 стемов; исходный репозиторий больше не доступен</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="360"/>
+        <location filename="../dialogs/credits.py" line="361"/>
         <source>Lead and backing vocals</source>
         <translation>Основной и бэк-вокал</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="364"/>
+        <location filename="../dialogs/credits.py" line="365"/>
         <source>6 drum pieces; the original repository is no longer online</source>
         <translation>6 элементов ударной установки; исходный репозиторий больше не доступен</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="368"/>
+        <location filename="../dialogs/credits.py" line="369"/>
         <source>Instruments inside &quot;other&quot;</source>
         <translation>Инструменты внутри «прочего»</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="371"/>
+        <location filename="../dialogs/credits.py" line="372"/>
         <source>Tells a drum kit from orchestral percussion, on the CPU</source>
         <translation>Отличает ударную установку от оркестровой перкуссии, на процессоре</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="373"/>
+        <location filename="../dialogs/credits.py" line="374"/>
         <source>Lyrics</source>
         <translation>Текст песни</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="377"/>
+        <location filename="../dialogs/credits.py" line="378"/>
         <source>Voice activity in WhisperX</source>
         <translation>Обнаружение речи в WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="380"/>
+        <location filename="../dialogs/credits.py" line="381"/>
         <source>Notes of bowed strings</source>
         <translation>Ноты смычковых</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="420"/>
+        <location filename="../dialogs/credits.py" line="421"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Звуковой банк General MIDI для инструментов без сэмплов</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="423"/>
+        <location filename="../dialogs/credits.py" line="424"/>
         <source>General MIDI soundfont included with the installers</source>
         <translation>Звуковой банк General MIDI, входящий в установщики</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="425"/>
+        <location filename="../dialogs/credits.py" line="426"/>
         <source>System soundfont, used if GeneralUser GS is not installed</source>
         <translation>Системный звуковой банк, используется, если GeneralUser GS не установлен</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="427"/>
+        <location filename="../dialogs/credits.py" line="428"/>
         <source>Orchestral instruments</source>
         <translation>Оркестровые инструменты</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="429"/>
+        <location filename="../dialogs/credits.py" line="430"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
         <translation>Арфа, клавесин, блокфлейта, ксилофон и вибрафон</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="431"/>
+        <location filename="../dialogs/credits.py" line="432"/>
         <source>Drums and percussion</source>
         <translation>Ударные и перкуссия</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="433"/>
+        <location filename="../dialogs/credits.py" line="434"/>
         <source>Saxophones</source>
         <translation>Саксофоны</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="436"/>
+        <location filename="../dialogs/credits.py" line="437"/>
         <source>Electric basses</source>
         <translation>Электрические бас-гитары</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="438"/>
+        <location filename="../dialogs/credits.py" line="439"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>Гитары, мандолина и бузуки</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="440"/>
+        <location filename="../dialogs/credits.py" line="441"/>
         <source>Synthesizer</source>
         <translation>Синтезатор</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="442"/>
+        <location filename="../dialogs/credits.py" line="443"/>
         <source>Double bass</source>
         <translation>Контрабас</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="448"/>
+        <location filename="../dialogs/credits.py" line="449"/>
         <source>Drawn for Zapada Studio</source>
         <translation>Нарисовано для Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="454"/>
+        <location filename="../dialogs/credits.py" line="455"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>Использовалось для проверки раскладки бандонеона</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="456"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Drum note numbers</source>
         <translation>Номера нот ударных</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="460"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>Написано для Zapada Studio, должно быть проверено музыкантом</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="462"/>
+        <location filename="../dialogs/credits.py" line="463"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>Код сервера. Поиск текстов только когда вы нажимаете «Найти текст» на LRCLIB; у текстов нет заявленной лицензии, они остаются за их авторами</translation>
     </message>
@@ -2604,172 +2604,182 @@
         <translation>Проверяем ваш компьютер...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
         <source>Later</source>
         <translation>Позже</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Остановить загрузку: она продолжится при следующем запуске Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
         <source>Hide</source>
         <translation>Скрыть</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="143"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Продолжить загрузку на панели задач</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="144"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
         <source>Try again</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="233"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="234"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio скачивает то, чего ещё не хватает, чтобы ваша первая песня запустилась сразу: {download} для загрузки, {disk} на диске.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="236"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="237"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio загружает свой ИИ-движок для процессора: {download} для загрузки, {disk} на диске.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="239"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="240"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Мы нашли вашу видеокарту {gpu}. Zapada Studio загружает свой ИИ-движок: {download} для загрузки, {disk} на диске.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Недостаточно свободного места на диске: нужно {needed}, свободно {free}. Освободите место и снова запустите Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="258"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Не удалось подготовить загрузку ИИ-движка: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="262"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>её драйвер слишком старый; обновите его, чтобы использовать карту</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
         <source>it is too old for PyTorch</source>
         <translation>она слишком старая для PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
         <source>your user is not in the render group</source>
         <translation>ваш пользователь не входит в группу render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>у PyTorch нет движка для этого семейства AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="267"/>
+        <source>PyTorch supports only Intel Arc graphics</source>
+        <translation>PyTorch поддерживает только графику Intel Arc</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>it did not answer the test</source>
         <translation>она не ответила на проверку</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
-        <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
-        <translation>Не удалось использовать вашу видеокарту {gpu} ({reason}). Движки работают на процессоре: результат тот же, только медленнее.</translation>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
+        <translation>Не удалось использовать вашу видеокарту {gpu} ({reason}). Качество разделения теперь быстрое. Его можно изменить в настройках.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>Install the AI engine</source>
         <translation>Установить ИИ-движок</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>Download the missing models</source>
         <translation>Скачать недостающие модели</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="331"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="350"/>
         <source>The AI engine is ready.</source>
         <translation>ИИ-движок готов.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="335"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="355"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Не удалось скачать, попытка повторится при следующем запуске Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="339"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="359"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Не удалось установить ИИ-движок: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="342"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="362"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Журнал этой попытки сохранён в {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="275"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Движки будут работать на процессоре, который намного медленнее видеокарты: разделение песни может занять много минут.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
         <source>Use Fast separation quality</source>
         <translation>Использовать быстрое качество разделения</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="127"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Разделяет за один проход каждой модели: намного быстрее, но немного менее тщательно. Это можно изменить в настройках.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="373"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="278"/>
+        <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
+        <translation>Не удалось использовать вашу видеокарту {gpu} ({reason}). Движки будут работать на процессоре, который намного медленнее видеокарты: разделение песни может занять много минут.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Качество разделения теперь быстрое. Его можно изменить в настройках.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="179"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
         <source>Advanced</source>
         <translation>Дополнительно</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Выберите, где хранить ваши проекты и временные файлы</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="190"/>
         <source>Projects folder</source>
         <translation>Папка проектов</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="191"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
         <source>Temporary files folder</source>
         <translation>Папка временных файлов</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="204"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="205"/>
         <source>Choose...</source>
         <translation>Выбрать...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="215"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="216"/>
         <source>Choose the projects folder</source>
         <translation>Выберите папку проектов</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="222"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="223"/>
         <source>Choose the temporary files folder</source>
         <translation>Выберите папку временных файлов</translation>
     </message>
@@ -5056,118 +5066,118 @@
         <translation>Транскрибировать партию: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="317"/>
+        <location filename="../tasks/step_labels.py" line="318"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (проход {pass_number} из {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="338"/>
+        <location filename="../tasks/step_labels.py" line="339"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Выравнивание текста ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="362"/>
+        <location filename="../tasks/step_labels.py" line="363"/>
         <source>drum hits</source>
         <translation>удары ударных</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="402"/>
+        <location filename="../tasks/step_labels.py" line="403"/>
         <source>Downloading {amount}</source>
         <translation>Загрузка {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Загрузка {done} из {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="433"/>
         <source>Frame {done} of {total}</source>
         <translation>Кадр {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="433"/>
         <source>Frame {done}</source>
         <translation>Кадр {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="433"/>
+        <location filename="../tasks/step_labels.py" line="434"/>
         <source>Segment {done} of {total}</source>
         <translation>Сегмент {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="435"/>
         <source>Segment {done}</source>
         <translation>Сегмент {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="435"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Block {done} of {total}</source>
         <translation>Блок {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="435"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Block {done}</source>
         <translation>Блок {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Tile {done} of {total}</source>
         <translation>Фрагмент {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="436"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Tile {done}</source>
         <translation>Фрагмент {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Sheet {done} of {total}</source>
         <translation>Лист {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Sheet {done}</source>
         <translation>Лист {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Track {done} of {total}</source>
         <translation>Дорожка {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="438"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Track {done}</source>
         <translation>Дорожка {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>{rate} fps</source>
         <translation>{rate} кадров/с</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>on GPU</source>
         <translation>на видеокарте</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="453"/>
         <source>on CPU (slower)</source>
         <translation>на процессоре (медленнее)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="460"/>
+        <location filename="../tasks/step_labels.py" line="461"/>
         <source>almost done</source>
         <translation>почти готово</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="461"/>
+        <location filename="../tasks/step_labels.py" line="462"/>
         <source>{time} left</source>
         <translation>осталось {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="354"/>
-        <location filename="../tasks/step_labels.py" line="342"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="374"/>
+        <location filename="../tasks/step_labels.py" line="343"/>
         <source>Instrument sounds</source>
         <translation>Звуки инструментов</translation>
     </message>
@@ -8044,27 +8054,27 @@
         <translation>Предыдущие результаты скопированы в {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="238"/>
         <source>Complete missing steps</source>
         <translation>Выполнить недостающие шаги</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Reprocess steps</source>
         <translation>Обработать шаги заново</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Import work</source>
         <translation>Импорт произведения</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Separate instruments</source>
         <translation>Разделить инструменты</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Generate score</source>
         <translation>Создать партитуру</translation>
     </message>
@@ -8242,164 +8252,164 @@
         <translation>из нот {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="170"/>
+        <location filename="../tasks/pipeline_view.py" line="171"/>
         <source>Cancelling...</source>
         <translation>Отмена...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="172"/>
+        <location filename="../tasks/pipeline_view.py" line="173"/>
         <source>Running</source>
         <translation>Выполняется</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="174"/>
+        <location filename="../tasks/pipeline_view.py" line="175"/>
         <source>Running {percent}</source>
         <translation>Выполняется: {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <location filename="../tasks/pipeline_view.py" line="189"/>
         <source>Still working, no news for {duration}.</source>
         <translation>Всё ещё работает, новостей нет уже {duration}.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="188"/>
+        <location filename="../tasks/pipeline_view.py" line="190"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>Некоторые шаги молчат по несколько минут: подождите или сообщите о проблеме</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="199"/>
+        <location filename="../tasks/pipeline_view.py" line="201"/>
         <source>Failed: {error}</source>
         <translation>Сбой: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="200"/>
+        <location filename="../tasks/pipeline_view.py" line="202"/>
         <source>Failed</source>
         <translation>Сбой</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="232"/>
-        <location filename="../tasks/pipeline_view.py" line="393"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="234"/>
+        <location filename="../tasks/pipeline_view.py" line="401"/>
+        <location filename="../tasks/pipeline_view.py" line="539"/>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="235"/>
+        <location filename="../tasks/pipeline_view.py" line="237"/>
         <source>Show what the last run did</source>
         <translation>Показать, что сделал последний запуск</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="252"/>
+        <location filename="../tasks/pipeline_view.py" line="260"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Выполнить этот шаг на CPU (медленнее)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="254"/>
+        <location filename="../tasks/pipeline_view.py" line="262"/>
         <source>Use Fast quality and retry</source>
         <translation>Использовать быстрое качество и повторить</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="256"/>
+        <location filename="../tasks/pipeline_view.py" line="264"/>
         <source>Report a problem</source>
         <translation>Сообщить о проблеме</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="279"/>
+        <location filename="../tasks/pipeline_view.py" line="287"/>
         <source>This step has not run since the app opened.</source>
         <translation>Этот шаг не запускался с момента открытия приложения.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="295"/>
+        <location filename="../tasks/pipeline_view.py" line="303"/>
         <source>Keep</source>
         <translation>Оставить</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="296"/>
-        <location filename="../tasks/pipeline_view.py" line="389"/>
-        <location filename="../tasks/pipeline_view.py" line="519"/>
+        <location filename="../tasks/pipeline_view.py" line="304"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="534"/>
         <source>Redo</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="389"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="539"/>
         <source>Run...</source>
         <translation>Запустить...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="390"/>
-        <location filename="../tasks/pipeline_view.py" line="516"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="531"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="390"/>
-        <location filename="../tasks/pipeline_view.py" line="509"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="455"/>
+        <location filename="../tasks/pipeline_view.py" line="469"/>
         <source>Waiting for memory</source>
         <translation>Ожидание памяти</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="456"/>
+        <location filename="../tasks/pipeline_view.py" line="470"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Память закончилась. Процесс запустится снова сам, как только у компьютера будет достаточно свободной памяти.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="460"/>
+        <location filename="../tasks/pipeline_view.py" line="474"/>
         <source>Queued</source>
         <translation>В очереди</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="488"/>
+        <location filename="../tasks/pipeline_view.py" line="503"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Устарело: язык текста изменился</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="490"/>
+        <location filename="../tasks/pipeline_view.py" line="505"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Устарело: создано более старой версией приложения</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="493"/>
+        <location filename="../tasks/pipeline_view.py" line="508"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Устарело: {file} изменился после него</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="497"/>
+        <location filename="../tasks/pipeline_view.py" line="512"/>
         <source>Not run</source>
         <translation>Не выполнено</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="533"/>
+        <location filename="../tasks/pipeline_view.py" line="548"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Запускает заново; сначала вы подтверждаете, что будет заменено</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="583"/>
+        <location filename="../tasks/pipeline_view.py" line="598"/>
         <source>Steps of this work</source>
         <translation>Шаги этого произведения</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="587"/>
+        <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Show progress</source>
         <translation>Показать ход выполнения</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="629"/>
+        <location filename="../tasks/pipeline_view.py" line="644"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Откройте произведение или выберите «Показать шаги» у произведения в библиотеке, чтобы увидеть здесь его шаги.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="682"/>
+        <location filename="../tasks/pipeline_view.py" line="697"/>
         <source>The work does not say where its video came from</source>
         <translation>Произведение не сообщает, откуда взято его видео</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="689"/>
+        <location filename="../tasks/pipeline_view.py" line="704"/>
         <source>Runs in order: {steps}</source>
         <translation>Выполняются по порядку: {steps}</translation>
     </message>
@@ -12623,22 +12633,22 @@ Details: {error}</source>
         <translation>Разделение инструментов</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="374"/>
+        <location filename="../tasks/step_labels.py" line="375"/>
         <source>Redoing: {step}</source>
         <translation>Повтор: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="376"/>
+        <location filename="../tasks/step_labels.py" line="377"/>
         <source>Generating score</source>
         <translation>Создание партитуры</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="378"/>
+        <location filename="../tasks/step_labels.py" line="379"/>
         <source>Importing score</source>
         <translation>Импорт партитуры</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="379"/>
+        <location filename="../tasks/step_labels.py" line="380"/>
         <source>Running: {step}</source>
         <translation>Выполняется: {step}</translation>
     </message>

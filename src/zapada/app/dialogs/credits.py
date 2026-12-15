@@ -311,7 +311,8 @@ CREDITS: tuple[Credit, ...] = (
            note=QT_TRANSLATE_NOOP("Credits", "AMD GPU runtime wheels the ROCm variant downloads from repo.amd.com; "
                                              "the license of each component is in its own files, the libraries "
                                              "wheel declares none"),
-           identifiers=("rocm", "rocm-sdk-core", "rocm-sdk-libraries", "rocm-sdk-device")),
+           identifiers=("rocm", "rocm-sdk-core", "rocm-sdk-libraries", "rocm-sdk-device", "rocm-bootstrap",
+                        "amd-torch-device", "amd-torchvision-device")),
     _engine("python-soxr", "https://github.com/dofuuz/python-soxr", "LGPL-2.1-or-later", "soxr"),
     _engine("Basic Pitch", "https://github.com/spotify/basic-pitch", "Apache-2.0", "basic-pitch",
             note=QT_TRANSLATE_NOOP("Credits", "Notes of a separated track, code and the included ONNX model")),

@@ -140,15 +140,38 @@ def test_a_card_that_does_not_answer_ends_on_the_processor_with_a_notice(qtbot, 
              "fallback_reason": "check-failed"}
     dialog = open_dialog(qtbot, queue, state=state)
     queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
-    assert "NVIDIA GeForce RTX 3070" in dialog.notice.text() and "processor" in dialog.notice.text()
-    assert dialog.notice.isVisible()
+    notice = dialog.slow_notice.text()
+    assert "NVIDIA GeForce RTX 3070" in notice and "did not answer" in notice and notice.count("processor") == 1
+    assert dialog.slow_notice.isVisible() and not dialog.notice.isVisible()
 
 
 def test_an_old_driver_is_announced_before_downloading_the_processor_engine(qtbot, queue):
     plan = {**NVIDIA_PLAN, "variant": "cpu", "backend": "cpu", "fallback_reason": "old-driver"}
     dialog = open_dialog(qtbot, queue, plan)
-    assert "processor" in dialog.message.text() and "driver is too old" in dialog.notice.text()
-    assert dialog.job.arguments[-1] == "cpu"
+    notice = dialog.slow_notice.text()
+    assert "processor" in dialog.message.text() and "driver is too old" in notice and notice.count("processor") == 1
+    assert not dialog.notice.isVisible() and dialog.job.arguments[-1] == "cpu"
+
+
+def test_an_amd_card_on_windows_downloads_its_rocm_engine_without_a_notice(qtbot, queue):
+    plan = {**NVIDIA_PLAN, "variant": "rocm", "backend": "rocm", "gpu_name": "AMD Radeon RX 7900 XTX",
+            "driver": "32.0.21025.1024", "gfx": "gfx1100", "download_bytes": int(1.9 * GB)}
+    dialog = open_dialog(qtbot, queue, plan)
+    assert "AMD Radeon RX 7900 XTX" in dialog.message.text() and not dialog.notice.isVisible()
+    assert dialog.job.arguments[-1] == "rocm"
+
+
+@pytest.mark.parametrize("gpu, reason, text", [
+    ("Intel(R) UHD Graphics 770", "unsupported-intel", "only Intel Arc"),
+    ("AMD Radeon(TM) Vega 8 Graphics", "unsupported-gfx", "no engine for this AMD family"),
+])
+def test_unsupported_graphics_are_announced_before_downloading_the_processor_engine(qtbot, queue, gpu, reason, text):
+    plan = {**NVIDIA_PLAN, "variant": "cpu", "backend": "cpu", "gpu_name": gpu, "fallback_reason": reason}
+    dialog = open_dialog(qtbot, queue, plan)
+    notice = dialog.slow_notice.text()
+    assert gpu in notice and text in notice and notice.count("processor") == 1 and dialog.slow_notice.isVisible()
+    assert not dialog.notice.isVisible()
+    assert "processor" in dialog.message.text() and dialog.job.arguments[-1] == "cpu"
 
 
 def test_a_failed_download_shows_the_error_and_try_again_queues_it_again(qtbot, queue):

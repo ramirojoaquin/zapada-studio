@@ -98,6 +98,44 @@ def test_a_manifest_filters_the_rocm_families(tmp_path, wheel_server):
     assert [wheel.name for wheel in manifest.wheels_for("gfx1100")] == ["rocm-sdk-core", "rocm-device-a"]
 
 
+@pytest.mark.parametrize("gfx, expected", [
+    ("gfx1101", ["torch", "amd-torch-device-gfx1101", "amd-torch-device-gfx110x", "rocm-sdk-device-gfx1101"]),
+    ("gfx1201", ["torch", "amd-torch-device-gfx1201", "amd-torch-device-gfx12-0"]),
+    ("gfx1151", ["torch", "amd-torch-device-gfx115x"]),
+])
+def test_the_family_wheels_include_the_group_of_the_family(tmp_path, gfx, expected):
+    families = {"amd-torch-device-gfx1101": "gfx1101", "amd-torch-device-gfx110x": "gfx110x",
+                "rocm-sdk-device-gfx1101": "gfx1101", "amd-torch-device-gfx1201": "gfx1201",
+                "amd-torch-device-gfx12-0": "gfx12-0", "amd-torch-device-gfx115x": "gfx115x"}
+    wheels = [make_wheel(tmp_path, name, "1.0", "") for name in ("torch", *families)]
+    write_manifest(tmp_path, "rocm", wheels, "https://example.invalid", families)
+    manifest = engine_setup.manifest_for("rocm", tmp_path)
+    assert manifest.gfx_families == {"gfx1101", "gfx1201"}
+    assert [wheel.name for wheel in manifest.wheels_for(gfx)] == expected
+    assert [wheel.name for wheel in manifest.wheels_for("")] == ["torch"]
+
+
+def test_a_windows_plan_asks_the_probe_with_the_windows_rocm_families(installed_app, tmp_path):
+    manifests = tmp_path / "manifests"
+    entries = [{"name": name, "version": "1.0", "filename": f"{name}.whl", "url": f"https://example.invalid/{name}.whl",
+                "sha256": "0" * 64, "size": 10, **({"gfx": gfx} if gfx else {})}
+               for name, gfx in (("torch", ""), ("amd-torch-device-gfx1100", "gfx1100"),
+                                 ("amd-torch-device-gfx110x", "gfx110x"), ("amd-torch-device-gfx1201", "gfx1201"))]
+    (manifests / "win32-rocm.json").write_text(json.dumps(
+        {"format": 1, "platform": "win32", "variant": "rocm", "wheels": entries}), encoding="utf-8")
+    asked = {}
+
+    def probe(system=None, rocm_families=()):
+        asked.update(system=system, families=rocm_families)
+        return gpu_probe.Selection("rocm", "AMD Radeon RX 7900 XTX", "32.0.21025.1024", "gfx1100")
+
+    plan = engine_setup.make_plan(probe=probe, platform="win32")
+    assert asked == {"system": "win32", "families": {"gfx1100", "gfx1201"}}
+    assert plan.manifest.platform == "win32"
+    assert [wheel.name for wheel in plan.wheels] == ["torch", "amd-torch-device-gfx1100", "amd-torch-device-gfx110x"]
+    assert plan.to_payload()["gfx"] == "gfx1100"
+
+
 def test_an_unreadable_manifest_has_its_code(tmp_path):
     (tmp_path / "linux-cpu.json").write_text("{", encoding="utf-8")
     with pytest.raises(CodedError) as error:
