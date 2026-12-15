@@ -121,6 +121,8 @@ class StepProgress:
     # Last `subject` event of the step without `event` or `step`: which instruments or heads it extracts, or which
     # instrument it reads.
     subject: dict = field(default_factory=dict)
+    # The subjects it finished before the current one (each earlier `subject` event), in order.
+    finished_subjects: list[dict] = field(default_factory=list)
 
     @property
     def fraction(self) -> float | None:
@@ -349,7 +351,10 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         step.device = str(event["device"])
         return
     if kind == "subject":
-        step.subject = {key: value for key, value in event.items() if key not in ("event", "step")}
+        subject = {key: value for key, value in event.items() if key not in ("event", "step")}
+        if step.subject and step.subject != subject:
+            step.finished_subjects.append(step.subject)
+        step.subject = subject
         return
     if kind == "start":
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None

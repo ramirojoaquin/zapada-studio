@@ -501,6 +501,16 @@ def test_the_subject_of_a_step_stays_in_the_model_without_changing_its_status():
     assert step.status == StepStatus.PENDING
 
 
+def test_a_new_subject_keeps_the_ones_the_step_finished_in_order():
+    job = Job(1, "Separate", ["separate-others"], status=JobStatus.RUNNING)
+    plan(job, ("separate-others", 1))
+    for number, head in enumerate(("organ", "violin", "violin", "saxophone"), start=1):
+        apply_event(job, event(event="subject", step="separate-others", kind="heads", items=[head]), float(number))
+    step = job.step("separate-others")
+    assert [subject["items"] for subject in step.finished_subjects] == [["organ"], ["violin"]]
+    assert step.subject["items"] == ["saxophone"]
+
+
 YAML_TRACEBACK = """Traceback (most recent call last):
   File "separate.py", line 553, in run_others
     head_names = read_head_names(config_path)
