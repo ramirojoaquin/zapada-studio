@@ -33,19 +33,20 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.tasks import step_labels
-from zapada.app.tasks.error_messages import error_html
+from zapada.app.tasks.error_messages import error_message
 from zapada.app.tasks.job_widgets import group_progress_detail, make_label
 from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
 from zapada.app.tasks.step_labels import format_remaining, format_subject
-from zapada.app.tasks.task_session import TaskRow, TaskSession, has_failed_row
+from zapada.app.tasks.task_session import JOB_STATUS_TO_STEP, TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, set_property, set_text, small_button
 from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.app.window_placement import clamp_to_screen
 from zapada.errors import CodedError
+from zapada.transcription.tracks_transcription import GROUP_PREFIX
 from zapada.works.work import WorkPaths, read_work_document
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,8 @@ ROW_TRACK_HEIGHT = 3
 OVERALL_TRACK_HEIGHT = 6
 # Vertical padding of a row: tight, so 15 steps with their descriptions and 4 phase headers fit a 1000 px screen.
 ROW_PADDING = 3
+# How a row sits in the list: a step, a step that works track by track, or one of its tracks.
+STEP_LEVEL, TRACKS_LEVEL, TRACK_LEVEL = "step", "tracks", "track"
 WEB_SCHEMES = ("http", "https")
 # Query parameters that say nothing about which work it is (a playlist around it, where it was shared from, tracking):
 # they are dropped from the address the header shows.
@@ -173,6 +176,35 @@ def phased_rows(rows: list[TaskRow]) -> list[tuple[str, TaskRow]]:
     return sorted(phased, key=lambda pair: order.index(pair[0]) if pair[0] in order else -1)
 
 
+def is_track_row(row: TaskRow) -> bool:
+    """A row of one track inside a step that works track by track (the transcription of each part)."""
+    return row.group is not None and row.group.id.startswith(GROUP_PREFIX)
+
+
+def step_parent_row(row: TaskRow) -> TaskRow:
+    """The row of the whole step a track row belongs to: its stage name and description, the state of its job."""
+    job = row.job
+    status = JOB_STATUS_TO_STEP[job.status]
+    return TaskRow(row.key.removesuffix(f":{row.group.id}"), step_labels.stage_label(job.stage), status, job=job)
+
+
+def nested_rows(phased: list[tuple[str, TaskRow]]) -> list[tuple[str, TaskRow, str]]:
+    """The rows with their phase and their level (STEP_LEVEL, TRACKS_LEVEL or TRACK_LEVEL): the tracks of a step go
+    indented under one row named after the step, so a step reads the same before and after it plans its tracks."""
+    nested, parent_key = [], ""
+    for phase, row in phased:
+        if is_track_row(row):
+            parent = step_parent_row(row)
+            if parent.key != parent_key:
+                nested.append((phase, parent, TRACKS_LEVEL))
+                parent_key = parent.key
+            nested.append((phase, row, TRACK_LEVEL))
+        else:
+            nested.append((phase, row, STEP_LEVEL))
+            parent_key = ""
+    return nested
+
+
 class EdgeElidedLabel(ElidedLabel):
     """One line that elides where `elide_mode` says: in the middle for an address (both ends say which one it is), at
     the left for the pieces of a running step (the current one, at the end, always shows), at the right otherwise; the
@@ -208,9 +240,12 @@ class TaskStepRow(QFrame):
 
     retry_requested = Signal(object)
 
-    def __init__(self, row: TaskRow, parent: QWidget | None = None) -> None:
+    def __init__(self, row: TaskRow, level: str = STEP_LEVEL, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("TaskRow")
+        # A track goes indented under its step's row, without a description; the step's row leaves the error and
+        # Retry to the track that failed.
+        self.level = level
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         # As tall as its content asks, never squeezed: when the rows do not fit the dialog scrolls instead.
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -254,7 +289,8 @@ class TaskStepRow(QFrame):
         below.addWidget(self.track)
         below.addWidget(self.error)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_2, ROW_PADDING, theme.SPACE_2, ROW_PADDING)
+        indent = GLYPH_SIZE + theme.SPACE_2 if level == TRACK_LEVEL else 0
+        layout.setContentsMargins(theme.SPACE_2 + indent, ROW_PADDING, theme.SPACE_2, ROW_PADDING)
         layout.setSpacing(1)
         layout.addLayout(top)
         layout.addLayout(below)
@@ -264,7 +300,7 @@ class TaskStepRow(QFrame):
 
     def refresh(self, row: TaskRow, now: float) -> None:
         self.row = row
-        description = stage_description(row_stage_keys(row))
+        description = "" if self.level == TRACK_LEVEL else stage_description(row_stage_keys(row))
         set_text(self.description, description)
         self.description.setVisible(bool(description))
         status = row.status
@@ -285,8 +321,10 @@ class TaskStepRow(QFrame):
         detail = running_detail(row, now) if is_running else ""
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
-        is_failed = status == StepStatus.FAILED
-        set_text(self.error, error_html(row.error) if is_failed else "")
+        is_failed = status == StepStatus.FAILED and self.level != TRACKS_LEVEL
+        # The translated message of the error code; the raw text of the engine stays in the tooltip and the log.
+        set_text(self.error, error_message(row.error) if is_failed else "")
+        self.error.setToolTip(row.error.detail if is_failed else "")
         self.error.setVisible(is_failed and bool(row.error))
         self.retry_button.setVisible(is_failed)
 
@@ -437,16 +475,18 @@ class TaskProgressDialog(QDialog):
         """Rebuilds the rows only if the step list changed; otherwise it only reassigns what changed."""
         session = self.session
         now = time.monotonic()
-        phased = phased_rows(session.rows())
-        rows = [row for _phase, row in phased]
+        phased = nested_rows(phased_rows(session.rows()))
+        rows = [row for _phase, row, _level in phased]
         keys = [row.key for row in rows]
         if keys != self.row_keys:
             self._rebuild(phased)
             self.row_keys = keys
         for widget, row in zip(self.step_rows, rows, strict=False):
             widget.refresh(row, now)
-        self._refresh_header(rows, now)
-        self._refresh_footer(rows)
+        # A step that works track by track counts once, as its own row.
+        steps = [row for _phase, row, level in phased if level != TRACK_LEVEL]
+        self._refresh_header(steps, now)
+        self._refresh_footer(steps)
         self._follow_running_row()
         should_tick = self.isVisible() and session.is_active
         if should_tick and not self._timer.isActive():
@@ -454,7 +494,7 @@ class TaskProgressDialog(QDialog):
         elif not should_tick and self._timer.isActive():
             self._timer.stop()
 
-    def _rebuild(self, phased: list[tuple[str, TaskRow]]) -> None:
+    def _rebuild(self, phased: list[tuple[str, TaskRow, str]]) -> None:
         """Every step in its own row; when they span more than one phase, each phase opens with its header."""
         for widget in self._widgets:
             self.rows_layout.removeWidget(widget)
@@ -462,9 +502,9 @@ class TaskProgressDialog(QDialog):
             widget.setParent(None)
             widget.deleteLater()
         self._widgets, self.step_rows, self.phase_headers = [], [], []
-        has_headers = len({phase for phase, _row in phased if phase}) > 1
+        has_headers = len({phase for phase, _row, _level in phased if phase}) > 1
         previous = None
-        for phase, row in phased:
+        for phase, row, level in phased:
             if has_headers and phase and phase != previous:
                 header = make_label("TaskPhase", theme.ui_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
                 header.setText(step_labels.stage_group_label(phase))
@@ -474,7 +514,7 @@ class TaskProgressDialog(QDialog):
                 self._widgets.append(header)
                 self.rows_layout.insertWidget(len(self._widgets) - 1, header)
             previous = phase
-            widget = TaskStepRow(row)
+            widget = TaskStepRow(row, level)
             widget.retry_requested.connect(self.session.retry)
             self.step_rows.append(widget)
             self._widgets.append(widget)

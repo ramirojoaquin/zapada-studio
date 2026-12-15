@@ -287,4 +287,11 @@ class TaskSession(QObject):
         return elapsed_of(self.jobs, self.is_active, now)
 
     def remaining(self, now: float) -> float | None:
-        return self.throughput.remaining(now) if self.is_active else None
+        """Time left, while something can still advance: a failed step with nothing running has no estimate (what is
+        queued waits for the retry)."""
+        if not self.is_active:
+            return None
+        is_running = any(job.status == JobStatus.RUNNING for job in self.jobs)
+        if not is_running and self.failed_row() is not None:
+            return None
+        return self.throughput.remaining(now)

@@ -2,6 +2,7 @@
 allows it (and the running one followed when it does not), a header with the work's title instead of the raw address
 and a counter that is never cut, a footer that says how many steps are left, and its buttons clicked for real."""
 import json
+import time
 
 import pytest
 from job_queue_double import held_queue
@@ -10,10 +11,11 @@ from PySide6.QtTest import QTest
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import step_labels
+from zapada.app.tasks.error_messages import error_message
 from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import JobStatus, StepStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
-from zapada.app.tasks.task_progress import TaskProgressDialog, display_address, work_heading
+from zapada.app.tasks.task_progress import TRACK_LEVEL, TRACKS_LEVEL, TaskProgressDialog, display_address, work_heading
 from zapada.errors import ErrorInfo
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
@@ -193,13 +195,15 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     separation = session.jobs[1]
     QTest.qWait(0)
     compact_height = max(row.sizeHint().height() for row in dialog.step_rows)
-    separation.error = ErrorInfo(detail="out of memory")
+    separation.error = ErrorInfo("gpu-out-of-memory", detail="CUDA out of memory")
     job_queue._finish(separation, JobStatus.FAILED, exit_code=1)
     QTest.qWait(0)
     failed = next(row for row in dialog.step_rows if row.row.status == StepStatus.FAILED)
     qtbot.waitUntil(lambda: failed.height() > compact_height)
     assert failed.meta.text() == "Failed" and failed.property("state") == "failed"
     assert not failed.retry_button.isHidden()
+    assert failed.error.text() == error_message(separation.error) and "CUDA" not in failed.error.text()
+    assert failed.error.toolTip() == "CUDA out of memory"
     qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
     QTest.mouseClick(failed.retry_button, Qt.MouseButton.LeftButton)
     assert session.jobs[1] is not separation and session.jobs[1].status == JobStatus.QUEUED
@@ -210,6 +214,23 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     assert dialog.retry_button.isVisible()
     QTest.mouseClick(dialog.retry_button, Qt.MouseButton.LeftButton)
     assert session.jobs[1] is not again and session.failed_row() is None
+
+
+def test_a_failed_step_with_nothing_running_shows_no_time_left(qtbot, monkeypatch, job_queue, runner, tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    session = dialog.session
+    monkeypatch.setattr(session.throughput, "remaining", lambda now: 30.0)
+    job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    separation = session.jobs[1]
+    separation.status = JobStatus.RUNNING
+    dialog.refresh()
+    assert session.remaining(time.monotonic()) == 30.0 and not dialog.remaining_label.isHidden()
+    separation.error = ErrorInfo("gpu-out-of-memory")
+    job_queue._finish(separation, JobStatus.FAILED, exit_code=1)
+    QTest.qWait(0)
+    assert session.is_active
+    assert session.remaining(time.monotonic()) is None and dialog.remaining_label.isHidden()
 
 
 AFTER_SEPARATION = ["separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks",
@@ -226,8 +247,9 @@ def long_descriptions(monkeypatch):
 
 
 def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
-    """An import whose 15 steps span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
-    and the beat, what follows the separation and 4 parts of the transcription; the others are separating."""
+    """An import whose 15 rows span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
+    and the beat, what follows the separation and the transcription with its 4 parts under it; the others are
+    separating."""
     monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: list(AFTER_SEPARATION))
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     session = dialog.session
@@ -261,10 +283,10 @@ def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
 def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_screen(qtbot, monkeypatch, job_queue,
                                                                                   runner, tmp_path, long_descriptions):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
-    assert len(dialog.step_rows) == 15
+    assert len(dialog.step_rows) == 16
     assert [header.text() for header in dialog.phase_headers] == ["Prepare", "Separate", "Listen", "Transcribe"]
-    assert all(row.description.text() == LONG_DESCRIPTION and not row.description.isHidden()
-               for row in dialog.step_rows)
+    steps = [row for row in dialog.step_rows if row.level != TRACK_LEVEL]
+    assert all(row.description.text() == LONG_DESCRIPTION and not row.description.isHidden() for row in steps)
     qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
     assert dialog.scroll.verticalScrollBar().maximum() == 0
     assert all(is_row_visible(dialog, header) for header in dialog.phase_headers)
@@ -272,6 +294,23 @@ def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_scree
     order = [row.row.label for row in dialog.step_rows]
     assert order.index("Fine separation: the rest") < order.index("Spectrogram of the mix")
     assert order.index("Find the beat") < order.index("Transcribe the lyrics")
+
+
+def test_a_step_that_works_track_by_track_lists_its_tracks_under_one_row(qtbot, monkeypatch, job_queue, runner,
+                                                                          tmp_path):
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
+    levels = [row.level for row in dialog.step_rows]
+    parent = dialog.step_rows[levels.index(TRACKS_LEVEL)]
+    tracks = [row for row in dialog.step_rows if row.level == TRACK_LEVEL]
+    assert levels.count(TRACKS_LEVEL) == 1 and len(tracks) == len(PARTS)
+    assert parent.row.label == step_labels.stage_label("transcribe-tracks")
+    assert parent.description.text() == step_labels.stage_description("transcribe-tracks")
+    position = dialog.step_rows.index(parent)
+    assert dialog.step_rows[position + 1:position + 1 + len(PARTS)] == tracks
+    assert all(row.description.isHidden() and row.meta.text() == "Pending" for row in tracks)
+    assert all(row.layout().contentsMargins().left() > parent.layout().contentsMargins().left() for row in tracks)
+    # The transcription counts as one step, however many tracks it works on.
+    assert " of 12 steps" in dialog.counter_label.text()
 
 
 def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(qtbot, monkeypatch, job_queue, runner,

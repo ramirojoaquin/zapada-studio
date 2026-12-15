@@ -141,7 +141,8 @@ def test_failure_shows_the_error_and_retry_queues_again(import_dialog, job_queue
     finish_job(job_queue, job, JobStatus.FAILED)
     row = import_dialog.step_rows[0]
     assert metas(import_dialog)[0] == "Failed"
-    assert row.error.text() == "no network"
+    assert row.error.text() == "The step failed"
+    assert row.error.toolTip() == "no network"
     assert not row.error.isHidden()
     assert not row.retry_button.isHidden()
     assert import_dialog.retry_button.isVisible()
