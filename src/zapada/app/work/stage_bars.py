@@ -102,6 +102,54 @@ class SelectionBar(QFrame):
         if count > 0:
             self._place()
 
+class EmptyPartNotice(QFrame):
+    """What a viewer shows over its drawing area while its part has no notes: the reason, a "Transcribe" button and,
+    while the job runs, its progress. It is a small card centred in the body of the viewer; the rest of the body keeps
+    taking the mouse."""
+
+    transcribe_requested = Signal()
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setObjectName("EmptyPartNotice")
+        self.text_label = QLabel()
+        self.text_label.setObjectName("EmptyPartText")
+        self.text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.text_label.setWordWrap(True)
+        self.transcribe_button = ChipButton(lambda: self.tr("Transcribe"), "ph.music-notes",
+                                            lambda: self.tr("Transcribe this part (it runs in the Jobs panel)"))
+        self.transcribe_button.setObjectName("EmptyPartButton")
+        self.transcribe_button.clicked.connect(self.transcribe_requested)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_4, theme.SPACE_3)
+        layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.text_label)
+        layout.addWidget(self.transcribe_button, 0, Qt.AlignmentFlag.AlignHCenter)
+        parent.installEventFilter(self)
+        self.hide()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
+            self._place()
+        return super().eventFilter(watched, event)
+
+    def show_state(self, text: str, is_button_visible: bool) -> None:
+        """Shows `text` with or without the button; an empty `text` hides the card."""
+        self.text_label.setText(text)
+        self.transcribe_button.setVisible(is_button_visible)
+        self.setVisible(bool(text))
+        if text:
+            self._place()
+            self.raise_()
+
+    def _place(self) -> None:
+        parent = self.parentWidget()
+        width = min(360, max(0, parent.width() - 24))
+        self.setFixedWidth(width)
+        self.adjustSize()
+        self.move((parent.width() - self.width()) // 2, (parent.height() - self.height()) // 2)
+
+
 class SpectrogramNotice(QLabel):
     """What the spectrogram of the piano notes shows when it is not the mix: the track being computed, or why it could
     not be. It floats at the bottom left of the roll, over the notes, and places itself again when the roll changes

@@ -203,7 +203,7 @@ def test_the_drums_go_to_their_viewer_and_the_pitched_viewers_are_disabled(qtbot
     click_in_popup(menu.rows["drums"])
     assert view.stage.shown_viewers() == ("drum-kit",)
     assert bar(window, "drum-kit").part_button.text() == "Drums"
-    assert bar(window, "drum-kit").notice_label.text() == "No notes yet: Transcribe it from the Part menu"
+    assert bar(window, "drum-kit").notice_label.text() == "No notes yet"
     click(bar(window, "drum-kit").viewer_button)
     viewer_menu = view.stage_slots.viewer_menu
     qtbot.waitUntil(viewer_menu.isVisible)
@@ -248,6 +248,40 @@ def test_split_saves_the_proportion_per_work_even_when_a_viewer_closes(qtbot, wi
     QApplication.processEvents()
     reopened_top, reopened_bottom = stage.split_sizes()
     assert abs(reopened_top / (reopened_top + reopened_bottom) - top / (top + bottom)) < 0.03
+
+
+@pytest.mark.parametrize("viewer", ["roll", "bandoneon", "button-accordion", "piano-accordion", "drum-kit"])
+def test_a_part_without_notes_shows_a_card_over_its_viewer_with_transcribe(qtbot, window, tmp_path, engine, viewer):
+    """No viewer is left as an empty instrument: a card over its drawing area says there are no notes and transcribes
+    the part with one click; while the job runs it shows the progress instead of the button."""
+    root = make_band_work(tmp_path / "band")
+    open_work(qtbot, window, root)
+    open_lane_part(qtbot, window, "piano")
+    view = window.work_view
+    assert not window.work_view.stage.panes["piano"].empty_notice.isVisible()
+    click_in_popup(open_part_menu(qtbot, window, "piano").rows["bass"])
+    if viewer != "drum-kit":
+        click(bar(window, view.stage.shown_viewers()[0]).viewer_button)
+        menu = view.stage_slots.viewer_menu
+        click_menu_action(qtbot, menu, menu.action_for(viewer))
+    else:
+        click_in_popup(open_part_menu(qtbot, window, view.stage.shown_viewers()[0]).rows["drums"])
+    shown = view.stage.shown_viewers()[0]
+    assert shown == viewer
+    card = view.stage.panes[shown].empty_notice
+    track = "drums" if viewer == "drum-kit" else "bass"
+    assert card.isVisible() and card.text_label.text() == "No notes yet for this part"
+    assert card.transcribe_button.isVisible()
+    body = view.stage.panes[shown].body
+    assert abs(card.geometry().center().x() - body.width() // 2) <= 2
+    assert abs(card.geometry().center().y() - body.height() // 2) <= 2
+    assert window.queue.active_track_job(root, track) is None
+    click(card.transcribe_button)
+    job = window.queue.active_track_job(root, track)
+    assert job is not None and job.arguments[:2] == ["transcribe-track", str(root)]
+    assert not card.transcribe_button.isVisible()
+    assert card.isVisible() and card.text_label.text() != "No notes yet for this part"
+    engine.write_text("", encoding="utf-8")
 
 
 def test_transcribing_a_part_from_the_part_menu_shows_in_the_jobs_panel(qtbot, window, tmp_path, engine):

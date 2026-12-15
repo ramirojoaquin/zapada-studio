@@ -459,6 +459,10 @@ QLabel#MixNotice, QLabel#PartNotice, QLabel#SpectrogramNotice {{
     color: {text}; background: {accent_faint}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
     padding: 6px 8px; font-size: {small}px;
 }}
+QFrame#EmptyPartNotice {{
+    background: {raised}; border: 1px solid {accent_line}; border-radius: {radius_small}px;
+}}
+QLabel#EmptyPartText {{ color: {text}; font-size: {title}px; background: transparent; border: none; }}
 QToolButton#WorkChip {{
     background: {raised}; border: 1px solid {border}; border-radius: 11px; padding: 2px 9px; color: {muted};
     font-size: {small}px; font-weight: 500;

@@ -2582,6 +2582,19 @@
     </message>
 </context>
 <context>
+    <name>EmptyPartNotice</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="119"/>
+        <source>Transcribe</source>
+        <translation>轉寫</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="120"/>
+        <source>Transcribe this part (it runs in the Jobs panel)</source>
+        <translation>轉寫此聲部（在「任務」面板中執行）</translation>
+    </message>
+</context>
+<context>
     <name>EngineSetupDialog</name>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
@@ -7839,34 +7852,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="624"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Keyboard</source>
         <translation>鍵盤</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="625"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Note roll</source>
         <translation>音符捲簾</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="635"/>
+        <location filename="../work/stage_bars.py" line="683"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>顯示或隱藏鋼琴鍵盤。用它查看哪些琴鍵在發聲。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="636"/>
+        <location filename="../work/stage_bars.py" line="684"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>顯示或隱藏音符及其選項列。用它跟隨即將到來的音符。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="640"/>
+        <location filename="../work/stage_bars.py" line="688"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>鍵盤是僅剩的部分,因此保持開啟。顯示音符後才能隱藏它。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="642"/>
+        <location filename="../work/stage_bars.py" line="690"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>音符是僅剩的部分,因此保持開啟。顯示鍵盤後才能隱藏它。</translation>
     </message>
@@ -8997,234 +9010,234 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="162"/>
-        <location filename="../work/stage_bars.py" line="284"/>
+        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="332"/>
         <source>Compare</source>
         <translation>比較</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="165"/>
-        <location filename="../work/stage_bars.py" line="237"/>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="337"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="168"/>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="340"/>
         <source>Fingers</source>
         <translation>手指</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="170"/>
-        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="218"/>
+        <location filename="../work/stage_bars.py" line="344"/>
         <source>Spectrogram</source>
         <translation>頻譜圖</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="176"/>
-        <location filename="../work/stage_bars.py" line="299"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="347"/>
         <source>Spectrogram opacity</source>
         <translation>頻譜圖不透明度</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="182"/>
+        <location filename="../work/stage_bars.py" line="230"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>頻譜圖顯示哪個音訊：混音或某一條分離出的音軌（第一次選擇時才會計算）</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="187"/>
+        <location filename="../work/stage_bars.py" line="235"/>
         <source>Scroll</source>
         <translation>捲動</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="188"/>
+        <location filename="../work/stage_bars.py" line="236"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>音符在鍵盤上方橫向移動</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="189"/>
+        <location filename="../work/stage_bars.py" line="237"/>
         <source>Falling</source>
         <translation>落下</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="238"/>
         <source>Notes fall onto the keyboard</source>
         <translation>音符落到鍵盤上</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="192"/>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="360"/>
         <source>Lookahead</source>
         <translation>預視</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="197"/>
+        <location filename="../work/stage_bars.py" line="245"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>即將到來的音符的秒數  （在音符上按 Ctrl+滾輪）</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
-        <location filename="../work/stage_bars.py" line="307"/>
+        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="355"/>
         <source>Score</source>
         <translation>樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="202"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>View or export the score of this work</source>
         <translation>檢視或匯出此作品的樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="206"/>
+        <location filename="../work/stage_bars.py" line="254"/>
         <source>View score</source>
         <translation>檢視樂譜</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="260"/>
         <source>Export {format}...</source>
         <translation>匯出 {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="220"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>Statistics bar</source>
         <translation>統計列</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="221"/>
+        <location filename="../work/stage_bars.py" line="269"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>音符下方的音符數、雙手、音域和時長</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <location filename="../work/stage_bars.py" line="369"/>
         <source>Notes options</source>
         <translation>音符選項</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="230"/>
+        <location filename="../work/stage_bars.py" line="278"/>
         <source>More options of the notes</source>
         <translation>更多音符選項</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>shown</source>
         <translation>顯示中</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="265"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>hidden</source>
         <translation>已隱藏</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Statistics bar shown</source>
         <translation>統計列已顯示</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="281"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>Notes source</source>
         <translation>音符來源</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="282"/>
+        <location filename="../work/stage_bars.py" line="330"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>音符來自哪一份轉錄。如果某個來源的音符看起來不對,或想聽看另一個版本,就更換它。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="333"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>在第一組音符上方再畫一組音符。用它查看兩個來源在哪裡一致、哪裡不同。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="335"/>
         <source>Compare with</source>
         <translation>比較對象</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="336"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>用於比較的第二組音符。比較開啟時生效。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="290"/>
+        <location filename="../work/stage_bars.py" line="338"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>顯示或隱藏音符。關閉後只看頻譜圖。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="293"/>
-        <location filename="../work/stage_bars.py" line="328"/>
+        <location filename="../work/stage_bars.py" line="341"/>
+        <location filename="../work/stage_bars.py" line="376"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>在每個音符上寫出手指編號。需要每個音符都有指定的手。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="345"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>為音符後面的聲音上色:越亮越大聲。用它對照你聽到的核對音符。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="348"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>頻譜圖在音符上方顯示的強度。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="349"/>
         <source>Spectrogram audio</source>
         <translation>頻譜圖音訊</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="350"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>頻譜圖顯示哪個音訊:混音或某條分離出的音軌。音軌在你首次選擇時計算。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="304"/>
+        <location filename="../work/stage_bars.py" line="352"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="353"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>存放列中放不下的控制項。加寬視窗可查看全部。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="356"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>開啟此作品的樂譜,或匯出為 PDF、MusicXML 或 MIDI。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="357"/>
         <source>Scroll or Falling</source>
         <translation>捲動或下落</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="310"/>
+        <location filename="../work/stage_bars.py" line="358"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>捲動讓音符在鍵盤條上方橫向移動。下落讓它們落到鍵盤上,就像教學影片。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="313"/>
+        <location filename="../work/stage_bars.py" line="361"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>下落顯示多少秒的即將到來的音符。秒數越多看得越遠,但音符越小。在音符上按 Ctrl 加滾輪效果相同。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
-        <location filename="../work/stage_bars.py" line="318"/>
+        <location filename="../work/stage_bars.py" line="363"/>
+        <location filename="../work/stage_bars.py" line="366"/>
         <source>Zoom</source>
         <translation>縮放</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
-        <location filename="../work/stage_bars.py" line="319"/>
+        <location filename="../work/stage_bars.py" line="364"/>
+        <location filename="../work/stage_bars.py" line="367"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>在時間上加寬或縮窄音符。放大以讀取快速樂句,縮小以看全貌。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="322"/>
+        <location filename="../work/stage_bars.py" line="370"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>音符的更多選項,例如其下方的統計列。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="326"/>
+        <location filename="../work/stage_bars.py" line="374"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>音符尚未指定左右手，因此沒有可顯示的手指。請選取音符，然後按 1（左手）或 2（右手）。</translation>
     </message>
@@ -11155,12 +11168,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="184"/>
+        <location filename="../work/stage.py" line="187"/>
         <source>Show the video</source>
         <translation>顯示影片</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="185"/>
+        <location filename="../work/stage.py" line="188"/>
         <source>Show a viewer</source>
         <translation>顯示檢視器</translation>
     </message>
@@ -11269,19 +11282,34 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="175"/>
+        <location filename="../work/stage_slots.py" line="177"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>無法讀取此作品的聲部：{error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="511"/>
+        <location filename="../work/stage_slots.py" line="513"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} 已在轉寫中：請在「任務」面板中查看</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="519"/>
+        <location filename="../work/stage_slots.py" line="521"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>正在轉寫 {part}：請在「任務」面板中查看</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="542"/>
+        <source>Transcribing... {percent} %</source>
+        <translation>正在轉錄... {percent} %</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="545"/>
+        <source>Waiting to transcribe...</source>
+        <translation>等待轉錄...</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="547"/>
+        <source>No notes yet for this part</source>
+        <translation>此聲部尚無音符</translation>
     </message>
 </context>
 <context>
@@ -12407,12 +12435,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="720"/>
         <source>Instrument</source>
         <translation>樂器</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="721"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>用來讀取此聲部的樂器。選擇你演奏的樂器,讓指法與之相符。</translation>
     </message>
@@ -13506,109 +13534,109 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="425"/>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <location filename="../work/stage_bars.py" line="541"/>
         <source>All parts</source>
         <translation>所有聲部</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="426"/>
+        <location filename="../work/stage_bars.py" line="474"/>
         <source>Back to all the parts (Escape)</source>
         <translation>回到所有聲部 (Esc)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="440"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>in</source>
         <translation>在</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="446"/>
+        <location filename="../work/stage_bars.py" line="494"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>將此聲部顯示為任意樂器(長笛、小提琴等)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="460"/>
+        <location filename="../work/stage_bars.py" line="508"/>
         <source>More options of this viewer</source>
         <translation>此檢視器的更多選項</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
-        <location filename="../work/stage_bars.py" line="504"/>
+        <location filename="../work/stage_bars.py" line="511"/>
+        <location filename="../work/stage_bars.py" line="552"/>
         <source>Back to my part</source>
         <translation>回到我的聲部</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="494"/>
+        <location filename="../work/stage_bars.py" line="542"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>返回所有聲部的清單。從那裡開啟某個聲部後使用。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="495"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>Part</source>
         <translation>聲部</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="544"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>此檢視器顯示的聲部,例如主唱或鋼琴。按一下可查看作品的另一個聲部。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Viewer</source>
         <translation>檢視器</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>聲部的繪製方式:鋼琴、吉他琴頸、鼓、五線譜等。按一下選擇另一種檢視方式。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>View as</source>
         <translation>顯示為</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="502"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>將此聲部當作另一種樂器來讀,例如把旋律當作長笛或小提琴,讓音符符合該樂器能演奏的內容。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="505"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>查看過另一個聲部後,返回你演奏的聲部。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="506"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>Split</source>
         <translation>分割</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="507"/>
+        <location filename="../work/stage_bars.py" line="555"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>同時顯示 2 個檢視器,一上一下。用它以 2 種方式跟隨同一聲部,或同時查看 2 個聲部。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="509"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="558"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>包含列中放不下的控制項。加寬視窗可查看全部。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="512"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="563"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>關閉此聲部並返回全部聲部(Esc)。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="516"/>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>關閉此檢視器。你可以從檢視器選單再次開啟。</translation>
     </message>
@@ -14063,37 +14091,37 @@ Click to try again.</source>
         <translation>重新處理</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="213"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Tempo</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="216"/>
+        <location filename="../work/work_actions.py" line="217"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法變更速度：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="222"/>
+        <location filename="../work/work_actions.py" line="223"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>每分鐘拍數（四分音符）：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="234"/>
         <source>Convert to project</source>
         <translation>轉換為專案</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="235"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>此作品有進行中的任務，無法轉換為專案：請等待它們結束。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="240"/>
         <source>Project name:</source>
         <translation>專案名稱：</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="247"/>
+        <location filename="../work/work_actions.py" line="248"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14102,7 +14130,7 @@ Details: {detail}</source>
 詳細資料：{detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="251"/>
+        <location filename="../work/work_actions.py" line="252"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品已轉換為專案：{path}</translation>
     </message>
@@ -14375,8 +14403,8 @@ Details: {detail}</source>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="722"/>
-        <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation>還沒有音符：請從「聲部」選單轉寫</translation>
+        <source>No notes yet</source>
+        <translation>還沒有音符</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="735"/>

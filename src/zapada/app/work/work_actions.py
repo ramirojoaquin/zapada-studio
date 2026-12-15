@@ -173,6 +173,7 @@ class WorkActionsMixin(WorkViewHost):
             self.reload_sources(is_forced=True)
             self.multitrack.refresh_work()
         self.mix.panel.set_transcriptions(self.stage_slots.transcriptions())
+        self.stage_slots.refresh_empty_states()
         self.multitrack.refresh_transcriptions()
 
     def _refresh_score_sources(self, is_forced: bool = True) -> None:

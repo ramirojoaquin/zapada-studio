@@ -2587,6 +2587,19 @@
     </message>
 </context>
 <context>
+    <name>EmptyPartNotice</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="119"/>
+        <source>Transcribe</source>
+        <translation>Μεταγραφή</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="120"/>
+        <source>Transcribe this part (it runs in the Jobs panel)</source>
+        <translation>Μεταγραφή αυτού του μέρους (τρέχει στον πίνακα Εργασιών)</translation>
+    </message>
+</context>
+<context>
     <name>EngineSetupDialog</name>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
@@ -7860,34 +7873,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="624"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Keyboard</source>
         <translation>Πληκτρολόγιο</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="625"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Note roll</source>
         <translation>Ρολό νοτών</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="635"/>
+        <location filename="../work/stage_bars.py" line="683"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Εμφανίζει ή κρύβει το πληκτρολόγιο του πιάνου. Χρησιμοποίησέ το για να δεις ποια πλήκτρα ηχούν.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="636"/>
+        <location filename="../work/stage_bars.py" line="684"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>Εμφανίζει ή κρύβει τις νότες, με τη γραμμή επιλογών τους. Χρησιμοποίησέ το για να ακολουθείς τις νότες καθώς έρχονται.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="640"/>
+        <location filename="../work/stage_bars.py" line="688"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Το πληκτρολόγιο είναι το μόνο μέρος που έμεινε, οπότε μένει ορατό. Εμφάνισε τις νότες για να μπορείς να το κρύψεις.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="642"/>
+        <location filename="../work/stage_bars.py" line="690"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Οι νότες είναι το μόνο μέρος που έμεινε, οπότε μένουν ορατές. Εμφάνισε το πληκτρολόγιο για να μπορείς να τις κρύψεις.</translation>
     </message>
@@ -9019,234 +9032,234 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="162"/>
-        <location filename="../work/stage_bars.py" line="284"/>
+        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="332"/>
         <source>Compare</source>
         <translation>Σύγκριση</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="165"/>
-        <location filename="../work/stage_bars.py" line="237"/>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="337"/>
         <source>Notes</source>
         <translation>Νότες</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="168"/>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="340"/>
         <source>Fingers</source>
         <translation>Δάχτυλα</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="170"/>
-        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="218"/>
+        <location filename="../work/stage_bars.py" line="344"/>
         <source>Spectrogram</source>
         <translation>Φασματογράφημα</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="176"/>
-        <location filename="../work/stage_bars.py" line="299"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="347"/>
         <source>Spectrogram opacity</source>
         <translation>Αδιαφάνεια φασματογραφήματος</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="182"/>
+        <location filename="../work/stage_bars.py" line="230"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Ποιον ήχο δείχνει το φασματογράφημα: τη μίξη ή ένα διαχωρισμένο κομμάτι (υπολογίζεται την πρώτη φορά που το επιλέγετε)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="187"/>
+        <location filename="../work/stage_bars.py" line="235"/>
         <source>Scroll</source>
         <translation>Κύλιση</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="188"/>
+        <location filename="../work/stage_bars.py" line="236"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>Οι νότες κινούνται πλάγια, πάνω από το πληκτρολόγιο</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="189"/>
+        <location filename="../work/stage_bars.py" line="237"/>
         <source>Falling</source>
         <translation>Πτώση</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="238"/>
         <source>Notes fall onto the keyboard</source>
         <translation>Οι νότες πέφτουν πάνω στο πληκτρολόγιο</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="192"/>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="360"/>
         <source>Lookahead</source>
         <translation>Προπορεία</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="197"/>
+        <location filename="../work/stage_bars.py" line="245"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Δευτερόλεπτα των επερχόμενων νοτών  (Ctrl+τροχός πάνω στις νότες)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
-        <location filename="../work/stage_bars.py" line="307"/>
+        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="355"/>
         <source>Score</source>
         <translation>Παρτιτούρα</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="202"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>View or export the score of this work</source>
         <translation>Προβολή ή εξαγωγή της παρτιτούρας αυτού του έργου</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="206"/>
+        <location filename="../work/stage_bars.py" line="254"/>
         <source>View score</source>
         <translation>Προβολή παρτιτούρας</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="260"/>
         <source>Export {format}...</source>
         <translation>Εξαγωγή {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="220"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>Statistics bar</source>
         <translation>Γραμμή στατιστικών</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="221"/>
+        <location filename="../work/stage_bars.py" line="269"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Νότες, χέρια, έκταση και διάρκεια κάτω από τις νότες</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <location filename="../work/stage_bars.py" line="369"/>
         <source>Notes options</source>
         <translation>Επιλογές νοτών</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="230"/>
+        <location filename="../work/stage_bars.py" line="278"/>
         <source>More options of the notes</source>
         <translation>Περισσότερες επιλογές για τις νότες</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>shown</source>
         <translation>εμφανίζεται</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="265"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>hidden</source>
         <translation>κρυφό</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Statistics bar shown</source>
         <translation>Η γραμμή στατιστικών εμφανίζεται</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="281"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>Notes source</source>
         <translation>Πηγή νοτών</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="282"/>
+        <location filename="../work/stage_bars.py" line="330"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>Από ποια μεταγραφή προέρχονται οι νότες. Άλλαξέ την αν οι νότες μιας πηγής φαίνονται λάθος ή για να ακούσεις και να δεις άλλη εκδοχή.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="333"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>Σχεδιάζει ένα δεύτερο σύνολο νοτών πάνω από το πρώτο. Χρησιμοποίησέ το για να δεις πού συμφωνούν δύο πηγές και πού διαφέρουν.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="335"/>
         <source>Compare with</source>
         <translation>Σύγκριση με</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="336"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>Το δεύτερο σύνολο νοτών για σύγκριση. Λειτουργεί όσο η Σύγκριση είναι ενεργή.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="290"/>
+        <location filename="../work/stage_bars.py" line="338"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>Εμφανίζει ή κρύβει τις νότες. Απενεργοποίησέ τες για να βλέπεις μόνο το φασματογράφημα.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="293"/>
-        <location filename="../work/stage_bars.py" line="328"/>
+        <location filename="../work/stage_bars.py" line="341"/>
+        <location filename="../work/stage_bars.py" line="376"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>Γράφει τον αριθμό του δαχτύλου σε κάθε νότα. Χρειάζεται κάθε νότα να έχει χέρι.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="345"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>Χρωματίζει τον ήχο πίσω από τις νότες: πιο φωτεινό σημαίνει πιο δυνατό. Χρησιμοποίησέ το για να ελέγξεις τις νότες με αυτό που ακούς.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="348"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>Πόσο έντονο φαίνεται το φασματογράφημα πάνω από τις νότες.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="349"/>
         <source>Spectrogram audio</source>
         <translation>Ήχος φασματογραφήματος</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="350"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>Ποιον ήχο δείχνει το φασματογράφημα: το μίξ ή ένα διαχωρισμένο κομμάτι. Ένα κομμάτι υπολογίζεται την πρώτη φορά που το επιλέγεις.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="304"/>
+        <location filename="../work/stage_bars.py" line="352"/>
         <source>More</source>
         <translation>Περισσότερα</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="353"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Περιέχει τα χειριστήρια που δεν χωρούν στη γραμμή. Κάντε το παράθυρο πιο πλατύ για να τα δείτε όλα.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="356"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>Ανοίγει την παρτιτούρα αυτού του έργου ή την εξάγει ως PDF, MusicXML ή MIDI.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="357"/>
         <source>Scroll or Falling</source>
         <translation>Κύλιση ή Πτώση</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="310"/>
+        <location filename="../work/stage_bars.py" line="358"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>Η Κύλιση κινεί τις νότες πλάγια πάνω από μια λωρίδα πληκτρολογίου. Η Πτώση τις αφήνει να πέσουν στο πληκτρολόγιο, όπως σε ένα βίντεο οδηγό.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="313"/>
+        <location filename="../work/stage_bars.py" line="361"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>Πόσα δευτερόλεπτα επερχόμενων νοτών δείχνει η Πτώση. Περισσότερα δευτερόλεπτα δείχνουν πιο μπροστά αλλά κάνουν τις νότες μικρότερες. Το Ctrl και ο τροχός πάνω στις νότες κάνουν το ίδιο.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
-        <location filename="../work/stage_bars.py" line="318"/>
+        <location filename="../work/stage_bars.py" line="363"/>
+        <location filename="../work/stage_bars.py" line="366"/>
         <source>Zoom</source>
         <translation>Ζουμ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
-        <location filename="../work/stage_bars.py" line="319"/>
+        <location filename="../work/stage_bars.py" line="364"/>
+        <location filename="../work/stage_bars.py" line="367"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>Κάνει τις νότες πιο πλατιές ή πιο στενές στον χρόνο. Μεγέθυνε για να διαβάσεις ένα γρήγορο πέρασμα, σμίκρυνε για να δεις ολόκληρο το σχήμα.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="322"/>
+        <location filename="../work/stage_bars.py" line="370"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>Περισσότερες επιλογές των νοτών, όπως η γραμμή στατιστικών από κάτω τους.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="326"/>
+        <location filename="../work/stage_bars.py" line="374"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Οι νότες δεν έχουν ανατεθεί σε χέρι, οπότε δεν υπάρχουν δάχτυλα για εμφάνιση. Επιλέξτε νότες και πατήστε 1 (αριστερό) ή 2 (δεξί).</translation>
     </message>
@@ -11182,12 +11195,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="184"/>
+        <location filename="../work/stage.py" line="187"/>
         <source>Show the video</source>
         <translation>Εμφάνιση του βίντεο</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="185"/>
+        <location filename="../work/stage.py" line="188"/>
         <source>Show a viewer</source>
         <translation>Εμφάνιση μιας προβολής</translation>
     </message>
@@ -11296,19 +11309,34 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="175"/>
+        <location filename="../work/stage_slots.py" line="177"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση των μερών αυτού του έργου: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="511"/>
+        <location filename="../work/stage_slots.py" line="513"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>Το {part} μεταγράφεται ήδη: παρακολουθήστε το στον πίνακα Εργασιών</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="519"/>
+        <location filename="../work/stage_slots.py" line="521"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Μεταγραφή του {part}: παρακολουθήστε την στον πίνακα Εργασιών</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="542"/>
+        <source>Transcribing... {percent} %</source>
+        <translation>Μεταγραφή... {percent} %</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="545"/>
+        <source>Waiting to transcribe...</source>
+        <translation>Αναμονή για μεταγραφή...</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="547"/>
+        <source>No notes yet for this part</source>
+        <translation>Δεν υπάρχουν ακόμη νότες για αυτό το μέρος</translation>
     </message>
 </context>
 <context>
@@ -12435,12 +12463,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="720"/>
         <source>Instrument</source>
         <translation>Όργανο</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="721"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Το όργανο στο οποίο διαβάζεται αυτό το μέρος. Διάλεξε αυτό που παίζεις, ώστε η δακτυλοθεσία να ταιριάζει.</translation>
     </message>
@@ -13538,109 +13566,109 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="425"/>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <location filename="../work/stage_bars.py" line="541"/>
         <source>All parts</source>
         <translation>Όλα τα μέρη</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="426"/>
+        <location filename="../work/stage_bars.py" line="474"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Επιστροφή σε όλα τα μέρη (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="440"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>in</source>
         <translation>σε</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="446"/>
+        <location filename="../work/stage_bars.py" line="494"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Προβολή αυτού του μέρους ως οποιοδήποτε όργανο (φλάουτο, βιολί, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="460"/>
+        <location filename="../work/stage_bars.py" line="508"/>
         <source>More options of this viewer</source>
         <translation>Περισσότερες επιλογές αυτής της προβολής</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
-        <location filename="../work/stage_bars.py" line="504"/>
+        <location filename="../work/stage_bars.py" line="511"/>
+        <location filename="../work/stage_bars.py" line="552"/>
         <source>Back to my part</source>
         <translation>Επιστροφή στο μέρος μου</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="494"/>
+        <location filename="../work/stage_bars.py" line="542"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Επιστρέφει στη λίστα όλων των μερών. Χρησιμοποίησέ το αφού ανοίξεις ένα μέρος από εκεί.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="495"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>Part</source>
         <translation>Μέρος</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="544"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Το μέρος που δείχνει αυτός ο προβολέας, για παράδειγμα Κύρια φωνή ή Πιάνο. Κάνε κλικ για να δεις άλλο μέρος του έργου.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Viewer</source>
         <translation>Προβολέας</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>Πώς σχεδιάζεται το μέρος: ως πιάνο, ως μπράτσο κιθάρας, ως ντραμς, ως πεντάγραμμο και ούτω καθεξής. Κάνε κλικ για να διαλέξεις άλλον τρόπο προβολής.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>View as</source>
         <translation>Προβολή ως</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="502"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>Διαβάζει αυτό το μέρος ως άλλο όργανο, για παράδειγμα μια μελωδία ως φλάουτο ή βιολί, ώστε οι νότες να ταιριάζουν σε ό,τι μπορεί να παίξει εκείνο το όργανο.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="505"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Επιστρέφει στο μέρος που παίζεις, αφού δεις κάποιο άλλο.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="506"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>Split</source>
         <translation>Διαίρεση</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="507"/>
+        <location filename="../work/stage_bars.py" line="555"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Δείχνει 2 προβολείς ταυτόχρονα, τον έναν πάνω από τον άλλο. Χρησιμοποίησέ το για να ακολουθείς το ίδιο μέρος με 2 τρόπους ή να βλέπεις 2 μέρη μαζί.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="509"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>More</source>
         <translation>Περισσότερα</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="558"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Περιέχει τα χειριστήρια που δεν χωρούν στη γραμμή. Άνοιξε πιο πλατιά το παράθυρο για να τα δεις όλα.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="512"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="563"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Κλείνει το μέρος και επιστρέφει σε όλα (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="516"/>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Κλείνει αυτόν τον προβολέα. Μπορείς να τον ανοίξεις ξανά από το μενού Προβολέας.</translation>
     </message>
@@ -14097,37 +14125,37 @@ Click to try again.</source>
         <translation>Επεξεργασία ξανά</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="213"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Tempo</source>
         <translation>Τέμπο</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="216"/>
+        <location filename="../work/work_actions.py" line="217"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Το τέμπο δεν μπορεί να αλλάξει όσο αυτό το έργο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="222"/>
+        <location filename="../work/work_actions.py" line="223"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Παλμοί ανά λεπτό (τέταρτα):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="234"/>
         <source>Convert to project</source>
         <translation>Μετατροπή σε project</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="235"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Το έργο δεν μπορεί να γίνει project όσο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="240"/>
         <source>Project name:</source>
         <translation>Όνομα project:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="247"/>
+        <location filename="../work/work_actions.py" line="248"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14136,7 +14164,7 @@ Details: {detail}</source>
 Λεπτομέρειες: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="251"/>
+        <location filename="../work/work_actions.py" line="252"/>
         <source>Work converted to a project: {path}</source>
         <translation>Το έργο μετατράπηκε σε project: {path}</translation>
     </message>
@@ -14409,8 +14437,8 @@ Details: {detail}</source>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="722"/>
-        <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation>Δεν υπάρχουν ακόμη νότες: Μεταγράψτε το από το μενού Μέρος</translation>
+        <source>No notes yet</source>
+        <translation>Δεν υπάρχουν ακόμη νότες</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="735"/>

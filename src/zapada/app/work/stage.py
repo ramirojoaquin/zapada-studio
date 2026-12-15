@@ -49,6 +49,7 @@ from zapada.app.viewers.voice.voice_panel import VoicePanel
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import (
+    EmptyPartNotice,
     PianoPartsOptions,
     RollToolbar,
     SelectionBar,
@@ -104,6 +105,7 @@ class ViewerPane(QFrame):
         layout.addWidget(self.bar)
         layout.addWidget(body, 1)
         self.part_handle = PartHandle(body) if isinstance(body, PartSplitScene) else None
+        self.empty_notice = EmptyPartNotice(body)
 
 
 class Stage(QWidget):
@@ -123,6 +125,7 @@ class Stage(QWidget):
     viewer_menu_requested = Signal(str)
     read_as_menu_requested = Signal(str)
     back_to_my_part_requested = Signal(str)
+    transcribe_requested = Signal(str)
     split_requested = Signal()
     split_moved = Signal()
     layout_changed = Signal()
@@ -234,6 +237,7 @@ class Stage(QWidget):
             pane.bar.viewer_requested.connect(lambda name=viewer: self.viewer_menu_requested.emit(name))
             pane.bar.read_as_requested.connect(lambda name=viewer: self.read_as_menu_requested.emit(name))
             pane.bar.back_requested.connect(lambda name=viewer: self.back_to_my_part_requested.emit(name))
+            pane.empty_notice.transcribe_requested.connect(lambda name=viewer: self.transcribe_requested.emit(name))
             pane.bar.split_requested.connect(self.split_requested)
             pane.bar.close_requested.connect(lambda name=viewer: self.viewer_close_requested.emit(name))
             pane.bar.all_parts_requested.connect(self.all_parts_requested)

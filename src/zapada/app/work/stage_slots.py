@@ -26,6 +26,7 @@ from zapada.app.viewers.viewer_catalog import (
     PIANO_VIEWER,
     default_slots,
     find_instrument,
+    is_main_part,
     is_pitched_instrument,
     is_read_as_instrument,
     native_viewer,
@@ -131,6 +132,7 @@ class StageSlots(QObject):
         stage.part_menu_requested.connect(self.show_part_menu)
         stage.viewer_menu_requested.connect(self.show_viewer_menu)
         stage.back_to_my_part_requested.connect(self.back_to_my_part)
+        stage.transcribe_requested.connect(self._transcribe_viewer_part)
         stage.split_requested.connect(self.toggle_split)
         stage.viewer_close_requested.connect(self.close_viewer)
         stage.split_moved.connect(self.split_moved)
@@ -519,7 +521,30 @@ class StageSlots(QObject):
         self.message_posted.emit(self.tr("Transcribing {part}: follow it in the Jobs panel").format(
             part=part_name(part)))
 
+    def _transcribe_viewer_part(self, viewer: str) -> None:
+        part = self.part_of(viewer)
+        if part is not None:
+            self.transcribe(part.track)
+
     # Bars.
+
+    def refresh_empty_states(self) -> None:
+        """The card over each viewer whose part has no notes: "No notes yet for this part" with Transcribe, or the
+        progress of its transcription."""
+        for slot in self.slots:
+            part = resolve_part(self.parts, slot, self.play_along_track())
+            card = self.stage.panes[slot.viewer].empty_notice
+            if part is None or is_main_part(part) or part.has_notes:
+                card.show_state("", False)
+                continue
+            state = self.lane_transcription(part)
+            if state.state == LaneNotes.RUNNING:
+                card.show_state(self.tr("Transcribing... {percent} %").format(percent=round(state.fraction * 100)),
+                                False)
+            elif self._is_transcribing(part):
+                card.show_state(self.tr("Waiting to transcribe..."), False)
+            else:
+                card.show_state(self.tr("No notes yet for this part"), part.can_transcribe)
 
     def refresh_bars(self) -> None:
         """Part, viewer and "Back to my part" in the bar of each viewer; then it tells (`bars_refreshed`) so the view
@@ -537,4 +562,5 @@ class StageSlots(QObject):
             is_crumbs = bool(self.open_part_track) and index == 0
             bar.set_crumbs(is_crumbs)
             bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())
+        self.refresh_empty_states()
         self.bars_refreshed.emit()

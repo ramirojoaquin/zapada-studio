@@ -2582,6 +2582,19 @@
     </message>
 </context>
 <context>
+    <name>EmptyPartNotice</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="119"/>
+        <source>Transcribe</source>
+        <translation>채보</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="120"/>
+        <source>Transcribe this part (it runs in the Jobs panel)</source>
+        <translation>이 파트 채보(작업 패널에서 실행됩니다)</translation>
+    </message>
+</context>
+<context>
     <name>EngineSetupDialog</name>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
@@ -7839,34 +7852,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="624"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Keyboard</source>
         <translation>건반</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="625"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Note roll</source>
         <translation>음 롤</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="635"/>
+        <location filename="../work/stage_bars.py" line="683"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>피아노 건반을 표시하거나 숨깁니다. 어떤 건반이 울리는지 볼 때 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="636"/>
+        <location filename="../work/stage_bars.py" line="684"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>음을 옵션 막대와 함께 표시하거나 숨깁니다. 다가오는 음을 따라갈 때 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="640"/>
+        <location filename="../work/stage_bars.py" line="688"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>건반만 남아 있어서 켜진 상태로 유지됩니다. 숨기려면 음을 표시하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="642"/>
+        <location filename="../work/stage_bars.py" line="690"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>음만 남아 있어서 켜진 상태로 유지됩니다. 숨기려면 건반을 표시하세요.</translation>
     </message>
@@ -8997,234 +9010,234 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="162"/>
-        <location filename="../work/stage_bars.py" line="284"/>
+        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="332"/>
         <source>Compare</source>
         <translation>비교</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="165"/>
-        <location filename="../work/stage_bars.py" line="237"/>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="337"/>
         <source>Notes</source>
         <translation>음표</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="168"/>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="340"/>
         <source>Fingers</source>
         <translation>손가락</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="170"/>
-        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="218"/>
+        <location filename="../work/stage_bars.py" line="344"/>
         <source>Spectrogram</source>
         <translation>스펙트로그램</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="176"/>
-        <location filename="../work/stage_bars.py" line="299"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="347"/>
         <source>Spectrogram opacity</source>
         <translation>스펙트로그램 불투명도</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="182"/>
+        <location filename="../work/stage_bars.py" line="230"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>스펙트로그램이 보여 줄 오디오: 믹스 또는 분리된 트랙 하나(처음 선택할 때 계산됩니다)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="187"/>
+        <location filename="../work/stage_bars.py" line="235"/>
         <source>Scroll</source>
         <translation>스크롤</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="188"/>
+        <location filename="../work/stage_bars.py" line="236"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>음이 건반 위에서 옆으로 움직입니다</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="189"/>
+        <location filename="../work/stage_bars.py" line="237"/>
         <source>Falling</source>
         <translation>폭포</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="238"/>
         <source>Notes fall onto the keyboard</source>
         <translation>음이 건반 위로 떨어집니다</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="192"/>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="360"/>
         <source>Lookahead</source>
         <translation>미리보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="197"/>
+        <location filename="../work/stage_bars.py" line="245"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>앞으로 올 음표의 초 수  (음표 위에서 Ctrl+휠)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
-        <location filename="../work/stage_bars.py" line="307"/>
+        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="355"/>
         <source>Score</source>
         <translation>악보</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="202"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>View or export the score of this work</source>
         <translation>이 작품의 악보 보기 또는 내보내기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="206"/>
+        <location filename="../work/stage_bars.py" line="254"/>
         <source>View score</source>
         <translation>악보 보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="260"/>
         <source>Export {format}...</source>
         <translation>{format} 내보내기...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="220"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>Statistics bar</source>
         <translation>통계 막대</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="221"/>
+        <location filename="../work/stage_bars.py" line="269"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>음표 아래에 음표, 손, 음역, 길이를 표시합니다</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <location filename="../work/stage_bars.py" line="369"/>
         <source>Notes options</source>
         <translation>음표 옵션</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="230"/>
+        <location filename="../work/stage_bars.py" line="278"/>
         <source>More options of the notes</source>
         <translation>음표 옵션 더 보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>shown</source>
         <translation>표시됨</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="265"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>hidden</source>
         <translation>숨김</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Statistics bar shown</source>
         <translation>통계 막대 표시됨</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="281"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>Notes source</source>
         <translation>음 출처</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="282"/>
+        <location filename="../work/stage_bars.py" line="330"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>음이 어느 전사에서 오는지 정합니다. 한 출처의 음이 이상해 보이거나 다른 버전을 듣고 보려면 바꾸세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="333"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>첫 번째 음 위에 두 번째 음 세트를 그립니다. 두 출처가 어디서 일치하고 어디서 다른지 볼 때 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="335"/>
         <source>Compare with</source>
         <translation>비교 대상</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="336"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>비교할 두 번째 음 세트입니다. 비교가 켜져 있는 동안 작동합니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="290"/>
+        <location filename="../work/stage_bars.py" line="338"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>음을 표시하거나 숨깁니다. 스펙트로그램만 보려면 끄세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="293"/>
-        <location filename="../work/stage_bars.py" line="328"/>
+        <location filename="../work/stage_bars.py" line="341"/>
+        <location filename="../work/stage_bars.py" line="376"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>각 음에 손가락 번호를 적습니다. 각 음에 손이 지정되어 있어야 합니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="345"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>음 뒤의 소리를 색으로 칠합니다. 밝을수록 큰 소리입니다. 들리는 소리와 음을 대조할 때 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="348"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>음 위에 스펙트로그램이 얼마나 강하게 보이는지 정합니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="349"/>
         <source>Spectrogram audio</source>
         <translation>스펙트로그램 오디오</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="350"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>스펙트로그램이 보여 줄 오디오입니다. 믹스 또는 분리된 트랙 하나이며, 트랙은 처음 선택할 때 계산됩니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="304"/>
+        <location filename="../work/stage_bars.py" line="352"/>
         <source>More</source>
         <translation>더 보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="353"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>막대에 들어가지 않는 컨트롤이 들어 있습니다. 창을 넓히면 모두 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="356"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>이 작품의 악보를 열거나 PDF, MusicXML, MIDI로 내보냅니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="357"/>
         <source>Scroll or Falling</source>
         <translation>스크롤 또는 폴링</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="310"/>
+        <location filename="../work/stage_bars.py" line="358"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>스크롤은 음을 건반 띠 위에서 옆으로 움직입니다. 폴링은 튜토리얼 영상처럼 음을 건반 위로 떨어뜨립니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="313"/>
+        <location filename="../work/stage_bars.py" line="361"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>폴링이 보여 줄 다가오는 음의 초 수입니다. 초가 많을수록 더 멀리 보이지만 음이 작아집니다. 음 위에서 Ctrl과 휠을 쓰면 같은 효과입니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
-        <location filename="../work/stage_bars.py" line="318"/>
+        <location filename="../work/stage_bars.py" line="363"/>
+        <location filename="../work/stage_bars.py" line="366"/>
         <source>Zoom</source>
         <translation>확대</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
-        <location filename="../work/stage_bars.py" line="319"/>
+        <location filename="../work/stage_bars.py" line="364"/>
+        <location filename="../work/stage_bars.py" line="367"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>음을 시간 방향으로 넓히거나 좁힙니다. 빠른 구간을 읽으려면 확대하고, 전체 모습을 보려면 축소하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="322"/>
+        <location filename="../work/stage_bars.py" line="370"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>음 아래의 통계 막대 같은 음의 추가 옵션입니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="326"/>
+        <location filename="../work/stage_bars.py" line="374"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>음표에 손이 지정되어 있지 않아서 표시할 손가락이 없습니다. 음표를 선택하고 1(왼손) 또는 2(오른손)를 누르세요.</translation>
     </message>
@@ -11155,12 +11168,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="184"/>
+        <location filename="../work/stage.py" line="187"/>
         <source>Show the video</source>
         <translation>비디오 표시</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="185"/>
+        <location filename="../work/stage.py" line="188"/>
         <source>Show a viewer</source>
         <translation>뷰어 표시</translation>
     </message>
@@ -11269,19 +11282,34 @@ Existing works are not moved.</source>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="175"/>
+        <location filename="../work/stage_slots.py" line="177"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>이 작품의 파트를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="511"/>
+        <location filename="../work/stage_slots.py" line="513"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part}은(는) 이미 채보 중입니다: 작업 패널에서 확인하세요</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="519"/>
+        <location filename="../work/stage_slots.py" line="521"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>{part} 채보 중: 작업 패널에서 확인하세요</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="542"/>
+        <source>Transcribing... {percent} %</source>
+        <translation>채보 중... {percent} %</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="545"/>
+        <source>Waiting to transcribe...</source>
+        <translation>채보 대기 중...</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="547"/>
+        <source>No notes yet for this part</source>
+        <translation>이 파트에는 아직 음표가 없습니다</translation>
     </message>
 </context>
 <context>
@@ -12407,12 +12435,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="720"/>
         <source>Instrument</source>
         <translation>악기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="721"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>이 파트를 읽는 악기입니다. 운지가 맞도록 연주하는 악기를 고르세요.</translation>
     </message>
@@ -13506,109 +13534,109 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="425"/>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <location filename="../work/stage_bars.py" line="541"/>
         <source>All parts</source>
         <translation>모든 파트</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="426"/>
+        <location filename="../work/stage_bars.py" line="474"/>
         <source>Back to all the parts (Escape)</source>
         <translation>모든 파트로 돌아가기 (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="440"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>in</source>
         <translation>뷰어</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="446"/>
+        <location filename="../work/stage_bars.py" line="494"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>이 파트를 원하는 악기로 보기(플루트, 바이올린 등)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="460"/>
+        <location filename="../work/stage_bars.py" line="508"/>
         <source>More options of this viewer</source>
         <translation>이 뷰어의 추가 옵션</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
-        <location filename="../work/stage_bars.py" line="504"/>
+        <location filename="../work/stage_bars.py" line="511"/>
+        <location filename="../work/stage_bars.py" line="552"/>
         <source>Back to my part</source>
         <translation>내 파트로 돌아가기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="494"/>
+        <location filename="../work/stage_bars.py" line="542"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>모든 파트 목록으로 돌아갑니다. 거기서 파트를 연 뒤에 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="495"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>Part</source>
         <translation>파트</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="544"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>이 뷰어가 보여 주는 파트입니다. 예를 들어 리드 보컬이나 피아노. 클릭하면 작품의 다른 파트를 봅니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Viewer</source>
         <translation>뷰어</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>파트를 그리는 방식입니다. 피아노, 기타 넥, 드럼, 오선 등이 있습니다. 클릭하여 다른 보기 방식을 고르세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>View as</source>
         <translation>다음으로 보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="502"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>이 파트를 다른 악기로 읽습니다. 예를 들어 멜로디를 플루트나 바이올린으로 읽어 그 악기가 연주할 수 있는 음에 맞춥니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="505"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>다른 파트를 본 뒤 내가 연주하는 파트로 돌아갑니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="506"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>Split</source>
         <translation>분할</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="507"/>
+        <location filename="../work/stage_bars.py" line="555"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>뷰어 2개를 위아래로 동시에 표시합니다. 같은 파트를 2가지 방식으로 따라가거나 2개 파트를 함께 볼 때 사용하세요.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="509"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>More</source>
         <translation>더 보기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="558"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>막대에 들어가지 않는 컨트롤이 들어 있습니다. 창을 넓히면 모두 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="512"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="563"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>파트를 닫고 모든 파트로 돌아갑니다(Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="516"/>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>이 뷰어를 닫습니다. 뷰어 메뉴에서 다시 열 수 있습니다.</translation>
     </message>
@@ -14063,37 +14091,37 @@ Click to try again.</source>
         <translation>다시 처리</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="213"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Tempo</source>
         <translation>템포</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="216"/>
+        <location filename="../work/work_actions.py" line="217"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 템포를 바꿀 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="222"/>
+        <location filename="../work/work_actions.py" line="223"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>분당 비트 수(4분음표):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="234"/>
         <source>Convert to project</source>
         <translation>프로젝트로 변환</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="235"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>이 작품에 진행 중인 작업이 있어 프로젝트로 변환할 수 없습니다: 끝날 때까지 기다리세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="240"/>
         <source>Project name:</source>
         <translation>프로젝트 이름:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="247"/>
+        <location filename="../work/work_actions.py" line="248"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14102,7 +14130,7 @@ Details: {detail}</source>
 세부 정보: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="251"/>
+        <location filename="../work/work_actions.py" line="252"/>
         <source>Work converted to a project: {path}</source>
         <translation>작품을 프로젝트로 변환했습니다: {path}</translation>
     </message>
@@ -14375,8 +14403,8 @@ Details: {detail}</source>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="722"/>
-        <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation>아직 음표가 없습니다: 파트 메뉴에서 채보하세요</translation>
+        <source>No notes yet</source>
+        <translation>아직 음표 없음</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="735"/>

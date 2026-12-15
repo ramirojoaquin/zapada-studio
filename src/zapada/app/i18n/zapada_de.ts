@@ -2587,6 +2587,19 @@
     </message>
 </context>
 <context>
+    <name>EmptyPartNotice</name>
+    <message>
+        <location filename="../work/stage_bars.py" line="119"/>
+        <source>Transcribe</source>
+        <translation>Transkribieren</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="120"/>
+        <source>Transcribe this part (it runs in the Jobs panel)</source>
+        <translation>Diese Stimme transkribieren (läuft im Bereich „Aufgaben“)</translation>
+    </message>
+</context>
+<context>
     <name>EngineSetupDialog</name>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
@@ -7860,34 +7873,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="624"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Keyboard</source>
         <translation>Klaviatur</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="625"/>
-        <location filename="../work/stage_bars.py" line="645"/>
+        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Note roll</source>
         <translation>Notenroll</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="635"/>
+        <location filename="../work/stage_bars.py" line="683"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Zeigt oder verbirgt die Klaviatur. Damit siehst du, welche Tasten erklingen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="636"/>
+        <location filename="../work/stage_bars.py" line="684"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>Zeigt oder verbirgt die Noten samt ihrer Optionsleiste. Damit folgst du den Noten, sobald sie kommen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="640"/>
+        <location filename="../work/stage_bars.py" line="688"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Die Klaviatur ist der einzige verbleibende Teil, daher bleibt sie sichtbar. Zeige die Noten, um sie ausblenden zu können.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="642"/>
+        <location filename="../work/stage_bars.py" line="690"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Die Noten sind der einzige verbleibende Teil, daher bleiben sie sichtbar. Zeige die Klaviatur, um sie ausblenden zu können.</translation>
     </message>
@@ -9019,234 +9032,234 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="162"/>
-        <location filename="../work/stage_bars.py" line="284"/>
+        <location filename="../work/stage_bars.py" line="210"/>
+        <location filename="../work/stage_bars.py" line="332"/>
         <source>Compare</source>
         <translation>Vergleichen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="165"/>
-        <location filename="../work/stage_bars.py" line="237"/>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="337"/>
         <source>Notes</source>
         <translation>Noten</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="168"/>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="216"/>
+        <location filename="../work/stage_bars.py" line="340"/>
         <source>Fingers</source>
         <translation>Finger</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="170"/>
-        <location filename="../work/stage_bars.py" line="296"/>
+        <location filename="../work/stage_bars.py" line="218"/>
+        <location filename="../work/stage_bars.py" line="344"/>
         <source>Spectrogram</source>
         <translation>Spektrogramm</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="176"/>
-        <location filename="../work/stage_bars.py" line="299"/>
+        <location filename="../work/stage_bars.py" line="224"/>
+        <location filename="../work/stage_bars.py" line="347"/>
         <source>Spectrogram opacity</source>
         <translation>Deckkraft des Spektrogramms</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="182"/>
+        <location filename="../work/stage_bars.py" line="230"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Welches Audio das Spektrogramm zeigt: den Mix oder eine getrennte Spur (wird bei der ersten Auswahl berechnet)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="187"/>
+        <location filename="../work/stage_bars.py" line="235"/>
         <source>Scroll</source>
         <translation>Scrollen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="188"/>
+        <location filename="../work/stage_bars.py" line="236"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>Die Noten laufen seitlich über der Klaviatur</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="189"/>
+        <location filename="../work/stage_bars.py" line="237"/>
         <source>Falling</source>
         <translation>Fallend</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="190"/>
+        <location filename="../work/stage_bars.py" line="238"/>
         <source>Notes fall onto the keyboard</source>
         <translation>Die Noten fallen auf die Klaviatur</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="192"/>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="360"/>
         <source>Lookahead</source>
         <translation>Vorlauf</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="197"/>
+        <location filename="../work/stage_bars.py" line="245"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Sekunden kommender Noten  (Strg+Mausrad auf den Noten)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="201"/>
-        <location filename="../work/stage_bars.py" line="307"/>
+        <location filename="../work/stage_bars.py" line="249"/>
+        <location filename="../work/stage_bars.py" line="355"/>
         <source>Score</source>
         <translation>Partitur</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="202"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>View or export the score of this work</source>
         <translation>Die Partitur dieses Werks ansehen oder exportieren</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="206"/>
+        <location filename="../work/stage_bars.py" line="254"/>
         <source>View score</source>
         <translation>Partitur ansehen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="260"/>
         <source>Export {format}...</source>
         <translation>{format} exportieren ...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="220"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>Statistics bar</source>
         <translation>Statistikleiste</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="221"/>
+        <location filename="../work/stage_bars.py" line="269"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Noten, Hände, Tonumfang und Dauer unter den Noten</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="273"/>
+        <location filename="../work/stage_bars.py" line="369"/>
         <source>Notes options</source>
         <translation>Notenoptionen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="230"/>
+        <location filename="../work/stage_bars.py" line="278"/>
         <source>More options of the notes</source>
         <translation>Weitere Optionen der Noten</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>shown</source>
         <translation>angezeigt</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="265"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>hidden</source>
         <translation>ausgeblendet</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Statistics bar shown</source>
         <translation>Statistikleiste angezeigt</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="281"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>Notes source</source>
         <translation>Notenquelle</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="282"/>
+        <location filename="../work/stage_bars.py" line="330"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>Aus welcher Transkription die Noten stammen. Ändere sie, wenn die Noten einer Quelle falsch aussehen, oder um eine andere Version zu hören und zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="333"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>Zeichnet einen zweiten Notensatz über den ersten. Damit siehst du, wo zwei Quellen übereinstimmen und wo sie sich unterscheiden.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="335"/>
         <source>Compare with</source>
         <translation>Vergleichen mit</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="336"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>Der zweite Notensatz, mit dem verglichen wird. Funktioniert, solange Vergleichen an ist.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="290"/>
+        <location filename="../work/stage_bars.py" line="338"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>Zeigt oder verbirgt die Noten. Schalte sie aus, um nur das Spektrogramm zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="293"/>
-        <location filename="../work/stage_bars.py" line="328"/>
+        <location filename="../work/stage_bars.py" line="341"/>
+        <location filename="../work/stage_bars.py" line="376"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>Schreibt die Fingernummer auf jede Note. Jede Note braucht dafür eine Hand.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="345"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>Färbt den Klang hinter den Noten: heller ist lauter. Damit prüfst du die Noten gegen das, was du hörst.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="348"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>Wie stark das Spektrogramm über den Noten erscheint.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="349"/>
         <source>Spectrogram audio</source>
         <translation>Spektrogramm-Audio</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="350"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>Welches Audio das Spektrogramm zeigt: der Mix oder eine getrennte Spur. Eine Spur wird beim ersten Wählen berechnet.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="304"/>
+        <location filename="../work/stage_bars.py" line="352"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="353"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Enthält die Bedienelemente, die nicht in die Leiste passen. Mache das Fenster breiter, um alle zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="356"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>Öffnet die Partitur dieses Werks oder exportiert sie als PDF, MusicXML oder MIDI.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="357"/>
         <source>Scroll or Falling</source>
         <translation>Scrollen oder Fallend</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="310"/>
+        <location filename="../work/stage_bars.py" line="358"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>Scrollen bewegt die Noten seitlich über einem Klaviaturstreifen. Fallend lässt sie auf die Klaviatur fallen, wie in einem Tutorial-Video.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="313"/>
+        <location filename="../work/stage_bars.py" line="361"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>Wie viele Sekunden kommender Noten Fallend zeigt. Mehr Sekunden zeigen weiter voraus, machen die Noten aber kleiner. Strg und das Mausrad über den Noten bewirken dasselbe.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
-        <location filename="../work/stage_bars.py" line="318"/>
+        <location filename="../work/stage_bars.py" line="363"/>
+        <location filename="../work/stage_bars.py" line="366"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
-        <location filename="../work/stage_bars.py" line="319"/>
+        <location filename="../work/stage_bars.py" line="364"/>
+        <location filename="../work/stage_bars.py" line="367"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>Macht die Noten zeitlich breiter oder schmaler. Zoome hinein, um eine schnelle Passage zu lesen, hinaus, um das Ganze zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="322"/>
+        <location filename="../work/stage_bars.py" line="370"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>Weitere Optionen der Noten, etwa die Statistikleiste darunter.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="326"/>
+        <location filename="../work/stage_bars.py" line="374"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Den Noten ist keine Hand zugewiesen, daher gibt es keine Finger anzuzeigen. Wählen Sie Noten aus und drücken Sie 1 (links) oder 2 (rechts).</translation>
     </message>
@@ -11182,12 +11195,12 @@ Bestehende Werke werden nicht verschoben.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="184"/>
+        <location filename="../work/stage.py" line="187"/>
         <source>Show the video</source>
         <translation>Das Video anzeigen</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="185"/>
+        <location filename="../work/stage.py" line="188"/>
         <source>Show a viewer</source>
         <translation>Eine Ansicht anzeigen</translation>
     </message>
@@ -11296,19 +11309,34 @@ Bestehende Werke werden nicht verschoben.</translation>
 <context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="175"/>
+        <location filename="../work/stage_slots.py" line="177"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Die Stimmen dieses Werks konnten nicht gelesen werden: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="511"/>
+        <location filename="../work/stage_slots.py" line="513"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} wird bereits transkribiert: Verfolgen Sie es im Bereich „Aufgaben“</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="519"/>
+        <location filename="../work/stage_slots.py" line="521"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>{part} wird transkribiert: Verfolgen Sie es im Bereich „Aufgaben“</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="542"/>
+        <source>Transcribing... {percent} %</source>
+        <translation>Wird transkribiert... {percent} %</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="545"/>
+        <source>Waiting to transcribe...</source>
+        <translation>Wartet auf die Transkription...</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_slots.py" line="547"/>
+        <source>No notes yet for this part</source>
+        <translation>Für diese Stimme gibt es noch keine Noten</translation>
     </message>
 </context>
 <context>
@@ -12435,12 +12463,12 @@ Bestehende Werke werden nicht verschoben.</translation>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
+        <location filename="../work/stage_bars.py" line="720"/>
         <source>Instrument</source>
         <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="673"/>
+        <location filename="../work/stage_bars.py" line="721"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Das Instrument, auf dem diese Stimme gelesen wird. Wähle das, das du spielst, damit der Fingersatz dazu passt.</translation>
     </message>
@@ -13538,109 +13566,109 @@ Klicken, um es erneut zu versuchen.</translation>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="425"/>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="473"/>
+        <location filename="../work/stage_bars.py" line="541"/>
         <source>All parts</source>
         <translation>Alle Stimmen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="426"/>
+        <location filename="../work/stage_bars.py" line="474"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Zurück zu allen Stimmen (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="440"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>in</source>
         <translation>in</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="446"/>
+        <location filename="../work/stage_bars.py" line="494"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Diese Stimme als beliebiges Instrument anzeigen (Flöte, Geige, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="460"/>
+        <location filename="../work/stage_bars.py" line="508"/>
         <source>More options of this viewer</source>
         <translation>Weitere Optionen dieser Ansicht</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="463"/>
-        <location filename="../work/stage_bars.py" line="504"/>
+        <location filename="../work/stage_bars.py" line="511"/>
+        <location filename="../work/stage_bars.py" line="552"/>
         <source>Back to my part</source>
         <translation>Zurück zu meiner Stimme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="494"/>
+        <location filename="../work/stage_bars.py" line="542"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Geht zurück zur Liste aller Stimmen. Nutze es, nachdem du von dort eine Stimme geöffnet hast.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="495"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>Part</source>
         <translation>Stimme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="544"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Die Stimme, die dieser Viewer zeigt, zum Beispiel Hauptgesang oder Klavier. Klicke, um eine andere Stimme des Werks zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Viewer</source>
         <translation>Viewer</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>Wie die Stimme gezeichnet wird: als Klavier, Gitarrenhals, Schlagzeug, Notensystem und so weiter. Klicke, um eine andere Darstellung zu wählen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>View as</source>
         <translation>Ansehen als</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="502"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>Liest diese Stimme als ein anderes Instrument, zum Beispiel eine Melodie als Flöte oder Geige, damit die Noten zu dem passen, was dieses Instrument spielen kann.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="505"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Kehrt zur Stimme zurück, die du spielst, nachdem du eine andere angesehen hast.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="506"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>Split</source>
         <translation>Teilen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="507"/>
+        <location filename="../work/stage_bars.py" line="555"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Zeigt 2 Viewer gleichzeitig, einen über dem anderen. Nutze es, um dieselbe Stimme auf 2 Arten zu verfolgen oder 2 Stimmen gemeinsam zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="509"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="558"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Enthält die Bedienelemente, die nicht in die Leiste passen. Mach das Fenster breiter, um alle zu sehen.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="512"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="563"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Schließt die Stimme und geht zurück zu allen (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="516"/>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Schließt diesen Viewer. Du kannst ihn über das Viewer-Menü wieder öffnen.</translation>
     </message>
@@ -14097,37 +14125,37 @@ Klicken, um es erneut zu versuchen.</translation>
         <translation>Neu verarbeiten</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="213"/>
+        <location filename="../work/work_actions.py" line="214"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="216"/>
+        <location filename="../work/work_actions.py" line="217"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Das Tempo kann nicht geändert werden, solange für dieses Werk Aufgaben laufen: Warten Sie, bis sie fertig sind.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="222"/>
+        <location filename="../work/work_actions.py" line="223"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Schläge pro Minute (Viertelnoten):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="234"/>
         <source>Convert to project</source>
         <translation>In Projekt umwandeln</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="235"/>
+        <location filename="../work/work_actions.py" line="236"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Das Werk kann nicht in ein Projekt umgewandelt werden, solange Aufgaben laufen: Warten Sie, bis sie fertig sind.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="239"/>
+        <location filename="../work/work_actions.py" line="240"/>
         <source>Project name:</source>
         <translation>Projektname:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="247"/>
+        <location filename="../work/work_actions.py" line="248"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14136,7 +14164,7 @@ Details: {detail}</source>
 Details: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="251"/>
+        <location filename="../work/work_actions.py" line="252"/>
         <source>Work converted to a project: {path}</source>
         <translation>Werk in ein Projekt umgewandelt: {path}</translation>
     </message>
@@ -14409,8 +14437,8 @@ Details: {detail}</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="722"/>
-        <source>No notes yet: Transcribe it from the Part menu</source>
-        <translation>Noch keine Noten: Transkribieren Sie sie über das Menü „Stimme“</translation>
+        <source>No notes yet</source>
+        <translation>Noch keine Noten</translation>
     </message>
     <message>
         <location filename="../work/work_sources.py" line="735"/>

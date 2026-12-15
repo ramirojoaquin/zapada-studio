@@ -719,7 +719,7 @@ class WorkSourcesMixin(WorkViewHost):
             part = self.stage_slots.part_of(viewer)
             text = ""
             if part is not None and not is_main_part(part) and not part.has_notes:
-                text = translate("WorkView", "No notes yet: Transcribe it from the Part menu")
+                text = translate("WorkView", "No notes yet")
             elif viewer == TABLATURE_VIEWER and self._tab_shift:
                 text = self._octave_shift_notice(self._tab_shift)
             elif viewer in STRING_VIEWERS and self.strings.octave_shift(viewer):
