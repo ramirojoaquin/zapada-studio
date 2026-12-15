@@ -57,7 +57,7 @@ def test_separate_others_is_done_when_curation_json_has_the_mega_part(tmp_path):
     payload.update(heads=[], units=[], discarded=[], folds=[], questions=[])
     paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
     loaded = json.loads(paths.curation_file.read_text(encoding="utf-8"))
-    assert loaded["version"] == CURATION_VERSION == 2 and "mix" in loaded
+    assert loaded["version"] == CURATION_VERSION == 4 and "mix" in loaded
     assert pipeline.derive_stage_state(paths, "separate-others").status == StageStatus.DONE
 
 

@@ -24,7 +24,9 @@ LOGGER = logging.getLogger(__name__)
 OUTDATED_FORMAT = "outdated-format"
 
 STEMS_MANIFEST_VERSION = 1      # stems/stems.json
-CURATION_VERSION = 2            # stems/curation.json
+# stems/curation.json. 4, not 2: builds before 0.3.0 (which restarted every format at 1) wrote curation.json as
+# versions 2 and 3, so the next format of this file must stay above every value ever written.
+CURATION_VERSION = 4
 NOTES_VERSION = 1               # midi/<source>.notes.json
 TRACKS_MANIFEST_VERSION = 1     # midi/tracks.json
 CANDIDATES_VERSION = 1          # midi/track-<track>.<engine>.candidates.json

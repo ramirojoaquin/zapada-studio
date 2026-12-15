@@ -8,6 +8,7 @@ import pytest
 from curated_work import write_curation, write_stem_curation
 
 from zapada.audio.track_tree import TreeRow
+from zapada.errors import CodedError
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.transcription.track_notes import record_track
 from zapada.works.parts import (
@@ -86,6 +87,24 @@ def test_the_sw_tracks_in_discarded_are_not_parts_and_a_recovered_one_is(tmp_pat
     payload["user_decisions"].append({"key": "mix/piano", "action": "recover"})
     paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
     assert "piano" in by_track(available_parts(tmp_path))
+
+
+def test_a_curation_of_an_older_format_lists_the_tracks_of_stems_json(tmp_path):
+    paths = make_work(tmp_path, BAND)
+    write_stem_curation(paths, SW_LEVELS, discarded=("piano", "other"))
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    paths.curation_file.write_text(json.dumps({**payload, "version": 1}), encoding="utf-8")
+    assert [part.track for part in available_parts(tmp_path)] == ["lead_vocals", "backing_vocals", "drums", "bass",
+                                                                  "guitar", "piano", "other"]
+    assert [row.track for row in part_tree_rows(tmp_path, available_parts(tmp_path))][:2] == ["vocals", "lead_vocals"]
+
+
+def test_a_broken_curation_still_raises(tmp_path):
+    paths = make_work(tmp_path, BAND)
+    paths.curation_file.parent.mkdir(parents=True, exist_ok=True)
+    paths.curation_file.write_text("{", encoding="utf-8")
+    with pytest.raises(CodedError):
+        available_parts(tmp_path)
 
 
 def test_a_silent_child_track_is_listed_but_not_transcribed(tmp_path):

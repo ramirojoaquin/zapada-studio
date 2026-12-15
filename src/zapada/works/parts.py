@@ -38,8 +38,8 @@ from pathlib import Path
 from zapada.audio.track_tree import TreeRow, build_track_tree, tree_rows
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
-from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks, split_sections
-from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
+from zapada.separation.curated_tracks import CuratedUnit, read_current_curated_tracks, split_sections
+from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_current_stem_curation
 from zapada.transcription.section_split import ORIGIN_SECTION_LINE
 from zapada.transcription.track_notes import (
     CHOICE_SUGGESTED,
@@ -194,16 +194,17 @@ def unit_part(paths: WorkPaths, transcribed: dict, unit: CuratedUnit) -> Part:
 
 def available_parts(work_root: Path) -> list[Part]:
     """The parts of the work for the Part menu, with the solo one marked (`solo_part`). Raises
-    CodedError if tracks.json or curation.json are broken."""
+    CodedError if tracks.json or curation.json are broken; a curation.json of an older format counts as none, so the
+    separated tracks still show until Reprocess writes it again."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return [mix_part(paths)]
     transcribed = read_tracks_manifest(paths)["tracks"]
-    curation = read_stem_curation(paths.curation_file)
+    curation = read_current_stem_curation(paths.curation_file)
     parts = [track_part(paths, manifest, transcribed, track, curation)
              for track in listed_tracks(manifest, curation)]
-    curated = read_curated_tracks(paths.curation_file)
+    curated = read_current_curated_tracks(paths.curation_file)
     if curated is not None:
         units = [unit_part(paths, transcribed, unit) for unit in curated.all_units()]
         after = next((index + 1 for index, part in enumerate(parts) if part.track == stems.OTHERS_STEM), len(parts))
@@ -305,5 +306,5 @@ def part_tree_rows(work_root: Path, parts: list[Part]) -> tuple[TreeRow, ...]:
     paths = WorkPaths(Path(work_root))
     lines = {part.track: part.section for part in parts if part.line}
     tree = build_track_tree(stems.read_manifest_or_none(paths.stems_manifest_file),
-                            curated=read_curated_tracks(paths.curation_file), lines=lines)
+                            curated=read_current_curated_tracks(paths.curation_file), lines=lines)
     return tree_rows(tree, [part.track for part in parts])

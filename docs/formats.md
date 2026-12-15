@@ -258,7 +258,7 @@ Final paths:
 Transcription/stems/
   stems.json                  tracks of separate-stems, separate-vocals and separate-drums (version 1)
   <track>.flac                vocals, drums, bass, guitar, piano, other, lead_vocals, backing_vocals, kick, ...
-  curation.json               curation of the 6 tracks (curate-stems) and of "other" (separate-others), version 2
+  curation.json               curation of the 6 tracks (curate-stems) and of "other" (separate-others), version 4
   features.npz                envelopes of the 6 SW tracks (curate-stems)
   heads/features.npz          envelopes of the saved Mega heads (separate-others)
   heads/other/<head>.flac     saved Mega heads (those above -30 dB relative to "other")
@@ -288,7 +288,7 @@ Transcription/stems/
 
 `rms_dbfs` is the RMS level of the track. The 6 SW tracks do not use an absolute threshold: they stay or go to Discarded according to the curation, relative to the mix (`stem_curation.is_stem_kept`, with the user's decisions). The child tracks (lead vocals, backing vocals and the 6 drum pieces) keep the -50 dBFS one (`stems.is_child_stem_audible`, `SILENT_STEM_DBFS`). `separate-stems`, `separate-vocals` and `separate-drums` need the free VRAM given by `resource_budget.py` (docs/app.md, "Resources per step"), at the start and before each pass (`separation-low-memory` if there is not enough).
 
-### Curation (`Transcription/stems/curation.json`, version 2)
+### Curation (`Transcription/stems/curation.json`, version 4)
 
 A sibling file, `curation.json`, holds the curation, apart from `stems.json`. 2 stages write it, each one its own part without touching the other, always atomically (a temporary file that is renamed) and under the lock `.curation.json.lock`, the same one the app uses when it saves a decision or curates again: `curate-stems` the SW part and `separate-others` the Mega part. If `separate-stems` is redone, `curate-stems` deletes a Mega part measured on the previous `other` (its envelopes are older than the track). A work without `curation.json` is read without that section.
 
@@ -300,7 +300,7 @@ SW part (`curate-stems`):
 
 Mega part (`separate-others`):
 
-- `version`: 2 (the only version read). Version 2 added `naming`, the `suggestion` of a unit and the `decline`, `split` and `join` decisions; a version 1 file counts as outdated (`outdated-format`) and `curate-stems` and `separate-others` are redone.
+- `version`: 4 (the only version read). Version 4 added `naming`, the `suggestion` of a unit and the `decline`, `split` and `join` decisions; it follows 1 directly, skipping 2 and 3 because builds before 0.3.0 wrote those values with other shapes. A file of any other version counts as outdated (`outdated-format`) and `curate-stems` and `separate-others` are redone.
 - `source`: the `stems.json` track that was separated (`other`), its `input_db` and `extra_stems` (extra sources, development only). `checkpoint`: `model` (`mvsep_mega_model_bs_roformer_53_stems_v1.ckpt`) and `sha256`, verified before using it.
 - `heads`: Mega heads saved to disk (only those above -30 dB relative to the input): `{ "key": "other/organ", "head": "organ", "stem": "other", "level_db": -5.2, "input_db": -20.1, "file": "heads/other/organ.flac" }`. The others are not written and appear in `discarded` as `empty`. -30 dB is below the empty threshold of the most permissive sensitivity (-28 dB), so everything a sensitivity can keep has its audio saved.
 - `measured`: every head the Mega measured, saved or not, with `key`, `head`, `stem`, `level_db` and `input_db`: curating again starts from here.
@@ -1119,7 +1119,7 @@ One file per step (and not a field inside each output) because not every output 
 
 ### Format versions
 
-Besides the version of the step, every JSON a step writes carries `"version"`, the format of that file. The current formats are in `src/zapada/formats.py` (standard library only), one constant per file: `stems.json`, `curation.json`, `<source>.notes.json` (also the notes of each track), `midi/tracks.json`, the candidates of a track, `analysis/cqt.json` and the `cqt.json` of each track, `beats.json`, `lyrics.json`, `chords.json` and `structure.json`. A format is raised only when the file changes shape in a way the current reader cannot read.
+Besides the version of the step, every JSON a step writes carries `"version"`, the format of that file. The current formats are in `src/zapada/formats.py` (standard library only), one constant per file: `stems.json`, `curation.json`, `<source>.notes.json` (also the notes of each track), `midi/tracks.json`, the candidates of a track, `analysis/cqt.json` and the `cqt.json` of each track, `beats.json`, `lyrics.json`, `chords.json` and `structure.json`. A format is raised only when the file changes shape in a way the current reader cannot read. A new format is always above every value a file of that kind has ever carried: builds before 0.3.0, which restarted the formats at 1, wrote `curation.json` as versions 2 and 3, so the format after 1 is 4 (a version-2 file from those builds would otherwise pass as current with another shape).
 
 There is no migration of older formats and no code that reads them. A file of another format is an outdated output, never a dead end:
 

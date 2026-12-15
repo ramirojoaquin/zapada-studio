@@ -8,12 +8,15 @@ pipeline, the engines and the app know which tracks stayed without loading numpy
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
-from zapada.formats import CURATION_VERSION, check_format
+from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
 from zapada.separation.stems import SILENT_STEM_DBFS, StemsManifest
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -240,6 +243,18 @@ def read_stem_curation(path: Path) -> StemCuration | None:
         return stem_curation_from_payload(payload)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+
+
+def read_current_stem_curation(path: Path) -> StemCuration | None:
+    """The SW curation the work shows: like `read_stem_curation`, but a curation.json of another format counts as none
+    (see `curated_tracks.read_current_curated_tracks`). A broken file still raises."""
+    try:
+        return read_stem_curation(path)
+    except CodedError as error:
+        if not is_outdated_format(error):
+            raise
+        LOGGER.info("Showing the tracks of stems.json until the curation is redone: %s", error)
+        return None
 
 
 def read_stem_curation_or_none(path: Path) -> StemCuration | None:

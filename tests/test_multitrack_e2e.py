@@ -6,6 +6,7 @@ multitrack with the real player (mpv with ao=null), each header control changes 
 its viewer."""
 from __future__ import annotations
 
+import json
 import os
 import stat
 import sys
@@ -38,7 +39,15 @@ from zapada.score.harmony import find_key
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
-from zapada.works.view_state import StageSlot
+from zapada.works.view_state import (
+    MAX_PART_SHARE,
+    PART_SHARE_VIDEO,
+    VIEW_FILE_NAME,
+    StageSlot,
+    ViewSettings,
+    write_view_file,
+)
+from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -532,6 +541,66 @@ def test_the_notes_button_of_a_part_without_lane_opens_it_as_a_part(qtbot, windo
     assert view.requested_part_track == "other" and view.stage.isVisible() and view.stage_slots.slots[0].part == "other"
     press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
     assert not view.is_part_open()
+
+
+def test_a_work_curated_by_an_older_version_opens_in_the_multitrack_and_every_part_goes_back_to_it(
+        qtbot, window, band_work):
+    """A curation.json of an older format left the work without lanes: it opened in a viewer with no multitrack and
+    no way to reach it. Its lanes are the tracks of stems.json until Reprocess curates it again."""
+    curation = WorkPaths(band_work).curation_file
+    curation.parent.mkdir(parents=True, exist_ok=True)
+    curation.write_text(json.dumps({"version": 1, "heads": []}), encoding="utf-8")
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    lanes = multitrack(window)
+    assert lanes.isVisible() and not view.stage.isVisible() and not lanes.canvas.is_strip
+    assert "lead_vocals" in lanes.headers and "bass" in lanes.headers
+
+    # Double click on a lane, back with All parts.
+    QTest.mouseDClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "piano", 5.0))
+    assert view.requested_part_track == "piano" and lanes.isVisible() and lanes.canvas.is_strip
+    click(bar(window).all_parts_button)
+    assert not view.is_part_open() and not lanes.canvas.is_strip
+
+    # Open in the header, back with Escape.
+    click(header(window, "bass").open_button)
+    assert view.requested_part_track == "bass" and view.stage.isVisible() and lanes.isVisible()
+    press_shortcut(window, Qt.Key.Key_Escape, NO_MODIFIER)
+    assert not view.is_part_open() and not view.stage.isVisible()
+
+    # Open the selected lane with its shortcut, back with the X of the breadcrumb.
+    QTest.mouseClick(lanes.canvas, LEFT, NO_MODIFIER, lane_point(window, "guitar", 12.0))
+    press_shortcut(window, Qt.Key.Key_9, CONTROL | Qt.KeyboardModifier.ShiftModifier)
+    assert view.requested_part_track == "guitar" and lanes.isVisible()
+    click(bar(window).close_button)
+    assert not view.is_part_open()
+
+    # Back with the shortcut, and from the palette both ways.
+    click(header(window, "piano").open_button)
+    press_shortcut(window, Qt.Key.Key_8, CONTROL | Qt.KeyboardModifier.ShiftModifier)
+    assert not view.is_part_open()
+    run_from_palette(window, "open the selected", "Multitrack: open the selected part")
+    assert view.requested_part_track == "guitar" and lanes.isVisible()
+    run_from_palette(window, "back to all", "Multitrack: back to all the parts")
+    assert not view.is_part_open() and lanes.top_bar.isVisible()
+
+
+def test_extreme_saved_shares_and_a_huge_mixer_still_leave_the_strip_and_the_way_back(qtbot, window, band_work):
+    paths = WorkPaths(band_work)
+    paths.transcription_dir.mkdir(parents=True, exist_ok=True)
+    write_view_file(paths.transcription_dir / VIEW_FILE_NAME, ViewSettings(
+        part_shares={PART_SHARE_VIDEO: MAX_PART_SHARE, "piano": MAX_PART_SHARE}, is_mixer_open=True,
+        mixer_height=5000))
+    window.resize(1366, 768)
+    open_band_work(qtbot, window, band_work)
+    view = window.work_view
+    lanes = multitrack(window)
+    click(header(window, "bass").open_button)
+    assert view.requested_part_track == "bass" and lanes.canvas.is_strip
+    assert lanes.isVisible() and lanes.height() >= lanes.strip_minimum_height() > lanes.canvas.ruler_height()
+    assert view.stage.isVisible() and bar(window).all_parts_button.isVisible()
+    click(bar(window).all_parts_button)
+    assert not view.is_part_open() and lanes.isVisible() and not lanes.canvas.is_strip
 
 
 def test_open_the_selected_part_and_go_back_to_all_from_shortcuts_and_the_palette(qtbot, window, band_work):

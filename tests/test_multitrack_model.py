@@ -92,6 +92,19 @@ def test_lane_rows_put_each_family_above_its_children_once(tmp_path):
     assert rows[0].audio_file == WorkPaths(tmp_path).stems_dir / "vocals.flac"
 
 
+def test_a_curation_of_an_older_format_shows_the_tracks_of_stems_json_as_lanes(tmp_path):
+    """A work curated by an older version keeps its multitrack (the lanes of stems.json, as the mixer shows them)
+    until Reprocess writes curation.json again."""
+    paths = make_work(tmp_path, {**BAND, "piano": -70.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    paths.curation_file.write_text(json.dumps({**payload, "version": 1}), encoding="utf-8")
+    lanes = build_lanes(tmp_path)
+    assert [lane.track for lane in lanes] == ["lead_vocals", "backing_vocals", "drums", "bass", "guitar", "other"]
+    assert is_multitrack(lanes)
+    assert [row.track for row in lane_rows(tmp_path, lanes)][:3] == ["vocals", "lead_vocals", "backing_vocals"]
+
+
 def test_lane_rows_nest_the_curated_families_of_other(tmp_path):
     paths = make_work(tmp_path, {"bass": -16.0, "piano": -30.0, "other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)

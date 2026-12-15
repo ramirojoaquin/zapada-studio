@@ -26,7 +26,7 @@ from zapada.audio.track_tree import TrackNode, build_track_tree, walk
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.score.harmony import Key, estimate_key, read_chord
 from zapada.separation import stems
-from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
+from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
 from zapada.transcription.track_notes import DRUM_TRACK
 from zapada.works.parts import MIX_PART, REASON_SILENT, Part, available_parts
 from zapada.works.work import WorkPaths
@@ -128,13 +128,14 @@ def _is_lane(part: Part, curated: CuratedTracks | None) -> bool:
 
 def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[Lane]:
     """The work's lanes. `parts` avoids rereading the Part menu if it was already read; it raises CodedError if
-    stems.json, tracks.json or curation.json are broken."""
+    stems.json, tracks.json or curation.json are broken (a curation.json of an older format counts as none: the lanes
+    are the tracks of stems.json, as in the mixer)."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return []
     parts = available_parts(paths.root) if parts is None else parts
-    curated = read_curated_tracks(paths.curation_file)
+    curated = read_current_curated_tracks(paths.curation_file)
     lanes = []
     for part in parts:
         if not _is_lane(part, curated):
@@ -172,7 +173,7 @@ def lane_rows(work_root: Path, lanes: Sequence[Lane]) -> list[LaneRow]:
     unknown track) goes last, at the top level. Raises CodedError if stems.json or curation.json are broken."""
     paths = WorkPaths(Path(work_root))
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    curated = read_curated_tracks(paths.curation_file)
+    curated = read_current_curated_tracks(paths.curation_file)
     tree = build_track_tree(manifest, frozenset(), curated)
     lane_tracks = {lane.track for lane in lanes}
     families = {node.id for node in walk(tree) if node.id not in lane_tracks and node.children

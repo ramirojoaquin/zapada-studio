@@ -11,6 +11,7 @@ the rest of the file."""
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import cache
@@ -19,7 +20,7 @@ from pathlib import Path
 from zapada.audio.mix_state import CuratedMix
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
-from zapada.formats import CURATION_VERSION, check_format
+from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, TAXONOMY, DoubtQuestion, parse_question
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
@@ -33,6 +34,8 @@ from zapada.separation.stem_curation import (
 )
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT
 from zapada.separation.track_naming import NameSuggestion, parse_suggestion
+
+LOGGER = logging.getLogger(__name__)
 
 # Actions of user_decisions and the pair each one belongs to: per head, the last of each pair applies.
 DECISION_PAIRS = {"recover": "membership", "remove": "membership", "unfold": "fold", "fold": "fold",
@@ -423,6 +426,20 @@ def read_curated_tracks(path: Path) -> CuratedTracks | None:
         return build_curated_tracks(payload)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+
+
+def read_current_curated_tracks(path: Path) -> CuratedTracks | None:
+    """The curated tracks the work shows (its parts and its multitrack lanes): like `read_curated_tracks`, but a
+    curation.json of another format counts as none. The Steps panel reports it as made by an older version and
+    Reprocess writes it again; until then the work shows its separated tracks as stems.json lists them, as the mixer
+    does. A broken file still raises."""
+    try:
+        return read_curated_tracks(path)
+    except CodedError as error:
+        if not is_outdated_format(error):
+            raise
+        LOGGER.info("Showing the tracks of stems.json until the curation is redone: %s", error)
+        return None
 
 
 def record_curation_decision(path: Path, key: str, action: str, choice: str | None = None,
