@@ -350,7 +350,7 @@ QLabel#StageLabel[tone="not-applicable"] {{ color: {faint}; font-weight: 500; }}
 QLabel#StageStatus {{ color: {muted}; font-size: {small}px; }}
 #ConfirmStrip {{ background: {accent_soft}; border: 1px solid {accent_line}; border-radius: {radius_small}px; }}
 QLabel#ConfirmText {{ font-size: {small}px; }}
-/* Import progress dialog */
+/* Progress dialog of an action (import, score, redo) */
 QScrollArea#TaskScroll, QWidget#TaskRows {{ background: transparent; border: none; }}
 QLabel#TaskTitle {{ font-size: {title}px; font-weight: 600; }}
 #TaskRow {{ border-radius: {radius_small}px; }}
@@ -363,16 +363,16 @@ QLabel#TaskLabel[state="pending"], QLabel#TaskLabel[state="skipped"], QLabel#Tas
 }}
 QLabel#TaskLabel[state="failed"] {{ color: {danger}; }}
 QLabel#TaskDetail {{ color: {muted}; font-size: {caption}px; }}
-QLabel#TaskBadge {{
-    color: {muted}; background: {raised}; font-size: {caption}px; font-weight: 600; padding: 2px 8px;
-    border-radius: 9px;
-}}
-QLabel#TaskBadge[state="running"] {{ color: {accent_text}; background: {accent_soft}; }}
-QLabel#TaskBadge[state="done"] {{ color: {success}; background: {success_soft}; }}
-QLabel#TaskBadge[state="failed"] {{ color: {danger}; background: {danger_soft}; }}
-QLabel#TaskBadge[state="pending"], QLabel#TaskBadge[state="skipped"], QLabel#TaskBadge[state="cancelled"] {{
+QLabel#TaskMeta {{ color: {muted}; font-size: {small}px; }}
+QLabel#TaskMeta[state="pending"], QLabel#TaskMeta[state="skipped"], QLabel#TaskMeta[state="cancelled"] {{
     color: {faint};
 }}
+QLabel#TaskMeta[state="running"] {{ color: {accent_text}; }}
+QLabel#TaskMeta[state="failed"] {{ color: {danger}; font-weight: 600; }}
+QLabel#TaskWork {{ color: {muted}; }}
+QLabel#TaskPhase {{ color: {muted}; font-size: {small}px; font-weight: 600; }}
+QLabel#TaskDescription {{ color: {faint}; font-size: {caption}px; }}
+QLabel#TaskCounter {{ color: {muted}; font-size: {small}px; }}
 QLabel#TaskStatus[tone="danger"] {{ color: {danger}; }}
 QLabel#TaskStatus[tone="success"] {{ color: {success}; }}
 QFormLayout QLabel {{ color: {muted}; }}

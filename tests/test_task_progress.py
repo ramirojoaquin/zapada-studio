@@ -79,8 +79,9 @@ def row_texts(dialog):
     return [row.label.text() for row in dialog.step_rows]
 
 
-def badges(dialog):
-    return [row.badge.text() for row in dialog.step_rows]
+def metas(dialog):
+    """The right side of each row: the time a step took, or its state."""
+    return [row.meta.text() for row in dialog.step_rows]
 
 
 def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job_queue):
@@ -90,7 +91,7 @@ def test_the_rows_follow_the_plan_events_and_not_a_fixed_list(import_dialog, job
     job_queue._consume(session.fetch_job, plan("metadata", "other-step-new", "merge"), is_final=False)
     assert row_texts(import_dialog)[:3] == ["Read the video information", "other-step-new", "Merge video and audio"]
     assert row_texts(import_dialog)[3:] == IMPORT_ROWS
-    assert badges(import_dialog) == ["Pending"] * (len(PLAN) + len(IMPORT_ROWS))
+    assert metas(import_dialog) == ["Pending"] * (len(PLAN) + len(IMPORT_ROWS))
 
 
 def test_states_of_each_step_in_order(import_dialog, job_queue):
@@ -100,10 +101,13 @@ def test_states_of_each_step_in_order(import_dialog, job_queue):
     job_queue._consume(job, event_line(event="start", step="metadata") + event_line(event="done", step="metadata")
                   + event_line(event="start", step="download-video")
                   + event_line(event="progress", step="download-video", done=25, total=100, unit="bytes"), False)
-    assert badges(import_dialog)[:3] == ["OK", "25%", "Pending"]
-    assert import_dialog.step_rows[0].row.status == StepStatus.DONE
-    assert import_dialog.step_rows[1].row.status == StepStatus.RUNNING
-    assert import_dialog.step_rows[1].detail.text() != ""
+    done, running, pending = import_dialog.step_rows[:3]
+    assert done.row.status == StepStatus.DONE and done.meta.text() == "0:00"
+    assert running.row.status == StepStatus.RUNNING
+    assert running.detail.text().startswith("25%")
+    assert not running.track.isHidden() and done.track.isHidden() and pending.track.isHidden()
+    assert running.property("state") == "running"
+    assert pending.meta.text() == "Pending"
     assert import_dialog.background_button.isVisible()
     assert not import_dialog.close_button.isVisible()
 
@@ -112,7 +116,7 @@ def test_a_step_without_a_total_is_indeterminate(import_dialog, job_queue):
     job = import_dialog.session.fetch_job
     start_job(job_queue, job)
     job_queue._consume(job, plan(*PLAN) + event_line(event="start", step="metadata"), is_final=False)
-    assert badges(import_dialog)[0] == "Running"
+    assert import_dialog.step_rows[0].row.status == StepStatus.RUNNING
     assert import_dialog.step_rows[0].track.target is None
 
 
@@ -123,20 +127,20 @@ def test_failure_shows_the_error_and_retry_queues_again(import_dialog, job_queue
                   + event_line(event="fail", step="metadata", error="no network"), is_final=False)
     finish_job(job_queue, job, JobStatus.FAILED)
     row = import_dialog.step_rows[0]
-    assert badges(import_dialog)[0] == "Failed"
+    assert metas(import_dialog)[0] == "Failed"
     assert row.error.text() == "no network"
     assert not row.error.isHidden()
     assert not row.retry_button.isHidden()
     assert import_dialog.retry_button.isVisible()
     assert not import_dialog.final_button.isEnabled()
-    assert badges(import_dialog)[-2:] == ["Not run", "Not run"]
+    assert metas(import_dialog)[-2:] == ["Not run", "Not run"]
     assert "failed" in import_dialog.status_label.text().lower()
     row.retry_button.click()
     new_job = import_dialog.session.fetch_job
     assert new_job is not job and new_job.status == JobStatus.QUEUED
     assert new_job.arguments == job.arguments
     assert import_dialog.session.jobs == [new_job]
-    assert badges(import_dialog) == ["Pending"] * len(import_dialog.step_rows)
+    assert metas(import_dialog) == ["Pending"] * len(import_dialog.step_rows)
 
 
 def test_fetch_failure_with_parallel_steps_each_red_row_carries_its_error(import_dialog, job_queue):
@@ -184,7 +188,7 @@ def test_open_work_is_enabled_at_the_end_and_emits_the_path(import_dialog, job_q
     assert not import_dialog.background_button.isVisible()
     assert import_dialog.close_button.isVisible()
     assert import_dialog.final_button.property("variant") == "primary"
-    assert import_dialog.status_label.text().startswith("Ready")
+    assert import_dialog.status_label.text().startswith("Finished")
     opened = []
     session.on_finish = lambda: opened.append(session.root)
     import_dialog.final_button.click()
@@ -211,8 +215,9 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
                   + event_line(event="done", step="metadata"), is_final=False)
     import_dialog.close()
     import_dialog.show()
-    assert badges(import_dialog)[0] == "OK"
-    assert import_dialog.summary.text().startswith("Nocturne  ·  1 of 14 steps")
+    assert metas(import_dialog)[0] == "0:00"
+    assert import_dialog.work_label.text() == "Nocturne"
+    assert import_dialog.counter_label.text().startswith("1 of 14 steps")
 
 
 @pytest.fixture

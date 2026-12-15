@@ -1,0 +1,312 @@
+"""Layout of the progress dialog: one compact line per step, every step visible without scrolling when the screen
+allows it (and the running one followed when it does not), a header with the work's title instead of the raw address
+and a counter that is never cut, a footer that says how many steps are left, and its buttons clicked for real."""
+import json
+
+import pytest
+from job_queue_double import held_queue
+from PySide6.QtCore import QPoint, QRect, QSettings, Qt
+from PySide6.QtTest import QTest
+
+from zapada.app.settings import AppSettings
+from zapada.app.tasks import step_labels
+from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
+from zapada.app.tasks.jobs import JobStatus, StepStatus
+from zapada.app.tasks.pipeline_runner import PipelineRunner
+from zapada.app.tasks.task_progress import TaskProgressDialog, display_address, work_heading
+from zapada.errors import ErrorInfo
+from zapada.works import pipeline
+from zapada.works.work import WorkPaths
+
+SHARED_ADDRESS = "https://www.youtube.com/watch?v=a1B2c3D4e5F&list=RDa1B2c3D4e5F&start_radio=1&pp=8AUB"
+# Two fetch rows plus the 11 of the separation and what follows it: 13 steps.
+FETCH_PLAN = ["metadata", "merge"]
+TALL_SCREEN = QRect(0, 0, 1600, 1000)
+SHORT_SCREEN = QRect(0, 0, 1600, 280)
+
+
+def event_line(**fields):
+    return "@@zapada-progress " + json.dumps(fields) + "\n"
+
+
+def plan(*steps):
+    return event_line(event="plan", steps=[{"id": step, "weight": 1} for step in steps])
+
+
+@pytest.fixture
+def job_queue():
+    return held_queue()
+
+
+@pytest.fixture
+def runner(job_queue, tmp_path):
+    return PipelineRunner(job_queue, AppSettings(QSettings(str(tmp_path / "settings.ini"),
+                                                           QSettings.Format.IniFormat)))
+
+
+def work_root(tmp_path, title=None):
+    paths = WorkPaths(tmp_path / "work")
+    paths.work_file.parent.mkdir(parents=True, exist_ok=True)
+    if title is not None:
+        paths.work_file.write_text(json.dumps({"title": title}))
+    return paths.root
+
+
+def open_dialog(qtbot, monkeypatch, job_queue, runner, root, title="Nocturne", screen=TALL_SCREEN):
+    monkeypatch.setattr(TaskProgressDialog, "available_area", lambda self: screen)
+    job = job_queue.enqueue(f"Import: {title}", ["fetch", SHARED_ADDRESS, str(root)], root, "fetch",
+                            work_title=title)
+    session = ImportSession(job_queue, runner, NewWorkRequest(SHARED_ADDRESS, "", False), title, root, job)
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    return dialog
+
+
+def run_fetch_until(job_queue, dialog, running_step):
+    """The fetch sends its plan and runs its steps up to `running_step`, which stays running at 40%."""
+    job = dialog.session.fetch_job
+    job.status = JobStatus.RUNNING
+    job.started_at = job_queue.clock()
+    events = plan(*FETCH_PLAN)
+    for step in FETCH_PLAN[:FETCH_PLAN.index(running_step)]:
+        events += event_line(event="start", step=step) + event_line(event="done", step=step)
+    events += event_line(event="start", step=running_step)
+    events += event_line(event="progress", step=running_step, done=40, total=100, unit="seconds")
+    job_queue._consume(job, events, is_final=False)
+    QTest.qWait(0)
+
+
+def is_row_visible(dialog, row):
+    viewport = dialog.scroll.viewport()
+    top_left = row.mapTo(viewport, QPoint(0, 0))
+    return row.isVisible() and QRect(top_left, row.size()) == QRect(top_left, row.size()) & viewport.rect()
+
+
+def test_the_address_is_shown_without_its_playlist_and_tracking_parameters():
+    assert display_address(SHARED_ADDRESS) == "youtube.com/watch?v=a1B2c3D4e5F"
+    assert display_address("https://youtu.be/a1B2c3D4e5F?si=xyz&t=42") == "youtu.be/a1B2c3D4e5F"
+    assert display_address("https://vimeo.com/123456/?utm_source=share#comments") == "vimeo.com/123456"
+    assert display_address("https://example.com/media?id=7&fbclid=abc") == "example.com/media?id=7"
+
+
+def test_the_header_prefers_the_title_then_the_address_then_the_file_name():
+    assert work_heading(SHARED_ADDRESS, "Morning Waltz") == ("Morning Waltz", False)
+    assert work_heading(SHARED_ADDRESS) == ("youtube.com/watch?v=a1B2c3D4e5F", True)
+    assert work_heading("/home/someone/videos/rehearsal take 3.mp4") == ("rehearsal take 3.mp4", False)
+    assert work_heading("Nocturne") == ("Nocturne", False)
+
+
+def test_with_13_steps_on_a_1000_pixel_screen_every_row_shows_without_a_scroll_bar(qtbot, monkeypatch, job_queue,
+                                                                                    runner, tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    run_fetch_until(job_queue, dialog, "merge")
+    assert len(dialog.step_rows) == 13
+    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
+    assert not dialog.scroll.verticalScrollBar().isVisible()
+    assert dialog.scroll.verticalScrollBar().maximum() == 0
+    assert all(is_row_visible(dialog, row) for row in dialog.step_rows)
+    assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
+    one_line = [row for row in dialog.step_rows if row.row.status != StepStatus.RUNNING]
+    assert max(row.height() for row in one_line) <= 2 * dialog.fontMetrics().height() + 4
+
+
+def test_on_a_short_screen_the_dialog_stays_inside_it_and_follows_the_running_step(qtbot, monkeypatch, job_queue,
+                                                                                    runner, tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"), screen=SHORT_SCREEN)
+    session = dialog.session
+    job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    beats = session.jobs[-1]
+    for job in session.jobs[1:-1]:
+        job_queue._finish(job, JobStatus.DONE, exit_code=0)
+    beats.status = JobStatus.RUNNING
+    beats.started_at = job_queue.clock()
+    job_queue._consume(beats, plan("beats") + event_line(event="start", step="beats"), is_final=False)
+    QTest.qWait(0)
+    running = next(row for row in dialog.step_rows if row.row.status == StepStatus.RUNNING)
+    qtbot.waitUntil(lambda: dialog.scroll.verticalScrollBar().maximum() > 0)
+    qtbot.waitUntil(lambda: is_row_visible(dialog, running))
+    assert dialog.frameGeometry().height() <= SHORT_SCREEN.height()
+    assert dialog.scroll.verticalScrollBar().value() > 0
+    assert not is_row_visible(dialog, dialog.step_rows[0])
+
+
+def test_the_header_shows_the_clean_address_until_the_title_is_known(qtbot, monkeypatch, job_queue, runner,
+                                                                     tmp_path):
+    root = work_root(tmp_path)
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, root, title=SHARED_ADDRESS)
+    assert dialog.work_label.text() == "youtube.com/watch?v=a1B2c3D4e5F"
+    assert dialog.work_label.elide_mode == Qt.TextElideMode.ElideMiddle
+    assert SHARED_ADDRESS not in dialog.work_label.text()
+    WorkPaths(root).work_file.write_text(json.dumps({"title": "Morning Waltz"}))
+    run_fetch_until(job_queue, dialog, "metadata")
+    assert dialog.work_label.text() == "Morning Waltz"
+    assert dialog.work_label.elide_mode == Qt.TextElideMode.ElideRight
+
+
+def test_the_counter_is_never_cut_even_in_the_narrowest_dialog(qtbot, monkeypatch, job_queue, runner, tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    run_fetch_until(job_queue, dialog, "merge")
+    dialog.resize(dialog.minimumSizeHint().width(), dialog.height())
+    QTest.qWait(0)
+    counter = dialog.counter_label
+    assert counter.text().startswith("1 of 13 steps")
+    assert counter.width() >= counter.fontMetrics().horizontalAdvance(counter.text())
+
+
+def test_the_footer_says_how_many_steps_are_left_and_when_it_is_finished(qtbot, monkeypatch, job_queue, runner,
+                                                                         tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    run_fetch_until(job_queue, dialog, "merge")
+    assert "12 steps left" in dialog.status_label.text()
+    session = dialog.session
+    job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    for job in session.jobs[1:]:
+        job_queue._finish(job, JobStatus.DONE, exit_code=0)
+    QTest.qWait(0)
+    assert dialog.status_label.text().startswith("Finished")
+    assert dialog.final_button.property("variant") == "primary" and dialog.final_button.isDefault()
+    opened = []
+    session.on_finish = lambda: opened.append(session.root)
+    QTest.mouseClick(dialog.final_button, Qt.MouseButton.LeftButton)
+    assert opened == [session.root]
+    assert not dialog.isVisible()
+
+
+def test_run_in_background_is_clicked_and_the_jobs_go_on(qtbot, monkeypatch, job_queue, runner, tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    run_fetch_until(job_queue, dialog, "metadata")
+    QTest.mouseClick(dialog.background_button, Qt.MouseButton.LeftButton)
+    assert not dialog.isVisible()
+    assert dialog.session.fetch_job.status == JobStatus.RUNNING
+
+
+def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbot, monkeypatch, job_queue, runner,
+                                                                            tmp_path):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    session = dialog.session
+    job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    separation = session.jobs[1]
+    qtbot.waitUntil(lambda: dialog.step_rows[1].height() < 2 * dialog.fontMetrics().height() + 4)
+    one_line_height = dialog.step_rows[1].height()
+    separation.error = ErrorInfo(detail="out of memory")
+    job_queue._finish(separation, JobStatus.FAILED, exit_code=1)
+    QTest.qWait(0)
+    failed = next(row for row in dialog.step_rows if row.row.status == StepStatus.FAILED)
+    qtbot.waitUntil(lambda: failed.height() > one_line_height)
+    assert failed.meta.text() == "Failed" and failed.property("state") == "failed"
+    assert not failed.retry_button.isHidden()
+    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
+    QTest.mouseClick(failed.retry_button, Qt.MouseButton.LeftButton)
+    assert session.jobs[1] is not separation and session.jobs[1].status == JobStatus.QUEUED
+    assert session.failed_row() is None
+    again = session.jobs[1]
+    job_queue._finish(again, JobStatus.FAILED, exit_code=1)
+    QTest.qWait(0)
+    assert dialog.retry_button.isVisible()
+    QTest.mouseClick(dialog.retry_button, Qt.MouseButton.LeftButton)
+    assert session.jobs[1] is not again and session.failed_row() is None
+
+
+AFTER_SEPARATION = ["separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks",
+                    "analyze-tracks", "score"]
+PARTS = ["bass", "guitar", "piano"]
+LONG_DESCRIPTION = "Finds what each instrument plays so you can follow it note by note"
+# What the naming pass declares in step_labels (stage to phase, the phase headers in order, one line per stage).
+PHASES = {"fetch": "prepare", "separate-stems": "separate", "curate-stems": "separate", "separate-vocals": "separate",
+          "separate-drums": "separate", "separate-others": "separate", "analyze": "listen", "beats": "listen",
+          "analyze-tracks": "listen", "lyrics": "transcribe", "transcribe-tracks": "transcribe", "score": "transcribe"}
+PHASE_LABELS = {"prepare": "Prepare", "separate": "Separate", "listen": "Listen", "transcribe": "Transcribe"}
+
+
+@pytest.fixture
+def named_phases(monkeypatch):
+    monkeypatch.setattr(step_labels, "STAGE_GROUPS", PHASES)
+    monkeypatch.setattr(step_labels, "GROUP_LABELS", {**step_labels.GROUP_LABELS, **PHASE_LABELS})
+    monkeypatch.setattr(step_labels, "STAGE_DESCRIPTIONS", dict.fromkeys(PHASES, LONG_DESCRIPTION), raising=False)
+
+
+def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
+    """An import whose 15 steps span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
+    and the beat, what follows the separation and 3 parts of the transcription; the others are separating."""
+    monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: list(AFTER_SEPARATION))
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    session = dialog.session
+    job = session.fetch_job
+    job_queue._consume(job, plan(*FETCH_PLAN) + "".join(event_line(event="start", step=step)
+                                                         + event_line(event="done", step=step)
+                                                         for step in FETCH_PLAN), is_final=False)
+    job_queue._finish(job, JobStatus.DONE, exit_code=0)
+    session.start_pipeline(session.root)
+    for done in list(session.jobs[1:]):
+        job_queue._finish(done, JobStatus.DONE, exit_code=0)
+        session.continue_after(done)
+    by_stage = {job.stage: job for job in session.jobs}
+    for stage in ("separate-vocals", "lyrics", "separate-drums"):
+        job_queue._finish(by_stage[stage], JobStatus.DONE, exit_code=0)
+    parts = event_line(event="plan", steps=[{"id": f"{part}:transcribe", "weight": 1, "group": f"track:{part}"}
+                                            for part in PARTS])
+    job_queue._consume(by_stage["transcribe-tracks"], parts, is_final=False)
+    others = by_stage["separate-others"]
+    others.status = JobStatus.RUNNING
+    others.started_at = job_queue.clock()
+    events = plan("separate-others") + event_line(event="start", step="separate-others")
+    for number, heads in enumerate((["organ"], ["violin"], ["saxophone"]), start=1):
+        events += event_line(event="subject", step="separate-others", kind="heads", items=heads, **{"pass": number},
+                             passes=3)
+    job_queue._consume(others, events, is_final=False)
+    QTest.qWait(0)
+    return dialog
+
+
+def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_screen(qtbot, monkeypatch, job_queue,
+                                                                                  runner, tmp_path, named_phases):
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
+    assert len(dialog.step_rows) == 15
+    assert [header.text() for header in dialog.phase_headers] == ["Prepare", "Separate", "Listen", "Transcribe"]
+    assert all(row.description.text() == LONG_DESCRIPTION and not row.description.isHidden()
+               for row in dialog.step_rows)
+    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
+    assert dialog.scroll.verticalScrollBar().maximum() == 0
+    assert all(is_row_visible(dialog, header) for header in dialog.phase_headers)
+    assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
+    order = [row.row.label for row in dialog.step_rows]
+    assert order.index("Separate the other instruments") < order.index("Analyze spectrogram")
+    assert order.index("Detect the beat") < order.index("Transcribe the lyrics")
+
+
+def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(qtbot, monkeypatch, job_queue, runner,
+                                                                               tmp_path):
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
+    running = next(row for row in dialog.step_rows if row.row.status == StepStatus.RUNNING)
+    trail = running.trail.text()
+    assert trail.index("\u2713") < trail.index("\u2026")
+    assert trail.count("\u2713") == 2 and trail.endswith("\u2026")
+    assert not running.trail.isHidden()
+    qtbot.waitUntil(lambda: running.trail.width() > 0)
+    running.trail.resize(120, running.trail.height())
+    assert running.trail.elided_text().endswith("\u2026")
+    assert running.trail.elided_text() != trail
+
+
+def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, tmp_path, named_phases):
+    dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
+    run_fetch_until(job_queue, dialog, "merge")
+    fetch_rows = dialog.session.rows()[:2]
+    monkeypatch.setattr(dialog.session, "rows", lambda: fetch_rows)
+    dialog.refresh()
+    assert len(dialog.step_rows) == 2
+    assert dialog.phase_headers == []
+
+
+def test_without_phases_or_descriptions_declared_the_rows_show_neither(qtbot, monkeypatch, job_queue, runner,
+                                                                         tmp_path):
+    monkeypatch.setattr(step_labels, "STAGE_GROUPS", frozenset(PHASES))
+    monkeypatch.delattr(step_labels, "STAGE_DESCRIPTIONS", raising=False)
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
+    assert dialog.phase_headers == []
+    assert all(row.description.isHidden() for row in dialog.step_rows)
