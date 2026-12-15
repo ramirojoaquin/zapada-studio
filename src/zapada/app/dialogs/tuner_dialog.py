@@ -4,8 +4,6 @@ nearest string). The reference A (415 to 466 Hz) is saved in Settings. It only l
 What it shows comes from `tuning.PitchTracker`, which holds the note and averages the readings so it does not jump."""
 from __future__ import annotations
 
-import threading
-from collections import deque
 from collections.abc import Callable
 
 import numpy as np
@@ -30,11 +28,11 @@ from zapada.instruments.catalog import Instrument, load_catalog
 
 # How often the latest input is analyzed (ms), the pace the tracker counts its readings in.
 ANALYSIS_INTERVAL_MS = round(tuning.READING_INTERVAL_SECONDS * 1000)
-# Seconds of audio kept (more than enough for what is analyzed).
-BUFFER_SECONDS = 1.0
 # Within this tolerance (cents) the needle is painted as in tune.
 IN_TUNE_CENTS = 5.0
 NEEDLE_RANGE_CENTS = 50.0
+# The needle is a few pixels per cent wide: a move smaller than this is not visible and not painted.
+MIN_NEEDLE_STEP_CENTS = 0.1
 CHROMATIC = ""
 # Item data holding the name a tuning is stored under in the catalog, which its shown name is derived from.
 STORED_NAME_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -50,6 +48,10 @@ class NeedleMeter(QWidget):
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
     def set_cents(self, cents: float | None) -> None:
+        """Moves the needle; nothing is painted when it would land on the same pixel."""
+        if cents is not None and self.cents is not None and abs(cents - self.cents) < MIN_NEEDLE_STEP_CENTS \
+                and (abs(cents) <= IN_TUNE_CENTS) == (abs(self.cents) <= IN_TUNE_CENTS):
+            return
         self.cents = cents
         self.update()
 
@@ -90,10 +92,7 @@ class TunerDialog(QDialog):
         self.state: tuning.TunerState | None = None
         self.is_listening = False
         self._hint: Callable[[], str] | None = None
-        self._blocks: deque[np.ndarray] = deque()
-        self._buffered_frames = 0
-        self._sample_rate = 0
-        self._lock = threading.Lock()
+        self._ring = tuning.SampleRing()
         self._instruments = [instrument for instrument in load_catalog().instruments if instrument.tunings]
         self._task = LatestTask("read the tuner", self)
         self._task.finished.connect(self._show_reading)
@@ -264,30 +263,17 @@ class TunerDialog(QDialog):
         self.is_listening = False
         self.tracker.reset()
         self.state = None
-        with self._lock:
-            self._blocks.clear()
-            self._buffered_frames = 0
+        self._ring.clear()
 
     def _on_block(self, block: np.ndarray, sample_rate: int) -> None:
         """Runs on the audio thread: it only stores the block."""
-        with self._lock:
-            self._sample_rate = sample_rate
-            self._blocks.append(block)
-            self._buffered_frames += len(block)
-            limit = int(BUFFER_SECONDS * sample_rate)
-            while self._buffered_frames - len(self._blocks[0]) >= limit:
-                self._buffered_frames -= len(self._blocks.popleft())
-
-    def _latest_window(self) -> tuple[np.ndarray, int] | None:
-        with self._lock:
-            needed = int(tuning.ANALYSIS_SECONDS * self._sample_rate)
-            if self._sample_rate == 0 or self._buffered_frames < needed:
-                return None
-            return np.concatenate(self._blocks)[-needed:], self._sample_rate
+        self._ring.append(block, sample_rate)
 
     def _analyze(self) -> None:
-        latest = self._latest_window()
-        if latest is None or self._task.is_running:
+        if self._task.is_running:
+            return
+        latest = self._ring.latest(tuning.ANALYSIS_SECONDS)
+        if latest is None:
             return
         window, sample_rate = latest
         self._task.start(self.detector.detect, window, sample_rate, float(self.reference_hz))
@@ -309,18 +295,22 @@ class TunerDialog(QDialog):
         state = self.tracker.update(None if reading is None else reading.frequency_hz)
         if state == self.state:
             return
-        self.state = state
+        previous, self.state = self.state, state
         if state is None:
             self.last_reading = None
             self._show_idle()
             return
-        self.note_label.setText(tuning.note_name(state.midi_note))
+        if previous is None or previous.midi_note != state.midi_note:
+            self.note_label.setText(tuning.note_name(state.midi_note))
         self.meter.set_cents(state.cents)
+        if previous is not None and previous.midi_note == state.midi_note and previous.shown_cents == state.shown_cents:
+            return
         self.cents_label.setText(self._cents_text(state.shown_cents))
         is_in_tune = abs(state.shown_cents) <= IN_TUNE_CENTS
         self._set_hint(lambda: self._direction_text(is_in_tune, state.shown_cents))
-        self.cents_label.setProperty("in_tune", is_in_tune)
-        repolish(self.cents_label)
+        if self.cents_label.property("in_tune") != is_in_tune:
+            self.cents_label.setProperty("in_tune", is_in_tune)
+            repolish(self.cents_label)
 
     @staticmethod
     def _cents_text(cents: int) -> str:

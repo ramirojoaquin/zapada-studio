@@ -41,7 +41,7 @@ class PitchAnalyzer:
 
     def __init__(self, detector: tuning.PitchDetector | None = None, latency_seconds: float = 0.0,
                  reference_hz: float = tuning.STANDARD_REFERENCE_HZ) -> None:
-        self.detector = detector or tuning.PitchDetector()
+        self.detector = detector or tuning.PitchDetector(is_staged=False)
         self.latency_seconds = latency_seconds
         self.reference_hz = reference_hz
         self._window = np.zeros(0, dtype=np.float32)

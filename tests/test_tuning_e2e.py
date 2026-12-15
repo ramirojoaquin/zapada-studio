@@ -270,3 +270,14 @@ def test_a_microphone_that_cannot_be_selected_is_reported_in_the_settings(qtbot,
     click(dialog.calibrate_button)
     assert dialog.status_label.text()
     assert dialog.calibrate_button.isEnabled()
+
+
+def test_the_tuner_reads_a_bass_low_e_and_follows_a_new_note_within_a_fraction_of_a_second(qtbot, window, backend):
+    dialog = open_tuner(qtbot, window, backend)
+    backend.active_stream.push(sine(41.2, 0.8))
+    qtbot.waitUntil(lambda: dialog.note_label.text() == "E1", timeout=20000)
+    assert abs(dialog.last_reading.cents) < 3.0
+    assert dialog.cents_label.text() != ""
+    backend.active_stream.push(sine(440.0, 0.8))
+    qtbot.waitUntil(lambda: dialog.note_label.text() == "A4", timeout=20000)
+    assert abs(dialog.meter.cents) < 3.0

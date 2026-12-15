@@ -42,7 +42,7 @@ class MicrophoneService(QObject):
         self.audio_input = audio_input
         self.clock = clock
         self._latency_seconds = latency_seconds
-        self._detector = PitchDetector()  # loaded once and kept loaded while the app lives
+        self._detector = PitchDetector(is_staged=False)  # loaded once and kept loaded while the app lives
         self._owners: set[str] = set()
         self._blocks: queue.Queue = queue.Queue()
         self._thread: threading.Thread | None = None
