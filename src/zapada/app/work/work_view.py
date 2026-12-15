@@ -12,7 +12,7 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
@@ -31,6 +31,7 @@ from zapada.app.tasks.jobs import JobQueue
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import on_language_change, translate
+from zapada.app.ui.resize_handle import ThemedSplitter
 from zapada.app.viewers.note_choice_options import NoteChoiceController
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.song_viewers import SongViewers
@@ -271,8 +272,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.work_layout.addWidget(self.multitrack.view, 1)
         self.work_layout.addWidget(self.stage, 1)
         # Below the multitrack (or the stage with an open part) and above the transport goes the mixer.
-        self.center_splitter = QSplitter(Qt.Orientation.Vertical)
-        self.center_splitter.setChildrenCollapsible(False)
+        self.center_splitter = ThemedSplitter(Qt.Orientation.Vertical)
         self.center_splitter.addWidget(self.work_area)
         self.center_splitter.addWidget(self.multitrack.dock)
         self.center_splitter.setStretchFactor(0, 1)
@@ -366,6 +366,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage.part_toggle_requested.connect(self.toggle_part)
         self.stage.splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.piano_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
+        self.stage.layout_changed.connect(self.split_save_timer.start)
+        self.stage.layout_changed.connect(self._save_splitter_sizes)
         slots = self.stage_slots
         slots.part_toggle_requested.connect(self.toggle_part)
         slots.slots_changed.connect(self._on_slots_changed)
@@ -821,6 +823,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.statistics_bar.setVisible(view.is_statistics_visible)
         self.set_roll_mode(view.roll_mode, is_saved=False)
         self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
+        self.stage.set_part_shares(view.part_shares)
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.stage.apply_split_sizes(view.split_sizes)
         self.score_view.set_unreliable_reason(self._score_unreliable_reason)
@@ -844,6 +847,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.view_settings.open_part_track = self.requested_part_track
         self.view_settings.read_as = dict(self.stage_slots.read_as)
         self.view_settings.split_sizes = self.stage.split_sizes() or self.view_settings.split_sizes
+        self.view_settings.part_shares = self.stage.part_shares_to_save()
         self.view_settings.tablature_instrument = self.tablature_instrument_id
         self.view_settings.viewer_options = merge_viewer_options(
             self.strings.options(), self.fingering.options(), self.song_viewers.options(),

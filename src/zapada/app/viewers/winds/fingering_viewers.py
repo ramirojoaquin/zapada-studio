@@ -18,7 +18,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QRectF, Signal
+from PySide6.QtCore import QLocale, QObject, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
@@ -30,6 +30,7 @@ from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
@@ -94,6 +95,8 @@ STACKED_PANEL_ASPECT = 2.4
 # Falling with lines: what is left to each stacked panel and the minimum of the top roll.
 FALLING_ROW_BAND = 96.0
 FALLING_MIN_ROLL = 110.0
+MIN_PANEL_HEIGHT = 130.0  # the least the instrument panel keeps when its lane is dragged taller
+MIN_LANE_HEIGHT = 60.0
 FALLING_PANEL_WIDTH = 340.0
 # Viewers that transpose and have the Written or Concert pitch option.
 PITCH_MODE_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER)
@@ -232,7 +235,7 @@ class FingeringPanel:
         batch.add_image(self.key, rect.left(), rect.top(), round(rect.width()), round(rect.height()))
 
 
-class FingeringScene(ScrollingScene, RollLaneScene):
+class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
     """A fingering viewer: the instrument panel (`FingeringPanel`) and its time lane (`time_lane`, with the
     `TimeLane` interface), kept apart so the lane can change without touching the panel. With a section split into
     lines, one panel per line on the left (the highest on top) and one lane row per line on the right. Not a widget:
@@ -299,7 +302,32 @@ class FingeringScene(ScrollingScene, RollLaneScene):
         return QColor(theme.BACKGROUND)
 
     def lane_height(self) -> float:
-        return self.lane.preferred_height(self.height())
+        share = self.part_shares.get(FALLING_PART if self.is_falling() else MAIN_PART)
+        if share is None:
+            return self.lane.preferred_height(self.height())
+        lowest, highest = self._lane_limits()
+        return min(max(lowest, self.height() * share), max(lowest, highest))
+
+    def _lane_limits(self) -> tuple[float, float]:
+        """The least and the most the lane (or, in Falling, the roll on top) can take of the height: the panel keeps
+        a readable part."""
+        height = float(self.height())
+        if self.is_falling():
+            return FALLING_MIN_ROLL, height - max(1, len(self.rows)) * FALLING_ROW_BAND
+        return MIN_LANE_HEIGHT, height - MIN_PANEL_HEIGHT
+
+    def part_spot(self) -> PartSpot | None:
+        """The boundary between the panel and the lane (the lane's top edge) or, in Falling, between the roll on top and
+        the panel; with a band per line the lane is beside the panels and there is no such boundary."""
+        height = float(self.height())
+        lowest, highest = self._lane_limits()
+        if (self.rows and not self.is_falling()) or highest <= lowest:
+            return None
+        if self.is_falling():
+            return PartSpot(FALLING_PART, Qt.Orientation.Vertical, self.layout()[0][1].height(), lowest, highest,
+                            lambda position: position / height)
+        return PartSpot(MAIN_PART, Qt.Orientation.Vertical, self.lane_rect().top(), height - highest,
+                        height - lowest, lambda position: (height - position) / height)
 
     def is_falling(self) -> bool:
         return self.notes_mode == FALLING

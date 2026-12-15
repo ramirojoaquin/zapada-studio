@@ -114,10 +114,26 @@ def test_stage_viewers_and_their_ratio_round_trip(tmp_path):
     write_view_file(path, settings)
     document = json.loads(path.read_text(encoding="utf-8"))
     assert document["stage"] == {"slots": [{"viewer": "tablature", "part": "bass"}, {"viewer": "piano", "part": ""}],
-                                 "split_sizes": [420, 300], "tablature_instrument": "", "viewer_options": {},
+                                 "split_sizes": [420, 300], "part_shares": {}, "tablature_instrument": "",
+                                 "viewer_options": {},
                                  "read_as": {}, "multitrack": {"open_part": "",
                                                 "mixer": {"open": False, "height": 0, "maximized": False}}}
     assert read_view_file(path) == settings
+
+
+def test_the_boundaries_the_person_moved_round_trip_per_work(tmp_path):
+    path = tmp_path / "view.json"
+    shares = {"video": 0.4, "piano": 0.25, "guitar": 0.5, "woodwind:falling": 0.35, "drum-kit:kit-width": 0.3,
+              "voice": 0.7}
+    write_view_file(path, ViewSettings(part_shares=shares))
+    assert json.loads(path.read_text(encoding="utf-8"))["stage"]["part_shares"] == shares
+    assert read_view_file(path).part_shares == shares
+
+
+def test_a_work_without_saved_boundaries_keeps_the_default_proportions(tmp_path):
+    path = tmp_path / "view.json"
+    path.write_text(json.dumps({"version": 1, "stage": {"split_sizes": [1, 1]}}), encoding="utf-8")
+    assert read_view_file(path).part_shares == {}
 
 
 def test_the_open_multitrack_part_round_trips_inside_the_stage(tmp_path):
@@ -149,6 +165,13 @@ def test_fingering_viewer_options_round_trip(tmp_path):
 
 
 @pytest.mark.parametrize("stage", [
+    {"part_shares": {"video": 0.0}},
+    {"part_shares": {"video": 1}},
+    {"part_shares": {"video": True}},
+    {"part_shares": {"video": "0.5"}},
+    {"part_shares": {"banjo": 0.5}},
+    {"part_shares": {"piano:falling:extra": 0.5}},
+    {"part_shares": [0.5]},
     {"slots": [{"viewer": "banjo"}]},
     {"slots": [{"viewer": "piano"}, {"viewer": "piano"}]},
     {"viewer_options": {"guitar": {"capo": 13}}},

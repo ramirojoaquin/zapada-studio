@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QRectF, QSize
+from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
@@ -28,6 +28,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import pitch_class_name, pitch_name
+from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.strings.string_lanes import StringLaneScene
@@ -60,6 +61,7 @@ from zapada.app.viewers.strings.string_layout import (
     MARGIN,
     MAX_ALTERNATIVE_NOTES,
     MAX_STRING_GAP,
+    MIN_BOARD_AREA,
     MIN_FULL_HEIGHT,
     MIN_LANE_HEIGHT,
     MIN_PANEL_WIDTH,
@@ -127,7 +129,7 @@ def string_thickness(string: int, count: int) -> float:
     return 1.0 + (count - 1 - string) * (0.45 if count >= 6 else 0.7)
 
 
-class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringLaneScene):
+class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPanelScene, StringLaneScene):
     """Scene of a string viewer. Not a widget: it uses width(), height(), devicePixelRatioF() and update() of its
     surface."""
 
@@ -219,6 +221,10 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
         """The height of the top roll in Falling (the notes fall toward the fingerboard); 0 in the other modes."""
         if not self.is_falling():
             return 0.0
+        share = self.part_shares.get(FALLING_PART)
+        if share is not None:
+            room = max(FALLING_MIN_HEIGHT, self.height() - MIN_FULL_HEIGHT)
+            return min(max(FALLING_MIN_HEIGHT, self.height() * share), room)
         return min(float(self.height()),
                    max(FALLING_MIN_HEIGHT, min(FALLING_MAX_HEIGHT, self.height() * FALLING_SHARE)))
 
@@ -242,7 +248,27 @@ class StringViewerScene(ScrollingScene, RollLaneScene, StringPanelScene, StringL
             panel_height = CHORD_PANEL_HEIGHT if self.kind in (GUITAR_KIND, UKULELE_KIND) else NOTE_PANEL_HEIGHT
         above = LEGEND_HEIGHT + 6 + max(board_height, panel_height) + LANE_CAPTION_HEIGHT
         height = max(MIN_LANE_HEIGHT, self.height() - above)
+        share = self.part_shares.get(MAIN_PART)
+        if share is not None:
+            room = self.height() - LEGEND_HEIGHT - 6 - MIN_BOARD_AREA - LANE_CAPTION_HEIGHT
+            height = min(max(MIN_LANE_HEIGHT, self.height() * share), max(MIN_LANE_HEIGHT, room))
         return QRectF(0.0, self.height() - height, float(self.width()), height)
+
+    def part_spot(self) -> PartSpot | None:
+        """The boundary of the lane (the line over its title) or, in Falling, of the roll on top."""
+        height = float(self.height())
+        if self.is_falling():
+            if self.shows_compact() or height - MIN_FULL_HEIGHT < FALLING_MIN_HEIGHT:
+                return None
+            return PartSpot(FALLING_PART, Qt.Orientation.Vertical, self.roll_height(), FALLING_MIN_HEIGHT,
+                            height - MIN_FULL_HEIGHT, lambda position: position / height)
+        lane = self.lane_rect()
+        if lane is None:
+            return None
+        lowest = LEGEND_HEIGHT + 6 + MIN_BOARD_AREA
+        highest = height - MIN_LANE_HEIGHT - LANE_CAPTION_HEIGHT
+        return PartSpot(MAIN_PART, Qt.Orientation.Vertical, lane.top() - LANE_CAPTION_HEIGHT, lowest,
+                        max(lowest, highest), lambda position: (height - position - LANE_CAPTION_HEIGHT) / height)
 
     def board(self, first_fret: int, count: int | None = None) -> Board:
         lane = self.lane_rect()

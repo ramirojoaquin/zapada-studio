@@ -32,6 +32,7 @@ MIN_FULL_HEIGHT = 250  # lower, the viewer turns compact on its own
 MAX_STRING_GAP = 40
 LANE_CAPTION_HEIGHT = 24
 MIN_LANE_HEIGHT = 84
+MIN_BOARD_AREA = 120  # the least the fingerboard keeps (strings and fret numbers) when the lane is dragged taller
 # Top roll in Falling: its share of the viewer height, with a minimum and a maximum.
 FALLING_SHARE = 0.4
 FALLING_MIN_HEIGHT = 130
