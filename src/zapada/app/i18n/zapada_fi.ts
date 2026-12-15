@@ -5038,7 +5038,7 @@
         <translation>Ohjelma ei ole vielä kirjoittanut mitään</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="651"/>
+        <location filename="../tasks/jobs.py" line="659"/>
         <source>Transcribe the part: {part}</source>
         <translation>Litteroi osa: {part}</translation>
     </message>
@@ -8051,334 +8051,334 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="54"/>
+        <location filename="../tasks/pipeline_view.py" line="55"/>
         <source>Import score</source>
         <translation>Tuo nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="61"/>
+        <location filename="../tasks/pipeline_view.py" line="62"/>
         <source>today at {time}</source>
         <translation>tänään klo {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="69"/>
+        <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>{count} more</source>
         <translation>{count} lisää</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>This work has no rendered audio</source>
         <translation>Tällä teoksella ei ole renderöityä ääntä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Asenna fluidsynth ja General MIDI -äänipankki ja tuo tiedosto uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the score</source>
         <translation>Nuotit tulevat nuotinnoksesta</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Nuotinnosteoksella on jo nuotit ja nuotinnos: litteroitavaa tai piirrettävää ei ole</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>The separated piano is in Discarded</source>
         <translation>Erotettu piano on Hylätyissä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Tällä äänitteellä ei ole litteroitavaa pianoa. Palauta raita Raidat-paneelissa, jos siinä on sellainen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Tällä teoksella ei ole erotettavaa ääntä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Vain äänitteellisiä teoksia voi erotella</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Muut soittimet -raita on Hylätyissä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Tällä äänitteellä ei ole muita erotettavia soittimia. Palauta raita Raidat-paneelissa, jos siinä on sellaisia</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>Laulu-raita on Hylätyissä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Tällä äänitteellä ei ole laulua. Palauta raita Raidat-paneelissa, jos siinä on sellaista</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>Rumpuja ei ole jaettu osiin</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Rumpuraita on Hylätyissä, sisältää orkesterin lyömäsoittimia tai odottaa vastaustasi Raidat-paneelissa</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Tällä teoksella ei ole päälauluraitaa</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Erottele ensin pää- ja taustalaulu saadaksesi päälaulun</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Yhdessäkään erotellussa raidassa ei ole ääntä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Tämän äänitteen erotelluissa raidoissa ei ole luettavia nuotteja</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>Päälaulu on hiljainen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Tällä äänitteellä ei ole litteroitavia sanoja</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>Nuotit tulevat MIDI-tiedostosta</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>MIDI-teoksella on jo nuotit: litteroitavaa ei ole</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>säkeittäin</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Tälle kielelle ei ole vapaalla lisenssillä olevaa sanojen ajoitusmallia: sanat seuraavat Whisperin säeaikoja ilman jokaisen sanan aikaa</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Tarvitsee ensin: {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Korvaa: {files}. Kopio siirtyy ensin kansioon Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} tehdään uudelleen lähteestä, ilman kopiota.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="136"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>Korvattavaa ei ole.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="156"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Valmis {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>kesto {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="161"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>lähteen {source} nuoteista</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Perutaan...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Käynnissä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Käynnissä {percent}</translation>
     </message>
     <message>
+        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <source>Still working, no news for {duration}.</source>
+        <translation>Työ jatkuu, ei uutisia {duration} aikaan.</translation>
+    </message>
+    <message>
         <location filename="../tasks/pipeline_view.py" line="188"/>
-        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
-        <translation>Työ jatkuu, ei uutta {duration} aikana. Erottelu suorittimella on hidasta, se jatkuu</translation>
+        <source>Some steps go quiet for minutes, wait or report it</source>
+        <translation>Jotkin vaiheet ovat hiljaa useita minuutteja: odota tai ilmoita siitä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
-        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
-        <translation>Työ jatkuu, ei uutta {duration} aikana. Jotkin vaiheet ovat hiljaa minuutteja: odota tai ilmoita siitä</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="207"/>
+        <location filename="../tasks/pipeline_view.py" line="199"/>
         <source>Failed: {error}</source>
         <translation>Epäonnistui: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="200"/>
         <source>Failed</source>
         <translation>Epäonnistui</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="232"/>
+        <location filename="../tasks/pipeline_view.py" line="393"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run</source>
         <translation>Suorita</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="243"/>
+        <location filename="../tasks/pipeline_view.py" line="235"/>
         <source>Show what the last run did</source>
         <translation>Näytä, mitä viimeisin ajo teki</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="252"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Suorita tämä vaihe suorittimella (hitaampi)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Use Fast quality and retry</source>
         <translation>Käytä Nopea-laatua ja yritä uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Report a problem</source>
         <translation>Ilmoita ongelmasta</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="279"/>
         <source>This step has not run since the app opened.</source>
         <translation>Tätä vaihetta ei ole suoritettu sovelluksen avaamisen jälkeen.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="295"/>
         <source>Keep</source>
         <translation>Säilytä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="527"/>
+        <location filename="../tasks/pipeline_view.py" line="296"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Redo</source>
         <translation>Tee uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run...</source>
         <translation>Suorita...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Retry</source>
         <translation>Yritä uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="517"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Cancel</source>
         <translation>Peruuta</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <location filename="../tasks/pipeline_view.py" line="455"/>
         <source>Waiting for memory</source>
         <translation>Odotetaan muistia</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Muisti loppui. Se alkaa uudelleen itsestään heti, kun tietokoneella on tarpeeksi vapaata muistia.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="460"/>
         <source>Queued</source>
         <translation>Jonossa</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="496"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Vanhentunut: sanojen kieli muuttui</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <location filename="../tasks/pipeline_view.py" line="490"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Vanhentunut: sovelluksen vanhemman version tekemä</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="501"/>
+        <location filename="../tasks/pipeline_view.py" line="493"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Vanhentunut: {file} muuttui sen jälkeen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="497"/>
         <source>Not run</source>
         <translation>Ei suoritettu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="533"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Suorittaa sen uudelleen; vahvistat ensin, mitä korvataan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="591"/>
+        <location filename="../tasks/pipeline_view.py" line="583"/>
         <source>Steps of this work</source>
         <translation>Tämän teoksen vaiheet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="595"/>
+        <location filename="../tasks/pipeline_view.py" line="587"/>
         <source>Show progress</source>
         <translation>Näytä edistyminen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="637"/>
+        <location filename="../tasks/pipeline_view.py" line="629"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Avaa teos tai valitse kirjastossa teoksen kohdasta &quot;Näytä vaiheet&quot; nähdäksesi sen vaiheet tässä.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="690"/>
+        <location filename="../tasks/pipeline_view.py" line="682"/>
         <source>The work does not say where its video came from</source>
         <translation>Teos ei kerro, mistä sen video tuli</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="689"/>
         <source>Runs in order: {steps}</source>
         <translation>Suoritetaan järjestyksessä: {steps}</translation>
     </message>
@@ -11299,6 +11299,130 @@ Olemassa olevia teoksia ei siirretä.</translation>
         <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Litteroidaan: {part}. Seuraa sitä Työt-paneelissa</translation>
+    </message>
+</context>
+<context>
+    <name>StallReasons</name>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="40"/>
+        <source>the {engine} model</source>
+        <translation>{engine}-malli</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="54"/>
+        <source>Loading {model} into memory. This can take a minute the first time.</source>
+        <translation>Ladataan mallia {model} muistiin. Ensimmäisellä kerralla se voi kestää minuutin.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="56"/>
+        <source>Loading {model} into the graphics card. This can take a minute the first time.</source>
+        <translation>Ladataan mallia {model} näytönohjaimeen. Ensimmäisellä kerralla se voi kestää minuutin.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="59"/>
+        <source>Waiting for {needed} of free graphics memory ({free} free now); another app is using it. Close what you do not need and it goes on by itself.</source>
+        <translation>Odotetaan {needed} vapaata näytönohjaimen muistia (nyt vapaana {free}); toinen sovellus käyttää sitä. Sulje tarpeeton, niin jatkuu itsestään.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="65"/>
+        <source>Starting the download of {model}. The connection may be slow; if it drops, retrying resumes where it stopped.</source>
+        <translation>Aloitetaan mallin {model} lataus. Yhteys voi olla hidas; jos se katkeaa, uusi yritys jatkaa siitä, mihin jäi.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="86"/>
+        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <source>Separating on the processor is slow, it keeps going</source>
+        <translation>Erottelu suorittimella on hidasta, se jatkuu</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
+        <translation>Erotellaan {tracks} näytönohjaimella. Pitkän kappaleen yksi lohko voi kestää hetken.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <source>Separating on the graphics card. One block of a long song can take a while.</source>
+        <translation>Erotellaan näytönohjaimella. Pitkän kappaleen yksi lohko voi kestää hetken.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
+        <translation>Litteroidaan {instrument} suorittimella. Pitkä raita kestää minuutteja päivitysten välillä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
+        <translation>Litteroidaan {instrument} näytönohjaimella. Pitkä raita voi kestää hetken.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <source>Transcribing the notes. A long track takes minutes between updates.</source>
+        <translation>Litteroidaan nuotteja. Pitkä raita kestää minuutteja päivitysten välillä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
+        <translation>Käsitellään koko kappale sanoja varten. Pitkä kappale kestää minuutteja päivitysten välillä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
+        <translation>Ladataan: palvelin tai yhteys lakkasi vastaamasta. Odota hetki; peruuttaminen ja uusi yritys jatkaa siitä, mihin jäi.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
+        <translation>Odotetaan sivuston tai tiedoston vastausta. Hidas yhteys tai kiireinen sivusto voi kestää minuutin.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <source>Encoding the audio and video. A long file takes several minutes.</source>
+        <translation>Koodataan ääntä ja videota. Pitkä tiedosto kestää useita minuutteja.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
+        <translation>Piirretään spektrogrammia suorittimella. Pitkä kappale kestää useita minuutteja.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
+        <translation>Analysoidaan koko kappale suorittimella. Pitkä kappale kestää minuutteja päivitysten välillä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
+        <translation>Luetaan nuottisivuja. Skannattu nuotti, jossa on paljon sivuja, kestää useita minuutteja.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <source>Building the score from the notes. A long piece takes a few minutes.</source>
+        <translation>Rakennetaan nuottia nuoteista. Pitkä kappale kestää muutaman minuutin.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
+        <translation>Asennetaan tekoälymoottoria: se purkaa erittäin suuria tiedostoja ja voi olla hiljaa useita minuutteja.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
+        <translation>Tallennetaan tiedostoja levylle. Hidas tai lähes täysi levy voi viivästyttää sitä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <source>Checking the free graphics memory.</source>
+        <translation>Tarkistetaan vapaata näytönohjaimen muistia.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
+        <translation>Kuunnellaan raitoja suorittimella. Pitkä kappale kestää minuutteja päivitysten välillä.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <source>Loading the model into memory. This can take a minute the first time.</source>
+        <translation>Ladataan mallia muistiin. Ensimmäisellä kerralla se voi kestää minuutin.</translation>
     </message>
 </context>
 <context>

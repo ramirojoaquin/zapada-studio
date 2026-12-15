@@ -5038,7 +5038,7 @@
         <translation>El programa encara no ha escrit res</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="651"/>
+        <location filename="../tasks/jobs.py" line="659"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcriu la part: {part}</translation>
     </message>
@@ -8051,334 +8051,334 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="54"/>
+        <location filename="../tasks/pipeline_view.py" line="55"/>
         <source>Import score</source>
         <translation>Importa la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="61"/>
+        <location filename="../tasks/pipeline_view.py" line="62"/>
         <source>today at {time}</source>
         <translation>avui a les {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="69"/>
+        <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>{count} more</source>
         <translation>{count} més</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>This work has no rendered audio</source>
         <translation>Aquesta obra no té àudio renderitzat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Instal·leu fluidsynth i un banc de sons General MIDI, i torneu a importar el fitxer</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the score</source>
         <translation>Les notes provenen de la partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Una obra de partitura ja té les seves notes i la seva partitura: no hi ha res per transcriure ni dibuixar</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>The separated piano is in Discarded</source>
         <translation>El piano separat és a Descartades</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>En aquesta gravació no hi ha piano per transcriure. Recupereu la pista al panell Pistes si en té</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Aquesta obra no té àudio per separar</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Només es poden separar les obres amb una gravació</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>La pista d&apos;altres instruments és a Descartades</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>En aquesta gravació no hi ha altres instruments per separar. Recupereu la pista al panell Pistes si en té</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>La pista de veu és a Descartades</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>En aquesta gravació no hi ha veu. Recupereu la pista al panell Pistes si en té</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>La bateria no està dividida en peces</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>La pista de bateria és a Descartades, conté percussió orquestral o espera la vostra resposta al panell Pistes</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Aquesta obra no té pista de veu principal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Separeu primer la veu principal i les veus de fons per obtenir la veu principal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Cap pista separada té so</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>No hi ha notes per llegir a les pistes separades d&apos;aquesta gravació</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>La veu principal està en silenci</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>En aquesta gravació no hi ha lletra per transcriure</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>Les notes provenen del fitxer MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Una obra MIDI ja té les seves notes: no hi ha res per transcriure</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>per vers</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>No hi ha model de temps de paraules amb llicència lliure per a aquest idioma: la lletra segueix els temps dels versos de Whisper, sense el temps de cada paraula</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Primer necessita {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Substitueix {files}. Abans es desa una còpia a Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} es tornen a fer a partir de la font, sense còpia.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="136"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>No hi ha res per substituir.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="156"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Fet {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>en {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="161"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>a partir de les notes de {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Cancel·lant...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Executant-se</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Executant-se {percent}</translation>
     </message>
     <message>
+        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <source>Still working, no news for {duration}.</source>
+        <translation>Encara treballant, sense novetats des de fa {duration}.</translation>
+    </message>
+    <message>
         <location filename="../tasks/pipeline_view.py" line="188"/>
-        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
-        <translation>Encara treballa, sense novetats des de fa {duration}. Separar amb el processador és lent, continua</translation>
+        <source>Some steps go quiet for minutes, wait or report it</source>
+        <translation>Alguns passos callen durant minuts: espereu o informeu-ne</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
-        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
-        <translation>Encara treballa, sense novetats des de fa {duration}. Alguns passos callen durant minuts: espera o informa del problema</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="207"/>
+        <location filename="../tasks/pipeline_view.py" line="199"/>
         <source>Failed: {error}</source>
         <translation>Ha fallat: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="200"/>
         <source>Failed</source>
         <translation>Ha fallat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="232"/>
+        <location filename="../tasks/pipeline_view.py" line="393"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run</source>
         <translation>Executa</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="243"/>
+        <location filename="../tasks/pipeline_view.py" line="235"/>
         <source>Show what the last run did</source>
         <translation>Mostra què va fer l&apos;última execució</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="252"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Executa aquest pas a la CPU (més lent)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Use Fast quality and retry</source>
         <translation>Utilitza la qualitat Ràpida i torna-ho a provar</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Report a problem</source>
         <translation>Informa d&apos;un problema</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="279"/>
         <source>This step has not run since the app opened.</source>
         <translation>Aquest pas no s&apos;ha executat des que s&apos;ha obert l&apos;aplicació.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="295"/>
         <source>Keep</source>
         <translation>Conserva</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="527"/>
+        <location filename="../tasks/pipeline_view.py" line="296"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Redo</source>
         <translation>Refés</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run...</source>
         <translation>Executa...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Retry</source>
         <translation>Reintenta</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="517"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Cancel</source>
         <translation>Cancel·la</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <location filename="../tasks/pipeline_view.py" line="455"/>
         <source>Waiting for memory</source>
         <translation>Esperant memòria</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>S&apos;ha quedat sense memòria. Torna a començar sol tan bon punt l&apos;ordinador tingui prou memòria lliure.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="460"/>
         <source>Queued</source>
         <translation>En cua</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="496"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Desactualitzat: l&apos;idioma de la lletra ha canviat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <location filename="../tasks/pipeline_view.py" line="490"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Desfasat: fet amb una versió anterior de l&apos;aplicació</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="501"/>
+        <location filename="../tasks/pipeline_view.py" line="493"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Desactualitzat: {file} ha canviat després</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="497"/>
         <source>Not run</source>
         <translation>No executat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="533"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Torna-ho a executar; abans confirmeu què se substitueix</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="591"/>
+        <location filename="../tasks/pipeline_view.py" line="583"/>
         <source>Steps of this work</source>
         <translation>Passos d&apos;aquesta obra</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="595"/>
+        <location filename="../tasks/pipeline_view.py" line="587"/>
         <source>Show progress</source>
         <translation>Mostra el progrés</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="637"/>
+        <location filename="../tasks/pipeline_view.py" line="629"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Obriu una obra, o trieu «Mostra els passos» en una obra de la biblioteca, per veure&apos;n aquí els passos.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="690"/>
+        <location filename="../tasks/pipeline_view.py" line="682"/>
         <source>The work does not say where its video came from</source>
         <translation>L&apos;obra no diu d&apos;on va venir el seu vídeo</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="689"/>
         <source>Runs in order: {steps}</source>
         <translation>S&apos;executa per ordre: {steps}</translation>
     </message>
@@ -11299,6 +11299,130 @@ Les obres existents no es mouen.</translation>
         <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Transcrivint {part}: seguiu-ho al panell de tasques</translation>
+    </message>
+</context>
+<context>
+    <name>StallReasons</name>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="40"/>
+        <source>the {engine} model</source>
+        <translation>el model {engine}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="54"/>
+        <source>Loading {model} into memory. This can take a minute the first time.</source>
+        <translation>Carregant {model} a la memòria. La primera vegada pot trigar un minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="56"/>
+        <source>Loading {model} into the graphics card. This can take a minute the first time.</source>
+        <translation>Carregant {model} a la targeta gràfica. La primera vegada pot trigar un minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="59"/>
+        <source>Waiting for {needed} of free graphics memory ({free} free now); another app is using it. Close what you do not need and it goes on by itself.</source>
+        <translation>Esperant {needed} de memòria gràfica lliure ({free} lliures ara); una altra aplicació l&apos;està fent servir. Tanqueu el que no necessiteu i continua sol.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="65"/>
+        <source>Starting the download of {model}. The connection may be slow; if it drops, retrying resumes where it stopped.</source>
+        <translation>Començant la baixada de {model}. La connexió pot ser lenta; si es talla, tornar-ho a provar continua des d&apos;on s&apos;havia aturat.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="86"/>
+        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <source>Separating on the processor is slow, it keeps going</source>
+        <translation>Separar amb el processador és lent, continua</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
+        <translation>Separant {tracks} a la targeta gràfica. Un bloc d&apos;una cançó llarga pot trigar.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <source>Separating on the graphics card. One block of a long song can take a while.</source>
+        <translation>Separant a la targeta gràfica. Un bloc d&apos;una cançó llarga pot trigar.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
+        <translation>Transcrivint {instrument} al processador. Una pista llarga triga minuts entre actualitzacions.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
+        <translation>Transcrivint {instrument} a la targeta gràfica. Una pista llarga pot trigar.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <source>Transcribing the notes. A long track takes minutes between updates.</source>
+        <translation>Transcrivint les notes. Una pista llarga triga minuts entre actualitzacions.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
+        <translation>Treballant sobre tota la cançó per a la lletra. Una cançó llarga triga minuts entre actualitzacions.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
+        <translation>Baixant: el servidor o la connexió ha deixat de respondre. Espereu una mica; cancel·lar i tornar-ho a provar continua des d&apos;on s&apos;havia aturat.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
+        <translation>Esperant que respongui el lloc web o el fitxer. Una connexió lenta o un lloc ocupat pot trigar un minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <source>Encoding the audio and video. A long file takes several minutes.</source>
+        <translation>Codificant l&apos;àudio i el vídeo. Un fitxer llarg triga diversos minuts.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
+        <translation>Dibuixant l&apos;espectrograma al processador. Una cançó llarga triga diversos minuts.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
+        <translation>Analitzant tota la cançó al processador. Una cançó llarga triga minuts entre actualitzacions.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
+        <translation>Llegint les pàgines de la partitura. Una partitura escanejada amb moltes pàgines triga diversos minuts.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <source>Building the score from the notes. A long piece takes a few minutes.</source>
+        <translation>Construint la partitura a partir de les notes. Una peça llarga triga uns minuts.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
+        <translation>Instal·lant el motor d&apos;IA: descomprimeix fitxers molt grans i pot callar durant minuts.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
+        <translation>Desant els fitxers al disc. Un disc lent o gairebé ple pot endarrerir-ho.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <source>Checking the free graphics memory.</source>
+        <translation>Comprovant la memòria gràfica lliure.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
+        <translation>Escoltant les pistes al processador. Una cançó llarga triga minuts entre actualitzacions.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <source>Loading the model into memory. This can take a minute the first time.</source>
+        <translation>Carregant el model a la memòria. La primera vegada pot trigar un minut.</translation>
     </message>
 </context>
 <context>

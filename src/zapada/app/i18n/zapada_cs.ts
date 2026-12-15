@@ -5051,7 +5051,7 @@
         <translation>Program zatím nic nezapsal</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="651"/>
+        <location filename="../tasks/jobs.py" line="659"/>
         <source>Transcribe the part: {part}</source>
         <translation>Přepsat part: {part}</translation>
     </message>
@@ -8072,334 +8072,334 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="54"/>
+        <location filename="../tasks/pipeline_view.py" line="55"/>
         <source>Import score</source>
         <translation>Importovat partituru</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="61"/>
+        <location filename="../tasks/pipeline_view.py" line="62"/>
         <source>today at {time}</source>
         <translation>dnes v {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="69"/>
+        <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>{count} more</source>
         <translation>ještě {count}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>This work has no rendered audio</source>
         <translation>Toto dílo nemá vykreslený zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Nainstalujte fluidsynth a soundfont General MIDI a pak soubor importujte znovu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the score</source>
         <translation>Noty pocházejí z partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Dílo z partitury už má své noty i partituru: není co přepisovat ani kreslit</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>The separated piano is in Discarded</source>
         <translation>Oddělený klavír je v Zahozených</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>V této nahrávce není klavír k přepisu. Pokud nějaký má, obnovte stopu v panelu Stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Toto dílo nemá zvuk k oddělení</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Oddělit lze jen díla s nahrávkou</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Stopa ostatních nástrojů je v Zahozených</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>V této nahrávce nejsou žádné další nástroje k oddělení. Pokud nějaké má, obnovte stopu v panelu Stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>Stopa zpěvu je v Zahozených</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>V této nahrávce není zpěv. Pokud nějaký má, obnovte stopu v panelu Stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>Bicí nejsou rozděleny na části</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Stopa bicích je v Zahozených, obsahuje orchestrální perkuse nebo čeká na vaši odpověď v panelu Stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Toto dílo nemá stopu hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Nejdřív oddělte hlavní a doprovodný zpěv, abyste získali hlavní zpěv</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Žádná oddělená stopa nemá zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>V oddělených stopách této nahrávky nejsou noty ke čtení</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>Hlavní zpěv je tichý</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>V této nahrávce není text k přepisu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>Noty pocházejí ze souboru MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Dílo z MIDI už má své noty: není co přepisovat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>po verších</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Pro tento jazyk neexistuje model časování slov s volnou licencí: text sleduje časy veršů z Whisperu, bez času každého slova</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Nejdřív potřebuje: {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Nahradí: {files}. Kopie se nejdřív uloží do Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} se vytvoří znovu ze zdroje, bez kopie.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="136"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>Není co nahrazovat.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="156"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Hotovo {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>za {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="161"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>z not: {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Ruší se...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Běží</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Běží {percent}</translation>
     </message>
     <message>
+        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <source>Still working, no news for {duration}.</source>
+        <translation>Stále pracuje, už {duration} žádné zprávy.</translation>
+    </message>
+    <message>
         <location filename="../tasks/pipeline_view.py" line="188"/>
-        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
-        <translation>Stále pracuje, už {duration} nic nového. Oddělování na procesoru je pomalé, pokračuje</translation>
+        <source>Some steps go quiet for minutes, wait or report it</source>
+        <translation>Některé kroky mlčí i několik minut: počkejte, nebo to nahlaste</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
-        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
-        <translation>Stále pracuje, už {duration} nic nového. Některé kroky mlčí i několik minut: počkejte nebo to nahlaste</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="207"/>
+        <location filename="../tasks/pipeline_view.py" line="199"/>
         <source>Failed: {error}</source>
         <translation>Selhalo: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="200"/>
         <source>Failed</source>
         <translation>Selhalo</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="232"/>
+        <location filename="../tasks/pipeline_view.py" line="393"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run</source>
         <translation>Spustit</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="243"/>
+        <location filename="../tasks/pipeline_view.py" line="235"/>
         <source>Show what the last run did</source>
         <translation>Zobrazit, co udělalo poslední spuštění</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="252"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Spustit tento krok na CPU (pomaleji)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Use Fast quality and retry</source>
         <translation>Použít rychlou kvalitu a zkusit znovu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Report a problem</source>
         <translation>Nahlásit problém</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="279"/>
         <source>This step has not run since the app opened.</source>
         <translation>Tento krok od otevření aplikace neběžel.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="295"/>
         <source>Keep</source>
         <translation>Ponechat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="527"/>
+        <location filename="../tasks/pipeline_view.py" line="296"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Redo</source>
         <translation>Opakovat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run...</source>
         <translation>Spustit...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Retry</source>
         <translation>Opakovat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="517"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Cancel</source>
         <translation>Zrušit</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <location filename="../tasks/pipeline_view.py" line="455"/>
         <source>Waiting for memory</source>
         <translation>Čekání na paměť</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Došla paměť. Spustí se znovu sama, jakmile bude mít počítač dost volné paměti.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="460"/>
         <source>Queued</source>
         <translation>Ve frontě</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="496"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Zastaralé: změnil se jazyk textu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <location filename="../tasks/pipeline_view.py" line="490"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Zastaralé: vytvořeno starší verzí aplikace</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="501"/>
+        <location filename="../tasks/pipeline_view.py" line="493"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Zastaralé: {file} se po něm změnil</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="497"/>
         <source>Not run</source>
         <translation>Nespuštěno</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="533"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Spustí ho znovu; nejdřív potvrdíte, co se nahradí</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="591"/>
+        <location filename="../tasks/pipeline_view.py" line="583"/>
         <source>Steps of this work</source>
         <translation>Kroky tohoto díla</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="595"/>
+        <location filename="../tasks/pipeline_view.py" line="587"/>
         <source>Show progress</source>
         <translation>Zobrazit průběh</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="637"/>
+        <location filename="../tasks/pipeline_view.py" line="629"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Otevřete dílo nebo v knihovně u díla zvolte „Zobrazit kroky“ a uvidíte zde jeho kroky.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="690"/>
+        <location filename="../tasks/pipeline_view.py" line="682"/>
         <source>The work does not say where its video came from</source>
         <translation>Dílo neuvádí, odkud pochází jeho video</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="689"/>
         <source>Runs in order: {steps}</source>
         <translation>Běží postupně: {steps}</translation>
     </message>
@@ -11326,6 +11326,130 @@ Stávající díla se nepřesouvají.</translation>
         <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Přepis {part}: sledujte ho v panelu Úlohy</translation>
+    </message>
+</context>
+<context>
+    <name>StallReasons</name>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="40"/>
+        <source>the {engine} model</source>
+        <translation>model {engine}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="54"/>
+        <source>Loading {model} into memory. This can take a minute the first time.</source>
+        <translation>Načítání {model} do paměti. Poprvé to může trvat minutu.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="56"/>
+        <source>Loading {model} into the graphics card. This can take a minute the first time.</source>
+        <translation>Načítání {model} do grafické karty. Poprvé to může trvat minutu.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="59"/>
+        <source>Waiting for {needed} of free graphics memory ({free} free now); another app is using it. Close what you do not need and it goes on by itself.</source>
+        <translation>Čekání na {needed} volné paměti grafické karty (nyní volných {free}); používá ji jiná aplikace. Zavřete, co nepotřebujete, a pokračuje se samo.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="65"/>
+        <source>Starting the download of {model}. The connection may be slow; if it drops, retrying resumes where it stopped.</source>
+        <translation>Zahájení stahování {model}. Připojení může být pomalé; když se přeruší, opakování naváže tam, kde skončilo.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="86"/>
+        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <source>Separating on the processor is slow, it keeps going</source>
+        <translation>Oddělování na procesoru je pomalé, pokračuje</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
+        <translation>Oddělování ({tracks}) na grafické kartě. Jeden blok dlouhé písně může chvíli trvat.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <source>Separating on the graphics card. One block of a long song can take a while.</source>
+        <translation>Oddělování na grafické kartě. Jeden blok dlouhé písně může chvíli trvat.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
+        <translation>Přepis ({instrument}) na procesoru. Dlouhá stopa potřebuje mezi aktualizacemi minuty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
+        <translation>Přepis ({instrument}) na grafické kartě. Dlouhá stopa může chvíli trvat.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <source>Transcribing the notes. A long track takes minutes between updates.</source>
+        <translation>Přepis not. Dlouhá stopa potřebuje mezi aktualizacemi minuty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
+        <translation>Zpracování celé písně pro text. Dlouhá píseň potřebuje mezi aktualizacemi minuty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
+        <translation>Stahování: server nebo připojení přestalo odpovídat. Chvíli počkejte; zrušení a nový pokus naváže tam, kde skončilo.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
+        <translation>Čekání na odpověď webu nebo souboru. Pomalé připojení nebo vytížený web může trvat minutu.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <source>Encoding the audio and video. A long file takes several minutes.</source>
+        <translation>Kódování zvuku a videa. Dlouhý soubor trvá několik minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
+        <translation>Kreslení spektrogramu na procesoru. Dlouhá píseň trvá několik minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
+        <translation>Analýza celé písně na procesoru. Dlouhá píseň potřebuje mezi aktualizacemi minuty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
+        <translation>Čtení stránek partitury. Naskenovaná partitura s mnoha stránkami trvá několik minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <source>Building the score from the notes. A long piece takes a few minutes.</source>
+        <translation>Sestavování partitury z not. Dlouhá skladba trvá několik minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
+        <translation>Instalace AI enginu: rozbaluje velmi velké soubory a může mlčet i několik minut.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
+        <translation>Ukládání souborů na disk. Pomalý nebo téměř plný disk to může zdržet.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <source>Checking the free graphics memory.</source>
+        <translation>Kontrola volné paměti grafické karty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
+        <translation>Poslech stop na procesoru. Dlouhá píseň potřebuje mezi aktualizacemi minuty.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <source>Loading the model into memory. This can take a minute the first time.</source>
+        <translation>Načítání modelu do paměti. Poprvé to může trvat minutu.</translation>
     </message>
 </context>
 <context>

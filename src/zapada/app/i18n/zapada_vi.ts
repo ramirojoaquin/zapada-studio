@@ -5025,7 +5025,7 @@
         <translation>Chương trình chưa ghi gì</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="651"/>
+        <location filename="../tasks/jobs.py" line="659"/>
         <source>Transcribe the part: {part}</source>
         <translation>Chuyển phần này thành nốt: {part}</translation>
     </message>
@@ -8030,334 +8030,334 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="54"/>
+        <location filename="../tasks/pipeline_view.py" line="55"/>
         <source>Import score</source>
         <translation>Nhập bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="61"/>
+        <location filename="../tasks/pipeline_view.py" line="62"/>
         <source>today at {time}</source>
         <translation>hôm nay lúc {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="69"/>
+        <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>{count} more</source>
         <translation>còn {count}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>This work has no rendered audio</source>
         <translation>Bài này không có âm thanh đã dựng</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Hãy cài fluidsynth và một soundfont General MIDI, rồi nhập lại tệp</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the score</source>
         <translation>Các nốt đến từ bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Bài từ bản nhạc đã có sẵn nốt và bản nhạc: không có gì để chuyển hay vẽ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>The separated piano is in Discarded</source>
         <translation>Piano đã tách nằm trong Đã loại bỏ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Bản thu này không có piano để chuyển thành nốt. Hãy khôi phục track trong bảng Track nếu có</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Bài này không có âm thanh để tách</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Chỉ các bài có bản thu mới tách được</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Track các nhạc cụ khác nằm trong Đã loại bỏ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Bản thu này không có nhạc cụ nào khác để tách. Hãy khôi phục track trong bảng Track nếu có</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>Track giọng hát nằm trong Đã loại bỏ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Bản thu này không có giọng hát. Hãy khôi phục track trong bảng Track nếu có</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>Trống chưa được tách thành từng món</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Track trống nằm trong Đã loại bỏ, chứa bộ gõ dàn nhạc hoặc đang chờ câu trả lời của bạn trong bảng Track</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Bài này không có track giọng hát chính</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Hãy tách giọng hát chính và bè trước để có giọng hát chính</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Không track đã tách nào có âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Các track đã tách của bản thu này không có nốt nào để đọc</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>Giọng hát chính im lặng</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Bản thu này không có lời bài hát để chuyển thành văn bản</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>Các nốt đến từ tệp MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Bài MIDI đã có sẵn nốt: không có gì để chuyển</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>theo câu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Ngôn ngữ này không có mô hình căn thời gian từng từ với giấy phép miễn phí: lời bài hát theo thời gian của từng câu từ Whisper, không có thời gian của từng từ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Cần {steps} trước</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Thay thế {files}. Một bản sao được chuyển vào Transcription/backups trước.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} được tạo lại từ nguồn, không có bản sao.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="136"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>Không có gì để thay thế.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="156"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Xong {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>trong {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="161"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>từ các nốt của {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Đang hủy...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Đang chạy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Đang chạy {percent}</translation>
     </message>
     <message>
+        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <source>Still working, no news for {duration}.</source>
+        <translation>Vẫn đang làm việc, đã {duration} chưa có tin gì.</translation>
+    </message>
+    <message>
         <location filename="../tasks/pipeline_view.py" line="188"/>
-        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
-        <translation>Vẫn đang chạy, đã {duration} chưa có gì mới. Tách trên CPU rất chậm, vẫn đang tiếp tục</translation>
+        <source>Some steps go quiet for minutes, wait or report it</source>
+        <translation>Một số bước im lặng nhiều phút: hãy chờ hoặc báo cáo</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
-        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
-        <translation>Vẫn đang chạy, đã {duration} chưa có gì mới. Một số bước im lặng trong nhiều phút: hãy chờ hoặc báo cáo</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="207"/>
+        <location filename="../tasks/pipeline_view.py" line="199"/>
         <source>Failed: {error}</source>
         <translation>Không thành công: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="200"/>
         <source>Failed</source>
         <translation>Không thành công</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="232"/>
+        <location filename="../tasks/pipeline_view.py" line="393"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run</source>
         <translation>Chạy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="243"/>
+        <location filename="../tasks/pipeline_view.py" line="235"/>
         <source>Show what the last run did</source>
         <translation>Hiện những gì lần chạy gần nhất đã làm</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="252"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Chạy bước này trên CPU (chậm hơn)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Use Fast quality and retry</source>
         <translation>Dùng chất lượng Nhanh và thử lại</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Report a problem</source>
         <translation>Báo cáo sự cố</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="279"/>
         <source>This step has not run since the app opened.</source>
         <translation>Bước này chưa chạy kể từ khi app mở.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="295"/>
         <source>Keep</source>
         <translation>Giữ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="527"/>
+        <location filename="../tasks/pipeline_view.py" line="296"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Redo</source>
         <translation>Làm lại</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run...</source>
         <translation>Chạy...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="517"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <location filename="../tasks/pipeline_view.py" line="455"/>
         <source>Waiting for memory</source>
         <translation>Đang chờ bộ nhớ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Bộ nhớ đã hết. Nó sẽ tự chạy lại khi máy có đủ bộ nhớ trống.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="460"/>
         <source>Queued</source>
         <translation>Đang xếp hàng</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="496"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Đã cũ: ngôn ngữ lời bài hát đã đổi</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <location filename="../tasks/pipeline_view.py" line="490"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Đã cũ: được tạo bằng phiên bản cũ hơn của ứng dụng</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="501"/>
+        <location filename="../tasks/pipeline_view.py" line="493"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Đã cũ: {file} đã thay đổi sau bước này</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="497"/>
         <source>Not run</source>
         <translation>Chưa chạy</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="533"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Chạy lại; bạn xác nhận trước những gì sẽ bị thay thế</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="591"/>
+        <location filename="../tasks/pipeline_view.py" line="583"/>
         <source>Steps of this work</source>
         <translation>Các bước của bài này</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="595"/>
+        <location filename="../tasks/pipeline_view.py" line="587"/>
         <source>Show progress</source>
         <translation>Hiện tiến trình</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="637"/>
+        <location filename="../tasks/pipeline_view.py" line="629"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Hãy mở một bài, hoặc chọn &quot;Hiện các bước&quot; ở một bài trong thư viện, để xem các bước của nó tại đây.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="690"/>
+        <location filename="../tasks/pipeline_view.py" line="682"/>
         <source>The work does not say where its video came from</source>
         <translation>Bài không cho biết video của nó đến từ đâu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="689"/>
         <source>Runs in order: {steps}</source>
         <translation>Chạy theo thứ tự: {steps}</translation>
     </message>
@@ -11272,6 +11272,130 @@ Các bài có sẵn không bị di chuyển.</translation>
         <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Đang chuyển {part} thành nốt: theo dõi trong bảng Công việc</translation>
+    </message>
+</context>
+<context>
+    <name>StallReasons</name>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="40"/>
+        <source>the {engine} model</source>
+        <translation>mô hình {engine}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="54"/>
+        <source>Loading {model} into memory. This can take a minute the first time.</source>
+        <translation>Đang nạp {model} vào bộ nhớ. Lần đầu có thể mất một phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="56"/>
+        <source>Loading {model} into the graphics card. This can take a minute the first time.</source>
+        <translation>Đang nạp {model} vào card đồ họa. Lần đầu có thể mất một phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="59"/>
+        <source>Waiting for {needed} of free graphics memory ({free} free now); another app is using it. Close what you do not need and it goes on by itself.</source>
+        <translation>Đang chờ {needed} bộ nhớ đồ họa trống (hiện trống {free}); một ứng dụng khác đang dùng. Hãy đóng những gì không cần và nó sẽ tự tiếp tục.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="65"/>
+        <source>Starting the download of {model}. The connection may be slow; if it drops, retrying resumes where it stopped.</source>
+        <translation>Bắt đầu tải {model}. Kết nối có thể chậm; nếu bị ngắt, thử lại sẽ tiếp tục từ chỗ đã dừng.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="86"/>
+        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <source>Separating on the processor is slow, it keeps going</source>
+        <translation>Tách bằng bộ xử lý rất chậm, nhưng vẫn đang chạy</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
+        <translation>Đang tách {tracks} trên card đồ họa. Một khối của bài hát dài có thể mất một lúc.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <source>Separating on the graphics card. One block of a long song can take a while.</source>
+        <translation>Đang tách trên card đồ họa. Một khối của bài hát dài có thể mất một lúc.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
+        <translation>Đang chép {instrument} trên bộ xử lý. Một bản thu dài mất vài phút giữa các lần cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
+        <translation>Đang chép {instrument} trên card đồ họa. Một bản thu dài có thể mất một lúc.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <source>Transcribing the notes. A long track takes minutes between updates.</source>
+        <translation>Đang chép các nốt. Một bản thu dài mất vài phút giữa các lần cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
+        <translation>Đang xử lý cả bài hát để lấy lời. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
+        <translation>Đang tải: máy chủ hoặc kết nối đã ngừng phản hồi. Hãy chờ một chút; hủy rồi thử lại sẽ tiếp tục từ chỗ đã dừng.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
+        <translation>Đang chờ trang web hoặc tệp phản hồi. Kết nối chậm hoặc trang web bận có thể mất một phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <source>Encoding the audio and video. A long file takes several minutes.</source>
+        <translation>Đang mã hóa âm thanh và video. Một tệp dài mất vài phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
+        <translation>Đang vẽ phổ đồ trên bộ xử lý. Một bài hát dài mất vài phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
+        <translation>Đang phân tích cả bài hát trên bộ xử lý. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
+        <translation>Đang đọc các trang bản nhạc. Một bản nhạc quét có nhiều trang mất vài phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <source>Building the score from the notes. A long piece takes a few minutes.</source>
+        <translation>Đang dựng bản nhạc từ các nốt. Một tác phẩm dài mất vài phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
+        <translation>Đang cài đặt bộ máy AI: nó giải nén các tệp rất lớn và có thể im lặng nhiều phút.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
+        <translation>Đang lưu các tệp vào ổ đĩa. Ổ đĩa chậm hoặc gần đầy có thể làm chậm việc này.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <source>Checking the free graphics memory.</source>
+        <translation>Đang kiểm tra bộ nhớ đồ họa trống.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
+        <translation>Đang nghe các bản thu trên bộ xử lý. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <source>Loading the model into memory. This can take a minute the first time.</source>
+        <translation>Đang nạp mô hình vào bộ nhớ. Lần đầu có thể mất một phút.</translation>
     </message>
 </context>
 <context>

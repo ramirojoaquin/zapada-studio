@@ -5038,7 +5038,7 @@
         <translation>Programmet har ikke skrevet noe ennå</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="651"/>
+        <location filename="../tasks/jobs.py" line="659"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transkriber stemmen: {part}</translation>
     </message>
@@ -8051,334 +8051,334 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="54"/>
+        <location filename="../tasks/pipeline_view.py" line="55"/>
         <source>Import score</source>
         <translation>Importer partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="61"/>
+        <location filename="../tasks/pipeline_view.py" line="62"/>
         <source>today at {time}</source>
         <translation>i dag kl. {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="69"/>
+        <location filename="../tasks/pipeline_view.py" line="70"/>
         <source>{count} more</source>
         <translation>{count} til</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="76"/>
+        <location filename="../tasks/pipeline_view.py" line="77"/>
         <source>This work has no rendered audio</source>
         <translation>Dette verket har ingen gjengitt lyd</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="78"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>Installer fluidsynth og en General MIDI-lydfont, og importer filen på nytt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="80"/>
+        <location filename="../tasks/pipeline_view.py" line="81"/>
         <source>The notes come from the score</source>
         <translation>Notene kommer fra partituret</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="82"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>Et partiturverk har allerede notene og partituret sitt: det er ingenting å transkribere eller tegne</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="84"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>The separated piano is in Discarded</source>
         <translation>Det adskilte pianoet ligger i Forkastet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="86"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Det er ikke noe piano å transkribere i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har ett</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>This work has no audio to separate</source>
         <translation>Dette verket har ingen lyd å skille</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="90"/>
         <source>Only works with a recording can be separated</source>
         <translation>Bare verk med et opptak kan skilles</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="91"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Sporet med de andre instrumentene ligger i Forkastet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="93"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Det er ingen andre instrumenter å skille i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har noen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="95"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>The vocals track is in Discarded</source>
         <translation>Vokalsporet ligger i Forkastet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="97"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Det er ingen vokal i dette opptaket. Gjenopprett sporet i Spor-panelet hvis det har noen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums are not split into pieces</source>
         <translation>Trommene er ikke delt i deler</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Trommesporet ligger i Forkastet, inneholder orkesterperkusjon eller venter på svaret ditt i Spor-panelet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>This work has no lead vocals track</source>
         <translation>Dette verket har ikke noe hovedvokalspor</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Skill hovedvokal og kor først for å få hovedvokalen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="106"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>No separated track has sound</source>
         <translation>Ingen adskilte spor har lyd</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Det er ingen noter å lese i de adskilte sporene i dette opptaket</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>The lead vocals are silent</source>
         <translation>Hovedvokalen er stille</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Det er ingen tekst å transkribere i dette opptaket</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>The notes come from the MIDI file</source>
         <translation>Notene kommer fra MIDI-filen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="113"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Et MIDI-verk har allerede notene sine: det er ingenting å transkribere</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>by verse</source>
         <translation>per linje</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Det finnes ingen modell for ordtiming med fri lisens for dette språket: teksten følger linjetidene fra Whisper, uten tiden for hvert ord</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="124"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>Needs {steps} first</source>
         <translation>Trenger {steps} først</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="131"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Erstatter {files}. En kopi legges først i Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="134"/>
+        <location filename="../tasks/pipeline_view.py" line="135"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} lages på nytt fra kilden, uten kopi.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="136"/>
+        <location filename="../tasks/pipeline_view.py" line="137"/>
         <source>There is nothing to replace.</source>
         <translation>Det er ingenting å erstatte.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="156"/>
+        <location filename="../tasks/pipeline_view.py" line="157"/>
         <source>Done {when}</source>
         <translation>Ferdig {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="159"/>
+        <location filename="../tasks/pipeline_view.py" line="160"/>
         <source>in {duration}</source>
         <translation>på {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="161"/>
+        <location filename="../tasks/pipeline_view.py" line="162"/>
         <source>from the {source} notes</source>
         <translation>fra notene fra {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Cancelling...</source>
         <translation>Avbryter ...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="172"/>
         <source>Running</source>
         <translation>Kjører</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="174"/>
         <source>Running {percent}</source>
         <translation>Kjører {percent}</translation>
     </message>
     <message>
+        <location filename="../tasks/pipeline_view.py" line="187"/>
+        <source>Still working, no news for {duration}.</source>
+        <translation>Jobber fortsatt, ingen nyheter på {duration}.</translation>
+    </message>
+    <message>
         <location filename="../tasks/pipeline_view.py" line="188"/>
-        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
-        <translation>Jobber fortsatt, ingen nytt på {duration}. Separering på prosessoren er tregt, det fortsetter</translation>
+        <source>Some steps go quiet for minutes, wait or report it</source>
+        <translation>Noen trinn er stille i flere minutter: vent eller rapporter det</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
-        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
-        <translation>Jobber fortsatt, ingen nytt på {duration}. Noen trinn er stille i flere minutter: vent eller rapporter det</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="207"/>
+        <location filename="../tasks/pipeline_view.py" line="199"/>
         <source>Failed: {error}</source>
         <translation>Mislyktes: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="200"/>
         <source>Failed</source>
         <translation>Mislyktes</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="240"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="232"/>
+        <location filename="../tasks/pipeline_view.py" line="393"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run</source>
         <translation>Kjør</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="243"/>
+        <location filename="../tasks/pipeline_view.py" line="235"/>
         <source>Show what the last run did</source>
         <translation>Vis hva forrige kjøring gjorde</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="252"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Kjør dette trinnet på CPU-en (langsommere)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="254"/>
         <source>Use Fast quality and retry</source>
         <translation>Bruk kvaliteten Rask og prøv igjen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="256"/>
         <source>Report a problem</source>
         <translation>Rapporter et problem</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="279"/>
         <source>This step has not run since the app opened.</source>
         <translation>Dette trinnet har ikke kjørt siden appen ble åpnet.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="295"/>
         <source>Keep</source>
         <translation>Behold</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="527"/>
+        <location filename="../tasks/pipeline_view.py" line="296"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Redo</source>
         <translation>Gjør på nytt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="532"/>
+        <location filename="../tasks/pipeline_view.py" line="389"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Run...</source>
         <translation>Kjør ...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Retry</source>
         <translation>Prøv igjen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="517"/>
+        <location filename="../tasks/pipeline_view.py" line="390"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Cancel</source>
         <translation>Avbryt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <location filename="../tasks/pipeline_view.py" line="455"/>
         <source>Waiting for memory</source>
         <translation>Venter på minne</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <location filename="../tasks/pipeline_view.py" line="456"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Det gikk tom for minne. Det starter på nytt av seg selv så snart datamaskinen har nok ledig minne.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="460"/>
         <source>Queued</source>
         <translation>I kø</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="496"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Utdatert: tekstspråket ble endret</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <location filename="../tasks/pipeline_view.py" line="490"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Utdatert: laget av en eldre versjon av appen</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="501"/>
+        <location filename="../tasks/pipeline_view.py" line="493"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Utdatert: {file} ble endret etter det</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="497"/>
         <source>Not run</source>
         <translation>Ikke kjørt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="533"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Kjører det på nytt; du bekrefter først hva som erstattes</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="591"/>
+        <location filename="../tasks/pipeline_view.py" line="583"/>
         <source>Steps of this work</source>
         <translation>Trinnene i dette verket</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="595"/>
+        <location filename="../tasks/pipeline_view.py" line="587"/>
         <source>Show progress</source>
         <translation>Vis fremdrift</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="637"/>
+        <location filename="../tasks/pipeline_view.py" line="629"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Åpne et verk, eller velg «Vis trinn» på et verk i biblioteket, for å se trinnene her.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="690"/>
+        <location filename="../tasks/pipeline_view.py" line="682"/>
         <source>The work does not say where its video came from</source>
         <translation>Verket sier ikke hvor videoen kom fra</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="689"/>
         <source>Runs in order: {steps}</source>
         <translation>Kjører i rekkefølge: {steps}</translation>
     </message>
@@ -11299,6 +11299,130 @@ Eksisterende verk flyttes ikke.</translation>
         <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Transkriberer {part}: følg med i Jobber-panelet</translation>
+    </message>
+</context>
+<context>
+    <name>StallReasons</name>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="40"/>
+        <source>the {engine} model</source>
+        <translation>modellen {engine}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="54"/>
+        <source>Loading {model} into memory. This can take a minute the first time.</source>
+        <translation>Laster {model} inn i minnet. Første gang kan det ta et minutt.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="56"/>
+        <source>Loading {model} into the graphics card. This can take a minute the first time.</source>
+        <translation>Laster {model} inn i skjermkortet. Første gang kan det ta et minutt.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="59"/>
+        <source>Waiting for {needed} of free graphics memory ({free} free now); another app is using it. Close what you do not need and it goes on by itself.</source>
+        <translation>Venter på {needed} ledig grafikkminne ({free} ledig akkurat nå); en annen app bruker det. Lukk det du ikke trenger, så fortsetter det av seg selv.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="65"/>
+        <source>Starting the download of {model}. The connection may be slow; if it drops, retrying resumes where it stopped.</source>
+        <translation>Starter nedlastingen av {model}. Tilkoblingen kan være treg; hvis den faller ut, fortsetter et nytt forsøk der den slapp.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="86"/>
+        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <source>Separating on the processor is slow, it keeps going</source>
+        <translation>Å skille på prosessoren er tregt, det fortsetter</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
+        <translation>Skiller {tracks} på skjermkortet. En blokk av en lang sang kan ta en stund.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <source>Separating on the graphics card. One block of a long song can take a while.</source>
+        <translation>Skiller på skjermkortet. En blokk av en lang sang kan ta en stund.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
+        <translation>Transkriberer {instrument} på prosessoren. Et langt spor bruker minutter mellom oppdateringene.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
+        <translation>Transkriberer {instrument} på skjermkortet. Et langt spor kan ta en stund.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <source>Transcribing the notes. A long track takes minutes between updates.</source>
+        <translation>Transkriberer notene. Et langt spor bruker minutter mellom oppdateringene.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
+        <translation>Behandler hele sangen for teksten. En lang sang bruker minutter mellom oppdateringene.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
+        <translation>Laster ned: serveren eller tilkoblingen svarer ikke lenger. Vent litt; å avbryte og prøve igjen fortsetter der det slapp.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
+        <translation>Venter på at nettstedet eller filen svarer. En treg tilkobling eller et travelt nettsted kan ta et minutt.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <source>Encoding the audio and video. A long file takes several minutes.</source>
+        <translation>Koder lyden og videoen. En lang fil tar flere minutter.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
+        <translation>Tegner spektrogrammet på prosessoren. En lang sang tar flere minutter.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
+        <translation>Analyserer hele sangen på prosessoren. En lang sang bruker minutter mellom oppdateringene.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
+        <translation>Leser sidene i notearket. Et skannet noteark med mange sider tar flere minutter.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <source>Building the score from the notes. A long piece takes a few minutes.</source>
+        <translation>Bygger notearket fra notene. Et langt stykke tar noen minutter.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
+        <translation>Installerer AI-motoren: den pakker ut svært store filer og kan være stille i flere minutter.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
+        <translation>Lagrer filene på disken. En treg eller nesten full disk kan forsinke det.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <source>Checking the free graphics memory.</source>
+        <translation>Sjekker det ledige grafikkminnet.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
+        <translation>Lytter til sporene på prosessoren. En lang sang bruker minutter mellom oppdateringene.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <source>Loading the model into memory. This can take a minute the first time.</source>
+        <translation>Laster modellen inn i minnet. Første gang kan det ta et minutt.</translation>
     </message>
 </context>
 <context>
