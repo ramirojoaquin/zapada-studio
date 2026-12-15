@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 
 import pytest
-from curated_work import curation_payload, read_decisions, write_curation
+from curated_work import WINDS_SPLIT, curation_payload, read_decisions, write_curation
 
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import (
@@ -120,7 +120,8 @@ def test_recovering_the_viola_of_the_tango_work_brings_it_back_doubtful(paths):
     assert "other/viola" not in {item.key for item in tracks.discarded}
     after = json.loads(paths.curation_file.read_text(encoding="utf-8"))
     assert after["thresholds"] == before["thresholds"] and after["discarded"] == before["discarded"]
-    assert after["user_decisions"] == [{"key": "other/viola", "action": "recover", "at": "2026-12-03T10:00:00"}]
+    assert after["user_decisions"] == [WINDS_SPLIT, {"key": "other/viola", "action": "recover",
+                                                     "at": "2026-12-03T10:00:00"}]
 
 
 def test_a_recovered_head_that_is_not_ambiguous_comes_back_confirmed(paths):

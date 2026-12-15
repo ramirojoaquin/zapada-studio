@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 import soundfile
 import test_stage_e2e
+from curated_work import write_stem_curation
 from mix_player_double import FakeMixPlayer
 from PySide6.QtCore import QSettings
 from test_section_split import SAMPLE_RATE, tone, two_voices
@@ -29,6 +30,8 @@ from test_stage_e2e import (
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
 from zapada.app.work.work_view import WorkView
+from zapada.separation.curated_tracks import record_curation_decision
+from zapada.separation.stems import read_manifest
 from zapada.transcription.section_split import split_section
 from zapada.transcription.track_notes import record_track, track_notes_file, write_track_notes
 from zapada.works.view_state import StageSlot
@@ -45,9 +48,12 @@ LINES = {"other~1": SECTION, "other~2": SECTION}
 
 
 def make_trumpets_work(root: Path) -> Path:
-    """The synthetic band work with `other` transcribed as a 2-voice trumpet and already split into its 2 lines."""
+    """The synthetic band work with `other` transcribed as a 2-voice trumpet and already split by the user into its 2
+    lines."""
     make_band_work(root)
     paths = WorkPaths(root)
+    write_stem_curation(paths, {stem.name: -6.0 for stem in read_manifest(paths.stems_manifest_file).stems})
+    record_curation_decision(paths.curation_file, SECTION, "split")
     audio = tone(72, 4.0) + tone(64, 4.0)
     soundfile.write(paths.stems_dir / "trumpets.flac", np.stack([audio, audio], axis=1), SAMPLE_RATE)
     write_track_notes(track_notes_file(paths, SECTION), "track-other", two_voices(), None)

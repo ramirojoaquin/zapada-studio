@@ -25,7 +25,7 @@ MANIFEST = StemsManifest(44100, [StemEntry(name, f"{name}.flac", "test", -20.0) 
 
 def decided(*decisions: dict):
     payload = curation_payload()
-    payload["user_decisions"] = list(decisions)
+    payload["user_decisions"] += list(decisions)
     return build_curated_tracks(payload)
 
 

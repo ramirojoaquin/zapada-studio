@@ -2,9 +2,10 @@
 
 At the top the All, Without my part and Only my part shortcuts, and what sounds (the original or the track mix). One
 row per track with color, icon, name, M, S, volume with its meter and the notes button; Drums and Vocals open into
-their pieces and Other into the curated units (a curated family, like Winds, shows as its instruments or as a single
-track). Below the rows, the questions of the doubtful units and the discarded ones (curation_widgets). At the bottom,
-Optimize. The panel only shows and asks: whoever uses it (MixSection) talks to the player.
+their pieces and Other into the curated units. A curated family (Winds) is one track until the user splits it into its
+instruments, and a section (Trumpet) one track until the user splits it into its lines; the row menu joins them again.
+Below the rows, the offers to split, the questions of the doubtful units and the discarded ones (curation_widgets). At
+the bottom, Optimize. The panel only shows and asks: whoever uses it (MixSection) talks to the player.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zapada.app.mixer.curation_widgets import CurationSection
+from zapada.app.mixer.curation_widgets import CurationSection, SplitOffer
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.ui import theme
@@ -417,6 +418,7 @@ class TracksPanel(QWidget):
         self.tree: tuple[TrackNode, ...] = ()
         self.rows: dict[str, TrackRow] = {}
         self.curation: CuratedTracks | None = None
+        self.splittable: dict[str, int] = {}
         self.options_menu: QMenu | None = None
         self.sound_menu: QMenu | None = None
         self._loading: tuple[frozenset[str], int, int] = (frozenset(), 0, 0)
@@ -450,6 +452,7 @@ class TracksPanel(QWidget):
             lambda key, choice: self.curation_requested.emit(key, "answer", choice))
         self.curation_section.decline_requested.connect(
             lambda key: self.curation_requested.emit(key, "decline", None))
+        self.curation_section.split_requested.connect(lambda key: self.curation_requested.emit(key, "split", None))
         self.curation_section.recover_requested.connect(
             lambda key: self.curation_requested.emit(key, "recover", None))
         self.curation_section.sensitivity_requested.connect(self.sensitivity_requested)
@@ -502,17 +505,20 @@ class TracksPanel(QWidget):
         return translate("TracksPanel", "Only your part sounds, to learn it")
 
     def set_tree(self, tree: tuple[TrackNode, ...], expanded: tuple[str, ...] = (),
-                 curation: CuratedTracks | None = None) -> None:
+                 curation: CuratedTracks | None = None, splittable: dict[str, int] | None = None) -> None:
         """The rows of the work. `expanded` are the open top level tracks; a curated family (Winds) comes open unless
-        the user folded it in the session. `curation` carries the questions, the discarded units and the folds."""
+        the user folded it in the session. `curation` carries the questions, the discarded units and the folds;
+        `splittable`, the sections with 2 or more lines that are still one track, with their number of lines."""
         for row in self.rows.values():
             self.rows_layout.removeWidget(row)
             row.deleteLater()
         self.rows = {}
         self.tree = tree
         self.curation = curation
+        self.splittable = dict(splittable or {}) if curation is not None else {}
         with_options = {node.id for node in walk(tree)
-                        if node.unit is not None or (curation is not None and curation.fold_of(node.id) is not None)}
+                        if node.unit is not None or self._is_section_split(node) or node.id in self.splittable
+                        or (curation is not None and curation.fold_of(node.id) is not None)}
         for position, node in enumerate(walk(tree)):
             row = TrackRow(node, node.id in with_options, bool(with_options))
             row.mute_toggled.connect(self.mute_requested)
@@ -531,7 +537,7 @@ class TracksPanel(QWidget):
         for node in walk(tree):
             if node.unit is not None and node.children:
                 self.rows[node.id].set_expanded(node.id not in self._folded_families)
-        self.curation_section.set_curation(curation)
+        self.curation_section.set_curation(curation, self._split_offers())
         self.set_midi_loading(*self._loading)
         self.set_transcriptions(self.transcriptions)
         self.set_lane_tracks(self.lane_tracks)
@@ -627,11 +633,27 @@ class TracksPanel(QWidget):
         button = row.options_button
         menu.popup(button.mapToGlobal(QPoint(0, button.height())))
 
+    def _is_section_split(self, node: TrackNode) -> bool:
+        """The section has its lines as tracks of their own because the user split it."""
+        return (self.curation is not None and self.curation.is_section_split(node.id)
+                and any(child.line for child in node.children))
+
+    def _split_offers(self) -> tuple[SplitOffer, ...]:
+        """The tracks that sound as one and can be split: the families with 2 or more instruments and the sections
+        with 2 or more lines."""
+        offers = []
+        for node in walk(self.tree):
+            if node.unit is not None and node.unit.is_family and not node.unit.is_split and len(node.unit.members) >= 2:
+                offers.append(SplitOffer(node.id, lambda node=node: node_label(node), len(node.unit.members), False))
+            elif node.id in self.splittable:
+                offers.append(SplitOffer(node.id, lambda node=node: node_label(node), self.splittable[node.id], True))
+        return tuple(offers)
+
     def row_commands(self, track: str) -> list[CurationCommand]:
-        """What can be decided from a row menu: confirm or remove a unit, and return to Other (or fold again) what an SW
-        track has folded."""
+        """What can be decided from a row menu: split a family into its instruments or a section into its lines (and
+        join them again), confirm or remove a unit, and return to Other (or fold again) what an SW track has folded."""
         node = self.rows[track].node
-        commands = []
+        commands = self._split_commands(node)
         if node.unit is not None:
             name = unit_name(node.unit)
             if not node.unit.is_confirmed and not node.unit.is_doubtful:
@@ -651,6 +673,23 @@ class TracksPanel(QWidget):
                 text = self.tr("Add {name} back to {track}").format(name=discarded_label(head), track=node_label(node))
                 commands.append(CurationCommand(head.key, "fold", None, text, text))
         return commands
+
+    def _split_commands(self, node: TrackNode) -> list[CurationCommand]:
+        name = node_label(node)
+        unit = node.unit
+        if unit is not None and unit.is_split:
+            return [CurationCommand(node.id, "join", None, self.tr("Join its instruments into one track"),
+                                    self.tr("Join the instruments of {name} into one track").format(name=name))]
+        if unit is not None and unit.is_family and len(unit.members) >= 2:
+            return [CurationCommand(node.id, "split", None, self.tr("Split into instruments"),
+                                    self.tr("Split {name} into instruments").format(name=name))]
+        if self._is_section_split(node):
+            return [CurationCommand(node.id, "join", None, self.tr("Join its lines into one track"),
+                                    self.tr("Join the lines of {name} into one track").format(name=name))]
+        if node.id in self.splittable:
+            return [CurationCommand(node.id, "split", None, self.tr("Split into lines"),
+                                    self.tr("Split {name} into lines").format(name=name))]
+        return []
 
     def curation_commands(self) -> list[CurationCommand]:
         """All the curation decisions that can be taken now (for the command palette): those of each row, answering each

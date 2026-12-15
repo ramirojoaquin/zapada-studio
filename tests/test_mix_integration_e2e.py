@@ -41,11 +41,19 @@ def band_work(tmp_path, monkeypatch) -> Path:
     return make_mix_work(tmp_path / "band", seconds=SECONDS, tones=TONES, work_id=WORK_ID, with_video=True).root
 
 
+def cancel_jobs(qtbot, window) -> None:
+    for job in list(window.queue.jobs):
+        window.queue.cancel(job)
+    qtbot.waitUntil(lambda: not window.queue.running_jobs(), timeout=10000)
+
+
 @pytest.fixture
 def window(qtbot, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     window = main_window.MainWindow(settings)
-    qtbot.addWidget(window)
+    # pytest-qt closes the window before this fixture's teardown: the jobs still running (the spectrograms a curation
+    # change queues) are cancelled first, or closing would block on the question whether to quit.
+    qtbot.addWidget(window, before_close_func=lambda window: cancel_jobs(qtbot, window))
     window.resize(1600, 1000)
     window.show()
     yield window

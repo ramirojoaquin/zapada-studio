@@ -80,6 +80,7 @@ class MixPlayer(Protocol):
     def set_expanded_tracks(self, track_ids: list[str]) -> None: ...
     def curated_tracks(self) -> CuratedTracks | None: ...
     def section_lines(self) -> dict[str, str]: ...
+    def splittable_sections(self) -> dict[str, int]: ...
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
     def set_sensitivity(self, sensitivity: str) -> None: ...
@@ -307,7 +308,8 @@ class MixSection(QObject):
         if not self._is_play_along_possible and self.player.mix_state().is_your_part_enabled:
             self.player.set_play_along(False)
         state = self.player.mix_state()
-        self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks())
+        self.panel.set_tree(self.tree, tuple(state.expanded), self.player.curated_tracks(),
+                            self.player.splittable_sections())
         self.panel.curation_section.set_sensitivity_busy(self.player.is_recurating())
         self.panel.set_optimize_state(OPTIMIZE_READY if self.player.is_optimized() else OPTIMIZE_IDLE)
         self.popover.set_contents(self.tree, load_catalog())
@@ -363,9 +365,17 @@ class MixSection(QObject):
 
     def decide_curation(self, key: str, action: str, choice: str | None = None) -> None:
         """A decision of the Tracks panel about what was found in Other. An answer carries the catalog instrument with
-        that name, if it exists."""
+        that name, if it exists. Splitting a family queues the transcription of its instruments that have no notes yet,
+        so their parts and lanes fill without another click."""
         instrument = instrument_for_choice(choice) if action == "answer" and choice else None
         self.player.record_curation(key, action, choice, instrument)
+        curated = self.player.curated_tracks()
+        unit = curated.unit(key) if curated is not None and action == "split" else None
+        if unit is None or not unit.is_split:
+            return
+        for member in unit.members:
+            if member.key not in self._parts_with_notes:
+                self.transcribe_requested.emit(member.key)
 
     def palette_commands(self) -> list[PaletteCommand]:
         """The curation decisions that can be taken now, for the command palette: the same as the menu of each row, the

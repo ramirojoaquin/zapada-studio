@@ -73,8 +73,9 @@ def test_a_two_voice_section_writes_its_lines(tmp_path):
     high = json.loads(track_notes_file(paths, "other/trumpet~1").read_text())["notes"]
     assert {note["pitch"] for note in high} == {72}
     assert line_audio_file(paths, SECTION, 2).is_file()
-    assert section_lines_of(read_tracks_manifest(paths)) == (
+    assert section_lines_of(read_tracks_manifest(paths), {SECTION}) == (
         {"other/trumpet~1": SECTION, "other/trumpet~2": SECTION}, frozenset())
+    assert section_lines_of(read_tracks_manifest(paths), set()) == ({}, frozenset())
 
 
 def test_a_section_that_becomes_one_voice_drops_its_lines(tmp_path):

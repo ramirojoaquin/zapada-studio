@@ -461,12 +461,12 @@ def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrumen
 
 
 def has_curated_children(paths: WorkPaths, track: str) -> bool:
-    """Whether the track is a curated family with children (Winds): those are not split into lines."""
+    """Whether the track is a curated family with instruments (Winds), split or not: those are not split into lines."""
     if not is_curated_unit(track):
         return False
     curated = read_curated_tracks(paths.curation_file)
     unit = curated.unit(track) if curated is not None else None
-    return unit is not None and bool(unit.children)
+    return unit is not None and unit.is_family
 
 
 def main(arguments: list[str]) -> int:

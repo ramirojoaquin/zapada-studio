@@ -6,6 +6,7 @@ zapada.transcription.line_audio.
 from __future__ import annotations
 
 import time
+from collections.abc import Collection
 from datetime import datetime
 from pathlib import Path
 
@@ -140,16 +141,21 @@ def split_section(paths: WorkPaths, section: str) -> int:
     return line_count
 
 
-def line_files(manifest: dict) -> dict[str, str]:
-    """Each line's audio from tracks.json, relative to the work folder (for zapada.audio.mix_proxy)."""
-    return {track: entry["origin"]["files"][0] for track, entry in manifest.get("tracks", {}).items()
-            if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE}
+def _line_entries(manifest: dict, sections: Collection[str]) -> dict[str, dict]:
+    return {track: entry for track, entry in manifest.get("tracks", {}).items()
+            if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE
+            and entry["origin"].get("section") in sections}
 
 
-def section_lines_of(manifest: dict) -> tuple[dict[str, str], frozenset[str]]:
-    """The lines of tracks.json with their section, and those that are not clean (for
+def line_files(manifest: dict, sections: Collection[str]) -> dict[str, str]:
+    """The audio of each line of `sections` (those the user split into lines, a section stays as one track until
+    then) from tracks.json, relative to the work folder (for zapada.audio.mix_proxy)."""
+    return {track: entry["origin"]["files"][0] for track, entry in _line_entries(manifest, sections).items()}
+
+
+def section_lines_of(manifest: dict, sections: Collection[str]) -> tuple[dict[str, str], frozenset[str]]:
+    """The lines of `sections` in tracks.json with their section, and those that are not clean (for
     zapada.audio.mix_state.CuratedMix)."""
-    lines = {track: entry["origin"]["section"] for track, entry in manifest.get("tracks", {}).items()
-             if isinstance(entry, dict) and entry.get("origin", {}).get("kind") == ORIGIN_SECTION_LINE}
+    lines = {track: entry["origin"]["section"] for track, entry in _line_entries(manifest, sections).items()}
     dirty = frozenset(track for track in lines if not manifest["tracks"][track].get("is_clean", False))
     return lines, dirty

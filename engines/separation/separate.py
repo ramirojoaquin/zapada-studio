@@ -595,8 +595,9 @@ def resize_pass(model, current: int, pass_size: int) -> int:
 def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curation.Head], other_input_db: float,
                  sources: dict[str, Path]) -> dict:
     """curation.json with what the Mega measured: the saved heads with their file, every measured head and
-    the reference heads. The SW part and the user's decisions about the SW tracks stay; those about the heads of a
-    previous Mega are dropped (its heads were replaced)."""
+    the reference heads. The SW part and the user's decisions about the SW tracks ("mix/<track>", and the lines of an SW
+    section, keyed by its bare track) stay; those about the heads of a previous Mega are dropped (its heads were
+    replaced)."""
     measured = [{"key": head.key, "head": head.head, "stem": head.stem, "level_db": head.level_db,
                  "input_db": head.input_level_db} for head in heads.values()]
     written = [{**entry, "file": f"{HEADS_DIR_NAME}/{head.stem}/{head.head}.{STEM_FORMAT}"}
@@ -613,7 +614,8 @@ def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curat
         "measured": measured,
         "reference_heads": references,
         "user_decisions": [decision for decision in previous.get("user_decisions", [])
-                           if stem_of_key(str(decision.get("key", ""))) is not None],
+                           if stem_of_key(str(decision.get("key", ""))) is not None
+                           or "/" not in str(decision.get("key", ""))],
     }
 
 

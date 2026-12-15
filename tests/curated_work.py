@@ -1,7 +1,8 @@
 """Test band work with a curation.json like the one of a band work (the structure of the
 separate-others stage): Others > Winds (Trumpet and Sax, suggested subdivision) and Organ, the electric guitar of Others
 folded into Guitar, and discarded heads with and without saved audio, among them a viola (recoverable and
-doubtful). The heads are synthetic tones so that they sound and measure level."""
+doubtful). The heads are synthetic tones so that they sound and measure level. By default the user already split
+Winds into its instruments (a family stays as one track until then): `is_winds_split` False leaves it joined."""
 from __future__ import annotations
 
 import json
@@ -36,10 +37,14 @@ ACCORDION_DOUBT = {"question": {"type": "ambiguous-head", "head": "accordion", "
                    "candidates": ["Bandoneon", "Button accordion", "Accordion, piano side", "Concertina"]}
 
 
-def curation_payload(with_question: bool = True, explained: float = 0.74) -> dict:
+# The decision of a user who split Winds into Trumpet and Saxophone.
+WINDS_SPLIT = {"key": "other/wind", "action": "split", "at": "2026-12-01T10:00:00"}
+
+
+def curation_payload(with_question: bool = True, explained: float = 0.74, is_winds_split: bool = True) -> dict:
     """A v2 curation.json like the one of a band work; with `with_question`, also a doubtful unit (an accordion).
     With `explained` below 0.7 the curation suggests leaving Winds as a family (as in the sample work): it is only a
-    datum."""
+    datum. With `is_winds_split` the user split Winds into its instruments."""
     units = [
         {"kind": "family", "track": _track("wind", "Winds", "woodwind", None),
          "children": [_track("trumpet", "Trumpet", "brass", "Trumpet in B flat"),
@@ -79,7 +84,7 @@ def curation_payload(with_question: bool = True, explained: float = 0.74) -> dic
         "folds": [{"target": "guitar", "file": "folded/guitar.flac", "heads": ["other/electric-guitar"],
                    "before_db": -28.95, "after_db": -27.9, "delta_db": 1.05, "gain_db": -0.18}],
         "reference_heads": [{"key": "other/electric-guitar", "head": "electric-guitar", "level_db": -9.79}],
-        "user_decisions": [],
+        "user_decisions": [WINDS_SPLIT] if is_winds_split else [],
         "thresholds": {"empty_level_db": -15.0, "cluster_similarity": 0.85},
     }
 
@@ -91,9 +96,10 @@ def write_head_tone(path: Path, frequency: float, seconds: float) -> None:
     soundfile.write(str(path), np.stack([tone, tone], axis=1), RATE, subtype="PCM_16")
 
 
-def write_curation(paths: WorkPaths, seconds: float, with_question: bool = True, explained: float = 0.74) -> dict:
+def write_curation(paths: WorkPaths, seconds: float, with_question: bool = True, explained: float = 0.74,
+                   is_winds_split: bool = True) -> dict:
     """Writes curation.json, the audio of each saved head in the work's tracks folder and their envelopes."""
-    payload = curation_payload(with_question, explained)
+    payload = curation_payload(with_question, explained, is_winds_split)
     for head in payload["heads"]:
         target = paths.stems_dir / head["file"]
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +111,9 @@ def write_curation(paths: WorkPaths, seconds: float, with_question: bool = True,
 
 
 def read_decisions(root: Path) -> list[dict]:
-    return json.loads(WorkPaths(root).curation_file.read_text(encoding="utf-8"))["user_decisions"]
+    """The decisions the test took (without the split of Winds the fixture starts with)."""
+    decisions = json.loads(WorkPaths(root).curation_file.read_text(encoding="utf-8"))["user_decisions"]
+    return [decision for decision in decisions if decision != WINDS_SPLIT]
 
 
 # The SW part of the 6 tracks (curate-stems stage), without audio: levels relative to the mix, the ones that went to

@@ -97,6 +97,9 @@ class FakeMixPlayer(QObject):
     def section_lines(self) -> dict[str, str]:
         return dict(self.lines)
 
+    def splittable_sections(self) -> dict[str, int]:
+        return {}
+
     def mix_track_ids(self) -> tuple[str, ...]:
         return (*self.names, *self._curated_mix().parents, *self.lines)
 

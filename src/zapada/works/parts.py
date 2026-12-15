@@ -23,20 +23,22 @@ A part is a separated track that can be shown with notes. Rules:
   curation).
 - The curated units of Other (curation.json: a saxophone, an organ, a family such as Winds) are parts after
   Other, with their key as track ("other/saxophone"), their name and the instrument the curation suggested (the
-  generic one without it). They are transcribed from their file; if it is missing, `track-missing`.
+  generic one without it). They are transcribed from their file; if it is missing, `track-missing`. A family is one
+  part until the user splits it into its instruments; then each instrument is a part too.
 - The lines of a section (Choir 1, Trumpet 2: zapada.transcription.section_split) go after their section, with their
-  number and the section (and the section's curated unit, for its name). They are not transcribed alone
-  (`track-is-line`): they come from transcribing the section.
+  number and the section (and the section's curated unit, for its name), once the user split that section into lines.
+  They are not transcribed alone (`track-is-line`): they come from transcribing the section.
 """
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.audio.track_tree import TreeRow, build_track_tree, tree_rows
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
-from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks
+from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks, split_sections
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription.section_split import ORIGIN_SECTION_LINE
 from zapada.transcription.track_notes import (
@@ -206,7 +208,7 @@ def available_parts(work_root: Path) -> list[Part]:
         units = [unit_part(paths, transcribed, unit) for unit in curated.all_units()]
         after = next((index + 1 for index, part in enumerate(parts) if part.track == stems.OTHERS_STEM), len(parts))
         parts = parts[:after] + units + parts[after:]
-    parts = with_lines(paths, parts, transcribed)
+    parts = with_lines(paths, parts, transcribed, split_sections(curated))
     solo = solo_part(parts, curation)
     return [as_solo(part) if part is solo else part for part in parts]
 
@@ -286,12 +288,13 @@ def section_line_parts(parts: list[Part], section: Part | None) -> list[Part]:
     return [part for part in parts if part.section == section.track and part.has_notes]
 
 
-def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict) -> list[Part]:
-    """The parts with the lines of each section right after it."""
+def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict, sections: Collection[str]) -> list[Part]:
+    """The parts with the lines of each section the user split into lines (`sections`) right after it."""
     listed = []
     for part in parts:
         listed.append(part)
-        listed.extend(line_parts(paths, part, transcribed))
+        if part.track in sections:
+            listed.extend(line_parts(paths, part, transcribed))
     return listed
 
 

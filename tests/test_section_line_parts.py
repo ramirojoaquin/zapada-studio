@@ -6,11 +6,13 @@ from pathlib import Path
 
 import numpy as np
 import soundfile
+from curated_work import write_stem_curation
 from test_section_split import tone
 
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.part_audio import list_note_parts
 from zapada.audio.track_tree import build_track_tree, find_node, selectable_parts
+from zapada.separation.curated_tracks import record_curation_decision
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.transcription.section_split import line_files, section_lines_of, split_section
 from zapada.transcription.track_notes import read_tracks_manifest, record_track, track_notes_file, write_track_notes
@@ -24,7 +26,7 @@ STEMS = ("vocals", "lead_vocals", "backing_vocals", "bass")
 
 
 def make_choir(tmp_path) -> WorkPaths:
-    """A separated work with 2-voice choirs already transcribed and split into lines."""
+    """A separated work with 2-voice choirs already transcribed and split into lines by the user."""
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
     paths.stems_dir.mkdir(parents=True)
@@ -40,6 +42,8 @@ def make_choir(tmp_path) -> WorkPaths:
     record_track(paths, SECTION, {"source": "track-backing_vocals", "instrument": "choir", "engine": "basic-pitch",
                                   "origin": {"kind": "stem", "files": ["Transcription/stems/backing_vocals.flac"]}})
     assert split_section(paths, SECTION) == 2
+    write_stem_curation(paths, {name: -6.0 for name in STEMS})
+    record_curation_decision(paths.curation_file, SECTION, "split")
     return paths
 
 
@@ -63,7 +67,7 @@ def test_lines_are_not_lanes_but_have_their_midi_render(tmp_path):
 
 def test_the_mixer_tree_shows_lines_under_their_section_and_lets_you_pick_them(tmp_path):
     paths = make_choir(tmp_path)
-    lines, _dirty = section_lines_of(read_tracks_manifest(paths))
+    lines, _dirty = section_lines_of(read_tracks_manifest(paths), {SECTION})
     manifest = StemsManifest(sample_rate=SAMPLE_RATE, stems=[StemEntry(name, f"{name}.flac", "t", -20.0)
                                                              for name in STEMS])
     tree = build_track_tree(manifest, frozenset(lines), None, lines)
@@ -79,8 +83,17 @@ def test_mix_sources_include_the_audio_of_each_line_of_a_present_section(tmp_pat
     paths = make_choir(tmp_path)
     manifest = StemsManifest(sample_rate=SAMPLE_RATE, stems=[StemEntry(name, f"{name}.flac", "t", -20.0)
                                                              for name in STEMS])
-    files = line_files(read_tracks_manifest(paths))
+    files = line_files(read_tracks_manifest(paths), {SECTION})
     sources = mix_source_paths(paths, manifest, None, files)
     assert Path(sources["backing_vocals~1"]).as_posix().endswith("stems/lines/backing_vocals/line-1.flac")
     without_section = StemsManifest(sample_rate=SAMPLE_RATE, stems=[StemEntry("bass", "bass.flac", "t", -20.0)])
     assert "backing_vocals~1" not in mix_source_paths(paths, without_section, None, files)
+
+
+def test_a_section_the_user_did_not_split_stays_one_part_and_joining_hides_its_lines_again(tmp_path):
+    paths = make_choir(tmp_path)
+    record_curation_decision(paths.curation_file, SECTION, "join")
+    tracks = [part.track for part in available_parts(paths.root)]
+    assert SECTION in tracks and not any("~" in track for track in tracks)
+    record_curation_decision(paths.curation_file, SECTION, "split")
+    assert "backing_vocals~2" in [part.track for part in available_parts(paths.root)]

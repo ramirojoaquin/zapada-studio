@@ -1,4 +1,5 @@
-"""What the curation adds to the Tracks panel, below the rows: the questions (the doubtful units of Other, and
+"""What the curation adds to the Tracks panel, below the rows: the offers to split a track the separation found several
+instruments (a family, like Winds) or lines (Trumpet 1, 2) in, the questions (the doubtful units of Other, and
 whether the drums are a drum kit or percussion) and, folded at the end, the discarded ones (SW tracks and heads of
 Other) with their reason and the button to recover them, next to the sensitivity of the curation.
 
@@ -7,6 +8,8 @@ instrument catalog); the interface's own texts go through tr().
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
@@ -14,7 +17,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, SegmentedControl
 from zapada.app.ui.data_names import candidate_name, head_name, unit_name, unit_question
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
+from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip
 from zapada.app.ui.panel_widgets import make_button
 from zapada.app.ui.track_visuals import discarded_label
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
@@ -43,6 +46,61 @@ SENSITIVITY_LABELS = {
 
 def discard_kind_label(kind: str) -> str:
     return QCoreApplication.translate("Curation", DISCARD_KINDS.get(kind, kind))
+
+
+@dataclass(frozen=True)
+class SplitOffer:
+    """A track that sounds as one but holds several instruments (a family) or lines of the same instrument (a section),
+    with its name and how many there are. Splitting it saves the decision `split` on `key`."""
+
+    key: str
+    name: Text
+    count: int
+    is_lines: bool
+
+
+class SplitCard(QFrame):
+    """The offer to split a track: its name, what the separation found in it and Split into instruments (or lines)."""
+
+    split_requested = Signal(str)
+
+    def __init__(self, offer: SplitOffer, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.offer = offer
+        self.setObjectName("QuestionCard")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.title_label = QLabel()
+        bind_text(self.title_label, offer.name)
+        self.title_label.setObjectName("TrackName")
+        self.detail_label = QLabel()
+        bind_text(self.detail_label, self._detail)
+        self.detail_label.setObjectName("TrackDetail")
+        self.detail_label.setWordWrap(True)
+        self.split_button = make_button(self._button_text, self._button_tooltip, "ph.git-fork")
+        self.split_button.setProperty("size", "small")
+        self.split_button.clicked.connect(lambda: self.split_requested.emit(self.offer.key))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.detail_label)
+        layout.addWidget(self.split_button)
+
+    def _detail(self) -> str:
+        if self.offer.is_lines:
+            return self.tr("The separation found %n lines of this instrument in it. It sounds as one track.", None,
+                           self.offer.count)
+        return self.tr("The separation found %n instruments in it. It sounds as one track.", None, self.offer.count)
+
+    def _button_text(self) -> str:
+        return self.tr("Split into lines") if self.offer.is_lines else self.tr("Split into instruments")
+
+    def _button_tooltip(self) -> str:
+        if self.offer.is_lines:
+            return self.tr("Each line becomes a track of its own, with its volume and its notes. Its menu joins them "
+                           "again.")
+        return self.tr("Each instrument becomes a track of its own, with its volume, its lane and its notes (they are "
+                       "transcribed now). Its menu joins them again.")
 
 
 class QuestionCard(QFrame):
@@ -212,13 +270,19 @@ class CurationSection(QWidget):
 
     answer_requested = Signal(str, str)
     decline_requested = Signal(str)
+    split_requested = Signal(str)
     recover_requested = Signal(str)
     sensitivity_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.cards: dict[str, QuestionCard | SuggestionCard] = {}
+        self.split_cards: dict[str, SplitCard] = {}
         self.discarded_rows: dict[str, DiscardedRow] = {}
+        self.split_widget = QWidget()
+        self.split_layout = QVBoxLayout(self.split_widget)
+        self.split_layout.setContentsMargins(0, 0, 0, 0)
+        self.split_layout.setSpacing(theme.SPACE_1)
         self.questions_title = QLabel()
         self.questions_title.setObjectName("SectionTitle")
         self.questions_widget = QWidget()
@@ -256,6 +320,7 @@ class CurationSection(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, theme.SPACE_2, 0, 0)
         layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.split_widget)
         layout.addWidget(self.questions_title)
         layout.addWidget(self.questions_widget)
         layout.addLayout(footer)
@@ -265,11 +330,19 @@ class CurationSection(QWidget):
         bind_call(self, self._retranslate)
         self.set_curation(None)
 
-    def set_curation(self, curation: CuratedTracks | None) -> None:
-        for widget in (*self.cards.values(), *self.discarded_rows.values()):
+    def set_curation(self, curation: CuratedTracks | None, offers: tuple[SplitOffer, ...] = ()) -> None:
+        """The curation of the open work and the tracks that can be split (`offers`, only with a curation, which keeps
+        the decision)."""
+        for widget in (*self.cards.values(), *self.split_cards.values(), *self.discarded_rows.values()):
             widget.setParent(None)
             widget.deleteLater()
-        self.cards, self.discarded_rows = {}, {}
+        self.cards, self.split_cards, self.discarded_rows = {}, {}, {}
+        for offer in offers if curation is not None else ():
+            split_card = SplitCard(offer)
+            split_card.split_requested.connect(self.split_requested)
+            self.split_layout.addWidget(split_card)
+            self.split_cards[offer.key] = split_card
+        self.split_widget.setVisible(bool(self.split_cards))
         questions = curation.questions() if curation is not None else ()
         for unit in questions:
             if unit.suggestion is not None:
