@@ -9,6 +9,7 @@ from PySide6.QtGui import QFont, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
+from zapada.app.tasks.progress_track import StatusGlyph
 from zapada.app.tasks.task_session import TaskRow
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, set_text
@@ -18,8 +19,7 @@ from zapada.app.ui.live_text import Text
 # The share of the screen's available height the dialog may take: the rest is for the window frame and the breathing
 # room around it.
 SCREEN_SHARE = 0.85
-# Under this available height (logical pixels) the stages already done are folded from the start.
-SHORT_SCREEN_HEIGHT = 800
+PHASE_GLYPH_SIZE = 16
 TOGGLE_KEYS = (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter)
 
 
@@ -28,13 +28,31 @@ def dialog_height_limit(available_height: int, frame_height: int) -> int:
     return max(int(available_height * SCREEN_SHARE) - frame_height, 0)
 
 
-def is_short_screen(available_height: int) -> bool:
-    return available_height < SHORT_SCREEN_HEIGHT
-
-
 def is_stage_done(rows: list[TaskRow]) -> bool:
     """A stage (a phase of the dialog) is done when it has steps and every one of them is done or skipped."""
     return bool(rows) and all(row.status in FINISHED_STEP_STATUSES for row in rows)
+
+
+def stage_status(rows: list[TaskRow]) -> StepStatus:
+    """The status a stage header shows: a failure first, then what runs, then a held question; all steps finished is
+    done, some finished with the rest not started yet counts as running, and nothing started is pending."""
+    statuses = {row.status for row in rows}
+    for status in (StepStatus.FAILED, StepStatus.RUNNING, StepStatus.WAITING):
+        if status in statuses:
+            return status
+    if is_stage_done(rows):
+        return StepStatus.DONE
+    if statuses & set(FINISHED_STEP_STATUSES):
+        return StepStatus.RUNNING
+    return StepStatus.CANCELLED if StepStatus.CANCELLED in statuses else StepStatus.PENDING
+
+
+def is_stage_open(rows: list[TaskRow], user_choice: bool | None) -> bool:
+    """A stage that is not done (running, waiting for an answer, failed or still to come) is always open; a done one is
+    folded unless the user opened it, and what the user chose by hand wins until the dialog closes."""
+    if not is_stage_done(rows):
+        return True
+    return bool(user_choice)
 
 
 @dataclass(frozen=True)
@@ -122,12 +140,13 @@ class ToggleFrame(QFrame):
 
 class PhaseHeader(ToggleFrame):
     """The header of a stage (Prepare, Separate, Listen, Transcribe). Once the whole stage is done it can fold into this
-    one line, "Separate: 4 steps done", with the time it took."""
+    one line, "Separate: 4 steps done", with the time it took; its icon at the left tells how the stage stands."""
 
     def __init__(self, is_first: bool, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("TaskPhaseHeader")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.glyph = StatusGlyph(PHASE_GLYPH_SIZE)
         self.title = ElidedLabel()
         self.title.setObjectName("TaskPhase")
         self.title.setFont(theme.ui_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
@@ -137,6 +156,7 @@ class PhaseHeader(ToggleFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_2, theme.SPACE_1 + 2 if not is_first else 0, theme.SPACE_2, 1)
         layout.setSpacing(theme.SPACE_2)
+        layout.addWidget(self.glyph)
         layout.addWidget(self.title, 1)
         layout.addWidget(self.meta)
         layout.addWidget(self.caret)
@@ -144,7 +164,8 @@ class PhaseHeader(ToggleFrame):
     def text(self) -> str:
         return self.title.text()
 
-    def set_content(self, title: str, duration: str) -> None:
+    def set_content(self, title: str, duration: str, status: StepStatus = StepStatus.PENDING) -> None:
+        self.glyph.set_state(status)
         set_text(self.title, title)
         set_text(self.meta, duration)
         self.meta.setVisible(bool(duration))

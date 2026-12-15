@@ -175,9 +175,3 @@ def test_a_stage_that_is_not_done_cannot_be_folded(qtbot, monkeypatch, job_queue
     assert header.text() == "Transcribe" and not header.is_toggleable
     QTest.mouseClick(header, Qt.MouseButton.LeftButton)
     assert not parent_of(dialog).isHidden()
-
-
-def test_on_a_short_screen_every_finished_stage_starts_folded(qtbot, monkeypatch, job_queue, runner, tmp_path):
-    dialog, _job = transcribing(qtbot, monkeypatch, job_queue, runner, tmp_path, screen=SMALL_SCREEN)
-    folded = [header.text() for header in dialog.phase_headers if header.text().endswith(" steps done")]
-    assert len(folded) >= 2

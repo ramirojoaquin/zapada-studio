@@ -44,9 +44,10 @@ from zapada.app.tasks.task_sections import (
     PhaseHeader,
     ToggleFrame,
     dialog_height_limit,
-    is_short_screen,
     is_stage_done,
+    is_stage_open,
     stage_duration,
+    stage_status,
     summarize_tracks,
 )
 from zapada.app.tasks.task_session import JOB_STATUS_TO_STEP, TaskRow, TaskSession, has_failed_row
@@ -511,9 +512,6 @@ class TaskProgressDialog(QDialog):
         self._step_choice: dict[str, bool] = {}
         self._phase_choice: dict[str, bool] = {}
         self._failed_tracks: set[str] = set()
-        self._unfinished_phases: set[str] = set()
-        self._decided_phases: set[str] = set()
-        self._folded_phases: set[str] = set()
         self._fitted_hint = QSize()
         self._is_scrolled_by_user = False
         self._work_file_stamp: tuple[str, int] | None = None
@@ -546,6 +544,16 @@ class TaskProgressDialog(QDialog):
         self._fitted_hint = QSize()
         self.refresh()
         self._fit_to_screen()
+        self._focus_default_button()
+
+    def _focus_default_button(self) -> None:
+        """The keyboard starts on the dialog's main action, never on a stage row (the rows are reached with Tab)."""
+        buttons = (self.final_button, self.retry_button, self.close_button, self.background_button)
+        button = next((button for button in buttons if button.isDefault() and button.isVisibleTo(self)), None)
+        if button is None:
+            button = next((button for button in buttons if button.isVisibleTo(self)), None)
+        if button is not None and button.isEnabled():
+            button.setFocus(Qt.FocusReason.OtherFocusReason)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         """The rows changed their size (one more, a running or failed row that grew): once laid out, the dialog fits
@@ -639,14 +647,11 @@ class TaskProgressDialog(QDialog):
         return [entry.widget.row for entry in self._entries if entry.phase == phase and entry.level != TRACK_LEVEL]
 
     def _is_phase_open(self, phase: str) -> bool:
-        """A stage that is not done is always open; a done one is as the user left it, else as the dialog decided."""
-        if not self._headers_by_phase or not is_stage_done(self._phase_rows(phase)):
-            return True
-        return self._phase_choice.get(phase, phase not in self._folded_phases)
+        """Without headers everything shows; otherwise the rule of `is_stage_open`."""
+        return not self._headers_by_phase or is_stage_open(self._phase_rows(phase), self._phase_choice.get(phase))
 
     def _decide_folds(self) -> None:
-        """A step whose track fails opens by itself (once); a stage that is done folds if it finished while the dialog
-        was open and the task goes on, or from the start on a short screen."""
+        """A step whose track fails opens by itself (once)."""
         tracks: dict[str, list[TaskRow]] = {}
         for entry in self._entries:
             if entry.level == TRACK_LEVEL:
@@ -656,16 +661,6 @@ class TaskProgressDialog(QDialog):
             if failed - self._failed_tracks:
                 self._step_choice[key] = True
             self._failed_tracks |= failed
-        is_short = is_short_screen(self.available_area().height())
-        for phase in self._headers_by_phase:
-            if not is_stage_done(self._phase_rows(phase)):
-                self._unfinished_phases.add(phase)
-                self._decided_phases.discard(phase)
-                self._folded_phases.discard(phase)
-            elif phase not in self._decided_phases:
-                self._decided_phases.add(phase)
-                if is_short or (phase in self._unfinished_phases and self.session.is_active):
-                    self._folded_phases.add(phase)
 
     def _refresh_sections(self) -> None:
         """Brings the folding controls, the summaries and the visibility of every row up to date."""
@@ -687,7 +682,7 @@ class TaskProgressDialog(QDialog):
             is_done, is_open = is_stage_done(rows), self._is_phase_open(phase)
             title = name if is_open else self.tr("{stage}: %n steps done", None, len(rows)).format(stage=name)
             duration = stage_duration(rows) if is_done else None
-            header.set_content(title, format_clock(duration) if duration is not None else "")
+            header.set_content(title, format_clock(duration) if duration is not None else "", stage_status(rows))
             header.show_toggle(is_done, is_open, self.tr("Expand {name}").format(name=name),
                                self.tr("Collapse {name}").format(name=name))
         for entry in self._entries:

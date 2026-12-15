@@ -1,4 +1,4 @@
-"""The rules behind the compact progress dialog: how tall it may be, which screens are short, when a stage is done and
+"""The rules behind the compact progress dialog: how tall it may be, when a stage is done and
 what a folded step says about its tracks."""
 from __future__ import annotations
 
@@ -7,9 +7,10 @@ from types import SimpleNamespace
 from zapada.app.tasks.jobs import StepStatus
 from zapada.app.tasks.task_sections import (
     dialog_height_limit,
-    is_short_screen,
     is_stage_done,
+    is_stage_open,
     stage_duration,
+    stage_status,
     summarize_tracks,
 )
 
@@ -28,16 +29,34 @@ def test_the_height_limit_is_a_share_of_the_screen_minus_the_window_frame():
     assert dialog_height_limit(20, 100) == 0
 
 
-def test_a_screen_is_short_under_800_logical_pixels():
-    assert is_short_screen(720) and is_short_screen(799)
-    assert not is_short_screen(800) and not is_short_screen(1080)
-
-
 def test_a_stage_is_done_when_it_has_steps_and_all_are_done_or_skipped():
     assert is_stage_done([row(StepStatus.DONE), row(StepStatus.SKIPPED)])
     assert not is_stage_done([])
     assert not is_stage_done([row(StepStatus.DONE), row(StepStatus.RUNNING)])
     assert not is_stage_done([row(StepStatus.DONE), row(StepStatus.FAILED)])
+
+
+def test_the_status_of_a_stage_shows_the_most_urgent_of_its_steps():
+    assert stage_status([row(StepStatus.DONE), row(StepStatus.SKIPPED)]) == StepStatus.DONE
+    assert stage_status([row(StepStatus.DONE), row(StepStatus.RUNNING), row(StepStatus.FAILED)]) == StepStatus.FAILED
+    assert stage_status([row(StepStatus.DONE), row(StepStatus.RUNNING)]) == StepStatus.RUNNING
+    assert stage_status([row(StepStatus.DONE), row(StepStatus.PENDING)]) == StepStatus.RUNNING
+    assert stage_status([row(StepStatus.WAITING), row(StepStatus.PENDING)]) == StepStatus.WAITING
+    assert stage_status([row(StepStatus.PENDING)]) == StepStatus.PENDING
+    assert stage_status([row(StepStatus.CANCELLED), row(StepStatus.PENDING)]) == StepStatus.CANCELLED
+
+
+def test_a_stage_that_is_not_done_is_open_whatever_the_user_chose():
+    for status in (StepStatus.RUNNING, StepStatus.WAITING, StepStatus.FAILED, StepStatus.PENDING):
+        rows = [row(StepStatus.DONE), row(status)]
+        assert is_stage_open(rows, None) and is_stage_open(rows, False)
+
+
+def test_a_done_stage_is_folded_until_the_user_opens_it():
+    rows = [row(StepStatus.DONE), row(StepStatus.SKIPPED)]
+    assert not is_stage_open(rows, None)
+    assert is_stage_open(rows, True)
+    assert not is_stage_open(rows, False)
 
 
 def test_the_summary_counts_done_tracks_names_the_running_ones_and_averages_progress():
