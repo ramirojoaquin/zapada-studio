@@ -54,7 +54,7 @@
         <translation>Fiecare licență a fost verificată în sursa ei oficială. „Neconfirmat” marchează ce nu a putut fi verificat.</translation>
     </message>
     <message>
-        <location filename="../dialogs/about_dialog.py" line="191"/>
+        <location filename="../dialogs/about_dialog.py" line="193"/>
         <source>%1 (unconfirmed)</source>
         <translation>%1 (neconfirmat)</translation>
     </message>
@@ -62,127 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
-        <source>Importing</source>
-        <translation>Se importă</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
-        <source>Separating instruments</source>
-        <translation>Se separă instrumentele</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
-        <source>Sorting the separated tracks</source>
-        <translation>Se sortează pistele separate</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
-        <source>Transcribing audio</source>
-        <translation>Se transcrie audio</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Transcribing the piano</source>
         <translation>Se transcrie pianul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
-        <source>Analyzing the spectrogram</source>
-        <translation>Se analizează spectrograma</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Se calculează spectrograma unei piste</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
-        <source>Reading the chords</source>
-        <translation>Se citesc acordurile</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
-        <source>Finding the song sections</source>
-        <translation>Se caută secțiunile melodiei</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
-        <source>Detecting the beat</source>
-        <translation>Se detectează pulsul</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Generating the score</source>
         <translation>Se generează partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Importing the score</source>
         <translation>Se importă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
-        <source>Separating the vocals</source>
-        <translation>Se separă vocea</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Transcribing the lyrics</source>
         <translation>Se transcrie versurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
-        <source>Separating the drum kit</source>
-        <translation>Se separă bateria</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Optimizing the mix</source>
         <translation>Se optimizează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
-        <source>Separating the other instruments</source>
-        <translation>Se separă celelalte instrumente</translation>
+        <location filename="../tasks/step_labels.py" line="70"/>
+        <source>Downloading</source>
+        <translation>Se descarcă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="71"/>
+        <source>General separation</source>
+        <translation>Separare generală</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="72"/>
+        <source>Recognizing the instruments</source>
+        <translation>Se recunosc instrumentele</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="74"/>
+        <source>Computing the spectrogram of the mix</source>
+        <translation>Se calculează spectrograma mixului</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="76"/>
+        <source>Computing the spectrograms of the tracks</source>
+        <translation>Se calculează spectrogramele pistelor</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="77"/>
+        <source>Working out the chords</source>
+        <translation>Se află acordurile</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="78"/>
+        <source>Finding verses and choruses</source>
+        <translation>Se caută strofele și refrenele</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="79"/>
+        <source>Finding the beat</source>
+        <translation>Se caută pulsul</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="82"/>
+        <source>Fine separation of the vocals</source>
+        <translation>Separare fină a vocilor</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="84"/>
+        <source>Fine separation of the drums</source>
+        <translation>Separare fină a bateriei</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="86"/>
+        <source>Fine separation of the rest</source>
+        <translation>Separare fină a restului</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Transcribing the notes</source>
         <translation>Se transcriu notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Exporting the video</source>
         <translation>Se exportă videoclipul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Exporting the audio</source>
         <translation>Se exportă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Exporting the work</source>
         <translation>Se exportă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
+        <source>Exporting the score</source>
+        <translation>Se exportă partitura</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Installing the AI engine</source>
         <translation>Se instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Installing a program</source>
         <translation>Se instalează un program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Downloading instrument sounds</source>
         <translation>Se descarcă sunetele instrumentelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="280"/>
         <source>Transcribing {part}</source>
         <translation>Se transcrie {part}</translation>
     </message>
@@ -281,95 +286,100 @@
 <context>
     <name>AudioExportDialog</name>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="80"/>
-        <location filename="../dialogs/audio_export_dialog.py" line="83"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="86"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="89"/>
         <source>Export audio</source>
         <translation>Exportă audio</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="85"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="91"/>
         <source>The current mix</source>
         <translation>Mixul curent</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="104"/>
-        <location filename="../dialogs/audio_export_dialog.py" line="169"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="110"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="204"/>
         <source>Whole work</source>
         <translation>Toată lucrarea</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="110"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="116"/>
         <source>Choose...</source>
         <translation>Alege...</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="129"/>
-        <location filename="../dialogs/audio_export_dialog.py" line="142"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="135"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="148"/>
         <source>Export</source>
         <translation>Exportă</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="130"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="136"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="131"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="137"/>
         <source>Range</source>
         <translation>Interval</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="132"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="138"/>
         <source>Folder</source>
         <translation>Folder</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="133"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="139"/>
         <source>Name</source>
         <translation>Nume</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="162"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="173"/>
+        <source>Show or hide its parts</source>
+        <translation>Arată sau ascunde partidele sale</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/audio_export_dialog.py" line="197"/>
         <source>on</source>
         <translation>activat</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="165"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="200"/>
         <source>off</source>
         <translation>dezactivat</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="178"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="213"/>
         <source>Loop A-B</source>
         <translation>Buclă A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="180"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="215"/>
         <source>Loop {start} to {end}</source>
         <translation>Buclă de la {start} la {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="185"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="220"/>
         <source>Mark an A-B loop first (press L)</source>
         <translation>Marchează mai întâi o buclă A-B (apasă L)</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="191"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="226"/>
         <source>The mix is the original recording</source>
         <translation>Mixul este înregistrarea originală</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="193"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="228"/>
         <source>The mix is the current track mix (Play along, volumes, mutes, pan and equalizer)</source>
         <translation>Mixul este mixul curent al pistelor (Cântă împreună, volume, mute, panoramare și egalizator)</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="195"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="230"/>
         <source>at {percent}% speed</source>
         <translation>la viteza de {percent}%</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/audio_export_dialog.py" line="197"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="232"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transpus cu {semitones:+d} semiton</numerusform>
@@ -378,37 +388,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="200"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="235"/>
         <source>pitch and tempo coupled</source>
         <translation>înălțime și tempo cuplate</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="207"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="242"/>
         <source>Save the audio in</source>
         <translation>Salvează audio în</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="225"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="262"/>
         <source>Choose the mix or at least one track</source>
         <translation>Alege mixul sau cel puțin o pistă</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="228"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="265"/>
         <source>Choose the folder where to save the audio</source>
         <translation>Alege folderul în care se salvează audio</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="230"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="267"/>
         <source>Choose a folder inside your home folder (for example music), not the home folder itself</source>
         <translation>Alege un folder din folderul tău personal (de exemplu muzică), nu folderul personal în sine</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="233"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="270"/>
         <source>Write a name for the files</source>
         <translation>Scrie un nume pentru fișiere</translation>
     </message>
     <message>
-        <location filename="../dialogs/audio_export_dialog.py" line="250"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="292"/>
         <source>Export audio: {work}</source>
         <translation>Exportă audio: {work}</translation>
     </message>
@@ -416,42 +426,42 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../work/panels.py" line="353"/>
+        <location filename="../work/panels.py" line="346"/>
         <source>The original audio is playing.</source>
         <translation>Se redă audio-ul original.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="358"/>
+        <location filename="../work/panels.py" line="351"/>
         <source>ALL TRACKS</source>
         <translation>TOATE PISTELE</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="362"/>
+        <location filename="../work/panels.py" line="355"/>
         <source>Sets every track at once to its recording or to its MIDI. To choose track by track, use the MIDI button of each track in the mixer.</source>
         <translation>Setează toate pistele deodată pe înregistrarea lor sau pe MIDI. Pentru a alege pistă cu pistă, folosește butonul MIDI al fiecărei piste din mixer.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="365"/>
+        <location filename="../work/panels.py" line="358"/>
         <source>STATUS</source>
         <translation>STARE</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="368"/>
+        <location filename="../work/panels.py" line="361"/>
         <source>The MIDI of each track is rendered with the sound of its instrument the first time you ask for it.</source>
         <translation>MIDI-ul fiecărei piste este generat cu sunetul instrumentului ei prima dată când îl ceri.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="386"/>
+        <location filename="../work/panels.py" line="379"/>
         <source>Every track plays its recording.</source>
         <translation>Toate pistele redau înregistrarea lor.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="388"/>
+        <location filename="../work/panels.py" line="381"/>
         <source>Every track plays as MIDI.</source>
         <translation>Toate pistele sunt redate ca MIDI.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="390"/>
+        <location filename="../work/panels.py" line="383"/>
         <source>%n track(s) play as MIDI; the rest play their recording.</source>
         <translation>
             <numerusform>%n pistă este redată ca MIDI; restul redau înregistrarea lor.</numerusform>
@@ -1080,6 +1090,7 @@
     <message>
         <location filename="../dialogs/credits.py" line="123"/>
         <location filename="../dialogs/credits.py" line="127"/>
+        <location filename="../dialogs/credits.py" line="129"/>
         <location filename="../dialogs/credits.py" line="133"/>
         <location filename="../dialogs/credits.py" line="136"/>
         <location filename="../dialogs/credits.py" line="138"/>
@@ -1097,7 +1108,6 @@
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="125"/>
-        <location filename="../dialogs/credits.py" line="129"/>
         <location filename="../dialogs/credits.py" line="131"/>
         <location filename="../dialogs/credits.py" line="135"/>
         <location filename="../dialogs/credits.py" line="141"/>
@@ -1369,47 +1379,47 @@
 <context>
     <name>Curation</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="25"/>
+        <location filename="../mixer/curation_widgets.py" line="30"/>
         <source>Almost silent</source>
         <translation>Aproape mut</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="26"/>
+        <location filename="../mixer/curation_widgets.py" line="31"/>
         <source>Leak from another</source>
         <translation>Scurgere de la altul</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="27"/>
+        <location filename="../mixer/curation_widgets.py" line="32"/>
         <source>Same as another</source>
         <translation>La fel ca altul</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="28"/>
+        <location filename="../mixer/curation_widgets.py" line="33"/>
         <source>Too little</source>
         <translation>Prea puțin</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="29"/>
+        <location filename="../mixer/curation_widgets.py" line="34"/>
         <source>You removed it</source>
         <translation>L-ai eliminat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="35"/>
+        <location filename="../mixer/curation_widgets.py" line="40"/>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="36"/>
+        <location filename="../mixer/curation_widgets.py" line="41"/>
         <source>High</source>
         <translation>Ridicat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="37"/>
+        <location filename="../mixer/curation_widgets.py" line="42"/>
         <source>Very high</source>
         <translation>Foarte ridicat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="38"/>
+        <location filename="../mixer/curation_widgets.py" line="43"/>
         <source>Highest</source>
         <translation>Maxim</translation>
     </message>
@@ -1417,27 +1427,27 @@
 <context>
     <name>CurationSection</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="164"/>
+        <location filename="../mixer/curation_widgets.py" line="305"/>
         <source>Sensitivity</source>
         <translation>Sensibilitate</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="223"/>
+        <location filename="../mixer/curation_widgets.py" line="377"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
         <translation>Cât de slabă poate fi o pistă sau un instrument separat și totuși să fie păstrat. O valoare mai mare păstrează mai multe (și mai multe scurgeri de la alte instrumente); sortează din nou pistele în câteva secunde, fără o nouă separare, și păstrează ce ai recuperat sau eliminat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="236"/>
+        <location filename="../mixer/curation_widgets.py" line="390"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
         <translation>Ce a găsit separarea, dar nu a păstrat ca pistă (aproape mut sau o scurgere), și de ce</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="240"/>
+        <location filename="../mixer/curation_widgets.py" line="394"/>
         <source>QUESTIONS ({count})</source>
         <translation>ÎNTREBĂRI ({count})</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="242"/>
+        <location filename="../mixer/curation_widgets.py" line="396"/>
         <source>Discarded ({count})</source>
         <translation>Eliminate ({count})</translation>
     </message>
@@ -1445,966 +1455,961 @@
 <context>
     <name>DataNames</name>
     <message>
-        <location filename="../ui/data_names.py" line="22"/>
-        <location filename="../ui/data_names.py" line="111"/>
+        <location filename="../ui/data_names.py" line="24"/>
+        <location filename="../ui/data_names.py" line="113"/>
         <source>Violin</source>
         <translation>Vioară</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="23"/>
-        <location filename="../ui/data_names.py" line="112"/>
+        <location filename="../ui/data_names.py" line="25"/>
+        <location filename="../ui/data_names.py" line="114"/>
         <source>Viola</source>
         <translation>Violă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="24"/>
-        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="26"/>
+        <location filename="../ui/data_names.py" line="115"/>
         <source>Cello</source>
         <translation>Violoncel</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="25"/>
-        <location filename="../ui/data_names.py" line="114"/>
+        <location filename="../ui/data_names.py" line="27"/>
+        <location filename="../ui/data_names.py" line="116"/>
         <source>Double bass</source>
         <translation>Contrabas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="26"/>
+        <location filename="../ui/data_names.py" line="28"/>
         <source>Trumpet in B flat</source>
         <translation>Trompetă în Si bemol</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="27"/>
+        <location filename="../ui/data_names.py" line="29"/>
         <source>Trumpet in C</source>
         <translation>Trompetă în Do</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="28"/>
+        <location filename="../ui/data_names.py" line="30"/>
         <source>Flugelhorn</source>
         <translation>Flugelhorn</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="29"/>
+        <location filename="../ui/data_names.py" line="31"/>
         <source>French horn in F</source>
         <translation>Corn francez în Fa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="30"/>
+        <location filename="../ui/data_names.py" line="32"/>
         <source>Tenor trombone</source>
         <translation>Trombon tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="31"/>
+        <location filename="../ui/data_names.py" line="33"/>
         <source>Bass trombone</source>
         <translation>Trombon bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="32"/>
+        <location filename="../ui/data_names.py" line="34"/>
         <source>Euphonium</source>
         <translation>Eufoniu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="33"/>
-        <location filename="../ui/data_names.py" line="144"/>
+        <location filename="../ui/data_names.py" line="35"/>
+        <location filename="../ui/data_names.py" line="146"/>
         <source>Tuba</source>
         <translation>Tubă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="34"/>
+        <location filename="../ui/data_names.py" line="36"/>
         <source>Guitar</source>
         <translation>Chitară</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="35"/>
+        <location filename="../ui/data_names.py" line="37"/>
         <source>7-string guitar</source>
         <translation>Chitară cu 7 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="36"/>
+        <location filename="../ui/data_names.py" line="38"/>
         <source>12-string guitar</source>
         <translation>Chitară cu 12 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="39"/>
         <source>4-string bass</source>
         <translation>Bas cu 4 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="40"/>
         <source>5-string bass</source>
         <translation>Bas cu 5 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="41"/>
         <source>6-string bass</source>
         <translation>Bas cu 6 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="40"/>
+        <location filename="../ui/data_names.py" line="42"/>
         <source>Fretless bass</source>
         <translation>Bas fretless</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="41"/>
-        <location filename="../ui/data_names.py" line="121"/>
+        <location filename="../ui/data_names.py" line="43"/>
+        <location filename="../ui/data_names.py" line="123"/>
         <source>Ukulele</source>
         <translation>Ukulele</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="42"/>
+        <location filename="../ui/data_names.py" line="44"/>
         <source>Baritone ukulele</source>
         <translation>Ukulele bariton</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="43"/>
-        <location filename="../ui/data_names.py" line="119"/>
+        <location filename="../ui/data_names.py" line="45"/>
+        <location filename="../ui/data_names.py" line="121"/>
         <source>Mandolin</source>
         <translation>Mandolină</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="44"/>
+        <location filename="../ui/data_names.py" line="46"/>
         <source>5-string banjo</source>
         <translation>Banjo cu 5 corzi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="45"/>
+        <location filename="../ui/data_names.py" line="47"/>
         <source>Charango</source>
         <translation>Charango</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="46"/>
+        <location filename="../ui/data_names.py" line="48"/>
         <source>Venezuelan cuatro</source>
         <translation>Cuatro venezuelean</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="47"/>
+        <location filename="../ui/data_names.py" line="49"/>
         <source>Irish bouzouki</source>
         <translation>Bouzouki irlandez</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="50"/>
         <source>Cavaquinho</source>
         <translation>Cavaquinho</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="49"/>
+        <location filename="../ui/data_names.py" line="51"/>
         <source>Staff</source>
         <translation>Portativ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="50"/>
+        <location filename="../ui/data_names.py" line="52"/>
         <source>Tablature</source>
         <translation>Tabulatură</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="51"/>
+        <location filename="../ui/data_names.py" line="53"/>
         <source>Roll</source>
         <translation>Rolă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="52"/>
+        <location filename="../ui/data_names.py" line="54"/>
         <source>10-hole diatonic harmonica</source>
         <translation>Muzicuță diatonică cu 10 găuri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="53"/>
+        <location filename="../ui/data_names.py" line="55"/>
         <source>12-hole chromatic harmonica</source>
         <translation>Muzicuță cromatică cu 12 găuri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="54"/>
+        <location filename="../ui/data_names.py" line="56"/>
         <source>16-hole chromatic harmonica</source>
         <translation>Muzicuță cromatică cu 16 găuri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="55"/>
-        <location filename="../ui/data_names.py" line="126"/>
+        <location filename="../ui/data_names.py" line="57"/>
+        <location filename="../ui/data_names.py" line="128"/>
         <source>Piano</source>
         <translation>Pian</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="56"/>
-        <location filename="../ui/data_names.py" line="128"/>
+        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="130"/>
         <source>Organ</source>
         <translation>Orgă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="57"/>
-        <location filename="../ui/data_names.py" line="130"/>
+        <location filename="../ui/data_names.py" line="59"/>
+        <location filename="../ui/data_names.py" line="132"/>
         <source>Synthesizer</source>
         <translation>Sintetizator</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="58"/>
-        <location filename="../ui/data_names.py" line="129"/>
+        <location filename="../ui/data_names.py" line="60"/>
+        <location filename="../ui/data_names.py" line="131"/>
         <source>Harpsichord</source>
         <translation>Clavecin</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="59"/>
+        <location filename="../ui/data_names.py" line="61"/>
         <source>Melodica</source>
         <translation>Melodică</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="60"/>
+        <location filename="../ui/data_names.py" line="62"/>
         <source>Accordion, piano side</source>
         <translation>Acordeon, partea de pian</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="61"/>
+        <location filename="../ui/data_names.py" line="63"/>
         <source>Accordion, Stradella bass</source>
         <translation>Acordeon, bas Stradella</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="62"/>
+        <location filename="../ui/data_names.py" line="64"/>
         <source>Button accordion</source>
         <translation>Acordeon cu butoane</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="63"/>
+        <location filename="../ui/data_names.py" line="65"/>
         <source>Bandoneon</source>
         <translation>Bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="64"/>
-        <location filename="../ui/data_names.py" line="123"/>
+        <location filename="../ui/data_names.py" line="66"/>
+        <location filename="../ui/data_names.py" line="125"/>
         <source>Harp</source>
         <translation>Harpă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="65"/>
+        <location filename="../ui/data_names.py" line="67"/>
         <source>Drum kit</source>
         <translation>Baterie</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="66"/>
-        <location filename="../ui/data_names.py" line="151"/>
+        <location filename="../ui/data_names.py" line="68"/>
+        <location filename="../ui/data_names.py" line="153"/>
         <source>Congas</source>
         <translation>Conga</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="67"/>
+        <location filename="../ui/data_names.py" line="69"/>
         <source>Bongos</source>
         <translation>Bongo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="68"/>
+        <location filename="../ui/data_names.py" line="70"/>
         <source>Timbales</source>
         <translation>Timbales</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="69"/>
+        <location filename="../ui/data_names.py" line="71"/>
         <source>Peruvian cajon</source>
         <translation>Cajón peruan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="72"/>
         <source>Bombo legüero</source>
         <translation>Bombo legüero</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="71"/>
+        <location filename="../ui/data_names.py" line="73"/>
         <source>Guiro, maracas, claves and cowbell</source>
         <translation>Güiro, maracas, claves și clopoțel de vacă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="72"/>
-        <location filename="../ui/data_names.py" line="154"/>
+        <location filename="../ui/data_names.py" line="74"/>
+        <location filename="../ui/data_names.py" line="156"/>
         <source>Orchestral timpani</source>
         <translation>Timpane orchestrale</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="73"/>
+        <location filename="../ui/data_names.py" line="75"/>
         <source>Xylophone</source>
         <translation>Xilofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="74"/>
-        <location filename="../ui/data_names.py" line="157"/>
+        <location filename="../ui/data_names.py" line="76"/>
+        <location filename="../ui/data_names.py" line="159"/>
         <source>Marimba</source>
         <translation>Marimba</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="75"/>
+        <location filename="../ui/data_names.py" line="77"/>
         <source>Vibraphone</source>
         <translation>Vibrafon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="76"/>
-        <location filename="../ui/data_names.py" line="156"/>
+        <location filename="../ui/data_names.py" line="78"/>
+        <location filename="../ui/data_names.py" line="158"/>
         <source>Glockenspiel</source>
         <translation>Glockenspiel</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="77"/>
+        <location filename="../ui/data_names.py" line="79"/>
         <source>Soprano</source>
         <translation>Soprană</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="78"/>
+        <location filename="../ui/data_names.py" line="80"/>
         <source>Mezzo-soprano</source>
         <translation>Mezzosoprană</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="81"/>
         <source>Contralto</source>
         <translation>Contralto</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="80"/>
+        <location filename="../ui/data_names.py" line="82"/>
         <source>Tenor</source>
         <translation>Tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="83"/>
         <source>Baritone</source>
         <translation>Bariton</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="84"/>
         <source>Bass voice</source>
         <translation>Voce de bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="83"/>
+        <location filename="../ui/data_names.py" line="85"/>
         <source>Choir</source>
         <translation>Cor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="84"/>
-        <location filename="../ui/data_names.py" line="135"/>
+        <location filename="../ui/data_names.py" line="86"/>
+        <location filename="../ui/data_names.py" line="137"/>
         <source>Flute</source>
         <translation>Flaut</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="85"/>
+        <location filename="../ui/data_names.py" line="87"/>
         <source>Piccolo</source>
         <translation>Flautino</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="86"/>
+        <location filename="../ui/data_names.py" line="88"/>
         <source>Soprano recorder</source>
         <translation>Flaut drept soprană</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="87"/>
+        <location filename="../ui/data_names.py" line="89"/>
         <source>Sopranino recorder</source>
         <translation>Flaut dulce sopranino</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="90"/>
         <source>Alto recorder</source>
         <translation>Flaut dulce alto</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="89"/>
+        <location filename="../ui/data_names.py" line="91"/>
         <source>Tenor recorder</source>
         <translation>Flaut dulce tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="92"/>
         <source>Alto flute</source>
         <translation>Flaut alto</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="91"/>
+        <location filename="../ui/data_names.py" line="93"/>
         <source>Bass flute</source>
         <translation>Flaut bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="94"/>
         <source>Quena</source>
         <translation>Quena</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="93"/>
+        <location filename="../ui/data_names.py" line="95"/>
         <source>Clarinet in B flat</source>
         <translation>Clarinet în Si bemol</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="94"/>
+        <location filename="../ui/data_names.py" line="96"/>
         <source>Clarinet in A</source>
         <translation>Clarinet în La</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="95"/>
+        <location filename="../ui/data_names.py" line="97"/>
         <source>Clarinet in E flat</source>
         <translation>Clarinet în Mi bemol</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="96"/>
+        <location filename="../ui/data_names.py" line="98"/>
         <source>Bass clarinet</source>
         <translation>Clarinet bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="97"/>
-        <location filename="../ui/data_names.py" line="137"/>
+        <location filename="../ui/data_names.py" line="99"/>
+        <location filename="../ui/data_names.py" line="139"/>
         <source>Oboe</source>
         <translation>Oboi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="98"/>
+        <location filename="../ui/data_names.py" line="100"/>
         <source>English horn</source>
         <translation>Corn englez</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="99"/>
-        <location filename="../ui/data_names.py" line="138"/>
+        <location filename="../ui/data_names.py" line="101"/>
+        <location filename="../ui/data_names.py" line="140"/>
         <source>Bassoon</source>
         <translation>Fagot</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="102"/>
         <source>Contrabassoon</source>
         <translation>Contrafagot</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="101"/>
+        <location filename="../ui/data_names.py" line="103"/>
         <source>Soprano saxophone</source>
         <translation>Saxofon soprană</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="102"/>
+        <location filename="../ui/data_names.py" line="104"/>
         <source>Alto saxophone</source>
         <translation>Saxofon alto</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="103"/>
+        <location filename="../ui/data_names.py" line="105"/>
         <source>Tenor saxophone</source>
         <translation>Saxofon tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="104"/>
+        <location filename="../ui/data_names.py" line="106"/>
         <source>Baritone saxophone</source>
         <translation>Saxofon bariton</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="109"/>
+        <location filename="../ui/data_names.py" line="111"/>
         <source>Strings</source>
         <translation>Coarde</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="110"/>
+        <location filename="../ui/data_names.py" line="112"/>
         <source>Bowed strings</source>
         <translation>Coarde frecate</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="117"/>
         <source>Guitars</source>
         <translation>Chitare</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="116"/>
+        <location filename="../ui/data_names.py" line="118"/>
         <source>Acoustic guitar</source>
         <translation>Chitară acustică</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="117"/>
+        <location filename="../ui/data_names.py" line="119"/>
         <source>Electric guitar</source>
         <translation>Chitară electrică</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="118"/>
+        <location filename="../ui/data_names.py" line="120"/>
         <source>Dobro</source>
         <translation>Dobro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="120"/>
+        <location filename="../ui/data_names.py" line="122"/>
         <source>Banjo</source>
         <translation>Banjo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="122"/>
+        <location filename="../ui/data_names.py" line="124"/>
         <source>Sitar</source>
         <translation>Sitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="124"/>
+        <location filename="../ui/data_names.py" line="126"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="125"/>
+        <location filename="../ui/data_names.py" line="127"/>
         <source>Keyboards</source>
         <translation>Claviaturi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="127"/>
+        <location filename="../ui/data_names.py" line="129"/>
         <source>Digital piano</source>
         <translation>Pian digital</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="131"/>
+        <location filename="../ui/data_names.py" line="133"/>
         <source>Accordion or bandoneon</source>
         <translation>Acordeon sau bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="132"/>
+        <location filename="../ui/data_names.py" line="134"/>
         <source>Harmonica</source>
         <translation>Muzicuță</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="133"/>
+        <location filename="../ui/data_names.py" line="135"/>
         <source>Winds</source>
         <translation>Suflători</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="134"/>
+        <location filename="../ui/data_names.py" line="136"/>
         <source>Woodwinds</source>
         <translation>Suflători de lemn</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="136"/>
+        <location filename="../ui/data_names.py" line="138"/>
         <source>Clarinet</source>
         <translation>Clarinet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="139"/>
+        <location filename="../ui/data_names.py" line="141"/>
         <source>Saxophone</source>
         <translation>Saxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="140"/>
+        <location filename="../ui/data_names.py" line="142"/>
         <source>Brass</source>
         <translation>Alămuri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="141"/>
+        <location filename="../ui/data_names.py" line="143"/>
         <source>Trumpet</source>
         <translation>Trompetă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="142"/>
+        <location filename="../ui/data_names.py" line="144"/>
         <source>Trombone</source>
         <translation>Trombon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="143"/>
+        <location filename="../ui/data_names.py" line="145"/>
         <source>French horn</source>
         <translation>Corn francez</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="145"/>
+        <location filename="../ui/data_names.py" line="147"/>
         <source>Drums</source>
         <translation>Baterie</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="146"/>
+        <location filename="../ui/data_names.py" line="148"/>
         <source>Kick</source>
         <translation>Toba mare</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="147"/>
+        <location filename="../ui/data_names.py" line="149"/>
         <source>Snare</source>
         <translation>Toba mică</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="148"/>
+        <location filename="../ui/data_names.py" line="150"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="149"/>
+        <location filename="../ui/data_names.py" line="151"/>
         <source>Toms</source>
         <translation>Tomuri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="150"/>
+        <location filename="../ui/data_names.py" line="152"/>
         <source>Percussion</source>
         <translation>Percuție</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="152"/>
+        <location filename="../ui/data_names.py" line="154"/>
         <source>Tambourine</source>
         <translation>Tamburină</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="153"/>
+        <location filename="../ui/data_names.py" line="155"/>
         <source>Triangle</source>
         <translation>Triunghi</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="155"/>
+        <location filename="../ui/data_names.py" line="157"/>
         <source>Bells</source>
         <translation>Clopoței</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="158"/>
+        <location filename="../ui/data_names.py" line="160"/>
         <source>Wind chimes</source>
         <translation>Clopoței de vânt</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="159"/>
+        <location filename="../ui/data_names.py" line="161"/>
         <source>Vocals</source>
         <translation>Voci</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="160"/>
+        <location filename="../ui/data_names.py" line="162"/>
         <source>Lead vocal</source>
         <translation>Voce principală</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="161"/>
+        <location filename="../ui/data_names.py" line="163"/>
         <source>Backing vocals</source>
         <translation>Voci de acompaniament</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="166"/>
+        <location filename="../ui/data_names.py" line="168"/>
         <source>Standard</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="167"/>
+        <location filename="../ui/data_names.py" line="169"/>
         <source>Drop D</source>
         <translation>Drop D</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="168"/>
+        <location filename="../ui/data_names.py" line="170"/>
         <source>Linear</source>
         <translation>Liniar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="169"/>
+        <location filename="../ui/data_names.py" line="171"/>
         <source>Fifths</source>
         <translation>Cvinte</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="170"/>
+        <location filename="../ui/data_names.py" line="172"/>
         <source>Re-entrant</source>
         <translation>Re-entrant</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="175"/>
+        <location filename="../ui/data_names.py" line="177"/>
         <source>Accordion or bandoneon (doubtful)</source>
         <translation>Acordeon sau bandoneon (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="176"/>
+        <location filename="../ui/data_names.py" line="178"/>
         <source>Bass or double bass (doubtful)</source>
         <translation>Bas sau contrabas (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="177"/>
+        <location filename="../ui/data_names.py" line="179"/>
         <source>Harpsichord (doubtful)</source>
         <translation>Clavecin (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="178"/>
+        <location filename="../ui/data_names.py" line="180"/>
         <source>Viola or violin (doubtful)</source>
         <translation>Violă sau vioară (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="179"/>
+        <location filename="../ui/data_names.py" line="181"/>
         <source>Oboe or English horn (doubtful)</source>
         <translation>Oboi sau corn englez (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="180"/>
+        <location filename="../ui/data_names.py" line="182"/>
         <source>Harmonica or melodica (doubtful)</source>
         <translation>Muzicuță sau melodică (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="183"/>
+        <location filename="../ui/data_names.py" line="185"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
         <translation>Este un bandoneon, un acordeon sau o concertină? Sună la fel cu vocile de bandoneon.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="185"/>
+        <location filename="../ui/data_names.py" line="187"/>
         <source>Is it an electric bass or a double bass?</source>
         <translation>Este o chitară bas electrică sau un contrabas?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="186"/>
+        <location filename="../ui/data_names.py" line="188"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
         <translation>Este un clavecin sau o claviatură cu sunet ciupit (pian, chitară sau harpă)?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="188"/>
+        <location filename="../ui/data_names.py" line="190"/>
         <source>Is it a viola or a violin playing low?</source>
         <translation>Este o violă sau o vioară care cântă grav?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="189"/>
+        <location filename="../ui/data_names.py" line="191"/>
         <source>Is it an oboe or an English horn?</source>
         <translation>Este un oboi sau un corn englez?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="190"/>
+        <location filename="../ui/data_names.py" line="192"/>
         <source>Is it a harmonica or a melodica?</source>
         <translation>Este o muzicuță sau o melodică?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="193"/>
+        <location filename="../ui/data_names.py" line="195"/>
         <source>{name} (doubtful)</source>
         <translation>{name} (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="196"/>
+        <location filename="../ui/data_names.py" line="198"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>Modelul nu poate deosebi {name} de alte instrumente. Care dintre ele este?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="198"/>
+        <location filename="../ui/data_names.py" line="200"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>Același sunet a fost detectat de capetele altor familii: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="202"/>
+        <location filename="../ui/data_names.py" line="204"/>
         <source>Concertina</source>
         <translation>Concertină</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="205"/>
+        <location filename="../ui/data_names.py" line="207"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>Baterie sau percuție (nesigur)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="206"/>
+        <location filename="../ui/data_names.py" line="208"/>
         <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
         <translation>Pista de baterie este o baterie sau percuție orchestrală (timpane, toba mare, talere)? Bateria se împarte în piesele ei; percuția rămâne întreagă.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="268"/>
         <source>Separated piano</source>
         <translation>Pian separat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
-        <source>Audio</source>
-        <translation>Audio</translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>Score (notation)</source>
         <translation>Partitură (notație)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>Score (OMR)</source>
         <translation>Partitură (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>MIDI file</source>
         <translation>Fișier MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="314"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>E with the right little finger</source>
         <translation>E cu degetul mic drept</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="315"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <source>F with the left little finger</source>
         <translation>F cu degetul mic stâng</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="316"/>
+        <location filename="../ui/data_names.py" line="345"/>
         <source>Forked Eb</source>
         <translation>Eb în furcă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="317"/>
+        <location filename="../ui/data_names.py" line="346"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb de gât cu clape laterale</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="318"/>
+        <location filename="../ui/data_names.py" line="347"/>
         <source>Bb one and one</source>
         <translation>Bb unu și unu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="319"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <source>Lever Bb</source>
         <translation>Bb cu pârghie</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="320"/>
+        <location filename="../ui/data_names.py" line="349"/>
         <source>Left Eb</source>
         <translation>Eb stâng</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="321"/>
+        <location filename="../ui/data_names.py" line="350"/>
         <source>Forked F</source>
         <translation>F în furcă</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="322"/>
+        <location filename="../ui/data_names.py" line="351"/>
         <source>Left F</source>
         <translation>F stâng</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="323"/>
+        <location filename="../ui/data_names.py" line="352"/>
         <source>Side Bb</source>
         <translation>Bb lateral</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="324"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>Side C</source>
         <translation>C lateral</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="325"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>Clapa de Eb grav se apasă cu degetul mare drept sau cu un deget mic, în funcție de model.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="327"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>Ce clape grave ale degetului mare stâng se țin împreună depinde de fagot.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="328"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>Cu ce deget se apasă clapa de C# rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="329"/>
+        <location filename="../ui/data_names.py" line="358"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Cu ce deget se apasă clapa de Eb rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="330"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>Clapa și degetele rămân de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="360"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>Mâna stângă deschisă și dreapta acoperită, de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="361"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>Clapa de A acut se apasă la atac; de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="362"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>Dacă se adaugă o clapă la atac rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="363"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>Clapa de la atac rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="364"/>
         <source>Still to be confirmed.</source>
         <translation>De confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="365"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>Nu toate clarinetele Boehm au clapa F/C pentru degetul mic stâng.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="366"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>În furcă cu degetul mijlociu drept; unele tabele dau o clapă laterală.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="367"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>Clapa C#/G# își schimbă locul în funcție de model.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="368"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>Ce clape laterale se adaugă depinde de școală.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="369"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>Unele tabele dau altă combinație pentru mâna stângă.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="370"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>Degetul mic merge la C grav sau la C#, în funcție de flaut.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="371"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>Digitație din extremitatea acută, de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="372"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F în furcă: cu clapă de rezonanță de F nu mai e nevoie de Eb drept.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="373"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F stâng: ce degete ale mâinii drepte coboară rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="345"/>
+        <location filename="../ui/data_names.py" line="374"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>Dacă se ia cu inelarul drept sau cu mijlociul drept rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="347"/>
+        <location filename="../ui/data_names.py" line="376"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>Unele oboaie au clapă proprie de Bb; digitația obișnuită rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="348"/>
+        <location filename="../ui/data_names.py" line="377"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>Ce degete ale mâinii stângi coboară rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="378"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>De confirmat; mai multe oboaie adaugă clape de rezonanță.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="379"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 la piccolo: fără picior de C, degetul mic rămâne pe Eb; digitațiile acute diferă între modele.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="381"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>Se face și în furcă (degetul mare, mijlociul și inelarul stâng).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="382"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>Mulți cântăreți la quena folosesc digitația de G4 suflând mai tare.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="354"/>
+        <location filename="../ui/data_names.py" line="383"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>Registru acut (a patra armonică a lui G4), de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>Registru acut (a patra armonică a lui G#4), de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="356"/>
+        <location filename="../ui/data_names.py" line="385"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>Registru acut (a patra armonică a lui A4), de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="357"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>Unele tabele adaugă arătătorul și mijlociul drept pentru acordaj.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="358"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>Dacă se adaugă degetul mic drept rămâne de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="359"/>
+        <location filename="../ui/data_names.py" line="388"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>Digitație acută în furcă, de confirmat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="360"/>
+        <location filename="../ui/data_names.py" line="389"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>Unele modele cer și E lateral; multe soprane nu au clapă de F# acut.</translation>
     </message>
@@ -2412,32 +2417,32 @@
 <context>
     <name>DiscardedRow</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="91"/>
+        <location filename="../mixer/curation_widgets.py" line="225"/>
         <source>Recover</source>
         <translation>Recuperează</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="112"/>
+        <location filename="../mixer/curation_widgets.py" line="246"/>
         <source>You removed it: it sounds inside Other</source>
         <translation>Ai eliminat-o: sună în Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="113"/>
+        <location filename="../mixer/curation_widgets.py" line="247"/>
         <source>{kind}, {level} dB</source>
         <translation>{kind}, {level} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="118"/>
+        <location filename="../mixer/curation_widgets.py" line="252"/>
         <source>Bring it back as a track of the mixer</source>
         <translation>Adu-o înapoi ca pistă a mixerului</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="120"/>
+        <location filename="../mixer/curation_widgets.py" line="254"/>
         <source>Bring it back as a track of its own inside Other</source>
         <translation>Adu-o înapoi ca pistă proprie în Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="121"/>
+        <location filename="../mixer/curation_widgets.py" line="255"/>
         <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
         <translation>Audio-ul ei nu a fost păstrat (cu mai mult de 30 dB sub Altele): nu poate fi recuperat</translation>
     </message>
@@ -2521,44 +2526,44 @@
 <context>
     <name>DrumViewer</name>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="87"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="89"/>
         <source>Crash</source>
         <translation>Crash</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="88"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="90"/>
         <source>Ride</source>
         <translation>Ride</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="89"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="91"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="90"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="92"/>
         <source>Toms</source>
         <translation>Tomuri</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="91"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="93"/>
         <source>Snare</source>
         <translation>Toba mică</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="92"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="94"/>
         <source>Kick</source>
         <translation>Toba mare</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="99"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="101"/>
         <source>&amp;</source>
         <comment>the off-beat eighth when counting 1 &amp; 2 &amp;</comment>
         <translation>&amp;</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="468"/>
-        <location filename="../viewers/drums/drum_viewer.py" line="503"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="455"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="490"/>
         <source>Drums</source>
         <translation>Baterie</translation>
     </message>
@@ -2566,22 +2571,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="178"/>
+        <location filename="../library/work_dialogs.py" line="221"/>
         <source>Edit work</source>
         <translation>Editează lucrarea</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="181"/>
+        <location filename="../library/work_dialogs.py" line="224"/>
         <source>Unknown</source>
         <translation>Necunoscut</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="184"/>
+        <location filename="../library/work_dialogs.py" line="227"/>
         <source>Title</source>
         <translation>Titlu</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="228"/>
         <source>Artist</source>
         <translation>Artist</translation>
     </message>
@@ -2589,182 +2594,182 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="101"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="103"/>
         <source>AI engine</source>
         <translation>Motor AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="112"/>
         <source>Looking at your computer...</source>
         <translation>Se examinează calculatorul tău...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="138"/>
         <source>Later</source>
         <translation>Mai târziu</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="137"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Oprește descărcarea: se reia la următoarea pornire a Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="139"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
         <source>Hide</source>
         <translation>Ascunde</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Continuă descărcarea în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="142"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="144"/>
         <source>Try again</source>
         <translation>Încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="145"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="230"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="233"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio descarcă ce mai lipsește ca prima ta melodie să înceapă imediat: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="233"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="236"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio descarcă motorul AI pentru procesor: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="236"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="239"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Am găsit {gpu}. Zapada Studio descarcă motorul AI: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Nu există suficient spațiu liber pe disc: sunt necesare {needed}, sunt libere {free}. Eliberează puțin spațiu și pornește din nou Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Nu s-a putut pregăti descărcarea motorului AI: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="259"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="262"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>driverul este prea vechi; actualizează-l ca să folosești placa</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="260"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
         <source>it is too old for PyTorch</source>
         <translation>este prea veche pentru PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="261"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="264"/>
         <source>your user is not in the render group</source>
         <translation>utilizatorul tău nu face parte din grupul render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="262"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch nu are motor pentru această familie AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="263"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="266"/>
         <source>it did not answer the test</source>
         <translation>nu a răspuns la test</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="265"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines run on the processor: they work the same, only slower.</source>
         <translation>Nu am putut folosi placa ta video {gpu} ({reason}). Motoarele rulează pe procesor: funcționează la fel, doar mai lent.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>Install the AI engine</source>
         <translation>Instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>Download the missing models</source>
         <translation>Descarcă modelele lipsă</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="331"/>
         <source>The AI engine is ready.</source>
         <translation>Motorul AI este gata.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="332"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="335"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Nu s-au putut descărca și vor fi încercate din nou la următoarea pornire a Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="336"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="339"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Motorul AI nu a putut fi instalat: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="339"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="342"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Jurnalul acestei încercări este salvat în {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="118"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Motoarele vor rula pe procesor, care este mult mai lent decât o placă video: separarea unei melodii poate dura multe minute.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="123"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="125"/>
         <source>Use Fast separation quality</source>
         <translation>Folosește calitatea de separare Rapidă</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="124"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="126"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Separă cu o singură trecere pe model: mult mai rapid, ceva mai puțin atent. Poți schimba în Setări.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="370"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="373"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Calitatea separării este acum Rapidă. Poți schimba în Setări.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="176"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="179"/>
         <source>Advanced</source>
         <translation>Avansat</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Alege unde merg proiectele tale și fișierele temporare</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="186"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Projects folder</source>
         <translation>Dosarul proiectelor</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="191"/>
         <source>Temporary files folder</source>
         <translation>Dosarul fișierelor temporare</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="204"/>
         <source>Choose...</source>
         <translation>Alege...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="212"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="215"/>
         <source>Choose the projects folder</source>
         <translation>Alege dosarul proiectelor</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="219"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="222"/>
         <source>Choose the temporary files folder</source>
         <translation>Alege dosarul fișierelor temporare</translation>
     </message>
@@ -3002,402 +3007,377 @@
         <translation>Separarea instrumentelor are nevoie de un GPU care raportează memoria sa liberă, iar niciunul nu este disponibil (sau procesorul este setat doar pe CPU)</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="92"/>
+        <location filename="../tasks/error_messages.py" line="96"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
         <translation>Transcrierea versurilor are nevoie de un GPU care raportează memoria sa liberă, iar niciunul nu este disponibil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="99"/>
+        <location filename="../tasks/error_messages.py" line="103"/>
         <source>The lyrics language set in the work is not a valid language code</source>
         <translation>Limba versurilor setată în lucrare nu este un cod de limbă valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="101"/>
+        <location filename="../tasks/error_messages.py" line="105"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
         <translation>Lipsește pista vocii principale, deci nu există versuri de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="103"/>
+        <location filename="../tasks/error_messages.py" line="107"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
         <translation>Pista vocii principale este mută, deci nu există versuri de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="106"/>
+        <location filename="../tasks/error_messages.py" line="110"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
         <translation>Nu s-a putut descărca de la {url} modelul care sincronizează cuvintele versurilor: verifică conexiunea la internet și încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="109"/>
+        <location filename="../tasks/error_messages.py" line="113"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
         <translation>Fișierul de model {path} nu este cel oficial (suma sa de control nu se potrivește cu modelul de la {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="112"/>
+        <location filename="../tasks/error_messages.py" line="116"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Versurile din {path} au fost corectate manual și nu sunt înlocuite decât dacă ceri asta</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="115"/>
+        <location filename="../tasks/error_messages.py" line="119"/>
         <source>Could not read the chords from the audio</source>
         <translation>Nu s-au putut citi acordurile din audio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="116"/>
-        <source>Could not read the chords file {path}</source>
-        <translation>Nu s-a putut citi fișierul de acorduri {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="117"/>
+        <location filename="../tasks/error_messages.py" line="121"/>
         <source>Could not find the song sections</source>
         <translation>Nu s-au putut găsi secțiunile melodiei</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="118"/>
-        <source>Could not read the song sections file {path}</source>
-        <translation>Nu s-a putut citi fișierul cu secțiunile melodiei {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="119"/>
+        <location filename="../tasks/error_messages.py" line="123"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Secțiunile melodiei din {path} au fost corectate manual și nu sunt înlocuite decât dacă ceri asta</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="122"/>
+        <location filename="../tasks/error_messages.py" line="126"/>
         <source>Could not read the lyrics file {path}</source>
         <translation>Nu s-a putut citi fișierul de versuri {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="123"/>
+        <location filename="../tasks/error_messages.py" line="127"/>
         <source>The lyrics text has no lines</source>
         <translation>Textul versurilor nu are rânduri</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="124"/>
+        <location filename="../tasks/error_messages.py" line="128"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
         <translation>Nu s-a putut citi fișierul de versuri {path}: trebuie să fie un fișier text sau .lrc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
+        <location filename="../tasks/error_messages.py" line="130"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
         <translation>Versurile alese lipsesc sau sunt deteriorate ({path}): alege-le din nou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="129"/>
+        <location filename="../tasks/error_messages.py" line="133"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
         <translation>Nu s-a putut ajunge la LRCLIB la {url}: verifică conexiunea la internet și încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="132"/>
+        <location filename="../tasks/error_messages.py" line="136"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
         <translation>LRCLIB a răspuns ceva ce nu este o listă de versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="133"/>
+        <location filename="../tasks/error_messages.py" line="137"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
         <translation>Versurile fără timpi nu pot fi plasate în această limbă ({language}): folosește un fișier .lrc cu timpi sau alege o limbă care are un model de sincronizare</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="137"/>
+        <location filename="../tasks/error_messages.py" line="141"/>
         <source>Pick the language of the lyrics before using your own text</source>
         <translation>Alege limba versurilor înainte de a folosi propriul text</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="139"/>
+        <location filename="../tasks/error_messages.py" line="143"/>
         <source>Could not read the pitch of the voice in {path}</source>
         <translation>Nu s-a putut citi înălțimea vocii din {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="140"/>
+        <location filename="../tasks/error_messages.py" line="144"/>
         <source>The separation did not produce all the instrument tracks</source>
         <translation>Separarea nu a produs toate pistele de instrumente</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="141"/>
+        <location filename="../tasks/error_messages.py" line="145"/>
         <source>An extra separation source is not written as track=file</source>
         <translation>O sursă de separare suplimentară nu este scrisă ca pistă=fișier</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="142"/>
+        <location filename="../tasks/error_messages.py" line="146"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
         <translation>Lipsește fișierul de model {path} (origine oficială: {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="143"/>
+        <location filename="../tasks/error_messages.py" line="147"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
         <translation>Fișierul de model {path} nu este cel oficial (suma sa de control nu se potrivește cu cea publicată la {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="146"/>
+        <location filename="../tasks/error_messages.py" line="150"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
         <translation>Nu s-a putut descărca fișierul de model {name} de la {url}: verifică conexiunea la internet și încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="149"/>
+        <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
         <translation>Nu s-a putut salva fișierul de model {name} în {path}: verifică dacă discul are spațiu liber și se poate scrie pe el</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="152"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nu există suficient spațiu pe disc în {path} pentru modele: sunt necesari {needed_mb} MB, sunt liberi {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="155"/>
-        <source>Could not read the separated instrument tracks: {path}</source>
-        <translation>Nu s-au putut citi pistele de instrumente separate: {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="156"/>
+        <location filename="../tasks/error_messages.py" line="160"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>Nu s-a putut citi pista de instrument {path}: se redă audio-ul original</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="158"/>
+        <location filename="../tasks/error_messages.py" line="162"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>Pista de instrument {path} are o rată de eșantionare diferită de celelalte: se redă audio-ul original</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="163"/>
+        <location filename="../tasks/error_messages.py" line="167"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>Nu s-a putut deschide ieșirea audio pentru mixul pistelor: se redă audio-ul original</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="165"/>
+        <location filename="../tasks/error_messages.py" line="169"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>Mixerul pistelor s-a oprit neașteptat: se redă audio-ul original</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="167"/>
+        <location filename="../tasks/error_messages.py" line="171"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>Mixul salvat al pistelor acestei lucrări este invalid: se pornește de la mixul implicit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="169"/>
+        <location filename="../tasks/error_messages.py" line="173"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>Nu s-a putut salva mixul optimizat în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>This work has no audio to put in the video</source>
         <translation>Această lucrare nu are audio de pus în videoclip</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>Această lucrare nu are videoclip original de arătat deasupra vizualizatoarelor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>Intervalul de la {start} s la {end} s nu este în interiorul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="174"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>Alege cel puțin un vizualizator sau videoclipul original pentru videoclip</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>There is no viewer called {viewer}</source>
         <translation>Nu există niciun vizualizator numit {viewer}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Vizualizatorul {viewer} nu poate arăta partida {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no part {part}</source>
         <translation>Această lucrare nu are partida {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>Encoderul video ({encoder}) a eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>Drawing the video frames failed</source>
         <translation>Desenarea cadrelor video a eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="189"/>
         <source>Could not save the video in {path}</source>
         <translation>Nu s-a putut salva videoclipul în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="182"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Alege mixul sau cel puțin o pistă de exportat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>This work has no track {track}</source>
         <translation>Această lucrare nu are pista {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>The audio format {format} is not supported</source>
         <translation>Formatul audio {format} nu este acceptat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>Could not save the audio in {path}</source>
         <translation>Nu s-a putut salva audio în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
-        <source>Could not read the instruments found in Other ({path}): showing the separated tracks only</source>
-        <translation>Nu s-au putut citi instrumentele găsite în Altele ({path}): se arată doar pistele separate</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="188"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Tempoul trebuie să fie între {minimum} și {maximum} bătăi pe minut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="190"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>Partitura nu are încă fișier MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>Could not read the score {name}</source>
         <translation>Nu s-a putut citi partitura {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>The score {name} has no piano notes</source>
         <translation>Partitura {name} nu are note de pian</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Formatul de partitură {suffix} nu este acceptat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Importul partiturii a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not draw the score {name}</source>
         <translation>Nu s-a putut desena partitura {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Nu s-a putut face miniatura partiturii {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Nu s-a putut codifica dala de imagine {tile}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Această lucrare nu are audio pentru pista {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
-        <source>The notes file {path} has an unsupported version ({version})</source>
-        <translation>Fișierul de note {path} are o versiune neacceptată ({version})</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Fișierul de mâini {path} are o versiune neacceptată ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>Could not read the hands file {path}</source>
         <translation>Nu s-a putut citi fișierul de mâini {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>Timpii forți din {path} nu sunt o listă</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>The tempo map times do not increase</source>
         <translation>Timpii hărții de tempo nu cresc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Sunt prea puțini timpi forți pentru a construi o hartă de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>The beats file is missing</source>
         <translation>Lipsește fișierul cu bătăi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>There are too few beats to build the grid</source>
         <translation>Sunt prea puține bătăi pentru a construi grila</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The downbeats are missing</source>
         <translation>Lipsesc timpii forți</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Nu există note pentru a măsura tempoul</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>Could not read the beats file {path}</source>
         <translation>Fișierul de puls {path} nu a putut fi citit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Această lucrare nu are sunet în care să se caute pulsul: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Nu s-a găsit niciun puls în sunetul acestei lucrări</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Could not read the notes {path}</source>
         <translation>Nu s-au putut citi notele {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>No notes file was found in {directory}</source>
         <translation>Nu s-a găsit niciun fișier de note în {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>The notes of {source} are empty</source>
         <translation>Notele din {source} sunt goale</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Notele cad în afara intervalului hărții de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore nu este instalat ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>The file {path} is not valid</source>
         <translation>Fișierul {path} nu este valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="128"/>
+        <location filename="../tasks/error_messages.py" line="132"/>
         <source>LRCLIB asked to wait: try again in {seconds} s</source>
         <translation>LRCLIB a cerut să aștepți: încearcă din nou peste {seconds} s</translation>
     </message>
@@ -3437,357 +3417,427 @@
         <translation>GPU-ul a rămas fără memorie: închide programele care îl folosesc (browsere, jocuri, editoare video) și apasă Reîncearcă, sau rulează acest pas pe CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="95"/>
+        <location filename="../tasks/error_messages.py" line="92"/>
+        <source>The computer ran out of memory (RAM), also after waiting for free memory and trying again: close the programs that use a lot of it (browsers, video editors) and press Retry</source>
+        <translation>Calculatorul a rămas fără memorie (RAM), chiar și după ce a așteptat memorie liberă și a reîncercat: închide programele care folosesc multă (browsere, editoare video) și apasă Reîncearcă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="99"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU</source>
         <translation>GPU-ul are {free_mb} MB liberi, iar transcrierea versurilor necesită {needed_mb} MB, chiar și în cel mai economic mod: închide celelalte programe care îl folosesc sau rulează acest pas pe CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="161"/>
+        <location filename="../tasks/error_messages.py" line="120"/>
+        <source>Could not read the chords of this work</source>
+        <translation>Nu s-au putut citi acordurile acestei lucrări</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="122"/>
+        <source>Could not read the song sections of this work</source>
+        <translation>Nu s-au putut citi secțiunile melodiei acestei lucrări</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="159"/>
+        <source>Could not read the separated instrument tracks</source>
+        <translation>Nu s-au putut citi pistele de instrumente separate</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The pitch and tempo engine is not available: playing the original audio instead</source>
         <translation>Motorul de înălțime și tempo nu este disponibil: se redă sunetul original</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
+        <source>In portrait the viewers go at the top or the bottom of the video</source>
+        <translation>În mod portret, vizualizatoarele merg sus sau jos pe video</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="186"/>
+        <source>No {format} video encoder works on this computer, neither on the graphics card nor in software</source>
+        <translation>Niciun codificator video {format} nu funcționează pe acest calculator, nici pe placa video, nici prin software</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="194"/>
+        <source>Could not read the instruments found in Other: showing the separated tracks only</source>
+        <translation>Nu s-au putut citi instrumentele găsite în Altele: se afișează doar pistele separate</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="196"/>
+        <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
+        <translation>O parte din această lucrare a fost făcută de o versiune mai veche a aplicației: reprocesează lucrarea pentru a o actualiza</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="208"/>
+        <source>Could not compute the spectrogram of {tracks}</source>
+        <translation>Nu s-a putut calcula spectrograma pentru {tracks}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore nu a terminat în {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris nu este instalat ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} nu poate fi instalat pe {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Nu s-a putut despacheta programul descărcat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Nu s-a putut citi lista motoarelor AI {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Nu s-a putut instala motorul AI ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Motorul AI a fost instalat, dar nu funcționează pe acest calculator</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nu există suficient spațiu pe disc în {path} pentru motorul AI: sunt necesari {needed_mb} MB, sunt liberi {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Fișierul de vizualizare are o versiune neacceptată ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Fișierul de vizualizare are o valoare invalidă în {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The view file is not valid</source>
         <translation>Fișierul de vizualizare nu este valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Could not read {path}</source>
         <translation>Nu s-a putut citi {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Could not save {path}</source>
         <translation>Nu s-a putut salva {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Fișierul de marcaje are o versiune neacceptată ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>Could not read the markers in {path}</source>
         <translation>Nu s-au putut citi marcajele din {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>Could not save the markers in {path}</source>
         <translation>Nu s-au putut salva marcajele în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Nu s-a putut citi sincronizarea partiturii din {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Nu s-a putut salva sincronizarea partiturii în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Fișierul de adnotări are o versiune neacceptată ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Nu s-au putut citi adnotările din {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Nu s-au putut salva adnotările în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Lucrarea nu are încă note de exportat: transcrie mai întâi o partidă</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not read the notes in {path}</source>
         <translation>Nu s-au putut citi notele din {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
+        <source>The work has no score to export yet</source>
+        <translation>Lucrarea nu are încă o partitură de exportat</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="260"/>
+        <source>The score has no PDF yet</source>
+        <translation>Partitura nu are încă un PDF</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="261"/>
+        <source>The score has no part for the track {track}: it may be muted or have no notes</source>
+        <translation>Partitura nu are o partidă pentru pista {track}: poate fi pusă pe mut sau fără note</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="263"/>
+        <source>Could not read the parts of the score in {path}</source>
+        <translation>Nu s-au putut citi partidele partiturii din {path}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not write the file {path}</source>
         <translation>Nu s-a putut scrie fișierul {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} nu este un pachet Zapada valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Pachetul are o versiune neacceptată ({version}): actualizează Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Pachetul are o intrare nesigură ({entry}) și nu a fost deschis</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not create the work in {path}</source>
         <translation>Nu s-a putut crea lucrarea în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nu este destul spațiu pe disc în {path} pentru a importa pachetul: sunt necesari {needed_mb} MB, liberi {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Pachetul are prea multe fișiere ({count}) și nu a fost deschis</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not read the work file {path}</source>
         <translation>Nu s-a putut citi fișierul lucrării {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Nu s-a putut citi harta de tempo {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun nu a putut scrie fișierul MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Not run: a step it needs failed</source>
         <translation>Neexecutat: un pas de care are nevoie a eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not start {script}</source>
         <translation>Nu s-a putut porni {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Audio input is not available on this computer</source>
         <translation>Intrarea audio nu este disponibilă pe acest calculator</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>Could not open the microphone</source>
         <translation>Nu s-a putut deschide microfonul</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Microfonul nu a captat click-urile de calibrare: ridică volumul sau apropie-l</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Prea puține bătăi regulate: bate odată cu fiecare click și încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Bătăile au venit înainte de click sau mult după el: bate exact odată cu click-ul</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>Could not back up the previous results</source>
         <translation>Nu s-au putut salva copii de siguranță ale rezultatelor anterioare</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>The work has no audio to transcribe</source>
         <translation>Lucrarea nu are audio de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
+        <source>Separate the instruments first: each one is transcribed from its own track</source>
+        <translation>Separă mai întâi instrumentele: fiecare este transcris din propria pistă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Lucrarea nu are pista separată „{track}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Pista „{track}” este mută: nu este nimic de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>„{track}” este un rând al secțiunii sale: se transcrie când se transcrie secțiunea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Nu există instrumentul „{instrument}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Instrumentul „{instrument}” nu poate fi transcris din pista „{track}”</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bateria nu este încă separată în piesele ei: separă mai întâi vocea și bateria</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Transcrierea notelor a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Modelul de transcriere a notelor {path} este deteriorat sau nu este cel așteptat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
-        <source>Could not read the list of transcribed parts {path}</source>
-        <translation>Nu s-a putut citi lista partidelor transcrise {path}</translation>
+        <location filename="../tasks/error_messages.py" line="303"/>
+        <source>Could not read the list of transcribed parts</source>
+        <translation>Nu s-a putut citi lista partidelor transcrise</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
+        <source>Could not read the saved transcriptions of a part</source>
+        <translation>Nu s-au putut citi transcrierile salvate ale unei partide</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Motorul {engine} nu poate transcrie {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
-        <source>Could not read the saved transcriptions of a part {path}</source>
-        <translation>Nu s-au putut citi transcrierile salvate ale unei partide {path}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>The step ended with an unexpected error</source>
         <translation>Pasul s-a încheiat cu o eroare neașteptată</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Nu s-au putut citi informațiile videoclipului (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Nu s-a putut obține miniatura (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Căutarea YouTube a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Nu s-a putut inspecta fișierul (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Nu s-a putut construi videoclipul de editare (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Nu s-a putut extrage audio (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Nu s-au putut îmbina video și audio (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Nu s-a putut reambala videoclipul (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Descărcarea videoclipului a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Descărcarea audio a eșuat (cod de ieșire {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The audio has decoding errors</source>
         <translation>Audio-ul are erori de decodare</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>The video has decoding errors</source>
         <translation>Videoclipul are erori de decodare</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="329"/>
         <source>The step failed</source>
         <translation>Pasul a eșuat</translation>
     </message>
@@ -3795,150 +3845,300 @@
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="143"/>
+        <location filename="../dialogs/export_dialog.py" line="177"/>
         <source>The part this viewer shows</source>
         <translation>Partida pe care o arată acest vizualizator</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="161"/>
+        <location filename="../dialogs/export_dialog.py" line="195"/>
         <source>None</source>
         <translation>Niciuna</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="180"/>
-        <location filename="../dialogs/export_dialog.py" line="183"/>
+        <location filename="../dialogs/export_dialog.py" line="218"/>
+        <location filename="../dialogs/export_dialog.py" line="221"/>
         <source>Export video</source>
         <translation>Exportă videoclip</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="185"/>
-        <location filename="../dialogs/export_dialog.py" line="275"/>
+        <location filename="../dialogs/export_dialog.py" line="223"/>
+        <location filename="../dialogs/export_dialog.py" line="427"/>
         <source>Landscape</source>
         <translation>Orizontal</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="186"/>
+        <location filename="../dialogs/export_dialog.py" line="224"/>
         <source>1920 x 1080, for screens and video sites</source>
         <translation>1920 x 1080, pentru ecrane și site-uri video</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="188"/>
+        <location filename="../dialogs/export_dialog.py" line="226"/>
         <source>Portrait</source>
         <translation>Vertical</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="189"/>
+        <location filename="../dialogs/export_dialog.py" line="227"/>
         <source>1080 x 1920, for phones</source>
         <translation>1080 x 1920, pentru telefoane</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="192"/>
+        <location filename="../dialogs/export_dialog.py" line="230"/>
         <source>{fps} fps</source>
         <translation>{fps} fps</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="196"/>
-        <source>Show the original video above the viewers</source>
-        <translation>Arată videoclipul original deasupra vizualizatoarelor</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="199"/>
+        <location filename="../dialogs/export_dialog.py" line="463"/>
         <source>This work has no video</source>
         <translation>Această lucrare nu are videoclip</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="202"/>
-        <location filename="../dialogs/export_dialog.py" line="283"/>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="444"/>
         <source>Whole work</source>
         <translation>Toată lucrarea</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="203"/>
+        <location filename="../dialogs/export_dialog.py" line="232"/>
+        <location filename="../dialogs/export_dialog.py" line="433"/>
+        <source>Over the video</source>
+        <translation>Peste video</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="233"/>
+        <source>The viewers in a band over the original video</source>
+        <translation>Vizualizatoarele într-o bandă peste videoul original</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="236"/>
+        <location filename="../dialogs/export_dialog.py" line="434"/>
+        <source>Viewers only</source>
+        <translation>Doar vizualizatoare</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="237"/>
+        <source>The viewers fill the image</source>
+        <translation>Vizualizatoarele umplu imaginea</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="238"/>
+        <source>Video only</source>
+        <translation>Doar video</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="239"/>
+        <source>The original video with the sound of the mix</source>
+        <translation>Videoul original cu sunetul mixului</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="245"/>
+        <location filename="../dialogs/export_dialog.py" line="436"/>
+        <source>Bottom</source>
+        <translation>Jos</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="246"/>
+        <source>Top</source>
+        <translation>Sus</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="247"/>
+        <source>Left</source>
+        <translation>Stânga</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="248"/>
+        <source>Right</source>
+        <translation>Dreapta</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="252"/>
+        <source>Small</source>
+        <translation>Mică</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="253"/>
+        <location filename="../dialogs/export_dialog.py" line="438"/>
+        <source>Medium</source>
+        <translation>Medie</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="254"/>
+        <source>Large</source>
+        <translation>Mare</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="256"/>
+        <source>How much of the video the viewers cover</source>
+        <translation>Cât din video acoperă vizualizatoarele</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="281"/>
+        <source>Viewer</source>
+        <translation>Vizualizator</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="281"/>
+        <source>Part</source>
+        <translation>Partidă</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="289"/>
+        <location filename="../dialogs/export_dialog.py" line="440"/>
+        <source>Compatible (H.264)</source>
+        <translation>Compatibil (H.264)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="290"/>
+        <source>Plays on every phone, computer and video site</source>
+        <translation>Rulează pe orice telefon, calculator și site de video</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <source>Light (AV1)</source>
+        <translation>Ușor (AV1)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="292"/>
+        <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
+        <translation>Un fișier mai mic cu aceeași calitate; unele telefoane și editoare mai vechi nu îl pot reda</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="295"/>
+        <source>Add the Zapada Studio logo in a corner</source>
+        <translation>Adaugă sigla Zapada Studio într-un colț</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="300"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>Marchează o buclă (L) ca să exporți doar acea parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="212"/>
+        <location filename="../dialogs/export_dialog.py" line="309"/>
         <source>Choose...</source>
         <translation>Alege...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="226"/>
+        <location filename="../dialogs/export_dialog.py" line="323"/>
         <source>Orientation</source>
         <translation>Orientare</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="227"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Frame rate</source>
         <translation>Rata de cadre</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="228"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <source>Layout</source>
+        <translation>Aspect</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="326"/>
+        <source>Viewers band</source>
+        <translation>Banda vizualizatoarelor</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Top viewer</source>
         <translation>Vizualizator de sus</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="229"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Bottom viewer</source>
         <translation>Vizualizator de jos</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="230"/>
-        <source>Video</source>
-        <translation>Video</translation>
+        <location filename="../dialogs/export_dialog.py" line="330"/>
+        <source>Format</source>
+        <translation>Format</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="231"/>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
+        <source>Watermark</source>
+        <translation>Filigran</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="442"/>
+        <source>on</source>
+        <translation>activat</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="452"/>
+        <source>The side of the video where the viewers go</source>
+        <translation>Partea videoului unde stau vizualizatoarele</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="453"/>
+        <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
+        <translation>În mod portret, o bandă laterală e prea îngustă pentru a fi citită: alege Jos sau Sus</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="457"/>
+        <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
+        <translation>Vizualizatoarele nu ar putea fi citite într-o bandă mai mică: videoul folosește banda Mare.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="459"/>
+        <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
+        <translation>Vizualizatoarele nu ar putea fi citite într-o bandă mai mică: videoul folosește banda Medie.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="520"/>
+        <source>Choose at least one viewer</source>
+        <translation>Alege cel puțin un vizualizator</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="332"/>
         <source>Range</source>
         <translation>Interval</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="232"/>
+        <location filename="../dialogs/export_dialog.py" line="333"/>
         <source>Save to</source>
         <translation>Salvează în</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="241"/>
+        <location filename="../dialogs/export_dialog.py" line="342"/>
         <source>Export</source>
         <translation>Exportă</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="279"/>
+        <location filename="../dialogs/export_dialog.py" line="413"/>
+        <source>The viewers fill the space the video leaves.</source>
+        <translation>Vizualizatoarele umplu spațiul pe care îl lasă videoul.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/export_dialog.py" line="431"/>
         <source>the viewers on the stage</source>
         <translation>vizualizatoarele de pe scenă</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="281"/>
-        <source>off</source>
-        <translation>dezactivat</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="467"/>
         <source>Loop A-B</source>
         <translation>Buclă A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="293"/>
+        <location filename="../dialogs/export_dialog.py" line="469"/>
         <source>Loop {start} to {end}</source>
         <translation>Buclă de la {start} la {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="299"/>
+        <location filename="../dialogs/export_dialog.py" line="475"/>
         <source>Audio: the original recording</source>
         <translation>Audio: înregistrarea originală</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="301"/>
+        <location filename="../dialogs/export_dialog.py" line="477"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>Audio: mixul curent al pistelor (Cântă împreună, volume și mute)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="302"/>
+        <location filename="../dialogs/export_dialog.py" line="478"/>
         <source>at {percent}% speed</source>
         <translation>la viteza de {percent}%</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="304"/>
+        <location filename="../dialogs/export_dialog.py" line="480"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transpus cu {semitones:+d} semiton</numerusform>
@@ -3947,49 +4147,122 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="307"/>
+        <location filename="../dialogs/export_dialog.py" line="483"/>
         <source>pitch and tempo coupled</source>
         <translation>înălțime și tempo cuplate</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="314"/>
+        <location filename="../dialogs/export_dialog.py" line="490"/>
         <source>Save the video</source>
         <translation>Salvează videoclipul</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="315"/>
+        <location filename="../dialogs/export_dialog.py" line="491"/>
         <source>MP4 video (*.mp4)</source>
         <translation>Videoclip MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="336"/>
+        <location filename="../dialogs/export_dialog.py" line="513"/>
         <source>Choose 2 different viewers</source>
         <translation>Alege 2 vizualizatoare diferite</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="340"/>
+        <location filename="../dialogs/export_dialog.py" line="517"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Vizualizatorul {viewer} nu poate arăta partida {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="343"/>
-        <source>Choose at least one viewer or the original video</source>
-        <translation>Alege cel puțin un vizualizator sau videoclipul original</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/export_dialog.py" line="346"/>
+        <location filename="../dialogs/export_dialog.py" line="523"/>
         <source>Choose where to save the video</source>
         <translation>Alege unde se salvează videoclipul</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="348"/>
+        <location filename="../dialogs/export_dialog.py" line="525"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>Alege un folder din folderul tău personal (de exemplu videoclipuri), nu folderul personal în sine</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="373"/>
+        <location filename="../dialogs/export_dialog.py" line="553"/>
         <source>Export video: {work}</source>
         <translation>Exportă videoclip: {work}</translation>
+    </message>
+</context>
+<context>
+    <name>ExportPanel</name>
+    <message>
+        <location filename="../work/export_panel.py" line="22"/>
+        <source>Video...</source>
+        <translation>Video...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="23"/>
+        <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
+        <translation>Creează un video MP4 cu vizualizatoarele și mixul, viteza și transpoziția curente, de exemplu un karaoke fără instrumentul tău</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="26"/>
+        <source>Audio...</source>
+        <translation>Audio...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="27"/>
+        <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
+        <translation>Salvează mixul curent și/sau pistele separate ca fișiere WAV, FLAC sau MP3, cu viteza și transpoziția curente</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="30"/>
+        <source>MIDI...</source>
+        <translation>MIDI...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="31"/>
+        <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
+        <translation>Un fișier MIDI cu o pistă pentru fiecare partidă care are note, plus tempoul și marcajele</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="34"/>
+        <source>Score...</source>
+        <translation>Partitură...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="35"/>
+        <source>The score of all the parts or of the parts you choose, as PDF and/or MusicXML; it is made first if the work has none yet</source>
+        <translation>Partitura tuturor partidelor sau a celor alese de tine, în PDF și/sau MusicXML; se face mai întâi dacă lucrarea nu are încă una</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="38"/>
+        <source>Chord sheet...</source>
+        <translation>Fișă de acorduri...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="39"/>
+        <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
+        <translation>Acordurile și versurile pe o pagină de citit, tipărit sau exportat  (Ctrl+Shift+C)</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="42"/>
+        <source>Work package...</source>
+        <translation>Pachetul lucrării...</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="43"/>
+        <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
+        <translation>Un fișier .zapada cu mixerul, buclele, marcajele, adnotările, notele, versurile, acordurile și structura, pentru a deschide această lucrare în alt Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="46"/>
+        <source>Include the audio</source>
+        <translation>Include audio</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="47"/>
+        <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
+        <translation>Include audio și stem-urile în pachet. Fără ele pachetul este mic, iar Zapada Studio redescarcă audio de la linkul său la import</translation>
+    </message>
+    <message>
+        <location filename="../work/export_panel.py" line="51"/>
+        <source>EXPORT</source>
+        <translation>EXPORTĂ</translation>
     </message>
 </context>
 <context>
@@ -4040,62 +4313,79 @@
 <context>
     <name>FingeringViewers</name>
     <message>
-        <location filename="../viewers/winds/button_tablature.py" line="38"/>
+        <location filename="../viewers/winds/button_tablature.py" line="45"/>
+        <location filename="../viewers/winds/button_tablature.py" line="54"/>
         <source>R</source>
         <translation>D</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/button_tablature.py" line="38"/>
+        <location filename="../viewers/winds/button_tablature.py" line="45"/>
         <source>L</source>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="156"/>
+        <location filename="../viewers/winds/button_tablature.py" line="56"/>
+        <source>CB</source>
+        <translation>CB</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/button_tablature.py" line="57"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="861"/>
+        <source>Bass</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/button_tablature.py" line="58"/>
+        <source>Chord</source>
+        <translation>Acord</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="160"/>
         <source>Written {note}</source>
         <translation>Scris {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="158"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="162"/>
         <source>Concert {note}</source>
         <translation>Real {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="164"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="168"/>
         <source>Octave shift {octaves:+d}</source>
         <translation>Schimbare de octavă {octaves:+d}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="177"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="181"/>
         <source>Not in the fingering table: no fingering shown</source>
         <translation>Nu este în tabelul de digitații: nu se arată nicio digitație</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="180"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="184"/>
         <source>Register {register}</source>
         <translation>Registru {register}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="185"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="189"/>
         <source>In doubt: {reason}</source>
         <translation>În dubiu: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="194"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="198"/>
         <source>No valve or slide gives this note</source>
         <translation>Nicio valvă sau culisă nu dă această notă</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="199"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="203"/>
         <source>Harmonica in {key}</source>
         <translation>Muzicuță în {key}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="202"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="206"/>
         <source>No hole gives this note in this key</source>
         <translation>Niciun orificiu nu dă această notă în această tonalitate</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>(%n alternates)</source>
         <translation>
             <numerusform>(%n alternativă)</numerusform>
@@ -4104,8 +4394,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="207"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="792"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="211"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="807"/>
         <source>System {system}, %n rows</source>
         <translation>
             <numerusform>Sistem {system}, %n rând</numerusform>
@@ -4114,74 +4404,79 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="213"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="217"/>
         <source>Opening the bellows</source>
         <translation>Se deschide foalele</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="218"/>
         <source>Closing the bellows</source>
         <translation>Se închide foalele</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="238"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="226"/>
+        <source>Left hand {buttons}</source>
+        <translation>Mâna stângă {buttons}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="253"/>
         <source>Next: {instrument}</source>
         <translation>Următorul: {instrument}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="252"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="267"/>
         <source>Row {row}, button {number}</source>
         <translation>Rândul {row}, butonul {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="255"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
         <source>(also row {row})</source>
         <translation>(și rândul {row})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="264"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="279"/>
         <source>Position {position}</source>
         <translation>Poziția {position}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="269"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
         <source>Trigger, valves {valves}</source>
         <translation>Trigger, valve {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="285"/>
         <source>Trigger, open</source>
         <translation>Trigger, deschis</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="272"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="287"/>
         <source>Valves {valves}</source>
         <translation>Valve {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
         <source>Open</source>
         <translation>Deschis</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="276"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
         <source>(also {options})</source>
         <translation>(și {options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="618"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="296"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="633"/>
         <source>Blow</source>
         <translation>Suflat</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="281"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="619"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="296"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="634"/>
         <source>Draw</source>
         <translation>Tras</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
         <source>bend %n semitones</source>
         <translation>
             <numerusform>bend de %n semiton</numerusform>
@@ -4190,108 +4485,173 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="286"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="301"/>
         <source>slide in</source>
         <translation>intrare glisată</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="627"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="642"/>
         <source>Slide</source>
         <translation>Culisă</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="687"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="702"/>
         <source>Left hand</source>
         <translation>Mâna stângă</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="688"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="703"/>
         <source>Right hand</source>
         <translation>Mâna dreaptă</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="755"/>
         <source>Opening</source>
         <translation>Deschidere</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="755"/>
         <source>Closing</source>
         <translation>Închidere</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="406"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="860"/>
+        <source>Counterbass</source>
+        <translation>Contrabas</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="862"/>
+        <source>Major</source>
+        <translation>Major</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="863"/>
+        <source>Minor</source>
+        <translation>Minor</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="864"/>
+        <source>7th</source>
+        <translation>7</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="865"/>
+        <source>Dim.</source>
+        <translation>Dim.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="871"/>
+        <source>Counterbass {note} (column {root})</source>
+        <translation>Contrabas {note} (coloana {root})</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="872"/>
+        <source>Bass {root}</source>
+        <translation>Bas {root}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="873"/>
+        <source>Major chord {root}</source>
+        <translation>Acord major {root}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="874"/>
+        <source>Minor chord {root}</source>
+        <translation>Acord minor {root}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="875"/>
+        <source>7th chord {root}</source>
+        <translation>Acord de septimă {root}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="876"/>
+        <source>Diminished chord {root}</source>
+        <translation>Acord diminuat {root}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="965"/>
+        <source>Right hand: treble keyboard</source>
+        <translation>Mâna dreaptă: claviatura de acuți</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="967"/>
+        <source>Left hand: Stradella bass</source>
+        <translation>Mâna stângă: bași Stradella</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="510"/>
         <source>Instrument</source>
         <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="407"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="511"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Instrumentul pe care se citește această partidă. Alege-l pe cel la care cânți, ca degetarul să i se potrivească.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="415"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="519"/>
         <source>the instrument of the part</source>
         <translation>instrumentul partidei</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="421"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="431"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="525"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="535"/>
         <source>Written</source>
         <translation>Scris</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="422"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
         <source>Show the note as written for this instrument</source>
         <translation>Arată nota așa cum este scrisă pentru acest instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="424"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="528"/>
         <source>Concert</source>
         <translation>Real</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="425"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
         <source>Show the note as it sounds</source>
         <translation>Arată nota așa cum sună</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="427"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="531"/>
         <source>Written or Concert</source>
         <translation>Scris sau Real</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="428"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="532"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>Scris arată notele așa cum le citește cel care cântă la acest instrument. Real arată notele așa cum sună.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="439"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
         <source>System {system}</source>
         <translation>Sistem {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="441"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="545"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Dispunerea butoanelor: sistem {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="444"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="548"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="445"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="549"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>Cum sunt aranjate butoanele acordeonului tău. Alege sistemul care corespunde instrumentului tău.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="448"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="552"/>
         <source>the button system</source>
         <translation>sistemul de butoane</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n rând</numerusform>
@@ -4300,7 +4660,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Claviatură cu %n rând de butoane</numerusform>
@@ -4309,73 +4669,94 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="456"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
         <source>Rows</source>
         <translation>Rânduri</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="457"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="561"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>Câte rânduri de butoane are claviatura ta. Alege numărul care corespunde instrumentului tău.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="460"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="564"/>
         <source>the number of rows</source>
         <translation>numărul de rânduri</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="464"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="465"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="569"/>
         <source>Rings</source>
         <translation>Inele</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="466"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="570"/>
         <source>Draws a ring that shrinks onto the button about to be pressed. Use it to get ready before each note.</source>
         <translation>Desenează un inel care se micșorează pe butonul care urmează să fie apăsat. Folosește-l ca să te pregătești înainte de fiecare notă.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="476"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
+        <source>Harmonics</source>
+        <translation>Armonice</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="581"/>
+        <source>Writes the harmonic of each note beside its fingering in Scroll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
+        <translation>Scrie armonica fiecărei note lângă degetarea ei în Derulare (h3 este a treia). Aceeași degetare dă mai multe note: armonica arată cât de strânse sunt buzele.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="587"/>
+        <source>harmonics off</source>
+        <translation>armonice dezactivate</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
         <source>Key</source>
         <translation>Tonalitate</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="477"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="593"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>Tonalitatea muzicuței tale. Las-o pe automat pentru a folosi tonalitatea care se potrivește cel mai bine piesei.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="471"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="575"/>
         <source>rings off</source>
         <translation>inele dezactivate</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="485"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="601"/>
         <source>the suggested key</source>
         <translation>tonalitatea sugerată</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="628"/>
         <source>Auto ({key})</source>
         <translation>Auto ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="676"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="805"/>
+        <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
+        <translation>{instrument} sugerat după timbru și registru (calculat, poate avea erori)</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="809"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} sugerat după registru (calculat, poate avea erori)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="679"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="812"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>Muzicuță în {key} sugerată (calculat, poate avea erori)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="682"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="815"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Schimbare de octavă {octaves:+d}: unele note nu se potrivesc acestui instrument</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="685"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n notă fără digitație</numerusform>
@@ -4398,72 +4779,110 @@
     </message>
 </context>
 <context>
+    <name>FullscreenBar</name>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="27"/>
+        <source>Viewer</source>
+        <translation>Vizualizator</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="28"/>
+        <source>Show the viewer over the video</source>
+        <translation>Arată vizualizatorul peste video</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="30"/>
+        <source>Part</source>
+        <translation>Partidă</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="32"/>
+        <source>Choose viewer</source>
+        <translation>Alege vizualizatorul</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="35"/>
+        <source>View as</source>
+        <translation>Vezi ca</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="36"/>
+        <source>View this part as any instrument (flute, violin, ...)</source>
+        <translation>Vezi această partidă ca orice instrument (flaut, vioară, ...)</translation>
+    </message>
+    <message>
+        <location filename="../work/fullscreen_bar.py" line="38"/>
+        <source>Floating keyboard</source>
+        <translation>Claviatură plutitoare</translation>
+    </message>
+</context>
+<context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Download</source>
         <translation>Descărcare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Read the file</source>
         <translation>Citirea fișierului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Read the score</source>
         <translation>Citirea partiturii</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
-        <source>Prepare video</source>
-        <translation>Pregătirea videoclipului</translation>
+        <location filename="../tasks/step_labels.py" line="181"/>
+        <source>Prepare the video</source>
+        <translation>Pregătește videoul</translation>
     </message>
 </context>
 <context>
     <name>Harmony</name>
     <message>
-        <location filename="../work/work_harmony.py" line="247"/>
+        <location filename="../work/work_harmony.py" line="239"/>
         <source>Harmony</source>
         <translation>Armonie</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="249"/>
+        <location filename="../work/work_harmony.py" line="241"/>
         <source>Read the chords from the audio</source>
         <translation>Citește acordurile din audio</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="250"/>
+        <location filename="../work/work_harmony.py" line="242"/>
         <source>Find the song sections</source>
         <translation>Găsește secțiunile melodiei</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="255"/>
+        <location filename="../work/work_harmony.py" line="247"/>
         <source>Chords from the audio</source>
         <translation>Acorduri din audio</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="256"/>
+        <location filename="../work/work_harmony.py" line="248"/>
         <source>Chords from the notes</source>
         <translation>Acorduri din note</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="258"/>
+        <location filename="../work/work_harmony.py" line="250"/>
         <source>Show chords as degrees</source>
         <translation>Arată acordurile ca trepte</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="260"/>
+        <location filename="../work/work_harmony.py" line="252"/>
         <source>Show chords as names</source>
         <translation>Arată acordurile ca nume</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="262"/>
+        <location filename="../work/work_harmony.py" line="254"/>
         <source>Show the chord sheet</source>
         <translation>Arată fișa de acorduri</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="263"/>
+        <location filename="../work/work_harmony.py" line="255"/>
         <source>Simplify the chords</source>
         <translation>Simplifică acordurile</translation>
     </message>
@@ -4479,7 +4898,7 @@
 <context>
     <name>HelpButton</name>
     <message>
-        <location filename="../ui/bar_help.py" line="148"/>
+        <location filename="../ui/bar_help.py" line="147"/>
         <source>What each control of this bar does</source>
         <translation>Ce face fiecare control al acestei bare</translation>
     </message>
@@ -4632,133 +5051,138 @@
         <translation>Programul nu a scris încă nimic</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="593"/>
+        <location filename="../tasks/jobs.py" line="650"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcrie partida: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="603"/>
-        <source>Spectrogram of {part}</source>
-        <translation>Spectrograma pentru {part}</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="317"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (trecerea {pass_number} din {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="246"/>
+        <location filename="../tasks/step_labels.py" line="338"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Alinierea versurilor ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="362"/>
         <source>drum hits</source>
         <translation>loviturile de baterie</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="326"/>
+        <location filename="../tasks/step_labels.py" line="402"/>
+        <source>Downloading {amount}</source>
+        <translation>Se descarcă {amount}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="407"/>
+        <source>Downloading {done} of {total} {unit}</source>
+        <translation>Se descarcă {done} din {total} {unit}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="432"/>
         <source>Frame {done} of {total}</source>
         <translation>Cadrul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="326"/>
+        <location filename="../tasks/step_labels.py" line="432"/>
         <source>Frame {done}</source>
         <translation>Cadrul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="327"/>
+        <location filename="../tasks/step_labels.py" line="433"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmentul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="328"/>
+        <location filename="../tasks/step_labels.py" line="434"/>
         <source>Segment {done}</source>
         <translation>Segmentul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="329"/>
+        <location filename="../tasks/step_labels.py" line="435"/>
         <source>Block {done} of {total}</source>
         <translation>Blocul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="329"/>
+        <location filename="../tasks/step_labels.py" line="435"/>
         <source>Block {done}</source>
         <translation>Blocul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="330"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Tile {done} of {total}</source>
         <translation>Dala {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="330"/>
+        <location filename="../tasks/step_labels.py" line="436"/>
         <source>Tile {done}</source>
         <translation>Dala {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="331"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Sheet {done} of {total}</source>
         <translation>Foaia {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="331"/>
+        <location filename="../tasks/step_labels.py" line="437"/>
         <source>Sheet {done}</source>
         <translation>Foaia {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="332"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Track {done} of {total}</source>
         <translation>Pista {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="332"/>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Track {done}</source>
         <translation>Pista {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="337"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="344"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>on GPU</source>
         <translation>pe GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="346"/>
+        <location filename="../tasks/step_labels.py" line="452"/>
         <source>on CPU (slower)</source>
         <translation>pe CPU (mai lent)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="354"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>almost done</source>
         <translation>aproape gata</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="355"/>
+        <location filename="../tasks/step_labels.py" line="461"/>
         <source>{time} left</source>
         <translation>{time} rămase</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="351"/>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="354"/>
+        <location filename="../tasks/step_labels.py" line="342"/>
         <source>Instrument sounds</source>
         <translation>Sunete de instrumente</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="57"/>
+        <location filename="../tasks/sound_packs.py" line="62"/>
         <source>Download instrument sounds: {pack}</source>
         <translation>Descarcă sunetele instrumentelor: {pack}</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="73"/>
+        <location filename="../tasks/sound_packs.py" line="78"/>
         <source>Not downloaded yet: {pack} ({size}). Until then it sounds as General MIDI.</source>
         <translation>Încă nedescărcat: {pack} ({size}). Până atunci sună ca General MIDI.</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="76"/>
+        <location filename="../tasks/sound_packs.py" line="81"/>
         <source>Download</source>
         <translation>Descărcare</translation>
     </message>
@@ -4767,16 +5191,21 @@
     <name>JobsPanel</name>
     <message>
         <location filename="../tasks/jobs_panel.py" line="61"/>
+        <source>Waiting for memory: {work} · {step}</source>
+        <translation>Se așteaptă memorie: {work} · {step}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/jobs_panel.py" line="63"/>
         <source>Queued: {work} · {step}</source>
         <translation>În coadă: {work} · {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="63"/>
+        <location filename="../tasks/jobs_panel.py" line="65"/>
         <source>Also running: {work} · {step}</source>
         <translation>Rulează și: {work} · {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="98"/>
+        <location filename="../tasks/jobs_panel.py" line="100"/>
         <source>Show the steps of {work}</source>
         <translation>Arată pașii pentru {work}</translation>
     </message>
@@ -5044,27 +5473,27 @@
 <context>
     <name>KeyboardStrip</name>
     <message>
-        <location filename="../work/video_frame.py" line="214"/>
+        <location filename="../work/video_frame.py" line="240"/>
         <source>Full width</source>
         <translation>Lățime completă</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="215"/>
+        <location filename="../work/video_frame.py" line="241"/>
         <source>Manual alignment</source>
         <translation>Aliniere manuală</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="226"/>
+        <location filename="../work/video_frame.py" line="252"/>
         <source>Align keyboard</source>
         <translation>Aliniază claviatura</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="231"/>
+        <location filename="../work/video_frame.py" line="257"/>
         <source>Reset alignment</source>
         <translation>Resetează alinierea</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="233"/>
+        <location filename="../work/video_frame.py" line="259"/>
         <source>Keyboard options</source>
         <translation>Opțiuni claviatură</translation>
     </message>
@@ -5603,7 +6032,7 @@
         <translation>în lucru</translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="254"/>
+        <location filename="../library/library_view.py" line="258"/>
         <source>%n transcribed tracks</source>
         <translation>
             <numerusform>%n pistă transcrisă</numerusform>
@@ -5612,85 +6041,94 @@
         </translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="256"/>
+        <location filename="../library/library_view.py" line="254"/>
         <source>not transcribed yet</source>
         <translation>încă netranscris</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../library/library_view.py" line="256"/>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n pistă</numerusform>
+            <numerusform>%n piste</numerusform>
+            <numerusform>%n de piste</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../library/library_view.py" line="343"/>
+        <location filename="../library/library_view.py" line="345"/>
         <source>Library</source>
         <translation>Bibliotecă</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="349"/>
+        <location filename="../library/library_view.py" line="351"/>
         <source>Search works</source>
         <translation>Caută lucrări</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="360"/>
-        <location filename="../library/library_view.py" line="401"/>
+        <location filename="../library/library_view.py" line="362"/>
+        <location filename="../library/library_view.py" line="403"/>
         <source>New work</source>
         <translation>Lucrare nouă</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="364"/>
-        <location filename="../library/library_view.py" line="405"/>
+        <location filename="../library/library_view.py" line="366"/>
+        <location filename="../library/library_view.py" line="407"/>
         <source>Open local file</source>
         <translation>Deschide fișier local</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="367"/>
+        <location filename="../library/library_view.py" line="369"/>
         <source>Import package</source>
         <translation>Importă pachet</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="368"/>
+        <location filename="../library/library_view.py" line="370"/>
         <source>Opens a .zapada work package exported from Zapada Studio</source>
         <translation>Deschide un pachet de lucrare .zapada exportat din Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="448"/>
+        <location filename="../library/library_view.py" line="450"/>
         <source>Recently added</source>
         <translation>Adăugate recent</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="449"/>
+        <location filename="../library/library_view.py" line="451"/>
         <source>Recently opened</source>
         <translation>Deschise recent</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="450"/>
+        <location filename="../library/library_view.py" line="452"/>
         <source>Title A to Z</source>
         <translation>Titlu de la A la Z</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="451"/>
+        <location filename="../library/library_view.py" line="453"/>
         <source>Artist A to Z</source>
         <translation>Artist de la A la Z</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="452"/>
+        <location filename="../library/library_view.py" line="454"/>
         <source>Longest first</source>
         <translation>Cele mai lungi primele</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="456"/>
+        <location filename="../library/library_view.py" line="458"/>
         <source>Sort the works</source>
         <translation>Sortează lucrările</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="469"/>
-        <location filename="../library/library_view.py" line="490"/>
+        <location filename="../library/library_view.py" line="471"/>
+        <location filename="../library/library_view.py" line="492"/>
         <source>Loading works...</source>
         <translation>Se încarcă lucrările...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="501"/>
+        <location filename="../library/library_view.py" line="503"/>
         <source>Could not read the library: {error}</source>
         <translation>Nu s-a putut citi biblioteca: {error}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="509"/>
+        <location filename="../library/library_view.py" line="511"/>
         <source>%n works</source>
         <translation>
             <numerusform>%n lucrare</numerusform>
@@ -5699,82 +6137,82 @@
         </translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="512"/>
+        <location filename="../library/library_view.py" line="514"/>
         <source>No works yet</source>
         <translation>Încă nu există lucrări</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="513"/>
+        <location filename="../library/library_view.py" line="515"/>
         <source>Create one from a link or a search, or open a local file. You can also drop a link, a video, an audio, a MIDI or a score here.</source>
         <translation>Creează una dintr-un link sau o căutare, ori deschide un fișier local. Poți trage aici și un link, un videoclip, un audio, un MIDI sau o partitură.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="516"/>
+        <location filename="../library/library_view.py" line="518"/>
         <source>Nothing matches &quot;{query}&quot;</source>
         <translation>Nimic nu se potrivește cu „{query}”</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="517"/>
+        <location filename="../library/library_view.py" line="519"/>
         <source>Try another word from the title or a source name.</source>
         <translation>Încearcă un alt cuvânt din titlu sau un nume de sursă.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="550"/>
+        <location filename="../library/library_view.py" line="552"/>
         <source>This work is still importing.</source>
         <translation>Această lucrare încă se importă.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="551"/>
+        <location filename="../library/library_view.py" line="553"/>
         <source>A job is running on this work. Wait for it to finish or cancel it first.</source>
         <translation>O sarcină rulează pe această lucrare. Așteaptă să se termine sau anuleaz-o mai întâi.</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="562"/>
+        <location filename="../library/library_view.py" line="564"/>
         <source>Open</source>
         <translation>Deschide</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="564"/>
+        <location filename="../library/library_view.py" line="566"/>
         <source>Show import progress</source>
         <translation>Arată progresul importului</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="565"/>
+        <location filename="../library/library_view.py" line="567"/>
         <source>Show steps</source>
         <translation>Arată pașii</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="567"/>
+        <location filename="../library/library_view.py" line="569"/>
         <source>Edit...</source>
         <translation>Editează...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="568"/>
+        <location filename="../library/library_view.py" line="570"/>
         <source>Recreate...</source>
         <translation>Recreează...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="571"/>
+        <location filename="../library/library_view.py" line="573"/>
         <source>Show in folder</source>
         <translation>Arată în folder</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="573"/>
+        <location filename="../library/library_view.py" line="575"/>
         <source>Export score...</source>
         <translation>Exportă partitura...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="582"/>
+        <location filename="../library/library_view.py" line="584"/>
         <source>Copy source link</source>
         <translation>Copiază linkul sursei</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="584"/>
+        <location filename="../library/library_view.py" line="586"/>
         <source>Delete...</source>
         <translation>Șterge...</translation>
     </message>
     <message>
-        <location filename="../library/library_view.py" line="596"/>
+        <location filename="../library/library_view.py" line="598"/>
         <source>&quot;{title}&quot; is still importing.</source>
         <translation>„{title}” încă se importă.</translation>
     </message>
@@ -5799,24 +6237,32 @@
         <translation>Mută în coșul de gunoi</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="212"/>
+        <location filename="../library/work_dialogs.py" line="255"/>
         <source>Recreate work</source>
         <translation>Recreează lucrarea</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="213"/>
+        <location filename="../library/work_dialogs.py" line="256"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>Recreezi „{title}” din sursa ei?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="215"/>
+        <location filename="../library/work_dialogs.py" line="258"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>Sursa se importă din nou și fiecare pas rulează din nou. Mai întâi se face o copie a rezultatelor anterioare în Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="218"/>
+        <location filename="../library/work_dialogs.py" line="261"/>
         <source>Recreate</source>
         <translation>Recreează</translation>
+    </message>
+</context>
+<context>
+    <name>LineEditOverlay</name>
+    <message>
+        <location filename="../viewers/voice/line_editor.py" line="42"/>
+        <source>Correct this line (or double click it)</source>
+        <translation>Corectează acest rând (sau dă dublu clic pe el)</translation>
     </message>
 </context>
 <context>
@@ -5835,52 +6281,52 @@
 <context>
     <name>LoopsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="180"/>
+        <location filename="../work/panels.py" line="173"/>
         <source>Save current loop</source>
         <translation>Salvează bucla curentă</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="181"/>
+        <location filename="../work/panels.py" line="174"/>
         <source>Save the current A-B loop with a name</source>
         <translation>Salvează bucla A-B curentă cu un nume</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="184"/>
+        <location filename="../work/panels.py" line="177"/>
         <source>Play</source>
         <translation>Redă</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="185"/>
+        <location filename="../work/panels.py" line="178"/>
         <source>Rename</source>
         <translation>Redenumește</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="186"/>
+        <location filename="../work/panels.py" line="179"/>
         <source>Delete</source>
         <translation>Șterge</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="190"/>
+        <location filename="../work/panels.py" line="183"/>
         <source>No saved loops. Set A and B {keys} and save it here.</source>
         <translation>Nicio buclă salvată. Setează A și B {keys} și salveaz-o aici.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="216"/>
+        <location filename="../work/panels.py" line="209"/>
         <source>{start} to {end}   {label}</source>
         <translation>{start} până la {end}   {label}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="218"/>
+        <location filename="../work/panels.py" line="211"/>
         <source>(untitled)</source>
         <translation>(fără titlu)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="239"/>
+        <location filename="../work/panels.py" line="232"/>
         <source>Rename loop</source>
         <translation>Redenumește bucla</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="239"/>
+        <location filename="../work/panels.py" line="232"/>
         <source>Name:</source>
         <translation>Nume:</translation>
     </message>
@@ -5888,78 +6334,98 @@
 <context>
     <name>LyricsEditor</name>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="211"/>
-        <location filename="../viewers/voice/lyrics_editor.py" line="233"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="250"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="274"/>
         <source>Edit lyrics</source>
         <translation>Editează versurile</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="227"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="266"/>
         <source>Undo</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="228"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="267"/>
+        <source>Edit text</source>
+        <translation>Editează textul</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="268"/>
+        <source>Restore transcribed text</source>
+        <translation>Restaurează textul transcris</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="269"/>
         <source>Merge with next</source>
         <translation>Îmbină cu următorul</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="229"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="270"/>
         <source>Split at cursor</source>
         <translation>Împarte la cursor</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="230"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="271"/>
         <source>Realign verse</source>
         <translation>Realiniază versul</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="231"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="272"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="232"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="273"/>
         <source>Lyrics of {work}</source>
         <translation>Versurile pentru {work}</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="235"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="276"/>
         <source>Undoes the last correction ({shortcut})</source>
         <translation>Anulează ultima corectură ({shortcut})</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="237"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="278"/>
+        <source>Edits the text of this verse in its row (also double click on the verse); Enter keeps it, Escape cancels</source>
+        <translation>Editează textul acestei strofe în rândul ei (și cu dublu clic pe strofă); Enter îl păstrează, Escape anulează</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="280"/>
+        <source>Puts this verse back as it was transcribed, with its text and times</source>
+        <translation>Readuce această strofă așa cum a fost transcrisă, cu textul și timpii ei</translation>
+    </message>
+    <message>
+        <location filename="../viewers/voice/lyrics_editor.py" line="282"/>
         <source>Joins this verse and the next one into one</source>
         <translation>Unește acest vers cu următorul într-unul singur</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="238"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="283"/>
         <source>Splits the verse before the word where the text cursor is</source>
         <translation>Împarte versul înainte de cuvântul unde se află cursorul de text</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="240"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="285"/>
         <source>Times this verse again against the voice, around where it is now (uses the GPU)</source>
         <translation>Sincronizează din nou acest vers cu vocea, în jurul locului unde se află acum (folosește GPU-ul)</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="308"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="365"/>
         <source>There are no verses left.</source>
         <translation>Nu a mai rămas niciun vers.</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="317"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="374"/>
         <source>Drag the verse or its edges, or a word, on the strip. The marked verses (*) changed their text: realign them with the voice.</source>
         <translation>Trage versul sau marginile lui, ori un cuvânt, pe bandă. Versurile marcate (*) și-au schimbat textul: realiniază-le cu vocea.</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="320"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="377"/>
         <source>Drag the verse or its edges, or a word, on the strip.</source>
         <translation>Trage versul sau marginile lui, ori un cuvânt, pe bandă.</translation>
     </message>
     <message>
-        <location filename="../viewers/voice/lyrics_editor.py" line="336"/>
+        <location filename="../viewers/voice/lyrics_editor.py" line="393"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>Nu s-au putut salva versurile: {error}</translation>
     </message>
@@ -5967,191 +6433,189 @@
 <context>
     <name>LyricsLanguage</name>
     <message>
-        <location filename="../work/lyrics_language.py" line="158"/>
-        <source>LYRICS LANGUAGE</source>
-        <translation>LIMBA VERSURILOR</translation>
-    </message>
-    <message>
-        <location filename="../work/lyrics_language.py" line="179"/>
-        <location filename="../work/lyrics_language.py" line="196"/>
+        <location filename="../work/lyrics_language.py" line="176"/>
+        <location filename="../work/lyrics_language.py" line="193"/>
         <source>Detect automatically</source>
         <translation>Detectează automat</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="205"/>
+        <location filename="../work/lyrics_language.py" line="202"/>
         <source>{language} (verses only)</source>
         <translation>{language} (doar versuri)</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="207"/>
+        <location filename="../work/lyrics_language.py" line="204"/>
         <source>Whisper detects the language of the lyrics. Set it if it got it wrong and redo Lyrics in the Jobs panel. In the languages marked &quot;verses only&quot; there is no free word alignment model: the karaoke lights whole verses.</source>
         <translation>Whisper detectează limba versurilor. Seteaz-o dacă a greșit și refă Versurile în panoul Sarcini. În limbile marcate „doar versuri” nu există un model liber de aliniere a cuvintelor: karaoke luminează versuri întregi.</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="226"/>
+        <location filename="../work/lyrics_language.py" line="223"/>
         <source>Current lyrics: {language}, set by hand</source>
         <translation>Versurile curente: {language}, setate manual</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="228"/>
+        <location filename="../work/lyrics_language.py" line="225"/>
         <source>Current lyrics: {language}, detected ({percent} % sure)</source>
         <translation>Versurile curente: {language}, detectată ({percent} % sigur)</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="231"/>
+        <location filename="../work/lyrics_language.py" line="228"/>
         <source>Current lyrics: {language}, detected</source>
         <translation>Versurile curente: {language}, detectată</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_language.py" line="233"/>
+        <location filename="../work/lyrics_language.py" line="230"/>
         <source>Redo Lyrics in the Jobs panel to use the language chosen here.</source>
         <translation>Refă Versurile în panoul Sarcini ca să folosești limba aleasă aici.</translation>
     </message>
 </context>
 <context>
+    <name>LyricsSection</name>
+    <message>
+        <location filename="../work/lyrics_section.py" line="17"/>
+        <source>LYRICS</source>
+        <translation>VERSURI</translation>
+    </message>
+</context>
+<context>
     <name>LyricsSource</name>
     <message>
-        <location filename="../work/lyrics_source.py" line="20"/>
+        <location filename="../work/lyrics_source.py" line="21"/>
         <source>Whisper (transcribed from the voice)</source>
         <translation>Whisper (transcrise din voce)</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="21"/>
+        <location filename="../work/lyrics_source.py" line="22"/>
         <source>LRCLIB, aligned with the voice</source>
         <translation>LRCLIB, aliniate cu vocea</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="22"/>
+        <location filename="../work/lyrics_source.py" line="23"/>
         <source>pasted text, aligned with the voice</source>
         <translation>text lipit, aliniat cu vocea</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="23"/>
+        <location filename="../work/lyrics_source.py" line="24"/>
         <source>.lrc file, aligned with the voice</source>
         <translation>fișier .lrc, aliniat cu vocea</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="41"/>
-        <source>LYRICS SOURCE</source>
-        <translation>SURSA VERSURILOR</translation>
-    </message>
-    <message>
-        <location filename="../work/lyrics_source.py" line="46"/>
-        <location filename="../work/work_lyrics.py" line="268"/>
+        <location filename="../work/lyrics_source.py" line="44"/>
+        <location filename="../work/work_lyrics.py" line="305"/>
         <source>Edit lyrics...</source>
         <translation>Editează versurile...</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="48"/>
+        <location filename="../work/lyrics_source.py" line="46"/>
         <source>Other source</source>
         <translation>Altă sursă</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="49"/>
+        <location filename="../work/lyrics_source.py" line="47"/>
         <source>Brings the lyrics from LRCLIB, a pasted text or a .lrc file, or goes back to the ones Whisper transcribes</source>
         <translation>Aduce versurile de la LRCLIB, dintr-un text lipit sau dintr-un fișier .lrc, sau revine la cele transcrise de Whisper</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="62"/>
+        <location filename="../work/lyrics_source.py" line="60"/>
         <source>Lyrics from {service}</source>
         <translation>Versuri de la {service}</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="81"/>
+        <location filename="../work/lyrics_source.py" line="78"/>
         <source>Whisper lyrics</source>
         <translation>Versuri Whisper</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="97"/>
+        <location filename="../work/lyrics_source.py" line="94"/>
         <source>No lyrics yet</source>
         <translation>Încă nu există versuri</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="99"/>
+        <location filename="../work/lyrics_source.py" line="96"/>
         <source>Current lyrics: {source}</source>
         <translation>Versurile curente: {source}</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="101"/>
+        <location filename="../work/lyrics_source.py" line="98"/>
         <source>Corrected by hand: redoing the lyrics would replace the corrections</source>
         <translation>Corectate manual: refacerea versurilor ar înlocui corecturile</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="105"/>
-        <location filename="../work/work_lyrics.py" line="262"/>
+        <location filename="../work/lyrics_source.py" line="102"/>
+        <location filename="../work/work_lyrics.py" line="299"/>
         <source>Search lyrics on LRCLIB...</source>
         <translation>Caută versuri pe LRCLIB...</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="107"/>
+        <location filename="../work/lyrics_source.py" line="104"/>
         <source>Looks the lyrics up on LRCLIB (only the title and the artist you see go out) and times them against the voice on this computer</source>
         <translation>Caută versurile pe LRCLIB (pleacă doar titlul și artistul pe care îi vezi) și le sincronizează cu vocea pe acest calculator</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="109"/>
-        <location filename="../work/work_lyrics.py" line="263"/>
+        <location filename="../work/lyrics_source.py" line="106"/>
+        <location filename="../work/work_lyrics.py" line="300"/>
         <source>Paste lyrics...</source>
         <translation>Lipește versuri...</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="111"/>
+        <location filename="../work/lyrics_source.py" line="108"/>
         <source>Uses the text you paste as the lyrics and times it against the voice</source>
         <translation>Folosește textul pe care îl lipești ca versuri și îl sincronizează cu vocea</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="112"/>
-        <location filename="../work/work_lyrics.py" line="264"/>
+        <location filename="../work/lyrics_source.py" line="109"/>
+        <location filename="../work/work_lyrics.py" line="301"/>
         <source>Open .lrc file...</source>
         <translation>Deschide fișier .lrc...</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="114"/>
+        <location filename="../work/lyrics_source.py" line="111"/>
         <source>Uses the lyrics of a .lrc (or text) file and times them against the voice</source>
         <translation>Folosește versurile unui fișier .lrc (sau text) și le sincronizează cu vocea</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="115"/>
-        <location filename="../work/work_lyrics.py" line="265"/>
+        <location filename="../work/lyrics_source.py" line="112"/>
+        <location filename="../work/work_lyrics.py" line="302"/>
         <source>Back to Whisper lyrics</source>
         <translation>Înapoi la versurile Whisper</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="118"/>
+        <location filename="../work/lyrics_source.py" line="115"/>
         <source>Corrects the text, drags the times, realigns a verse, merges and splits verses</source>
         <translation>Corectează textul, trage timpii, realiniază un vers, îmbină și împarte versuri</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="120"/>
+        <location filename="../work/lyrics_source.py" line="117"/>
         <source>Bring or transcribe the lyrics first</source>
         <translation>Adu sau transcrie mai întâi versurile</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="123"/>
+        <location filename="../work/lyrics_source.py" line="120"/>
         <source>Transcribes the lyrics from the voice again, replacing the current ones</source>
         <translation>Transcrie din nou versurile din voce, înlocuindu-le pe cele curente</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="126"/>
+        <location filename="../work/lyrics_source.py" line="123"/>
         <source>There are no lyrics yet: transcribe them from the voice with the Lyrics step</source>
         <translation>Încă nu există versuri: transcrie-le din voce cu pasul Versuri</translation>
     </message>
     <message>
-        <location filename="../work/lyrics_source.py" line="129"/>
+        <location filename="../work/lyrics_source.py" line="126"/>
         <source>The lyrics already are the ones Whisper transcribed</source>
         <translation>Versurile sunt deja cele transcrise de Whisper</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="260"/>
+        <location filename="../work/work_lyrics.py" line="297"/>
         <source>Lyrics</source>
         <translation>Versuri</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="270"/>
+        <location filename="../work/work_lyrics.py" line="307"/>
         <source>Undo lyrics correction</source>
         <translation>Anulează corectura versurilor</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="272"/>
+        <location filename="../work/work_lyrics.py" line="309"/>
         <source>Realign the selected verse</source>
         <translation>Realiniază versul selectat</translation>
     </message>
@@ -6256,238 +6720,238 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="128"/>
-        <location filename="../main_window.py" line="133"/>
+        <location filename="../main_window.py" line="129"/>
+        <location filename="../main_window.py" line="134"/>
         <source>Jobs</source>
         <translation>Sarcini</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="131"/>
+        <location filename="../main_window.py" line="132"/>
         <source>Hide jobs</source>
         <translation>Ascunde sarcinile</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="277"/>
+        <location filename="../main_window.py" line="279"/>
         <source>Parallel jobs: manual.</source>
         <translation>Sarcini paralele: manual.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="277"/>
+        <location filename="../main_window.py" line="279"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Sarcini paralele: automat.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="295"/>
+        <location filename="../main_window.py" line="297"/>
         <source>Colors: standard.</source>
         <translation>Culori: standard.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="295"/>
+        <location filename="../main_window.py" line="297"/>
         <source>Colors: colorblind palette.</source>
         <translation>Culori: paletă pentru daltonism.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="311"/>
+        <location filename="../main_window.py" line="313"/>
         <source>Theme: follow the system.</source>
         <translation>Temă: urmează sistemul.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="311"/>
+        <location filename="../main_window.py" line="313"/>
         <source>Theme: dark.</source>
         <translation>Temă: întunecată.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="312"/>
+        <location filename="../main_window.py" line="314"/>
         <source>Theme: light.</source>
         <translation>Temă: luminoasă.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="454"/>
+        <location filename="../main_window.py" line="456"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Folderul bibliotecii este setat de variabila ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="461"/>
+        <location filename="../main_window.py" line="463"/>
         <source>Library folder: {folder}</source>
         <translation>Folderul bibliotecii: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="500"/>
+        <location filename="../main_window.py" line="506"/>
         <source>Settings saved.</source>
         <translation>Setări salvate.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="534"/>
+        <location filename="../main_window.py" line="540"/>
         <source>Open work</source>
         <translation>Deschide lucrarea</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="534"/>
+        <location filename="../main_window.py" line="540"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Nu s-a putut deschide lucrarea:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="555"/>
+        <location filename="../main_window.py" line="561"/>
         <source>Delete work</source>
         <translation>Șterge lucrarea</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="556"/>
+        <location filename="../main_window.py" line="562"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>„{title}” nu poate fi ștearsă cât timp are sarcini în curs. Așteaptă să se termine sau anulează-le mai întâi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="729"/>
+        <location filename="../main_window.py" line="737"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Pentru a crea o lucrare nouă, lipește un URL sau alege un fișier.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="569"/>
+        <location filename="../main_window.py" line="575"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Nu s-a putut muta „{title}” în coșul de gunoi: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="303"/>
+        <location filename="../main_window.py" line="305"/>
         <source>High contrast: on.</source>
         <translation>Contrast ridicat: activat.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="303"/>
+        <location filename="../main_window.py" line="305"/>
         <source>High contrast: off.</source>
         <translation>Contrast ridicat: dezactivat.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="575"/>
+        <location filename="../main_window.py" line="581"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>„{title}” a fost mutată în coșul de gunoi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="594"/>
+        <location filename="../main_window.py" line="600"/>
         <source>Could not save the changes: {error}</source>
         <translation>Nu s-au putut salva modificările: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="606"/>
+        <location filename="../main_window.py" line="612"/>
         <source>Recreate work</source>
         <translation>Recreează lucrarea</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="609"/>
+        <location filename="../main_window.py" line="615"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>„{title}” nu poate fi recreată cât timp are sarcini în curs. Așteaptă să se termine sau anulează-le mai întâi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="618"/>
+        <location filename="../main_window.py" line="624"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>Sursa originală a lucrării „{title}” nu este disponibilă ({source}), deci nu poate fi recreată. Nu s-a schimbat nimic.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="619"/>
+        <location filename="../main_window.py" line="625"/>
         <source>no source recorded</source>
         <translation>nicio sursă înregistrată</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="626"/>
+        <location filename="../main_window.py" line="632"/>
         <source>Recreate: {name}</source>
         <translation>Recreează: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="642"/>
+        <location filename="../main_window.py" line="649"/>
         <source>Open local file</source>
         <translation>Deschide fișier local</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="649"/>
-        <location filename="../main_window.py" line="698"/>
-        <location filename="../main_window.py" line="709"/>
+        <location filename="../main_window.py" line="656"/>
+        <location filename="../main_window.py" line="705"/>
+        <location filename="../main_window.py" line="716"/>
         <source>Import work package</source>
         <translation>Importă pachet de lucrare</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="650"/>
+        <location filename="../main_window.py" line="657"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Pachet de lucrare Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="686"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Un pachet se importă deja. Așteaptă să se termine.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="682"/>
+        <location filename="../main_window.py" line="689"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Se importă pachetul „{name}”...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="701"/>
+        <location filename="../main_window.py" line="708"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Lucrarea „{title}” a fost importată din pachet.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="727"/>
+        <location filename="../main_window.py" line="735"/>
         <source>New work</source>
         <translation>Lucrare nouă</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="755"/>
+        <location filename="../main_window.py" line="763"/>
         <source>Job failed: {label}</source>
         <translation>Sarcină eșuată: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="756"/>
+        <location filename="../main_window.py" line="764"/>
         <source>Show details</source>
         <translation>Arată detaliile</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="758"/>
+        <location filename="../main_window.py" line="766"/>
         <source>Job finished: {label}</source>
         <translation>Sarcină încheiată: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="771"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} este necesar pentru acest pas și nu este instalat. Zapada Studio îl poate instala pentru tine.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="764"/>
-        <location filename="../main_window.py" line="769"/>
+        <location filename="../main_window.py" line="772"/>
+        <location filename="../main_window.py" line="777"/>
         <source>Install {name}</source>
         <translation>Instalează {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="776"/>
+        <location filename="../main_window.py" line="784"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio a fost adăugat în meniul de aplicații.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="853"/>
+        <location filename="../main_window.py" line="861"/>
         <source>Quit</source>
         <translation>Ieși</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="853"/>
+        <location filename="../main_window.py" line="861"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Sunt sarcini în curs. Ieșirea le anulează. Ieși oricum?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="791"/>
+        <location filename="../main_window.py" line="799"/>
         <source>Use Fast separation quality</source>
         <translation>Folosește calitatea de separare Rapidă</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="733"/>
+        <location filename="../main_window.py" line="741"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Se poate importa o singură melodie odată. Lipiți linkul unei singure melodii, nu al unei liste de redare, al unui album sau al unui artist.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="801"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Motoarele vor rula pe procesor, care este mult mai lent decât o placă video: separarea unei melodii poate dura multe minute.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="801"/>
+        <location filename="../main_window.py" line="809"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Calitatea separării este acum Rapidă. Poți schimba în Setări.</translation>
     </message>
@@ -6495,53 +6959,53 @@
 <context>
     <name>MarkersPanel</name>
     <message>
-        <location filename="../work/panels.py" line="83"/>
+        <location filename="../work/panels.py" line="76"/>
         <source>Add here</source>
         <translation>Adaugă aici</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="84"/>
+        <location filename="../work/panels.py" line="77"/>
         <source>Marker at the current position</source>
         <translation>Marcaj la poziția curentă</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="86"/>
+        <location filename="../work/panels.py" line="79"/>
         <source>Rename</source>
         <translation>Redenumește</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="87"/>
+        <location filename="../work/panels.py" line="80"/>
         <source>Delete</source>
         <translation>Șterge</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="90"/>
+        <location filename="../work/panels.py" line="83"/>
         <source>No markers yet. Press M while playing to drop one.</source>
         <translation>Încă nu există marcaje. Apasă M în timpul redării ca să plasezi unul.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="99"/>
+        <location filename="../work/panels.py" line="92"/>
         <source>Double click a marker to jump to it.</source>
         <translation>Dă dublu clic pe un marcaj ca să sari la el.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="101"/>
+        <location filename="../work/panels.py" line="94"/>
         <source>BARS</source>
         <translation>MĂSURI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="104"/>
-        <location filename="../work/panels.py" line="162"/>
+        <location filename="../work/panels.py" line="97"/>
+        <location filename="../work/panels.py" line="155"/>
         <source>Clear bars</source>
         <translation>Șterge măsurile</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="104"/>
+        <location filename="../work/panels.py" line="97"/>
         <source>Delete every marked bar (B marks one, Shift+B undoes)</source>
         <translation>Șterge fiecare măsură marcată (B marchează una, Shift+B anulează)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="120"/>
+        <location filename="../work/panels.py" line="113"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>%n măsură marcată</numerusform>
@@ -6550,7 +7014,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="163"/>
+        <location filename="../work/panels.py" line="156"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>Ștergi %n măsură marcată?</numerusform>
@@ -6559,55 +7023,79 @@
         </translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="154"/>
+        <location filename="../work/panels.py" line="147"/>
         <source>Rename marker</source>
         <translation>Redenumește marcajul</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="154"/>
+        <location filename="../work/panels.py" line="147"/>
         <source>Name:</source>
         <translation>Nume:</translation>
     </message>
 </context>
 <context>
+    <name>MidiExportDialog</name>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="23"/>
+        <location filename="../dialogs/midi_export_dialog.py" line="26"/>
+        <source>Export MIDI</source>
+        <translation>Exportă MIDI</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="30"/>
+        <source>Each checked track with notes becomes a track of the MIDI file.</source>
+        <translation>Fiecare pistă bifată cu note devine o pistă a fișierului MIDI.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="43"/>
+        <source>Export</source>
+        <translation>Exportă</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="63"/>
+        <source>Check at least one track with notes</source>
+        <translation>Bifează cel puțin o pistă cu note</translation>
+    </message>
+</context>
+<context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="388"/>
+        <location filename="../mixer/mix_view.py" line="401"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>Această lucrare are o singură pistă: Separă instrumentele în panoul Lucrare ca să obții mixerul și Cântă împreună.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="413"/>
+        <location filename="../mixer/mix_view.py" line="426"/>
         <source>Choose your part first.</source>
         <translation>Alege mai întâi partida ta.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="464"/>
+        <location filename="../mixer/mix_view.py" line="477"/>
         <source>Mixer change undone</source>
         <translation>Modificarea mixerului a fost anulată</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="470"/>
+        <location filename="../mixer/mix_view.py" line="483"/>
         <source>Mixer change redone</source>
         <translation>Modificarea mixerului a fost refăcută</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="487"/>
+        <location filename="../mixer/mix_view.py" line="504"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>Optimizează lucrează cu pistele înregistrate: treci la Original ca să-l folosești.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="490"/>
+        <location filename="../mixer/mix_view.py" line="507"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>Nimic de optimizat: se redă înregistrarea originală.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="492"/>
+        <location filename="../mixer/mix_view.py" line="509"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>Pistele încă se încarcă: încearcă din nou Optimizează într-un moment.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="498"/>
+        <location filename="../mixer/mix_view.py" line="515"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>Mixul s-a schimbat: fișierul optimizat nu se mai potrivește.</translation>
     </message>
@@ -6714,82 +7202,82 @@
         <translation>{hz:.0f} Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="199"/>
+        <location filename="../mixer/mixer_dock.py" line="225"/>
         <source>flat</source>
         <translation>plat</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="237"/>
+        <location filename="../mixer/mixer_dock.py" line="263"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="238"/>
+        <location filename="../mixer/mixer_dock.py" line="264"/>
         <source>Equalizer of this track</source>
         <translation>Egalizatorul acestei piste</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="239"/>
+        <location filename="../mixer/mixer_dock.py" line="265"/>
         <source>Low</source>
         <translation>Grave</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="239"/>
+        <location filename="../mixer/mixer_dock.py" line="265"/>
         <source>Mid</source>
         <translation>Medii</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="240"/>
+        <location filename="../mixer/mixer_dock.py" line="266"/>
         <source>Mid Hz</source>
         <translation>Medii Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="240"/>
+        <location filename="../mixer/mixer_dock.py" line="266"/>
         <source>High</source>
         <translation>Înalte</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="241"/>
+        <location filename="../mixer/mixer_dock.py" line="267"/>
         <source>High-pass</source>
         <translation>Filtru trece-sus</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="351"/>
+        <location filename="../mixer/mixer_dock.py" line="389"/>
         <source>Master</source>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="355"/>
+        <location filename="../mixer/mixer_dock.py" line="393"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="392"/>
+        <location filename="../mixer/mixer_dock.py" line="434"/>
         <source>Close the mixer</source>
         <translation>Închide mixerul</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="409"/>
+        <location filename="../mixer/mixer_dock.py" line="451"/>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="439"/>
+        <location filename="../mixer/mixer_dock.py" line="481"/>
         <source>restored</source>
         <translation>restabilit</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="443"/>
+        <location filename="../mixer/mixer_dock.py" line="485"/>
         <source>Mixer</source>
         <translation>Mixer</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="449"/>
+        <location filename="../mixer/mixer_dock.py" line="491"/>
         <source>Restore the mixer</source>
         <translation>Restabilește mixerul</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="449"/>
+        <location filename="../mixer/mixer_dock.py" line="491"/>
         <source>Maximize the mixer</source>
         <translation>Maximizează mixerul</translation>
     </message>
@@ -6797,26 +7285,26 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="149"/>
-        <location filename="../mixer/multitrack_view.py" line="118"/>
+        <location filename="../mixer/mixer_dock.py" line="173"/>
+        <location filename="../mixer/multitrack_view.py" line="123"/>
         <source>Open</source>
         <translation>Deschide</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="232"/>
-        <location filename="../mixer/multitrack_view.py" line="201"/>
+        <location filename="../mixer/mixer_dock.py" line="258"/>
+        <location filename="../mixer/multitrack_view.py" line="215"/>
         <source>I play</source>
         <translation>Eu cânt</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="233"/>
-        <location filename="../mixer/multitrack_view.py" line="202"/>
+        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="216"/>
         <source>I play this part</source>
         <translation>Eu cânt această partidă</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="235"/>
-        <location filename="../mixer/multitrack_view.py" line="206"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
+        <location filename="../mixer/multitrack_view.py" line="220"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Deschide în vizualizatorul ei (dublu clic pe culoar)</translation>
     </message>
@@ -6836,235 +7324,249 @@
         <translation>Adaugă o adnotare aici</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="109"/>
+        <location filename="../mixer/multitrack_lanes.py" line="129"/>
         <source>Queued for transcription</source>
         <translation>În coadă pentru transcriere</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="111"/>
+        <location filename="../mixer/multitrack_lanes.py" line="131"/>
         <source>Transcribing... {percent}</source>
         <translation>Se transcrie... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="114"/>
+        <location filename="../mixer/multitrack_lanes.py" line="134"/>
         <source>Could not transcribe</source>
         <translation>Nu s-a putut transcrie</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="115"/>
+        <location filename="../mixer/multitrack_lanes.py" line="135"/>
         <source>No notes yet</source>
         <translation>Încă nu există note</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="122"/>
+        <location filename="../mixer/multitrack_lanes.py" line="142"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="124"/>
+        <location filename="../mixer/multitrack_lanes.py" line="144"/>
         <source>Transcribe</source>
         <translation>Transcrie</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="131"/>
+        <location filename="../mixer/multitrack_lanes.py" line="151"/>
         <source>Muted: you play it</source>
         <translation>Mută: o cânți tu</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="132"/>
+        <location filename="../mixer/multitrack_lanes.py" line="152"/>
         <source>Guide, {percent} %</source>
         <translation>Ghid, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="163"/>
+        <location filename="../mixer/multitrack_section.py" line="168"/>
         <source>Chords queued</source>
         <translation>Acorduri în coadă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="163"/>
+        <location filename="../mixer/multitrack_section.py" line="168"/>
         <source>Sections queued</source>
         <translation>Secțiuni în coadă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="169"/>
         <source>Reading chords... {percent}</source>
         <translation>Se citesc acordurile... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="164"/>
+        <location filename="../mixer/multitrack_section.py" line="169"/>
         <source>Finding sections... {percent}</source>
         <translation>Se caută secțiunile... {percent}</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../mixer/multitrack_section.py" line="331"/>
+        <source>%n parts</source>
+        <translation>
+            <numerusform>%n partidă</numerusform>
+            <numerusform>%n partide</numerusform>
+            <numerusform>%n de partide</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="203"/>
+        <location filename="../mixer/multitrack_view.py" line="170"/>
+        <source>Show or hide its parts</source>
+        <translation>Arată sau ascunde partidele sale</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="217"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>Eu cânt această partidă (notele ei nu sunt încă aici)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="208"/>
+        <location filename="../mixer/multitrack_view.py" line="222"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Vezi această parte ca orice instrument (flaut, vioară, ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="335"/>
+        <location filename="../mixer/multitrack_view.py" line="373"/>
         <source>Bars</source>
         <translation>Măsuri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="336"/>
+        <location filename="../mixer/multitrack_view.py" line="374"/>
         <source>A-B loop: drag</source>
         <translation>Buclă A-B: trage</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="337"/>
-        <location filename="../mixer/multitrack_view.py" line="489"/>
+        <location filename="../mixer/multitrack_view.py" line="375"/>
+        <location filename="../mixer/multitrack_view.py" line="530"/>
         <source>Chords</source>
         <translation>Acorduri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="339"/>
-        <location filename="../mixer/multitrack_view.py" line="553"/>
+        <location filename="../mixer/multitrack_view.py" line="377"/>
+        <location filename="../mixer/multitrack_view.py" line="594"/>
         <source>Sections</source>
         <translation>Secțiuni</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="340"/>
+        <location filename="../mixer/multitrack_view.py" line="378"/>
         <source>Click: loop</source>
         <translation>Clic: buclă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="395"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>Dă dublu clic pe un culoar sau pe „Deschide” ca să-l vezi în vizualizatorul lui</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="398"/>
+        <location filename="../mixer/multitrack_view.py" line="437"/>
         <source>Lane height</source>
         <translation>Înălțimea culoarelor</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="404"/>
+        <location filename="../mixer/multitrack_view.py" line="443"/>
         <source>Height of the lanes</source>
         <translation>Înălțimea culoarelor</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="409"/>
+        <location filename="../mixer/multitrack_view.py" line="448"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>Micșorează (Ctrl+rotiță)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="414"/>
+        <location filename="../mixer/multitrack_view.py" line="453"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>Mărește (Ctrl+rotiță)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="415"/>
+        <location filename="../mixer/multitrack_view.py" line="454"/>
         <source>Follow playhead</source>
         <translation>Urmărește cursorul de redare</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="416"/>
+        <location filename="../mixer/multitrack_view.py" line="455"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>Culoarele urmăresc cursorul de redare cât timp se redă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="419"/>
+        <location filename="../mixer/multitrack_view.py" line="458"/>
         <source>Mixer</source>
         <translation>Mixer</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="444"/>
-        <location filename="../mixer/multitrack_view.py" line="446"/>
+        <location filename="../mixer/multitrack_view.py" line="483"/>
+        <location filename="../mixer/multitrack_view.py" line="485"/>
         <source>the whole work</source>
         <translation>toată lucrarea</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="448"/>
+        <location filename="../mixer/multitrack_view.py" line="487"/>
         <source>closed</source>
         <translation>închis</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="450"/>
+        <location filename="../mixer/multitrack_view.py" line="489"/>
         <source>on</source>
         <translation>activat</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="490"/>
+        <location filename="../mixer/multitrack_view.py" line="531"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>Opțiuni de acorduri: sursă, nume sau trepte, simplificare</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="496"/>
+        <location filename="../mixer/multitrack_view.py" line="537"/>
         <source>Source</source>
         <translation>Sursă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="497"/>
+        <location filename="../mixer/multitrack_view.py" line="538"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="498"/>
+        <location filename="../mixer/multitrack_view.py" line="539"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="500"/>
+        <location filename="../mixer/multitrack_view.py" line="541"/>
         <source>Written as</source>
         <translation>Scris ca</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="501"/>
+        <location filename="../mixer/multitrack_view.py" line="542"/>
         <source>Names</source>
         <translation>Nume</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="502"/>
+        <location filename="../mixer/multitrack_view.py" line="543"/>
         <source>Degrees</source>
         <translation>Trepte</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="503"/>
+        <location filename="../mixer/multitrack_view.py" line="544"/>
         <source>Both</source>
         <translation>Ambele</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="508"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>Simplify</source>
         <translation>Simplifică</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="510"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>Read again</source>
         <translation>Citește din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="513"/>
+        <location filename="../mixer/multitrack_view.py" line="554"/>
         <source>Chord sheet</source>
         <translation>Fișă de acorduri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="520"/>
+        <location filename="../mixer/multitrack_view.py" line="561"/>
         <source>audio, names, not simplified</source>
         <translation>audio, nume, nesimplificat</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="553"/>
+        <location filename="../mixer/multitrack_view.py" line="594"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>Clic: buclă · dublu clic: redenumește · trage o margine ca s-o muți</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="557"/>
+        <location filename="../mixer/multitrack_view.py" line="598"/>
         <source>Find again</source>
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="570"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>All parts</source>
         <translation>Toate partidele</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="571"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n pistă</numerusform>
@@ -7073,7 +7575,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="815"/>
+        <location filename="../mixer/multitrack_view.py" line="885"/>
         <source>{seconds} s</source>
         <translation>{seconds} s</translation>
     </message>
@@ -7081,93 +7583,119 @@
 <context>
     <name>NewWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="54"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>New work</source>
         <translation>Lucrare nouă</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="54"/>
+        <location filename="../library/work_dialogs.py" line="55"/>
         <source>Open local file</source>
         <translation>Deschide fișier local</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="59"/>
+        <location filename="../library/work_dialogs.py" line="60"/>
         <source>Empty: the title of the source is used</source>
         <translation>Gol: se folosește titlul sursei</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="61"/>
+        <location filename="../library/work_dialogs.py" line="62"/>
         <source>Quick, without a project ({folder})</source>
         <translation>Rapid, fără proiect ({folder})</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="63"/>
+        <location filename="../library/work_dialogs.py" line="64"/>
         <source>Create a project in {folder}</source>
         <translation>Creează un proiect în {folder}</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="68"/>
+        <location filename="../library/work_dialogs.py" line="69"/>
         <source>Video and audio</source>
         <translation>Video și audio</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="69"/>
+        <location filename="../library/work_dialogs.py" line="70"/>
         <source>Audio only</source>
         <translation>Doar audio</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="71"/>
+        <location filename="../library/work_dialogs.py" line="72"/>
         <source>The video is not downloaded and no preview of it is made: the work is audio only.</source>
         <translation>Videoclipul nu se descarcă și nu se face nicio previzualizare a lui: lucrarea este doar audio.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="76"/>
+        <location filename="../library/work_dialogs.py" line="77"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcrie versurile</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="79"/>
-        <location filename="../library/work_dialogs.py" line="134"/>
+        <location filename="../library/work_dialogs.py" line="80"/>
+        <location filename="../library/work_dialogs.py" line="144"/>
+        <location filename="../library/work_dialogs.py" line="171"/>
         <source>checked</source>
         <translation>bifat</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
+        <source>Separate the other instruments now (slow without a graphics card)</source>
+        <translation>Separă acum celelalte instrumente (lent fără placă video)</translation>
+    </message>
+    <message>
+        <location filename="../library/work_dialogs.py" line="93"/>
         <source>File</source>
         <translation>Fișier</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="84"/>
+        <location filename="../library/work_dialogs.py" line="94"/>
         <source>Name</source>
         <translation>Nume</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="109"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>Fișierele MusicXML și MuseScore sunt exacte; PDF-urile și imaginile se citesc optic și pot avea greșeli.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="104"/>
+        <location filename="../library/work_dialogs.py" line="114"/>
         <source>Where to save it</source>
         <translation>Unde se salvează</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="105"/>
+        <location filename="../library/work_dialogs.py" line="115"/>
         <source>What to process</source>
         <translation>Ce se procesează</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="126"/>
+        <location filename="../library/work_dialogs.py" line="136"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>Această sursă nu are video, deci nu este nimic de ales.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="132"/>
+        <location filename="../library/work_dialogs.py" line="142"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>Un fișier MIDI sau o partitură nu are înregistrare din care să se ia versurile.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="143"/>
+        <location filename="../library/work_dialogs.py" line="159"/>
+        <source>A MIDI file or a score has no recording to separate.</source>
+        <translation>Un fișier MIDI sau o partitură nu are o înregistrare de separat.</translation>
+    </message>
+    <message>
+        <location filename="../library/work_dialogs.py" line="161"/>
+        <source>With a graphics card every import separates them right away.</source>
+        <translation>Cu o placă video, fiecare import le separă pe loc.</translation>
+    </message>
+    <message>
+        <location filename="../library/work_dialogs.py" line="163"/>
+        <source>Unchecked, the work is ready sooner and the Steps panel leaves this separation on demand.</source>
+        <translation>Nebifat, lucrarea e gata mai repede, iar panoul Pași lasă această separare la cerere.</translation>
+    </message>
+    <message>
+        <location filename="../library/work_dialogs.py" line="171"/>
+        <source>unchecked</source>
+        <translation>nebifat</translation>
+    </message>
+    <message>
+        <location filename="../library/work_dialogs.py" line="184"/>
         <source>Paste a URL, or search and choose a result.</source>
         <translation>Lipiți un URL sau căutați și alegeți un rezultat.</translation>
     </message>
@@ -7244,87 +7772,85 @@
 <context>
     <name>NotesModeOptions</name>
     <message>
-        <location filename="../viewers/notes_modes.py" line="21"/>
+        <location filename="../viewers/notes_modes.py" line="30"/>
         <source>Roll</source>
         <translation>Rolă</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="21"/>
-        <location filename="../viewers/notes_modes.py" line="22"/>
-        <location filename="../viewers/notes_modes.py" line="23"/>
+        <location filename="../viewers/notes_modes.py" line="30"/>
+        <location filename="../viewers/notes_modes.py" line="31"/>
+        <location filename="../viewers/notes_modes.py" line="32"/>
         <source>Tab</source>
         <translation>Tab</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="24"/>
+        <location filename="../viewers/notes_modes.py" line="33"/>
         <source>Strum</source>
         <translation>Strum</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="24"/>
+        <location filename="../viewers/notes_modes.py" line="33"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="25"/>
-        <location filename="../viewers/notes_modes.py" line="26"/>
-        <location filename="../viewers/notes_modes.py" line="27"/>
-        <source>Chips</source>
-        <translation>Jetoane</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="28"/>
-        <source>Holes</source>
-        <translation>Orificii</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="29"/>
-        <location filename="../viewers/notes_modes.py" line="30"/>
-        <source>Buttons</source>
-        <translation>Butoane</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="31"/>
+        <location filename="../viewers/notes_modes.py" line="41"/>
         <source>Lanes</source>
         <translation>Culoare</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="31"/>
+        <location filename="../viewers/notes_modes.py" line="41"/>
         <source>Bars</source>
         <translation>Măsuri</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="50"/>
+        <location filename="../viewers/notes_modes.py" line="61"/>
         <source>The notes drawn the way this viewer does it</source>
         <translation>Notele desenate așa cum o face acest vizualizator</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="53"/>
-        <source>The notes as a piano roll that moves sideways</source>
-        <translation>Notele ca o rolă de pian care se mișcă lateral</translation>
-    </message>
-    <message>
-        <location filename="../viewers/notes_modes.py" line="56"/>
+        <location filename="../viewers/notes_modes.py" line="68"/>
         <source>The notes as a piano roll that falls toward the instrument</source>
         <translation>Notele ca o rolă de pian care cade spre instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="60"/>
+        <location filename="../viewers/notes_modes.py" line="78"/>
+        <source>Scroll is a piano roll that moves sideways: each note is a block at its pitch, as long as it lasts, with its fingering inside and its name beside it. Falling drops the same roll toward the instrument. {own} is the short version: only the fingering of each note, without its pitch.</source>
+        <translation>Derulare este un piano roll care se mișcă lateral: fiecare notă este un bloc la înălțimea ei, cât de lung ține, cu degetarea înăuntru și numele alături. Cădere face același rulou să cadă spre instrument. {own} este versiunea scurtă: doar degetarea fiecărei note, fără înălțime.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="84"/>
         <source>How the notes are drawn</source>
         <translation>Cum sunt desenate notele</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="61"/>
+        <location filename="../viewers/notes_modes.py" line="73"/>
         <source>Choose the drawing of this viewer, or the piano roll in Scroll (moves sideways) or Falling (drops toward the instrument). Use the roll if you read notes better there.</source>
         <translation>Alege desenul acestui vizualizator, sau rola de pian în Derulare (se mișcă lateral) sau Cădere (cade spre instrument). Folosește rola dacă citești mai bine notele așa.</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="52"/>
+        <location filename="../viewers/notes_modes.py" line="34"/>
+        <location filename="../viewers/notes_modes.py" line="35"/>
+        <location filename="../viewers/notes_modes.py" line="36"/>
+        <location filename="../viewers/notes_modes.py" line="37"/>
+        <location filename="../viewers/notes_modes.py" line="38"/>
+        <location filename="../viewers/notes_modes.py" line="39"/>
+        <location filename="../viewers/notes_modes.py" line="40"/>
+        <source>Compact</source>
+        <translation>Compact</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="63"/>
         <source>Scroll</source>
         <translation>Derulare</translation>
     </message>
     <message>
-        <location filename="../viewers/notes_modes.py" line="55"/>
+        <location filename="../viewers/notes_modes.py" line="64"/>
+        <source>The notes as a piano roll that moves sideways: each note is a block at its pitch</source>
+        <translation>Notele ca un piano roll care se mișcă lateral: fiecare notă este un bloc la înălțimea ei</translation>
+    </message>
+    <message>
+        <location filename="../viewers/notes_modes.py" line="67"/>
         <source>Falling</source>
         <translation>Cădere</translation>
     </message>
@@ -7345,34 +7871,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="584"/>
-        <location filename="../work/stage_bars.py" line="605"/>
+        <location filename="../work/stage_bars.py" line="624"/>
+        <location filename="../work/stage_bars.py" line="645"/>
         <source>Keyboard</source>
         <translation>Claviatură</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="585"/>
-        <location filename="../work/stage_bars.py" line="605"/>
+        <location filename="../work/stage_bars.py" line="625"/>
+        <location filename="../work/stage_bars.py" line="645"/>
         <source>Note roll</source>
         <translation>Rola notelor</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="595"/>
+        <location filename="../work/stage_bars.py" line="635"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Arată sau ascunde claviatura pianului. Folosește-o ca să vezi ce clape sună.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="596"/>
+        <location filename="../work/stage_bars.py" line="636"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>Arată sau ascunde notele, cu bara lor de opțiuni. Folosește-o ca să urmărești notele pe măsură ce vin.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="600"/>
+        <location filename="../work/stage_bars.py" line="640"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Claviatura este singura parte rămasă, așa că rămâne afișată. Arată notele ca să o poți ascunde.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="602"/>
+        <location filename="../work/stage_bars.py" line="642"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Notele sunt singura parte rămasă, așa că rămân afișate. Arată claviatura ca să le poți ascunde.</translation>
     </message>
@@ -7380,114 +7906,119 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
-        <source>Import</source>
-        <translation>Import</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
-        <source>Separate instruments</source>
-        <translation>Separă instrumentele</translation>
-    </message>
-    <message>
         <location filename="../tasks/step_labels.py" line="22"/>
-        <source>Sort the separated tracks</source>
-        <translation>Sortează pistele separate</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
-        <source>Transcribe audio</source>
-        <translation>Transcrie audio</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Transcribe the separated piano</source>
         <translation>Transcrie pianul separat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
-        <source>Analyze spectrogram</source>
-        <translation>Analizează spectrograma</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Spectrogram of a track</source>
         <translation>Spectrograma unei piste</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
-        <source>Read the chords from the audio</source>
-        <translation>Citește acordurile din audio</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
-        <source>Find the song sections</source>
-        <translation>Găsește secțiunile melodiei</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
-        <source>Detect the beat</source>
-        <translation>Detectează pulsul</translation>
-    </message>
-    <message>
         <location filename="../tasks/step_labels.py" line="30"/>
-        <source>Generate score</source>
-        <translation>Generează partitura</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Import score</source>
         <translation>Importă partitura</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
-        <source>Separate the lead and backing vocals</source>
-        <translation>Separă vocea principală și vocile de acompaniament</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcrie versurile</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="34"/>
-        <source>Separate the drum kit</source>
-        <translation>Separă bateria</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Optimize the mix</source>
         <translation>Optimizează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
-        <source>Separate the other instruments</source>
-        <translation>Separă celelalte instrumente</translation>
+        <location filename="../tasks/step_labels.py" line="19"/>
+        <source>Download</source>
+        <translation>Descarcă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="20"/>
+        <source>General separation</source>
+        <translation>Separare generală</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="21"/>
+        <source>Recognize the instruments</source>
+        <translation>Recunoaște instrumentele</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="23"/>
+        <source>Spectrogram of the mix</source>
+        <translation>Spectrograma mixului</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="25"/>
+        <source>Spectrograms of the tracks</source>
+        <translation>Spectrogramele pistelor</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="26"/>
+        <source>Work out the chords</source>
+        <translation>Află acordurile</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="27"/>
+        <source>Find verses and choruses</source>
+        <translation>Caută strofele și refrenele</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="28"/>
+        <source>Find the beat</source>
+        <translation>Caută pulsul</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="29"/>
+        <source>Score</source>
+        <translation>Partitură</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="31"/>
+        <source>Fine separation: vocals</source>
+        <translation>Separare fină: voci</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="33"/>
+        <source>Fine separation: drums</source>
+        <translation>Separare fină: baterie</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="35"/>
+        <source>Fine separation: the rest</source>
+        <translation>Separare fină: restul</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Transcribe a part</source>
         <translation>Transcrie o partidă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Transcribe the notes</source>
         <translation>Transcrie notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Export video</source>
         <translation>Exportă videoclip</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Export audio</source>
         <translation>Exportă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export the work</source>
         <translation>Exportă lucrarea</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="41"/>
+        <source>Export the score</source>
+        <translation>Exportă partitura</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="42"/>
@@ -7508,27 +8039,32 @@
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="42"/>
+        <location filename="../tasks/pipeline_runner.py" line="43"/>
         <source>Previous results copied to {path}</source>
         <translation>Rezultatele anterioare au fost copiate în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="237"/>
         <source>Complete missing steps</source>
         <translation>Completează pașii lipsă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="238"/>
+        <source>Reprocess steps</source>
+        <translation>Reprocesează pașii</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Import work</source>
         <translation>Importă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Separate instruments</source>
         <translation>Separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Generate score</source>
         <translation>Generează partitura</translation>
     </message>
@@ -7572,288 +8108,298 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="84"/>
-        <source>The notes come from the separated tracks</source>
-        <translation>Notele provin din pistele separate</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
-        <source>Each instrument is transcribed from its own track with the engine that suits it</source>
-        <translation>Fiecare instrument este transcris din propria pistă cu motorul potrivit pentru el</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="88"/>
-        <source>The notes come from the whole audio</source>
-        <translation>Notele provin din tot audio-ul</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
-        <source>The piano plays alone in this recording, so it is transcribed from the original audio, which gives the same notes or better</source>
-        <translation>În această înregistrare pianul cântă singur, așa că este transcris din audio-ul original, care dă aceleași note sau mai bune</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>The separated piano is in Discarded</source>
         <translation>Pianul separat este în Eliminate</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="93"/>
+        <location filename="../tasks/pipeline_view.py" line="85"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>Nu există pian de transcris în această înregistrare. Recuperează pista în panoul Piste dacă are una</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>This work has no audio to separate</source>
         <translation>Această lucrare nu are audio de separat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="97"/>
+        <location filename="../tasks/pipeline_view.py" line="89"/>
         <source>Only works with a recording can be separated</source>
         <translation>Doar lucrările cu o înregistrare pot fi separate</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="99"/>
+        <location filename="../tasks/pipeline_view.py" line="91"/>
         <source>The other instruments track is in Discarded</source>
         <translation>Pista celorlalte instrumente este în Eliminate</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Nu există alte instrumente de separat în această înregistrare. Recuperează pista în panoul Piste dacă are unele</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <location filename="../tasks/pipeline_view.py" line="95"/>
         <source>The vocals track is in Discarded</source>
         <translation>Pista de voce este în Eliminate</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Nu există voce în această înregistrare. Recuperează pista în panoul Piste dacă are una</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>The drums are not split into pieces</source>
         <translation>Bateria nu este împărțită în piese</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <location filename="../tasks/pipeline_view.py" line="100"/>
         <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
         <translation>Pista de baterie este în Eliminate, conține percuție orchestrală sau așteaptă răspunsul tău în panoul Piste</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>This work has no lead vocals track</source>
         <translation>Această lucrare nu are pistă de voce principală</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Separă mai întâi vocea principală și vocile de acompaniament ca să obții vocea principală</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="106"/>
         <source>No separated track has sound</source>
         <translation>Nicio pistă separată nu are sunet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Nu există note de citit în pistele separate ale acestei înregistrări</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="109"/>
         <source>The lead vocals are silent</source>
         <translation>Vocea principală este mută</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Nu există versuri de transcris în această înregistrare</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>The notes come from the MIDI file</source>
         <translation>Notele provin din fișierul MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>O lucrare MIDI are deja notele ei: nu este nimic de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>by verse</source>
         <translation>pe versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="126"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Nu există un model de sincronizare a cuvintelor cu licență liberă pentru această limbă: versurile urmează timpii versurilor de la Whisper, fără timpul fiecărui cuvânt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="132"/>
+        <location filename="../tasks/pipeline_view.py" line="124"/>
         <source>Needs {steps} first</source>
         <translation>Are nevoie mai întâi de {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="131"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Înlocuiește {files}. Mai întâi se face o copie în Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="142"/>
+        <location filename="../tasks/pipeline_view.py" line="134"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} se refac din sursă, fără copie.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="144"/>
+        <location filename="../tasks/pipeline_view.py" line="136"/>
         <source>There is nothing to replace.</source>
         <translation>Nu este nimic de înlocuit.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="156"/>
         <source>Done {when}</source>
         <translation>Făcut {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="167"/>
+        <location filename="../tasks/pipeline_view.py" line="159"/>
         <source>in {duration}</source>
         <translation>în {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="161"/>
         <source>from the {source} notes</source>
         <translation>din notele {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="177"/>
+        <location filename="../tasks/pipeline_view.py" line="169"/>
         <source>Cancelling...</source>
         <translation>Se anulează...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="179"/>
+        <location filename="../tasks/pipeline_view.py" line="171"/>
         <source>Running</source>
         <translation>Rulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="181"/>
+        <location filename="../tasks/pipeline_view.py" line="173"/>
         <source>Running {percent}</source>
         <translation>Rulează {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="194"/>
+        <location filename="../tasks/pipeline_view.py" line="188"/>
+        <source>Still working, no news for {duration}. Separating on the processor is slow, it keeps going</source>
+        <translation>Încă lucrează, fără noutăți de {duration}. Separarea pe procesor este lentă, continuă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="190"/>
+        <source>Still working, no news for {duration}. Some steps go quiet for minutes, wait or report it</source>
+        <translation>Încă lucrează, fără noutăți de {duration}. Unii pași tac minute în șir: așteaptă sau raportează problema</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="207"/>
         <source>Failed: {error}</source>
         <translation>Eșuat: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="195"/>
+        <location filename="../tasks/pipeline_view.py" line="208"/>
         <source>Failed</source>
         <translation>Eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="226"/>
-        <location filename="../tasks/pipeline_view.py" line="383"/>
-        <location filename="../tasks/pipeline_view.py" line="483"/>
+        <location filename="../tasks/pipeline_view.py" line="240"/>
+        <location filename="../tasks/pipeline_view.py" line="401"/>
+        <location filename="../tasks/pipeline_view.py" line="532"/>
         <source>Run</source>
         <translation>Rulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="229"/>
+        <location filename="../tasks/pipeline_view.py" line="243"/>
         <source>Show what the last run did</source>
         <translation>Arată ce a făcut ultima rulare</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="246"/>
+        <location filename="../tasks/pipeline_view.py" line="260"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Rulează acest pas pe CPU (mai lent)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="248"/>
+        <location filename="../tasks/pipeline_view.py" line="262"/>
         <source>Use Fast quality and retry</source>
         <translation>Folosește calitatea Rapidă și reîncearcă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="269"/>
+        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <source>Report a problem</source>
+        <translation>Raportează o problemă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="287"/>
         <source>This step has not run since the app opened.</source>
         <translation>Acest pas nu a rulat de la deschiderea aplicației.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="285"/>
+        <location filename="../tasks/pipeline_view.py" line="303"/>
         <source>Keep</source>
         <translation>Păstrează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="286"/>
-        <location filename="../tasks/pipeline_view.py" line="379"/>
-        <location filename="../tasks/pipeline_view.py" line="478"/>
+        <location filename="../tasks/pipeline_view.py" line="304"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="527"/>
         <source>Redo</source>
         <translation>Refă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="379"/>
-        <location filename="../tasks/pipeline_view.py" line="483"/>
+        <location filename="../tasks/pipeline_view.py" line="397"/>
+        <location filename="../tasks/pipeline_view.py" line="532"/>
         <source>Run...</source>
         <translation>Rulează...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="380"/>
-        <location filename="../tasks/pipeline_view.py" line="475"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="380"/>
-        <location filename="../tasks/pipeline_view.py" line="468"/>
+        <location filename="../tasks/pipeline_view.py" line="398"/>
+        <location filename="../tasks/pipeline_view.py" line="517"/>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="425"/>
+        <location filename="../tasks/pipeline_view.py" line="463"/>
+        <source>Waiting for memory</source>
+        <translation>Se așteaptă memorie</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="464"/>
+        <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
+        <translation>A rămas fără memorie. Reîncepe singur de îndată ce calculatorul are destulă memorie liberă.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="468"/>
         <source>Queued</source>
         <translation>În coadă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="449"/>
+        <location filename="../tasks/pipeline_view.py" line="496"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Depășit: limba versurilor s-a schimbat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="452"/>
+        <location filename="../tasks/pipeline_view.py" line="498"/>
+        <source>Outdated: made by an older version of the app</source>
+        <translation>Depășit: făcut de o versiune mai veche a aplicației</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="501"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Depășit: {file} s-a schimbat după el</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="456"/>
+        <location filename="../tasks/pipeline_view.py" line="505"/>
         <source>Not run</source>
         <translation>Neexecutat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="492"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Îl rulează din nou; confirmi mai întâi ce se înlocuiește</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="591"/>
         <source>Steps of this work</source>
         <translation>Pașii acestei lucrări</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="545"/>
+        <location filename="../tasks/pipeline_view.py" line="595"/>
         <source>Show progress</source>
         <translation>Arată progresul</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="586"/>
+        <location filename="../tasks/pipeline_view.py" line="637"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Deschide o lucrare sau alege „Arată pașii” pe o lucrare din bibliotecă ca să-i vezi pașii aici.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="639"/>
+        <location filename="../tasks/pipeline_view.py" line="690"/>
         <source>The work does not say where its video came from</source>
         <translation>Lucrarea nu spune de unde provine videoclipul ei</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="646"/>
+        <location filename="../tasks/pipeline_view.py" line="697"/>
         <source>Runs in order: {steps}</source>
         <translation>Rulează în ordine: {steps}</translation>
     </message>
@@ -7861,7 +8407,7 @@
 <context>
     <name>PlayAlong</name>
     <message>
-        <location filename="../mixer/play_along.py" line="65"/>
+        <location filename="../mixer/play_along.py" line="66"/>
         <source>Play along needs at least 2 tracks: this work has a single one. Recover a track from Discarded or raise the Sensitivity in the Tracks panel</source>
         <translation>Cântă împreună are nevoie de cel puțin 2 piste: această lucrare are una singură. Recuperează o pistă din Eliminate sau crește Sensibilitatea în panoul Piste</translation>
     </message>
@@ -7869,37 +8415,37 @@
 <context>
     <name>PlayAlongControl</name>
     <message>
-        <location filename="../mixer/play_along.py" line="101"/>
+        <location filename="../mixer/play_along.py" line="102"/>
         <source>off</source>
         <translation>dezactivat</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="126"/>
+        <location filename="../mixer/play_along.py" line="127"/>
         <source>Play along</source>
         <translation>Cântă împreună</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="129"/>
+        <location filename="../mixer/play_along.py" line="130"/>
         <source>Choose my part</source>
         <translation>Alege partida mea</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="131"/>
+        <location filename="../mixer/play_along.py" line="132"/>
         <source>{part}: guide {percent} %</source>
         <translation>{part}: ghid {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="134"/>
+        <location filename="../mixer/play_along.py" line="135"/>
         <source>{part}: muted</source>
         <translation>{part}: mută</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="141"/>
+        <location filename="../mixer/play_along.py" line="142"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
         <translation>Alege ce partidă cânți și cum sună  (Y o pornește sau o oprește)</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="142"/>
+        <location filename="../mixer/play_along.py" line="143"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
         <translation>Cântă împreună: partida ta se face liniștită ca s-o cânți  (Y)</translation>
     </message>
@@ -7907,48 +8453,53 @@
 <context>
     <name>PlayAlongPopover</name>
     <message>
-        <location filename="../mixer/play_along.py" line="207"/>
         <location filename="../mixer/play_along.py" line="212"/>
+        <location filename="../mixer/play_along.py" line="217"/>
         <source>Muted</source>
         <translation>Mut</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="208"/>
+        <location filename="../mixer/play_along.py" line="213"/>
         <source>Your part does not sound</source>
         <translation>Partida ta nu sună</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="210"/>
+        <location filename="../mixer/play_along.py" line="215"/>
         <source>The original part sounds low under you, as a guide</source>
         <translation>Partida originală sună încet sub tine, ca ghid</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="268"/>
+        <location filename="../mixer/play_along.py" line="276"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
         <translation>{instrument} nu are pistă proprie: sună în interiorul {track}. Cântă împreună face mut tot {track} (sau îl lasă ca ghid încet).</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="348"/>
+        <location filename="../mixer/play_along.py" line="360"/>
         <source>Tracks of this song</source>
         <translation>Pistele acestei melodii</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="349"/>
+        <location filename="../mixer/play_along.py" line="361"/>
         <source>Nothing, I just listen</source>
         <translation>Nimic, doar ascult</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="350"/>
+        <location filename="../mixer/play_along.py" line="362"/>
         <source>Everything sounds</source>
         <translation>Totul sună</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="365"/>
+        <location filename="../mixer/play_along.py" line="400"/>
+        <source>Show or hide its parts</source>
+        <translation>Arată sau ascunde partidele sale</translation>
+    </message>
+    <message>
+        <location filename="../mixer/play_along.py" line="413"/>
         <source>Any instrument ({count})</source>
         <translation>Orice instrument ({count})</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="385"/>
+        <location filename="../mixer/play_along.py" line="433"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -7957,57 +8508,57 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="392"/>
+        <location filename="../mixer/play_along.py" line="440"/>
         <source>This song has no track where it sounds</source>
         <translation>Această melodie nu are nicio pistă în care să sune</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="394"/>
+        <location filename="../mixer/play_along.py" line="442"/>
         <source>Sounds inside {track}</source>
         <translation>Sună în interiorul {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="396"/>
+        <location filename="../mixer/play_along.py" line="444"/>
         <source>Its own track: {track}</source>
         <translation>Pista proprie: {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="414"/>
+        <location filename="../mixer/play_along.py" line="462"/>
         <source>Notes ready</source>
         <translation>Note gata</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="415"/>
+        <location filename="../mixer/play_along.py" line="463"/>
         <source>No notes yet</source>
         <translation>Încă nu există note</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="442"/>
+        <location filename="../mixer/play_along.py" line="490"/>
         <source>Low guide {percent} %</source>
         <translation>Ghid încet {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="445"/>
+        <location filename="../mixer/play_along.py" line="493"/>
         <source>Play along</source>
         <translation>Cântă împreună</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="446"/>
+        <location filename="../mixer/play_along.py" line="494"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
         <translation>Partida ta se face liniștită ca s-o cânți. Tastele 1 până la 6 aleg o pistă, Y o pornește sau o oprește.</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="448"/>
+        <location filename="../mixer/play_along.py" line="496"/>
         <source>Search instrument</source>
         <translation>Caută instrument</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="449"/>
+        <location filename="../mixer/play_along.py" line="497"/>
         <source>MY PART SOUNDS</source>
         <translation>PARTIDA MEA SUNĂ</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="450"/>
+        <location filename="../mixer/play_along.py" line="498"/>
         <source>Guide level</source>
         <translation>Nivelul ghidului</translation>
     </message>
@@ -8015,69 +8566,69 @@
 <context>
     <name>Player</name>
     <message>
-        <location filename="../player/proxy_optimization.py" line="62"/>
+        <location filename="../player/proxy_optimization.py" line="66"/>
         <source>Optimize the mix</source>
         <translation>Optimizează mixul</translation>
     </message>
     <message>
         <location filename="../player/click_control.py" line="116"/>
-        <location filename="../player/controller.py" line="336"/>
-        <location filename="../player/controller.py" line="468"/>
-        <location filename="../player/controller.py" line="478"/>
+        <location filename="../player/controller.py" line="352"/>
+        <location filename="../player/controller.py" line="493"/>
+        <location filename="../player/controller.py" line="503"/>
         <source>Could not play: {error}</source>
         <translation>Nu s-a putut reda: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="288"/>
-        <location filename="../player/controller.py" line="296"/>
+        <location filename="../player/controller.py" line="294"/>
+        <location filename="../player/controller.py" line="302"/>
         <source>Could not load the video: {error}</source>
         <translation>Nu s-a putut încărca videoclipul: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="328"/>
-        <location filename="../player/controller.py" line="333"/>
+        <location filename="../player/controller.py" line="344"/>
+        <location filename="../player/controller.py" line="349"/>
         <source>Could not pause: {error}</source>
         <translation>Nu s-a putut pune pe pauză: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="351"/>
-        <location filename="../player/mix_control.py" line="836"/>
+        <location filename="../player/controller.py" line="367"/>
+        <location filename="../player/mix_control.py" line="1001"/>
         <source>Could not seek: {error}</source>
         <translation>Nu s-a putut sări la poziție: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="366"/>
+        <location filename="../player/controller.py" line="382"/>
         <source>Could not step a frame: {error}</source>
         <translation>Nu s-a putut avansa un cadru: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="428"/>
+        <location filename="../player/controller.py" line="453"/>
         <source>Could not change the speed: {error}</source>
         <translation>Nu s-a putut schimba viteza: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="436"/>
+        <location filename="../player/controller.py" line="461"/>
         <source>Could not set the loop: {error}</source>
         <translation>Nu s-a putut seta bucla: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="521"/>
+        <location filename="../player/controller.py" line="546"/>
         <source>Could not add the transcription: {error}</source>
         <translation>Nu s-a putut adăuga transcrierea: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="558"/>
-        <location filename="../player/controller.py" line="572"/>
+        <location filename="../player/controller.py" line="583"/>
+        <location filename="../player/controller.py" line="597"/>
         <source>Could not change what you hear: {error}</source>
         <translation>Nu s-a putut schimba ce auzi: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="587"/>
+        <location filename="../player/controller.py" line="613"/>
         <source>Could not change the volume: {error}</source>
         <translation>Nu s-a putut schimba volumul: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="608"/>
+        <location filename="../player/controller.py" line="634"/>
         <source>Could not mute: {error}</source>
         <translation>Nu s-a putut pune pe mut: {error}</translation>
     </message>
@@ -8085,62 +8636,62 @@
 <context>
     <name>PracticePanel</name>
     <message>
-        <location filename="../work/panels.py" line="277"/>
+        <location filename="../work/panels.py" line="270"/>
         <source>Starting speed</source>
         <translation>Viteza de pornire</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="278"/>
+        <location filename="../work/panels.py" line="271"/>
         <source>Increase each time</source>
         <translation>Crește de fiecare dată cu</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="279"/>
+        <location filename="../work/panels.py" line="272"/>
         <source>Repetitions per step</source>
         <translation>Repetări pe pas</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="284"/>
+        <location filename="../work/panels.py" line="277"/>
         <source>PROGRESSIVE PRACTICE</source>
         <translation>EXERSARE PROGRESIVĂ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="286"/>
+        <location filename="../work/panels.py" line="279"/>
         <source>Speed goes up one step every N passes of the loop until it reaches 100 %.</source>
         <translation>Viteza crește cu un pas la fiecare N treceri prin buclă până ajunge la 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="320"/>
+        <location filename="../work/panels.py" line="313"/>
         <source>First set an A-B loop (L key, twice) or pick a saved one.</source>
         <translation>Setează mai întâi o buclă A-B (tasta L, de două ori) sau alege una salvată.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="324"/>
+        <location filename="../work/panels.py" line="317"/>
         <source>Stop practice  (P)</source>
         <translation>Oprește exersarea  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="324"/>
+        <location filename="../work/panels.py" line="317"/>
         <source>Start practice  (P)</source>
         <translation>Începe exersarea  (P)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="328"/>
+        <location filename="../work/panels.py" line="321"/>
         <source>Ready to start.</source>
         <translation>Gata de pornire.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="329"/>
+        <location filename="../work/panels.py" line="322"/>
         <source>Set an A-B loop {keys} and start.</source>
         <translation>Setează o buclă A-B {keys} și pornește.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="332"/>
+        <location filename="../work/panels.py" line="325"/>
         <source>Practice finished: you completed every repetition at 100 %.</source>
         <translation>Exersare încheiată: ai făcut toate repetările la 100 %.</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="334"/>
+        <location filename="../work/panels.py" line="327"/>
         <source>Speed {speed} %  ·  repetition {current} of {total}</source>
         <translation>Viteza {speed} %  ·  repetarea {current} din {total}</translation>
     </message>
@@ -8287,72 +8838,72 @@
         <translation>Serverul de rapoarte a eșuat. Încearcă din nou mai târziu.</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="81"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="84"/>
         <source>What went wrong? (required, at least %1 characters)</source>
         <translation>Ce a mers prost? (obligatoriu, cel puțin %1 caractere)</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="87"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="90"/>
         <source>Your email, if you want a reply (optional)</source>
         <translation>Emailul tău, dacă vrei un răspuns (opțional)</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="94"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="97"/>
         <source>Attach technical information</source>
         <translation>Atașează informații tehnice</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="99"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="102"/>
         <source>See what is sent</source>
         <translation>Vezi ce se trimite</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="111"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="114"/>
         <source>The report goes to the Zapada Studio server (%1) and is read by the author. It includes your text, your email if you give one and, if checked, the technical information shown by &quot;See what is sent&quot;. Your works, files and folder names are never sent.</source>
         <translation>Raportul merge la serverul Zapada Studio (%1) și este citit de autor. Include textul tău, emailul tău dacă îl dai și, dacă este bifat, informațiile tehnice afișate de „Vezi ce se trimite”. Lucrările, fișierele și numele folderelor tale nu se trimit niciodată.</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="122"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="125"/>
         <source>Open an issue on GitHub</source>
         <translation>Deschide o problemă pe GitHub</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="126"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="129"/>
         <source>Write to %1</source>
         <translation>Scrie la %1</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="139"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="142"/>
         <source>Send</source>
         <translation>Trimite</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="161"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="164"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="161"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="164"/>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="183"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="188"/>
         <source>Describe the problem in at least %1 characters (at most %2).</source>
         <translation>Descrie problema în cel puțin %1 caractere (cel mult %2).</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="188"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="193"/>
         <source>The email does not look valid. Fix it or leave it empty.</source>
         <translation>Emailul nu pare valid. Corectează-l sau lasă-l gol.</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="198"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="203"/>
         <source>Sending...</source>
         <translation>Se trimite...</translation>
     </message>
     <message>
-        <location filename="../dialogs/problem_report_dialog.py" line="204"/>
+        <location filename="../dialogs/problem_report_dialog.py" line="209"/>
         <source>Report sent. Your report number is %1. Thank you!</source>
         <translation>Raport trimis. Numărul raportului tău este %1. Mulțumim!</translation>
     </message>
@@ -8360,7 +8911,7 @@
 <context>
     <name>QuestionCard</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="71"/>
+        <location filename="../mixer/curation_widgets.py" line="131"/>
         <source>It is {name}</source>
         <translation>Este {name}</translation>
     </message>
@@ -8368,7 +8919,7 @@
 <context>
     <name>ReleaseNotesDialog</name>
     <message>
-        <location filename="../dialogs/update_dialog.py" line="76"/>
+        <location filename="../dialogs/update_dialog.py" line="79"/>
         <source>What&apos;s new in Zapada Studio {version}</source>
         <translation>Noutăți în Zapada Studio {version}</translation>
     </message>
@@ -8389,227 +8940,306 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="657"/>
+        <location filename="../ui/gpu.py" line="661"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>Acest vizualizator nu a putut fi desenat. Schimbă partida sau vizualizatorul ca să încerci din nou.</translation>
     </message>
 </context>
 <context>
+    <name>RollLane</name>
+    <message>
+        <location filename="../viewers/roll_lane.py" line="264"/>
+        <source>{fingering} h{harmonic}</source>
+        <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
+        <translation>{fingering} h{harmonic}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/roll_lane.py" line="503"/>
+        <source>Harmonic {number}</source>
+        <translation>Armonica {number}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/roll_lane.py" line="505"/>
+        <source>Lasts {seconds} s</source>
+        <translation>Durează {seconds} s</translation>
+    </message>
+    <message>
+        <location filename="../viewers/roll_lane.py" line="599"/>
+        <source>Now</source>
+        <translation>Acum</translation>
+    </message>
+    <message>
+        <location filename="../viewers/roll_lane.py" line="630"/>
+        <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
+        <translation>Fiecare bloc este o notă: mai sus înseamnă mai ascuțit, mai lung durează mai mult, degetarea este înăuntru. Indică o notă ca să o vezi întreagă.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/tablature.py" line="37"/>
+        <source>String {string}, fret {fret}</source>
+        <translation>Coarda {string}, fretul {fret}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/strings/tablature.py" line="41"/>
+        <source>String {string}, finger {finger}</source>
+        <translation>Coarda {string}, degetul {finger}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="247"/>
+        <source>Valves {fingering}</source>
+        <translation>Pistoane {fingering}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="249"/>
+        <source>Slide position {fingering}</source>
+        <translation>Poziția culisei {fingering}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="251"/>
+        <source>Hole {fingering}</source>
+        <translation>Gaura {fingering}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="253"/>
+        <source>Bass button {fingering}</source>
+        <translation>Butonul de bas {fingering}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/winds/fingering_viewers.py" line="254"/>
+        <source>Button {fingering}</source>
+        <translation>Butonul {fingering}</translation>
+    </message>
+</context>
+<context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="154"/>
-        <location filename="../work/stage_bars.py" line="267"/>
+        <location filename="../work/stage_bars.py" line="162"/>
+        <location filename="../work/stage_bars.py" line="284"/>
         <source>Compare</source>
         <translation>Compară</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="157"/>
-        <location filename="../work/stage_bars.py" line="224"/>
-        <location filename="../work/stage_bars.py" line="272"/>
+        <location filename="../work/stage_bars.py" line="165"/>
+        <location filename="../work/stage_bars.py" line="237"/>
+        <location filename="../work/stage_bars.py" line="289"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="160"/>
-        <location filename="../work/stage_bars.py" line="275"/>
+        <location filename="../work/stage_bars.py" line="168"/>
+        <location filename="../work/stage_bars.py" line="292"/>
         <source>Fingers</source>
         <translation>Degete</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="162"/>
-        <location filename="../work/stage_bars.py" line="279"/>
+        <location filename="../work/stage_bars.py" line="170"/>
+        <location filename="../work/stage_bars.py" line="296"/>
         <source>Spectrogram</source>
         <translation>Spectrogramă</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="168"/>
-        <location filename="../work/stage_bars.py" line="282"/>
+        <location filename="../work/stage_bars.py" line="176"/>
+        <location filename="../work/stage_bars.py" line="299"/>
         <source>Spectrogram opacity</source>
         <translation>Opacitatea spectrogramei</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="173"/>
+        <location filename="../work/stage_bars.py" line="182"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Ce audio arată spectrograma: mixul sau o pistă separată (se calculează prima dată când o alegi)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="178"/>
+        <location filename="../work/stage_bars.py" line="187"/>
         <source>Scroll</source>
         <translation>Derulare</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="179"/>
+        <location filename="../work/stage_bars.py" line="188"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>Notele se mișcă lateral, deasupra claviaturii</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="180"/>
+        <location filename="../work/stage_bars.py" line="189"/>
         <source>Falling</source>
         <translation>Cădere</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="181"/>
+        <location filename="../work/stage_bars.py" line="190"/>
         <source>Notes fall onto the keyboard</source>
         <translation>Notele cad pe claviatură</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="183"/>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="192"/>
+        <location filename="../work/stage_bars.py" line="312"/>
         <source>Lookahead</source>
         <translation>Anticipare</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="188"/>
+        <location filename="../work/stage_bars.py" line="197"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Secunde de note viitoare  (Ctrl+rotiță pe note)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="192"/>
-        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="201"/>
+        <location filename="../work/stage_bars.py" line="307"/>
         <source>Score</source>
         <translation>Partitură</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="193"/>
+        <location filename="../work/stage_bars.py" line="202"/>
         <source>View or export the score of this work</source>
         <translation>Vezi sau exportă partitura acestei lucrări</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="197"/>
+        <location filename="../work/stage_bars.py" line="206"/>
         <source>View score</source>
         <translation>Vezi partitura</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="203"/>
+        <location filename="../work/stage_bars.py" line="212"/>
         <source>Export {format}...</source>
         <translation>Exportă {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="211"/>
+        <location filename="../work/stage_bars.py" line="220"/>
         <source>Statistics bar</source>
         <translation>Bara de statistici</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="221"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Note, mâini, ambitus și durată sub note</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="216"/>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="225"/>
+        <location filename="../work/stage_bars.py" line="321"/>
         <source>Notes options</source>
         <translation>Opțiuni note</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="246"/>
+        <location filename="../work/stage_bars.py" line="230"/>
+        <source>More options of the notes</source>
+        <translation>Mai multe opțiuni ale notelor</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="263"/>
         <source>shown</source>
         <translation>afișat</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="248"/>
+        <location filename="../work/stage_bars.py" line="265"/>
         <source>hidden</source>
         <translation>ascuns</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="251"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>Statistics bar shown</source>
         <translation>Bara de statistici afișată</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="264"/>
+        <location filename="../work/stage_bars.py" line="281"/>
         <source>Notes source</source>
         <translation>Sursa notelor</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="265"/>
+        <location filename="../work/stage_bars.py" line="282"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>Din ce transcriere vin notele. Schimb-o dacă notele unei surse par greșite, sau pentru a auzi și vedea altă versiune.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="285"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>Desenează un al doilea set de note peste primul. Folosește-l ca să vezi unde două surse se potrivesc și unde diferă.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="270"/>
+        <location filename="../work/stage_bars.py" line="287"/>
         <source>Compare with</source>
         <translation>Compară cu</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="271"/>
+        <location filename="../work/stage_bars.py" line="288"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>Al doilea set de note cu care se compară. Funcționează cât timp Compară este activat.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="273"/>
+        <location filename="../work/stage_bars.py" line="290"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>Arată sau ascunde notele. Oprește-le ca să te uiți doar la spectrogramă.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="276"/>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="293"/>
+        <location filename="../work/stage_bars.py" line="328"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>Scrie numărul degetului pe fiecare notă. Fiecare notă trebuie să aibă o mână.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="280"/>
+        <location filename="../work/stage_bars.py" line="297"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>Colorează sunetul din spatele notelor: mai luminos înseamnă mai tare. Folosește-l ca să verifici notele cu ce auzi.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="283"/>
+        <location filename="../work/stage_bars.py" line="300"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>Cât de puternic se vede spectrograma peste note.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="284"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Spectrogram audio</source>
         <translation>Audio-ul spectrogramei</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="302"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>Ce audio arată spectrograma: mixul sau o pistă separată. O pistă este calculată prima dată când o alegi.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="304"/>
+        <source>More</source>
+        <translation>Mai mult</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="305"/>
+        <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
+        <translation>Strânge comenzile care nu încap în bară. Lărgește fereastra ca să le vezi pe toate.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="308"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>Deschide partitura acestei lucrări sau o exportă ca PDF, MusicXML sau MIDI.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="309"/>
         <source>Scroll or Falling</source>
         <translation>Derulare sau Cădere</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="290"/>
+        <location filename="../work/stage_bars.py" line="310"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>Derulare mută notele lateral peste o bandă de claviatură. Cădere le lasă să cadă pe claviatură, ca într-un videoclip tutorial.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="293"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>Câte secunde de note viitoare arată Cădere. Mai multe secunde arată mai departe, dar fac notele mai mici. Ctrl și rotița peste note fac același lucru.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="295"/>
-        <location filename="../work/stage_bars.py" line="298"/>
+        <location filename="../work/stage_bars.py" line="315"/>
+        <location filename="../work/stage_bars.py" line="318"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="296"/>
-        <location filename="../work/stage_bars.py" line="299"/>
+        <location filename="../work/stage_bars.py" line="316"/>
+        <location filename="../work/stage_bars.py" line="319"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>Face notele mai late sau mai înguste în timp. Mărește ca să citești un pasaj rapid, micșorează ca să vezi forma întreagă.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="322"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>Mai multe opțiuni ale notelor, precum bara de statistici de sub ele.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="306"/>
+        <location filename="../work/stage_bars.py" line="326"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Notele nu au mână atribuită, deci nu există degete de arătat. Selectează note și apasă 1 (stânga) sau 2 (dreapta).</translation>
     </message>
@@ -8617,72 +9247,82 @@
 <context>
     <name>ScoreActions</name>
     <message>
-        <location filename="../work/score_actions.py" line="56"/>
+        <location filename="../work/score_actions.py" line="59"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="57"/>
+        <location filename="../work/score_actions.py" line="60"/>
         <source>MusicXML (*.musicxml)</source>
         <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="58"/>
+        <location filename="../work/score_actions.py" line="61"/>
         <source>MIDI (*.mid)</source>
         <translation>MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="78"/>
+        <location filename="../work/score_actions.py" line="81"/>
         <source>View score</source>
         <translation>Vezi partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="89"/>
+        <location filename="../work/score_actions.py" line="92"/>
         <source>Export {format}...</source>
         <translation>Exportă {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="94"/>
+        <location filename="../work/score_actions.py" line="100"/>
+        <source>Export score...</source>
+        <translation>Exportă partitura...</translation>
+    </message>
+    <message>
+        <location filename="../work/score_actions.py" line="105"/>
+        <source>Exporting the score to {path}: follow it in the Jobs panel</source>
+        <translation>Se exportă partitura în {path}: urmărește-o în panoul Sarcini</translation>
+    </message>
+    <message>
+        <location filename="../work/score_actions.py" line="111"/>
         <source>Show the score</source>
         <translation>Arată partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="124"/>
+        <location filename="../work/score_actions.py" line="141"/>
         <source>This work cannot make a score.</source>
         <translation>Această lucrare nu poate face o partitură.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="169"/>
+        <location filename="../work/score_actions.py" line="186"/>
         <source>The score has no PDF yet.</source>
         <translation>Partitura nu are încă PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="172"/>
+        <location filename="../work/score_actions.py" line="189"/>
         <source>The system could not open {path}</source>
         <translation>Sistemul nu a putut deschide {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="182"/>
+        <location filename="../work/score_actions.py" line="199"/>
         <source>The score has no {format} file yet.</source>
         <translation>Partitura nu are încă fișier {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="191"/>
+        <location filename="../work/score_actions.py" line="208"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Încă nu există note transcrise de exportat.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="199"/>
+        <location filename="../work/score_actions.py" line="216"/>
         <source>Export score</source>
         <translation>Exportă partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="207"/>
+        <location filename="../work/score_actions.py" line="224"/>
         <source>Could not export the score: {error}</source>
         <translation>Nu s-a putut exporta partitura: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="210"/>
+        <location filename="../work/score_actions.py" line="227"/>
         <source>Score exported to {path}.</source>
         <translation>Partitura a fost exportată în {path}.</translation>
     </message>
@@ -8698,19 +9338,114 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="50"/>
+        <location filename="../tasks/pipeline_runner.py" line="51"/>
         <source>Automatic draft</source>
         <translation>Ciornă automată</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="51"/>
+        <location filename="../tasks/pipeline_runner.py" line="52"/>
         <source>{part}, right hand</source>
         <translation>{part}, mâna dreaptă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>{part}, left hand</source>
         <translation>{part}, mâna stângă</translation>
+    </message>
+</context>
+<context>
+    <name>ScoreExportDialog</name>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="62"/>
+        <location filename="../dialogs/score_export_dialog.py" line="65"/>
+        <source>Export score</source>
+        <translation>Exportă partitura</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="67"/>
+        <source>All parts</source>
+        <translation>Toate partidele</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="68"/>
+        <source>The full score, with every part</source>
+        <translation>Partitura completă, cu toate partidele</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="69"/>
+        <source>Chosen parts</source>
+        <translation>Partide alese</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="70"/>
+        <source>A score of its own for each part you check, for example a sheet for the bass player</source>
+        <translation>O partitură separată pentru fiecare partidă bifată, de exemplu o foaie pentru basist</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="91"/>
+        <source>Choose...</source>
+        <translation>Alege...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="111"/>
+        <location filename="../dialogs/score_export_dialog.py" line="123"/>
+        <source>Export</source>
+        <translation>Exportă</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="112"/>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="113"/>
+        <source>Folder</source>
+        <translation>Dosar</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="114"/>
+        <source>Name</source>
+        <translation>Nume</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="152"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;.</source>
+        <translation>Fiecare partidă se salvează în propriul fișier, numit „{name}{separator}partida”.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="157"/>
+        <source>Save the score in</source>
+        <translation>Salvează partitura în</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="180"/>
+        <source>Check at least one part</source>
+        <translation>Bifează cel puțin o partidă</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <source>Choose PDF, MusicXML or both</source>
+        <translation>Alege PDF, MusicXML sau ambele</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <source>Choose the folder where to save the score</source>
+        <translation>Alege dosarul în care se salvează partitura</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
+        <translation>Alege un dosar din dosarul tău personal (de exemplu documente), nu dosarul personal în sine</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="190"/>
+        <source>Write a name for the files</source>
+        <translation>Scrie un nume pentru fișiere</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="203"/>
+        <source>Export score: {work}</source>
+        <translation>Exportă partitura: {work}</translation>
     </message>
 </context>
 <context>
@@ -8721,93 +9456,88 @@
         <translation>Trage ca să muți începutul acestei măsuri. Clic dreapta ca s-o elimini.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="159"/>
+        <location filename="../viewers/score/score_view.py" line="155"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="161"/>
+        <location filename="../viewers/score/score_view.py" line="157"/>
         <source>Pages</source>
         <translation>Pagini</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="163"/>
+        <location filename="../viewers/score/score_view.py" line="159"/>
         <source>Strip</source>
         <translation>Bandă</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="166"/>
+        <location filename="../viewers/score/score_view.py" line="162"/>
         <source>Previous page</source>
         <translation>Pagina anterioară</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="167"/>
+        <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Next page</source>
         <translation>Pagina următoare</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="172"/>
+        <location filename="../viewers/score/score_view.py" line="168"/>
         <source>Zoom out the score</source>
         <translation>Micșorează partitura</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="173"/>
+        <location filename="../viewers/score/score_view.py" line="169"/>
         <source>Zoom in the score</source>
         <translation>Mărește partitura</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="203"/>
-        <source>Hide the staff</source>
-        <translation>Ascunde portativul</translation>
-    </message>
-    <message>
-        <location filename="../viewers/score/score_view.py" line="206"/>
-        <location filename="../viewers/score/score_view.py" line="346"/>
+        <location filename="../viewers/score/score_view.py" line="193"/>
+        <location filename="../viewers/score/score_view.py" line="330"/>
         <source>All instruments</source>
         <translation>Toate instrumentele</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="237"/>
+        <location filename="../viewers/score/score_view.py" line="224"/>
         <source>Create score</source>
         <translation>Creează partitura</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="242"/>
+        <location filename="../viewers/score/score_view.py" line="229"/>
         <source>Sync</source>
         <translation>Sincronizare</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="243"/>
+        <location filename="../viewers/score/score_view.py" line="230"/>
         <source>Click each measure as it starts, or drag its anchors</source>
         <translation>Dă clic pe fiecare măsură când începe sau trage ancorele ei</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="247"/>
+        <location filename="../viewers/score/score_view.py" line="234"/>
         <source>not syncing</source>
         <translation>nesincronizat</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="248"/>
+        <location filename="../viewers/score/score_view.py" line="235"/>
         <source>Sync options</source>
         <translation>Opțiuni de sincronizare</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="252"/>
+        <location filename="../viewers/score/score_view.py" line="239"/>
         <source>Build from the beats</source>
         <translation>Construiește din bătăi</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="253"/>
+        <location filename="../viewers/score/score_view.py" line="240"/>
         <source>Mark the next measure</source>
         <translation>Marchează măsura următoare</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="254"/>
+        <location filename="../viewers/score/score_view.py" line="241"/>
         <source>Clear the anchors</source>
         <translation>Șterge ancorele</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="273"/>
+        <location filename="../viewers/score/score_view.py" line="260"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n ancoră</numerusform>
@@ -8816,88 +9546,88 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="279"/>
+        <location filename="../viewers/score/score_view.py" line="266"/>
         <source>Page {page} of {total}</source>
         <translation>Pagina {page} din {total}</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="285"/>
+        <location filename="../viewers/score/score_view.py" line="272"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>Această lucrare nu are încă partitură. Creeaz-o din note ca să citești în timp ce se redă.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="286"/>
+        <location filename="../viewers/score/score_view.py" line="273"/>
         <source>Drawing the score...</source>
         <translation>Se desenează partitura...</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="349"/>
+        <location filename="../viewers/score/score_view.py" line="333"/>
         <source>Choose which instrument&apos;s part to show</source>
         <translation>Alege partida cărui instrument să se arate</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="417"/>
+        <location filename="../viewers/score/score_view.py" line="401"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>Transcrierea audio nu oferă măsuri, metru sau tonalitate de încredere.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="419"/>
+        <location filename="../viewers/score/score_view.py" line="403"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Acest MIDI a fost cântat live, nu exportat dintr-un program de notație, deci măsurile și metrul lui nu sunt de încredere.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="422"/>
+        <location filename="../viewers/score/score_view.py" line="406"/>
         <source>Show the score as pages</source>
         <translation>Arată partitura pe pagini</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="424"/>
+        <location filename="../viewers/score/score_view.py" line="408"/>
         <source>Show the score as one continuous strip</source>
         <translation>Arată partitura ca o singură bandă continuă</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="425"/>
+        <location filename="../viewers/score/score_view.py" line="409"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Arată notele care sună acum pe un portativ fix</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="814"/>
+        <location filename="../viewers/score/score_view.py" line="798"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
         <translation>Mod de sincronizare: dă clic pe fiecare măsură când începe sau trage ancorele ei</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="832"/>
+        <location filename="../viewers/score/score_view.py" line="816"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
         <translation>Nu există bătăi detectate din care să se armeze sincronizarea: dă clic pe măsuri în timp ce se redă</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="932"/>
+        <location filename="../viewers/score/score_view.py" line="916"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
         <translation>Sincronizarea partiturii</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="933"/>
+        <location filename="../viewers/score/score_view.py" line="917"/>
         <source>Stop syncing the score</source>
         <translation>Oprește sincronizarea partiturii</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="934"/>
+        <location filename="../viewers/score/score_view.py" line="918"/>
         <source>Sync the score with the recording</source>
         <translation>Sincronizează partitura cu înregistrarea</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="937"/>
+        <location filename="../viewers/score/score_view.py" line="921"/>
         <source>Mark the next measure as starting now</source>
         <translation>Marchează măsura următoare ca începând acum</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="939"/>
+        <location filename="../viewers/score/score_view.py" line="923"/>
         <source>Arm the sync from the detected beats</source>
         <translation>Armează sincronizarea din bătăile detectate</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="941"/>
+        <location filename="../viewers/score/score_view.py" line="925"/>
         <source>Clear the sync anchors</source>
         <translation>Șterge ancorele de sincronizare</translation>
     </message>
@@ -8948,22 +9678,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="56"/>
+        <location filename="../work/stage_bars.py" line="63"/>
         <source>Left</source>
         <translation>Stânga</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="57"/>
+        <location filename="../work/stage_bars.py" line="64"/>
         <source>Right</source>
         <translation>Dreapta</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="58"/>
+        <location filename="../work/stage_bars.py" line="65"/>
         <source>Swap</source>
         <translation>Schimbă</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="88"/>
+        <location filename="../work/stage_bars.py" line="95"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>%n selectată ({left} stânga, {right} dreapta)</numerusform>
@@ -9040,22 +9770,22 @@
         <translation>Cel mai bun disponibil</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="25"/>
+        <location filename="../settings.py" line="26"/>
         <source>Hidden</source>
         <translation>Ascuns</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="26"/>
+        <location filename="../settings.py" line="27"/>
         <source>Over the video keys</source>
         <translation>Peste tastele videoclipului</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="27"/>
+        <location filename="../settings.py" line="28"/>
         <source>Floating panel</source>
         <translation>Panou plutitor</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="28"/>
+        <location filename="../settings.py" line="29"/>
         <source>Below the video</source>
         <translation>Sub videoclip</translation>
     </message>
@@ -9079,7 +9809,7 @@
     <name>SettingsDialog</name>
     <message>
         <location filename="../dialogs/settings_dialog.py" line="116"/>
-        <location filename="../dialogs/settings_dialog.py" line="151"/>
+        <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Settings</source>
         <translation>Setări</translation>
     </message>
@@ -9094,202 +9824,207 @@
         <translation>Procesor pentru transcriere</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="155"/>
+        <location filename="../dialogs/settings_dialog.py" line="156"/>
         <source>GENERAL</source>
         <translation>GENERAL</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="157"/>
+        <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>Language</source>
         <translation>Limbă</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Limba meniurilor și a mesajelor. Sistem urmează calculatorul tău.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>Theme</source>
         <translation>Temă</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Aspect luminos sau întunecat. Urmează sistemul se schimbă odată cu calculatorul tău.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="162"/>
         <source>Colors</source>
         <translation>Culori</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Culorile mâinilor, ale pistelor și ale instrumentelor. Daltonism le păstrează ușor de deosebit.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>High contrast</source>
         <translation>Contrast ridicat</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="165"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Text, linii și contururi de focalizare mai puternice pentru vedere slabă. Funcționează cu orice culori.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="165"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Updates</source>
         <translation>Actualizări</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>How the app finds out about new versions.</source>
         <translation>Cum află aplicația despre versiunile noi.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
+        <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>LIBRARY</source>
         <translation>BIBLIOTECĂ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="169"/>
+        <location filename="../dialogs/settings_dialog.py" line="170"/>
         <source>Library folder</source>
         <translation>Folderul bibliotecii</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="170"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>NOTES AND VIEW</source>
         <translation>NOTE ȘI VIZUALIZARE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="172"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>Default notes source</source>
         <translation>Sursa implicită a notelor</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="174"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Ce note arată primele vizualizatoarele când o lucrare are mai multe versiuni.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="174"/>
+        <location filename="../dialogs/settings_dialog.py" line="175"/>
         <source>Falling notes lookahead</source>
         <translation>Anticiparea notelor care cad</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="176"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Câte secunde de note viitoare arată vizualizarea în cădere. Fiecare lucrare își ține minte valoarea după ce o schimbi.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="177"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
         <source>Keyboard in fullscreen</source>
         <translation>Claviatură pe ecran complet</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <location filename="../dialogs/settings_dialog.py" line="179"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Unde merge claviatura pianului când videoul umple ecranul.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="180"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>TRANSCRIERE ȘI SARCINI</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <location filename="../dialogs/settings_dialog.py" line="183"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Folosește placa video dacă există una, sau întotdeauna procesorul.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="184"/>
+        <location filename="../dialogs/settings_dialog.py" line="185"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Mai multe treceri separă instrumentele mai curat, dar durează mai mult: Rapid face 1, Echilibrat 2 și Maxim câte face fiecare model.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="187"/>
+        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <source>Without a graphics card, splitting Other into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
+        <translation>Fără placă video, împărțirea lui Altele în instrumente este pasul cel mai lung. Dezactivat, fiecare lucrare îl oferă în panoul ei Pași când vrei.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Cel mai mare număr de fire de procesor folosite de motoare. Toate lasă fiecare motor să decidă.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="189"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Automat rulează câte sarcini simultan poate duce acest calculator. Manual folosește numerele de mai jos.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="192"/>
+        <location filename="../dialogs/settings_dialog.py" line="196"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Sarcini grele (modelele AI) care pot rula în același timp.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="194"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Sarcini mai ușoare (conversii și analize) care pot rula în același timp.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>SUNETELE INSTRUMENTELOR</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="202"/>
+        <location filename="../dialogs/settings_dialog.py" line="206"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Microfonul pe care îl ascultă acordorul și Vocea mea.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="204"/>
+        <location filename="../dialogs/settings_dialog.py" line="208"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Cât durează până când sunetul revine prin microfon, ca ceea ce cânți să fie aliniat.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="363"/>
+        <location filename="../dialogs/settings_dialog.py" line="367"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Mărește contrastul întregii interfețe pentru vedere slabă: text și linii de cel puțin 7:1 față de fundal, contururi de focalizare mai groase și note conturate. Se combină cu paleta pentru daltoniști.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="449"/>
+        <location filename="../dialogs/settings_dialog.py" line="453"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Bate în ritmul unui clic regulat, cu o tastă sau cu microfonul, și se folosește decalajul median.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="199"/>
+        <location filename="../dialogs/settings_dialog.py" line="203"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MICROFON ȘI LATENȚĂ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="201"/>
+        <location filename="../dialogs/settings_dialog.py" line="205"/>
         <source>Microphone (input)</source>
         <translation>Microfon (intrare)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="203"/>
+        <location filename="../dialogs/settings_dialog.py" line="207"/>
         <source>Input latency</source>
         <translation>Latența intrării</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="335"/>
+        <location filename="../dialogs/settings_dialog.py" line="339"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Interfață luminoasă sau întunecată. „Urmează sistemul” se schimbă odată cu modul luminos sau întunecat al sistemului de operare.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="348"/>
+        <location filename="../dialogs/settings_dialog.py" line="352"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Culorile mâinilor, pistelor și instrumentelor. Paleta pentru daltonism (Okabe-Ito) rămâne distinctă pentru protanopie, deuteranopie și tritanopie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="395"/>
+        <location filename="../dialogs/settings_dialog.py" line="399"/>
         <source>Choose...</source>
         <translation>Alege...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="407"/>
+        <location filename="../dialogs/settings_dialog.py" line="411"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>Setat de variabila de mediu ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="419"/>
+        <location filename="../dialogs/settings_dialog.py" line="423"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -9298,113 +10033,128 @@ Lucrări rapide: {quick}
 Lucrările existente nu se mută.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="441"/>
+        <location filename="../dialogs/settings_dialog.py" line="445"/>
         <source>Calibrate</source>
         <translation>Calibrează</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="448"/>
+        <location filename="../dialogs/settings_dialog.py" line="452"/>
         <source>Calibrate by tapping...</source>
         <translation>Calibrează prin bătăi...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="456"/>
+        <location filename="../dialogs/settings_dialog.py" line="460"/>
         <source>not calibrated</source>
         <translation>necalibrat</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="461"/>
+        <location filename="../dialogs/settings_dialog.py" line="465"/>
         <source>System default</source>
         <translation>Implicit al sistemului</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="472"/>
+        <location filename="../dialogs/settings_dialog.py" line="476"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Microfonul pe care îl ascultă acordorul.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="473"/>
+        <location filename="../dialogs/settings_dialog.py" line="477"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Redă câteva click-uri prin difuzoare și măsoară cât durează să se întoarcă prin microfon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="478"/>
+        <location filename="../dialogs/settings_dialog.py" line="482"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="480"/>
+        <location filename="../dialogs/settings_dialog.py" line="484"/>
         <source>Not calibrated</source>
         <translation>Necalibrat</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="493"/>
+        <location filename="../dialogs/settings_dialog.py" line="497"/>
         <source>Measuring...</source>
         <translation>Se măsoară...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="548"/>
+        <location filename="../dialogs/settings_dialog.py" line="552"/>
         <source>Parallel jobs</source>
         <translation>Sarcini paralele</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="559"/>
+        <location filename="../dialogs/settings_dialog.py" line="563"/>
         <source>AI jobs at once (manual)</source>
         <translation>Sarcini AI simultane (manual)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="561"/>
+        <location filename="../dialogs/settings_dialog.py" line="565"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Sarcini CPU simultane (manual)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="622"/>
+        <location filename="../dialogs/settings_dialog.py" line="603"/>
+        <source>Split Other at import</source>
+        <translation>Împarte Altele la import</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="626"/>
+        <source>With a graphics card every import splits Other into its instruments right away.</source>
+        <translation>Cu o placă video, fiecare import împarte pe loc Altele în instrumentele sale.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <source>On: every import also splits Other into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
+        <translation>Activat: fiecare import împarte și Altele în pian, chitară și restul, ceea ce pe procesor poate dura mai mult decât tot restul la un loc. Dezactivat: importul îl sare, iar panoul Pași al fiecărei lucrări îl arată ca La cerere, cu un buton Fă.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="660"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Automat pornește mai multe sarcini simultan cât timp memoria GPU liberă, RAM-ul și nucleele acestui calculator permit, lăsând în pace ce folosesc alte programe. Manual folosește numerele fixe de mai jos.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <location filename="../dialogs/settings_dialog.py" line="665"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Dezactivat pentru această instalare de variabila ZAPADA_NO_UPDATE_CHECK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="633"/>
+        <location filename="../dialogs/settings_dialog.py" line="671"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Transcrierea, urmărirea pulsului, separarea și versurile folosesc GPU-ul când există unul (NVIDIA, AMD, Intel sau Apple). Doar CPU este mai lent, dar funcționează pe orice calculator.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="572"/>
+        <location filename="../dialogs/settings_dialog.py" line="576"/>
         <source>Separation quality</source>
         <translation>Calitatea separării</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="470"/>
+        <location filename="../dialogs/settings_dialog.py" line="474"/>
         <source>{device} (not connected)</source>
         <translation>{device} (neconectat)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="585"/>
-        <location filename="../dialogs/settings_dialog.py" line="591"/>
+        <location filename="../dialogs/settings_dialog.py" line="589"/>
+        <location filename="../dialogs/settings_dialog.py" line="595"/>
         <source>All</source>
         <translation>Toate</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="587"/>
+        <location filename="../dialogs/settings_dialog.py" line="591"/>
         <source>CPU threads for the engines</source>
         <translation>Fire de execuție CPU pentru motoare</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="599"/>
+        <location filename="../dialogs/settings_dialog.py" line="637"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Câte treceri fac modelele de separare peste audio. Maximă este cea mai atentă și cea mai lentă; Rapidă face o singură trecere, care pe un calculator fără placă video este de câteva ori mai rapidă. Fiecare lucrare este oricum separată în întregime.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="605"/>
+        <location filename="../dialogs/settings_dialog.py" line="643"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Numărul maxim de fire ale procesorului pe care le pot folosi motoarele, ca să rămână calculatorul utilizabil cât lucrează. Toate lasă fiecare motor să aleagă ce se potrivește acestei mașini.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="628"/>
+        <location filename="../dialogs/settings_dialog.py" line="666"/>
         <source>Once a day the installed app asks the project&apos;s GitHub page for the latest release. Automatic downloads it in the background and installs it when you restart or quit; Notify only just tells you; Off never asks. Nothing about you or your works is sent.</source>
         <translation>O dată pe zi aplicația instalată întreabă pagina GitHub a proiectului care este ultima versiune. Automat o descarcă în fundal și o instalează la repornire sau la închidere; Doar notifică doar te anunță; Oprit nu întreabă niciodată. Nu se trimite nimic despre tine sau despre lucrările tale.</translation>
     </message>
@@ -10003,151 +10753,156 @@ Lucrările existente nu se mută.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="247"/>
+        <source>Open the Export panel</source>
+        <translation>Deschide panoul Exportă</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="249"/>
         <source>Show or hide jobs</source>
         <translation>Arată sau ascunde sarcinile</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="249"/>
+        <location filename="../shortcuts.py" line="251"/>
         <source>Move selected notes to the left hand</source>
         <translation>Mută notele selectate la mâna stângă</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="251"/>
+        <location filename="../shortcuts.py" line="253"/>
         <source>Move selected notes to the right hand</source>
         <translation>Mută notele selectate la mâna dreaptă</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="253"/>
+        <location filename="../shortcuts.py" line="255"/>
         <source>Swap the hands of the selected notes</source>
         <translation>Schimbă mâinile notelor selectate</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="255"/>
+        <location filename="../shortcuts.py" line="257"/>
         <source>Undo the last hand change</source>
         <translation>Anulează ultima schimbare de mână</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="257"/>
+        <location filename="../shortcuts.py" line="259"/>
         <source>Redo the hand change</source>
         <translation>Refă schimbarea de mână</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="259"/>
+        <location filename="../shortcuts.py" line="261"/>
         <source>Clear the note selection</source>
         <translation>Șterge selecția de note</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="260"/>
+        <location filename="../shortcuts.py" line="262"/>
         <source>Chord sheet</source>
         <translation>Fișă de acorduri</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="262"/>
+        <location filename="../shortcuts.py" line="264"/>
         <source>Reload note sources</source>
         <translation>Reîncarcă sursele de note</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="264"/>
+        <location filename="../shortcuts.py" line="266"/>
         <source>Back to the library</source>
         <translation>Înapoi la bibliotecă</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="266"/>
+        <location filename="../shortcuts.py" line="268"/>
         <source>New work</source>
         <translation>Lucrare nouă</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="268"/>
+        <location filename="../shortcuts.py" line="270"/>
         <source>Open local file</source>
         <translation>Deschide fișier local</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="270"/>
+        <location filename="../shortcuts.py" line="272"/>
         <source>Search YouTube to import</source>
         <translation>Caută pe YouTube de importat</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="272"/>
+        <location filename="../shortcuts.py" line="274"/>
         <source>Export video</source>
         <translation>Exportă videoclip</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="273"/>
+        <location filename="../shortcuts.py" line="276"/>
         <source>Export audio</source>
         <translation>Exportă audio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="275"/>
+        <location filename="../shortcuts.py" line="278"/>
         <source>Export the MIDI of all the parts</source>
         <translation>Exportă MIDI-ul tuturor partidelor</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="277"/>
+        <location filename="../shortcuts.py" line="280"/>
         <source>Export the work package</source>
         <translation>Exportă pachetul lucrării</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="278"/>
+        <location filename="../shortcuts.py" line="281"/>
         <source>Import a work package</source>
         <translation>Importă un pachet de lucrare</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="280"/>
+        <location filename="../shortcuts.py" line="283"/>
         <source>Command palette</source>
         <translation>Paleta de comenzi</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="282"/>
+        <location filename="../shortcuts.py" line="285"/>
         <source>Settings</source>
         <translation>Setări</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="284"/>
+        <location filename="../shortcuts.py" line="287"/>
         <source>Choose the library folder</source>
         <translation>Alege folderul bibliotecii</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="286"/>
+        <location filename="../shortcuts.py" line="289"/>
         <source>Automatic parallel jobs</source>
         <translation>Sarcini paralele automate</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="288"/>
+        <location filename="../shortcuts.py" line="291"/>
         <source>Colorblind palette</source>
         <translation>Paletă pentru daltonism</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="290"/>
+        <location filename="../shortcuts.py" line="293"/>
         <source>High contrast</source>
         <translation>Contrast ridicat</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="292"/>
+        <location filename="../shortcuts.py" line="295"/>
         <source>Theme: dark, light or follow the system</source>
         <translation>Temă: întunecată, luminoasă sau urmează sistemul</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="294"/>
+        <location filename="../shortcuts.py" line="297"/>
         <source>Keyboard shortcuts</source>
         <translation>Comenzi rapide de la tastatură</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="296"/>
+        <location filename="../shortcuts.py" line="299"/>
         <source>About Zapada Studio</source>
         <translation>Despre Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="298"/>
+        <location filename="../shortcuts.py" line="301"/>
         <source>Report a problem...</source>
         <translation>Raportează o problemă...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="300"/>
+        <location filename="../shortcuts.py" line="303"/>
         <source>Quit</source>
         <translation>Ieși</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="315"/>
+        <location filename="../shortcuts.py" line="318"/>
         <source>{first} or {second}</source>
         <translation>{first} sau {second}</translation>
     </message>
@@ -10155,7 +10910,7 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../work/sidebar.py" line="44"/>
+        <location filename="../work/sidebar.py" line="53"/>
         <source>Hide the sidebar</source>
         <translation>Ascunde bara laterală</translation>
     </message>
@@ -10163,27 +10918,32 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="251"/>
+        <location filename="../viewers/song_viewers.py" line="256"/>
         <source>The microphone could not be opened</source>
         <translation>Microfonul nu a putut fi deschis</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="314"/>
+        <location filename="../viewers/song_viewers.py" line="320"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>Nu s-au putut citi versurile: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="355"/>
+        <location filename="../viewers/song_viewers.py" line="337"/>
+        <source>Could not save the lyrics: {error}</source>
+        <translation>Nu s-au putut salva versurile: {error}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewers.py" line="377"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Nu s-a putut citi înălțimea vocii: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="381"/>
+        <location filename="../viewers/song_viewers.py" line="403"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Schimbare de octavă {octaves:+d}: partida nu se potrivește acestei voci</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="384"/>
+        <location filename="../viewers/song_viewers.py" line="406"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Încă nu există versuri: transcrie-le din panoul Sarcini</translation>
     </message>
@@ -10239,6 +10999,31 @@ Lucrările existente nu se mută.</translation>
         <location filename="../tasks/sound_packs.py" line="25"/>
         <source>Keys and mallets</source>
         <translation>Claviaturi și percuție melodică</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="26"/>
+        <source>Drums and percussion</source>
+        <translation>Baterie și percuție</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="27"/>
+        <source>Guitar</source>
+        <translation>Chitară</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="28"/>
+        <source>Electric bass</source>
+        <translation>Bas electric</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="29"/>
+        <source>Double bass</source>
+        <translation>Contrabas</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="30"/>
+        <source>Synthesizer</source>
+        <translation>Sintetizator</translation>
     </message>
 </context>
 <context>
@@ -10306,9 +11091,50 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="468"/>
+        <location filename="../ui/controls.py" line="519"/>
         <source>Back to 100%</source>
         <translation>Înapoi la 100%</translation>
+    </message>
+</context>
+<context>
+    <name>SplitCard</name>
+    <message numerus="yes">
+        <location filename="../mixer/curation_widgets.py" line="91"/>
+        <source>The separation found %n lines of this instrument in it. It sounds as one track.</source>
+        <translation>
+            <numerusform>Separarea a găsit %n linie a acestui instrument în ea. Sună ca o singură pistă.</numerusform>
+            <numerusform>Separarea a găsit %n linii ale acestui instrument în ea. Sună ca o singură pistă.</numerusform>
+            <numerusform>Separarea a găsit %n de linii ale acestui instrument în ea. Sună ca o singură pistă.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mixer/curation_widgets.py" line="93"/>
+        <source>The separation found %n instruments in it. It sounds as one track.</source>
+        <translation>
+            <numerusform>Separarea a găsit %n instrument în ea. Sună ca o singură pistă.</numerusform>
+            <numerusform>Separarea a găsit %n instrumente în ea. Sună ca o singură pistă.</numerusform>
+            <numerusform>Separarea a găsit %n de instrumente în ea. Sună ca o singură pistă.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="96"/>
+        <source>Split into lines</source>
+        <translation>Împarte în linii</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="96"/>
+        <source>Split into instruments</source>
+        <translation>Împarte în instrumente</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="100"/>
+        <source>Each line becomes a track of its own, with its volume and its notes. Its menu joins them again.</source>
+        <translation>Fiecare linie devine o pistă proprie, cu volumul și notele ei. Meniul ei le reunește din nou.</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="102"/>
+        <source>Each instrument becomes a track of its own, with its volume, its lane and its notes (they are transcribed now). Its menu joins them again.</source>
+        <translation>Fiecare instrument devine o pistă proprie, cu volumul, culoarul și notele lui (se transcriu acum). Meniul ei le reunește din nou.</translation>
     </message>
 </context>
 <context>
@@ -10354,30 +11180,131 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="171"/>
+        <location filename="../work/stage.py" line="181"/>
         <source>Show the video</source>
         <translation>Arată videoclipul</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="172"/>
+        <location filename="../work/stage.py" line="182"/>
         <source>Show a viewer</source>
         <translation>Arată un vizualizator</translation>
     </message>
 </context>
 <context>
+    <name>StageDescriptions</name>
+    <message>
+        <location filename="../tasks/step_labels.py" line="209"/>
+        <source>The audio and video of the work</source>
+        <translation>Audio și videoul lucrării</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="210"/>
+        <source>So it plays smoothly at any speed</source>
+        <translation>Ca să ruleze fluent la orice viteză</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="211"/>
+        <source>The vocals, the drums and each group of instruments</source>
+        <translation>Vocile, bateria și fiecare grup de instrumente</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="212"/>
+        <source>What plays in each track</source>
+        <translation>Ce se aude în fiecare pistă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="213"/>
+        <source>Lead vocals and backing vocals apart</source>
+        <translation>Vocea principală și corurile separat</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="214"/>
+        <source>Each piece of the kit in its own track</source>
+        <translation>Fiecare piesă a bateriei în propria pistă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="215"/>
+        <source>Winds, keys, accordion and more, each in its own track</source>
+        <translation>Suflători, clape, acordeon și altele, fiecare în propria pistă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="217"/>
+        <source>The frequencies of the whole song</source>
+        <translation>Frecvențele întregii melodii</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="218"/>
+        <source>They appear as each track is separated</source>
+        <translation>Apar pe măsură ce fiecare pistă este separată</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="219"/>
+        <source>Tempo and bars, for the metronome</source>
+        <translation>Tempo și măsuri, pentru metronom</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="220"/>
+        <source>The chords of the whole song</source>
+        <translation>Acordurile întregii melodii</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="221"/>
+        <source>The parts of the song</source>
+        <translation>Părțile melodiei</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="222"/>
+        <source>What each instrument plays</source>
+        <translation>Ce cântă fiecare instrument</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="223"/>
+        <source>Synchronized word by word</source>
+        <translation>Sincronizate cuvânt cu cuvânt</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="224"/>
+        <source>Made on demand, when you export or open it</source>
+        <translation>Se face la cerere, când exporți sau deschizi</translation>
+    </message>
+</context>
+<context>
+    <name>StageGroups</name>
+    <message>
+        <location filename="../tasks/step_labels.py" line="185"/>
+        <source>Prepare</source>
+        <translation>Pregătește</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="186"/>
+        <source>Separate</source>
+        <translation>Separă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="187"/>
+        <source>Listen</source>
+        <translation>Ascultă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="188"/>
+        <source>Transcribe</source>
+        <translation>Transcrie</translation>
+    </message>
+</context>
+<context>
     <name>StageSlots</name>
     <message>
-        <location filename="../work/stage_slots.py" line="170"/>
+        <location filename="../work/stage_slots.py" line="175"/>
         <source>Could not read the parts of this work: {error}</source>
         <translation>Nu s-au putut citi partidele acestei lucrări: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="499"/>
+        <location filename="../work/stage_slots.py" line="511"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} se transcrie deja: urmărește în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="507"/>
+        <location filename="../work/stage_slots.py" line="519"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Se transcrie {part}: urmărește în panoul Sarcini</translation>
     </message>
@@ -10420,380 +11347,458 @@ Lucrările existente nu se mută.</translation>
         <translation>Se aplică tema</translation>
     </message>
     <message>
-        <location filename="../startup.py" line="229"/>
+        <location filename="../startup.py" line="233"/>
         <source>by %1</source>
         <translation>de %1</translation>
+    </message>
+    <message>
+        <location filename="../startup.py" line="237"/>
+        <source>Made in Argentina</source>
+        <translation>Făcut în Argentina</translation>
+    </message>
+</context>
+<context>
+    <name>StepImprovements</name>
+    <message>
+        <location filename="../tasks/step_labels.py" line="50"/>
+        <source>Separates the 6 instruments with the current model.</source>
+        <translation>Separă cele 6 instrumente cu modelul curent.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="51"/>
+        <source>Sorts the separated tracks and tells a drum kit from percussion.</source>
+        <translation>Sortează pistele separate și deosebește o baterie de percuție.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="53"/>
+        <source>Splits the lead and backing vocals.</source>
+        <translation>Separă vocea principală și corurile.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="54"/>
+        <source>Splits the drum kit into its 6 pieces.</source>
+        <translation>Împarte bateria în cele 6 piese ale ei.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="55"/>
+        <source>Separates the other instruments into their own tracks.</source>
+        <translation>Separă celelalte instrumente în piste proprii.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="57"/>
+        <source>Draws the spectrogram of each separated track.</source>
+        <translation>Desenează spectrograma fiecărei piste separate.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="58"/>
+        <source>Draws the spectrogram with the current resolution.</source>
+        <translation>Desenează spectrograma cu rezoluția curentă.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="59"/>
+        <source>Detects the beats and downbeats of the song.</source>
+        <translation>Detectează timpii și primii timpi ai melodiei.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="60"/>
+        <source>Transcribes the lyrics with their words and syllables.</source>
+        <translation>Transcrie versurile cu cuvintele și silabele lor.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="61"/>
+        <source>Transcribes each track with the engine that suits it.</source>
+        <translation>Transcrie fiecare pistă cu motorul potrivit.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="63"/>
+        <source>Builds the score draft from the notes.</source>
+        <translation>Construiește schița partiturii din note.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="64"/>
+        <source>Reads the chords of the song from the audio.</source>
+        <translation>Citește acordurile melodiei din audio.</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="65"/>
+        <source>Finds the sections of the song.</source>
+        <translation>Găsește secțiunile melodiei.</translation>
     </message>
 </context>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Read the video information</source>
         <translation>Citește informațiile videoclipului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Download the video</source>
         <translation>Descarcă videoclipul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Download the audio</source>
         <translation>Descarcă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Merge video and audio</source>
         <translation>Îmbină video și audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Read the file</source>
         <translation>Citește fișierul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Copy the file into the work</source>
         <translation>Copiază fișierul în lucrare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the MIDI notes</source>
         <translation>Citește notele MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Write the work package</source>
         <translation>Scrie pachetul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Render the MIDI to audio</source>
         <translation>Redă MIDI în audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Read the Spotify track</source>
         <translation>Citește piesa Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Find the song on YouTube</source>
         <translation>Găsește melodia pe YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Copy the video into the work</source>
         <translation>Copiază videoclipul în lucrare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Create the playback proxy</source>
         <translation>Creează proxy-ul de redare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Extract the audio</source>
         <translation>Extrage audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Make the thumbnail</source>
         <translation>Face miniatura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Save the work file</source>
         <translation>Salvează fișierul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Load the model</source>
         <translation>Încarcă modelul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Read the audio</source>
         <translation>Citește audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Transcribe the notes</source>
         <translation>Transcrie notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Save the notes</source>
         <translation>Salvează notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Save the MIDI</source>
         <translation>Salvează MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
+        <source>Save the score</source>
+        <translation>Salvează partitura</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Download the AI engine</source>
         <translation>Descarcă motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Install the AI engine</source>
         <translation>Instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Check the AI engine</source>
         <translation>Verifică motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Download the models and programs</source>
         <translation>Descarcă modelele și programele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Download the program</source>
         <translation>Descarcă programul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Install the program</source>
         <translation>Instalează programul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Download instrument sounds</source>
         <translation>Descarcă sunetele instrumentelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Compute the spectrogram</source>
         <translation>Calculează spectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Save the spectrogram tiles</source>
         <translation>Salvează dalele spectrogramei</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Read the notes</source>
         <translation>Citește notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Build the tempo map</source>
         <translation>Construiește harta de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Quantize the notes</source>
         <translation>Cuantizează notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Build the score</source>
         <translation>Construiește partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Save the MusicXML</source>
         <translation>Salvează MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Gravează PDF-ul (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Read the score (Audiveris)</source>
         <translation>Citește partitura (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Extract the MusicXML</source>
         <translation>Extrage MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Repair the MusicXML</source>
         <translation>Repară MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Convert the score to MusicXML</source>
         <translation>Convertește partitura în MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Listen to the audio</source>
         <translation>Ascultă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Verifică pianul într-un fragment scurt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Decide the kind of work</source>
         <translation>Decide tipul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Check the graphics memory</source>
         <translation>Verifică memoria grafică</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Separate the instruments</source>
         <translation>Separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Separă vocea principală și vocile de acompaniament</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Separate the drum kit</source>
         <translation>Separă bateria</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Save the stems</source>
         <translation>Salvează stem-urile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Download the model (first time only)</source>
         <translation>Descarcă modelul (doar prima dată)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>Separă instrumentele din „altele”</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Sort and save the found instruments</source>
         <translation>Sortează și salvează instrumentele găsite</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Measure each track against the mix</source>
         <translation>Măsoară fiecare pistă față de mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>Deosebește o baterie de percuția orchestrală</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Load the lyrics models</source>
         <translation>Încarcă modelele de versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Transcribe the vocals</source>
         <translation>Transcrie vocea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Align the words and syllables</source>
         <translation>Aliniază cuvintele și silabele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Write the lyrics file</source>
         <translation>Scrie fișierul de versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Render the mix</source>
         <translation>Randează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Check the track and the instrument</source>
         <translation>Verifică pista și instrumentul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Find the notes</source>
         <translation>Găsește notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Elimină notele fantomă (liniște, scurgeri și zgomot)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Detect the drum hits</source>
         <translation>Detectează loviturile de baterie</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Pregătește vizualizatoarele și encoderul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Render the audio of the video</source>
         <translation>Randează audio-ul videoclipului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Write the audio files</source>
         <translation>Scrie fișierele audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Draw and encode the frames</source>
         <translation>Desenează și codifică cadrele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Join the image and the audio</source>
         <translation>Unește imaginea și audio-ul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Citește armonia (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Choose the chords</source>
         <translation>Alege acordurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Measure the sound of each bar</source>
         <translation>Măsoară sunetul fiecărei măsuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Find where the sections change</source>
         <translation>Găsește unde se schimbă secțiunile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Name the sections by their repetitions</source>
         <translation>Denumește secțiunile după repetările lor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Find the beats (Beat This)</source>
         <translation>Găsește pulsul (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Save the beats</source>
         <translation>Salvează pulsul</translation>
     </message>
@@ -10827,17 +11832,17 @@ Lucrările existente nu se mută.</translation>
         <translation>Nu există acorduri de ritmat în această partidă</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="82"/>
+        <location filename="../viewers/strings/string_layout.py" line="83"/>
         <source>{ordinal} position</source>
         <translation>Poziția {ordinal}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="89"/>
+        <location filename="../viewers/strings/string_layout.py" line="90"/>
         <source>the root</source>
         <translation>fundamentala</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="91"/>
+        <location filename="../viewers/strings/string_layout.py" line="92"/>
         <source>the {ordinal}</source>
         <translation>{ordinal}</translation>
     </message>
@@ -10883,7 +11888,7 @@ Lucrările existente nu se mută.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
-        <location filename="../viewers/strings/string_viewer.py" line="678"/>
+        <location filename="../viewers/strings/string_viewer.py" line="734"/>
         <source>Next {notes}</source>
         <translation>Următoarele {notes}</translation>
     </message>
@@ -10903,67 +11908,67 @@ Lucrările existente nu se mută.</translation>
         <translation>Coarda {string}, pragul {fret}, degetul {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="324"/>
+        <location filename="../viewers/strings/string_viewer.py" line="380"/>
         <source>guitar</source>
         <translation>chitară</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="324"/>
+        <location filename="../viewers/strings/string_viewer.py" line="380"/>
         <source>bass</source>
         <translation>bas</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="325"/>
+        <location filename="../viewers/strings/string_viewer.py" line="381"/>
         <source>ukulele</source>
         <translation>ukulele</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="326"/>
+        <location filename="../viewers/strings/string_viewer.py" line="382"/>
         <source>violin</source>
         <translation>vioară</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="327"/>
+        <location filename="../viewers/strings/string_viewer.py" line="383"/>
         <source>This part has no {instrument} notes.</source>
         <translation>Această partidă nu are note de {instrument}.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="329"/>
+        <location filename="../viewers/strings/string_viewer.py" line="385"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>Alege partida de {instrument} sau transcrie-o din meniul Partidă.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="647"/>
+        <location filename="../viewers/strings/string_viewer.py" line="703"/>
         <source>Sounding now</source>
         <translation>Sună acum</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="655"/>
+        <location filename="../viewers/strings/string_viewer.py" line="711"/>
         <source>Number: left-hand finger</source>
         <translation>Număr: degetul mâinii stângi</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="656"/>
+        <location filename="../viewers/strings/string_viewer.py" line="712"/>
         <source>Letter: note name</source>
         <translation>Literă: numele notei</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="657"/>
+        <location filename="../viewers/strings/string_viewer.py" line="713"/>
         <source>Degree in the chord</source>
         <translation>Treapta în acord</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="666"/>
+        <location filename="../viewers/strings/string_viewer.py" line="722"/>
         <source>No notes to show</source>
         <translation>Nicio notă de arătat</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="671"/>
+        <location filename="../viewers/strings/string_viewer.py" line="727"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Următorul {chord}, în {seconds} s</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="684"/>
+        <location filename="../viewers/strings/string_viewer.py" line="740"/>
         <source>{note} open</source>
         <translation>{note} liberă</translation>
     </message>
@@ -11157,14 +12162,57 @@ Lucrările existente nu se mută.</translation>
     </message>
 </context>
 <context>
+    <name>SuggestionCard</name>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="160"/>
+        <source>Yes</source>
+        <translation>Da</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="161"/>
+        <source>No</source>
+        <translation>Nu</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="162"/>
+        <source>Choose another</source>
+        <translation>Alege altul</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="178"/>
+        <source>It is {name}</source>
+        <translation>Este {name}</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="199"/>
+        <source>It sounds like: {name}. Name this track {name}?</source>
+        <translation>Sună ca: {name}. Numești această pistă {name}?</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="202"/>
+        <source>Name the track {name}: it gets its sheet and its viewer</source>
+        <translation>Numește pista {name}: primește partitura și vizualizatorul ei</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="206"/>
+        <source>Keep the name of the family</source>
+        <translation>Păstrează numele familiei</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="209"/>
+        <source>Pick the instrument yourself from the family</source>
+        <translation>Alege tu instrumentul din familie</translation>
+    </message>
+</context>
+<context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="632"/>
+        <location filename="../work/stage_bars.py" line="672"/>
         <source>Instrument</source>
         <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="633"/>
+        <location filename="../work/stage_bars.py" line="673"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Instrumentul pe care se citește această partidă. Alege-l pe cel la care cânți, ca degetarul să i se potrivească.</translation>
     </message>
@@ -11172,70 +12220,70 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>TapCalibrationDialog</name>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="66"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="67"/>
         <source>Calibrate by tapping</source>
         <translation>Calibrează prin bătăi</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="75"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="76"/>
         <source>Calibrate the latency by tapping</source>
         <translation>Calibrează latența prin bătăi</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="77"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="78"/>
         <source>Press Start and tap along with the click, as exactly as you can. The first taps and the stray ones are discarded and the median is the input latency.</source>
         <translation>Apasă Start și bate odată cu click-ul, cât mai exact poți. Primele bătăi și cele rătăcite se elimină, iar mediana este latența intrării.</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="81"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="82"/>
         <source>Keyboard (Space)</source>
         <translation>Tastatură (Space)</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="83"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="84"/>
         <source>Microphone (a clap or a knock)</source>
         <translation>Microfon (o bătaie din palme sau o lovitură)</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="84"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="85"/>
         <source>Start</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="86"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="87"/>
         <source>Tap</source>
         <translation>Bate</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="89"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="138"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="147"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="90"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="140"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="149"/>
         <source>Taps: {count} of {total}</source>
         <translation>Bătăi: {count} din {total}</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="91"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="146"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="148"/>
         <source>Not measured</source>
         <translation>Nemăsurat</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="93"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
         <source>not measured</source>
         <translation>nemăsurat</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="95"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="96"/>
         <source>Use this value</source>
         <translation>Folosește această valoare</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="97"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="98"/>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="193"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="195"/>
         <source>Input latency: {ms} ms</source>
         <translation>Latența intrării: {ms} ms</translation>
     </message>
@@ -11243,12 +12291,12 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>TaskCoordinator</name>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="67"/>
+        <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>New work</source>
         <translation>Lucrare nouă</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="68"/>
+        <location filename="../tasks/task_coordinator.py" line="71"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -11257,42 +12305,42 @@ Details: {detail}</source>
 Detalii: {detail}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="79"/>
+        <location filename="../tasks/task_coordinator.py" line="84"/>
         <source>Import: {name}</source>
         <translation>Import: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="114"/>
+        <location filename="../tasks/task_coordinator.py" line="119"/>
         <source>There is nothing in progress for this work.</source>
         <translation>Nu este nimic în curs pentru această lucrare.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="151"/>
+        <location filename="../tasks/task_coordinator.py" line="157"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Înlocuiești versurile corectate?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="152"/>
+        <location filename="../tasks/task_coordinator.py" line="158"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Ai corectat aceste versuri manual. Refacerea versurilor le înlocuiește și corecturile se pierd (o copie rămâne în folderul backups al lucrării). Continui?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="176"/>
+        <location filename="../tasks/task_coordinator.py" line="182"/>
         <source>Replace the corrected sections?</source>
         <translation>Înlocuiești secțiunile corectate?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="177"/>
+        <location filename="../tasks/task_coordinator.py" line="183"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Ai corectat manual secțiunile melodiei. Găsirea lor din nou le înlocuiește și corecturile se pierd (o copie rămâne în folderul backups al lucrării). Continui?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="229"/>
+        <location filename="../tasks/task_coordinator.py" line="235"/>
         <source>Create project</source>
         <translation>Creează proiect</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="230"/>
+        <location filename="../tasks/task_coordinator.py" line="236"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -11304,77 +12352,72 @@ Detalii: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="49"/>
+        <location filename="../tasks/import_session.py" line="53"/>
         <source>Importing work</source>
         <translation>Se importă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="56"/>
+        <location filename="../tasks/import_session.py" line="60"/>
         <source>Open work</source>
         <translation>Deschide lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="114"/>
+        <location filename="../tasks/pipeline_runner.py" line="119"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>Se schimbă tempoul la {bpm} bătăi pe minut</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="118"/>
+        <location filename="../tasks/pipeline_runner.py" line="123"/>
         <source>Reload the work</source>
         <translation>Reîncarcă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="140"/>
+        <location filename="../tasks/pipeline_runner.py" line="146"/>
         <source>Separating instruments</source>
         <translation>Se separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="281"/>
+        <location filename="../tasks/step_labels.py" line="374"/>
         <source>Redoing: {step}</source>
         <translation>Se refac: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="376"/>
         <source>Generating score</source>
         <translation>Se generează partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="378"/>
         <source>Importing score</source>
         <translation>Se importă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="379"/>
         <source>Running: {step}</source>
         <translation>Rulează: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="46"/>
-        <source>Running</source>
-        <translation>Rulează</translation>
-    </message>
-    <message>
-        <location filename="../tasks/task_progress.py" line="48"/>
+        <location filename="../tasks/task_progress.py" line="125"/>
         <source>Pending</source>
         <translation>În așteptare</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="49"/>
-        <source>OK</source>
-        <translation>OK</translation>
+        <location filename="../tasks/task_progress.py" line="123"/>
+        <source>Done</source>
+        <translation>Gata</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="50"/>
+        <location filename="../tasks/task_progress.py" line="126"/>
         <source>Skipped</source>
         <translation>Omis</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="51"/>
+        <location filename="../tasks/task_progress.py" line="127"/>
         <source>Failed</source>
         <translation>Eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="52"/>
+        <location filename="../tasks/task_progress.py" line="128"/>
         <source>Not run</source>
         <translation>Neexecutat</translation>
     </message>
@@ -11382,22 +12425,22 @@ Detalii: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="155"/>
+        <location filename="../tasks/task_progress.py" line="378"/>
         <source>Run in background</source>
         <translation>Rulează în fundal</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="157"/>
+        <location filename="../tasks/task_progress.py" line="380"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="159"/>
+        <location filename="../tasks/task_progress.py" line="382"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="254"/>
+        <location filename="../tasks/task_progress.py" line="590"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} din %n pas</numerusform>
@@ -11406,37 +12449,54 @@ Detalii: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="276"/>
+        <location filename="../tasks/task_progress.py" line="611"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Ceva a eșuat. Reîncearcă pasul sau închide această fereastră.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="613"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Ceva a eșuat. Reîncearcă pasul sau deschide lucrarea așa cum este.</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="615"/>
+        <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
+        <translation>
+            <numerusform>Încă nu s-a terminat: a mai rămas %n pas. Poți continua să folosești aplicația cât timp rulează în fundal.</numerusform>
+            <numerusform>Încă nu s-a terminat: au mai rămas %n pași. Poți continua să folosești aplicația cât timp rulează în fundal.</numerusform>
+            <numerusform>Încă nu s-a terminat: au mai rămas %n de pași. Poți continua să folosești aplicația cât timp rulează în fundal.</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="280"/>
+        <location filename="../tasks/task_progress.py" line="618"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Se lucrează. Poți continua să folosești aplicația: sarcinile rulează în fundal.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="282"/>
+        <location filename="../tasks/task_progress.py" line="620"/>
         <source>The task was cancelled.</source>
         <translation>Sarcina a fost anulată.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="284"/>
-        <source>Ready.</source>
-        <translation>Gata.</translation>
+        <location filename="../tasks/task_progress.py" line="622"/>
+        <source>Finished: every step is done.</source>
+        <translation>Terminat: toți pașii sunt făcuți.</translation>
     </message>
 </context>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="72"/>
+        <location filename="../tasks/task_progress.py" line="263"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
+    </message>
+</context>
+<context>
+    <name>TrackChecklist</name>
+    <message>
+        <location filename="../dialogs/track_checklist.py" line="53"/>
+        <source>Show or hide its parts</source>
+        <translation>Arată sau ascunde partidele sale</translation>
     </message>
 </context>
 <context>
@@ -11482,17 +12542,17 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="276"/>
+        <location filename="../mixer/tracks_panel.py" line="338"/>
         <source>Show or hide the instruments found in Other</source>
         <translation>Arată sau ascunde instrumentele găsite în Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="277"/>
+        <location filename="../mixer/tracks_panel.py" line="339"/>
         <source>Show or hide its pieces</source>
         <translation>Arată sau ascunde piesele ei</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="281"/>
+        <location filename="../mixer/tracks_panel.py" line="343"/>
         <source>I play</source>
         <translation>Eu cânt</translation>
     </message>
@@ -11500,7 +12560,7 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="136"/>
+        <location filename="../mixer/tracks_panel.py" line="142"/>
         <source>Volume: {percent} %</source>
         <translation>Volum: {percent} %</translation>
     </message>
@@ -11508,118 +12568,118 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/track_visuals.py" line="18"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Vocals</source>
         <translation>Voci</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="19"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Lead vocals</source>
         <translation>Voce principală</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="20"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Backing vocals</source>
         <translation>Voci de acompaniament</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="21"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Drums</source>
         <translation>Baterie</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="22"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Kick</source>
         <translation>Toba mare</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="23"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Snare</source>
         <translation>Toba mică</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="24"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Toms</source>
         <translation>Tomuri</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="25"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="26"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Ride cymbal</source>
         <translation>Taler ride</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="27"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Crash cymbal</source>
         <translation>Taler crash</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="28"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="29"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Guitar</source>
         <translation>Chitară</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="30"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Piano</source>
         <translation>Pian</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="31"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Other</source>
         <translation>Altele</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="32"/>
-        <location filename="../ui/track_visuals.py" line="41"/>
+        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/track_visuals.py" line="24"/>
         <source>Percussion</source>
         <translation>Percuție</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="35"/>
+        <location filename="../ui/track_visuals.py" line="18"/>
         <source>Keyboards</source>
         <translation>Claviaturi</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="36"/>
+        <location filename="../ui/track_visuals.py" line="19"/>
         <source>Fretted strings</source>
         <translation>Coarde cu freturi</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="37"/>
+        <location filename="../ui/track_visuals.py" line="20"/>
         <source>Bowed strings</source>
         <translation>Coarde frecate</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="38"/>
+        <location filename="../ui/track_visuals.py" line="21"/>
         <source>Woodwinds</source>
         <translation>Suflători de lemn</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="39"/>
+        <location filename="../ui/track_visuals.py" line="22"/>
         <source>Brass</source>
         <translation>Alămuri</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="40"/>
+        <location filename="../ui/track_visuals.py" line="23"/>
         <source>Harmonicas</source>
         <translation>Muzicuțe</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="42"/>
+        <location filename="../ui/track_visuals.py" line="25"/>
         <source>Voices</source>
         <translation>Voci</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="43"/>
+        <location filename="../ui/track_visuals.py" line="26"/>
         <source>For any part</source>
         <translation>Pentru orice partidă</translation>
     </message>
@@ -11628,160 +12688,237 @@ Dă clic ca să încerci din nou.</translation>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
-        <location filename="../mixer/mixer_dock.py" line="121"/>
-        <location filename="../mixer/multitrack_view.py" line="126"/>
-        <location filename="../mixer/tracks_panel.py" line="208"/>
+        <location filename="../mixer/mixer_dock.py" line="133"/>
+        <location filename="../mixer/multitrack_view.py" line="131"/>
+        <location filename="../mixer/tracks_panel.py" line="234"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="56"/>
-        <location filename="../mixer/mixer_dock.py" line="191"/>
-        <location filename="../mixer/mixer_dock.py" line="193"/>
-        <location filename="../mixer/mixer_dock.py" line="195"/>
-        <location filename="../mixer/multitrack_view.py" line="180"/>
-        <location filename="../mixer/multitrack_view.py" line="182"/>
-        <location filename="../mixer/multitrack_view.py" line="184"/>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
-        <location filename="../mixer/tracks_panel.py" line="265"/>
+        <location filename="../mixer/mixer_dock.py" line="217"/>
+        <location filename="../mixer/mixer_dock.py" line="219"/>
+        <location filename="../mixer/mixer_dock.py" line="221"/>
+        <location filename="../mixer/multitrack_view.py" line="194"/>
+        <location filename="../mixer/multitrack_view.py" line="196"/>
+        <location filename="../mixer/multitrack_view.py" line="198"/>
+        <location filename="../mixer/tracks_panel.py" line="309"/>
+        <location filename="../mixer/tracks_panel.py" line="311"/>
         <source>off</source>
         <translation>dezactivat</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="122"/>
-        <location filename="../mixer/multitrack_view.py" line="127"/>
-        <location filename="../mixer/tracks_panel.py" line="209"/>
+        <location filename="../mixer/mixer_dock.py" line="134"/>
+        <location filename="../mixer/multitrack_view.py" line="132"/>
+        <location filename="../mixer/tracks_panel.py" line="235"/>
         <source>Mute this track</source>
         <translation>Pune această pistă pe mut</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="123"/>
-        <location filename="../mixer/multitrack_view.py" line="128"/>
-        <location filename="../mixer/tracks_panel.py" line="210"/>
+        <location filename="../mixer/mixer_dock.py" line="135"/>
+        <location filename="../mixer/multitrack_view.py" line="133"/>
+        <location filename="../mixer/tracks_panel.py" line="236"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="124"/>
-        <location filename="../mixer/multitrack_view.py" line="129"/>
-        <location filename="../mixer/tracks_panel.py" line="211"/>
+        <location filename="../mixer/mixer_dock.py" line="136"/>
+        <location filename="../mixer/multitrack_view.py" line="134"/>
+        <location filename="../mixer/tracks_panel.py" line="237"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: auzi doar pistele cu solo</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="197"/>
-        <location filename="../mixer/tracks_panel.py" line="267"/>
+        <location filename="../mixer/mixer_dock.py" line="223"/>
+        <location filename="../mixer/tracks_panel.py" line="313"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="153"/>
+        <location filename="../mixer/mixer_dock.py" line="282"/>
+        <source>Sound of this track: {sound}. Click to change it.</source>
+        <translation>Sunetul acestei piste: {sound}. Dă clic pentru a-l schimba.</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="553"/>
+        <source>Default</source>
+        <comment>sound a track has by default, on a small button</comment>
+        <translation>Implicit</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="159"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="154"/>
+        <location filename="../mixer/tracks_panel.py" line="160"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>Redă această pistă ca MIDI în loc de înregistrarea ei</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="220"/>
+        <location filename="../mixer/tracks_panel.py" line="174"/>
+        <source>Its own sound</source>
+        <translation>Sunet propriu</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="241"/>
+        <source>Change the sound of this track</source>
+        <translation>Schimbă sunetul acestei piste</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="262"/>
         <source>What was found in Other</source>
         <translation>Ce s-a găsit în Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="365"/>
-        <location filename="../mixer/tracks_panel.py" line="375"/>
+        <location filename="../mixer/tracks_panel.py" line="330"/>
+        <source>Loading the MIDI sound: {done} of {total}</source>
+        <translation>Se încarcă sunetul MIDI: {done} din {total}</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="334"/>
+        <source>Loading the MIDI sound...</source>
+        <translation>Se încarcă sunetul MIDI...</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="434"/>
+        <location filename="../mixer/tracks_panel.py" line="444"/>
         <source>All</source>
         <translation>Toate</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="366"/>
+        <location filename="../mixer/tracks_panel.py" line="435"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Totul sună: înregistrarea originală, cu Cântă împreună oprit</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="369"/>
+        <location filename="../mixer/tracks_panel.py" line="438"/>
         <source>Without my part</source>
         <translation>Fără partida mea</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="371"/>
+        <location filename="../mixer/tracks_panel.py" line="440"/>
         <source>Only my part</source>
         <translation>Doar partida mea</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="391"/>
-        <location filename="../mixer/tracks_panel.py" line="656"/>
+        <location filename="../mixer/tracks_panel.py" line="463"/>
+        <location filename="../mixer/tracks_panel.py" line="797"/>
         <source>Optimize</source>
         <translation>Optimizează</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="432"/>
+        <location filename="../mixer/tracks_panel.py" line="504"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Pornește Cântă împreună: partida ta se face liniștită ca s-o cânți</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="433"/>
+        <location filename="../mixer/tracks_panel.py" line="505"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Sună doar partida ta, ca s-o înveți</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="548"/>
-        <location filename="../mixer/tracks_panel.py" line="549"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
+        <location filename="../mixer/tracks_panel.py" line="662"/>
         <source>Confirm: it is {name}</source>
         <translation>Confirmă: este {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="552"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Elimină: las-o în interiorul {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="553"/>
+        <location filename="../mixer/tracks_panel.py" line="666"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Elimină {name}: las-o în interiorul {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="557"/>
+        <location filename="../mixer/tracks_panel.py" line="670"/>
         <source>Return {name} to Other</source>
         <translation>Readu {name} în Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="560"/>
+        <location filename="../mixer/tracks_panel.py" line="673"/>
         <source>Add {name} back to {track}</source>
         <translation>Adaugă {name} înapoi în {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="574"/>
+        <location filename="../mixer/tracks_panel.py" line="681"/>
+        <source>Join its instruments into one track</source>
+        <translation>Reunește instrumentele ei într-o singură pistă</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="682"/>
+        <source>Join the instruments of {name} into one track</source>
+        <translation>Reunește instrumentele lui {name} într-o singură pistă</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="684"/>
+        <source>Split into instruments</source>
+        <translation>Împarte în instrumente</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="685"/>
+        <source>Split {name} into instruments</source>
+        <translation>Împarte {name} în instrumente</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="687"/>
+        <source>Join its lines into one track</source>
+        <translation>Reunește liniile ei într-o singură pistă</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="688"/>
+        <source>Join the lines of {name} into one track</source>
+        <translation>Reunește liniile lui {name} într-o singură pistă</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="690"/>
+        <source>Split into lines</source>
+        <translation>Împarte în linii</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="691"/>
+        <source>Split {name} into lines</source>
+        <translation>Împarte {name} în linii</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="706"/>
+        <location filename="../mixer/tracks_panel.py" line="713"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: este {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="577"/>
+        <location filename="../mixer/tracks_panel.py" line="709"/>
+        <source>{name}: it is not {candidate}</source>
+        <translation>{name}: nu este {candidate}</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="716"/>
         <source>Recover {name}</source>
         <translation>Recuperează {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="600"/>
+        <location filename="../mixer/tracks_panel.py" line="739"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Randează mixul curent, viteza și înălțimea într-un fișier și redă acel fișier: folosește-l dacă redarea se sacadează</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="606"/>
+        <location filename="../mixer/tracks_panel.py" line="745"/>
         <source>Low guide, {percent} %</source>
         <translation>Ghid încet, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="608"/>
+        <location filename="../mixer/tracks_panel.py" line="747"/>
         <source>Muted: you play it</source>
         <translation>Mut: o cânți tu</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="612"/>
+        <location filename="../mixer/tracks_panel.py" line="751"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piesă</numerusform>
@@ -11790,13 +12927,13 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="614"/>
+        <location filename="../mixer/tracks_panel.py" line="753"/>
         <source>Lead and backing</source>
         <translation>Principală și acompaniament</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="617"/>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="756"/>
+        <location filename="../mixer/tracks_panel.py" line="777"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -11805,92 +12942,97 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="620"/>
+        <location filename="../mixer/tracks_panel.py" line="759"/>
         <source>{gain} dB from Other</source>
         <translation>{gain} dB din Altele</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="624"/>
+        <location filename="../mixer/tracks_panel.py" line="763"/>
         <source>Notes ready</source>
         <translation>Note gata</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="632"/>
+        <location filename="../mixer/tracks_panel.py" line="771"/>
         <source>Doubtful: see below</source>
         <translation>Îndoielnic: vezi mai jos</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="634"/>
+        <location filename="../mixer/tracks_panel.py" line="773"/>
+        <source>Name suggested: see below</source>
+        <translation>Nume sugerat: vezi mai jos</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="775"/>
         <source>Not confirmed</source>
         <translation>Neconfirmat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="779"/>
         <source>Recovered by you</source>
         <translation>Recuperat de tine</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="640"/>
+        <location filename="../mixer/tracks_panel.py" line="781"/>
         <source>Also in {tracks}</source>
         <translation>Și în {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="646"/>
+        <location filename="../mixer/tracks_panel.py" line="787"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Fiecare partidă cu note își redă MIDI-ul cu sunetul instrumentului ei. M, S și volumul fiecărei partide sunt pe culoarul ei.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="649"/>
+        <location filename="../mixer/tracks_panel.py" line="790"/>
         <source>Playing the original recording</source>
         <translation>Se redă înregistrarea originală</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="651"/>
+        <location filename="../mixer/tracks_panel.py" line="792"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Se redă mixul pistelor. M, S și volumul fiecărei piste sunt pe culoarul ei.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="654"/>
+        <location filename="../mixer/tracks_panel.py" line="795"/>
         <source>Playing the mix of the tracks</source>
         <translation>Se redă mixul pistelor</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="657"/>
+        <location filename="../mixer/tracks_panel.py" line="798"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Se mixează în direct. Dacă redarea se sacadează, Optimizează redă un fișier randat.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="658"/>
+        <location filename="../mixer/tracks_panel.py" line="799"/>
         <source>Optimizing...</source>
         <translation>Se optimizează...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="658"/>
+        <location filename="../mixer/tracks_panel.py" line="799"/>
         <source>Rendering the mix to a file.</source>
         <translation>Se randează mixul într-un fișier.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="800"/>
         <source>Optimized</source>
         <translation>Optimizat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="800"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Se redă fișierul randat: procesorul se odihnește.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="801"/>
         <source>Optimize again</source>
         <translation>Optimizează din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="801"/>
         <source>Mixing live.</source>
         <translation>Se mixează în direct.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="665"/>
+        <location filename="../mixer/tracks_panel.py" line="806"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Mixul, viteza sau înălțimea s-au schimbat: fișierul optimizat nu se mai potrivește și pistele se mixează din nou în direct.</translation>
     </message>
@@ -11953,12 +13095,12 @@ Dă clic ca să încerci din nou.</translation>
         <translation>Viteza urmează transpunerea cât timp înălțimea și tempoul sunt cuplate. Decuplează-le ca s-o setezi liber.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="292"/>
+        <location filename="../player/transport.py" line="295"/>
         <source>Piano: {placement} ▾</source>
         <translation>Pian: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="294"/>
+        <location filename="../player/transport.py" line="297"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>Claviatură pe ecran complet: {placement}  ({keys})</translation>
     </message>
@@ -11997,42 +13139,42 @@ Dă clic ca să încerci din nou.</translation>
         <translation>Cromatic sau coardele libere ale unui instrument</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="172"/>
+        <location filename="../dialogs/tuner_dialog.py" line="173"/>
         <source>Chromatic</source>
         <translation>Cromatic</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="233"/>
+        <location filename="../dialogs/tuner_dialog.py" line="234"/>
         <source>Microphone: {name}</source>
         <translation>Microfon: {name}</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="234"/>
+        <location filename="../dialogs/tuner_dialog.py" line="235"/>
         <source>system default</source>
         <translation>implicit al sistemului</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="332"/>
+        <location filename="../dialogs/tuner_dialog.py" line="324"/>
         <source>In tune</source>
         <translation>Acordat</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="333"/>
+        <location filename="../dialogs/tuner_dialog.py" line="325"/>
         <source>Too high: tune it down</source>
         <translation>Prea sus: coboară-l</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="334"/>
+        <location filename="../dialogs/tuner_dialog.py" line="326"/>
         <source>Too low: tune it up</source>
         <translation>Prea jos: urcă-l</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="340"/>
+        <location filename="../dialogs/tuner_dialog.py" line="332"/>
         <source>Play a note near the microphone</source>
         <translation>Cântă o notă lângă microfon</translation>
     </message>
     <message>
-        <location filename="../dialogs/tuner_dialog.py" line="341"/>
+        <location filename="../dialogs/tuner_dialog.py" line="333"/>
         <source>The microphone is not available</source>
         <translation>Microfonul nu este disponibil</translation>
     </message>
@@ -12136,22 +13278,22 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>UpdateDialog</name>
     <message>
-        <location filename="../dialogs/update_dialog.py" line="19"/>
+        <location filename="../dialogs/update_dialog.py" line="21"/>
         <source>Update Zapada Studio</source>
         <translation>Actualizează Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_dialog.py" line="47"/>
+        <location filename="../dialogs/update_dialog.py" line="50"/>
         <source>Checking the downloaded update (version {version})...</source>
         <translation>Se verifică actualizarea descărcată (versiunea {version})...</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_dialog.py" line="56"/>
+        <location filename="../dialogs/update_dialog.py" line="59"/>
         <source>Zapada Studio will close now, install version {version} and open again. The installation shows its own progress; this can take a minute or two. Do not turn off the computer.</source>
         <translation>Zapada Studio se va închide acum, va instala versiunea {version} și se va deschide din nou. Instalarea își arată propriul progres; poate dura un minut sau două. Nu opri calculatorul.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_dialog.py" line="63"/>
+        <location filename="../dialogs/update_dialog.py" line="66"/>
         <source>The downloaded update did not pass the check, so it was not installed. Zapada Studio keeps working as before.</source>
         <translation>Actualizarea descărcată nu a trecut verificarea, așa că nu a fost instalată. Zapada Studio funcționează ca înainte.</translation>
     </message>
@@ -12159,12 +13301,12 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>VideoFrame</name>
     <message>
-        <location filename="../work/video_frame.py" line="64"/>
+        <location filename="../work/video_frame.py" line="73"/>
         <source>Hide the video</source>
         <translation>Ascunde videoclipul</translation>
     </message>
     <message>
-        <location filename="../work/video_frame.py" line="93"/>
+        <location filename="../work/video_frame.py" line="102"/>
         <source>Audio only: this work has no video</source>
         <translation>Doar audio: această lucrare nu are video</translation>
     </message>
@@ -12172,109 +13314,109 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="391"/>
-        <location filename="../work/stage_bars.py" line="459"/>
+        <location filename="../work/stage_bars.py" line="425"/>
+        <location filename="../work/stage_bars.py" line="493"/>
         <source>All parts</source>
         <translation>Toate partidele</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="392"/>
+        <location filename="../work/stage_bars.py" line="426"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Înapoi la toate partidele (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="406"/>
+        <location filename="../work/stage_bars.py" line="440"/>
         <source>in</source>
         <translation>în</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="412"/>
+        <location filename="../work/stage_bars.py" line="446"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Vezi această parte ca orice instrument (flaut, vioară, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="426"/>
+        <location filename="../work/stage_bars.py" line="460"/>
         <source>More options of this viewer</source>
         <translation>Mai multe opțiuni ale acestui vizualizator</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="429"/>
-        <location filename="../work/stage_bars.py" line="470"/>
+        <location filename="../work/stage_bars.py" line="463"/>
+        <location filename="../work/stage_bars.py" line="504"/>
         <source>Back to my part</source>
         <translation>Înapoi la partida mea</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="460"/>
+        <location filename="../work/stage_bars.py" line="494"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Revine la lista tuturor partidelor. Folosește-l după ce ai deschis o partidă de acolo.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="461"/>
+        <location filename="../work/stage_bars.py" line="495"/>
         <source>Part</source>
         <translation>Partidă</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="462"/>
+        <location filename="../work/stage_bars.py" line="496"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Partida pe care o arată acest vizualizator, de exemplu Voce principală sau Pian. Fă clic pentru a vedea altă partidă a lucrării.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="464"/>
+        <location filename="../work/stage_bars.py" line="498"/>
         <source>Viewer</source>
         <translation>Vizualizator</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="465"/>
+        <location filename="../work/stage_bars.py" line="499"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>Cum este desenată partida: ca pian, ca gât de chitară, ca baterie, ca portativ și așa mai departe. Fă clic pentru a alege alt mod de a o vedea.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="467"/>
+        <location filename="../work/stage_bars.py" line="501"/>
         <source>View as</source>
         <translation>Vezi ca</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="468"/>
+        <location filename="../work/stage_bars.py" line="502"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>Citește această partidă ca pe alt instrument, de exemplu o melodie ca flaut sau vioară, ca notele să se potrivească cu ce poate cânta acel instrument.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="471"/>
+        <location filename="../work/stage_bars.py" line="505"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Revine la partida la care cânți, după ce te-ai uitat la alta.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="472"/>
+        <location filename="../work/stage_bars.py" line="506"/>
         <source>Split</source>
         <translation>Împarte</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="473"/>
+        <location filename="../work/stage_bars.py" line="507"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Arată 2 vizualizatoare deodată, unul deasupra celuilalt. Folosește-l ca să urmărești aceeași partidă în 2 moduri sau ca să vezi 2 partide împreună.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="475"/>
+        <location filename="../work/stage_bars.py" line="509"/>
         <source>More</source>
         <translation>Mai mult</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="510"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Conține controalele care nu încap în bară. Fă fereastra mai lată ca să le vezi pe toate.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="478"/>
+        <location filename="../work/stage_bars.py" line="512"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="481"/>
+        <location filename="../work/stage_bars.py" line="515"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Închide partida și revine la toate (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="482"/>
+        <location filename="../work/stage_bars.py" line="516"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Închide acest vizualizator. Îl poți deschide din nou din meniul Vizualizator.</translation>
     </message>
@@ -12282,188 +13424,193 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>Viewers</name>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="58"/>
+        <location filename="../viewers/viewer_menus.py" line="60"/>
         <source>Piano</source>
         <translation>Pian</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="59"/>
+        <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Staff</source>
         <translation>Portativ</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="60"/>
+        <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Roll</source>
         <translation>Rolă</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="61"/>
+        <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Tablature</source>
         <translation>Tabulatură</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="62"/>
+        <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Guitar</source>
         <translation>Chitară</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="63"/>
+        <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="64"/>
+        <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Ukulele</source>
         <translation>Ukulele</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="65"/>
+        <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Bowed strings</source>
         <translation>Coarde frecate</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="66"/>
+        <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Keys</source>
         <translation>Clape</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="67"/>
+        <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Valves</source>
         <translation>Valve</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="68"/>
+        <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Slide</source>
         <translation>Culisă</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="69"/>
+        <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Harmonica</source>
         <translation>Muzicuță</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="70"/>
+        <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Bandoneon</source>
         <translation>Bandoneon</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="71"/>
+        <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Button accordion</source>
         <translation>Acordeon cu butoane</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="72"/>
+        <location filename="../viewers/viewer_menus.py" line="74"/>
+        <source>Piano accordion</source>
+        <translation>Acordeon cu clape</translation>
+    </message>
+    <message>
+        <location filename="../viewers/viewer_menus.py" line="75"/>
         <source>Drums</source>
         <translation>Baterie</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="73"/>
-        <location filename="../viewers/viewer_menus.py" line="245"/>
+        <location filename="../viewers/viewer_menus.py" line="76"/>
+        <location filename="../viewers/viewer_menus.py" line="259"/>
         <source>Voice</source>
         <translation>Voce</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="74"/>
+        <location filename="../viewers/viewer_menus.py" line="77"/>
         <source>Karaoke</source>
         <translation>Karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="105"/>
+        <location filename="../viewers/viewer_menus.py" line="109"/>
         <source>this part has no pitches to read here</source>
         <translation>această partidă nu are înălțimi de citit aici</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="106"/>
+        <location filename="../viewers/viewer_menus.py" line="110"/>
         <source>this part has no drum hits to read here</source>
         <translation>această partidă nu are lovituri de baterie de citit aici</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="107"/>
+        <location filename="../viewers/viewer_menus.py" line="111"/>
         <source>already on the stage</source>
         <translation>deja pe scenă</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="115"/>
+        <location filename="../viewers/viewer_menus.py" line="119"/>
         <source>Full mix</source>
         <translation>Mix complet</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="164"/>
+        <location filename="../viewers/viewer_menus.py" line="178"/>
         <source>Transcribing...</source>
         <translation>Se transcrie...</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="166"/>
+        <location filename="../viewers/viewer_menus.py" line="180"/>
         <source>Has notes</source>
         <translation>Are note</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="169"/>
+        <location filename="../viewers/viewer_menus.py" line="183"/>
         <source>No notes yet</source>
         <translation>Încă nu există note</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="173"/>
+        <location filename="../viewers/viewer_menus.py" line="187"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="174"/>
+        <location filename="../viewers/viewer_menus.py" line="188"/>
         <source>Keyboard</source>
         <translation>Claviatură</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="175"/>
+        <location filename="../viewers/viewer_menus.py" line="189"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="205"/>
+        <location filename="../viewers/viewer_menus.py" line="219"/>
         <source>Read in another instrument</source>
         <translation>Citește în alt instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="208"/>
+        <location filename="../viewers/viewer_menus.py" line="222"/>
         <source>{viewer} (its own viewer)</source>
         <translation>{viewer} (vizualizator propriu)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="223"/>
+        <location filename="../viewers/viewer_menus.py" line="237"/>
         <source>Parts on the stage</source>
         <translation>Partide pe scenă</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="241"/>
+        <location filename="../viewers/viewer_menus.py" line="255"/>
         <source>Keyboards</source>
         <translation>Claviaturi</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="242"/>
+        <location filename="../viewers/viewer_menus.py" line="256"/>
         <source>Strings</source>
         <translation>Coarde</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="243"/>
+        <location filename="../viewers/viewer_menus.py" line="257"/>
         <source>Woodwinds</source>
         <translation>Suflători de lemn</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="244"/>
+        <location filename="../viewers/viewer_menus.py" line="258"/>
         <source>Brass</source>
         <translation>Suflători de alamă</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="317"/>
+        <location filename="../viewers/viewer_menus.py" line="357"/>
         <source>Transcribe</source>
         <translation>Transcrie</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="319"/>
+        <location filename="../viewers/viewer_menus.py" line="359"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>Transcrie această partidă (rulează în panoul Sarcini)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="354"/>
+        <location filename="../viewers/viewer_menus.py" line="397"/>
         <source>Part</source>
         <translation>Partidă</translation>
     </message>
@@ -12595,189 +13742,86 @@ Dă clic ca să încerci din nou.</translation>
     </message>
 </context>
 <context>
+    <name>WorkActionsMixin</name>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="100"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n pas făcut de o versiune mai veche</numerusform>
+            <numerusform>%n pași făcuți de o versiune mai veche</numerusform>
+            <numerusform>%n de pași făcuți de o versiune mai veche</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../work/work_actions.py" line="101"/>
+        <source>Reprocess</source>
+        <translation>Reprocesează</translation>
+    </message>
+</context>
+<context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="428"/>
+        <location filename="../work/panels.py" line="410"/>
         <source>STEPS</source>
         <translation>PAȘI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="431"/>
-        <source>SINGLE STEPS</source>
-        <translation>PAȘI INDIVIDUALI</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="438"/>
-        <source>Separate instruments</source>
-        <translation>Separă instrumentele</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="439"/>
-        <source>Separates the vocals, drums, bass, guitar, piano and the other instruments into their own tracks and transcribes each one with the engine that suits it</source>
-        <translation>Separă vocea, bateria, basul, chitara, pianul și celelalte instrumente în piste proprii și transcrie fiecare cu motorul potrivit pentru el</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="447"/>
+        <location filename="../work/panels.py" line="417"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>În această înregistrare cântă un singur instrument: notele lui sunt transcrise din audio-ul original cu motorul potrivit pentru el</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="459"/>
+        <location filename="../work/panels.py" line="428"/>
         <source>SCORE</source>
         <translation>PARTITURĂ</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="460"/>
+        <location filename="../work/panels.py" line="429"/>
         <source>Import score...</source>
         <translation>Importă partitura...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="461"/>
+        <location filename="../work/panels.py" line="430"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>Citește o partitură tipărită sau scanată (PDF sau imagine) cu recunoaștere optică, sau o partitură digitală (MusicXML, MuseScore, MEI, ABC, Humdrum), în MusicXML și MIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="465"/>
+        <location filename="../work/panels.py" line="434"/>
         <source>Tempo...</source>
         <translation>Tempo...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="466"/>
+        <location filename="../work/panels.py" line="435"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>Schimbă tempoul de redare al acestei partituri (bătăi pe minut) și randează din nou notele și audio-ul</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="470"/>
+        <location filename="../work/panels.py" line="439"/>
         <source>Convert to project...</source>
         <translation>Convertește în proiect...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
-        <source>HARMONY</source>
-        <translation>ARMONIE</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="478"/>
-        <source>Detects the chords of the song in the audio, with no GPU. They show in the chords row of the multitrack ruler and in the chord sheet</source>
-        <translation>Detectează acordurile melodiei din audio, fără GPU. Se arată în rândul de acorduri al riglei multipistă și în fișa de acorduri</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="481"/>
-        <source>Find the sections</source>
-        <translation>Găsește secțiunile</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="482"/>
-        <source>Finds the verses, choruses and other sections of the song and names them from the chords and the lyrics</source>
-        <translation>Găsește strofele, refrenele și alte secțiuni ale melodiei și le denumește după acorduri și versuri</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="485"/>
-        <source>Chord sheet...</source>
-        <translation>Fișă de acorduri...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="486"/>
-        <source>The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)</source>
-        <translation>Acordurile și versurile pe o pagină de citit, tipărit sau exportat  (Ctrl+Shift+C)</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="491"/>
-        <source>EXPORT</source>
-        <translation>EXPORT</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="493"/>
-        <source>Video...</source>
-        <translation>Video...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="494"/>
-        <source>Makes an MP4 video with the viewers and the current mix, speed and transposition, for example a karaoke without your instrument</source>
-        <translation>Face un videoclip MP4 cu vizualizatoarele și mixul, viteza și transpunerea curente, de exemplu un karaoke fără instrumentul tău</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="497"/>
-        <source>Audio...</source>
-        <translation>Audio...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="498"/>
-        <source>Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the current speed and transposition</source>
-        <translation>Salvează mixul curent și/sau pistele separate ca fișiere WAV, FLAC sau MP3, cu viteza și transpunerea curente</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="501"/>
-        <source>MIDI...</source>
-        <translation>MIDI...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="502"/>
-        <source>One MIDI file with a track per part that has notes, plus the tempo and the markers</source>
-        <translation>Un fișier MIDI cu o pistă pentru fiecare partidă care are note, plus tempoul și marcajele</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="505"/>
-        <source>MusicXML...</source>
-        <translation>MusicXML...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="505"/>
-        <source>The score of all the parts as MusicXML</source>
-        <translation>Partitura tuturor partidelor ca MusicXML</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="507"/>
-        <source>Work package...</source>
-        <translation>Pachet de lucrare...</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="508"/>
-        <source>A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and structure, to open this work in another Zapada Studio</source>
-        <translation>Un fișier .zapada cu mixerul, buclele, marcajele, adnotările, notele, versurile, acordurile și structura, ca să deschizi această lucrare în alt Zapada Studio</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="511"/>
-        <source>Include the audio</source>
-        <translation>Include audio</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="512"/>
-        <source>Includes the audio and the stems in the package. Without them the package is small and Zapada Studio downloads the audio again from its link when importing</source>
-        <translation>Include audio și stem-urile în pachet. Fără ele pachetul este mic, iar Zapada Studio descarcă din nou audio de la linkul lui la import</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="551"/>
+        <location filename="../work/panels.py" line="465"/>
         <source>Runs in order: {steps}</source>
         <translation>Rulează în ordine: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="554"/>
+        <location filename="../work/panels.py" line="468"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>Nu mai este nimic de rulat: pașii lipsă sunt deja în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="557"/>
+        <location filename="../work/panels.py" line="471"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>Nimic nu poate rula acum: {steps} așteaptă un pas care nu poate rula (vezi panoul Sarcini)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="561"/>
+        <location filename="../work/panels.py" line="475"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>Nu lipsește nimic: fiecare pas al acestei lucrări este făcut</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="568"/>
-        <source>Read the chords again</source>
-        <translation>Citește din nou acordurile</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="568"/>
-        <source>Read the chords from the audio</source>
-        <translation>Citește acordurile din audio</translation>
-    </message>
-    <message>
-        <location filename="../work/panels.py" line="590"/>
+        <location filename="../work/panels.py" line="490"/>
         <source>Solo instrument: {instrument}</source>
         <translation>Instrument solo: {instrument}</translation>
     </message>
@@ -12785,7 +13829,7 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="154"/>
+        <location filename="../mixer/mix_view.py" line="155"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n pistă</numerusform>
@@ -12794,27 +13838,27 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="157"/>
+        <location filename="../mixer/mix_view.py" line="158"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>Înregistrare neseparată: Separă instrumentele în panoul Lucrare</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="159"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>Notes: {parts}</source>
         <translation>Note: {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="160"/>
+        <location filename="../mixer/mix_view.py" line="161"/>
         <source>Tracks with transcribed notes</source>
         <translation>Piste cu note transcrise</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="161"/>
+        <location filename="../mixer/mix_view.py" line="162"/>
         <source>Score</source>
         <translation>Partitură</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="162"/>
+        <location filename="../mixer/mix_view.py" line="163"/>
         <source>Show the staff</source>
         <translation>Arată portativul</translation>
     </message>
@@ -12822,49 +13866,49 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="321"/>
-        <location filename="../work/work_sources.py" line="425"/>
+        <location filename="../viewers/strings/string_viewer.py" line="377"/>
+        <location filename="../work/work_sources.py" line="473"/>
         <source>Loading notes...</source>
         <translation>Se încarcă notele...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="323"/>
-        <location filename="../work/work_sources.py" line="476"/>
+        <location filename="../viewers/strings/string_viewer.py" line="379"/>
+        <location filename="../work/work_sources.py" line="528"/>
         <source>Could not load the notes.</source>
         <translation>Nu s-au putut încărca notele.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="179"/>
+        <location filename="../work/work_actions.py" line="203"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="182"/>
+        <location filename="../work/work_actions.py" line="206"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Tempoul nu se poate schimba cât timp această lucrare are sarcini în curs: așteaptă să se termine.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="188"/>
+        <location filename="../work/work_actions.py" line="212"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Bătăi pe minut (pătrimi):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="199"/>
+        <location filename="../work/work_actions.py" line="223"/>
         <source>Convert to project</source>
         <translation>Convertește în proiect</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="201"/>
+        <location filename="../work/work_actions.py" line="225"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Lucrarea nu poate deveni proiect cât timp are sarcini în curs: așteaptă să se termine.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="205"/>
+        <location filename="../work/work_actions.py" line="229"/>
         <source>Project name:</source>
         <translation>Numele proiectului:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="213"/>
+        <location filename="../work/work_actions.py" line="237"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -12873,7 +13917,7 @@ Details: {detail}</source>
 Detalii: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="217"/>
+        <location filename="../work/work_actions.py" line="241"/>
         <source>Work converted to a project: {path}</source>
         <translation>Lucrare convertită în proiect: {path}</translation>
     </message>
@@ -12958,269 +14002,299 @@ Detalii: {detail}</translation>
         <translation>Alinierea claviaturii a fost resetată la lățimea completă.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="82"/>
+        <location filename="../work/work_export.py" line="145"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>Se exportă videoclipul în {path}: urmărește în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="110"/>
+        <location filename="../work/work_export.py" line="177"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>Se exportă audio în {path}: urmărește în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="114"/>
-        <source>Export MIDI of all the parts</source>
-        <translation>Exportă MIDI-ul tuturor partidelor</translation>
+        <location filename="../work/work_export.py" line="74"/>
+        <source>The sounds of the tracks are still being rendered.</source>
+        <translation>Sunetele pistelor sunt încă în curs de generare.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="115"/>
+        <location filename="../work/work_export.py" line="81"/>
+        <source>Rendering the sounds of the tracks you hear, to use them in the mix...</source>
+        <translation>Se generează sunetele pistelor pe care le asculți, pentru a le folosi în mix...</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="95"/>
+        <source>Rendering the sounds of the tracks you hear: {done} of {total}...</source>
+        <translation>Se generează sunetele pistelor pe care le asculți: {done} din {total}...</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="187"/>
+        <source>Export MIDI</source>
+        <translation>Exportă MIDI</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="188"/>
         <source>MIDI files (*.mid)</source>
         <translation>Fișiere MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="124"/>
+        <location filename="../work/work_export.py" line="212"/>
         <source>Export work package</source>
         <translation>Exportă pachetul lucrării</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="125"/>
+        <location filename="../work/work_export.py" line="213"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Pachet de lucrare Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="142"/>
+        <location filename="../work/work_export.py" line="234"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>Se exportă în {path}: urmărește în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="222"/>
+        <location filename="../work/work_harmony.py" line="214"/>
         <source>Rename section</source>
         <translation>Redenumește secțiunea</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="223"/>
+        <location filename="../work/work_harmony.py" line="215"/>
         <source>Name of the section:</source>
         <translation>Numele secțiunii:</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="239"/>
+        <location filename="../work/work_harmony.py" line="231"/>
         <source>Could not save the sections: {error}</source>
         <translation>Nu s-au putut salva secțiunile: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_layout.py" line="96"/>
+        <location filename="../work/work_layout.py" line="122"/>
         <source>Fullscreen keyboard: {placement}</source>
         <translation>Claviatură pe ecran complet: {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="66"/>
-        <location filename="../work/work_listening.py" line="89"/>
+        <location filename="../work/work_listening.py" line="77"/>
+        <location filename="../work/work_listening.py" line="103"/>
         <source>Playing the original audio.</source>
         <translation>Se redă audio-ul original.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="103"/>
+        <location filename="../work/work_listening.py" line="122"/>
         <source>Listening: {mode}</source>
         <translation>Ascultare: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="134"/>
+        <location filename="../work/work_listening.py" line="153"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>Se redau notele din „{source}” cu pianul în direct.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="144"/>
+        <location filename="../work/work_listening.py" line="163"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>Se randează MIDI-ul din „{source}” cu FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="152"/>
+        <location filename="../work/work_listening.py" line="171"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI-ul din „{source}” este gata ({file}, în cache-ul lucrării).</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="166"/>
+        <location filename="../work/work_listening.py" line="190"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>Se randează MIDI-ul fiecărei partide cu sunetul instrumentului ei...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="179"/>
+        <location filename="../work/work_listening.py" line="240"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>Se randează MIDI-ul fiecărei partide: {done} din {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="190"/>
+        <location filename="../work/work_listening.py" line="251"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>Partide în MIDI: {count}. Fiecare se redă pe culoarul ei din mixer.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="203"/>
+        <location filename="../work/work_listening.py" line="264"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>Nu există nicio sursă de note de ascultat: rulează mai întâi o transcriere.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="238"/>
+        <location filename="../work/work_listening.py" line="299"/>
         <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
         <translation>MIDI-ul acestor piste nu a putut fi generat și deocamdată redau înregistrarea lor: {names}.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="79"/>
+        <location filename="../work/work_lyrics.py" line="87"/>
         <source>Could not save the lyrics language: {error}</source>
         <translation>Nu s-a putut salva limba versurilor: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="130"/>
+        <location filename="../work/work_lyrics.py" line="138"/>
         <source>Open lyrics file</source>
         <translation>Deschide fișier de versuri</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="131"/>
+        <location filename="../work/work_lyrics.py" line="139"/>
         <source>Lyrics (*.lrc *.txt);;All files (*)</source>
         <translation>Versuri (*.lrc *.txt);;Toate fișierele (*)</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="193"/>
+        <location filename="../work/work_lyrics.py" line="201"/>
         <source>Language of the lyrics</source>
         <translation>Limba versurilor</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="194"/>
+        <location filename="../work/work_lyrics.py" line="202"/>
         <source>Pick the language of the lyrics: the words are timed with the model of that language.</source>
         <translation>Alege limba versurilor: cuvintele se sincronizează cu modelul acelei limbi.</translation>
     </message>
     <message>
-        <location filename="../work/work_lyrics.py" line="204"/>
+        <location filename="../work/work_lyrics.py" line="212"/>
         <source>Lyrics: {error}</source>
         <translation>Versuri: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="123"/>
-        <location filename="../work/work_sources.py" line="266"/>
+        <location filename="../work/work_sources.py" line="130"/>
+        <location filename="../work/work_sources.py" line="296"/>
         <source>Mix</source>
         <translation>Mix</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="131"/>
+        <location filename="../work/work_sources.py" line="138"/>
         <source>the instrument of the part</source>
         <translation>instrumentul partidei</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="284"/>
+        <location filename="../work/work_sources.py" line="313"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>Nu s-a putut calcula spectrograma pentru {track}: {error}. Se arată mixul; alege din nou pista ca să reîncerci.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="292"/>
+        <location filename="../work/work_sources.py" line="318"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>Se calculează spectrograma pentru {track}. Între timp se arată mixul.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="457"/>
+        <location filename="../work/work_sources.py" line="320"/>
+        <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
+        <translation>Spectrograma pentru {track} nu este încă gata. Între timp se arată mixul.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_sources.py" line="505"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>Încă nu există note: rulează pașii din panoul Sarcini.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="469"/>
+        <location filename="../work/work_sources.py" line="521"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>Nu s-au putut citi notele din {source}: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="658"/>
+        <location filename="../work/work_sources.py" line="722"/>
         <source>No notes yet: Transcribe it from the Part menu</source>
         <translation>Încă nu există note: Transcrie-le din meniul Partidă</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="671"/>
+        <location filename="../work/work_sources.py" line="735"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Schimbare de octavă {octaves:+d}: unele note nu se potrivesc acestui instrument</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="738"/>
+        <location filename="../work/work_sources.py" line="802"/>
         <source>Notes: {source}</source>
         <translation>Note: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="245"/>
+        <location filename="../work/work_view.py" line="263"/>
         <source>Tracks</source>
         <translation>Piste</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="246"/>
+        <location filename="../work/work_view.py" line="264"/>
         <source>Markers</source>
         <translation>Marcaje</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="247"/>
+        <location filename="../work/work_view.py" line="265"/>
         <source>Annotations</source>
         <translation>Adnotări</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="248"/>
+        <location filename="../work/work_view.py" line="266"/>
         <source>Loops</source>
         <translation>Bucle</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="249"/>
+        <location filename="../work/work_view.py" line="267"/>
         <source>Practice</source>
         <translation>Exersare</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="250"/>
+        <location filename="../work/work_view.py" line="268"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="251"/>
+        <location filename="../work/work_view.py" line="269"/>
         <source>Work</source>
         <translation>Lucrare</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="545"/>
+        <location filename="../work/work_view.py" line="270"/>
+        <source>Export</source>
+        <translation>Exportă</translation>
+    </message>
+    <message>
+        <location filename="../work/work_view.py" line="573"/>
         <source>Notes of {track} on the stage</source>
         <translation>Notele din {track} pe scenă</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="781"/>
+        <location filename="../work/work_view.py" line="813"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Nu s-a putut citi vizualizarea salvată: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="858"/>
+        <location filename="../work/work_view.py" line="892"/>
         <source>Could not save the view: {error}</source>
         <translation>Nu s-a putut salva vizualizarea: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="913"/>
+        <location filename="../work/work_view.py" line="947"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>Lipsește sunetul acestei lucrări. Refă pasul Import pentru a-l obține din nou.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="923"/>
+        <location filename="../work/work_view.py" line="957"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>Lipsește videoul acestei lucrări. Refă pasul Import pentru a-l obține din nou.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="934"/>
+        <location filename="../work/work_view.py" line="968"/>
         <source>Redo Import</source>
         <translation>Refă Import</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="941"/>
+        <location filename="../work/work_view.py" line="975"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>Această lucrare nu are sunet randat: notele se văd, dar nu se aude nimic. Importă din nou fișierul pentru a încerca să-l creezi.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="926"/>
+        <location filename="../work/work_view.py" line="960"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Lipsește proxy-ul de editare: se redă originalul (pașii pe cadre nu vor fi instantanei).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1124"/>
+        <location filename="../work/work_view.py" line="1092"/>
+        <source>This work has no video</source>
+        <translation>Această lucrare nu are video</translation>
+    </message>
+    <message>
+        <location filename="../work/work_view.py" line="1162"/>
         <source>Keyboard: full width</source>
         <translation>Claviatură: lățime completă</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1125"/>
+        <location filename="../work/work_view.py" line="1163"/>
         <source>Keyboard: manual alignment</source>
         <translation>Claviatură: aliniere manuală</translation>
     </message>

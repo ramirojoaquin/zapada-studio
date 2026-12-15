@@ -4,7 +4,7 @@
 <context>
     <name>AudioExportDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/audio_export_dialog.py" line="197"/>
+        <location filename="../dialogs/audio_export_dialog.py" line="232"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transposed {semitones:+d} semitone</numerusform>
@@ -15,7 +15,7 @@
 <context>
     <name>AudioPanel</name>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="390"/>
+        <location filename="../work/panels.py" line="383"/>
         <source>%n track(s) play as MIDI; the rest play their recording.</source>
         <translation>
             <numerusform>%n track plays as MIDI; the rest play their recording.</numerusform>
@@ -56,7 +56,7 @@
 <context>
     <name>ExportDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="304"/>
+        <location filename="../dialogs/export_dialog.py" line="480"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transposed {semitones:+d} semitone</numerusform>
@@ -67,7 +67,7 @@
 <context>
     <name>FingeringViewers</name>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="183"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>(%n alternates)</source>
         <translation>
             <numerusform>(%n alternate)</numerusform>
@@ -75,8 +75,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="207"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="792"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="211"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="807"/>
         <source>System {system}, %n rows</source>
         <translation>
             <numerusform>System {system}, %n row</numerusform>
@@ -84,7 +84,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="284"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
         <source>bend %n semitones</source>
         <translation>
             <numerusform>bend %n semitone</numerusform>
@@ -92,7 +92,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="453"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n row</numerusform>
@@ -100,7 +100,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="454"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Keyboard with %n row of buttons</numerusform>
@@ -108,7 +108,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="685"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n note without a fingering</numerusform>
@@ -130,7 +130,15 @@
 <context>
     <name>LibraryView</name>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="254"/>
+        <location filename="../library/library_view.py" line="256"/>
+        <source>%n tracks</source>
+        <translation>
+            <numerusform>%n track</numerusform>
+            <numerusform>%n tracks</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../library/library_view.py" line="258"/>
         <source>%n transcribed tracks</source>
         <translation>
             <numerusform>%n transcribed track</numerusform>
@@ -138,7 +146,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../library/library_view.py" line="509"/>
+        <location filename="../library/library_view.py" line="511"/>
         <source>%n works</source>
         <translation>
             <numerusform>%n work</numerusform>
@@ -160,7 +168,7 @@
 <context>
     <name>MarkersPanel</name>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="120"/>
+        <location filename="../work/panels.py" line="113"/>
         <source>%n bars marked</source>
         <translation>
             <numerusform>%n bar marked</numerusform>
@@ -168,7 +176,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/panels.py" line="163"/>
+        <location filename="../work/panels.py" line="156"/>
         <source>Delete the %n marked bars?</source>
         <translation>
             <numerusform>Delete the %n marked bar?</numerusform>
@@ -179,18 +187,26 @@
 <context>
     <name>Multitrack</name>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="571"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
             <numerusform>%n tracks</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../mixer/multitrack_section.py" line="331"/>
+        <source>%n parts</source>
+        <translation>
+            <numerusform>%n part</numerusform>
+            <numerusform>%n parts</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PlayAlongPopover</name>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="385"/>
+        <location filename="../mixer/play_along.py" line="433"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -201,7 +217,7 @@
 <context>
     <name>ScoreView</name>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="273"/>
+        <location filename="../viewers/score/score_view.py" line="260"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n anchor</numerusform>
@@ -212,7 +228,7 @@
 <context>
     <name>SelectionBar</name>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="88"/>
+        <location filename="../work/stage_bars.py" line="95"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>%n selected ({left} left, {right} right)</numerusform>
@@ -232,6 +248,25 @@
     </message>
 </context>
 <context>
+    <name>SplitCard</name>
+    <message numerus="yes">
+        <location filename="../mixer/curation_widgets.py" line="91"/>
+        <source>The separation found %n lines of this instrument in it. It sounds as one track.</source>
+        <translation>
+            <numerusform>The separation found %n line of this instrument in it. It sounds as one track.</numerusform>
+            <numerusform>The separation found %n lines of this instrument in it. It sounds as one track.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mixer/curation_widgets.py" line="93"/>
+        <source>The separation found %n instruments in it. It sounds as one track.</source>
+        <translation>
+            <numerusform>The separation found %n instrument in it. It sounds as one track.</numerusform>
+            <numerusform>The separation found %n instruments in it. It sounds as one track.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>StringViewerOptions</name>
     <message numerus="yes">
         <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
@@ -245,18 +280,26 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="254"/>
+        <location filename="../tasks/task_progress.py" line="590"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
             <numerusform>{done} of %n steps</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_progress.py" line="615"/>
+        <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
+        <translation>
+            <numerusform>Not finished yet: %n step left. You can keep using the app while it runs in the background.</numerusform>
+            <numerusform>Not finished yet: %n steps left. You can keep using the app while they run in the background.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="612"/>
+        <location filename="../mixer/tracks_panel.py" line="751"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -264,8 +307,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="617"/>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="756"/>
+        <location filename="../mixer/tracks_panel.py" line="777"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -274,9 +317,20 @@
     </message>
 </context>
 <context>
+    <name>WorkActionsMixin</name>
+    <message numerus="yes">
+        <location filename="../work/work_actions.py" line="100"/>
+        <source>%n step(s) made by an older version</source>
+        <translation>
+            <numerusform>%n step made by an older version</numerusform>
+            <numerusform>%n steps made by an older version</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="154"/>
+        <location filename="../mixer/mix_view.py" line="155"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
