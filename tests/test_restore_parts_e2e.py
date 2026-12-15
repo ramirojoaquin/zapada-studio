@@ -116,8 +116,6 @@ def test_the_hidden_parts_are_restored_when_the_work_is_opened_again(qtbot, wind
     open_lane_part(qtbot, window, "piano")
     stage = window.work_view.stage
     qtbot.waitUntil(lambda: stage.shown_viewers() == ("piano",), timeout=15000)
-    # The work opens again with every part in its lane: the piano part opens to show its viewer.
-    open_lane_part(qtbot, window, "piano")
     assert not stage.visible_parts["keyboard"] and stage.visible_parts["roll"]
     assert not chip_of(stage, "keyboard").isChecked() and not chip_of(stage, "roll").isEnabled()
     click(chip_of(stage, "keyboard"))
