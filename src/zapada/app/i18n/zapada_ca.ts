@@ -1437,22 +1437,22 @@
         <translation>Sensibilitat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="434"/>
+        <location filename="../mixer/curation_widgets.py" line="446"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
         <translation>Com de fluixa pot ser una pista o un instrument separats i continuar sent conservats. Més alta en conserva més (i més fuites d&apos;altres instruments); torna a ordenar les pistes en pocs segons, sense separar de nou, i manté el que heu recuperat o eliminat</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="447"/>
+        <location filename="../mixer/curation_widgets.py" line="459"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
         <translation>El que la separació ha trobat però no ha conservat com a pista (gairebé en silenci o una fuita), i per què</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="451"/>
+        <location filename="../mixer/curation_widgets.py" line="463"/>
         <source>QUESTIONS ({count})</source>
         <translation>PREGUNTES ({count})</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="453"/>
+        <location filename="../mixer/curation_widgets.py" line="465"/>
         <source>Discarded ({count})</source>
         <translation>Descartades ({count})</translation>
     </message>
@@ -7613,27 +7613,27 @@
         <translation>Guia, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Chords queued</source>
         <translation>Acords en cua</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Sections queued</source>
         <translation>Seccions en cua</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Reading chords... {percent}</source>
         <translation>Llegint els acords... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Finding sections... {percent}</source>
         <translation>Cercant les seccions... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="354"/>
+        <location filename="../mixer/multitrack_section.py" line="362"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n part</numerusform>
@@ -11673,27 +11673,27 @@ Les obres existents no es mouen.</translation>
         <translation>No s&apos;han pogut llegir les parts d&apos;aquesta obra: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="513"/>
+        <location filename="../work/stage_slots.py" line="517"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} ja s&apos;està transcrivint: seguiu-ho al panell de tasques</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="521"/>
+        <location filename="../work/stage_slots.py" line="525"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>Transcrivint {part}: seguiu-ho al panell de tasques</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="542"/>
+        <location filename="../work/stage_slots.py" line="546"/>
         <source>Transcribing... {percent} %</source>
         <translation>Transcrivint... {percent} %</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="545"/>
+        <location filename="../work/stage_slots.py" line="549"/>
         <source>Waiting to transcribe...</source>
         <translation>Esperant per transcriure...</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="547"/>
+        <location filename="../work/stage_slots.py" line="551"/>
         <source>No notes yet for this part</source>
         <translation>Encara no hi ha notes per a aquesta part</translation>
     </message>
@@ -13481,129 +13481,129 @@ Feu clic per tornar-ho a provar.</translation>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Optimize</source>
         <translation>Optimitza</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="635"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Activa Toca amb la música: la vostra part queda en silenci perquè la pugueu tocar</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="634"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Només sona la vostra part, per aprendre-la</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="808"/>
-        <location filename="../mixer/tracks_panel.py" line="809"/>
+        <location filename="../mixer/tracks_panel.py" line="819"/>
+        <location filename="../mixer/tracks_panel.py" line="820"/>
         <source>Confirm: it is {name}</source>
         <translation>Confirma: és {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="815"/>
+        <location filename="../mixer/tracks_panel.py" line="826"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Treure-la: que quedi al fons de la mescla</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="816"/>
+        <location filename="../mixer/tracks_panel.py" line="827"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Treure {name}: que quedi al fons de la mescla</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="831"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Elimina: deixa-ho dins de {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="821"/>
+        <location filename="../mixer/tracks_panel.py" line="832"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Elimina {name}: deixa-ho dins de {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="828"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Add {name} back to {track}</source>
         <translation>Torna a afegir {name} a {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="847"/>
         <source>Join its instruments into one track</source>
         <translation>Uneix els seus instruments en una sola pista</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="837"/>
+        <location filename="../mixer/tracks_panel.py" line="848"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Uneix els instruments de {name} en una sola pista</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="850"/>
         <source>Split into instruments</source>
         <translation>Divideix en instruments</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="840"/>
+        <location filename="../mixer/tracks_panel.py" line="851"/>
         <source>Split {name} into instruments</source>
         <translation>Divideix {name} en instruments</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="842"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join its lines into one track</source>
         <translation>Uneix les seves línies en una sola pista</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="843"/>
+        <location filename="../mixer/tracks_panel.py" line="854"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Uneix les línies de {name} en una sola pista</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="845"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split into lines</source>
         <translation>Divideix en línies</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="846"/>
+        <location filename="../mixer/tracks_panel.py" line="857"/>
         <source>Split {name} into lines</source>
         <translation>Divideix {name} en línies</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="861"/>
-        <location filename="../mixer/tracks_panel.py" line="868"/>
+        <location filename="../mixer/tracks_panel.py" line="872"/>
+        <location filename="../mixer/tracks_panel.py" line="879"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: és {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="864"/>
+        <location filename="../mixer/tracks_panel.py" line="875"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: no és {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="871"/>
+        <location filename="../mixer/tracks_panel.py" line="882"/>
         <source>Recover {name}</source>
         <translation>Recupera {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="894"/>
+        <location filename="../mixer/tracks_panel.py" line="905"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Renderitza la mescla, la velocitat i l&apos;altura actuals en un fitxer i el reprodueix: feu-ho servir si la reproducció va a batzegades</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="900"/>
+        <location filename="../mixer/tracks_panel.py" line="911"/>
         <source>Low guide, {percent} %</source>
         <translation>Guia baixa, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="902"/>
+        <location filename="../mixer/tracks_panel.py" line="913"/>
         <source>Muted: you play it</source>
         <translation>Silenciada: la toqueu vosaltres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="909"/>
+        <location filename="../mixer/tracks_panel.py" line="920"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB del fons de la mescla</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n peça</numerusform>
@@ -13611,7 +13611,7 @@ Feu clic per tornar-ho a provar.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="923"/>
+        <location filename="../mixer/tracks_panel.py" line="934"/>
         <source>Lead and backing</source>
         <translation>Veu principal i de fons</translation>
     </message>
@@ -13626,12 +13626,12 @@ Feu clic per tornar-ho a provar.</translation>
         <translation>El que s&apos;ha trobat al fons de la mescla</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="825"/>
+        <location filename="../mixer/tracks_panel.py" line="836"/>
         <source>Return {name} to the background mix</source>
         <translation>Tornar {name} al fons de la mescla</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="928"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -13639,12 +13639,12 @@ Feu clic per tornar-ho a provar.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="914"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>Notes ready</source>
         <translation>Notes a punt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <location filename="../mixer/tracks_panel.py" line="938"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n línia</numerusform>
@@ -13652,87 +13652,87 @@ Feu clic per tornar-ho a provar.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="935"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Doubtful: see below</source>
         <translation>Dubtós: vegeu a sota</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Name suggested: see below</source>
         <translation>Nom suggerit: mira a sota</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="950"/>
         <source>Not confirmed</source>
         <translation>No confirmat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="952"/>
         <source>Recovered by you</source>
         <translation>Recuperat per vosaltres</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Also in {tracks}</source>
         <translation>També a {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Cada part amb notes reprodueix el seu MIDI amb el so del seu instrument. M, S i el volum de cada part són al seu carril.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Playing the original recording</source>
         <translation>Reproduint la gravació original</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Sona la mescla de les pistes. M, S i el volum de cada pista són al seu carril.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="957"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the mix of the tracks</source>
         <translation>Reproduint la mescla de les pistes</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="971"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Mesclant en directe. Si la reproducció va a batzegades, Optimitza reprodueix un fitxer renderitzat.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Optimizing...</source>
         <translation>Optimitzant...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Rendering the mix to a file.</source>
         <translation>Renderitzant la mescla en un fitxer.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Optimized</source>
         <translation>Optimitzat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Reproduint el fitxer renderitzat: el processador descansa.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Optimize again</source>
         <translation>Optimitza de nou</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Mixing live.</source>
         <translation>Mesclant en directe.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>La mescla, la velocitat o l&apos;altura han canviat: el fitxer optimitzat ja no coincideix i les pistes es mesclen en directe de nou.</translation>
     </message>
@@ -14394,7 +14394,7 @@ Feu clic per tornar-ho a provar.</translation>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="176"/>
-        <location filename="../work/stage_slots.py" line="554"/>
+        <location filename="../work/stage_slots.py" line="558"/>
         <source>Notes</source>
         <translation>Notes</translation>
     </message>

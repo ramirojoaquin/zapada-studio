@@ -1432,22 +1432,22 @@
         <translation>حساسیت</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="434"/>
+        <location filename="../mixer/curation_widgets.py" line="446"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
         <translation>یک تراک یا ساز جداشده چقدر می‌تواند کم‌صدا باشد و باز هم نگه داشته شود. مقدار بالاتر موارد بیشتری را نگه می‌دارد (و نشت بیشتری از سازهای دیگر)؛ تراک‌ها در چند ثانیه دوباره مرتب می‌شوند، بدون جداسازی دوباره، و آنچه بازیابی یا حذف کرده‌اید حفظ می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="447"/>
+        <location filename="../mixer/curation_widgets.py" line="459"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
         <translation>آنچه جداسازی پیدا کرد اما به‌عنوان تراک نگه نداشت (تقریباً بی‌صدا یا نشت)، و دلیلش</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="451"/>
+        <location filename="../mixer/curation_widgets.py" line="463"/>
         <source>QUESTIONS ({count})</source>
         <translation>پرسش‌ها ({count})</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="453"/>
+        <location filename="../mixer/curation_widgets.py" line="465"/>
         <source>Discarded ({count})</source>
         <translation>کنار گذاشته‌شده ({count})</translation>
     </message>
@@ -7594,27 +7594,27 @@
         <translation>راهنما، {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Chords queued</source>
         <translation>آکوردها در صف</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Sections queued</source>
         <translation>بخش‌ها در صف</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Reading chords... {percent}</source>
         <translation>در حال خواندن آکوردها... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Finding sections... {percent}</source>
         <translation>در حال یافتن بخش‌ها... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="354"/>
+        <location filename="../mixer/multitrack_section.py" line="362"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n بخش</numerusform>
@@ -11645,27 +11645,27 @@ Existing works are not moved.</source>
         <translation>خواندن بخش‌های این اثر ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="513"/>
+        <location filename="../work/stage_slots.py" line="517"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} هم‌اکنون در حال رونویسی است: آن را در پانل کارها دنبال کنید</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="521"/>
+        <location filename="../work/stage_slots.py" line="525"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>رونویسی {part}: آن را در پانل کارها دنبال کنید</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="542"/>
+        <location filename="../work/stage_slots.py" line="546"/>
         <source>Transcribing... {percent} %</source>
         <translation>در حال رونویسی... {percent} %</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="545"/>
+        <location filename="../work/stage_slots.py" line="549"/>
         <source>Waiting to transcribe...</source>
         <translation>در انتظار رونویسی...</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="547"/>
+        <location filename="../work/stage_slots.py" line="551"/>
         <source>No notes yet for this part</source>
         <translation>هنوز برای این بخش نتی وجود ندارد</translation>
     </message>
@@ -13448,136 +13448,136 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Optimize</source>
         <translation>بهینه‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="635"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>همراهی را روشن می‌کند: بخش شما ساکت می‌شود تا خودتان آن را بنوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="634"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Only your part sounds, to learn it</source>
         <translation>فقط بخش شما شنیده می‌شود، برای یادگرفتنش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="808"/>
-        <location filename="../mixer/tracks_panel.py" line="809"/>
+        <location filename="../mixer/tracks_panel.py" line="819"/>
+        <location filename="../mixer/tracks_panel.py" line="820"/>
         <source>Confirm: it is {name}</source>
         <translation>تأیید: {name} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="815"/>
+        <location filename="../mixer/tracks_panel.py" line="826"/>
         <source>Remove: leave it in the background mix</source>
         <translation>حذف: در پس‌زمینهٔ میکس بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="816"/>
+        <location filename="../mixer/tracks_panel.py" line="827"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>حذف {name}: در پس‌زمینهٔ میکس بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="831"/>
         <source>Remove: leave it inside {track}</source>
         <translation>حذف: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="821"/>
+        <location filename="../mixer/tracks_panel.py" line="832"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>حذف {name}: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="828"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Add {name} back to {track}</source>
         <translation>افزودن دوبارهٔ {name} به {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="847"/>
         <source>Join its instruments into one track</source>
         <translation>ادغام سازهای آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="837"/>
+        <location filename="../mixer/tracks_panel.py" line="848"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>ادغام سازهای {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="850"/>
         <source>Split into instruments</source>
         <translation>تقسیم به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="840"/>
+        <location filename="../mixer/tracks_panel.py" line="851"/>
         <source>Split {name} into instruments</source>
         <translation>تقسیم {name} به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="842"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join its lines into one track</source>
         <translation>ادغام خط‌های آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="843"/>
+        <location filename="../mixer/tracks_panel.py" line="854"/>
         <source>Join the lines of {name} into one track</source>
         <translation>ادغام خط‌های {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="845"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split into lines</source>
         <translation>تقسیم به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="846"/>
+        <location filename="../mixer/tracks_panel.py" line="857"/>
         <source>Split {name} into lines</source>
         <translation>تقسیم {name} به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="861"/>
-        <location filename="../mixer/tracks_panel.py" line="868"/>
+        <location filename="../mixer/tracks_panel.py" line="872"/>
+        <location filename="../mixer/tracks_panel.py" line="879"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: {candidate} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="864"/>
+        <location filename="../mixer/tracks_panel.py" line="875"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate} نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="871"/>
+        <location filename="../mixer/tracks_panel.py" line="882"/>
         <source>Recover {name}</source>
         <translation>بازیابی {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="894"/>
+        <location filename="../mixer/tracks_panel.py" line="905"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>میکس، سرعت و گام فعلی را در یک فایل می‌سازد و آن فایل را پخش می‌کند: اگر پخش لکنت دارد از آن استفاده کنید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="900"/>
+        <location filename="../mixer/tracks_panel.py" line="911"/>
         <source>Low guide, {percent} %</source>
         <translation>راهنمای آهسته، {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="902"/>
+        <location filename="../mixer/tracks_panel.py" line="913"/>
         <source>Muted: you play it</source>
         <translation>بی‌صدا: شما می‌نوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="909"/>
+        <location filename="../mixer/tracks_panel.py" line="920"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} دسی‌بل از پس‌زمینهٔ میکس</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n قطعه</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="923"/>
+        <location filename="../mixer/tracks_panel.py" line="934"/>
         <source>Lead and backing</source>
         <translation>آواز اصلی و همخوان</translation>
     </message>
@@ -13592,111 +13592,111 @@ Click to try again.</source>
         <translation>آنچه در پس‌زمینهٔ میکس پیدا شد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="825"/>
+        <location filename="../mixer/tracks_panel.py" line="836"/>
         <source>Return {name} to the background mix</source>
         <translation>بازگرداندن {name} به پس‌زمینهٔ میکس</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="928"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n ساز</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="914"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>Notes ready</source>
         <translation>نت‌ها آماده‌اند</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <location filename="../mixer/tracks_panel.py" line="938"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n خط</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="935"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Doubtful: see below</source>
         <translation>مشکوک: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Name suggested: see below</source>
         <translation>نام پیشنهادی: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="950"/>
         <source>Not confirmed</source>
         <translation>تأییدنشده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="952"/>
         <source>Recovered by you</source>
         <translation>بازیابی‌شده توسط شما</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Also in {tracks}</source>
         <translation>همچنین در {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>هر بخشِ دارای نت، MIDI خود را با صدای سازش پخش می‌کند. M، S و بلندی صدای هر بخش در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Playing the original recording</source>
         <translation>در حال پخش ضبط اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>میکس تراک‌ها پخش می‌شود. M، S و بلندی صدای هر تراک در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="957"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the mix of the tracks</source>
         <translation>در حال پخش میکس تراک‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="971"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>میکس زنده. اگر پخش لکنت دارد، «بهینه‌سازی» یک فایل ساخته‌شده را پخش می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Optimizing...</source>
         <translation>در حال بهینه‌سازی...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Rendering the mix to a file.</source>
         <translation>در حال ساخت میکس در یک فایل.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Optimized</source>
         <translation>بهینه‌شده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>در حال پخش فایل ساخته‌شده: پردازنده استراحت می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Optimize again</source>
         <translation>بهینه‌سازی دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Mixing live.</source>
         <translation>میکس زنده.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>میکس، سرعت یا گام تغییر کرد: فایل بهینه‌شده دیگر مطابقت ندارد و تراک‌ها دوباره زنده میکس می‌شوند.</translation>
     </message>
@@ -14358,7 +14358,7 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="176"/>
-        <location filename="../work/stage_slots.py" line="554"/>
+        <location filename="../work/stage_slots.py" line="558"/>
         <source>Notes</source>
         <translation>نت‌ها</translation>
     </message>

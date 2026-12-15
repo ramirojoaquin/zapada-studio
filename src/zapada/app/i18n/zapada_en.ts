@@ -195,7 +195,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="354"/>
+        <location filename="../mixer/multitrack_section.py" line="362"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n part</numerusform>
@@ -329,7 +329,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -337,7 +337,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <location filename="../mixer/tracks_panel.py" line="938"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n line</numerusform>
@@ -345,7 +345,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="928"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>

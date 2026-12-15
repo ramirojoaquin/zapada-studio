@@ -1432,22 +1432,22 @@
         <translation>ความไว</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="434"/>
+        <location filename="../mixer/curation_widgets.py" line="446"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
         <translation>แทร็กหรือเครื่องดนตรีที่แยกแล้วเบาได้แค่ไหนจึงจะยังเก็บไว้ ยิ่งสูงยิ่งเก็บไว้มาก (และมีเสียงรั่วจากเครื่องดนตรีอื่นมากขึ้น) จะจัดเรียงแทร็กใหม่ในไม่กี่วินาทีโดยไม่ต้องแยกใหม่ และจะคงสิ่งที่คุณกู้คืนหรือลบไว้</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="447"/>
+        <location filename="../mixer/curation_widgets.py" line="459"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
         <translation>สิ่งที่การแยกเสียงพบแต่ไม่ได้เก็บเป็นแทร็ก (เกือบเงียบหรือเสียงรั่ว) พร้อมเหตุผล</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="451"/>
+        <location filename="../mixer/curation_widgets.py" line="463"/>
         <source>QUESTIONS ({count})</source>
         <translation>คำถาม ({count})</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="453"/>
+        <location filename="../mixer/curation_widgets.py" line="465"/>
         <source>Discarded ({count})</source>
         <translation>ที่ทิ้งไป ({count})</translation>
     </message>
@@ -7594,27 +7594,27 @@
         <translation>เสียงนำทาง {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Chords queued</source>
         <translation>คอร์ดอยู่ในคิว</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="199"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Sections queued</source>
         <translation>ท่อนอยู่ในคิว</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Reading chords... {percent}</source>
         <translation>กำลังอ่านคอร์ด... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="200"/>
+        <location filename="../mixer/multitrack_section.py" line="201"/>
         <source>Finding sections... {percent}</source>
         <translation>กำลังหาท่อน... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="354"/>
+        <location filename="../mixer/multitrack_section.py" line="362"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n ส่วน</numerusform>
@@ -11645,27 +11645,27 @@ Existing works are not moved.</source>
         <translation>อ่านส่วนต่าง ๆ ของงานนี้ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="513"/>
+        <location filename="../work/stage_slots.py" line="517"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} กำลังถูกถอดเสียงอยู่แล้ว: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="521"/>
+        <location filename="../work/stage_slots.py" line="525"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>กำลังถอดเสียง {part}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="542"/>
+        <location filename="../work/stage_slots.py" line="546"/>
         <source>Transcribing... {percent} %</source>
         <translation>กำลังถอดโน้ต... {percent} %</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="545"/>
+        <location filename="../work/stage_slots.py" line="549"/>
         <source>Waiting to transcribe...</source>
         <translation>กำลังรอถอดโน้ต...</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="547"/>
+        <location filename="../work/stage_slots.py" line="551"/>
         <source>No notes yet for this part</source>
         <translation>ส่วนนี้ยังไม่มีโน้ต</translation>
     </message>
@@ -13448,136 +13448,136 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Optimize</source>
         <translation>ปรับให้เหมาะสม</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="633"/>
+        <location filename="../mixer/tracks_panel.py" line="635"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>เปิดเล่นประกอบ: ส่วนของคุณจะเงียบเพื่อให้คุณเล่นเอง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="634"/>
+        <location filename="../mixer/tracks_panel.py" line="636"/>
         <source>Only your part sounds, to learn it</source>
         <translation>ได้ยินเฉพาะส่วนของคุณ เพื่อเรียนรู้</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="808"/>
-        <location filename="../mixer/tracks_panel.py" line="809"/>
+        <location filename="../mixer/tracks_panel.py" line="819"/>
+        <location filename="../mixer/tracks_panel.py" line="820"/>
         <source>Confirm: it is {name}</source>
         <translation>ยืนยัน: คือ {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="815"/>
+        <location filename="../mixer/tracks_panel.py" line="826"/>
         <source>Remove: leave it in the background mix</source>
         <translation>นำออก: ปล่อยไว้ในพื้นหลังของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="816"/>
+        <location filename="../mixer/tracks_panel.py" line="827"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>นำ {name} ออก: ปล่อยไว้ในพื้นหลังของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="831"/>
         <source>Remove: leave it inside {track}</source>
         <translation>เอาออก: ปล่อยไว้ใน {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="821"/>
+        <location filename="../mixer/tracks_panel.py" line="832"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>เอา {name} ออก: ปล่อยไว้ใน {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="828"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Add {name} back to {track}</source>
         <translation>เพิ่ม {name} กลับเข้า {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="847"/>
         <source>Join its instruments into one track</source>
         <translation>รวมเครื่องดนตรีของมันเป็นแทร็กเดียว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="837"/>
+        <location filename="../mixer/tracks_panel.py" line="848"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>รวมเครื่องดนตรีของ {name} เป็นแทร็กเดียว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="850"/>
         <source>Split into instruments</source>
         <translation>แบ่งเป็นเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="840"/>
+        <location filename="../mixer/tracks_panel.py" line="851"/>
         <source>Split {name} into instruments</source>
         <translation>แบ่ง {name} เป็นเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="842"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join its lines into one track</source>
         <translation>รวมแนวของมันเป็นแทร็กเดียว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="843"/>
+        <location filename="../mixer/tracks_panel.py" line="854"/>
         <source>Join the lines of {name} into one track</source>
         <translation>รวมแนวของ {name} เป็นแทร็กเดียว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="845"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split into lines</source>
         <translation>แบ่งเป็นแนว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="846"/>
+        <location filename="../mixer/tracks_panel.py" line="857"/>
         <source>Split {name} into lines</source>
         <translation>แบ่ง {name} เป็นแนว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="861"/>
-        <location filename="../mixer/tracks_panel.py" line="868"/>
+        <location filename="../mixer/tracks_panel.py" line="872"/>
+        <location filename="../mixer/tracks_panel.py" line="879"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: คือ {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="864"/>
+        <location filename="../mixer/tracks_panel.py" line="875"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: ไม่ใช่ {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="871"/>
+        <location filename="../mixer/tracks_panel.py" line="882"/>
         <source>Recover {name}</source>
         <translation>กู้คืน {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="894"/>
+        <location filename="../mixer/tracks_panel.py" line="905"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>เรนเดอร์มิกซ์ ความเร็ว และระดับเสียงปัจจุบันเป็นไฟล์แล้วเล่นไฟล์นั้น: ใช้เมื่อการเล่นกระตุก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="900"/>
+        <location filename="../mixer/tracks_panel.py" line="911"/>
         <source>Low guide, {percent} %</source>
         <translation>เสียงนำทางเบา {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="902"/>
+        <location filename="../mixer/tracks_panel.py" line="913"/>
         <source>Muted: you play it</source>
         <translation>ปิดเสียง: คุณเล่นเอง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="909"/>
+        <location filename="../mixer/tracks_panel.py" line="920"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB จากพื้นหลังของมิกซ์</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n ชิ้น</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="923"/>
+        <location filename="../mixer/tracks_panel.py" line="934"/>
         <source>Lead and backing</source>
         <translation>ร้องนำและร้องประสาน</translation>
     </message>
@@ -13592,111 +13592,111 @@ Click to try again.</source>
         <translation>สิ่งที่พบในพื้นหลังของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="825"/>
+        <location filename="../mixer/tracks_panel.py" line="836"/>
         <source>Return {name} to the background mix</source>
         <translation>คืน {name} ให้พื้นหลังของมิกซ์</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="928"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n เครื่องดนตรี</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="914"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>Notes ready</source>
         <translation>โน้ตพร้อมแล้ว</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <location filename="../mixer/tracks_panel.py" line="938"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n แนว</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="935"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Doubtful: see below</source>
         <translation>ไม่แน่ใจ: ดูด้านล่าง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Name suggested: see below</source>
         <translation>ชื่อที่แนะนำ: ดูด้านล่าง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="950"/>
         <source>Not confirmed</source>
         <translation>ยังไม่ยืนยัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="952"/>
         <source>Recovered by you</source>
         <translation>กู้คืนโดยคุณ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Also in {tracks}</source>
         <translation>อยู่ใน {tracks} ด้วย</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>แต่ละส่วนที่มีโน้ตจะเล่น MIDI ด้วยเสียงของเครื่องดนตรีนั้น M, S และระดับเสียงของแต่ละส่วนอยู่ที่เลนของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Playing the original recording</source>
         <translation>กำลังเล่นการบันทึกต้นฉบับ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>กำลังเล่นมิกซ์ของแทร็ก M, S และระดับเสียงของแต่ละแทร็กอยู่ที่เลนของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="957"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the mix of the tracks</source>
         <translation>กำลังเล่นมิกซ์ของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="971"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>กำลังมิกซ์สด ถ้าการเล่นกระตุก การปรับให้เหมาะสมจะเล่นไฟล์ที่เรนเดอร์แล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Optimizing...</source>
         <translation>กำลังปรับให้เหมาะสม...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Rendering the mix to a file.</source>
         <translation>กำลังเรนเดอร์มิกซ์เป็นไฟล์</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Optimized</source>
         <translation>ปรับให้เหมาะสมแล้ว</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>กำลังเล่นไฟล์ที่เรนเดอร์แล้ว: โปรเซสเซอร์ได้พัก</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Optimize again</source>
         <translation>ปรับให้เหมาะสมอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="974"/>
         <source>Mixing live.</source>
         <translation>กำลังมิกซ์สด</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>มิกซ์ ความเร็ว หรือระดับเสียงเปลี่ยนไป: ไฟล์ที่ปรับแล้วไม่ตรงกันอีกต่อไป และแทร็กจะถูกมิกซ์สดอีกครั้ง</translation>
     </message>
@@ -14358,7 +14358,7 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="176"/>
-        <location filename="../work/stage_slots.py" line="554"/>
+        <location filename="../work/stage_slots.py" line="558"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>

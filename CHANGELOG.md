@@ -7,6 +7,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-15
+
+### Added
+
+- Tracks are grouped the same way everywhere: a group track (vocals, drum kit, percussion, a family such as brass or woodwinds, or a section such as the trumpets) has its own controls and a consolidated view of its children, and each child is its own track. Brass and woodwinds are always separate families when the separation tells them apart.
+- Settings choose when a family is split into its instruments: from how much of its sound they explain (70 % by default), and whether to split automatically, ask once per work or keep it together. Changing them updates the open work without separating it again.
+- Percussion is a group with one track per detected instrument, and a new percussion set view draws only those instruments and lights each one when it sounds. Opening one instrument shows its different strokes.
+- Our own instrument classifier suggests what instrument each separated track is (24 instruments and their families); the suggestion is a question, and your answer always wins. The classifier is downloaded the first time other instruments are separated.
+- Updates: a notice when a new version is out, with Update, Skip this version and Later; the download shows its progress and can be cancelled, and a clear notice asks to restart when it is ready. Settings can check for updates by hand, and can install them automatically (off by default).
+
+### Changed
+
+- The guitar is drawn in the multitrack like the piano and the other instruments, with its range fitted to its notes.
+- Reprocess checks only the steps that are out of date or missing; the steps after them are redone only if what they read changed.
+- The import window shows a status icon on every stage, folds the finished stages and opens the one that is running, waiting or failed.
+
+### Fixed
+
+- The Windows installer no longer stops with error 1926 when the user's Windows Installer folder has damaged permissions: it repairs them before installing.
+- The Linux packages pick the right ALSA library on Ubuntu 24.04, so sound works on minimal installs.
+- A work whose audio is missing says so first, before any notice to reprocess.
+- No track is named "Other" or "Roll", and percussion is never named "Drums".
+
 ## [0.3.5] - 2026-12-15
 
 ### Added
