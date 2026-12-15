@@ -335,6 +335,7 @@ def test_every_row_of_the_work_panel_fits_the_sidebar_in_the_real_window(qtbot, 
     window.resize(size)
     view = window.work_view
     panel = view.actions_panel
+    panel.lyrics_section.show()
     panel.lyrics_language.show()
     panel.lyrics_source.show()
     panel.lyrics_source.show_source("whisper", True, True)
@@ -351,10 +352,17 @@ def test_every_row_of_the_work_panel_fits_the_sidebar_in_the_real_window(qtbot, 
             assert right <= panel.width(), f"{type(widget).__name__} {widget.objectName()!r} ends at {right}"
     for row in panel.steps_section.rows.values():
         assert row.button.isVisible() and row.button.width() >= row.button.sizeHint().width()
-    for button in (panel.lyrics_source.edit_button, panel.lyrics_source.more_button, panel.import_button,
-                   *(panel.export_grid.itemAt(index).widget() for index in range(panel.export_grid.count()))):
+    for button in (panel.lyrics_source.edit_button, panel.lyrics_source.more_button, panel.import_button):
         assert button.isVisible() and button.width() > 0
     assert not find_cut_texts(panel.steps_section)
+    click(view.sidebar._buttons["export"])
+    settle(qtbot)
+    export_area = view.sidebar.stack.currentWidget()
+    assert export_area.widget() is view.export_panel
+    assert export_area.horizontalScrollBar().maximum() == 0
+    for button in view.export_panel.findChildren(QPushButton):
+        assert button.isVisible() and button.width() >= button.sizeHint().width()
+    assert not find_cut_texts(view.export_panel)
 
 
 @pytest.mark.parametrize("width", (1600, 1280, 1120))

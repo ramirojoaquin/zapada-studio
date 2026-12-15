@@ -20,6 +20,7 @@ import soundfile
 
 from zapada.errors import CodedError, run_cli
 from zapada.files import file_lock, write_json_atomically
+from zapada.formats import CURATION_VERSION
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.separation import curation, recuration
 from zapada.separation.stem_curation import read_stem_curation, split_skip_reason, stem_key
@@ -181,8 +182,8 @@ def run_others(stems_dir: Path) -> int:
     with reporter.step("separate-others"):
         reporter.update("separate-others", 1, 1, "blocks")
     with reporter.step("write-curation"), file_lock(path):
-        payload = recuration.read_curation_payload(path) if path.is_file() else {"user_decisions": []}
-        payload.update(version=curation.CURATION_VERSION, source={"stem": OTHERS_STEM, "file": "other.flac",
+        payload = recuration.read_previous_curation_payload(path, {"user_decisions": []})
+        payload.update(version=CURATION_VERSION, source={"stem": OTHERS_STEM, "file": "other.flac",
                                                                   "input_db": -30.0, "extra_stems": []},
                        heads=[], measured=[], units=[], discarded=[], folds=[], questions=[], reference_heads=[])
         write_json_atomically(path, payload, default=float)

@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 from curated_work import write_stem_curation
 
+from zapada.formats import CURATION_VERSION
 from zapada.runtime.model_downloads import load_models
-from zapada.separation import curation
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works import pipeline
 from zapada.works.pipeline import StageStatus
@@ -57,7 +57,7 @@ def test_separate_others_is_done_when_curation_json_has_the_mega_part(tmp_path):
     payload.update(heads=[], units=[], discarded=[], folds=[], questions=[])
     paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
     loaded = json.loads(paths.curation_file.read_text(encoding="utf-8"))
-    assert loaded["version"] == curation.CURATION_VERSION == 1 and "mix" in loaded
+    assert loaded["version"] == CURATION_VERSION == 1 and "mix" in loaded
     assert pipeline.derive_stage_state(paths, "separate-others").status == StageStatus.DONE
 
 

@@ -10,7 +10,6 @@ from test_practice_e2e import right_click
 from test_stage_e2e import click, make_band_work, open_work, window  # noqa: F401
 
 from zapada.app.ui.controls import ToggleSwitch
-from zapada.app.ui.panel_widgets import SwitchRow
 from zapada.app.work.annotations_panel import AnnotationDialog, AnnotationsPanel
 from zapada.app.work.lyrics_source import LyricsSourceSection
 from zapada.lyrics.sources import SOURCE_LRCLIB, SOURCE_WHISPER
@@ -95,15 +94,6 @@ def test_no_empty_label_leaves_a_gap(qtbot, window, tmp_path):
     assert view.click_panel.status_label.text() or not view.click_panel.status_label.isVisible()
 
 
-def test_in_work_the_chord_sheet_button_opens_the_sheet(qtbot, window, tmp_path):
-    view = open_page(qtbot, window, tmp_path, "work")
-    panel = view.actions_panel
-    with qtbot.waitSignal(panel.chord_sheet_requested):
-        click(panel.chord_sheet_button)
-    assert view.chord_sheet_dialog is not None and view.chord_sheet_dialog.isVisible()
-    view.close_chord_sheet()
-
-
 def test_the_chords_and_the_sections_are_steps_not_harmony_buttons(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
@@ -116,19 +106,6 @@ def test_the_chords_and_the_sections_are_steps_not_harmony_buttons(qtbot, window
         click(rows["chords"].button)
         click(rows["structure"].button)
         assert [request.stages for request in requested] == [("chords",), ("structure",)]
-
-
-def test_the_exports_go_in_two_columns_and_the_switch_below_the_package(qtbot, window, tmp_path):
-    view = open_page(qtbot, window, tmp_path, "work")
-    panel = view.actions_panel
-    order = [panel.export_video_button, panel.export_audio_button, panel.export_midi_button,
-             panel.export_musicxml_button, panel.export_package_button]
-    cells = [panel.export_grid.getItemPosition(panel.export_grid.indexOf(widget))[:2] for widget in order]
-    assert cells == [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)]
-    layout = panel.layout()
-    assert layout.indexOf(panel.export_grid) + 1 == layout.indexOf(panel.include_audio_check)
-    assert isinstance(panel.include_audio_check, SwitchRow) and panel.is_audio_included()
-    assert panel.include_audio_check.label.text() == "Include the audio"
 
 
 def test_the_other_source_menu_lists_the_sources_and_disables_whisper_with_its_reason(qtbot):

@@ -5,6 +5,7 @@ app's job queue use it to enqueue it.
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 from collections.abc import Callable
 from datetime import datetime
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_text_atomically
+from zapada.formats import NOTES_VERSION, TRACKS_MANIFEST_VERSION, check_format, is_outdated_format
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation import stems
@@ -20,8 +22,9 @@ from zapada.transcription.section_polyphony import is_section
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE, Resource
 from zapada.works.work import WorkPaths
 
+LOGGER = logging.getLogger(__name__)
+
 SOURCE_PREFIX = "track-"
-MANIFEST_VERSION = 1
 CANDIDATES_SUFFIX = ".candidates.json"
 DRUM_TRACK = "drums"
 # Who chose a part's sheet (`instrument_choice` of tracks.json): the person on purpose, or the automatic suggestion in
@@ -208,18 +211,37 @@ def is_drum_track(track: str) -> bool:
 
 
 def read_tracks_manifest(paths: WorkPaths) -> dict:
-    """tracks.json as a dictionary; an empty one if the work has not transcribed tracks yet."""
+    """tracks.json as a dictionary; an empty one if the work has not transcribed tracks yet. One of an older format
+    raises `outdated-format`."""
     path = paths.tracks_manifest_file
     if not path.is_file():
-        return {"version": MANIFEST_VERSION, "tracks": {}}
+        return empty_tracks_manifest()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise CodedError("tracks-manifest-unreadable", str(error), path=str(path)) from error
-    if not isinstance(payload, dict) or payload.get("version") != MANIFEST_VERSION or not isinstance(
-            payload.get("tracks"), dict):
-        raise CodedError("tracks-manifest-unreadable", "unexpected version or shape", path=str(path))
+    if not isinstance(payload, dict):
+        raise CodedError("tracks-manifest-unreadable", f"not an object: {type(payload).__name__}", path=str(path))
+    check_format(payload, TRACKS_MANIFEST_VERSION, path)
+    if not isinstance(payload.get("tracks"), dict):
+        raise CodedError("tracks-manifest-unreadable", "tracks is not an object", path=str(path))
     return payload
+
+
+def empty_tracks_manifest() -> dict:
+    return {"version": TRACKS_MANIFEST_VERSION, "tracks": {}}
+
+
+def read_current_tracks_manifest(paths: WorkPaths) -> dict:
+    """tracks.json for a step that writes it: one of an older format has no decisions to keep and counts as empty
+    (the step writes it again in the current format)."""
+    try:
+        return read_tracks_manifest(paths)
+    except CodedError as error:
+        if not is_outdated_format(error):
+            raise
+        LOGGER.info("Writing %s again from scratch: %s", paths.tracks_manifest_file, error)
+        return empty_tracks_manifest()
 
 
 def update_tracks_manifest(paths: WorkPaths, change: Callable[[dict], None]) -> None:
@@ -227,7 +249,7 @@ def update_tracks_manifest(paths: WorkPaths, change: Callable[[dict], None]) -> 
     transcribe-tracks runs in parallel threads, a transcribe-track subprocess and the app (a note choice) all update it,
     and none may lose another's entry."""
     with file_lock(paths.tracks_manifest_file):
-        manifest = read_tracks_manifest(paths)
+        manifest = read_current_tracks_manifest(paths)
         change(manifest)
         write_text_atomically(paths.tracks_manifest_file, json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
 
@@ -239,7 +261,8 @@ def record_track(paths: WorkPaths, track: str, entry: dict) -> None:
 
 def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: dict | None) -> None:
     """A track's notes.json: the usual format, without pedal, plus the pitch curve if it is a voice."""
-    payload = {"version": 1, "source": source, "notes": [note_entry(note) for note in sort_notes(notes)], "pedal": []}
+    payload = {"version": NOTES_VERSION, "source": source, "notes": [note_entry(note) for note in sort_notes(notes)],
+               "pedal": []}
     if pitch_curve is not None:
         payload["pitch_curve"] = pitch_curve
     write_text_atomically(path, json.dumps(payload, ensure_ascii=False, indent=1))

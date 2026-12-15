@@ -41,8 +41,8 @@ def tick(check) -> None:
 
 def open_dialog(qtbot, window):
     view = window.work_view
-    view.sidebar.show_page("work")
-    click(view.actions_panel.export_midi_button)
+    view.sidebar.show_page("export")
+    click(view.export_panel.export_midi_button)
     qtbot.waitUntil(lambda: view.midi_export_dialog is not None and view.midi_export_dialog.isVisible())
     return view.midi_export_dialog
 

@@ -17,14 +17,8 @@ from pathlib import Path
 from zapada.audio.mix_state import CuratedMix
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
-from zapada.separation.curation import (
-    AMBIGUOUS,
-    CURATION_VERSION,
-    QUESTION_AMBIGUOUS,
-    TAXONOMY,
-    DoubtQuestion,
-    parse_question,
-)
+from zapada.formats import CURATION_VERSION, check_format
+from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, TAXONOMY, DoubtQuestion, parse_question
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
     DRUMS_CANDIDATES,
@@ -354,14 +348,16 @@ def build_curated_tracks(payload: dict) -> CuratedTracks:
 
 
 def read_curated_tracks(path: Path) -> CuratedTracks | None:
-    """The curated tracks of a work; None if it has no curation.json (stages not run). A broken file, one
-    from another version or one missing a field is CodedError("curation-unreadable")."""
+    """The curated tracks of a work; None if it has no curation.json (stages not run). A broken file or one missing a
+    field is CodedError("curation-unreadable"), one of another version `outdated-format`."""
     if not path.is_file():
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload.get("version") != CURATION_VERSION:
-            raise ValueError(f"version {payload.get('version')!r}")
+    except (OSError, ValueError) as error:
+        raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+    check_format(payload, CURATION_VERSION, path)
+    try:
         required = ("user_decisions", *(MEGA_REQUIRED_FIELDS if "heads" in payload or "mix" not in payload else ()))
         missing = [name for name in required if name not in payload]
         if missing:
@@ -385,6 +381,7 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
     with file_lock(path):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
+            check_format(payload, CURATION_VERSION, path)
             decisions = list(payload["user_decisions"])
             files = {str(head["key"]) for head in payload.get("heads", [])}
         except (OSError, ValueError, KeyError, TypeError) as error:

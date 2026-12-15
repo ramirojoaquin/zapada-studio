@@ -102,7 +102,10 @@ class StepReport:
 
     @property
     def is_outdated_by_version(self) -> bool:
-        return self.status == StageStatus.OUTDATED and self.outdated_reason == OUTDATED_STEP_VERSION
+        """Made by an older version of the app: an older version of the step, or an output in a format no longer
+        read."""
+        return (self.status == StageStatus.OUTDATED
+                and self.outdated_reason in (OUTDATED_STEP_VERSION, pipeline.OUTDATED_FORMAT))
 
 
 def read_step_record(paths: WorkPaths, stage: str) -> StepRecord | None:

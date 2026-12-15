@@ -88,6 +88,7 @@ from zapada.transcription.track_notes import (
     candidates_file,
     is_curated_unit,
     is_drum_track,
+    read_current_tracks_manifest,
     read_tracks_manifest,
     record_track,
     section_mode,
@@ -328,7 +329,7 @@ def choose_engine(instrument: Instrument, engine: str | None) -> str:
 
 def previous_entry(paths: WorkPaths, track: str, instrument: Instrument) -> dict:
     """The entry the track already had in tracks.json with this sheet; empty with another sheet or without an entry."""
-    entry = read_tracks_manifest(paths)["tracks"].get(track)
+    entry = read_current_tracks_manifest(paths)["tracks"].get(track)
     return entry if isinstance(entry, dict) and entry.get("instrument") == instrument.id else {}
 
 

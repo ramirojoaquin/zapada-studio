@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
+from zapada import formats
 from zapada.errors import CodedError
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
 from zapada.separation import stem_curation, stems
@@ -71,6 +72,9 @@ class StageStatus(Enum):
 # Why a done step became outdated without any input file changing: the lyrics were made in another language than the
 # one work.json asks for.
 OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
+# Why a done step is outdated without any input file changing: an output of it has a format this version no longer
+# reads (docs/formats.md, "Format versions"). The step writes it again from its inputs.
+OUTDATED_FORMAT = "format-changed"
 
 
 @dataclass(frozen=True)
@@ -361,6 +365,36 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     raise KeyError(f"Unknown step: {stage}")
 
 
+def versioned_outputs(paths: WorkPaths, stage: str, outputs: list[Path]) -> list[tuple[Path, int]]:
+    """The outputs of a step whose format is versioned, with the version this version of Zapada Studio reads."""
+    if stage in (SEPARATE_STEMS_STAGE, *SPLIT_STAGES):
+        return [(paths.stems_manifest_file, formats.STEMS_MANIFEST_VERSION)]
+    if stage in (CURATE_STEMS_STAGE, SEPARATE_OTHERS_STAGE):
+        return [(paths.curation_file, formats.CURATION_VERSION)]
+    if stage in (TRANSCRIBE_AUDIO_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE):
+        return [(outputs[0], formats.NOTES_VERSION)]
+    if stage == TRACKS_TRANSCRIPTION_STAGE:
+        return [(paths.tracks_manifest_file, formats.TRACKS_MANIFEST_VERSION),
+                *((path, formats.NOTES_VERSION) for path in outputs)]
+    if stage == ANALYZE_STAGE:
+        return [(outputs[0], formats.SPECTROGRAM_VERSION)]
+    if stage == TRACKS_ANALYSIS_STAGE:
+        return [(path, formats.SPECTROGRAM_VERSION) for path in outputs]
+    if stage == LYRICS_STAGE:
+        return [(paths.lyrics_file, formats.LYRICS_FORMAT_VERSION)]
+    if stage == CHORDS_STAGE:
+        return [(paths.chords_file, formats.CHORDS_VERSION)]
+    if stage == STRUCTURE_STAGE:
+        return [(paths.structure_file, formats.STRUCTURE_VERSION)]
+    if stage == BEATS_STAGE:
+        return [(paths.beats_file, formats.BEATS_VERSION)]
+    return []
+
+
+def has_outdated_format(paths: WorkPaths, stage: str, outputs: list[Path]) -> bool:
+    return any(formats.is_format_outdated(path, version) for path, version in versioned_outputs(paths, stage, outputs))
+
+
 def track_analysis_files(paths: WorkPaths) -> tuple[list[Path], list[Path]]:
     """(indexes, audio files) of the spectrograms of the tracks the work keeps. A broken tracks.json or curation.json
     gives none (the step that reads them fails with its error)."""
@@ -514,6 +548,11 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     source = score_source(paths) if stage == SCORE_STAGE else ""
     required_outputs = outputs[:expected_output_count(stage, outputs)]
     has_output = bool(required_outputs) and all(path.is_file() for path in required_outputs)
+    if has_output and has_outdated_format(paths, stage, outputs):
+        # Before the checks that read the outputs: a file of an older format reads as no file.
+        return StageState(stage, StageStatus.OUTDATED,
+                          produced_at=datetime.fromtimestamp(min(path.stat().st_mtime for path in required_outputs)),
+                          outputs=existing, note_source=source, outdated_reason=OUTDATED_FORMAT)
     if has_output and stage in SPLIT_STAGES:
         has_output = is_split_done(snapshot, SPLIT_STAGES[stage])
     if has_output and stage == SEPARATE_OTHERS_STAGE:

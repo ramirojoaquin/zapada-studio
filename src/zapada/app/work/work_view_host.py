@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from zapada.app.viewers.strings.tablature import TablatureWidget
     from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
     from zapada.app.work.annotations_panel import AnnotationsPanel
+    from zapada.app.work.export_panel import ExportPanel
     from zapada.app.work.markers_store import MarkersDocument
     from zapada.app.work.notes_statistics import NotesStatisticsBar
     from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, WorkActionsPanel
@@ -114,6 +115,7 @@ class WorkViewHost(Protocol):
     loops_panel: LoopsPanel
     audio_panel: AudioPanel
     actions_panel: WorkActionsPanel
+    export_panel: ExportPanel
 
     # Layout of the view.
     work_area: QWidget

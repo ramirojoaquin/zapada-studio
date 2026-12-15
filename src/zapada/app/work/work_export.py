@@ -15,7 +15,6 @@ from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.viewer_menus import part_name
-from zapada.app.work.score_actions import ScoreFormat
 from zapada.works import library
 from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.audio_export import exportable_tracks
@@ -42,11 +41,12 @@ class WorkExportMixin(WorkViewHost):
         self.midi_export_dialog: MidiExportDialog | None = None
 
     def _connect_export_signals(self) -> None:
-        panel = self.actions_panel
+        panel = self.export_panel
         panel.export_video_requested.connect(self.open_export_dialog)
         panel.export_audio_requested.connect(self.open_audio_export_dialog)
         panel.export_midi_requested.connect(self.export_midi)
-        panel.export_musicxml_requested.connect(self.export_musicxml)
+        panel.export_score_requested.connect(self.export_score)
+        panel.chord_sheet_requested.connect(self.show_chord_sheet)
         panel.export_package_requested.connect(lambda: self.export_package())
 
     def open_export_dialog(self) -> None:
@@ -129,13 +129,10 @@ class WorkExportMixin(WorkViewHost):
                                       tracks=self.midi_export_dialog.selected_tracks()))
         self.midi_export_dialog.open()
 
-    def export_musicxml(self) -> None:
-        self.export_score(ScoreFormat.MUSICXML.value)
-
     def export_package(self, is_audio_included: bool | None = None) -> None:
-        """The work as a `.zapada` package; without an explicit choice, with the audio if the Work panel says so. """
+        """The work as a `.zapada` package; without an explicit choice, with the audio if the Export panel says so. """
         if is_audio_included is None:
-            is_audio_included = self.actions_panel.is_audio_included()
+            is_audio_included = self.export_panel.is_audio_included()
         self._export_work(FORMAT_PACKAGE, PACKAGE_EXTENSION, translate("WorkView", "Export work package"),
                           translate("WorkView", "Zapada work package (*.zapada)"), FileKind.DOCUMENT,
                           is_audio_included)

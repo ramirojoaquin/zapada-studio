@@ -24,8 +24,8 @@ from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.audio import analyze, analyze_tracks
 from zapada.audio.track_spectrogram import track_spectrogram_dir
 from zapada.errors import ErrorInfo
+from zapada.formats import CURATION_VERSION
 from zapada.progress import ProgressReporter
-from zapada.separation.curation import CURATION_VERSION
 from zapada.separation.stems import StemEntry, read_manifest, write_manifest
 from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths

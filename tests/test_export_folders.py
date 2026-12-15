@@ -71,7 +71,7 @@ def test_clicking_export_package_and_export_midi_suggest_the_standard_folders(qt
                                                                               standard_folders, monkeypatch):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
-    view.sidebar.show_page("work")
+    view.sidebar.show_page("export")
     suggested: list[str] = []
 
     def record(*arguments, **keywords):
@@ -79,8 +79,8 @@ def test_clicking_export_package_and_export_midi_suggest_the_standard_folders(qt
         return "", ""
 
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(record))
-    click(view.actions_panel.export_package_button)
-    click(view.actions_panel.export_midi_button)
+    click(view.export_panel.export_package_button)
+    click(view.export_panel.export_midi_button)
     click(view.midi_export_dialog.export_button)
     assert len(suggested) == 2
     assert Path(suggested[0]).parent == standard_folders[StandardLocation.DocumentsLocation]

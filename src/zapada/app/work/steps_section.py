@@ -16,7 +16,7 @@ from zapada.app.tasks.step_labels import (
 from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
 from zapada.app.ui.live_text import on_language_change, translate
-from zapada.works.pipeline import OUTDATED_LYRICS_LANGUAGE, StageStatus
+from zapada.works.pipeline import OUTDATED_FORMAT, OUTDATED_LYRICS_LANGUAGE, StageStatus
 from zapada.works.step_versions import OUTDATED_STEP_VERSION, StepReport
 
 CONTEXT = "StepsSection"
@@ -39,6 +39,8 @@ def status_text(report: StepReport, is_active: bool) -> str:
         return translate(CONTEXT, "Done {when}").format(when=when)
     if report.outdated_reason == OUTDATED_LYRICS_LANGUAGE:
         return translate(CONTEXT, "Outdated: the lyrics language changed")
+    if report.outdated_reason == OUTDATED_FORMAT:
+        return translate(CONTEXT, "Outdated: made {when} by an older version of the app").format(when=when)
     if report.outdated_reason == OUTDATED_STEP_VERSION:
         if report.engine:
             return translate(CONTEXT, "Outdated: made {when} with {engine}").format(when=when, engine=report.engine)

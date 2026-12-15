@@ -51,6 +51,7 @@ from zapada.audio.track_spectrogram import (
 )
 from zapada.audio.track_tree import TrackNode
 from zapada.errors import CodedError, ErrorInfo
+from zapada.formats import OUTDATED_FORMAT
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
@@ -489,6 +490,10 @@ class WorkSourcesMixin(WorkViewHost):
                 logger.error("Work %s: %s", self.paths.root, source.measures_error)
         for failure in loaded.failures:
             self._failed_sources[failure.name] = failure.modified_ns
+            if failure.error.code == OUTDATED_FORMAT:
+                # Its step shows as outdated and the Reprocess notice offers to make it again.
+                logger.info("Work %s: %s", self.paths.root, failure.error)
+                continue
             self.message_posted.emit(translate("WorkView", "Could not read the notes of {source}: {error}").format(
                 source=note_source_name(failure.name), error=error_text(failure.error)))
         self._rebuild_layers()

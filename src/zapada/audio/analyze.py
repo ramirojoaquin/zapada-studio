@@ -19,6 +19,7 @@ import numpy as np
 import soundfile
 
 from zapada.errors import CodedError, run_cli
+from zapada.formats import SPECTROGRAM_VERSION
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.transcription.notes_io import write_text_atomically
 from zapada.works.work import WorkPaths
@@ -120,7 +121,7 @@ def write_tiles(image: np.ndarray, output_dir: Path, duration: float, on_tile=No
         if on_tile is not None:
             on_tile(index + 1, len(first_columns))
     index_payload = {
-        "version": 1,
+        "version": SPECTROGRAM_VERSION,
         "duration": duration,
         "pixelsPerSecond": PIXELS_PER_SECOND,
         "tileSeconds": TILE_SECONDS,

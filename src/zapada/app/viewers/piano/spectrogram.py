@@ -12,6 +12,8 @@ from PySide6.QtCore import QObject, QRectF, Signal
 from PySide6.QtGui import QImage
 
 from zapada.app.ui.workers import KeyedTasks
+from zapada.errors import CodedError
+from zapada.formats import SPECTROGRAM_VERSION, check_format
 
 logger = logging.getLogger(__name__)
 
@@ -70,8 +72,7 @@ class SpectrogramInfo:
 
 def read_spectrogram_info(path: Path) -> SpectrogramInfo:
     document = json.loads(path.read_text(encoding="utf-8"))
-    if document.get("version") != 1:
-        raise ValueError(f"{path}: unsupported cqt.json version: {document.get('version')}")
+    check_format(document, SPECTROGRAM_VERSION, path)
     return SpectrogramInfo(
         duration=float(document["duration"]),
         pixels_per_second=float(document["pixelsPerSecond"]),
@@ -120,13 +121,14 @@ class SpectrogramTiles(QObject):
 
     @classmethod
     def load(cls, directory: Path) -> SpectrogramTiles | None:
-        """None if there is no analysis yet; a broken cqt.json is logged and treated as missing."""
+        """None if there is no analysis yet; a broken cqt.json, or one of an older format (its step shows as outdated),
+        is logged and treated as missing."""
         index = directory / "cqt.json"
         if not index.is_file():
             return None
         try:
             return cls(directory, read_spectrogram_info(index))
-        except (OSError, ValueError, KeyError, json.JSONDecodeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, CodedError) as error:
             logger.error("Could not read %s: %s", index, error)
             return None
 

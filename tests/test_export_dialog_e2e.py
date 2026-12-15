@@ -1,4 +1,4 @@
-"""Export video with real clicks on the whole window: the Work panel button and Ctrl+E open the
+"""Export video with real clicks on the whole window: the Export panel button and Ctrl+Alt+E open the
 dialog; orientation, frames per second, the second viewer with its part, the background video and the destination are
 chosen; the
 export-video job really runs (libx264) and shows in the jobs panel until Done. The staff comes out
@@ -100,8 +100,8 @@ def replace_text(line_edit, text: str) -> None:
 
 def open_dialog_from_work_panel(qtbot, window):
     view = window.work_view
-    view.sidebar.show_page("work")
-    click(view.actions_panel.export_video_button)
+    view.sidebar.show_page("export")
+    click(view.export_panel.export_video_button)
     qtbot.waitUntil(lambda: view.export_dialog is not None and view.export_dialog.isVisible())
     return view.export_dialog
 
@@ -167,11 +167,13 @@ def test_exporting_a_video_from_the_work_panel_until_done_in_the_jobs_panel(qtbo
     assert float(probe(output)["format"]["duration"]) == pytest.approx(3.0, abs=0.05)
 
 
-def test_ctrl_e_opens_the_dialog_that_validates_viewers_and_destination_and_resets_to_default(qtbot, window, tmp_path):
+def test_ctrl_alt_e_opens_the_dialog_that_validates_viewers_and_destination_and_resets_to_default(
+        qtbot, window, tmp_path):
     work = make_video_work(tmp_path / "work", 3.0, stage=STAGE)
     open_work(qtbot, window, work.root)
     view = window.work_view
-    QTest.keyClick(window, Qt.Key.Key_E, Qt.KeyboardModifier.ControlModifier)
+    QTest.keyClick(window, Qt.Key.Key_E,
+                   Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier)
     qtbot.waitUntil(lambda: view.export_dialog is not None and view.export_dialog.isVisible())
     dialog = view.export_dialog
     assert not dialog.video_check.isEnabled() and "no video" in dialog.video_check.toolTip()

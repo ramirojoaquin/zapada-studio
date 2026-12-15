@@ -24,7 +24,6 @@ BAND_HIGH_HZ = 16000.0
 WINDOW_SAMPLES = 8192
 # Ceiling of a folded track: if the sum peaks above it, the whole track is lowered (gain_db) so it does not clip.
 FOLD_CEILING = 0.98
-CURATION_VERSION = 1
 CURATION_FILE_NAME = "curation.json"
 
 FAMILY_NAMES = {

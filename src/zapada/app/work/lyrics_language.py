@@ -12,7 +12,7 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCollator, QLocale, Qt, Signal
 from PySide6.QtWidgets import QComboBox, QLabel, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
-from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.live_text import bind_call, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.lyrics.align_models import align_model_for
 from zapada.lyrics.document import LANGUAGE_FIXED, LyricsLanguage
@@ -146,16 +146,13 @@ def ordered_languages() -> list[str]:
 
 
 class LyricsLanguageSection(QWidget):
-    """Title, selector and state of the current lyrics. Emits `language_chosen` with the chosen code (DETECT_LANGUAGE to
+    """Selector and state of the current lyrics. Emits `language_chosen` with the chosen code (DETECT_LANGUAGE to
     detect) only when the user changes it; `show_language` sets it without emitting."""
 
     language_chosen = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.title = QLabel()
-        self.title.setObjectName("SectionTitle")
-        bind_text(self.title, lambda: translate("LyricsLanguage", "LYRICS LANGUAGE"))
         self.combo = QComboBox()
         self.combo.setObjectName("LyricsLanguage")
         self.combo.setMaxVisibleItems(16)
@@ -169,11 +166,8 @@ class LyricsLanguageSection(QWidget):
         self._lyrics: LyricsLanguage | None = None
         self._needs_redo = False
         layout = QVBoxLayout(self)
-        # Above, the same room that separates the sections of the Work panel (its spacing between controls plus the
-        # extra).
-        layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(self.title)
         layout.addWidget(self.combo)
         layout.addWidget(self.status)
         bind_call(self, self._fill)

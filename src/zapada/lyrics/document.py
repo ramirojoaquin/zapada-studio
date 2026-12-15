@@ -14,12 +14,12 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.files import write_json_atomically
+from zapada.formats import LYRICS_FORMAT_VERSION
 from zapada.lyrics.sources import SOURCE_WHISPER
 from zapada.lyrics.syllables import syllabify_for_language
 from zapada.lyrics.verses import split_into_verses
 
 LOGGER = logging.getLogger(__name__)
-LYRICS_FORMAT_VERSION = 1
 LYRICS_LANGUAGE_KEY = "lyrics_language"
 # Word by word with an alignment model, or by verses with Whisper's timings (language without a free model).
 ALIGNMENT_WORD = "word"

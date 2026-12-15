@@ -46,7 +46,6 @@ class WorkActionsMixin(WorkViewHost):
         panel.run_pipeline_requested.connect(self.run_pipeline)
         panel.import_score_requested.connect(self.import_score)
         panel.tempo_requested.connect(self.change_tempo)
-        panel.separate_requested.connect(self.separate_instruments)
         panel.convert_requested.connect(self.convert_to_project)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
@@ -129,12 +128,10 @@ class WorkActionsMixin(WorkViewHost):
                                              not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
 
     def _refresh_separate_action(self) -> None:
-        """"Separate instruments" is offered in works with a recording that have no separated tracks yet."""
+        """"The steps and the lyrics section of the Work panel, after something that can change them."""
         if self.paths is None:
             return
         self._refresh_missing_steps()
-        has_recording = self.work_kind in (MediaKind.VIDEO, MediaKind.AUDIO)
-        self.actions_panel.set_can_separate(has_recording and not self.paths.stems_manifest_file.is_file())
         self._refresh_lyrics_language()
 
     def _on_job_finished(self, job: Job) -> None:

@@ -59,7 +59,7 @@ def test_loads_good_sources_and_reports_the_broken_ones(tmp_path):
     assert source.measure_times.size == 0
     assert "tempo-map-unreadable" in source.measures_error
     assert [failure.name for failure in loaded.failures] == ["omr"]
-    assert loaded.failures[0].error.code == "notes-version-unsupported"
+    assert loaded.failures[0].error.code == "outdated-format"
     assert loaded.failures[0].modified_ns == broken.stat().st_mtime_ns
 
 

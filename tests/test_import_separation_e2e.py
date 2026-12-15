@@ -5,9 +5,6 @@ and each job is finished by hand."""
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
-from pathlib import Path
 
 import pytest
 from curated_work import write_stem_curation
@@ -15,15 +12,13 @@ from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
-from work_view_support import wait_for_notes
 
 from zapada.app import main_window
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.app.tasks.jobs import JobStatus
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
-from zapada.works.media import MediaKind
 from zapada.works.work import WorkPaths
 
 pytestmark = pytest.mark.usefixtures("process_pool")
@@ -174,75 +169,3 @@ def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.
     assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("audio")]
-
-
-needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
-
-
-def make_audio_work(root: Path) -> Path:
-    transcription = root / "Transcription"
-    (transcription / "midi").mkdir(parents=True)
-    (root / "Video").mkdir()
-    document = {"title": "Work", "duration": 2.0, "kind": "audio", "proxy": "", "original": "Video/original.audio"}
-    (transcription / "work.json").write_text(json.dumps(document), encoding="utf-8")
-    notes = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
-             for index in range(6)]
-    (transcription / "midi" / "audio.notes.json").write_text(
-        json.dumps({"version": 1, "notes": notes, "pedal": []}), encoding="utf-8")
-    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
-                    str(transcription / "audio.wav")], check=True)
-    return root
-
-
-@needs_ffmpeg
-def test_separate_instruments_button_queues_the_stems_pipeline(qtbot, tmp_path):
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    queue = JobQueue()
-    queue._schedule = lambda: None
-    view = WorkView(queue, settings)
-    qtbot.addWidget(view)
-    view.resize(1280, 800)
-    requests = []
-    view.task_requested.connect(requests.append)
-    root = make_audio_work(tmp_path / "audio")
-    view.open_work(root)
-    wait_for_notes(qtbot, view)
-    button = view.actions_panel.separate_button
-    assert not button.isHidden()
-    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
-    assert len(requests) == 1
-    jobs = requests[0].enqueue()
-    assert [job.stage for job in jobs] == list(pipeline.SEPARATION_STEPS)
-    assert "mode" not in pipeline.read_work_document(WorkPaths(root))
-    view.shutdown()
-
-
-@needs_ffmpeg
-def test_separate_instruments_button_is_hidden_when_the_work_already_has_stems(qtbot, tmp_path):
-    from zapada.app.work.work_view import WorkView
-
-    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
-    view = WorkView(JobQueue(), settings)
-    qtbot.addWidget(view)
-    view.resize(1280, 800)
-    root = make_audio_work(tmp_path / "audio")
-    stems = WorkPaths(root).stems_dir
-    stems.mkdir(parents=True)
-    (stems / "stems.json").write_text("{}", encoding="utf-8")
-    view.open_work(root)
-    wait_for_notes(qtbot, view)
-    assert view.actions_panel.separate_button.isHidden()
-    view.shutdown()
-
-
-def test_separate_instruments_is_not_offered_for_score_works(qtbot):
-    from zapada.app.work.panels import WorkActionsPanel
-
-    panel = WorkActionsPanel()
-    qtbot.addWidget(panel)
-    assert panel.separate_button.isHidden()
-    panel.set_can_separate(True)
-    assert not panel.separate_button.isHidden()
-    assert MediaKind.SCORE.value == "score"

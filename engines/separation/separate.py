@@ -60,7 +60,7 @@ from zapada.separation import curation, recuration
 from zapada.separation.recuration import (
     HEADS_DIR_NAME,
     head_features_file,
-    read_curation_payload,
+    read_previous_curation_payload,
     read_stem_features,
     recurate_payload,
     stem_features_file,
@@ -593,7 +593,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         head_features = {key: (head.rms_db, head.band) for key, head in heads.items() if head.band is not None}
         write_features(head_features_file(stems_dir), head_features)
         with file_lock(curation_path):
-            previous = read_curation_payload(curation_path) if curation_path.is_file() else {}
+            previous = read_previous_curation_payload(curation_path, {})
             payload = mega_payload(previous, manifest, heads, other_input_db, extra_sources_used)
             updated = recurate_payload(payload, stems_dir, manifest, payload.get("sensitivity", DEFAULT_SENSITIVITY),
                                        read_stem_features(stems_dir, payload), head_features)

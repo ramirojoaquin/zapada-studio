@@ -10,8 +10,8 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.files import write_json_atomically
+from zapada.formats import STEMS_MANIFEST_VERSION, check_format
 
-MANIFEST_VERSION = 1
 STEM_FORMAT = "flac"
 # The track the vocals stage splits into lead and backing vocals.
 VOCALS_STEM = "vocals"
@@ -84,7 +84,7 @@ class StemsManifest:
 
     def to_payload(self) -> dict:
         return {
-            "version": MANIFEST_VERSION, "sample_rate": self.sample_rate, "format": STEM_FORMAT,
+            "version": STEMS_MANIFEST_VERSION, "sample_rate": self.sample_rate, "format": STEM_FORMAT,
             "models": self.models, "timings_seconds": self.timings_seconds, "versions": self.versions,
             "peak_vram_mb": self.peak_vram_mb, "skipped_models": self.skipped_models, "split": self.split_sources,
             "stems": [{"name": stem.name, "file": stem.file, "model": stem.model, "rms_dbfs": stem.rms_dbfs}
@@ -98,11 +98,11 @@ def write_manifest(path: Path, manifest: StemsManifest) -> None:
 
 
 def read_manifest(path: Path) -> StemsManifest:
-    """Reads the manifest; raises CodedError("stems-unreadable") if it is missing, not JSON or has another version."""
+    """Reads the manifest; raises CodedError("stems-unreadable") if it is missing or broken and `outdated-format` if
+    it has another version."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload["version"] != MANIFEST_VERSION:
-            raise CodedError("stems-unreadable", f"version {payload['version']}", path=str(path))
+        check_format(payload, STEMS_MANIFEST_VERSION, path)
         return StemsManifest(
             int(payload["sample_rate"]),
             [StemEntry(str(stem["name"]), str(stem["file"]), str(stem["model"]), float(stem["rms_dbfs"]))

@@ -8,8 +8,8 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
+from zapada.formats import STRUCTURE_VERSION, check_format
 
-STRUCTURE_VERSION = 1
 ENGINE_NAME = "zapada-self-similarity"
 REPLACE_EDITED_ARGUMENT = "--replace-edited"
 
@@ -80,8 +80,7 @@ def write_structure_file(path: Path, document: StructureDocument) -> None:
 def read_structure_file(path: Path) -> StructureDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload.get("version") != STRUCTURE_VERSION:
-            raise CodedError("structure-unreadable", f"version {payload.get('version')}", path=str(path))
+        check_format(payload, STRUCTURE_VERSION, path)
         sections = [Section(float(entry["start"]), float(entry["end"]), str(entry["label"]), str(entry["group"]),
                             int(entry["number"])) for entry in payload["sections"]]
         return StructureDocument(payload.get("is_edited") is True, sections)

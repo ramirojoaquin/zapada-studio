@@ -125,7 +125,7 @@ def test_clicking_export_midi_suggests_the_last_folder_used_for_midi(qtbot, wind
                                                                      tmp_path, monkeypatch):
     open_band_work(qtbot, window, band_work)
     view = window.work_view
-    view.sidebar.show_page("work")
+    view.sidebar.show_page("export")
     exported = tmp_path / "exports"
     exported.mkdir()
     suggested: list[str] = []
@@ -136,9 +136,9 @@ def test_clicking_export_midi_suggests_the_last_folder_used_for_midi(qtbot, wind
 
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(record))
     monkeypatch.setattr(view.queue, "enqueue", lambda *arguments, **keywords: None)
-    click(view.actions_panel.export_midi_button)
+    click(view.export_panel.export_midi_button)
     click(view.midi_export_dialog.export_button)
-    click(view.actions_panel.export_midi_button)
+    click(view.export_panel.export_midi_button)
     click(view.midi_export_dialog.export_button)
     assert Path(suggested[0]).parent == standard_folders[StandardLocation.MusicLocation]
     assert Path(suggested[1]).parent == exported

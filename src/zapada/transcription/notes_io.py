@@ -12,6 +12,7 @@ import mido
 
 from zapada.errors import CodedError, run_cli
 from zapada.files import atomic_destination, write_text_atomically
+from zapada.formats import NOTES_VERSION, check_format
 from zapada.transcription.hand_overrides import HandOverride, HandOverrideSet
 
 TICKS_PER_BEAT = 480
@@ -44,7 +45,7 @@ def note_entry(note: dict) -> dict:
 
 def write_notes_file(path: Path, source: str, notes: list[dict], pedal: list[dict]) -> None:
     payload = {
-        "version": 1,
+        "version": NOTES_VERSION,
         "source": source,
         "notes": [note_entry(note) for note in sort_notes(notes)],
         "pedal": [
@@ -57,15 +58,14 @@ def write_notes_file(path: Path, source: str, notes: list[dict], pedal: list[dic
 
 def read_notes_file(path: Path) -> tuple[list[dict], list[dict]]:
     """(notes, pedal) of a notes.json. Raises CodedError: "notes-unreadable" if it cannot be read or does not have the
-    shape of the contract (an object with a list of notes), "notes-version-unsupported" for another version."""
+    shape of the contract (an object with a list of notes), "outdated-format" for another version."""
     try:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise CodedError("notes-unreadable", str(error), path=str(path)) from error
     if not isinstance(payload, dict):
         raise CodedError("notes-unreadable", f"not an object: {type(payload).__name__}", path=str(path))
-    if payload.get("version") != 1:
-        raise CodedError("notes-version-unsupported", path=str(path), version=str(payload.get("version")))
+    check_format(payload, NOTES_VERSION, path)
     notes, pedal = payload.get("notes"), payload.get("pedal", [])
     if not isinstance(notes, list) or not isinstance(pedal, list):
         raise CodedError("notes-unreadable", "notes and pedal must be lists", path=str(path))

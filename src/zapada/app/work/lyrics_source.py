@@ -27,7 +27,7 @@ def source_name(source: str) -> str:
 
 
 class LyricsSourceSection(QWidget):
-    """Title, state and buttons of the lyrics source. It only emits requests: the work view handles them."""
+    """State and buttons of the lyrics source. It only emits requests: the work view handles them."""
 
     search_requested = Signal()
     paste_requested = Signal()
@@ -37,9 +37,6 @@ class LyricsSourceSection(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.title = QLabel()
-        self.title.setObjectName("SectionTitle")
-        bind_text(self.title, lambda: translate("LyricsSource", "LYRICS SOURCE"))
         self.status = QLabel()
         self.status.setObjectName("Caption")
         self.status.setWordWrap(True)
@@ -67,9 +64,8 @@ class LyricsSourceSection(QWidget):
         row.addWidget(self.edit_button)
         row.addWidget(self.more_button)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, theme.SPACE_4, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(self.title)
         layout.addWidget(self.status)
         layout.addLayout(row)
         layout.addWidget(self.credit)

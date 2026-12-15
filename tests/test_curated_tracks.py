@@ -185,7 +185,6 @@ def test_a_work_without_curation_has_no_curated_tracks(tmp_path):
 
 @pytest.mark.parametrize("content", [
     "not json",
-    json.dumps({**curation_payload(), "version": 0}),
     json.dumps({key: value for key, value in curation_payload().items() if key != "folds"}),
     json.dumps({**curation_payload(), "user_decisions": [{"key": "other/organ", "action": "explode"}]}),
 ])
@@ -195,6 +194,14 @@ def test_an_unreadable_curation_is_an_explicit_error(tmp_path, content):
     with pytest.raises(CodedError) as error:
         read_curated_tracks(path)
     assert error.value.info.code == "curation-unreadable"
+
+
+def test_a_curation_of_an_older_format_is_outdated(tmp_path):
+    path = tmp_path / "curation.json"
+    path.write_text(json.dumps({**curation_payload(), "version": 2}), encoding="utf-8")
+    with pytest.raises(CodedError) as error:
+        read_curated_tracks(path)
+    assert error.value.info.code == "outdated-format" and error.value.info.params["version"] == "2"
 
 
 def test_an_unknown_action_is_a_programming_error(paths):

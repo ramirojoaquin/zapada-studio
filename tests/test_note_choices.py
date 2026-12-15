@@ -197,7 +197,7 @@ def test_candidates_survive_a_round_trip_without_rounding(tmp_path):
     assert read_candidates(tmp_path / "c.json") == candidates
 
 
-@pytest.mark.parametrize("payload", ["{", json.dumps({"version": 2}), json.dumps(
+@pytest.mark.parametrize("payload", ["{", json.dumps(
     {"version": 1, "source": "s", "engine": "e", "instrument": "i", "mode": "m", "discarded": [],
      "notes": [{"pitch": 60, "start": 0, "end": 1, "velocity": 80, "hand": None, "presence": [1, 2]}]})])
 def test_unreadable_candidates_are_a_coded_error(tmp_path, payload):
@@ -205,6 +205,13 @@ def test_unreadable_candidates_are_a_coded_error(tmp_path, payload):
     with pytest.raises(CodedError) as caught:
         read_candidates(tmp_path / "c.json")
     assert caught.value.info.code == "note-candidates-unreadable"
+
+
+def test_candidates_of_an_older_format_are_outdated(tmp_path):
+    (tmp_path / "c.json").write_text(json.dumps({"version": 2}), encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        read_candidates(tmp_path / "c.json")
+    assert caught.value.info.code == "outdated-format"
 
 
 # --- Engines per profile and queue

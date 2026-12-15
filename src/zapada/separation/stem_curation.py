@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
+from zapada.formats import CURATION_VERSION, check_format
 from zapada.separation.stems import SILENT_STEM_DBFS, StemsManifest
 
 
@@ -227,11 +228,16 @@ def read_curation_document_or_none(path: Path) -> dict | None:
 
 def read_stem_curation(path: Path) -> StemCuration | None:
     """The SW curation of a work's curation.json; None if the file or its SW part is missing. A broken file is
-    CodedError("curation-unreadable")."""
+    CodedError("curation-unreadable"), one of another version `outdated-format`."""
     if not path.is_file():
         return None
     try:
-        return stem_curation_from_payload(json.loads(path.read_text(encoding="utf-8")))
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+    check_format(payload, CURATION_VERSION, path)
+    try:
+        return stem_curation_from_payload(payload)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise CodedError("curation-unreadable", str(error), path=str(path)) from error
 

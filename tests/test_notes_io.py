@@ -26,7 +26,7 @@ def test_unsupported_version_is_rejected(tmp_path):
     path.write_text('{"version": 2, "notes": []}', encoding="utf-8")
     with pytest.raises(CodedError) as caught:
         notes_io.read_notes_file(path)
-    assert caught.value.info.code == "notes-version-unsupported" and caught.value.info.params["version"] == "2"
+    assert caught.value.info.code == "outdated-format" and caught.value.info.params["version"] == "2"
 
 
 def test_midi_conventions(tmp_path):

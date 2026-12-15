@@ -1086,7 +1086,19 @@ The record is one small file per step, written by the command dispatcher (`zapad
 - `engine`: the engine of that run, shown as "Done ... with Transkun"; empty (and nothing shown) for the app's own steps.
 - `finished_at`: local time when the step ended.
 
-One file per step (and not a field inside each output) because not every output is a JSON, and because steps that run side by side never write the same file. A step whose output exists but has no record, an unreadable record or a record with a version lower than the current one counts as **outdated** (`outdated_reason` `step-version-changed`); there is no migration of works made before the records existed, they are simply offered for reprocessing. A step whose output is missing is "missing", not outdated, and a step that cannot run in the work (a MIDI has nothing to separate) is not listed. The `.zapada` package carries the records with the outputs they describe. Redoing a step copies its outputs to `backups/` as always; its record is not copied, because the new run overwrites it.
+One file per step (and not a field inside each output) because not every output is a JSON, and because steps that run side by side never write the same file. A step whose output exists but has no record, an unreadable record or a record with a version lower than the current one counts as **outdated** (`outdated_reason` `step-version-changed`); there is no migration of works made before the records existed, they are simply offered for reprocessing. An output in a format this version no longer reads is outdated too (`format-changed`, see "Format versions" below). A step whose output is missing is "missing", not outdated, and a step that cannot run in the work (a MIDI has nothing to separate) is not listed. The `.zapada` package carries the records with the outputs they describe. Redoing a step copies its outputs to `backups/` as always; its record is not copied, because the new run overwrites it.
+
+### Format versions
+
+Besides the version of the step, every JSON a step writes carries `"version"`, the format of that file. The current formats are in `src/zapada/formats.py` (standard library only), one constant per file: `stems.json`, `curation.json`, `<source>.notes.json` (also the notes of each track), `midi/tracks.json`, the candidates of a track, `analysis/cqt.json` and the `cqt.json` of each track, `beats.json`, `lyrics.json`, `chords.json` and `structure.json`. A format is raised only when the file changes shape in a way the current reader cannot read.
+
+There is no migration of older formats and no code that reads them. A file of another format is an outdated output, never a dead end:
+
+- **State.** When a step's outputs exist but one of its versioned files declares another format, `pipeline.derive_stage_state` reports the step as **outdated** with `outdated_reason` `format-changed`, before any check that reads the files. An old `curation.json` makes both `curate-stems` and `separate-others` outdated; an old `stems.json`, `separate-stems` and the 2 splits. The Steps panel shows "Outdated: made ... by an older version of the app" and the Reprocess notice counts these steps with the ones made by an older step version, so Reprocess redoes exactly that chain in pipeline order (copying the old files to `backups/` first, as any redo).
+- **Readers.** A reader that meets another declared format raises `outdated-format` (`path` and the `version` found go to the log and to the details of Report a problem; the message only asks to reprocess the work). The app's viewers and panels treat it like a missing file: the work opens and offers Reprocess. Every writer stores its version, so a file that is not JSON or declares none is broken, not old: the step does not show as outdated and its reader raises its own error.
+- **The step's own run.** A step that reads its previous output only to keep the user's decisions (`curate-stems` and `separate-others` with `curation.json`, `transcribe-tracks` with `tracks.json`) treats one of another format as missing: there are no decisions to keep in a format that is no longer read. It logs that at info level and writes the file again in the current format.
+
+The files that only the user writes (`view.json`, `markers.json`, `annotations.json`, `<source>.hands.json`, `lyrics/provided.json`) are not step outputs: no step redoes them, and their readers keep their own errors.
 
 ## Transcription/backups/
 
@@ -1302,9 +1314,9 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `lyrics-file-unreadable` | `path` | Could not read the lyrics file {path}: it must be a text or .lrc file |
 | `lyrics-provided-missing` | `path` | The chosen lyrics are missing or damaged ({path}): choose them again |
 | `chords-failed` | - | Could not read the chords from the audio |
-| `chords-unreadable` | `path` | Could not read the chords file {path} |
+| `chords-unreadable` | `path` | Could not read the chords of this work |
 | `structure-failed` | - | Could not find the song sections |
-| `structure-unreadable` | `path` | Could not read the song sections file {path} |
+| `structure-unreadable` | `path` | Could not read the song sections of this work |
 | `structure-edited-protected` | `path` | The song sections in {path} were corrected by hand and are not replaced unless you ask for it |
 | `lyrics-lrclib-busy` | `seconds` | LRCLIB asked to wait: try again in {seconds} s |
 | `lyrics-lrclib-unreachable` | `url` | Could not reach LRCLIB at {url}: check the internet connection and try again |
@@ -1315,14 +1327,15 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `tempo-out-of-range` | `minimum`, `maximum` | The tempo must be between {minimum} and {maximum} beats per minute |
 | `score-musicxml-missing` | `path` | The score has no MusicXML file yet: {path} |
 | `score-render-failed` | `name` | Could not draw the score {name} |
-| `stems-unreadable` | `path` | Could not read the separated instrument tracks: {path} |
+| `stems-unreadable` | `path` | Could not read the separated instrument tracks |
 | `mix-stem-unreadable` | `path` | Could not read the instrument track {path}: playing the original audio instead |
 | `mix-stem-rate` | `path` | The instrument track {path} has a different sample rate from the others: playing the original audio instead |
 | `mix-stretch-unavailable` | - | The pitch and tempo engine is not available: playing the original audio instead |
 | `mix-device-failed` | - | Could not open the audio output for the track mix: playing the original audio instead |
 | `mix-process-ended` | - | The track mixer stopped unexpectedly: playing the original audio instead |
 | `mix-state-invalid` | - | The saved track mix of this work is invalid: starting from the default mix |
-| `curation-unreadable` | `path` | Could not read the instruments found in Other ({path}): showing the separated tracks only |
+| `curation-unreadable` | `path` | Could not read the instruments found in Other: showing the separated tracks only |
+| `outdated-format` | `path`, `version` | Part of this work was made by an older version of the app: reprocess the work to update it |
 | `mix-proxy-write-failed` | `path` | Could not save the optimized mix in {path} |
 | `export-no-audio` | - | This work has no audio to put in the video |
 | `export-no-video` | - | This work has no original video to show above the viewers |
@@ -1346,7 +1359,6 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `tile-encode-failed` | `tile` | Could not encode the image tile {tile} |
 | `track-audio-missing` | `track` | This work has no audio for the track {track} |
 | `track-spectrogram-failed` | `tracks` | Could not compute the spectrogram of {tracks} |
-| `notes-version-unsupported` | `path`, `version` | The notes file {path} has an unsupported version ({version}) |
 | `hands-version-unsupported` | `path`, `version` | The hands file {path} has an unsupported version ({version}) |
 | `hands-unreadable` | `path` | Could not read the hands file {path} |
 | `downbeats-not-list` | `path` | The downbeats in {path} are not a list |
@@ -1412,9 +1424,9 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `drums-not-separated` | - | The drum kit is not separated into its pieces yet: separate vocals and drums first |
 | `pitch-engine-failed` | `exit_code` | The note transcription failed (exit code {exit_code}) |
 | `pitch-model-invalid` | `path` | The note transcription model {path} is damaged or is not the expected one |
-| `tracks-manifest-unreadable` | `path` | Could not read the list of transcribed parts {path} |
+| `tracks-manifest-unreadable` | `path` | Could not read the list of transcribed parts |
 | `engine-not-available` | `engine`, `instrument` | The {engine} engine cannot transcribe {instrument} |
-| `note-candidates-unreadable` | `path` | Could not read the saved transcriptions of a part {path} |
+| `note-candidates-unreadable` | `path` | Could not read the saved transcriptions of a part |
 
 Lack of GPU memory: an engine that ends because the GPU ran out of memory (`torch.OutOfMemoryError`, or the
 codes `gpu-out-of-memory`, `separation-low-memory` and `lyrics-low-memory`) exits with exit code 75

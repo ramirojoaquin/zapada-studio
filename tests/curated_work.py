@@ -12,7 +12,7 @@ import soundfile
 from fixtures.fake_separator import DRUMS_SCORES
 from mix_work import RATE
 
-from zapada.separation.curation import CURATION_VERSION
+from zapada.formats import CURATION_VERSION
 from zapada.separation.recuration import head_features_file, measure_file, write_features
 from zapada.works.work import WorkPaths
 

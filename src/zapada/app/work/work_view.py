@@ -24,7 +24,7 @@ from zapada.app.player.part_render import PartRenderer
 from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_HZ
 from zapada.app.player.transport import TransportBar
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, AppSettings
-from zapada.app.shortcuts import SHORTCUTS_BY_ID, translated
+from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_for
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.import_quality import read_quality
 from zapada.app.tasks.jobs import JobQueue
@@ -48,6 +48,7 @@ from zapada.app.viewers.viewer_catalog import (
 from zapada.app.viewers.viewer_menus import part_name
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS, OPTION_INSTRUMENT
 from zapada.app.work.annotations_panel import AnnotationsPanel
+from zapada.app.work.export_panel import ExportPanel
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, WorkActionsPanel
 from zapada.app.work.sidebar import Sidebar
@@ -99,13 +100,16 @@ POLL_INTERVAL_MS = 2000
 SPLIT_SAVE_DELAY_MS = 400
 SIDEBAR_PAGES = (
     ("tracks", "ph.faders", "show_tracks"),
+    ("loops", "ph.repeat", "show_loops"),
     ("markers", "ph.bookmarks", "show_markers"),
     ("annotations", "ph.note-pencil", "show_annotations"),
-    ("loops", "ph.repeat", "show_loops"),
     ("practice", "ph.barbell", "show_practice"),
     ("audio", "ph.headphones", "show_audio"),
     ("work", "ph.sliders-horizontal", "show_work"),
+    ("export", "ph.export", "show_export"),
 )
+# The rail separates the panels for practising from the ones about the work itself, from this page on.
+SIDEBAR_WORK_PAGES_START = "work"
 
 
 class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, WorkExportMixin, WorkLayoutMixin,
@@ -186,6 +190,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.loops_panel = LoopsPanel()
         self.audio_panel = AudioPanel()
         self.actions_panel = WorkActionsPanel()
+        self.export_panel = ExportPanel()
         self._init_practice_state(audio_input)
         # The player of the mix is the one of the work; the interface tests pass a double through mix_player_factory.
         self.mix = MixSection(self.controller if mix_player_factory is None else mix_player_factory(self), self)
@@ -256,13 +261,16 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
                   "loops": (self.loops_panel, lambda: translate("WorkView", "Loops")),
                   "practice": (self.practice_panel, lambda: translate("WorkView", "Practice")),
                   "audio": (self.audio_panel, lambda: translate("WorkView", "Audio")),
-                  "work": (self.actions_panel, lambda: translate("WorkView", "Work"))}
+                  "work": (self.actions_panel, lambda: translate("WorkView", "Work")),
+                  "export": (self.export_panel, lambda: translate("WorkView", "Export"))}
         for key, icon_name, action_id in SIDEBAR_PAGES:
             page, title = panels[key]
-            if key == "work":
+            if key in ("work", "export"):
                 page = self._scrollable(page)
+            if key == SIDEBAR_WORK_PAGES_START:
+                self.sidebar.add_separator()
             self.sidebar.add_page(key, icon_name, title, page,
-                                  lambda action_id=action_id: translated(SHORTCUTS_BY_ID[action_id].label))
+                                  lambda action_id=action_id: tooltip_for(SHORTCUTS_BY_ID[action_id]))
         self.sidebar.show_page(self.settings.sidebar_page if self.settings.sidebar_page in self.sidebar.pages()
                                else "tracks")
         self.sidebar.set_collapsed(self.settings.is_sidebar_collapsed, is_animated=False)

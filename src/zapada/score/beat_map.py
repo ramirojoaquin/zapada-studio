@@ -26,11 +26,11 @@ import numpy as np
 
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
+from zapada.formats import BEATS_VERSION
 from zapada.structure.document import read_structure_file
 
 logger = logging.getLogger(__name__)
 
-BEATS_VERSION = 1
 SOURCE_BEAT_THIS = "beat_this"
 DEFAULT_METER = 4
 MIN_METER = 2  # two downbeats closer than this are a tracker error, not a bar

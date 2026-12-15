@@ -113,9 +113,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
                                                  "The lyrics in {path} were corrected by hand and are not replaced "
                                                  "unless you ask for it"),
     "chords-failed": lambda: translate("Errors", "Could not read the chords from the audio"),
-    "chords-unreadable": lambda: translate("Errors", "Could not read the chords file {path}"),
+    "chords-unreadable": lambda: translate("Errors", "Could not read the chords of this work"),
     "structure-failed": lambda: translate("Errors", "Could not find the song sections"),
-    "structure-unreadable": lambda: translate("Errors", "Could not read the song sections file {path}"),
+    "structure-unreadable": lambda: translate("Errors", "Could not read the song sections of this work"),
     "structure-edited-protected": lambda: translate("Errors",
                                                     "The song sections in {path} were corrected by hand and are not "
                                                     "replaced unless you ask for it"),
@@ -152,7 +152,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "model-no-space": lambda: translate("Errors",
                                         "There is not enough disk space in {path} for the models: {needed_mb} MB "
                                         "needed, {free_mb} MB free"),
-    "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks: {path}"),
+    "stems-unreadable": lambda: translate("Errors", "Could not read the separated instrument tracks"),
     "mix-stem-unreadable": lambda: translate(
         "Errors", "Could not read the instrument track {path}: playing the original audio instead"),
     "mix-stem-rate": lambda: translate(
@@ -184,7 +184,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "audio-export-format-unsupported": lambda: translate("Errors", "The audio format {format} is not supported"),
     "audio-export-write-failed": lambda: translate("Errors", "Could not save the audio in {path}"),
     "curation-unreadable": lambda: translate(
-        "Errors", "Could not read the instruments found in Other ({path}): showing the separated tracks only"),
+        "Errors", "Could not read the instruments found in Other: showing the separated tracks only"),
+    "outdated-format": lambda: translate(
+        "Errors", "Part of this work was made by an older version of the app: reprocess the work to update it"),
     "tempo-out-of-range": lambda: translate("Errors",
                                             "The tempo must be between {minimum} and {maximum} beats per minute"),
     "score-musicxml-missing": lambda: translate("Errors", "The score has no MusicXML file yet: {path}"),
@@ -197,8 +199,6 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "tile-encode-failed": lambda: translate("Errors", "Could not encode the image tile {tile}"),
     "track-spectrogram-failed": lambda: translate("Errors", "Could not compute the spectrogram of {tracks}"),
     "track-audio-missing": lambda: translate("Errors", "This work has no audio for the track {track}"),
-    "notes-version-unsupported": lambda: translate(
-        "Errors", "The notes file {path} has an unsupported version ({version})"),
     "hands-version-unsupported": lambda: translate(
         "Errors", "The hands file {path} has an unsupported version ({version})"),
     "hands-unreadable": lambda: translate("Errors", "Could not read the hands file {path}"),
@@ -285,10 +285,10 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "pitch-engine-failed": lambda: translate("Errors", "The note transcription failed (exit code {exit_code})"),
     "pitch-model-invalid": lambda: translate(
         "Errors", "The note transcription model {path} is damaged or is not the expected one"),
-    "tracks-manifest-unreadable": lambda: translate("Errors", "Could not read the list of transcribed parts {path}"),
+    "tracks-manifest-unreadable": lambda: translate("Errors", "Could not read the list of transcribed parts"),
     "engine-not-available": lambda: translate("Errors", "The {engine} engine cannot transcribe {instrument}"),
     "note-candidates-unreadable": lambda: translate(
-        "Errors", "Could not read the saved transcriptions of a part {path}"),
+        "Errors", "Could not read the saved transcriptions of a part"),
     UNEXPECTED_ERROR: lambda: translate("Errors", "The step ended with an unexpected error"),
 }
 

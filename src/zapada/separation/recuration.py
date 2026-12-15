@@ -9,6 +9,7 @@ in a background thread and the engines at the end of their stage.
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import replace
 from pathlib import Path
 
@@ -17,6 +18,7 @@ import soundfile
 
 from zapada.errors import CodedError
 from zapada.files import atomic_destination, file_lock, write_json_atomically
+from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
 from zapada.separation import curation
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
@@ -33,6 +35,8 @@ from zapada.separation.stem_curation import (
     thresholds_for,
 )
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT, STEMS_FROM_MIX, StemsManifest, read_manifest
+
+LOGGER = logging.getLogger(__name__)
 
 HEADS_DIR_NAME = "heads"
 FOLDED_DIR_NAME = "folded"
@@ -174,7 +178,7 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
     heads a kept SW track covers fold into it. The user's decisions are kept as they are."""
     th = thresholds_for(sensitivity)
     stem_th = stem_thresholds_for(sensitivity)
-    payload = {**payload, "version": curation.CURATION_VERSION, "sensitivity": sensitivity, "thresholds": th.__dict__}
+    payload = {**payload, "version": CURATION_VERSION, "sensitivity": sensitivity, "thresholds": th.__dict__}
     mix = payload.get("mix")
     if mix:
         discarded = curation.curate_stems(stem_heads(mix, stem_features, stem_th), stem_th, STEM_LEAK_CEILING_DB)
@@ -276,7 +280,7 @@ def write_stem_curation(stems_dir: Path, manifest: StemsManifest, mix_part: dict
     otherwise its stale part is dropped. The user's decisions are kept. Returns what it wrote."""
     path = stems_dir / curation.CURATION_FILE_NAME
     with file_lock(path):
-        payload = read_curation_payload(path) if path.is_file() else {"user_decisions": []}
+        payload = read_previous_curation_payload(path, {"user_decisions": []})
         if not is_mega_current(stems_dir, payload, manifest):
             payload = {name: value for name, value in payload.items() if name not in MEGA_FIELDS}
         payload.update(mix=mix_part, drums=drums)
@@ -287,11 +291,27 @@ def write_stem_curation(stems_dir: Path, manifest: StemsManifest, mix_part: dict
 
 
 def read_curation_payload(path: Path) -> dict:
-    """curation.json as stored (version 1); CodedError("curation-unreadable") if it is missing or broken."""
+    """curation.json as stored; CodedError("curation-unreadable") if it is missing or broken, `outdated-format` if
+    it has another version."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload.get("version") != curation.CURATION_VERSION:
-            raise ValueError(f"version {payload.get('version')!r}")
-        return payload
-    except (OSError, ValueError, TypeError, AttributeError) as error:
+    except (OSError, ValueError) as error:
         raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+    if not isinstance(payload, dict):
+        raise CodedError("curation-unreadable", f"not an object: {type(payload).__name__}", path=str(path))
+    check_format(payload, CURATION_VERSION, path)
+    return payload
+
+
+def read_previous_curation_payload(path: Path, empty: dict) -> dict:
+    """curation.json for a step that writes it again, read only to keep the user's decisions: `empty` if it is missing
+    or of an older format (there are no decisions to keep in a format no longer read; the step writes it again)."""
+    if not path.is_file():
+        return empty
+    try:
+        return read_curation_payload(path)
+    except CodedError as error:
+        if not is_outdated_format(error):
+            raise
+        LOGGER.info("Writing %s again from scratch: %s", path, error)
+        return empty

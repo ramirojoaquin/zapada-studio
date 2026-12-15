@@ -13,6 +13,7 @@ from pathlib import Path
 
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
+from zapada.formats import CANDIDATES_VERSION, check_format
 from zapada.transcription.track_notes import (
     MONOPHONIC,
     candidates_file,
@@ -31,7 +32,6 @@ MIN_LEVEL = -10
 MAX_LEVEL = 10
 DISCARDED_LEVEL = MIN_LEVEL - 1
 DEFAULT_SENSITIVITY = 0
-CANDIDATES_VERSION = 1
 # A single voice: two notes that start within 30 ms are the same (the stronger stays); a note that starts cuts the
 # previous one, unless it falls entirely inside and has less than half its intensity (a harmonic).
 SIMULTANEOUS_SECONDS = 0.03
@@ -173,9 +173,8 @@ def read_candidates(path: Path) -> NoteCandidates:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise CodedError("note-candidates-unreadable", str(error), path=str(path)) from error
+    check_format(payload, CANDIDATES_VERSION, path)
     try:
-        if payload.get("version") != CANDIDATES_VERSION:
-            raise ValueError(f"unexpected version: {payload.get('version')!r}")
         notes = payload["notes"]
         discarded = payload["discarded"]
         if not all(isinstance(note, dict) and is_valid_scores(note.get("presence"))

@@ -70,8 +70,7 @@ class WorkLyricsMixin(WorkViewHost):
         section = self.actions_panel.lyrics_language
         state = pipeline.derive_stage_state(self.paths, LYRICS_STAGE, self.work_kind)
         is_possible = state.reason != pipeline.REASON_NOT_AUDIO
-        section.setVisible(is_possible)
-        self.actions_panel.lyrics_source.setVisible(is_possible)
+        self.actions_panel.lyrics_section.setVisible(is_possible)
         self.refresh_lyrics_source()
         section.show_language(self._fixed_lyrics_language(), read_lyrics_language(self.paths.lyrics_file),
                               state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE)
@@ -293,7 +292,7 @@ class WorkLyricsMixin(WorkViewHost):
     # Command palette.
     def lyrics_palette_commands(self) -> list[PaletteCommand]:
         """The lyrics actions for the palette (Ctrl+K) that can be used with this work open."""
-        if self.paths is None or not self.actions_panel.lyrics_source.isVisibleTo(self.actions_panel):
+        if self.paths is None or not self.actions_panel.lyrics_section.isVisibleTo(self.actions_panel):
             return []
         group = translate("LyricsSource", "Lyrics")
         entries: list[tuple[str, str, Callable[[], None]]] = [

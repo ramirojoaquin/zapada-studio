@@ -1,8 +1,8 @@
-"""Collapsible sidebar: a rail of icons (Tracks, Markers, Annotations, Loops, Practice, Audio, Work) and the chosen
-panel."""
+"""Collapsible sidebar: a rail of icons (Tracks, Loops, Markers, Annotations, Practice, Audio, then Work and Export) and
+the chosen panel."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
@@ -10,6 +10,15 @@ from zapada.app.ui.controls import IconButton, PanelCloseButton
 from zapada.app.ui.current_page_stack import CurrentPageStack
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, on_language_change
+
+
+class _SidebarStack(CurrentPageStack):
+    """The width hint is that of the widest page, so the sidebar keeps one width when the page changes."""
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        widest = max((self.widget(index).sizeHint().width() for index in range(self.count())), default=0)
+        return QSize(max(hint.width(), widest), hint.height())
 
 
 class Sidebar(QWidget):
@@ -47,7 +56,7 @@ class Sidebar(QWidget):
         title_row.setContentsMargins(theme.SPACE_4, theme.SPACE_3, theme.SPACE_2, 0)
         title_row.addWidget(self.title_label, 1)
         title_row.addWidget(self.close_button)
-        self.stack = CurrentPageStack()
+        self.stack = _SidebarStack()
         content_layout = QVBoxLayout(self.content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(theme.SPACE_2)
@@ -76,6 +85,13 @@ class Sidebar(QWidget):
         self.stack.addWidget(page)
         if not self._current:
             self._select(key)
+
+    def add_separator(self) -> None:
+        """A thin line in the rail between 2 groups of sections."""
+        line = QFrame()
+        line.setObjectName("RailSeparator")
+        line.setFixedHeight(1)
+        self._rail_layout.insertWidget(self._rail_layout.count() - 1, line)
 
     def pages(self) -> tuple[str, ...]:
         return tuple(self._pages)

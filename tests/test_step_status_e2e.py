@@ -10,7 +10,7 @@ import pytest
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialogButtonBox, QLabel, QScrollArea, QWidget
-from test_work_actions_e2e import make_piano_work
+from test_work_actions_e2e import NOTES, make_piano_work
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue
@@ -18,6 +18,7 @@ from zapada.app.tasks.step_labels import STAGE_DESCRIPTIONS, STEP_IMPROVEMENTS
 from zapada.app.ui import theme
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.work.reprocess_dialog import ReprocessDialog
+from zapada.transcription.notes_io import write_notes_file
 from zapada.works import step_versions
 from zapada.works.step_versions import STEP_VERSIONS
 from zapada.works.work import WorkPaths
@@ -185,6 +186,55 @@ def test_cancelling_the_reprocess_dialog_queues_nothing(opened, qtbot, monkeypat
     monkeypatch.setattr(ReprocessDialog, "exec", cancel)
     notices[-1][2][0][1]()
     assert requests == []
+
+
+@needs_ffmpeg
+def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(opened, qtbot, monkeypatch):
+    view, queue, requests, notices, root = opened
+    for stage in STEP_VERSIONS:
+        record(root, stage)
+    paths = WorkPaths(root)
+    notes_file = paths.notes_file("audio")
+    notes_file.write_text(json.dumps({"version": 2, "source": "audio", "notes": NOTES, "pedal": []}),
+                          encoding="utf-8")
+    messages = []
+    view.message_posted.connect(messages.append)
+    open_and_show(view, qtbot, root)
+    # The old notes are not an error: their step shows as outdated and the notice offers to make them again.
+    assert not any("notes" in message or "older version" in message for message in messages), messages
+    assert view.actions_panel.steps_section.rows["transcribe-audio"].status_label.text().startswith(
+        "Outdated: made ")
+    assert "by an older version of the app" in view.actions_panel.steps_section.rows[
+        "transcribe-audio"].status_label.text()
+    text, kind, actions = notices[-1]
+    assert kind == "info" and text == "1 step(s) made by an older version"
+
+    window = QWidget()
+    qtbot.addWidget(window)
+    window.resize(900, 600)
+    window.show()
+    toast = ToastHost(window).show_message(text, kind, actions=actions)
+
+    def accept(dialog: ReprocessDialog) -> int:
+        dialog.show()
+        assert list(dialog.checks) == ["transcribe-audio"]
+        click_center(dialog.accept_button)
+        return dialog.result()
+
+    monkeypatch.setattr(ReprocessDialog, "exec", accept)
+    click_center(toast.action_buttons[0])
+    jobs = requests[-1].enqueue()
+    assert [job.stage for job in jobs] == ["transcribe-audio"]
+
+    # What the queued step leaves when it runs: the notes again in the current format, and its record.
+    queue.cancel_all()
+    write_notes_file(notes_file, "audio", NOTES, [])
+    record(root, "transcribe-audio")
+    notices.clear()
+    open_and_show(view, qtbot, root)
+    assert notices == []
+    assert view.actions_panel.steps_section.rows["transcribe-audio"].status_label.text().startswith("Done ")
+    assert "audio" in view._note_cache
 
 
 def test_every_step_improvement_has_its_translatable_text():

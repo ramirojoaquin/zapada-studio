@@ -12,6 +12,7 @@ import soundfile
 from curated_work import write_stem_curation
 
 from zapada.errors import CodedError
+from zapada.formats import CURATION_VERSION
 from zapada.separation import curation, recuration
 from zapada.separation.curated_tracks import read_curated_tracks, record_curation_decision
 from zapada.separation.stem_curation import (
@@ -35,6 +36,8 @@ from zapada.separation.stem_curation import (
     thresholds_for,
 )
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
+from zapada.works import pipeline, step_versions
+from zapada.works.media import MediaKind
 from zapada.works.work import WorkPaths
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent / "engines" / "separation"
@@ -263,7 +266,7 @@ def test_curate_stems_measures_against_the_mix_and_saves_the_envelopes(sw_work):
     assert payload["mix"]["input_db"] == pytest.approx(-14.0, abs=0.1)
     assert levels["vocals"] == pytest.approx(-2.0, abs=0.1) and levels["piano"] == pytest.approx(-36.0, abs=0.1)
     assert levels["guitar"] == pytest.approx(-15.0, abs=0.1)
-    assert payload["version"] == curation.CURATION_VERSION and payload["sensitivity"] == DEFAULT_SENSITIVITY
+    assert payload["version"] == CURATION_VERSION and payload["sensitivity"] == DEFAULT_SENSITIVITY
     assert kept(sw_work) == {"vocals", "drums", "bass", "guitar"}
     assert set(recuration.read_features(recuration.stem_features_file(sw_work.stems_dir))) == {
         stem_key(name) for name in SW_TONES}
@@ -357,3 +360,23 @@ def test_the_mega_heads_are_curated_again_from_their_saved_audio_at_each_sensiti
         recuration.recurate_work(paths.stems_dir, level)
         assert kinds().get("other/viola") != "empty" and kinds()["other/bells"] == "empty"
         assert read_curated_tracks(paths.curation_file).sensitivity == level
+
+
+def test_an_older_curation_outdates_its_steps_and_curating_again_replaces_it(sw_work):
+    curate(sw_work)
+    payload = json.loads(sw_work.curation_file.read_text(encoding="utf-8"))
+    sw_work.curation_file.write_text(json.dumps({**payload, "version": 2, "user_decisions": [
+        {"key": "mix/piano", "action": "recover", "at": "2026-01-01T00:00:00"}]}), encoding="utf-8")
+    for stage in (pipeline.CURATE_STEMS_STAGE, pipeline.SEPARATE_OTHERS_STAGE):
+        assert pipeline.derive_stage_state(sw_work, stage).outdated_reason == pipeline.OUTDATED_FORMAT
+    reports = {report.stage: report for report in step_versions.report_steps(sw_work, MediaKind.AUDIO)}
+    assert reports[pipeline.CURATE_STEMS_STAGE].is_outdated_by_version
+    with pytest.raises(CodedError) as caught:
+        read_stem_curation(sw_work.curation_file)
+    assert caught.value.info.code == "outdated-format"
+
+    payload = curate(sw_work)
+    assert payload["version"] == CURATION_VERSION and payload["user_decisions"] == []
+    assert read_stem_curation(sw_work.curation_file) is not None
+    state = pipeline.derive_stage_state(sw_work, pipeline.CURATE_STEMS_STAGE)
+    assert state.outdated_reason != pipeline.OUTDATED_FORMAT

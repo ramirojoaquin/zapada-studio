@@ -17,10 +17,10 @@ import numpy as np
 
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
+from zapada.formats import CHORDS_VERSION, check_format
 from zapada.score.harmony import Key, chord_label, find_key
 from zapada.works.multitrack import ChordSpan
 
-CHORDS_VERSION = 1
 ENGINE_NAME = "chordino"
 # Which audio the chords were read from: the whole mix, or the harmonic mix (separated tracks without drums and vocals).
 AUDIO_MIX = "mix"
@@ -77,8 +77,7 @@ def write_chords_file(path: Path, document: ChordsDocument) -> None:
 def read_chords_file(path: Path) -> ChordsDocument:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload.get("version") != CHORDS_VERSION:
-            raise CodedError("chords-unreadable", f"version {payload.get('version')}", path=str(path))
+        check_format(payload, CHORDS_VERSION, path)
         segments = [ChordSegment(float(entry["start"]), float(entry["end"]), str(entry["symbol"]), int(entry["root"]),
                                  None if entry["bass"] is None else int(entry["bass"]), str(entry["suffix"]))
                     for entry in payload["chords"]]

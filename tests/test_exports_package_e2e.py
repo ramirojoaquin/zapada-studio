@@ -111,11 +111,11 @@ def test_annotate_export_the_package_and_import_it_in_an_empty_library(qtbot, wi
                     timeout=3000)
 
     # Export the package with the Work panel button.
-    view.sidebar.show_page("work")
+    view.sidebar.show_page("export")
     package = tmp_path / "output" / "band.zapada"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *args, **kwargs: (str(package), "")))
     before = len(window.queue.jobs)
-    click(view.actions_panel.export_package_button)
+    click(view.export_panel.export_package_button)
     qtbot.waitUntil(lambda: len(window.queue.jobs) > before, timeout=5000)
     wait_export(qtbot, window, view.paths.root)
     with zipfile.ZipFile(package) as archive:

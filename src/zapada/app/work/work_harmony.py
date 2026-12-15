@@ -62,7 +62,6 @@ class WorkHarmonyMixin(WorkViewHost):
         self.strings.options_changed.connect(self.sync_chord_sheet_capo)
         self.strings.chords_requested.connect(self.analyze_chords)
         self.controller.transpose_changed.connect(self.set_chord_sheet_transpose)
-        self.actions_panel.chord_sheet_requested.connect(self.show_chord_sheet)
 
     def request_harmony_from_ruler(self, row_key: str) -> None:
         """A button or menu of the ruler asks to read the chords or to find the sections."""

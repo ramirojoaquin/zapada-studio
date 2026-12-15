@@ -4,7 +4,6 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFormLayout,
-    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -27,7 +26,6 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_tooltip, on_language_change
 from zapada.app.ui.panel_widgets import (
     ListWithEmptyState,
-    SwitchRow,
     make_button,
     make_caption,
     make_label,
@@ -37,8 +35,7 @@ from zapada.app.ui.panel_widgets import (
 )
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
-from zapada.app.work.lyrics_language import LyricsLanguageSection
-from zapada.app.work.lyrics_source import LyricsSourceSection
+from zapada.app.work.lyrics_section import LyricsSection
 from zapada.app.work.markers_store import MarkersDocument
 from zapada.app.work.steps_section import StepsSection
 from zapada.works.pipeline import RemainingPlan
@@ -402,14 +399,6 @@ class WorkActionsPanel(QWidget):
     import_score_requested = Signal()
     tempo_requested = Signal()
     convert_requested = Signal()
-    separate_requested = Signal()
-    export_video_requested = Signal()
-    export_audio_requested = Signal()
-    export_midi_requested = Signal()
-    export_musicxml_requested = Signal()
-    export_package_requested = Signal()
-    chord_sheet_requested = Signal()
-
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play",
@@ -422,13 +411,6 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.pipeline_button)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(self.steps_section)
-        self.separate_button = make_button(
-            lambda: self.tr("Separate instruments"),
-            lambda: self.tr("Separates the vocals, drums, bass, guitar, piano and the other instruments into their "
-                            "own tracks and transcribes each one with the engine that suits it"),
-            "ph.faders")
-        self.separate_button.hide()
-        layout.addWidget(self.separate_button)
         self._solo_name: Text = ""
         self.solo_caption = make_caption(self._solo_caption_text, "Caption")
         self.solo_caption.setWordWrap(True)
@@ -437,12 +419,11 @@ class WorkActionsPanel(QWidget):
                                                         "suits it"))
         self.solo_caption.hide()
         layout.addWidget(self.solo_caption)
-        self.lyrics_language = LyricsLanguageSection()
-        self.lyrics_language.hide()
-        layout.addWidget(self.lyrics_language)
-        self.lyrics_source = LyricsSourceSection()
-        self.lyrics_source.hide()
-        layout.addWidget(self.lyrics_source)
+        self.lyrics_section = LyricsSection()
+        self.lyrics_section.hide()
+        self.lyrics_language = self.lyrics_section.language
+        self.lyrics_source = self.lyrics_section.source
+        layout.addWidget(self.lyrics_section)
         layout.addSpacing(theme.SPACE_2)
         layout.addWidget(make_caption(lambda: self.tr("SCORE"), "SectionTitle"))
         self.import_button = make_button(lambda: self.tr("Import score..."),
@@ -459,57 +440,11 @@ class WorkActionsPanel(QWidget):
         layout.addWidget(self.import_button)
         layout.addWidget(self.tempo_button)
         layout.addWidget(self.convert_button)
-        self.chord_sheet_button = make_button(
-            lambda: self.tr("Chord sheet..."),
-            lambda: self.tr("The chords and the lyrics on a page to read, print or export  (Ctrl+Shift+C)"),
-            "ph.file-text")
-        layout.addWidget(self.chord_sheet_button)
-        layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(make_caption(lambda: self.tr("EXPORT"), "SectionTitle"))
-        self.export_video_button = make_button(
-            lambda: self.tr("Video..."),
-            lambda: self.tr("Makes an MP4 video with the viewers and the current mix, speed and transposition, "
-                            "for example a karaoke without your instrument"), "ph.film-strip")
-        self.export_audio_button = make_button(
-            lambda: self.tr("Audio..."),
-            lambda: self.tr("Saves the current mix and/or separated tracks as WAV, FLAC or MP3 files, with the "
-                            "current speed and transposition"), "ph.speaker-high")
-        self.export_midi_button = make_button(
-            lambda: self.tr("MIDI..."),
-            lambda: self.tr("One MIDI file with a track per part that has notes, plus the tempo and the markers"),
-            "ph.music-notes")
-        self.export_musicxml_button = make_button(
-            lambda: self.tr("MusicXML..."), lambda: self.tr("The score of all the parts as MusicXML"), "ph.file-text")
-        self.export_package_button = make_button(
-            lambda: self.tr("Work package..."),
-            lambda: self.tr("A .zapada file with the mixer, loops, markers, annotations, notes, lyrics, chords and "
-                            "structure, to open this work in another Zapada Studio"), "ph.package")
-        self.include_audio_check = SwitchRow(
-            lambda: self.tr("Include the audio"),
-            lambda: self.tr("Includes the audio and the stems in the package. Without them the package is small and "
-                            "Zapada Studio downloads the audio again from its link when importing"))
-        self.include_audio_check.setChecked(True)
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(theme.SPACE_2)
-        grid.setVerticalSpacing(theme.SPACE_2)
-        for index, button in enumerate((self.export_video_button, self.export_audio_button, self.export_midi_button,
-                                        self.export_musicxml_button, self.export_package_button)):
-            grid.addWidget(button, index // 2, index % 2)
-        self.export_grid = grid
-        layout.addLayout(grid)
-        layout.addWidget(self.include_audio_check)
         layout.addStretch(1)
-        self.chord_sheet_button.clicked.connect(self.chord_sheet_requested)
-        self.export_video_button.clicked.connect(self.export_video_requested)
-        self.export_audio_button.clicked.connect(self.export_audio_requested)
-        self.export_midi_button.clicked.connect(self.export_midi_requested)
-        self.export_musicxml_button.clicked.connect(self.export_musicxml_requested)
-        self.export_package_button.clicked.connect(self.export_package_requested)
         self.pipeline_button.clicked.connect(self.run_pipeline_requested)
         self.import_button.clicked.connect(self.import_score_requested)
         self.tempo_button.clicked.connect(self.tempo_requested)
         self.convert_button.clicked.connect(self.convert_requested)
-        self.separate_button.clicked.connect(self.separate_requested)
         self.steps_section.run_step_requested.connect(self.run_step_requested)
         on_language_change(self, self._refresh_pipeline_tooltip)
 
@@ -540,14 +475,8 @@ class WorkActionsPanel(QWidget):
             tooltip = translate("WorkActionsPanel", "Nothing is missing: every step of this work is done")
         self.pipeline_button.setToolTip(tooltip)
 
-    def is_audio_included(self) -> bool:
-        return self.include_audio_check.isChecked()
-
     def set_is_score(self, is_score: bool) -> None:
         self.tempo_button.setVisible(is_score)
-
-    def set_can_separate(self, can_separate: bool) -> None:
-        self.separate_button.setVisible(can_separate)
 
     def set_solo_instrument(self, name: Text | None) -> None:
         """The instrument a solo recording was detected as (zapada.works.parts.solo_part), in the current language;

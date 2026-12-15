@@ -113,9 +113,17 @@ def test_an_unreadable_audio_is_a_coded_error(tmp_path):
     assert caught.value.info.code == "chords-failed"
 
 
-def test_a_chords_file_with_another_version_is_unreadable(tmp_path):
+def test_a_chords_file_with_another_version_is_outdated(tmp_path):
     chords_file = tmp_path / "chords.json"
-    chords_file.write_text(json.dumps({"version": 99, "chords": []}), encoding="utf-8")
+    chords_file.write_text(json.dumps({"version": 2, "chords": []}), encoding="utf-8")
+    with pytest.raises(CodedError) as caught:
+        read_chords_file(chords_file)
+    assert caught.value.info.code == "outdated-format" and caught.value.info.params["version"] == "2"
+
+
+def test_a_broken_chords_file_is_unreadable(tmp_path):
+    chords_file = tmp_path / "chords.json"
+    chords_file.write_text("{", encoding="utf-8")
     with pytest.raises(CodedError) as caught:
         read_chords_file(chords_file)
     assert caught.value.info.code == "chords-unreadable"

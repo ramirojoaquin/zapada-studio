@@ -54,8 +54,8 @@ def write_original_audio(root) -> None:
 
 def open_dialog_from_work_panel(qtbot, window):
     view = window.work_view
-    view.sidebar.show_page("work")
-    click(view.actions_panel.export_audio_button)
+    view.sidebar.show_page("export")
+    click(view.export_panel.export_audio_button)
     qtbot.waitUntil(lambda: view.audio_export_dialog is not None and view.audio_export_dialog.isVisible())
     return view.audio_export_dialog
 
