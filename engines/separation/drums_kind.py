@@ -31,30 +31,41 @@ def window_starts(sample_count: int, window: int) -> list[int]:
             if sample_count - start >= window // 2]
 
 
-def score_drums(audio: Path, checkpoint: Path) -> dict:
-    """The mean probability of each class of DRUMS_CLASSES over 10 s windows of the track, and how many windows."""
-    import librosa
+def load_classifier(checkpoint: Path):
+    """EfficientAT and its mel front end, ready on the CPU. curate-stems is a CPU step of the queue, which books
+    CORES_PER_CPU_JOB cores for it (a few seconds)."""
     import torch
     from vendor_efficientat.mn import get_model
     from vendor_efficientat.preprocess import AugmentMelSTFT
 
-    # curate-stems is a CPU step of the queue, which books CORES_PER_CPU_JOB cores for it (a few seconds).
     torch.set_num_threads(limit_threads(CORES_PER_CPU_JOB))
     model = get_model()
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     model.eval()
     mel = AugmentMelSTFT()
     mel.eval()
+    return model, mel
+
+
+def classify_windows(model, mel, windows: np.ndarray) -> np.ndarray:
+    """The sigmoids of the 527 AudioSet classes of each window (windows, samples), shaped (windows, 527)."""
+    import torch
+
+    with torch.no_grad():
+        batch = torch.from_numpy(np.ascontiguousarray(windows, dtype=np.float32))
+        return torch.sigmoid(model(mel(batch).unsqueeze(1)).float()).numpy()
+
+
+def score_drums(audio: Path, checkpoint: Path) -> dict:
+    """The mean probability of each class of DRUMS_CLASSES over 10 s windows of the track, and how many windows."""
+    import librosa
+
+    model, mel = load_classifier(checkpoint)
     signal, _ = librosa.load(str(audio), sr=SAMPLE_RATE, mono=True)
     window = SAMPLE_RATE * WINDOW_SECONDS
-    probabilities = []
-    with torch.no_grad():
-        for start in window_starts(len(signal), window):
-            segment = torch.from_numpy(np.ascontiguousarray(signal[start:start + window]))[None]
-            logits = model(mel(segment).unsqueeze(0))
-            probabilities.append(torch.sigmoid(logits.float()).squeeze(0).numpy())
-    if not probabilities:
+    starts = window_starts(len(signal), window)
+    if not starts:
         return {"scores": {name: 0.0 for name in DRUMS_CLASSES}, "windows": 0}
-    mean = np.mean(probabilities, axis=0)
+    mean = np.mean([classify_windows(model, mel, signal[start:start + window][None])[0] for start in starts], axis=0)
     return {"scores": {name: round(float(mean[CLASS_INDICES[name]]), 4) for name in DRUMS_CLASSES},
-            "windows": len(probabilities)}
+            "windows": len(starts)}

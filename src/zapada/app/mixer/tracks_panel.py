@@ -31,7 +31,7 @@ from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
-from zapada.app.ui.data_names import candidate_name, track_name, unit_name
+from zapada.app.ui.data_names import candidate_name, head_name, track_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
@@ -42,6 +42,7 @@ from zapada.audio.instrument_sounds import SoundChoice
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, TrackSource
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
+from zapada.separation.curation import TAXONOMY
 from zapada.separation.stems import DRUMS_STEM, OTHERS_STEM, VOCALS_STEM
 
 DEFAULT_VOLUME_PERCENT = TrackSettings().volume_percent
@@ -447,6 +448,8 @@ class TracksPanel(QWidget):
         self.curation_section = CurationSection()
         self.curation_section.answer_requested.connect(
             lambda key, choice: self.curation_requested.emit(key, "answer", choice))
+        self.curation_section.decline_requested.connect(
+            lambda key: self.curation_requested.emit(key, "decline", None))
         self.curation_section.recover_requested.connect(
             lambda key: self.curation_requested.emit(key, "recover", None))
         self.curation_section.sensitivity_requested.connect(self.sensitivity_requested)
@@ -657,6 +660,15 @@ class TracksPanel(QWidget):
         commands = [command for node in walk(self.tree) if self.rows[node.id].options_button is not None
                     for command in self.row_commands(node.id)]
         for unit in self.curation.questions():
+            if unit.suggestion is not None:
+                head = unit.suggestion.head
+                commands.append(CurationCommand(
+                    unit.key, "answer", TAXONOMY[head].name, "",
+                    self.tr("{name}: it is {candidate}").format(name=unit_name(unit), candidate=head_name(head))))
+                commands.append(CurationCommand(
+                    unit.key, "decline", None, "",
+                    self.tr("{name}: it is not {candidate}").format(name=unit_name(unit),
+                                                                    candidate=head_name(head))))
             commands.extend(CurationCommand(
                 unit.key, "answer", candidate, "",
                 self.tr("{name}: it is {candidate}").format(name=unit_name(unit), candidate=candidate_name(candidate)))
@@ -718,6 +730,8 @@ class TracksPanel(QWidget):
         unit = node.unit
         if unit.is_doubtful:
             return lambda: translate("TracksPanel", "Doubtful: see below")
+        if unit.suggestion is not None:
+            return lambda: translate("TracksPanel", "Name suggested: see below")
         if not unit.is_confirmed:
             return lambda: translate("TracksPanel", "Not confirmed")
         if node.children:

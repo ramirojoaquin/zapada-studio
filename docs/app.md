@@ -1328,6 +1328,18 @@ The Practice group of the palette and of the shortcuts guide gathers the metrono
 
 Inside the Play along panel, `1` to `6` choose the track with that number and `Y` turns the switch on or off (outside the panel, `1` and `2` move notes between hands).
 
+### Naming the family tracks
+
+A track that stayed as a whole family ("Winds", "Strings", "Bowed strings", "Brass", never a family with children) can sound like one instrument. EfficientAT `mn10_as` (the model that already tells drum kit from percussion; no new model) listens to the track in `separate-others`, right after the Mega, because the family heads exist only from there; the scores are saved in `curation.json` (`naming`) and the Tracks panel asks, it never renames by itself:
+
+> Winds. It sounds like: Saxophone. Name this track Saxophone? **Yes** / **No** / **Choose another**
+
+- **Yes** is an `answer` decision, the same as picking an instrument by hand: the unit takes the name and the first catalog entry of that head (`saxophone` gives Alto saxophone), so the engine and the viewer follow. **No** is a `decline` and the question is not asked again. **Choose another** lists the instruments of the family (Winds: flute, oboe, clarinet, bassoon, saxophone, trumpet, French horn, trombone, tuba...) and answers with the one picked. The same decisions are in the command palette.
+- **When it asks:** the instrument with the highest score is under the track's family in the taxonomy (a Winds track is never offered a violin) and its score reaches **0.79** (`track_naming.SUGGESTION_MIN_CONFIDENCE`). Score: per 10 s window, the highest sigmoid of the AudioSet classes of each label divided by the sum over the 29 labels, averaged over the windows that sound (the first 60 s, within 20 dB of the loudest and above -60 dBFS, at most 12), the same normalization as the measurement (URMP, 44 pieces, 149 clean and 156 separated parts, branch `feat/track-naming`). Viola, oboe, bassoon and tuba have no AudioSet class, so they are never suggested (they stay in Choose another).
+- **Why 0.79.** From that measurement (EfficientAT): the threshold that gave 90 % precision was 0.65 on the clean tracks (149 parts, 64.4 % covered), 0.79 on the tracks as the app's own separation leaves them (156 parts, 29.5 % covered) and 0.89 on the 23 parts that only have a family name (8.7 %, 2 parts). The app listens to separated tracks, so 0.65 would promise a precision it does not have; 0.79 is the separated one. The 23 family-only parts were not measured on their own at 0.79: there it is a threshold that keeps the share of wrong questions near 1 in 10 on separated music, not a promise about those tracks; the answer is always the user's, and 0.89 is the number to use if the question turns out to be asked wrongly too often. Saxophones are the weak case: URMP's saxophones come out of the Mega as clarinets, and EfficientAT agrees (1 of 14 separated saxophones named).
+- **Check with the real model.** A 16-note phrase per instrument rendered with the app's own sample libraries (MTG alto sax, VSCO 2 CE trumpet and solo violin), scored on CPU with `mn10_as`: violin 0.97 (suggested), trumpet 0.40 (trumpet first, harmonica 0.32: no question), alto sax 0.68 clarinet and 0.20 saxophone (no question). The rule asks only when it is sure; a lone sampled phrase is harder than real music, so these are lower bounds.
+- **Cost:** 2.1 s to load the model and about 0.35 s per family track on the CPU, inside the same step that already runs the Mega.
+
 ### View
 
 | Action | Name in the interface | Key |

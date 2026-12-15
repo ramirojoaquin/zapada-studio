@@ -365,7 +365,7 @@ def test_the_mega_heads_are_curated_again_from_their_saved_audio_at_each_sensiti
 def test_an_older_curation_outdates_its_steps_and_curating_again_replaces_it(sw_work):
     curate(sw_work)
     payload = json.loads(sw_work.curation_file.read_text(encoding="utf-8"))
-    sw_work.curation_file.write_text(json.dumps({**payload, "version": 2, "user_decisions": [
+    sw_work.curation_file.write_text(json.dumps({**payload, "version": 1, "user_decisions": [
         {"key": "mix/piano", "action": "recover", "at": "2026-01-01T00:00:00"}]}), encoding="utf-8")
     for stage in (pipeline.CURATE_STEMS_STAGE, pipeline.SEPARATE_OTHERS_STAGE):
         assert pipeline.derive_stage_state(sw_work, stage).outdated_reason == pipeline.OUTDATED_FORMAT

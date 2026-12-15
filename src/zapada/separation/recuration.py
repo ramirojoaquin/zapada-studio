@@ -19,7 +19,7 @@ import soundfile
 from zapada.errors import CodedError
 from zapada.files import atomic_destination, file_lock, write_json_atomically
 from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
-from zapada.separation import curation
+from zapada.separation import curation, track_naming
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
     DRUMS_EMPTY_LEVEL_DB,
@@ -199,6 +199,7 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
     heads = mega_heads(payload, head_features, th)
     result = curation.curate(heads, th, curation.covered_heads(kept_levels))
     drop_extra_source_units(result, list(payload["source"].get("extra_stems", [])))
+    track_naming.attach_suggestions(result["units"], payload.get("naming"))
     discarded_keys = {entry["key"] for entry in result["discarded"]}
     discarded = list(result["discarded"]) + [
         {"key": head.key, "head": head.head, "stem": head.stem, "kind": "empty", "level_db": head.level_db,
@@ -234,7 +235,7 @@ def recurate_work(stems_dir: Path, sensitivity: str) -> None:
 
 # What separate-others leaves in curation.json; curate-stems drops it when the Mega ran on a previous separation.
 MEGA_FIELDS = ("source", "checkpoint", "heads", "measured", "units", "questions", "discarded", "folds",
-               "reference_heads")
+               "reference_heads", "naming")
 
 
 def measure_mix_stems(audio: Path, stems_dir: Path,

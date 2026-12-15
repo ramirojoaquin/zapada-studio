@@ -37,7 +37,7 @@ from zapada.audio.track_tree import (
     has_mixer,
     track_ids,
 )
-from zapada.separation.curated_tracks import CuratedTracks, instrument_for_name
+from zapada.separation.curated_tracks import CuratedTracks, instrument_for_choice
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -364,7 +364,7 @@ class MixSection(QObject):
     def decide_curation(self, key: str, action: str, choice: str | None = None) -> None:
         """A decision of the Tracks panel about what was found in Other. An answer carries the catalog instrument with
         that name, if it exists."""
-        instrument = instrument_for_name(choice) if action == "answer" and choice else None
+        instrument = instrument_for_choice(choice) if action == "answer" and choice else None
         self.player.record_curation(key, action, choice, instrument)
 
     def palette_commands(self) -> list[PaletteCommand]:

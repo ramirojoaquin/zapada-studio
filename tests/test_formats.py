@@ -17,7 +17,7 @@ from zapada.transcription.notes_io import read_notes_file
 from zapada.transcription.track_notes import read_current_tracks_manifest, read_tracks_manifest, record_track
 from zapada.works.work import WorkPaths
 
-OLD = 2
+OLD = 3
 
 
 def write_json(path, payload) -> None:

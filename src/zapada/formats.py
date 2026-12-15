@@ -24,7 +24,7 @@ LOGGER = logging.getLogger(__name__)
 OUTDATED_FORMAT = "outdated-format"
 
 STEMS_MANIFEST_VERSION = 1      # stems/stems.json
-CURATION_VERSION = 1            # stems/curation.json
+CURATION_VERSION = 2            # stems/curation.json
 NOTES_VERSION = 1               # midi/<source>.notes.json
 TRACKS_MANIFEST_VERSION = 1     # midi/tracks.json
 CANDIDATES_VERSION = 1          # midi/track-<track>.<engine>.candidates.json

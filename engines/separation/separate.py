@@ -56,7 +56,7 @@ from zapada.runtime.device import (
 from zapada.runtime.engine_options import limit_passes, wants_reduced_memory
 from zapada.runtime.model_downloads import ensure_model_files, missing_model_files, model_files, models_directory
 from zapada.runtime.resource_budget import vram_needed_mb
-from zapada.separation import curation, recuration
+from zapada.separation import curation, recuration, track_naming
 from zapada.separation.recuration import (
     HEADS_DIR_NAME,
     head_features_file,
@@ -85,6 +85,7 @@ from zapada.separation.stems import (
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drums_kind
 import mega_others
+import track_names
 
 # Weights folder: Zapada Studio's XDG cache or ZAPADA_SEPARATOR_MODELS; they are missing until first use.
 MODEL_DIR = models_directory()
@@ -576,6 +577,16 @@ def mega_payload(previous: dict, manifest: StemsManifest, heads: dict[str, curat
     }
 
 
+def name_family_tracks(saved_heads: list[dict], stems_dir: Path) -> dict:
+    """What EfficientAT hears in each saved family head (Winds, Strings, Brass...): the `naming` part of curation.json.
+    The scores are kept as measured, so changing the sensitivity picks the suggestions again without listening."""
+    audios = {entry["key"]: stems_dir / entry["file"] for entry in saved_heads
+              if entry["head"] in track_naming.SUGGESTIBLE_FAMILIES}
+    download_models(None, [drums_kind.EFFICIENTAT_MODEL_ID])
+    scored = track_names.score_tracks(audios, MODEL_DIR / drums_kind.EFFICIENTAT_CHECKPOINT_NAME)
+    return {"model": drums_kind.EFFICIENTAT_CHECKPOINT_NAME, "tracks": scored}
+
+
 def download_models(reporter: ProgressReporter | None, model_ids: list[str], directory: Path = MODEL_DIR) -> None:
     """First use: downloads the weights missing in `directory` from their origin and verifies the others by
     sha256. With `reporter`, the `download-model` step shows progress in bytes and is skipped if there was nothing to
@@ -648,6 +659,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         with file_lock(curation_path):
             previous = read_previous_curation_payload(curation_path, {})
             payload = mega_payload(previous, manifest, heads, other_input_db, extra_sources_used)
+            payload["naming"] = name_family_tracks(payload["heads"], stems_dir)
             updated = recurate_payload(payload, stems_dir, manifest, payload.get("sensitivity", DEFAULT_SENSITIVITY),
                                        read_stem_features(stems_dir, payload), head_features)
             write_json_atomically(curation_path, updated, default=float)

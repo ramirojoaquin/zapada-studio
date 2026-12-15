@@ -12,13 +12,15 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePol
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, SegmentedControl
-from zapada.app.ui.data_names import candidate_name, unit_name, unit_question
+from zapada.app.ui.data_names import candidate_name, head_name, unit_name, unit_question
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip
 from zapada.app.ui.panel_widgets import make_button
 from zapada.app.ui.track_visuals import discarded_label
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
+from zapada.separation.curation import TAXONOMY
 from zapada.separation.stem_curation import DEFAULT_SENSITIVITY, stem_of_key
+from zapada.separation.track_naming import family_candidates
 
 # Discard kinds of the curation (docs/formats.md) and the one the user leaves when removing a unit.
 DISCARD_KINDS = {
@@ -73,6 +75,80 @@ class QuestionCard(QFrame):
             button.clicked.connect(lambda _checked=False, name=candidate: self.answered.emit(self.unit.key, name))
             layout.addWidget(button)
             self.buttons[candidate] = button
+
+
+class SuggestionCard(QFrame):
+    """A family track (Winds, Strings, Brass) that sounds like an instrument: Yes names it so, No keeps the family name
+    and Choose another lists the instruments of the family. Nothing is renamed without the answer."""
+
+    answered = Signal(str, str)
+    declined = Signal(str)
+
+    def __init__(self, unit: CuratedUnit, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        if unit.suggestion is None:
+            raise ValueError(f"{unit.key} has no suggestion")
+        self.unit = unit
+        self.suggested_head = unit.suggestion.head
+        self.setObjectName("QuestionCard")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.title_label = QLabel()
+        bind_text(self.title_label, lambda: unit_name(unit))
+        self.title_label.setObjectName("TrackName")
+        self.question_label = QLabel()
+        bind_text(self.question_label, self._question)
+        self.question_label.setObjectName("TrackDetail")
+        self.question_label.setWordWrap(True)
+        self.yes_button = make_button(lambda: self.tr("Yes"), self._yes_tooltip)
+        self.no_button = make_button(lambda: self.tr("No"), self._no_tooltip)
+        self.other_button = make_button(lambda: self.tr("Choose another"), self._other_tooltip)
+        for button in (self.yes_button, self.no_button, self.other_button):
+            button.setProperty("size", "small")
+        answers = QHBoxLayout()
+        answers.setContentsMargins(0, 0, 0, 0)
+        answers.setSpacing(theme.SPACE_1)
+        for button in (self.yes_button, self.no_button, self.other_button):
+            answers.addWidget(button)
+        answers.addStretch(1)
+        self.other_widget = QWidget()
+        other_layout = QVBoxLayout(self.other_widget)
+        other_layout.setContentsMargins(0, 0, 0, 0)
+        other_layout.setSpacing(theme.SPACE_1)
+        self.other_buttons: dict[str, QPushButton] = {}
+        for head in family_candidates(unit.head):
+            button = make_button(lambda head=head: head_name(head),
+                                 lambda head=head: self.tr("It is {name}").format(name=head_name(head)))
+            button.setProperty("size", "small")
+            button.clicked.connect(lambda _checked=False, head=head: self._answer(head))
+            other_layout.addWidget(button)
+            self.other_buttons[head] = button
+        self.other_widget.hide()
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.question_label)
+        layout.addLayout(answers)
+        layout.addWidget(self.other_widget)
+        self.yes_button.clicked.connect(lambda: self._answer(self.suggested_head))
+        self.no_button.clicked.connect(lambda: self.declined.emit(self.unit.key))
+        self.other_button.clicked.connect(lambda: self.other_widget.setVisible(not self.other_widget.isVisible()))
+
+    def _answer(self, head: str) -> None:
+        self.answered.emit(self.unit.key, TAXONOMY[head].name)
+
+    def _question(self) -> str:
+        return self.tr("It sounds like: {name}. Name this track {name}?").format(name=head_name(self.suggested_head))
+
+    def _yes_tooltip(self) -> str:
+        return self.tr("Name the track {name}: it gets its sheet and its viewer").format(
+            name=head_name(self.suggested_head))
+
+    def _no_tooltip(self) -> str:
+        return self.tr("Keep the name of the family")
+
+    def _other_tooltip(self) -> str:
+        return self.tr("Pick the instrument yourself from the family")
 
 
 class DiscardedRow(QFrame):
@@ -135,12 +211,13 @@ class CurationSection(QWidget):
     it to the player and the section is rebuilt with the new curation (`set_curation`)."""
 
     answer_requested = Signal(str, str)
+    decline_requested = Signal(str)
     recover_requested = Signal(str)
     sensitivity_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.cards: dict[str, QuestionCard] = {}
+        self.cards: dict[str, QuestionCard | SuggestionCard] = {}
         self.discarded_rows: dict[str, DiscardedRow] = {}
         self.questions_title = QLabel()
         self.questions_title.setObjectName("SectionTitle")
@@ -195,7 +272,11 @@ class CurationSection(QWidget):
         self.cards, self.discarded_rows = {}, {}
         questions = curation.questions() if curation is not None else ()
         for unit in questions:
-            card = QuestionCard(unit)
+            if unit.suggestion is not None:
+                card = SuggestionCard(unit)
+                card.declined.connect(self.decline_requested)
+            else:
+                card = QuestionCard(unit)
             card.answered.connect(self.answer_requested)
             self.questions_layout.addWidget(card)
             self.cards[unit.key] = card

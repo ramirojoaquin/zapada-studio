@@ -30,10 +30,11 @@ from zapada.separation.stem_curation import (
     stem_of_key,
 )
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT
+from zapada.separation.track_naming import NameSuggestion, parse_suggestion
 
 # Actions of user_decisions and the pair each one belongs to: per head, the last of each pair applies.
 DECISION_PAIRS = {"recover": "membership", "remove": "membership", "unfold": "fold", "fold": "fold",
-                  "answer": "answer", "confirm": "confirm"}
+                  "answer": "answer", "confirm": "confirm", "decline": "suggestion"}
 # Mega fields: a curation.json without "heads" only has the SW part (separate-others has not run yet).
 MEGA_REQUIRED_FIELDS = ("heads", "units", "discarded", "folds")
 # Kind of a discarded track the user removed (the others come from the curation: empty, leak, redundant, minor).
@@ -57,7 +58,8 @@ HEAD_INSTRUMENTS = {
 @dataclass(frozen=True)
 class CuratedUnit:
     """A new track of Other: its key (the head, "other/saxophone"), visible name, suggested catalog entry and the ones
-    it may be, file (relative to the tracks folder), parent (Other or its family) and the state of its questions."""
+    it may be, file (relative to the tracks folder), parent (Other or its family) and the state of its questions.
+    `suggestion` is the instrument a family track sounds like, pending the user's answer (track_naming.py)."""
 
     key: str
     name: str
@@ -69,6 +71,7 @@ class CuratedUnit:
     instrument: str | None = None
     instruments: tuple[str, ...] = ()
     is_doubtful: bool = False
+    suggestion: NameSuggestion | None = None
     question: DoubtQuestion | None = None
     candidates: tuple[str, ...] = ()
     is_confirmed: bool = False
@@ -139,9 +142,10 @@ class CuratedTracks:
         return next((unit for unit in self.all_units() if unit.key == key), None)
 
     def questions(self) -> tuple[CuratedUnit, ...]:
-        """The questions the user has not answered yet: the drums one and the doubtful units."""
+        """The questions the user has not answered yet: the drums one, the doubtful units and the family tracks with a
+        suggested name."""
         drums = (self.drums_question,) if self.drums_question is not None else ()
-        return (*drums, *(unit for unit in self.all_units() if unit.is_doubtful))
+        return (*drums, *(unit for unit in self.all_units() if unit.is_doubtful or unit.suggestion is not None))
 
     def fold_of(self, target: str) -> CuratedFold | None:
         return next((fold for fold in self.folds if fold.target == target), None)
@@ -169,6 +173,16 @@ def _catalog_ids_by_name() -> dict[str, str]:
 def instrument_for_name(name: str) -> str | None:
     """Id of the catalog entry with that exact name ("Bandoneon" gives "bandoneon"); None if there is none."""
     return _catalog_ids_by_name().get(name)
+
+
+def instrument_for_choice(choice: str) -> str | None:
+    """The catalog entry an answer names: a catalog sheet by its name, or a head of the taxonomy by its name (the
+    suggested "Saxophone" gives its first entry, "alto-sax")."""
+    instrument = instrument_for_name(choice)
+    if instrument is not None:
+        return instrument
+    head = next((key for key, entry in TAXONOMY.items() if entry.name == choice), None)
+    return None if head is None else next(iter(_head_instruments(head)), None)
 
 
 def _head_instruments(head: str) -> tuple[str, ...]:
@@ -215,6 +229,7 @@ class _Decisions:
     fold: dict[str, str] = field(default_factory=dict)
     answers: dict[str, dict] = field(default_factory=dict)
     confirmed: set[str] = field(default_factory=set)
+    declined: set[str] = field(default_factory=set)
 
 
 def _read_decisions(raw: list) -> _Decisions:
@@ -231,6 +246,8 @@ def _read_decisions(raw: list) -> _Decisions:
         elif pair == "answer":
             decisions.answers[key] = decision
             decisions.confirmed.add(key)
+        elif pair == "suggestion":
+            decisions.declined.add(key)
         else:
             decisions.confirmed.add(key)
     return decisions
@@ -246,13 +263,16 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
     answer = decisions.answers.get(key)
     is_doubtful = bool(track.get("doubtful")) and answer is None
     name = str(track["name"])
+    suggestion = None if answer is not None or is_doubtful or key in decisions.declined else parse_suggestion(
+        track.get("suggestion"))
     if answer is not None:
         name = str(answer["choice"])
         instruments = tuple(dict.fromkeys(filter(None, (answer.get("instrument"), *instruments))))
     return CuratedUnit(
         key=key, name=name, head=head, family=str(track["family"]), file=file, parent=parent,
         level_db=float(track["level_db"]), instrument=instruments[0] if instruments else None, instruments=instruments,
-        is_doubtful=is_doubtful, question=parse_question(track.get("question")) if is_doubtful else None,
+        is_doubtful=is_doubtful, suggestion=suggestion,
+        question=parse_question(track.get("question")) if is_doubtful else None,
         candidates=tuple(track.get("candidates") or ()) if is_doubtful else (),
         is_confirmed=key in decisions.confirmed or (is_recovered and not is_doubtful), is_recovered=is_recovered,
         also_in=tuple(track.get("also_in") or ()), children=children)

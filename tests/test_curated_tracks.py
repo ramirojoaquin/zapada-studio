@@ -198,10 +198,10 @@ def test_an_unreadable_curation_is_an_explicit_error(tmp_path, content):
 
 def test_a_curation_of_an_older_format_is_outdated(tmp_path):
     path = tmp_path / "curation.json"
-    path.write_text(json.dumps({**curation_payload(), "version": 2}), encoding="utf-8")
+    path.write_text(json.dumps({**curation_payload(), "version": 1}), encoding="utf-8")
     with pytest.raises(CodedError) as error:
         read_curated_tracks(path)
-    assert error.value.info.code == "outdated-format" and error.value.info.params["version"] == "2"
+    assert error.value.info.code == "outdated-format" and error.value.info.params["version"] == "1"
 
 
 def test_an_unknown_action_is_a_programming_error(paths):
