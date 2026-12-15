@@ -7,6 +7,7 @@ test_playback_open_e2e."""
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ from zapada.app.player import mpv_video
 from zapada.app.settings import AppSettings
 from zapada.app.viewers.viewer_catalog import PIANO_VIEWER, ROLL_VIEWER
 from zapada.app.work.stage import KEYBOARD_BELOW, KEYBOARD_FLOATING, KEYBOARD_HIDDEN
-from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
+from zapada.works.view_state import VIEW_FILE_NAME, read_view_file, write_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
@@ -161,6 +162,22 @@ def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(q
     QApplication.processEvents()
     sizes = splitter.sizes()
     assert sizes[0] / sum(sizes) == pytest.approx(share, abs=0.02)
+
+
+def test_without_a_saved_share_the_video_takes_at_most_40_percent_and_a_saved_share_wins(
+        qtbot, window, video_work):
+    """A layout saved by an older run (the video over half of the height) no longer leaves the multitrack a few lanes."""
+    view = window.work_view
+    view.settings.set_splitter_sizes(view.stage.roll_mode, [700, 300, 104, 300])
+    open_work(qtbot, window, video_work)
+    sizes = view.stage.video_splitter.sizes()
+    assert sizes[0] / sum(sizes) == pytest.approx(0.4, abs=0.02)
+    window.show_library()
+    view_file = video_work / "Transcription" / VIEW_FILE_NAME
+    write_view_file(view_file, replace(read_view_file(view_file), part_shares={"video": 0.7}))
+    open_work(qtbot, window, video_work)
+    sizes = view.stage.video_splitter.sizes()
+    assert sizes[0] / sum(sizes) == pytest.approx(0.7, abs=0.02)
 
 
 def test_a_work_without_video_shows_no_panel(qtbot, window, audio_work):

@@ -81,6 +81,9 @@ PIANO_PART_ORDER = {"scroll": ("keyboard", "roll"), "falling": ("roll", "keyboar
 # Relative heights [video, viewers, first and second part of the piano]: video on top, keyboard of 104 and notes of
 # 300 below.
 DEFAULT_SIZES = {"scroll": [270, 404, 104, 300], "falling": [260, 404, 300, 104]}
+# The most the video takes of the height it shares with the work area while the work remembers no share of its own: the
+# multitrack or the viewers below keep the larger part (the default sizes give the video exactly this much).
+MAX_DEFAULT_VIDEO_SHARE = 0.4
 SPLIT_REFERENCE_HEIGHT = 1000
 DEFAULT_FRAME_SIZE = (1920, 1080)
 # Where the keyboard goes in full screen, in the order of the settings choices.
@@ -419,11 +422,13 @@ class Stage(QWidget):
         self.update()
 
     def apply_sizes(self, sizes: list[int]) -> None:
-        """Sets the heights (the app's), except those of the boundaries this work remembers (`part_shares`)."""
+        """Sets the heights (the app's), except those of the boundaries this work remembers (`part_shares`). Without a
+        video share of its own the video takes at most `MAX_DEFAULT_VIDEO_SHARE` of its height with the work area."""
         sizes = list(sizes if len(sizes) == STAGE_SIZE_COUNT else DEFAULT_SIZES[self.roll_mode])
         video_share = self.part_shares.get(PART_SHARE_VIDEO)
-        if video_share is not None:
-            sizes[:2] = self._divide(sizes[0] + sizes[1], video_share)
+        if video_share is None:
+            video_share = min(MAX_DEFAULT_VIDEO_SHARE, sizes[0] / max(1, sizes[0] + sizes[1]))
+        sizes[:2] = self._divide(sizes[0] + sizes[1], video_share)
         piano_share = self.part_shares.get(PIANO_VIEWER)
         if piano_share is not None:
             keyboard, notes = self._divide(sizes[2] + sizes[3], piano_share)

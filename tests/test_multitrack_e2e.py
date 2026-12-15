@@ -585,6 +585,27 @@ def test_a_work_curated_by_an_older_version_opens_in_the_multitrack_and_every_pa
     assert not view.is_part_open() and lanes.top_bar.isVisible()
 
 
+def test_a_work_made_by_an_older_version_posts_a_single_notice_with_reprocess(qtbot, window, band_work):
+    """The outputs of an older format are outdated steps, not errors: the only notice is the one that offers Reprocess,
+    in English with its plural ("2 steps"), and no message about the outdated files is posted besides it."""
+    install_language("en")
+    paths = WorkPaths(band_work)
+    paths.curation_file.parent.mkdir(parents=True, exist_ok=True)
+    paths.curation_file.write_text(json.dumps({"version": 1, "heads": []}), encoding="utf-8")
+    paths.steps_dir.mkdir(parents=True, exist_ok=True)
+    for stage in ("separate-stems", "curate-stems"):
+        paths.step_record_file(stage).write_text(json.dumps({"version": 0, "engine": "old"}), encoding="utf-8")
+    view = window.work_view
+    messages, notices = [], []
+    view.message_posted.connect(messages.append)
+    view.notice_posted.connect(lambda text, kind, actions: notices.append((text, kind, [name for name, _ in actions])))
+    open_band_work(qtbot, window, band_work)
+    qtbot.wait(500)
+    outdated = [notice for notice in notices if "older version" in notice[0]]
+    assert len(outdated) == 1 and outdated[0] == ("2 steps made by an older version", "info", ["Reprocess"])
+    assert not [text for text in messages if "older version" in text]
+
+
 def test_extreme_saved_shares_and_a_huge_mixer_still_leave_the_strip_and_the_way_back(qtbot, window, band_work):
     paths = WorkPaths(band_work)
     paths.transcription_dir.mkdir(parents=True, exist_ok=True)
