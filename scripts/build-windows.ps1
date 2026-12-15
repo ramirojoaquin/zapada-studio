@@ -115,18 +115,31 @@ Remove-Item -Recurse -Force $Languages -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $Languages | Out-Null
 $Cultures = Get-Content "$Repository\packaging\windows\cultures.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $ProductCode = [guid]::NewGuid().ToString().ToUpper()
-function Build-Msi([string]$Culture, [int]$Lcid, [string]$Compression, [string]$Output) {
+# Every build uses the same compression and the same cabinet cache, so the 8,109 files are compressed into a cabinet
+# once (the en-US build) and the other cultures copy it instead of writing another 1.1 GB each. The intermediate folder of
+# each build is removed afterwards, and the free disk space is logged so a failure shows its trend.
+$CabinetCache = Join-Path $Work "cabinet-cache"
+function Write-FreeSpace([string]$Label) {
+    $free = [math]::Round((Get-PSDrive -Name ($Work.Substring(0, 1))).Free / 1GB, 1)
+    "Free disk space $Label: $free GB"
+}
+function Build-Msi([string]$Culture, [int]$Lcid, [string]$Output) {
+    $intermediate = Join-Path $Work "wix-intermediate-$Culture"
+    Write-FreeSpace "before $Culture"
     wix build -acceptEula wix7 -ext WixToolset.UI.wixext -arch x64 -culture $Culture -loc "$Repository\packaging\windows\loc\zapada.$Culture.wxl" `
-        -d "BundleDir=$Bundle" -d "Version=$Version" -d "ProductCode={$ProductCode}" -d "ZapadaLanguage=$Lcid" -d "CompressionLevel=$Compression" `
-        -o $Output "$Repository\packaging\windows\zapada.wxs" $AppFiles
-    if ($LASTEXITCODE) { throw "wix build failed for $Culture" }
+        -d "BundleDir=$Bundle" -d "Version=$Version" -d "ProductCode={$ProductCode}" -d "ZapadaLanguage=$Lcid" `
+        -cc $CabinetCache -intermediatefolder $intermediate -o $Output "$Repository\packaging\windows\zapada.wxs" $AppFiles
+    $exitCode = $LASTEXITCODE
+    Remove-Item -Recurse -Force $intermediate -ErrorAction SilentlyContinue
+    Write-FreeSpace "after $Culture"
+    if ($exitCode) { throw "wix build failed for $Culture" }
 }
 $Base = $Cultures | Where-Object { $_.culture -eq "en-US" }
-Build-Msi $Base.culture $Base.lcid "high" $Msi
+Build-Msi $Base.culture $Base.lcid $Msi
 foreach ($entry in $Cultures | Where-Object { $_.culture -ne "en-US" }) {
-    # The throwaway build is only compared with the package (tables, not the cabinet), so it is not compressed.
+    # The throwaway build is only compared with the package (tables, not the cabinet), and removed afterwards.
     $Localized = Join-Path $Languages "$($entry.culture).msi"
-    Build-Msi $entry.culture $entry.lcid "none" $Localized
+    Build-Msi $entry.culture $entry.lcid $Localized
     wix msi transform -acceptEula wix7 -t language $Msi $Localized -out (Join-Path $Languages "$($entry.culture).mst")
     if ($LASTEXITCODE) { throw "wix msi transform failed for $($entry.culture)" }
     Remove-Item $Localized
