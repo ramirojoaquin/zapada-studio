@@ -39,6 +39,7 @@ from zapada.score.harmony import find_key
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works.multitrack import ChordSpan
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
+from zapada.works.step_versions import plan_reprocess_sections
 from zapada.works.view_state import (
     MAX_PART_SHARE,
     PART_SHARE_TOP_ROW,
@@ -588,7 +589,8 @@ def test_a_work_curated_by_an_older_version_opens_in_the_multitrack_and_every_pa
 
 def test_a_work_made_by_an_older_version_posts_a_single_notice_with_reprocess(qtbot, window, band_work):
     """The outputs of an older format are outdated steps, not errors: the only notice is the one that offers Reprocess,
-    in English with its plural ("2 steps"), and no message about the outdated files is posted besides it."""
+    in English with its plural, and no message about the outdated files is posted besides it. The notice counts the
+    steps the Reprocess dialog checks: the 2 made by an older version and the ones the work never had."""
     install_language("en")
     paths = WorkPaths(band_work)
     paths.curation_file.parent.mkdir(parents=True, exist_ok=True)
@@ -603,7 +605,9 @@ def test_a_work_made_by_an_older_version_posts_a_single_notice_with_reprocess(qt
     open_band_work(qtbot, window, band_work)
     qtbot.wait(500)
     outdated = [notice for notice in notices if "older version" in notice[0]]
-    assert len(outdated) == 1 and outdated[0] == ("2 steps made by an older version", "info", ["Reprocess"])
+    required = plan_reprocess_sections(paths, view.work_kind, set()).required
+    assert {"separate-stems", "curate-stems"} <= set(required) and len(required) > 2
+    assert outdated == [(f"{len(required)} steps made by an older version or missing", "info", ["Reprocess"])]
     assert not [text for text in messages if "older version" in text]
 
 

@@ -122,12 +122,15 @@ def test_do_queues_a_missing_step(opened, qtbot):
 
 
 @needs_ffmpeg
-def test_a_work_with_current_steps_posts_no_notice(opened, qtbot):
+def test_a_work_with_current_records_says_only_that_steps_are_missing(opened, qtbot):
+    """Nothing was made by an older version, so the notice counts only the steps whose outputs are missing."""
     view, _queue, _requests, notices, root = opened
     for stage in STEP_VERSIONS:
         record(root, stage)
     open_and_show(view, qtbot, root)
-    assert notices == []
+    required = step_versions.plan_reprocess_sections(WorkPaths(root), view.work_kind, set()).required
+    assert required and len(notices) == 1
+    assert notices[0][:2] == (f"{len(required)} steps out of date or missing", "info")
 
 
 def click_center(widget) -> None:
@@ -147,8 +150,10 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
     outdated = [report.stage for report in step_versions.report_steps(WorkPaths(root), view.work_kind)
                 if report.is_outdated_by_version]
     assert len(outdated) > 1 and "transcribe-tracks" in outdated
+    required = step_versions.plan_reprocess_sections(WorkPaths(root), view.work_kind, set()).required
+    assert set(outdated) < set(required)
     text, kind, actions = notices[-1]
-    assert kind == "info" and text == f"{len(outdated)} steps made by an older version"
+    assert kind == "info" and text == f"{len(required)} steps made by an older version or missing"
 
     window = QWidget()
     qtbot.addWidget(window)
@@ -167,6 +172,7 @@ def test_the_reprocess_notice_queues_the_steps_the_user_keeps(opened, qtbot, mon
         seen["stages"] = list(dialog.checks)
         seen["all_checked"] = all(check.isChecked() for check in dialog.checks.values())
         seen["lines"] = [label.text() for label in dialog.findChildren(QLabel)]
+        qtbot.waitUntil(dialog.accept_button.isEnabled, timeout=5000)
         click_check(dialog.checks[closure[-1]])
         assert dialog.chosen_stages() == closure[:-1]
         click_center(dialog.accept_button)
@@ -219,7 +225,8 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
     assert "by an older version of the app" in view.actions_panel.steps_section.rows[
         "transcribe-tracks"].status_label.text()
     text, kind, actions = notices[-1]
-    assert kind == "info" and text == "1 step made by an older version"
+    required = step_versions.plan_reprocess_sections(paths, view.work_kind, set()).required
+    assert kind == "info" and text == f"{len(required)} steps made by an older version or missing"
 
     window = QWidget()
     qtbot.addWidget(window)
@@ -231,6 +238,7 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
         dialog.show()
         # The old notes, and what the work never had (the analysis of the audio) or depends on them.
         assert "transcribe-tracks" in dialog.checks and "analyze" in dialog.checks
+        qtbot.waitUntil(dialog.accept_button.isEnabled, timeout=5000)
         click_center(dialog.accept_button)
         return dialog.result()
 
@@ -245,7 +253,8 @@ def test_a_work_with_old_outputs_offers_to_reprocess_and_reprocessing_fixes_it(o
     record(root, "transcribe-tracks")
     notices.clear()
     open_and_show(view, qtbot, root)
-    assert notices == []
+    # Nothing is outdated any more; the steps the work never had are still offered.
+    assert [text for text, _kind, _actions in notices if "older version" in text] == []
     assert view.actions_panel.steps_section.rows["transcribe-tracks"].status_label.text().startswith("Done ")
     assert "piano-stem" in view._note_cache
 
@@ -267,7 +276,9 @@ def test_the_score_is_on_demand_and_its_button_still_makes_it(opened, qtbot):
     # The notice about older versions never offers the score.
     outdated = [report.stage for report in step_versions.outdated_by_version(
         step_versions.report_steps(WorkPaths(root), view.work_kind), set())]
-    assert "score" not in outdated and notices[-1][0] == f"{len(outdated)} steps made by an older version"
+    required = step_versions.plan_reprocess_sections(WorkPaths(root), view.work_kind, set()).required
+    assert "score" not in outdated and "score" not in required
+    assert notices[-1][0] == f"{len(required)} steps made by an older version or missing"
     QTest.mouseClick(row.button, Qt.MouseButton.LeftButton)
     assert requests[-1].stages == ("score",)
     assert [job.stage for job in requests[-1].enqueue()] == ["score"]
