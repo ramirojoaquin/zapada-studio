@@ -258,8 +258,9 @@ def test_the_notices_do_not_cover_optimize_the_transport_or_the_jobs(qtbot, wind
         window.toasts.show_message(f"Notice {index}", "error", "View", lambda: actions.append("view"))
     settle(qtbot)
     host = window_rect(window, window.toasts)
-    # With a part open the notices go on the work area: the strip of lanes and the stage.
-    assert window_rect(window, view.stage).united(window_rect(window, view.multitrack.view)).contains(host)
+    # With a part open the notices go on the center: the video panel, the strip of lanes and the stage.
+    center = window_rect(window, view.stage.video_frame).united(window_rect(window, view.multitrack.view))
+    assert center.united(window_rect(window, view.stage)).contains(host)
     for widget in (panel.optimize_button, panel.optimize_status, view.sidebar, view.transport, window.jobs_dock):
         if widget.isVisible():
             assert not host.intersects(window_rect(window, widget)), type(widget).__name__
@@ -267,9 +268,10 @@ def test_the_notices_do_not_cover_optimize_the_transport_or_the_jobs(qtbot, wind
 
     window.jobs_dock.hide()
     click(view.sidebar.close_button)
-    # With the sidebar closed (the rail of icons stays) the notices follow the stage up to the edge.
+    # With the sidebar closed (the rail of icons stays) the notices follow the video panel and the stage up to the edge.
     qtbot.waitUntil(lambda: window_rect(window, window.toasts).right() > window.width() - 100, timeout=3000)
-    assert window_rect(window, view.stage).contains(window_rect(window, window.toasts))
+    center = window_rect(window, view.stage.video_frame).united(window_rect(window, view.stage))
+    assert center.contains(window_rect(window, window.toasts))
 
     window.set_fullscreen(True)
     qtbot.waitUntil(lambda: view.is_fullscreen, timeout=3000)

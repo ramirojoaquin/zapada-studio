@@ -1,8 +1,9 @@
-"""Center of the work view: the stage. The video on top; below, up to 2 viewers (piano, staff, roll or tablature),
-each with its bar. The piano viewer has the keyboard and the notes, which reorder by the notes view (scroll:
-keyboard and notes; falling: falling notes and keyboard) and are shown or hidden separately. In full screen the
-transport and, as chosen, a keyboard over the keys of the video or a separate floating keyboard go over the video. With
-the mouse over the video a full screen button appears in the corner."""
+"""Center of the work view: the stage, up to 2 viewers (piano, staff, roll or tablature), each with its bar, and the
+video panel that the work view docks above the multitrack and the stage (`video_splitter`). The piano viewer has the
+keyboard and the notes, which reorder by the notes view (scroll: keyboard and notes; falling: falling notes and
+keyboard) and are shown or hidden separately. In full screen the transport and, as chosen, the viewers, a keyboard over
+the keys of the video or a separate floating keyboard go over the video. With the mouse over the video a full screen
+button appears in the corner."""
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -237,17 +238,18 @@ class Stage(QWidget):
         for viewer in VIEWERS:
             self.viewer_splitter.addWidget(self.panes[viewer])
         self.viewer_splitter.splitterMoved.connect(lambda _position, _index: self.split_moved.emit())
-        self.splitter = ThemedSplitter(Qt.Orientation.Vertical)
-        self.splitter.addWidget(self.video_frame)
-        self.splitter.addWidget(self.viewer_splitter)
+        # The video panel: the video on top and, below it, what the work view adds (the multitrack and the stage).
+        # The video share of this splitter is the one the work remembers (`part_shares["video"]`).
+        self.video_splitter = ThemedSplitter(Qt.Orientation.Vertical)
+        self.video_splitter.addWidget(self.video_frame)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addWidget(self.restore_buttons["video"])
-        layout.addWidget(self.splitter, 1)
+        layout.addWidget(self.viewer_splitter, 1)
         layout.addWidget(self.viewer_restore_button)
         self.is_video_collapsed = False
         self.is_awaiting_render_context = False
+        self.is_viewer_overlay = False
         self.roll_mode = DEFAULT_ROLL_MODE
         self.visible_parts = {part: DEFAULT_PARTS_VISIBLE[part] for part in STAGE_PARTS}
         self.slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
@@ -256,8 +258,8 @@ class Stage(QWidget):
         self.frame_size = DEFAULT_FRAME_SIZE
         self.video_frame.resized.connect(self.update_video_rect)
         self.part_shares: dict[str, float] = {}
-        self.splitter.splitterMoved.connect(self._on_video_split_moved)
-        self.splitter.handle_reset_requested.connect(self._reset_video_split)
+        self.video_splitter.splitterMoved.connect(self._on_video_split_moved)
+        self.video_splitter.handle_reset_requested.connect(self._reset_video_split)
         self.piano_splitter.splitterMoved.connect(self._on_piano_split_moved)
         self.piano_splitter.handle_reset_requested.connect(self._reset_piano_split)
         self.viewer_splitter.handle_reset_requested.connect(self._reset_viewer_split)
@@ -360,8 +362,9 @@ class Stage(QWidget):
         return tuple(slot.viewer for slot in self.slots)
 
     def is_viewer_shown(self, viewer: str) -> bool:
-        """The viewer is on the stage and shows (in full screen only the video, and the keyboard if it goes below)."""
-        if self.is_fullscreen:
+        """The viewer is on the stage and shows (in full screen with the viewers over the video, those of the slots;
+        without them, only the keyboard if it goes below)."""
+        if self.is_fullscreen and not self.is_viewer_overlay:
             return viewer == PIANO_VIEWER and self.fullscreen_keyboard == KEYBOARD_BELOW
         return viewer in self.shown_viewers()
 
@@ -391,14 +394,14 @@ class Stage(QWidget):
     # Heights: video and viewers, and inside the piano the keyboard and the notes.
 
     def sizes_to_save(self, saved: list[int]) -> list[int]:
-        """[video, viewers, first and second part of the piano in the order of the mode]: the ones shown now and, for
-        the hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
+        """[video, work area below it, first and second part of the piano in the order of the mode]: the ones shown now
+        and, for the hidden ones, the saved ones (or the defaults), so they get their height back when shown again."""
         sizes = list(saved) if len(saved) == STAGE_SIZE_COUNT else list(DEFAULT_SIZES[self.roll_mode])
-        video_size, viewers_size = self.splitter.sizes()
+        video_size, area_size = self._video_split_sizes()
         if self.is_part_shown("video") and video_size > 0:
             sizes[0] = video_size
-        if self.slots and viewers_size > 0:
-            sizes[1] = viewers_size
+        if area_size > 0:
+            sizes[1] = area_size
         for position, (name,
                        size) in enumerate(zip(PIANO_PART_ORDER[self.roll_mode], self.piano_splitter.sizes(),
                                               strict=False)):
@@ -423,7 +426,7 @@ class Stage(QWidget):
         if piano_share is not None:
             keyboard, notes = self._divide(sizes[2] + sizes[3], piano_share)
             sizes[2:] = [keyboard, notes] if PIANO_PART_ORDER[self.roll_mode][0] == "keyboard" else [notes, keyboard]
-        self.splitter.setSizes(sizes[:2])
+        self.video_splitter.setSizes(sizes[:2])
         self.piano_splitter.setSizes(sizes[2:])
 
     @staticmethod
@@ -469,10 +472,16 @@ class Stage(QWidget):
                 self.part_shares[keys[spot]] = share
         self.layout_changed.emit()
 
+    def _video_split_sizes(self) -> tuple[int, int]:
+        """Heights of the video and of the work area below it (0 for the area while the work view has not docked
+        it)."""
+        sizes = self.video_splitter.sizes()
+        return sizes[0], sum(sizes[1:])
+
     def _on_video_split_moved(self) -> None:
-        video_size, viewers_size = self.splitter.sizes()
-        if self.is_part_shown("video") and self.slots and video_size > 0 and viewers_size > 0:
-            self.part_shares[PART_SHARE_VIDEO] = video_size / (video_size + viewers_size)
+        video_size, area_size = self._video_split_sizes()
+        if self.is_part_shown("video") and video_size > 0 and area_size > 0:
+            self.part_shares[PART_SHARE_VIDEO] = video_size / (video_size + area_size)
         self.update_video_rect()
         self.layout_changed.emit()
 
@@ -484,10 +493,12 @@ class Stage(QWidget):
         self.layout_changed.emit()
 
     def _reset_video_split(self, _index: int) -> None:
-        """Double click on the handle under the video: back to the default proportion of the video and the viewers."""
+        """Double click on the handle under the video: back to the default proportion of the video and the work
+        area."""
         self.part_shares.pop(PART_SHARE_VIDEO, None)
         video, viewers = DEFAULT_SIZES[self.roll_mode][:2]
-        self.splitter.reset_sizes((video / (video + viewers), viewers / (video + viewers)), SPLIT_REFERENCE_HEIGHT)
+        self.video_splitter.reset_sizes((video / (video + viewers), viewers / (video + viewers)),
+                                        SPLIT_REFERENCE_HEIGHT)
         self.update_video_rect()
         self.layout_changed.emit()
 
@@ -514,14 +525,29 @@ class Stage(QWidget):
         self._apply_visibility()
         self.parts_changed.emit()
 
-    def set_fullscreen(self, is_fullscreen: bool, keyboard_placement: str) -> None:
+    def set_fullscreen(self, is_fullscreen: bool, keyboard_placement: str, is_viewer_overlay: bool = False) -> None:
+        """Full screen shows the video; with `is_viewer_overlay` the viewers of the slots go over it (without their
+        bars), otherwise only the keyboard if it goes below."""
         self.is_fullscreen = is_fullscreen
         self.fullscreen_keyboard = keyboard_placement
+        self.is_viewer_overlay = is_fullscreen and is_viewer_overlay
         self._apply_visibility()
 
+    def draws_keyboard(self) -> bool:
+        """A viewer of the slots draws a keyboard of its own: the roll (its column of keys) or the piano with its
+        keyboard or, in scroll mode, with its roll."""
+        viewers = self.shown_viewers()
+        if ROLL_VIEWER in viewers:
+            return True
+        return PIANO_VIEWER in viewers and (
+            self.visible_parts["keyboard"] or (self.roll_mode == "scroll" and self.visible_parts["roll"]))
+
+    def has_shown_viewer(self) -> bool:
+        return any(self.is_viewer_shown(viewer) for viewer in VIEWERS)
+
     def set_video_collapsed(self, is_collapsed: bool) -> None:
-        """A work without video with a part open in the multitrack does not leave the black video frame above its
-        viewer: the player still carries the audio although the frame is not shown (as with the multitrack alone)."""
+        """A work without video does not show the video panel (out of full screen, where the frame says the work is
+        audio only): the player still carries the audio although the frame is not shown."""
         if is_collapsed != self.is_video_collapsed:
             self.is_video_collapsed = is_collapsed
             self._apply_visibility()
@@ -537,16 +563,14 @@ class Stage(QWidget):
     def _apply_visibility(self) -> None:
         overlay = self.is_fullscreen and self.fullscreen_keyboard == KEYBOARD_OVER_VIDEO
         floating = self.is_fullscreen and self.fullscreen_keyboard == KEYBOARD_FLOATING
-        if not self.is_fullscreen and not self.slots:
-            self.visible_parts["video"] = True
-        self.video_frame.setVisible(self.is_awaiting_render_context
+        self.video_frame.setVisible(self.is_awaiting_render_context or self.is_fullscreen
                                     or (self.is_part_shown("video") and not self.is_video_collapsed))
         for viewer, pane in self.panes.items():
             pane.setVisible(self.is_viewer_shown(viewer))
             pane.bar.setVisible(not self.is_fullscreen)
         for name, widget in self._piano_widgets.items():
             widget.setVisible(self.is_part_shown(name))
-        self.viewer_splitter.setVisible(any(self.is_viewer_shown(viewer) for viewer in VIEWERS))
+        self.viewer_splitter.setVisible(self.has_shown_viewer())
         self._apply_restore_buttons_visibility()
         self.overlay_keyboard.setVisible(overlay)
         self.video_frame.overlay_keyboard = self.overlay_keyboard if overlay else None
@@ -558,18 +582,20 @@ class Stage(QWidget):
 
     def _apply_restore_buttons_visibility(self) -> None:
         """The show-again strips: only out of full screen and only for what was closed (the video of a work without
-        video is not offered; without any viewer, the strip opens the Viewer menu)."""
+        video is not offered; without any viewer, the strip opens the Viewer menu). The video strip goes above the
+        video panel, where the work view places it."""
         can_restore = not self.is_fullscreen
         self.restore_buttons["video"].setVisible(
-            can_restore and not self.visible_parts["video"] and not self.is_video_collapsed and bool(self.slots))
+            can_restore and not self.visible_parts["video"] and not self.is_video_collapsed)
         self.viewer_restore_button.setVisible(can_restore and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
-        """In full screen the video shows and, if it goes below, the keyboard; the notes hide. The keyboard and the
-        notes show only with the piano viewer on the stage."""
+        """In full screen the video shows and, if it goes below, the keyboard; the notes hide (with the viewers over
+        the video, the parts of the piano show as out of full screen). The keyboard and the notes show only with the
+        piano viewer on the stage."""
         if part == "video":
             return self.is_fullscreen or self.visible_parts["video"]
-        if self.is_fullscreen:
+        if self.is_fullscreen and not self.is_viewer_overlay:
             return part == "keyboard" and self.fullscreen_keyboard == KEYBOARD_BELOW
         return PIANO_VIEWER in self.shown_viewers() and self.visible_parts[part]
 

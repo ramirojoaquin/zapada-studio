@@ -74,16 +74,16 @@ def test_the_handle_under_the_video_moves_it_and_a_double_click_resets_it(qtbot,
     root, _view, stage = open_tall_stage(qtbot, window, tmp_path)
     stage.set_video_collapsed(False)
     QApplication.processEvents()
-    video, _viewers = stage.splitter.sizes()
-    assert video > 0 and stage.splitter.handle(1).cursor().shape() == Qt.CursorShape.SplitVCursor
-    drag(stage.splitter.handle(1), QPoint(0, 70))
-    moved_video, moved_viewers = stage.splitter.sizes()
+    video, _viewers = stage.video_splitter.sizes()
+    assert video > 0 and stage.video_splitter.handle(1).cursor().shape() == Qt.CursorShape.SplitVCursor
+    drag(stage.video_splitter.handle(1), QPoint(0, 70))
+    moved_video, moved_viewers = stage.video_splitter.sizes()
     assert moved_video > video + 40
     share = saved_shares(qtbot, root, "video")["video"]
     assert share == pytest.approx(moved_video / (moved_video + moved_viewers), abs=0.005)
-    double_click(stage.splitter.handle(1))
+    double_click(stage.video_splitter.handle(1))
     default_video, default_viewers = DEFAULT_SIZES["scroll"][:2]
-    reset_video, reset_viewers = stage.splitter.sizes()
+    reset_video, reset_viewers = stage.video_splitter.sizes()
     assert reset_video / (reset_video + reset_viewers) == pytest.approx(
         default_video / (default_video + default_viewers), abs=0.01)
     assert "video" not in saved_shares(qtbot, root, "video", is_present=False)

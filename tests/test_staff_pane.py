@@ -181,7 +181,7 @@ def test_splitter_sizes_persist_per_roll_mode_and_survive_hiding(qtbot, window, 
     open_work(qtbot, window, make_work(tmp_path / "work"))
     work_view, stage = window.work_view, window.work_view.stage
     click_header(window, "score")
-    stage.splitter.setSizes([300, 500])
+    stage.video_splitter.setSizes([300, 500])
     stage.piano_splitter.setSizes([60, 300])
     work_view._save_splitter_sizes()
     saved = work_view.settings.splitter_sizes("scroll")

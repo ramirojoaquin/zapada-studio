@@ -87,6 +87,7 @@ QToolTip {{
 #HeaderBar {{ background: {bg}; border-bottom: 1px solid {border}; }}
 #TransportBar {{ background: {surface}; border-top: 1px solid {border}; }}
 #TransportBar[overlay="true"] {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 12px; }}
+#FullscreenBar {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 12px; }}
 #VideoCornerButton {{ background: {overlay}; border: 1px solid {border_strong}; border-radius: 10px; }}
 #VideoCornerButton:hover {{ background: {raised}; }}
 #SpeedValue {{ padding: 2px 4px; border-radius: {radius_small}px; }}

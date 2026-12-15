@@ -1,5 +1,5 @@
-"""Layout of the work view: full screen with the floating transport, the sidebar, the docked mixer, the open part on
-its own and the place of the keyboard in full screen."""
+"""Layout of the work view: the video panel, full screen with its floating controls and the viewers over the video,
+the sidebar, the docked mixer, the open part on its own and the place of the keyboard in full screen."""
 from __future__ import annotations
 
 import logging
@@ -12,7 +12,8 @@ from zapada.app.mixer.mixer_dock import DEFAULT_MIXER_HEIGHT
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES, FULLSCREEN_KEYBOARD_LABELS, settings_label
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
-from zapada.app.work.stage import KEYBOARD_HIDDEN
+from zapada.app.work.fullscreen_bar import FullscreenBar, FullscreenControls
+from zapada.app.work.stage import KEYBOARD_FLOATING, KEYBOARD_HIDDEN
 from zapada.works.view_state import StageSlot
 
 if TYPE_CHECKING:
@@ -36,12 +37,24 @@ class WorkLayoutMixin(WorkViewHost):
         # The part the person opened from the multitrack (empty: every part in its lane; every work opens that way).
         # It is kept even while its lanes are not there yet; the part open right now is `stage_slots.open_part_track`.
         self.requested_part_track = ""
+        # In full screen the viewers go over the video (on by default each time); the person can take them off.
+        self.is_viewer_overlay_on = True
+        # The placement of the keyboard before the floating keyboard of the full screen bar, to go back to it.
+        self.keyboard_placement_before_floating = KEYBOARD_HIDDEN
+        # The person asked for the floating keyboard in this full screen: it shows even over a viewer with its own
+        # keyboard, which otherwise starts it off.
+        self.is_floating_keyboard_requested = False
+        self.fullscreen_bar = FullscreenBar()
+        self.fullscreen_controls = FullscreenControls(self.fullscreen_bar, self)
+        self.fullscreen_controls.hide()
         self.overlay_timer = QTimer(self)
         self.overlay_timer.setSingleShot(True)
         self.overlay_timer.setInterval(theme.OVERLAY_HIDE_DELAY_MS)
         self.overlay_timer.timeout.connect(self._hide_overlay)
-        self.overlay_effect = QGraphicsOpacityEffect(self.transport)
+        self.overlay_effect = QGraphicsOpacityEffect(self.fullscreen_controls)
         self.overlay_effect.setOpacity(1.0)
+        self.overlay_effect.setEnabled(False)
+        self.fullscreen_controls.setGraphicsEffect(self.overlay_effect)
         self.overlay_animation = QPropertyAnimation(self.overlay_effect, b"opacity", self)
         self.overlay_animation.setDuration(theme.DURATION_BASE)
         self.overlay_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
@@ -66,6 +79,17 @@ class WorkLayoutMixin(WorkViewHost):
         self.stage.floating_keyboard.close_requested.connect(
             lambda: self.set_keyboard_placement(KEYBOARD_HIDDEN, is_announced=True))
         self.stage.floating_geometry_changed.connect(self._on_floating_geometry_changed)
+        bar = self.fullscreen_bar
+        bar.viewer_overlay_toggled.connect(self.set_viewer_overlay)
+        bar.part_requested.connect(lambda: self._choose_from_fullscreen(self.stage_slots.show_part_menu,
+                                                                        bar.part_button))
+        bar.viewer_requested.connect(lambda: self._choose_from_fullscreen(self.stage_slots.show_viewer_menu,
+                                                                          bar.viewer_button))
+        bar.read_as_requested.connect(lambda: self._choose_from_fullscreen(self.stage_slots.show_read_as_menu,
+                                                                           bar.read_as_button))
+        bar.floating_keyboard_toggled.connect(self._set_floating_keyboard)
+        self.stage_slots.bars_refreshed.connect(self._sync_fullscreen_bar)
+        self.stage.parts_changed.connect(self._sync_fullscreen_bar)
         self.sidebar.collapsed_changed.connect(self._on_sidebar_collapsed)
         self.sidebar.page_changed.connect(self._on_sidebar_page)
         self.mix.availability_changed.connect(self._on_tracks_availability_changed)
@@ -83,14 +107,16 @@ class WorkLayoutMixin(WorkViewHost):
 
     def cycle_keyboard_placement(self) -> None:
         choices = FULLSCREEN_KEYBOARD_CHOICES
-        current = self.settings.fullscreen_keyboard
+        current = self.fullscreen_keyboard_placement()
         self.set_keyboard_placement(choices[(choices.index(current) + 1) % len(choices)], is_announced=True)
 
     def set_keyboard_placement(self, code: str, is_announced: bool = False) -> None:
         """Where the keyboard goes in full screen: hidden, over the keys of the video, floating or below."""
         self.settings.fullscreen_keyboard = code
-        self.stage.set_fullscreen(self.is_fullscreen, code)
+        if is_announced:
+            self.is_floating_keyboard_requested = code == KEYBOARD_FLOATING
         self.transport.set_keyboard_placement(code)
+        self._arrange_fullscreen_stage()
         self.state_changed.emit()
         if is_announced:
             self.message_posted.emit(translate("WorkView", "Fullscreen keyboard: {placement}").format(
@@ -100,53 +126,155 @@ class WorkLayoutMixin(WorkViewHost):
         self.settings.floating_keyboard_geometry = geometry
 
     def set_fullscreen(self, is_fullscreen: bool) -> None:
-        """Full screen: without the sidebar, the transport floats over the video and hides by itself."""
+        """Full screen: the video fills the screen without the sidebar, the multitrack or the mixer. With a viewer open
+        it goes over the video; the bar of full screen and the transport float over it and hide by themselves. The
+        video widget does not move (only its panel changes size), so mpv keeps playing in sync."""
         if is_fullscreen == self.is_fullscreen:
             return
         if not is_fullscreen:
             self._save_splitter_sizes()
         self.is_fullscreen = is_fullscreen
-        self._apply_mixer_layout()
+        self.is_viewer_overlay_on = True
+        self.is_floating_keyboard_requested = False
         frame = self.stage.video_frame
         self.sidebar.setVisible(not is_fullscreen)
         self.overlay_timer.stop()
         self.overlay_animation.stop()
+        self.overlay_effect.setOpacity(1.0)
+        self.overlay_effect.setEnabled(False)
+        controls = self.fullscreen_controls
         if is_fullscreen:
             self.center_layout.removeWidget(self.transport)
-            self.transport.setParent(frame)
             self.transport.set_overlay(True)
-            self.transport.setGraphicsEffect(self.overlay_effect)
-            self.overlay_effect.setEnabled(False)
-            frame.overlay_transport = self.transport
+            controls.set_transport(self.transport)
+            controls.setParent(frame)
+            frame.overlay_transport = controls
+            controls.show()
             self.transport.show()
         else:
             frame.overlay_transport = None
-            self.transport.setGraphicsEffect(None)
-            self.overlay_effect = QGraphicsOpacityEffect(self.transport)
-            self.overlay_animation.setTargetObject(self.overlay_effect)
+            controls.set_transport(None)
+            controls.hide()
+            controls.setParent(self)
             self.transport.set_overlay(False)
             self.center_layout.addWidget(self.transport)
             self.transport.show()
             self.video.unsetCursor()
-        self.stage.set_fullscreen(is_fullscreen, self.settings.fullscreen_keyboard)
+        if self.paths is not None:
+            self._apply_work_layout()
+        else:
+            self._apply_mixer_layout()
+            self._arrange_fullscreen_stage()
         if not is_fullscreen:
             self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         frame.place_overlays()
         self._on_overlay_activity()
         self.state_changed.emit()
 
+    def is_viewer_open(self) -> bool:
+        """A viewer is on the stage right now: with the multitrack, only with a part open."""
+        return bool(self.stage.slots) and (not self.multitrack.is_multitrack() or self.is_part_open())
+
+    def set_viewer_overlay(self, is_on: bool) -> None:
+        """The viewers over the video in full screen. Turning them on without a viewer open opens the part of the top
+        viewer (or, without any viewer, the Viewer menu)."""
+        if not self.is_fullscreen:
+            return
+        self.is_viewer_overlay_on = is_on
+        if is_on and not self.is_viewer_open():
+            self._open_viewer_from_fullscreen()
+        self._arrange_fullscreen_stage()
+        self._on_overlay_activity()
+        self.state_changed.emit()
+
+    def _open_viewer_from_fullscreen(self) -> None:
+        if not self.stage.slots:
+            self.stage_slots.show_viewer_menu(anchor=self.fullscreen_bar.viewer_button)
+            return
+        self._reveal_stage_of_multitrack()
+
+    def _choose_from_fullscreen(self, show_menu, anchor: QWidget) -> None:
+        """Part, Viewer and View as of the full screen bar act on the top viewer, which comes over the video first."""
+        if not self.is_viewer_open() or not self.is_viewer_overlay_on:
+            self.is_viewer_overlay_on = True
+            if self.stage.slots:
+                self._open_viewer_from_fullscreen()
+            self._arrange_fullscreen_stage()
+        self.overlay_timer.stop()
+        show_menu(anchor=anchor)
+
+    def _set_floating_keyboard(self, is_on: bool) -> None:
+        """The floating keyboard of the full screen bar; turning it off goes back to the placement it had before."""
+        current = self.settings.fullscreen_keyboard
+        if is_on:
+            if current != KEYBOARD_FLOATING:
+                self.keyboard_placement_before_floating = current
+            self.set_keyboard_placement(KEYBOARD_FLOATING, is_announced=True)
+        elif current == KEYBOARD_FLOATING:
+            previous = self.keyboard_placement_before_floating
+            self.set_keyboard_placement(previous if previous != KEYBOARD_FLOATING else KEYBOARD_HIDDEN,
+                                        is_announced=True)
+
+    def _arrange_fullscreen_stage(self) -> None:
+        """Where the stage goes: in full screen with a viewer open and the overlay on, over the bottom of the video;
+        otherwise in the work area (in full screen, only if the keyboard goes below)."""
+        frame = self.stage.video_frame
+        is_overlay = self.is_overlay_shown()
+        self.stage.set_fullscreen(self.is_fullscreen, self.fullscreen_keyboard_placement(), is_overlay)
+        if is_overlay and frame.overlay_stage is None:
+            self.work_layout.removeWidget(self.stage)
+            self.stage.setParent(frame)
+            frame.overlay_stage = self.stage
+        elif not is_overlay and frame.overlay_stage is not None:
+            frame.overlay_stage = None
+            self.work_layout.insertWidget(1, self.stage, 1)
+        if self.is_fullscreen:
+            is_below = not is_overlay and self.is_viewer_open() and self.stage.has_shown_viewer()
+            self.stage.setVisible(is_overlay or is_below)
+            self.work_area.setVisible(is_below)
+        self._sync_fullscreen_bar()
+        frame.place_overlays()
+
+    def is_overlay_shown(self) -> bool:
+        return self.is_fullscreen and self.is_viewer_overlay_on and self.is_viewer_open()
+
+    def fullscreen_keyboard_placement(self) -> str:
+        """The placement of the keyboard in full screen: the setting, except that the floating keyboard starts off
+        over a viewer that already draws a keyboard (2 keyboards, one hiding the other) until the person asks for it."""
+        placement = self.settings.fullscreen_keyboard
+        if (placement == KEYBOARD_FLOATING and not self.is_floating_keyboard_requested and self.is_overlay_shown()
+                and self.stage.draws_keyboard()):
+            return KEYBOARD_HIDDEN
+        return placement
+
+    def _sync_fullscreen_bar(self) -> None:
+        slots = self.stage.slots
+        placement = self.fullscreen_keyboard_placement()
+        if self.is_fullscreen and self.stage.fullscreen_keyboard != placement:
+            # Another viewer or piano part over the video: the floating keyboard follows whether it draws a keyboard.
+            self.stage.set_fullscreen(True, placement, self.stage.is_viewer_overlay)
+        self.transport.set_keyboard_placement(placement)
+        read_as_button = self.stage.panes[slots[0].viewer].bar.read_as_button if slots else None
+        self.fullscreen_bar.set_state(
+            self.is_overlay_shown(),
+            read_as_button is not None and not read_as_button.isHidden(),
+            placement == KEYBOARD_FLOATING)
+        if self.is_fullscreen:
+            self.stage.video_frame.place_overlays()
+
     def toast_area(self, window: QWidget) -> QRect:
-        """Where the notices go, in `window` coordinates: the stage and the multitrack (or its strip), which only have
-        the content of the viewers or lanes at the bottom right. The transport and the sidebar stay out (Optimize and
-        its state are at the bottom of the Tracks panel); in full screen, the transport floating over the video."""
+        """Where the notices go, in `window` coordinates: the video panel, the stage and the multitrack (or its
+        strip), which only have the content of the video, the viewers or the lanes at the bottom right. The transport
+        and the sidebar stay out (Optimize and its state are at the bottom of the Tracks panel); in full screen, the
+        transport floating over the video."""
         area = QRect()
-        for widget in (self.multitrack.view, self.stage):
+        for widget in (self.stage.video_frame, self.multitrack.view, self.stage):
             if widget.isVisible():
                 area = area.united(QRect(widget.mapTo(window, QPoint(0, 0)), widget.size()))
         if area.isNull():
             area = QRect(self.stage.mapTo(window, QPoint(0, 0)), self.stage.size())
         if self.is_fullscreen:
-            area.setBottom(self.transport.mapTo(window, QPoint(0, 0)).y() - 1)
+            area.setBottom(self.fullscreen_controls.mapTo(window, QPoint(0, 0)).y() - 1)
         return area
 
     def _on_overlay_activity(self) -> None:
@@ -161,7 +289,7 @@ class WorkLayoutMixin(WorkViewHost):
             return
         self.video.unsetCursor()
         if self.overlay_effect.opacity() < 1.0:
-            self.transport.show()
+            self.fullscreen_controls.show()
             self.overlay_effect.setEnabled(True)
             self.overlay_animation.stop()
             self.overlay_animation.setStartValue(self.overlay_effect.opacity())
@@ -169,7 +297,7 @@ class WorkLayoutMixin(WorkViewHost):
             self.overlay_animation.start()
 
     def _hide_overlay(self) -> None:
-        if not self.is_fullscreen or not self.controller.clock.is_playing or self.transport.underMouse():
+        if not self.is_fullscreen or not self.controller.clock.is_playing or self.fullscreen_controls.underMouse():
             return
         self.video.setCursor(Qt.CursorShape.BlankCursor)
         self.overlay_effect.setEnabled(True)
@@ -183,7 +311,7 @@ class WorkLayoutMixin(WorkViewHost):
         would paint it twice."""
         if self.overlay_animation.endValue() == 0.0:
             if self.is_fullscreen:
-                self.transport.hide()
+                self.fullscreen_controls.hide()
         else:
             self.overlay_effect.setEnabled(False)
 
@@ -229,16 +357,16 @@ class WorkLayoutMixin(WorkViewHost):
             view.setMinimumHeight(0)
             view.setMaximumHeight(QWIDGET_MAX_SIZE)
         self.work_layout.setStretchFactor(view, 0 if is_open else 1)
-        view.setVisible(is_multitrack)
-        is_awaiting_context = self._is_awaiting_render_context()
-        self.stage.setVisible(not is_multitrack or is_open or is_awaiting_context)
-        self.stage.set_awaiting_render_context(is_awaiting_context)
-        self.stage.set_video_collapsed(is_open and not self.has_video)
+        view.setVisible(is_multitrack and not self.is_fullscreen)
+        self.stage.setVisible(not is_multitrack or is_open)
+        self.stage.set_awaiting_render_context(self._is_awaiting_render_context())
+        self.stage.set_video_collapsed(not self.has_video)
         # Only the lanes of a single track take its M, S and volume off its row: a family (Vocals, Other) keeps them
         # in the Tracks panel, where its children fold, besides its own lane.
         self.mix.panel.set_lane_tracks(frozenset(lane.track for lane in section.lanes) if is_multitrack
                                        else frozenset())
         self._apply_mixer_layout()
+        self._arrange_fullscreen_stage()
         self._repaint_visuals()
 
     def is_mixer_shown(self) -> bool:
@@ -250,7 +378,10 @@ class WorkLayoutMixin(WorkViewHost):
         is_shown = self.is_mixer_shown()
         is_maximized = is_shown and self.view_settings.is_mixer_maximized
         dock.setVisible(is_shown)
-        self.work_area.setVisible(not is_maximized)
+        if not self.is_fullscreen:
+            self.work_area.setVisible(not is_maximized)
+        # The maximized mixer takes the place of the video too (unless mpv still waits for its render context).
+        self.stage.video_splitter.setVisible(not is_maximized or self._is_awaiting_render_context())
         dock.set_maximized(self.view_settings.is_mixer_maximized)
         self.multitrack.view.set_mixer_open(self.view_settings.is_mixer_open)
         if is_shown and not is_maximized:

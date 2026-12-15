@@ -1,5 +1,5 @@
-"""The video of the stage and what floats over it: the transport and the keyboard in full screen, the corner button
-and the keyboard strip that aligns with the keys of the video."""
+"""The video panel and what floats over it: in full screen the controls (with the transport), the viewers and the
+keyboard; the corner button and the keyboard strip that aligns with the keys of the video."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, Qt, QTimer, Signal
@@ -12,7 +12,13 @@ from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, PanelCloseButton
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip
-from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard, PanelRect, default_rect, denormalize_rect
+from zapada.app.viewers.piano.floating_keyboard import (
+    FloatingKeyboard,
+    PanelRect,
+    clamp_rect,
+    default_rect,
+    denormalize_rect,
+)
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import KEYBOARD_MODES, VideoRect
@@ -22,6 +28,8 @@ TRANSPORT_OVERLAY_MARGIN = 16
 CORNER_BUTTON_MARGIN = 14
 CORNER_BUTTON_SIZE = 36
 CORNER_FADE_MS = 160
+# In full screen the viewers over the video take this share of its height, at the bottom.
+OVERLAY_STAGE_SHARE = 0.42
 
 
 def overlay_keyboard_band(video: VideoRect) -> tuple[float, float]:
@@ -49,6 +57,7 @@ class VideoFrame(QWidget):
         self.setMouseTracking(True)
         video.installEventFilter(self)
         self.overlay_transport: QWidget | None = None
+        self.overlay_stage: QWidget | None = None
         self.overlay_keyboard: OverlayKeyboard | None = None
         self.floating_keyboard: FloatingKeyboard | None = None
         self.floating_geometry: tuple[float, float, float, float] | None = None
@@ -172,10 +181,18 @@ class VideoFrame(QWidget):
             hint = self.overlay_transport.sizeHint().height()
             margin = TRANSPORT_OVERLAY_MARGIN
             self.overlay_transport.setGeometry(margin, self.height() - hint - margin, self.width() - 2 * margin, hint)
+        bottom = self.height()
         if self.overlay_keyboard is not None and self.keyboard_band is not None:
             top, height = self.keyboard_band
             self.overlay_keyboard.setGeometry(0, int(top), self.width(), int(height))
+            bottom = int(top)
+        if self.overlay_stage is not None:
+            # Above the keyboard over the keys of the video, so both are seen.
+            height = int(self.height() * OVERLAY_STAGE_SHARE)
+            self.overlay_stage.setGeometry(0, max(bottom - height, 0), self.width(), min(height, bottom))
+            self.overlay_stage.raise_()
         if self.floating_keyboard is not None:
+            self.floating_keyboard.area_bottom = self.floating_area_bottom()
             self.floating_keyboard.set_panel_rect(self.floating_rect())
             self.floating_keyboard.raise_()
         if self.overlay_transport is not None:
@@ -192,8 +209,17 @@ class VideoFrame(QWidget):
         keyboard_top = self.keyboard_band[0] if self.keyboard_band is not None else None
         return default_rect(self.width(), self.height(), keyboard_top)
 
+    def floating_area_bottom(self) -> float | None:
+        """With the viewers over the video, the floating keyboard stays above them (it never covers the viewer)."""
+        return float(self.overlay_stage.y()) if self.overlay_stage is not None else None
+
     def floating_rect(self) -> PanelRect:
-        return self.free_floating_rect()
+        bottom = self.floating_area_bottom()
+        if bottom is None:
+            return self.free_floating_rect()
+        if self.floating_geometry is None:
+            return default_rect(self.width(), bottom, bottom)
+        return clamp_rect(denormalize_rect(self.floating_geometry, self.width(), self.height()), self.width(), bottom)
 
 
 class KeyboardStrip(QWidget):

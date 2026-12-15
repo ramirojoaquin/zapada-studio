@@ -443,7 +443,8 @@ def test_a_part_open_leaves_no_black_gap_under_the_compact_lanes(qtbot, window, 
     assert first_viewer_top - lane_bottom_in_work_area(window) <= 1
     work_view.show_all_parts()
     qtbot.waitUntil(lambda: not work_view.is_part_open(), timeout=5000)
-    assert not stage.is_video_collapsed
+    # A work without video has no video panel, with or without a part open.
+    assert stage.is_video_collapsed and not stage.video_frame.isVisible()
 
 
 def test_a_part_open_in_a_work_with_video_keeps_the_video_frame(qtbot, window, band_work):

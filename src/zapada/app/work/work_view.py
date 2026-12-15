@@ -291,12 +291,18 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.work_layout.setSpacing(0)
         self.work_layout.addWidget(self.multitrack.view, 1)
         self.work_layout.addWidget(self.stage, 1)
-        # Below the multitrack (or the stage with an open part) and above the transport goes the mixer.
+        # The video is a panel of its own above the work area (the multitrack, the stage or both), with any of them.
+        self.video_splitter = self.stage.video_splitter
+        self.video_splitter.addWidget(self.work_area)
+        self.video_splitter.setStretchFactor(0, 1)
+        self.video_splitter.setStretchFactor(1, 1)
+        # Below the video and the work area and above the transport goes the mixer.
         self.center_splitter = ThemedSplitter(Qt.Orientation.Vertical)
-        self.center_splitter.addWidget(self.work_area)
+        self.center_splitter.addWidget(self.video_splitter)
         self.center_splitter.addWidget(self.multitrack.dock)
         self.center_splitter.setStretchFactor(0, 1)
         self.center_splitter.setStretchFactor(1, 0)
+        self.center_layout.addWidget(self.stage.restore_buttons["video"])
         self.center_layout.addWidget(self.center_splitter, 1)
         self.center_layout.addWidget(self.transport)
         layout = QHBoxLayout(self)
@@ -384,7 +390,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage.close_requested.connect(self.close_part)
         self.stage.restore_requested.connect(self.show_part)
         self.stage.part_toggle_requested.connect(self.toggle_part)
-        self.stage.splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
+        self.stage.video_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.piano_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.layout_changed.connect(self.split_save_timer.start)
         self.stage.layout_changed.connect(self._save_splitter_sizes)
@@ -843,7 +849,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         statistics_action.blockSignals(False)
         self.statistics_bar.setVisible(view.is_statistics_visible)
         self.set_roll_mode(view.roll_mode, is_saved=False)
-        self.stage.set_fullscreen(self.is_fullscreen, self.settings.fullscreen_keyboard)
+        self.stage.set_fullscreen(self.is_fullscreen, self.fullscreen_keyboard_placement(),
+                                self.stage.is_viewer_overlay)
         self.stage.set_part_shares(view.part_shares)
         self.stage.apply_sizes(self.settings.splitter_sizes(self.stage.roll_mode))
         self.stage.apply_split_sizes(view.split_sizes)
@@ -892,8 +899,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
 
     def _is_awaiting_render_context(self) -> bool:
         """There is media to load and the video has no render context yet. The QRhi widget creates it only when it
-        shows: if the stage hid (the work on the multitrack) before its first frame, mpv would stay without media
-        and the first play would be silent until a part opened. So the stage stays shown until it loads."""
+        shows: if the video panel hid (an audio work, a closed video or the maximized mixer) before its first frame,
+        mpv would stay without media and the first play would be silent. So the panel stays shown until it loads."""
         has_pending_media = self._pending_video is not None or self._pending_silence is not None
         return has_pending_media and not self.video.is_ready_for_playback()
 
@@ -1081,8 +1088,12 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         if part in PIANO_PARTS and PIANO_VIEWER in self.stage.shown_viewers() and self.stage.visible_parts[part] and (
                 not any(self.stage.visible_parts[name] for name in PIANO_PARTS if name != part)):
             return
+        if part == "video" and not self.has_video and self.paths is not None:
+            self.message_posted.emit(self.tr("This work has no video"))
+            return
         self._save_splitter_sizes()
-        self._reveal_stage_of_multitrack()
+        if part != "video":
+            self._reveal_stage_of_multitrack()
         if part in PIANO_PARTS and PIANO_VIEWER not in self.stage.shown_viewers():
             self.stage.set_parts_visible({name: name == part for name in PIANO_PARTS})
             self.stage_slots.show_viewer(PIANO_VIEWER)

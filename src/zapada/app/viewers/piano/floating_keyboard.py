@@ -144,6 +144,8 @@ class FloatingKeyboard(QWidget):
         self._drag_edges = ""
         self._drag_origin = QPointF()
         self._drag_rect: PanelRect | None = None
+        # Lowest point the panel may reach (the top of the viewers over the video), None for the whole parent.
+        self.area_bottom: float | None = None
 
     def panel_rect(self) -> PanelRect:
         return PanelRect(self.x(), self.y(), self.width(), self.height())
@@ -154,6 +156,11 @@ class FloatingKeyboard(QWidget):
     def area_size(self) -> tuple[float, float]:
         parent = self.parentWidget()
         return (float(parent.width()), float(parent.height())) if parent is not None else (1.0, 1.0)
+
+    def drag_area_size(self) -> tuple[float, float]:
+        """Where the panel may go: the parent down to `area_bottom`, so it never covers the viewers over the video."""
+        area_width, area_height = self.area_size()
+        return area_width, area_height if self.area_bottom is None else min(area_height, self.area_bottom)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -201,7 +208,7 @@ class FloatingKeyboard(QWidget):
             self.setCursor(EDGE_CURSORS.get(edges, Qt.CursorShape.OpenHandCursor))
             return
         delta = event.globalPosition() - self._drag_origin
-        area_width, area_height = self.area_size()
+        area_width, area_height = self.drag_area_size()
         start = self._drag_rect
         if self._drag_edges == "move":
             moved = PanelRect(start.x + delta.x(), start.y + delta.y(), start.width, start.height)

@@ -151,6 +151,19 @@ def test_the_transport_compacts_when_a_label_grows_without_a_width_change(qtbot)
     assert transport_bar.time_label.geometry().right() < transport_bar.speed_control.geometry().left()
 
 
+def shown_stage(qtbot, width: int = 1200, height: int = 700):
+    """A stage with its video panel on top, as the work view docks them: the video panel holds the stage below it."""
+    from zapada.app.work.stage import Stage
+    stage_widget = Stage(video_stand_in(), PlaybackClock())
+    panel = stage_widget.video_splitter
+    panel.addWidget(stage_widget)
+    qtbot.addWidget(panel)
+    panel.resize(width, height)
+    panel.show()
+    qtbot.waitExposed(panel)
+    return stage_widget
+
+
 def test_the_floating_keyboard_only_in_separate_full_screen(qtbot):
     from zapada.app.work.stage import Stage
     stage_widget = Stage(video_stand_in(), PlaybackClock())
@@ -166,11 +179,7 @@ def test_the_floating_keyboard_only_in_separate_full_screen(qtbot):
 
 
 def test_the_full_screen_button_appears_on_mouse_over(qtbot):
-    from zapada.app.work.stage import Stage
-    stage_widget = Stage(video_stand_in(), PlaybackClock())
-    qtbot.addWidget(stage_widget)
-    stage_widget.show()
-    qtbot.waitExposed(stage_widget)
+    stage_widget = shown_stage(qtbot)
     frame = stage_widget.video_frame
     frame.show_corner_button()
     assert frame.corner_button.isVisible() and frame.corner_timer.isActive()
@@ -178,12 +187,7 @@ def test_the_full_screen_button_appears_on_mouse_over(qtbot):
 
 
 def test_the_header_of_the_floating_panel_always_in_sight(qtbot):
-    from zapada.app.work.stage import Stage
-    stage_widget = Stage(video_stand_in(), PlaybackClock())
-    qtbot.addWidget(stage_widget)
-    stage_widget.resize(1200, 700)
-    stage_widget.show()
-    qtbot.waitExposed(stage_widget)
+    stage_widget = shown_stage(qtbot)
     stage_widget.set_fullscreen(True, "floating")
     panel = stage_widget.floating_keyboard
     assert not panel.is_hovered
@@ -203,12 +207,7 @@ def test_the_keyboard_control_in_the_bar_has_a_label_and_does_not_compact(qtbot)
 
 
 def _stage_full_screen(qtbot, width=1920, panel_height=1080):
-    from zapada.app.work.stage import Stage
-    stage_widget = Stage(video_stand_in(), PlaybackClock())
-    qtbot.addWidget(stage_widget)
-    stage_widget.resize(width, panel_height)
-    stage_widget.show()
-    qtbot.waitExposed(stage_widget)
+    stage_widget = shown_stage(qtbot, width, panel_height)
     stage_widget.set_fullscreen(True, "floating")
     return stage_widget
 
