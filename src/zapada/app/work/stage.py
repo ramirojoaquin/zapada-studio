@@ -108,7 +108,7 @@ class ViewerPane(QFrame):
         layout.addWidget(self.bar)
         layout.addWidget(body, 1)
         self.part_handle = PartHandle(body) if isinstance(body, PartSplitScene) else None
-        self.empty_notice = EmptyPartNotice(body)
+        self.empty_notice = EmptyPartNotice(self, body)
 
 
 class Stage(QWidget):

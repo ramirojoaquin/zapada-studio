@@ -1380,6 +1380,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `export-encoder-failed` | `encoder` | The video encoder ({encoder}) failed |
 | `export-band-unsuitable` | - | In portrait the viewers go at the top or the bottom of the video |
 | `video-encoder-missing` | `format` | No {format} video encoder works on this computer, neither on the graphics card nor in software |
+| `proxy-skipped` | `detail?` | The playback proxy could not be made (`skip` of the `proxy` step of `fetch`): playing the original video |
 | `export-render-failed` | - | Drawing the video frames failed |
 | `export-write-failed` | `path` | Could not save the video in {path} |
 | `audio-export-nothing` | - | Choose the mix or at least one track to export |

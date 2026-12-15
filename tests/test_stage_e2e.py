@@ -423,3 +423,11 @@ def test_a_long_notice_goes_whole_to_its_own_line_without_widening_the_bar(qtbot
     assert bar.notice_label.geometry().left() > bar.viewer_button.geometry().right()
     bar.set_notice("")
     assert not bar.notice_label.isVisible()
+
+
+def test_the_empty_part_card_is_not_a_pane_of_the_piano_splitter(qtbot, window, tmp_path):
+    """The card is a child of the viewer's pane, so the splitter of the piano keeps one size per part."""
+    open_work(qtbot, window, make_band_work(tmp_path / "band"))
+    stage = window.work_view.stage
+    assert stage.piano_splitter.count() == 2 and len(stage.piano_splitter.sizes()) == 2
+    assert stage.panes["piano"].empty_notice.parentWidget() is stage.panes["piano"]

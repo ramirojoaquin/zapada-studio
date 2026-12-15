@@ -105,12 +105,14 @@ class SelectionBar(QFrame):
 class EmptyPartNotice(QFrame):
     """What a viewer shows over its drawing area while its part has no notes: the reason, a "Transcribe" button and,
     while the job runs, its progress. It is a small card centred in the body of the viewer; the rest of the body keeps
-    taking the mouse."""
+    taking the mouse. It is a child of the pane that holds the body, not of the body: a splitter body (the piano) would
+    take a child widget as one more pane and its sizes would stop matching its parts."""
 
     transcribe_requested = Signal()
 
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, anchor: QWidget) -> None:
         super().__init__(parent)
+        self._anchor = anchor
         self.setObjectName("EmptyPartNotice")
         self.text_label = QLabel()
         self.text_label.setObjectName("EmptyPartText")
@@ -125,11 +127,11 @@ class EmptyPartNotice(QFrame):
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.text_label)
         layout.addWidget(self.transcribe_button, 0, Qt.AlignmentFlag.AlignHCenter)
-        parent.installEventFilter(self)
+        anchor.installEventFilter(self)
         self.hide()
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched is self.parentWidget() and event.type() == QEvent.Type.Resize:
+        if watched is self._anchor and event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
             self._place()
         return super().eventFilter(watched, event)
 
@@ -143,11 +145,11 @@ class EmptyPartNotice(QFrame):
             self.raise_()
 
     def _place(self) -> None:
-        parent = self.parentWidget()
-        width = min(360, max(0, parent.width() - 24))
+        area = self._anchor.geometry()
+        width = min(360, max(0, area.width() - 24))
         self.setFixedWidth(width)
         self.adjustSize()
-        self.move((parent.width() - self.width()) // 2, (parent.height() - self.height()) // 2)
+        self.move(area.x() + (area.width() - self.width()) // 2, area.y() + (area.height() - self.height()) // 2)
 
 
 class SpectrogramNotice(QLabel):
