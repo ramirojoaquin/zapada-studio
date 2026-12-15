@@ -42,7 +42,7 @@ import soundfile
 
 from zapada.errors import CodedError, is_gpu_memory_exception, run_cli
 from zapada.files import file_lock, write_json_atomically
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
 from zapada.runtime import resource_budget
 from zapada.runtime.device import (
     CPU,
@@ -407,6 +407,7 @@ def run_curate(audio: Path, stems_dir: Path) -> int:
     reporter.plan(CURATE_PLAN)
     started = time.perf_counter()
     manifest = read_manifest(stems_dir / "stems.json")
+    reporter.device("measure-stems", CPU_DEVICE)
     with reporter.step("measure-stems"):
         mix_part, stem_features = recuration.measure_mix_stems(audio, stems_dir, manifest)
         write_features(stem_features_file(stems_dir), stem_features)
@@ -414,6 +415,7 @@ def run_curate(audio: Path, stems_dir: Path) -> int:
     classification = None
     if drums is not None:
         download_models(reporter, [drums_kind.EFFICIENTAT_MODEL_ID])
+        reporter.device("classify-drums", CPU_DEVICE)
         with reporter.step("classify-drums"):
             scores = drums_kind.score_drums(stems_dir / drums["file"],
                                             MODEL_DIR / drums_kind.EFFICIENTAT_CHECKPOINT_NAME)

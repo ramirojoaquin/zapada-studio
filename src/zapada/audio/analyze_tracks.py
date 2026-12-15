@@ -29,7 +29,7 @@ from zapada.audio.track_spectrogram import (
     track_spectrogram_status,
 )
 from zapada.errors import CodedError, run_cli
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
 from zapada.runtime.device import cpu_thread_count
 from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 from zapada.works.work import WorkPaths
@@ -84,6 +84,7 @@ def analyze_tracks(paths: WorkPaths, reporter: ProgressReporter, is_forced: bool
         return []
     count = max(1, min(workers or cpu_thread_count(), len(pending)))
     failed: dict[str, str] = {}
+    reporter.device(STEP, CPU_DEVICE)
     with reporter.step(STEP):
         reporter.update(STEP, 0, len(pending), "tracks")
         with ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn")) as pool:

@@ -20,7 +20,7 @@ import soundfile
 
 from zapada.errors import CodedError, run_cli
 from zapada.formats import SPECTROGRAM_VERSION
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
 from zapada.transcription.notes_io import write_text_atomically
 from zapada.works.work import WorkPaths
 
@@ -146,6 +146,7 @@ def analyze_audio(audio_path: Path, output_dir: Path, reporter: ProgressReporter
     duration = len(samples) / ANALYSIS_SAMPLE_RATE
 
     started = time.perf_counter()
+    reporter.device("cqt", CPU_DEVICE)
     with reporter.step("cqt"):
         reporter.update("cqt", 0, count_blocks(len(samples)), "blocks")
         image = compute_cqt_image(samples, duration,

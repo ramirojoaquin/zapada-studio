@@ -4,6 +4,7 @@ import json
 import os
 import time
 from dataclasses import replace
+from datetime import datetime, timedelta
 
 import pytest
 from test_pipeline_state import imported_work, write_file
@@ -144,3 +145,31 @@ def test_an_on_demand_step_is_never_offered_for_reprocessing(tmp_path):
     chords = step_versions.report_step(paths, states["chords"])
     assert not chords.is_on_demand
     assert [report.stage for report in step_versions.outdated_by_version([score, chords], set())] == ["chords"]
+
+
+def test_the_record_keeps_the_devices_its_run_reported(tmp_path):
+    paths = chords_work(tmp_path)
+    started = datetime.now() - timedelta(seconds=10)
+    assert step_versions.record_step_run(paths.root, "chords", 0)
+    assert step_versions.record_step_devices(paths.root, "chords", {"cpu", "gpu", "unknown"}, started)
+    record = step_versions.read_step_record(paths, "chords")
+    assert record.devices == ("cpu", "gpu")
+    assert record.engine == STEP_VERSIONS["chords"].engine
+    assert report_of(paths, "chords").devices == ("cpu", "gpu")
+
+
+def test_a_run_that_did_not_write_the_record_leaves_its_devices_out(tmp_path):
+    paths = chords_work(tmp_path)
+    assert step_versions.record_step_run(paths.root, "chords", 0)
+    later = datetime.now() + timedelta(minutes=5)
+    assert not step_versions.record_step_devices(paths.root, "chords", {"gpu"}, later)
+    assert not step_versions.record_step_devices(paths.root, "chords", set(), datetime.now())
+    assert step_versions.read_step_record(paths, "chords").devices == ()
+
+
+def test_a_record_without_devices_or_date_still_reads(tmp_path):
+    paths = chords_work(tmp_path)
+    write_record(paths, "chords", STEP_VERSIONS["chords"].version, "Chordino")
+    record = step_versions.read_step_record(paths, "chords")
+    assert (record.finished_at, record.devices) == (None, ())
+    assert not step_versions.record_step_devices(paths.root, "chords", {"cpu"}, datetime.now())

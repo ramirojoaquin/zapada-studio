@@ -32,7 +32,7 @@ def main(arguments: list[str] | None = None) -> int:
     reporter.plan(PLAN)
     started = time.perf_counter()
     with reporter.step("track-beats"):
-        beats, downbeats = track_beats(paths.audio_file)
+        beats, downbeats = track_beats(paths.audio_file, lambda device: reporter.device("track-beats", device))
     if len(beats) < 2:
         raise CodedError("beats-not-found")
     with reporter.step("write-beats"):

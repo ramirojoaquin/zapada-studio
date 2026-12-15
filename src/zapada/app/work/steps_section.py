@@ -16,6 +16,7 @@ from zapada.app.tasks.step_labels import (
 from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
 from zapada.app.ui.live_text import on_language_change, translate
+from zapada.progress import CPU_DEVICE, GPU_DEVICE
 from zapada.works.pipeline import OUTDATED_FORMAT, OUTDATED_LYRICS_LANGUAGE, StageStatus
 from zapada.works.step_versions import OUTDATED_STEP_VERSION, StepReport
 
@@ -34,9 +35,7 @@ def status_text(report: StepReport, is_active: bool) -> str:
         return translate(CONTEXT, "On demand") if report.is_on_demand else translate(CONTEXT, "Missing")
     when = format_when(report.produced_at) if report.produced_at else ""
     if report.status == StageStatus.DONE:
-        if report.engine:
-            return translate(CONTEXT, "Done {when} with {engine}").format(when=when, engine=report.engine)
-        return translate(CONTEXT, "Done {when}").format(when=when)
+        return done_text(report, when)
     if report.outdated_reason == OUTDATED_LYRICS_LANGUAGE:
         return translate(CONTEXT, "Outdated: the lyrics language changed")
     if report.outdated_reason == OUTDATED_FORMAT:
@@ -46,6 +45,30 @@ def status_text(report: StepReport, is_active: bool) -> str:
             return translate(CONTEXT, "Outdated: made {when} with {engine}").format(when=when, engine=report.engine)
         return translate(CONTEXT, "Outdated: made {when}").format(when=when)
     return translate(CONTEXT, "Outdated: its input changed after it was made")
+
+
+def done_text(report: StepReport, when: str) -> str:
+    """When a done step was made, with which engine and on which processor (whole sentences, each one translated)."""
+    devices = set(report.devices)
+    if report.engine:
+        if devices == {GPU_DEVICE, CPU_DEVICE}:
+            text = translate(CONTEXT, "Done {when} with {engine} on GPU and CPU")
+        elif devices == {GPU_DEVICE}:
+            text = translate(CONTEXT, "Done {when} with {engine} on GPU")
+        elif devices == {CPU_DEVICE}:
+            text = translate(CONTEXT, "Done {when} with {engine} on CPU")
+        else:
+            text = translate(CONTEXT, "Done {when} with {engine}")
+        return text.format(when=when, engine=report.engine)
+    if devices == {GPU_DEVICE, CPU_DEVICE}:
+        text = translate(CONTEXT, "Done {when} on GPU and CPU")
+    elif devices == {GPU_DEVICE}:
+        text = translate(CONTEXT, "Done {when} on GPU")
+    elif devices == {CPU_DEVICE}:
+        text = translate(CONTEXT, "Done {when} on CPU")
+    else:
+        text = translate(CONTEXT, "Done {when}")
+    return text.format(when=when)
 
 
 def status_icon(report: StepReport, is_active: bool) -> tuple[str, object]:

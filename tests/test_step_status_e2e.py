@@ -8,17 +8,19 @@ from datetime import datetime
 
 import pytest
 from curated_work import write_stem_curation
+from job_queue_double import end_job, idle_queue, job_process
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QDialogButtonBox, QLabel, QScrollArea, QWidget
 from test_work_actions_e2e import NOTES, make_piano_work
 
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobQueue
+from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.app.tasks.step_labels import STAGE_DESCRIPTIONS, STEP_IMPROVEMENTS
 from zapada.app.ui import theme
 from zapada.app.ui.toasts import ToastHost
 from zapada.app.work.reprocess_dialog import ReprocessDialog
+from zapada.progress import PREFIX
 from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.transcription.notes_io import write_notes_file
 from zapada.works import pipeline, step_versions
@@ -294,3 +296,32 @@ def test_other_left_on_demand_is_offered_and_its_button_brings_its_notes_along(o
     assert "transcribe-tracks" in requests[-1].follow_up_stages and "chords" in requests[-1].follow_up_stages
     assert [job.stage for job in requests[-1].enqueue()] == ["separate-others"]
 
+
+@needs_ffmpeg
+def test_the_work_panel_says_where_each_step_ran(qtbot, tmp_path):
+    """The device a step's engine reports reaches its record when the job ends, and the Work panel shows it."""
+    from zapada.app.work.work_view import WorkView
+
+    settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
+    queue = idle_queue()
+    view = WorkView(queue, settings)
+    qtbot.addWidget(view)
+    view.resize(1280, 800)
+    view.show()
+    requests = []
+    view.task_requested.connect(requests.append)
+    root = make_piano_work(tmp_path / "work")
+    record(root, "transcribe-tracks")
+    open_and_show(view, qtbot, root)
+    QTest.mouseClick(view.actions_panel.steps_section.rows["transcribe-tracks"].button, Qt.MouseButton.LeftButton)
+    job = requests[0].enqueue()[0]
+    qtbot.waitUntil(lambda: job.status == JobStatus.RUNNING, timeout=5000)
+    process = job_process(queue, job)
+    process.print_text(f'{PREFIX}{{"event": "device", "step": "piano:transcribe", "device": "gpu"}}\n')
+    record(root, "transcribe-tracks")
+    end_job(queue, job)
+    qtbot.waitUntil(lambda: job.status == JobStatus.DONE, timeout=5000)
+    assert step_versions.read_step_record(WorkPaths(root), "transcribe-tracks").devices == ("gpu",)
+    label = view.actions_panel.steps_section.rows["transcribe-tracks"].status_label
+    qtbot.waitUntil(lambda: label.text().endswith(" on GPU"), timeout=5000)
+    view.shutdown()

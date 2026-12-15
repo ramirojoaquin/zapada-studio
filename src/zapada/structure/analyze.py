@@ -16,7 +16,7 @@ import numpy as np
 
 from zapada.chords.document import chord_spans_on_moments, read_chords_file
 from zapada.errors import CodedError, run_cli
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
 from zapada.structure.document import (
     REPLACE_EDITED_ARGUMENT,
     Section,
@@ -82,6 +82,7 @@ def analyze_structure(paths: WorkPaths, reporter: ProgressReporter) -> Structure
             samples, duration = read_audio(paths.audio_file)
         except (OSError, RuntimeError, ValueError) as error:
             raise CodedError("structure-failed", f"could not read {paths.audio_file.name}: {error}") from error
+    reporter.device("features", CPU_DEVICE)
     with reporter.step("features"):
         bars = compute_bar_features(samples, duration, read_measure_times(paths.score_dir))
     if bars.bar_count < 2:

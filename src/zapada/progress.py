@@ -29,7 +29,8 @@ logger = logging.getLogger(__name__)
 
 PREFIX = "@@zapada-progress "
 EVENTS = ("plan", "start", "progress", "done", "skip", "fail", "error", "ready", "device", "subject")
-DEVICES = ("gpu", "cpu")
+GPU_DEVICE, CPU_DEVICE = "gpu", "cpu"
+DEVICES = (GPU_DEVICE, CPU_DEVICE)
 # What a `subject` event names: tracks (stems.json ids), heads of the curation (mega_model ids) or the instrument being
 # transcribed (track_notes id), along with the engine that reads it, or the files a download step has in flight
 # (`downloads`: wheel file names or `kind:name` of the first start items).

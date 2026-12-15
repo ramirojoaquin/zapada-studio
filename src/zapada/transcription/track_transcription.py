@@ -40,7 +40,7 @@ from pathlib import Path
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
-from zapada.progress import PlannedStep, ProgressReporter, parse_line
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engine_environment, engines
 from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
@@ -289,6 +289,7 @@ def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: Progress
         for piece in pieces:
             loaded[piece] = drum_hits.read_mono(stem_files[piece])
             reporter.update("read-audio", len(loaded), len(pieces), "tracks")
+    reporter.device("detect-hits", CPU_DEVICE)
     with reporter.step("detect-hits"):
         results = drum_hits.detect_kit_hits(
             loaded, lambda done, total: reporter.update("detect-hits", done, total, "tracks"))

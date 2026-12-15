@@ -1,6 +1,7 @@
 """Chords from the audio: the NNLS chromagram, Chordino, the chords.json document and its passage to the app grid."""
 from __future__ import annotations
 
+import io
 import json
 
 import numpy as np
@@ -20,7 +21,7 @@ from zapada.chords.document import (
     write_chords_file,
 )
 from zapada.errors import CodedError
-from zapada.progress import ProgressReporter
+from zapada.progress import ProgressReporter, parse_line
 from zapada.score.harmony import find_key
 from zapada.works.multitrack import ChordSpan
 
@@ -96,8 +97,11 @@ def test_the_analysis_of_a_wave_file_writes_a_document_the_app_can_read(tmp_path
     import soundfile
     audio_file = tmp_path / "audio.wav"
     soundfile.write(audio_file, chord_audio([C_MAJOR, G_SEVENTH, C_MAJOR]), SAMPLE_RATE)
-    document = analyze_chords(audio_file, ProgressReporter())
+    stream = io.StringIO()
+    document = analyze_chords(audio_file, ProgressReporter(stream))
     assert [segment.symbol for segment in document.chords] == ["C", "G7", "C"]
+    events = [parse_line(line) for line in stream.getvalue().splitlines()]
+    assert {"event": "device", "step": "chroma", "device": "cpu"} in events
     chords_file = tmp_path / "chords.json"
     write_chords_file(chords_file, document)
     read_back = read_chords_file(chords_file)

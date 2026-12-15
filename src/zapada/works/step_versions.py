@@ -12,10 +12,11 @@ import json
 import logging
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from zapada.files import write_json_atomically
+from zapada.progress import DEVICES
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import StageState, StageStatus
@@ -40,6 +41,8 @@ LOGGER = logging.getLogger(__name__)
 
 RECORD_VERSION_KEY = "version"
 RECORD_ENGINE_KEY = "engine"
+RECORD_FINISHED_KEY = "finished_at"
+RECORD_DEVICES_KEY = "devices"
 # Why a done step is outdated besides what `pipeline` already says: its output was made by an older version of the step
 # (or by one that left no record).
 OUTDATED_STEP_VERSION = "step-version-changed"
@@ -83,6 +86,10 @@ STEP_VERSIONS: dict[str, StepVersion] = {
 class StepRecord:
     version: int
     engine: str
+    finished_at: datetime | None = None
+    # The processors the run used (values of zapada.progress.DEVICES), as its engines reported them; empty when the
+    # record is older than the field or no engine reported one.
+    devices: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -97,6 +104,7 @@ class StepReport:
     outdated_reason: str
     improvement: str
     is_on_demand: bool = False
+    devices: tuple[str, ...] = ()
 
     @property
     def is_outdated_by_version(self) -> bool:
@@ -112,7 +120,10 @@ def read_step_record(paths: WorkPaths, stage: str) -> StepRecord | None:
     path = paths.step_record_file(stage)
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
-        return StepRecord(int(document[RECORD_VERSION_KEY]), str(document.get(RECORD_ENGINE_KEY, "")))
+        finished = document.get(RECORD_FINISHED_KEY)
+        devices = tuple(str(device) for device in document.get(RECORD_DEVICES_KEY, ()) if device in DEVICES)
+        return StepRecord(int(document[RECORD_VERSION_KEY]), str(document.get(RECORD_ENGINE_KEY, "")),
+                          datetime.fromisoformat(finished) if isinstance(finished, str) else None, devices)
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -146,9 +157,32 @@ def record_step_run(root: Path, stage: str, started_at: float) -> bool:
     try:
         write_json_atomically(paths.step_record_file(stage), {
             RECORD_VERSION_KEY: current.version, RECORD_ENGINE_KEY: current.engine,
-            "finished_at": datetime.fromtimestamp(time.time()).isoformat(timespec="seconds")})
+            RECORD_FINISHED_KEY: datetime.fromtimestamp(time.time()).isoformat(timespec="seconds")})
     except OSError as error:
         LOGGER.warning("Cannot write the record of the step %s in %s: %s", stage, root, error)
+        return False
+    return True
+
+
+def record_step_devices(root: Path, stage: str, devices: set[str], started_at: datetime) -> bool:
+    """Adds to the record of `stage` the processors its run used (`devices`, values of zapada.progress.DEVICES), as
+    the app heard them from the run's progress; returns whether it did. Only a record written by that run (finished
+    since `started_at`) takes them: a run that skipped left the record of an earlier one, whose devices are not these.
+    A write error is logged: the step is done all the same, the Work panel just does not say where it ran."""
+    known = sorted(device for device in devices if device in DEVICES)
+    if stage not in STEP_VERSIONS or not known:
+        return False
+    paths = WorkPaths(root)
+    record = read_step_record(paths, stage)
+    if (record is None or record.finished_at is None
+            or record.finished_at < started_at - timedelta(seconds=FILE_DATE_TOLERANCE_SECONDS)):
+        return False
+    document = {RECORD_VERSION_KEY: record.version, RECORD_ENGINE_KEY: record.engine,
+                RECORD_FINISHED_KEY: record.finished_at.isoformat(timespec="seconds"), RECORD_DEVICES_KEY: known}
+    try:
+        write_json_atomically(paths.step_record_file(stage), document)
+    except OSError as error:
+        LOGGER.warning("Cannot add the devices to the record of the step %s in %s: %s", stage, root, error)
         return False
     return True
 
@@ -161,7 +195,8 @@ def report_step(paths: WorkPaths, state: StageState) -> StepReport:
         status, reason = StageStatus.OUTDATED, OUTDATED_STEP_VERSION
     return StepReport(state.stage, status, state.produced_at, record.engine if record and record.engine else "",
                       reason, current.improvement,
-                      pipeline.STAGES_BY_ID[state.stage].is_on_demand or state.is_declined)
+                      pipeline.STAGES_BY_ID[state.stage].is_on_demand or state.is_declined,
+                      record.devices if record else ())
 
 
 def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[StepReport]:

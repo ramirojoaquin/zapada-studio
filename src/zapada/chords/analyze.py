@@ -29,7 +29,7 @@ from zapada.chords.document import (
 from zapada.chords.harmonic_mix import HarmonicSource, build_harmonic_mix, select_harmonic_sources
 from zapada.chords.nnls_chroma import NnlsChroma, compute_nnls_chroma
 from zapada.errors import CodedError, run_cli
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import CPU_DEVICE, PlannedStep, ProgressReporter
 from zapada.score.harmony import Key, estimate_key, read_chord
 from zapada.works.stages import CHORDS_STAGE
 from zapada.works.work import WorkPaths
@@ -84,6 +84,7 @@ def analyze_chords(audio_file: Path, reporter: ProgressReporter,
         if harmonic is not None:
             samples, audio = harmonic[:, np.newaxis], AUDIO_HARMONIC
     duration = len(samples) / sample_rate
+    reporter.device("chroma", CPU_DEVICE)
     with reporter.step("chroma"):
         chroma = compute_nnls_chroma(samples, sample_rate)
     with reporter.step("chords"):

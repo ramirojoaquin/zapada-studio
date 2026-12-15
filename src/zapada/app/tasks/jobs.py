@@ -19,7 +19,7 @@ import time
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 
@@ -48,6 +48,7 @@ from zapada.transcription.track_notes import (
     transcription_resource,
 )
 from zapada.transcription.track_notes import build_arguments as track_arguments
+from zapada.works import step_versions
 from zapada.works.pipeline import (
     AUDIO_MILESTONE,
     STAGES_BY_ID,
@@ -1209,6 +1210,8 @@ class JobQueue(QObject):
         settle_steps(job, now)
         if job.log_file is not None:
             job.log_file.finished(status.value, exit_code, job.error)
+        if status == JobStatus.DONE:
+            record_job_devices(job)
         self._release_process(job)
         self.job_changed.emit(job)
         self.job_finished.emit(job)
@@ -1232,6 +1235,16 @@ class JobQueue(QObject):
                 continue
             job.error = ErrorInfo("step-not-run")
             self.cancel(job)
+
+
+def record_job_devices(job: Job) -> None:
+    """Keeps in the step's record (zapada.works.step_versions) the processors its engines reported, so that the Work
+    panel says where each step ran after the jobs panel is cleared or the app restarts."""
+    if job.work_root is None or job.started_at is None or job.finished_at is None or job.finished_wall is None:
+        return
+    devices = {step.device for step in job.steps if step.device}
+    started_wall = job.finished_wall - timedelta(seconds=job.finished_at - job.started_at)
+    step_versions.record_step_devices(job.work_root, job.stage, devices, started_wall)
 
 
 def describe_machine(machine: resource_budget.Machine | None) -> str:

@@ -39,7 +39,7 @@ import soxr
 import swift_f0_notes
 
 from zapada.errors import CodedError, run_cli
-from zapada.progress import ProgressReporter
+from zapada.progress import CPU_DEVICE, ProgressReporter
 from zapada.runtime.engine_options import read_thread_limit
 from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import file_sha256
@@ -169,6 +169,7 @@ def transcribe_basic_pitch(audio_path: Path, output_path: Path, has_curve: bool,
         session = load_model()
     with reporter.step("read-audio"):
         audio = read_audio(audio_path)
+    reporter.device("transcribe", CPU_DEVICE)
     with reporter.step("transcribe"):
         model_output = run_basic_pitch(session, audio, reporter)
     with reporter.step("find-notes"):
@@ -181,6 +182,7 @@ def transcribe_swift_f0(audio_path: Path, output_path: Path, has_curve: bool, lo
         detector = load_detector()
     with reporter.step("read-audio"):
         audio = swift_f0_notes.read_audio(audio_path)
+    reporter.device("transcribe", CPU_DEVICE)
     with reporter.step("transcribe"):
         frames = swift_f0_notes.track_pitch(detector, audio, low, high, reporter)
     with reporter.step("find-notes"):
@@ -197,6 +199,7 @@ def transcribe_checking_section(audio_path: Path, output_path: Path, engine: str
         detector = load_detector() if engine == swift_f0_notes.ENGINE else None
     with reporter.step("read-audio"):
         audio = read_audio(audio_path)
+    reporter.device("transcribe", CPU_DEVICE)
     with reporter.step("transcribe"):
         model_output = run_basic_pitch(session, audio, reporter)
         polyphony = model_polyphony(model_output, audio)
