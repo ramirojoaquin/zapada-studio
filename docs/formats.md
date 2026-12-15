@@ -1005,6 +1005,7 @@ Chords read from the audio with NNLS Chroma and Chordino ported to NumPy (`zapad
 {
   "version": 1,
   "engine": "chordino",
+  "audio": "harmonic",
   "key": "C major",
   "tuning_hz": 440.31,
   "chords": [ { "start": 0.0, "end": 3.71, "symbol": "C", "root": 0, "bass": null, "suffix": "" },
@@ -1012,6 +1013,7 @@ Chords read from the audio with NNLS Chroma and Chordino ported to NumPy (`zapad
 }
 ```
 
+- `audio`: the audio the chords were read from: `harmonic` is the harmonic mix, the sum of the separated tracks the curation kept (`curation.json`, with the tracks the user recovered) whose heads are neither percussion nor voice in the taxonomy (`zapada.separation.curation`: so `drums` and `vocals` never enter, and neither does a discarded track), at the sample rate and level of `audio.wav`; the saved heads of `other` that are percussion or voice (`heads` of `curation.json`) are subtracted from `other.flac`. `mix` is the whole `audio.wav`, used only when no track can be read (the separation failed). Missing in older files, it counts as `mix`. In the pipeline the chords step runs after the whole separation (`separate-stems` to `separate-others`) and is outdated when `audio.wav`, `curation.json` or any of the tracks it sums (`bass`, `guitar`, `piano`, `other`) is newer than `chords.json`; the `zapada-studio chords` command alone still falls back to the whole mix if there is no separation. Measured on synthesized band arrangements with exact chords (`scripts/evaluate-chords-harmonic.py`, 10 songs): majmin recall 77.2 % with the harmonic mix against 75.8 % with the whole mix, better in 8 of 10 songs.
 - `key`: key of the whole audio, with the label of `Key.label()`; `null` if the audio is silence.
 - `tuning_hz`: estimated tuning (A4) of the audio.
 - `chords`: stretches sorted and without overlap, in seconds of the audio. `symbol` is the symbol written with the app's harmony (`zapada.score.harmony`), the same as the chords from the notes; `root` and `bass` are pitch classes (C = 0; `bass` is `null` without an inversion) and `suffix` the type (`m7`, `dim`, `maj7`...). The stretches without a chord (`N`) are not written.

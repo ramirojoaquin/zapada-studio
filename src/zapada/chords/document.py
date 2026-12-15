@@ -22,6 +22,9 @@ from zapada.works.multitrack import ChordSpan
 
 CHORDS_VERSION = 1
 ENGINE_NAME = "chordino"
+# Which audio the chords were read from: the whole mix, or the harmonic mix (separated tracks without drums and vocals).
+AUDIO_MIX = "mix"
+AUDIO_HARMONIC = "harmonic"
 # A span of the app's grid takes the chord that covers at least this fraction of its length.
 MIN_MOMENT_COVERAGE = 0.4
 
@@ -42,6 +45,7 @@ class ChordsDocument:
     key: str | None
     tuning_hz: float
     chords: list[ChordSegment] = field(default_factory=list)
+    audio: str = AUDIO_MIX
 
 
 def merge_equal_chords(segments: Sequence[ChordSegment]) -> list[ChordSegment]:
@@ -60,6 +64,7 @@ def write_chords_file(path: Path, document: ChordsDocument) -> None:
     payload = {
         "version": CHORDS_VERSION,
         "engine": ENGINE_NAME,
+        "audio": document.audio,
         "key": document.key,
         "tuning_hz": round(document.tuning_hz, 2),
         "chords": [{"start": round(segment.start, 3), "end": round(segment.end, 3), "symbol": segment.symbol,
@@ -77,7 +82,8 @@ def read_chords_file(path: Path) -> ChordsDocument:
         segments = [ChordSegment(float(entry["start"]), float(entry["end"]), str(entry["symbol"]), int(entry["root"]),
                                  None if entry["bass"] is None else int(entry["bass"]), str(entry["suffix"]))
                     for entry in payload["chords"]]
-        return ChordsDocument(payload.get("key"), float(payload.get("tuning_hz", 440.0)), segments)
+        return ChordsDocument(payload.get("key"), float(payload.get("tuning_hz", 440.0)), segments,
+                              str(payload.get("audio", AUDIO_MIX)))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise CodedError("chords-unreadable", str(error), path=str(path)) from error
 

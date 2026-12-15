@@ -18,7 +18,15 @@ import numpy as np
 import soundfile
 
 from zapada.chords.chordino import A_PITCH_CLASS, RawChord, estimate_chords
-from zapada.chords.document import ChordsDocument, ChordSegment, merge_equal_chords, write_chords_file
+from zapada.chords.document import (
+    AUDIO_HARMONIC,
+    AUDIO_MIX,
+    ChordsDocument,
+    ChordSegment,
+    merge_equal_chords,
+    write_chords_file,
+)
+from zapada.chords.harmonic_mix import HarmonicSource, build_harmonic_mix, select_harmonic_sources
 from zapada.chords.nnls_chroma import NnlsChroma, compute_nnls_chroma
 from zapada.errors import CodedError, run_cli
 from zapada.progress import PlannedStep, ProgressReporter
@@ -54,25 +62,32 @@ def read_raw_chord(raw: RawChord, key: Key | None) -> ChordSegment | None:
     return ChordSegment(raw.start, raw.end, reading.symbol, state.root, state.bass, state.suffix)
 
 
-def build_chords_document(chords: Sequence[RawChord], chroma: NnlsChroma) -> ChordsDocument:
+def build_chords_document(chords: Sequence[RawChord], chroma: NnlsChroma, audio: str = AUDIO_MIX) -> ChordsDocument:
     key = estimate_chroma_key(chroma)
     segments = [segment for raw in chords if (segment := read_raw_chord(raw, key)) is not None]
-    return ChordsDocument(None if key is None else key.label(), chroma.tuning_hz, merge_equal_chords(segments))
+    return ChordsDocument(None if key is None else key.label(), chroma.tuning_hz, merge_equal_chords(segments), audio)
 
 
-def analyze_chords(audio_file: Path, reporter: ProgressReporter) -> ChordsDocument:
-    """The chords of an audio file: reading, NNLS chromagram and Chordino's Viterbi."""
+def analyze_chords(audio_file: Path, reporter: ProgressReporter,
+                   sources: Sequence[HarmonicSource] = ()) -> ChordsDocument:
+    """The chords of an audio file: reading, NNLS chromagram and Chordino's Viterbi. With `sources` (the separated
+    tracks that carry the chords, from the curation) the chords are read from their sum, the harmonic mix, which has
+    no drums, percussion or vocals; if none of them can be read the whole mix is used."""
     reporter.plan(PLAN)
     with reporter.step("read-audio"):
         try:
             samples, sample_rate = soundfile.read(str(audio_file), dtype="float32", always_2d=True)
         except (OSError, soundfile.LibsndfileError) as error:
             raise CodedError("chords-failed", f"could not read {audio_file.name}: {error}") from error
+        audio = AUDIO_MIX
+        harmonic = build_harmonic_mix(sources, sample_rate, len(samples)) if sources else None
+        if harmonic is not None:
+            samples, audio = harmonic[:, np.newaxis], AUDIO_HARMONIC
     duration = len(samples) / sample_rate
     with reporter.step("chroma"):
         chroma = compute_nnls_chroma(samples, sample_rate)
     with reporter.step("chords"):
-        return build_chords_document(estimate_chords(chroma, duration), chroma)
+        return build_chords_document(estimate_chords(chroma, duration), chroma, audio)
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -81,9 +96,10 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     paths = WorkPaths(options.work_dir.expanduser().resolve())
     started = time.perf_counter()
-    document = analyze_chords(paths.audio_file, ProgressReporter())
+    document = analyze_chords(paths.audio_file, ProgressReporter(), select_harmonic_sources(paths))
     write_chords_file(paths.chords_file, document)
     print(f"Chords: {len(document.chords)} segments, key {document.key}, tuning {document.tuning_hz:.1f} Hz, "
+          f"audio {document.audio}, "
           f"{time.perf_counter() - started:.1f} s", file=sys.stderr)
     return 0
 

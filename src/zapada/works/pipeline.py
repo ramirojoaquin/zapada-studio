@@ -126,7 +126,9 @@ STAGES: tuple[Stage, ...] = (
     Stage(IMPORT_SCORE_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=3),
     # Harmony and form from the audio (docs/formats.md, "analysis/chords.json" and "analysis/structure.json"): they are
     # cheap and do not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them).
-    Stage(CHORDS_STAGE, requires=(FETCH_STAGE,), weight=1, needs_only_audio=True),
+    # The chords are read from the harmonic mix of the separated tracks, so they wait for the whole separation and its
+    # curation (the zapada-studio chords command alone still reads the whole mix if the separation is missing).
+    Stage(CHORDS_STAGE, requires=SEPARATION_STAGES, weight=1),
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
@@ -331,7 +333,9 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return ([paths.notes_file(PIANO_STEM_SOURCE), paths.midi_file(PIANO_STEM_SOURCE)],
                 [paths.stem_file(stems.PIANO_STEM)])
     if stage == CHORDS_STAGE:
-        return [paths.chords_file], [paths.audio_file]
+        return [paths.chords_file], [paths.audio_file, paths.curation_file,
+                                     *(paths.stem_file(name) for name in stems.STEMS_FROM_MIX
+                                       if name not in (stems.VOCALS_STEM, stems.DRUMS_STEM))]
     if stage == STRUCTURE_STAGE:
         return [paths.structure_file], [paths.chords_file, paths.lyrics_file]
     if stage == BEATS_STAGE:
