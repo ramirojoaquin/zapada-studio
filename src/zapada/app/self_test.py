@@ -330,12 +330,16 @@ stage("imports done")
 processes.cancel_when_stdin_closes_from_environment()
 stage("stdin watcher started")
 ENGINE = (
-    "import json, os, subprocess, sys, time\\n"
-    "print('engine', os.getpid(), 'started', flush=True)\\n"
+    "import sys\\n"
+    "log = open(sys.argv[1] + '.engine.log', 'w', buffering=1)\\n"
+    "log.write('engine started\\\\n')\\n"
+    "import faulthandler, json, os, subprocess, time\\n"
+    "faulthandler.dump_traceback_later(8, file=log)\\n"
+    "log.write(f'engine {os.getpid()} imports done\\\\n')\\n"
     "helper = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\\n"
+    "log.write(f'helper {helper.pid} started\\\\n')\\n"
     "open(sys.argv[1] + '.tmp', 'w').write(json.dumps([os.getpid(), helper.pid]))\\n"
     "os.replace(sys.argv[1] + '.tmp', sys.argv[1])\\n"
-    "print('engine reported', flush=True)\\n"
     "time.sleep(600)\\n")
 
 
@@ -368,8 +372,13 @@ def start_cancel_step(report: Path) -> subprocess.Popen:
 
 
 def read_step_log(report: Path) -> str:
-    log = Path(str(report) + ".log")
-    return tail_text(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else "(no log)"
+    """The log of the dummy step and, below it, the one its engine writes to a file of its own."""
+    texts = []
+    for name, suffix in (("step", ".log"), ("engine", ".engine.log")):
+        log = Path(str(report) + suffix)
+        text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "(no log)"
+        texts.append(f"{name}:\n{tail_text(text)}")
+    return "\n".join(texts)
 
 
 def tail_text(text: str, lines: int = 25) -> str:
