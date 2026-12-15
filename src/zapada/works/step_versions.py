@@ -187,13 +187,23 @@ def record_step_devices(root: Path, stage: str, devices: set[str], started_at: d
     return True
 
 
+def last_run_at(state: StageState, record: StepRecord | None) -> datetime | None:
+    """When the step last wrote its result: the later of its oldest output and the end of its last run that wrote
+    something (the record). A step that works part by part (transcribe-tracks, analyze-tracks) rewrites only the parts
+    whose input changed, so its oldest output keeps the date of an earlier run."""
+    if record is None or record.finished_at is None or state.produced_at is None:
+        return state.produced_at
+    return max(state.produced_at, record.finished_at)
+
+
 def report_step(paths: WorkPaths, state: StageState) -> StepReport:
     current = STEP_VERSIONS[state.stage]
     status, reason = state.status, state.outdated_reason or ("input-changed" if state.newer_input else "")
     record = read_step_record(paths, state.stage) if state.status in (StageStatus.DONE, StageStatus.OUTDATED) else None
     if status == StageStatus.DONE and (record is None or record.version < current.version):
         status, reason = StageStatus.OUTDATED, OUTDATED_STEP_VERSION
-    return StepReport(state.stage, status, state.produced_at, record.engine if record and record.engine else "",
+    engine = record.engine if record and record.engine else ""
+    return StepReport(state.stage, status, last_run_at(state, record), engine,
                       reason, current.improvement,
                       pipeline.STAGES_BY_ID[state.stage].is_on_demand or state.is_declined,
                       record.devices if record else ())

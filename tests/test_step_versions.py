@@ -173,3 +173,15 @@ def test_a_record_without_devices_or_date_still_reads(tmp_path):
     record = step_versions.read_step_record(paths, "chords")
     assert (record.finished_at, record.devices) == (None, ())
     assert not step_versions.record_step_devices(paths.root, "chords", {"cpu"}, datetime.now())
+
+
+def test_a_step_that_rewrote_only_some_parts_shows_the_date_of_its_last_run(tmp_path):
+    paths = chords_work(tmp_path)
+    old_output = time.time() - 86400
+    os.utime(paths.chords_file, (old_output, old_output))
+    assert report_of(paths, "chords").produced_at == datetime.fromtimestamp(old_output)
+    finished = datetime.now().replace(microsecond=0)
+    paths.step_record_file("chords").parent.mkdir(parents=True, exist_ok=True)
+    paths.step_record_file("chords").write_text(json.dumps({
+        "version": STEP_VERSIONS["chords"].version, "engine": "Chordino", "finished_at": finished.isoformat()}))
+    assert report_of(paths, "chords").produced_at == finished
