@@ -1,6 +1,6 @@
-"""QPainter drawing of the panel of the fingering viewers (keys, valves, slide, harmonica and bandoneon): on the left
-the big note with its concert or written pitch and what must be played, on the right the diagram of the instrument with
-what is pressed lit.
+"""QPainter drawing of the panel of the fingering viewers (keys, valves, slide, harmonica, bandoneon and accordions):
+on the left the big note with its concert or written pitch and what must be played, on the right the diagram of the
+instrument with what is pressed lit.
 
 The panel only changes when the note changes, so the scene paints it into an image (once per note and size) and
 uploads it to the GPU; what moves on each frame (the notes lane) goes as rectangles of the scene. The same is drawn
@@ -23,6 +23,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
     BUTTON_ACCORDION_VIEWER,
     HARMONICA_VIEWER,
+    PIANO_ACCORDION_VIEWER,
     PITCH_CONCERT,
     SLIDE_VIEWER,
     VALVES_VIEWER,
@@ -31,15 +32,18 @@ from zapada.app.viewers.winds.fingering_lines import (
     BrassStep,
     ButtonAccordionStep,
     HarmonicaStep,
+    PianoAccordionStep,
     WoodwindStep,
 )
-from zapada.instruments import bandoneon, button_accordion
+from zapada.instruments import bandoneon, button_accordion, stradella
 from zapada.instruments.bandoneon import DIRECTION_OPEN
 from zapada.instruments.brass import BrassFingering
 from zapada.instruments.catalog import load_fingering_table
 from zapada.instruments.harmonica import HarmonicaOption, harmonica_symbol, key_offset, load_harmonica_layout
+from zapada.instruments.keyboard_geometry import LOWEST_PITCH as KEYBOARD_LOWEST_PITCH
+from zapada.instruments.keyboard_geometry import UNIT_LAYOUT, is_black_key
 from zapada.instruments.model import Instrument
-from zapada.instruments.notes import format_note
+from zapada.instruments.notes import NOTE_NAMES, format_note
 
 PANEL_PADDING = 16
 INFO_MIN_WIDTH = 180
@@ -215,8 +219,19 @@ def _bandoneon_lines(_context: PanelContext, step: BandoneonStep) -> StepLines:
     return top_notes_text(step.notes), "", fingering, []
 
 
+def _piano_accordion_lines(_context: PanelContext, step: PianoAccordionStep) -> StepLines:
+    keys = [note for note in step.notes if not note.is_left]
+    buttons = [note.button for note in step.notes if note.is_left]
+    note = top_notes_text(keys) if keys else "  ".join(stradella_label(button) for button in buttons[:3])
+    other = translate("FingeringViewers", "Left hand {buttons}").format(
+        buttons="  ".join(stradella_label(button) for button in buttons[:3])) if keys and buttons else ""
+    fingering = "  ·  ".join(stradella_button_text(button) for button in buttons[:2])
+    return note, other, fingering, []
+
+
 STEP_LINES = {WoodwindStep: _woodwind_lines, BrassStep: _brass_lines, HarmonicaStep: _harmonica_lines,
-              ButtonAccordionStep: _accordion_lines, BandoneonStep: _bandoneon_lines}
+              ButtonAccordionStep: _accordion_lines, BandoneonStep: _bandoneon_lines,
+              PianoAccordionStep: _piano_accordion_lines}
 
 
 def top_notes_text(notes, count: int = 3) -> str:
@@ -227,7 +242,7 @@ def top_notes_text(notes, count: int = 3) -> str:
 
 def octave_shift(step) -> int:
     """The octaves a step was moved to fit the instrument; for a chord of buttons, the largest of its notes."""
-    if isinstance(step, (ButtonAccordionStep, BandoneonStep)):
+    if isinstance(step, (ButtonAccordionStep, BandoneonStep, PianoAccordionStep)):
         return max((item.octaves for item in step.notes), key=abs, default=0)
     return step.octaves
 
@@ -816,15 +831,208 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
                        theme.TEXT_MUTED if is_natural else theme.TEXT_FAINT)
 
 
+# Piano accordion: the treble keyboard of the right hand on top (lowest key on the left) and the Stradella bass of the
+# left hand below, its 6 rows from the bellows (counterbass) outward, each one shifted a little to the right as on the
+# instrument, and its 20 columns along the circle of fifths.
+
+STRADELLA_ROW_SHIFT = 0.3  # how far each row sits to the right of the one before, in columns
+STRADELLA_BUTTON_FRACTION = 0.4  # radius over the distance between 2 columns
+KEYBOARD_SHARE = 0.4  # share of the height for the treble keyboard above the bass
+SIDE_KEYBOARD_SHARE = 0.42  # share of the width for the treble keyboard beside the bass
+STRADELLA_LABEL_WIDTH = 86.0  # room for the row names left of the grid
+PIANO_ACCORDION_CAPTION = 18.0  # height of the caption of each hand
+PIANO_ACCORDION_GAP = 10.0
+BLACK_KEY_LENGTH = 0.62
+
+
+def stradella_label(button: stradella.StradellaButton) -> str:
+    """The short name of a button as accordion music writes it: the note of a bass or counterbass button (its row
+    tells them apart) and the root with M, m, 7 or d on a chord."""
+    if button.row == stradella.ROW_BASS:
+        return button.root_name
+    if button.row == stradella.ROW_COUNTERBASS:
+        return NOTE_NAMES[button.pitch_classes[0]]
+    return button.root_name + {stradella.ROW_MAJOR: "M", stradella.ROW_MINOR: "m", stradella.ROW_SEVENTH: "7",
+                               stradella.ROW_DIMINISHED: "d"}[button.row]
+
+
+def stradella_row_name(row: str) -> str:
+    names = {stradella.ROW_COUNTERBASS: translate("FingeringViewers", "Counterbass"),
+             stradella.ROW_BASS: translate("FingeringViewers", "Bass"),
+             stradella.ROW_MAJOR: translate("FingeringViewers", "Major"),
+             stradella.ROW_MINOR: translate("FingeringViewers", "Minor"),
+             stradella.ROW_SEVENTH: translate("FingeringViewers", "7th"),
+             stradella.ROW_DIMINISHED: translate("FingeringViewers", "Dim.")}
+    return names[row]
+
+
+def stradella_button_text(button: stradella.StradellaButton) -> str:
+    """Row and root of a button, for the note column ("Bass C", "Major chord G")."""
+    texts = {stradella.ROW_COUNTERBASS: translate("FingeringViewers", "Counterbass {note} (column {root})"),
+             stradella.ROW_BASS: translate("FingeringViewers", "Bass {root}"),
+             stradella.ROW_MAJOR: translate("FingeringViewers", "Major chord {root}"),
+             stradella.ROW_MINOR: translate("FingeringViewers", "Minor chord {root}"),
+             stradella.ROW_SEVENTH: translate("FingeringViewers", "7th chord {root}"),
+             stradella.ROW_DIMINISHED: translate("FingeringViewers", "Diminished chord {root}")}
+    return texts[button.row].format(root=button.root_name, note=NOTE_NAMES[button.pitch_classes[0]])
+
+
+@dataclass(frozen=True)
+class PianoAccordionGeometry:
+    """The treble keyboard (its caption, background and each key by MIDI pitch) and the Stradella bass (its caption,
+    background, each button by (row, column) and the place of each row name)."""
+
+    keyboard_caption: QRectF
+    keyboard: QRectF
+    keys: dict[int, QRectF]
+    bass_caption: QRectF
+    bass: QRectF
+    buttons: dict[tuple[str, int], tuple[QPointF, float]]
+    row_labels: dict[str, QPointF]
+
+    def places(self) -> dict[tuple, tuple[QPointF, float]]:
+        """Where a ring closes on each key (("right", pitch)) and on each bass button ((row, column))."""
+        places: dict[tuple, tuple[QPointF, float]] = dict(self.buttons)
+        for midi, key in self.keys.items():
+            center_y = key.top() + key.height() * (0.7 if not is_black_key(midi) else 0.6)
+            places[("right", midi)] = (QPointF(key.center().x(), center_y), max(4.0, key.width() * 0.45))
+        return places
+
+
+def _stradella_step(area: QRectF) -> float:
+    """The distance between 2 bass buttons that fits the grid (with its row names) in `area`."""
+    label_width = min(STRADELLA_LABEL_WIDTH, area.width() * 0.18)
+    columns = stradella.COLUMN_COUNT + STRADELLA_ROW_SHIFT * (len(stradella.ROWS) - 1)
+    return max(1.0, min((area.width() - label_width) / columns, area.height() / len(stradella.ROWS)))
+
+
+def piano_accordion_geometry(rect: QRectF, low: int, high: int) -> PianoAccordionGeometry:
+    """The keyboard above the bass grid, or beside it when that gives bigger buttons (a wide and low panel)."""
+    stacked_keyboard = (rect.height() - 2 * PIANO_ACCORDION_CAPTION - PIANO_ACCORDION_GAP) * KEYBOARD_SHARE
+    stacked_bass = QRectF(rect.left(), rect.top() + 2 * PIANO_ACCORDION_CAPTION + PIANO_ACCORDION_GAP
+                          + stacked_keyboard, rect.width(), 0.0)
+    stacked_bass.setBottom(rect.bottom())
+    side_width = rect.width() * SIDE_KEYBOARD_SHARE
+    side_bass = QRectF(rect.left() + side_width + PIANO_ACCORDION_GAP, rect.top() + PIANO_ACCORDION_CAPTION,
+                       rect.width() - side_width - PIANO_ACCORDION_GAP, rect.height() - PIANO_ACCORDION_CAPTION)
+    if _stradella_step(side_bass) > _stradella_step(stacked_bass) * 1.15:
+        # Beside: the keys no longer than a real keyboard is deep for its width.
+        keyboard_height = min(rect.height() - PIANO_ACCORDION_CAPTION, side_width * 0.28)
+        keyboard = QRectF(rect.left(), rect.top() + PIANO_ACCORDION_CAPTION, side_width, keyboard_height)
+        keyboard_caption = QRectF(rect.left(), rect.top(), side_width, PIANO_ACCORDION_CAPTION)
+        area = side_bass
+    else:
+        keyboard = QRectF(rect.left(), rect.top() + PIANO_ACCORDION_CAPTION, rect.width(), max(10.0, stacked_keyboard))
+        keyboard_caption = QRectF(rect.left(), rect.top(), rect.width(), PIANO_ACCORDION_CAPTION)
+        area = stacked_bass
+    first = UNIT_LAYOUT[low - KEYBOARD_LOWEST_PITCH][0]
+    last = UNIT_LAYOUT[high - KEYBOARD_LOWEST_PITCH][0] + UNIT_LAYOUT[high - KEYBOARD_LOWEST_PITCH][1]
+    unit = keyboard.width() / max(last - first, 1.0)
+    keys = {}
+    for midi in range(low, high + 1):
+        x, width = UNIT_LAYOUT[midi - KEYBOARD_LOWEST_PITCH]
+        length = keyboard.height() * (BLACK_KEY_LENGTH if is_black_key(midi) else 1.0)
+        keys[midi] = QRectF(keyboard.left() + (x - first) * unit, keyboard.top(), width * unit, length)
+    label_width = min(STRADELLA_LABEL_WIDTH, area.width() * 0.18)
+    rows = len(stradella.ROWS)
+    columns = stradella.COLUMN_COUNT + STRADELLA_ROW_SHIFT * (rows - 1)
+    step = _stradella_step(area)
+    radius = max(3.0, step * STRADELLA_BUTTON_FRACTION)
+    grid_left = area.left() + label_width + (area.width() - label_width - step * columns) / 2
+    grid_top = area.top()
+    buttons, labels = {}, {}
+    for row_index, row in enumerate(stradella.ROWS):
+        y = grid_top + (row_index + 0.5) * step
+        shift = STRADELLA_ROW_SHIFT * row_index
+        for column in range(stradella.COLUMN_COUNT):
+            buttons[(row, column)] = (QPointF(grid_left + (column + shift + 0.5) * step, y), radius)
+        labels[row] = QPointF(max(area.left(), grid_left - label_width), y)
+    bass = QRectF(grid_left - step * 0.15, grid_top, step * (columns + 0.3), step * rows)
+    caption_left = max(area.left(), grid_left - label_width)
+    caption_top = max(rect.top(), grid_top - PIANO_ACCORDION_CAPTION)
+    bass_caption = QRectF(caption_left, caption_top, rect.right() - caption_left, PIANO_ACCORDION_CAPTION)
+    return PianoAccordionGeometry(keyboard_caption, keyboard, keys, bass_caption, bass, buttons, labels)
+
+
+def paint_piano_accordion(painter: QPainter, rect: QRectF, context: PanelContext,
+                          step: PianoAccordionStep | None) -> None:
+    low, high = context.instrument.range_low, context.instrument.range_high
+    geometry = piano_accordion_geometry(rect, low, high)
+    lit_keys = {note.shown for note in step.notes if not note.is_left} if step is not None else set()
+    lit_buttons = {(note.button.row, note.button.column) for note in step.notes if note.is_left} if step else set()
+    caption_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium)
+    _draw_line(painter, geometry.keyboard_caption, geometry.keyboard_caption.top(),
+               translate("FingeringViewers", "Right hand: treble keyboard"), caption_font, theme.TEXT_MUTED)
+    _draw_line(painter, geometry.bass_caption, geometry.bass_caption.top(),
+               translate("FingeringViewers", "Left hand: Stradella bass"), caption_font, theme.TEXT_MUTED)
+    _paint_treble_keys(painter, geometry, lit_keys)
+    painter.setPen(QPen(theme.BORDER, 1.0))
+    painter.setBrush(theme.SURFACE)
+    painter.drawRoundedRect(geometry.bass, 8, 8)
+    for row, point in geometry.row_labels.items():
+        font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold)
+        painter.setFont(font)
+        painter.setPen(theme.TEXT_MUTED)
+        metrics = QFontMetricsF(font)
+        painter.drawText(QPointF(point.x(), point.y() + (metrics.ascent() - metrics.descent()) / 2),
+                         stradella_row_name(row))
+    for (row, column), (center, radius) in geometry.buttons.items():
+        button = stradella.StradellaButton(row, column)
+        is_c = column == stradella.C_COLUMN and row == stradella.ROW_BASS
+        font = _font(radius * 0.7, QFont.Weight.Bold)
+        if (row, column) in lit_buttons:
+            _circle(painter, center, radius, theme.LEFT_HAND, theme.LEFT_HAND.lighter(130), 2.0)
+            _centered_text(painter, center, stradella_label(button), font, theme.ON_ACCENT)
+            continue
+        # The C bass carries a mark (a dent on the instrument), drawn as a stronger ring.
+        outline = theme.TEXT_MUTED if is_c else theme.BORDER_STRONG
+        _circle(painter, center, radius, theme.SURFACE_RAISED if row == stradella.ROW_BASS else theme.BACKGROUND,
+                outline, 1.6 if is_c else 1.0)
+        if row in (stradella.ROW_BASS, stradella.ROW_COUNTERBASS) and radius >= 7:
+            _centered_text(painter, center, stradella_label(button), _font(radius * 0.62, QFont.Weight.Medium),
+                           theme.TEXT_MUTED if row == stradella.ROW_BASS else theme.TEXT_FAINT)
+
+
+def _paint_treble_keys(painter: QPainter, geometry: PianoAccordionGeometry, lit: set[int]) -> None:
+    """White keys first and black ones on top; the lit ones in the right hand color, with their name; each C named."""
+    accent = theme.RIGHT_HAND
+    for is_black in (False, True):
+        for midi, key in geometry.keys.items():
+            if is_black_key(midi) != is_black:
+                continue
+            if midi in lit:
+                fill = accent
+            elif is_black:
+                fill = theme.BACKGROUND
+            else:
+                fill = theme.SURFACE_RAISED
+            painter.setPen(QPen(theme.BORDER_STRONG, 1.0))
+            painter.setBrush(fill)
+            painter.drawRoundedRect(key.adjusted(0.5, 0, -0.5, 0), 2, 2)
+            if midi in lit or (midi % 12 == 0 and not is_black):
+                font = _font(min(key.width() * 0.62, theme.FONT_SIZE_SMALL), QFont.Weight.Bold if midi in lit
+                             else QFont.Weight.Medium)
+                center = QPointF(key.center().x(), key.bottom() - max(8.0, key.height() * 0.14))
+                if is_black:
+                    center = QPointF(key.center().x(), key.bottom() + 9.0)
+                color = theme.ON_ACCENT if midi in lit and not is_black else (accent if midi in lit
+                                                                              else theme.TEXT_FAINT)
+                _centered_text(painter, center, format_note(midi), font, color)
+
+
 def button_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, tuple[QPointF, float]]:
     """The center and radius of each button in the panel of `panel_rect` (the key of a button is (hand, number) on
-    the bandoneon and (row, number) on the accordion); empty if the panel is too small to draw the diagram."""
+    the bandoneon, (row, number) on the button accordion and ("right", pitch) or (row, column) on the piano
+    accordion); empty if the panel is too small to draw the diagram."""
     rects = panel_rects(panel_rect)
     if rects is None or rects[1].width() <= 20:
         return {}
     diagram_rect = rects[1]
     if context.viewer == BANDONEON_VIEWER:
         return bandoneon_geometry(diagram_rect).buttons
+    if context.viewer == PIANO_ACCORDION_VIEWER:
+        return piano_accordion_geometry(diagram_rect, context.instrument.range_low,
+                                        context.instrument.range_high).places()
     return accordion_geometry(diagram_rect, context.system, context.row_count).buttons
 
 
@@ -835,4 +1043,5 @@ DIAGRAM_PAINTERS = {
     HARMONICA_VIEWER: paint_harmonica,
     BANDONEON_VIEWER: paint_bandoneon,
     BUTTON_ACCORDION_VIEWER: paint_button_accordion,
+    PIANO_ACCORDION_VIEWER: paint_piano_accordion,
 }

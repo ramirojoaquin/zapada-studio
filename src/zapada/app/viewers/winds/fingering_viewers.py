@@ -1,5 +1,5 @@
 """Wind and bellows viewers: Keys (saxophones and other woodwinds), Valves (trumpet and other
-valve brass), Slide (trombones), Harmonica and Bandoneon.
+valve brass), Slide (trombones), Harmonica, Bandoneon, Button accordion and Piano accordion.
 
 Each viewer is a scene of the viewer engine: on top the panel with the big note and the diagram of the instrument with
 what is pressed lit (`fingering_diagrams`, `FingeringPanel`), at the bottom the time lane passing the playhead
@@ -8,7 +8,7 @@ painted with QPainter into an image uploaded to the GPU once per note; the lane 
 tablature. A section split into lines stacks one panel per line on the left and one lane row per line on the right. The
 same scene is drawn offscreen, given a time (`OffscreenFingering`), for the video export.
 
-`FingeringViewers` gathers the 5: their widgets and options (the instrument the part is read with, Written or Concert
+`FingeringViewers` gathers them all: their widgets and options (the instrument the part is read with, Written or Concert
 pitch and the harmonica key, saved per work in view.json), builds the fingering line of each one (`fingering_lines`)
 and the notice of its bar.
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import QLocale, QObject, QRectF, Qt, Signal
@@ -36,7 +37,12 @@ from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
-from zapada.app.viewers.winds.button_tablature import build_lane_notes, build_ring_targets
+from zapada.app.viewers.winds.button_tablature import (
+    build_lane_notes,
+    build_ring_targets,
+    piano_accordion_color,
+    piano_accordion_label,
+)
 from zapada.app.viewers.winds.fingering_diagrams import (
     PanelContext,
     button_places,
@@ -60,6 +66,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     OPTION_RINGS,
     OPTION_ROWS,
     OPTION_SYSTEM,
+    PIANO_ACCORDION_VIEWER,
     PITCH_CONCERT,
     PITCH_MODES,
     PITCH_WRITTEN,
@@ -73,17 +80,21 @@ from zapada.app.viewers.winds.fingering_lines import (
     FingeringLine,
     FingeringStep,
     HarmonicaStep,
+    PianoAccordionStep,
     WoodwindStep,
     build_bandoneon_line,
     build_brass_line,
     build_button_accordion_line,
     build_harmonica_line,
+    build_piano_accordion_line,
     build_woodwind_line,
+    melody_notes,
     resolve_instrument,
     sounding_melody,
     suggest_key,
     viewer_instruments,
 )
+from zapada.audio.note_brightness import read_note_brightness
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
@@ -136,6 +147,8 @@ def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[Finge
             notes = tuple(line.steps[step].notes[position] for step, position in sorted(sounding))
             if viewer == BANDONEON_VIEWER:
                 return BandoneonStep(notes, line.steps[latest].direction), False
+            if viewer == PIANO_ACCORDION_VIEWER:
+                return PianoAccordionStep(notes), False
             return ButtonAccordionStep(notes), False
     else:
         position = line.sounding_index(seconds)
@@ -207,6 +220,10 @@ def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> R
             if viewer == BANDONEON_VIEWER:
                 labels.extend(str(note.choice.chosen.number) for note in notes)
                 colors.extend(direction_color(note.choice.chosen.direction).rgba() for note in notes)
+            elif viewer == PIANO_ACCORDION_VIEWER:
+                # A key of the treble keyboard is its place in the roll: only the bass buttons carry a name.
+                labels.extend(piano_accordion_label(note) if note.is_left else "" for note in notes)
+                colors.extend(piano_accordion_color(note) for note in notes)
             else:
                 labels.extend(str(note.button.number) for note in notes)
                 colors.extend([0] * len(notes))
@@ -232,6 +249,8 @@ def describe_fingering(viewer: str, label: str, _detail: str) -> str:
         return translate("RollLane", "Slide position {fingering}").format(fingering=label)
     if viewer == HARMONICA_VIEWER:
         return translate("RollLane", "Hole {fingering}").format(fingering=label)
+    if viewer == PIANO_ACCORDION_VIEWER:
+        return translate("RollLane", "Bass button {fingering}").format(fingering=label)
     return translate("RollLane", "Button {fingering}").format(fingering=label)
 
 
@@ -621,19 +640,22 @@ class FingeringBuild:
     is_auto_key: bool
     show_rings: bool = False
     show_harmonics: bool = False
+    is_timbre_heard: bool = False
 
 
 def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: str, options: dict[str, str],
-                    transpose: int, color: QColor) -> FingeringBuild:
+                    transpose: int, color: QColor, audio_file: Path | None = None) -> FingeringBuild:
     """The line and the context of a fingering viewer with the notes of the part (`index`, a HandNoteIndex or None),
-    its instrument and its options. Used by the viewer on screen and by the video export (`video_frames`)."""
+    its instrument and its options; `audio_file`, the track of the part, lets the saxophone suggestion hear its timbre.
+    Used by the viewer on screen and by the video export (`video_frames`)."""
     if index is None:
         starts = ends = np.zeros(0)
         pitches = np.zeros(0, dtype=np.int32)
     else:
         starts, ends, pitches = index.starts, index.ends, index.pitches
     sounding = sounding_melody(starts, ends, pitches, transpose)
-    resolved = resolve_instrument(viewer, part_instrument, options.get(OPTION_INSTRUMENT, ""), sounding)
+    resolved = resolve_instrument(viewer, part_instrument, options.get(OPTION_INSTRUMENT, ""), sounding,
+                                  lambda: read_note_brightness(audio_file, *melody_notes(starts, ends, pitches)))
     instrument = resolved.instrument
     suggested_key = suggest_key(instrument, sounding) if viewer == HARMONICA_VIEWER else ""
     system = options.get(OPTION_SYSTEM, "")
@@ -651,6 +673,9 @@ def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: s
         line = build_harmonica_line(starts, ends, pitches, instrument, key_name, transpose)
     elif viewer == BUTTON_ACCORDION_VIEWER:
         line = build_button_accordion_line(starts, ends, pitches, instrument, system, row_count, transpose)
+    elif viewer == PIANO_ACCORDION_VIEWER:
+        hands = index.hands if index is not None else None
+        line = build_piano_accordion_line(starts, ends, pitches, instrument, hands, transpose)
     else:
         line = build_bandoneon_line(starts, ends, pitches, instrument, transpose)
     pitch_mode = options.get(OPTION_PITCH, "")
@@ -661,7 +686,8 @@ def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: s
     is_auto_key = viewer == HARMONICA_VIEWER and not options.get(OPTION_KEY) and len(sounding) > 0
     return FingeringBuild(line, context, resolved.is_suggested, suggested_key, is_auto_key,
                           options.get(OPTION_RINGS) == RINGS_ON and viewer in BUTTON_VIEWERS,
-                          options.get(OPTION_HARMONICS) == HARMONICS_ON and viewer in HARMONICS_VIEWERS)
+                          options.get(OPTION_HARMONICS) == HARMONICS_ON and viewer in HARMONICS_VIEWERS,
+                          resolved.is_timbre_heard)
 
 
 @dataclass(frozen=True)
@@ -669,6 +695,7 @@ class NoticeFacts:
     """What the bar of a viewer says, kept as data to build the text in the current language."""
 
     suggested_instrument: str = ""
+    is_timbre_heard: bool = False
     suggested_key: str = ""
     octave_shift: int = 0
     uncovered: int = 0
@@ -712,18 +739,18 @@ class FingeringViewers(QObject):
         self.options_changed.emit()
 
     def apply(self, viewer: str, index: HandNoteIndex | None, part_instrument: str, transpose: int, color: QColor,
-              lines: tuple[tuple[str, HandNoteIndex | None], ...] = ()) -> None:
+              lines: tuple[tuple[str, HandNoteIndex | None], ...] = (), audio_file: Path | None = None) -> None:
         """Builds the line of the viewer with the notes of the part (`index`, a HandNoteIndex or None) and, if the
         part is a split section, one row per line (`lines`: name and notes of each, the highest first), read with the
-        instrument and the key of the section; only if the notes, the instrument, the options, the transposition or
-        the color changed."""
+        instrument and the key of the section; only if the notes, the instrument, the options, the transposition, the
+        color or the track (`audio_file`, heard by the saxophone suggestion) changed."""
         options = self._options.get(viewer, {})
         # The key holds the indexes themselves, compared by identity: an id() could be reused by a new index.
-        key = (index, part_instrument, transpose, tuple(sorted(options.items())), color.rgba(), lines)
+        key = (index, part_instrument, transpose, tuple(sorted(options.items())), color.rgba(), lines, audio_file)
         if self._applied.get(viewer) == key:
             return
         self._applied[viewer] = key
-        built = build_fingering(viewer, index, part_instrument, options, transpose, color)
+        built = build_fingering(viewer, index, part_instrument, options, transpose, color, audio_file)
         context, line = built.context, built.line
         self.canvases[viewer].set_line(line, context, built.show_rings, built.show_harmonics)
         rows = []
@@ -736,7 +763,7 @@ class FingeringViewers(QObject):
                                                built.suggested_key or KEY_NAMES[0], context.system,
                                                context.row_count, built.show_rings, built.show_harmonics)
         self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name)
-                                            if built.is_suggested_instrument else "",
+                                            if built.is_suggested_instrument else "", built.is_timbre_heard,
                                             context.key_name if built.is_auto_key else "", line.octave_shift,
                                             line.uncovered)
 
@@ -774,7 +801,11 @@ class FingeringViewers(QObject):
         if facts is None:
             return ""
         texts = []
-        if facts.suggested_instrument:
+        if facts.suggested_instrument and facts.is_timbre_heard:
+            text = translate("FingeringViewers", "{instrument} suggested by timbre and register (calculated, may have "
+                                                 "errors)")
+            texts.append(text.format(instrument=facts.suggested_instrument))
+        elif facts.suggested_instrument:
             texts.append(translate("FingeringViewers", "{instrument} suggested by register (calculated, may have "
                                                        "errors)").format(instrument=facts.suggested_instrument))
         if facts.suggested_key:

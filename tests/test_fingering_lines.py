@@ -9,6 +9,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     BUTTON_ACCORDION_VIEWER,
     FINGERING_VIEWERS,
     HARMONICA_VIEWER,
+    PIANO_ACCORDION_VIEWER,
     SLIDE_VIEWER,
     VALVES_VIEWER,
     WOODWIND_VIEWER,
@@ -16,6 +17,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     build_brass_line,
     build_button_accordion_line,
     build_harmonica_line,
+    build_piano_accordion_line,
     build_woodwind_line,
     fingering_viewer_for,
     melody_notes,
@@ -167,6 +169,8 @@ def test_each_woodwind_and_brass_in_the_catalog_has_its_viewer():
             assert viewer == BANDONEON_VIEWER
         elif instrument.id == "button-accordion":
             assert viewer == BUTTON_ACCORDION_VIEWER
+        elif instrument.id == "piano-accordion":
+            assert viewer == PIANO_ACCORDION_VIEWER
         else:
             assert viewer is None, instrument.id
     assert all(viewer_instruments(viewer) for viewer in FINGERING_VIEWERS)
@@ -175,7 +179,7 @@ def test_each_woodwind_and_brass_in_the_catalog_has_its_viewer():
 @pytest.mark.parametrize("viewer", FINGERING_VIEWERS)
 def test_each_profile_reads_its_whole_range_without_error(viewer):
     builders = {WOODWIND_VIEWER: build_woodwind_line, VALVES_VIEWER: build_brass_line, SLIDE_VIEWER: build_brass_line,
-                BANDONEON_VIEWER: build_bandoneon_line}
+                BANDONEON_VIEWER: build_bandoneon_line, PIANO_ACCORDION_VIEWER: build_piano_accordion_line}
     for instrument in viewer_instruments(viewer):
         pitches = np.arange(instrument.range_low - 3, instrument.range_high + 4, dtype=np.int32)
         starts = np.arange(len(pitches), dtype=np.float64)

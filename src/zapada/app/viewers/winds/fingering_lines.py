@@ -11,20 +11,24 @@ Each viewer reads the part on an instrument of its family:
 - Bandoneon (`bandoneon`): button, hand and bellows direction by lowest cost path (`instruments.bandoneon`).
 - Button accordion (`button-accordion`): row and button of the C or B system by shortest hand distance path
   (`instruments.button_accordion`).
+- Piano accordion (`piano-accordion`): the keys of the treble keyboard for the right hand and the Stradella bass
+  buttons for the left (`instruments.stradella`).
 
 Winds play one note at a time: from a part with chords the highest of each attack remains (the melody), cut where the
-next one starts. The bandoneon plays chords with both hands and reads every note. Before fingering, each note is
+next one starts. The bandoneon and the accordions play chords and read every note. Before fingering, each note is
 shifted by the app transposition and, if it does not fit the instrument, by octaves.
 """
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache, lru_cache
 
 import numpy as np
 
-from zapada.instruments import bandoneon, brass, button_accordion, harmonica, woodwind
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
+from zapada.instruments import bandoneon, brass, button_accordion, harmonica, stradella, woodwind
 from zapada.instruments.bandoneon import BandoneonChoice
 from zapada.instruments.brass import BrassFingering
 from zapada.instruments.button_accordion import AccordionButton
@@ -33,6 +37,7 @@ from zapada.instruments.fingering_tables import WoodwindFingering
 from zapada.instruments.harmonica import HarmonicaOption
 from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
+from zapada.instruments.stradella import StradellaButton
 from zapada.separation.curated_tracks import HEAD_INSTRUMENTS
 
 WOODWIND_VIEWER = "woodwind"
@@ -41,17 +46,19 @@ SLIDE_VIEWER = "slide"
 HARMONICA_VIEWER = "harmonica"
 BANDONEON_VIEWER = "bandoneon"
 BUTTON_ACCORDION_VIEWER = "button-accordion"
+PIANO_ACCORDION_VIEWER = "piano-accordion"
 FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIEWER, BANDONEON_VIEWER,
-                     BUTTON_ACCORDION_VIEWER)
+                     BUTTON_ACCORDION_VIEWER, PIANO_ACCORDION_VIEWER)
 # Viewers that play chords and light every sounding button, with their button tablature and their rings.
-BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER)
+BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, PIANO_ACCORDION_VIEWER)
 # Instrument each viewer reads a part with when it is not of its family (the B flat trumpet by default).
 DEFAULT_INSTRUMENT = {VALVES_VIEWER: "trumpet-bb", SLIDE_VIEWER: "trombone-tenor",
                       HARMONICA_VIEWER: "diatonic-harmonica", BANDONEON_VIEWER: "bandoneon",
-                      BUTTON_ACCORDION_VIEWER: "button-accordion"}
+                      BUTTON_ACCORDION_VIEWER: "button-accordion", PIANO_ACCORDION_VIEWER: "piano-accordion"}
 SAXOPHONES = HEAD_INSTRUMENTS["saxophone"]
 BANDONEON_LAYOUT = "bandoneon_142"
 BUTTON_ACCORDION_INSTRUMENT = "button-accordion"
+PIANO_ACCORDION_INSTRUMENT = "piano-accordion"
 ONSET_TOLERANCE_SECONDS = 0.03
 # Options saved per work in view.json (`stage.viewer_options`).
 OPTION_INSTRUMENT = "instrument"
@@ -164,7 +171,35 @@ class ButtonAccordionStep:
         return bool(self.notes)
 
 
-FingeringStep = WoodwindStep | BrassStep | HarmonicaStep | BandoneonStep | ButtonAccordionStep
+@dataclass(frozen=True)
+class PianoAccordionNote:
+    """A note of the piano accordion: on the right hand (`button` None) a key of the treble keyboard, with the
+    sounding pitch, the one played (inside the range) and the shifted octaves; on the left a Stradella bass button,
+    with the lowest note it plays as the sounding and played pitch."""
+
+    sounding: int
+    shown: int
+    octaves: int
+    button: StradellaButton | None = None
+
+    @property
+    def is_left(self) -> bool:
+        return self.button is not None
+
+
+@dataclass(frozen=True)
+class PianoAccordionStep:
+    """An attack of the piano accordion: the keys of the right hand (lowest first) and then the bass buttons of the
+    left."""
+
+    notes: tuple[PianoAccordionNote, ...]
+
+    @property
+    def is_covered(self) -> bool:
+        return bool(self.notes)
+
+
+FingeringStep = WoodwindStep | BrassStep | HarmonicaStep | BandoneonStep | ButtonAccordionStep | PianoAccordionStep
 
 
 @dataclass(frozen=True)
@@ -241,6 +276,8 @@ def viewer_instruments(viewer: str) -> tuple[Instrument, ...]:
         return tuple(instrument for instrument in catalog.instruments if is_bandoneon(instrument))
     if viewer == BUTTON_ACCORDION_VIEWER:
         return (catalog.get(BUTTON_ACCORDION_INSTRUMENT),)
+    if viewer == PIANO_ACCORDION_VIEWER:
+        return (catalog.get(PIANO_ACCORDION_INSTRUMENT),)
     raise ValueError(f"unknown fingering viewer: {viewer!r}")
 
 
@@ -254,16 +291,24 @@ def fingering_viewer_for(instrument: Instrument) -> str | None:
 
 @dataclass(frozen=True)
 class ResolvedInstrument:
-    """The instrument the viewer reads the part with and whether it is a suggestion of the app (the saxophone type)."""
+    """The instrument the viewer reads the part with, whether it is a suggestion of the app (the saxophone type) and
+    whether that suggestion heard the timbre of the track."""
 
     instrument: Instrument
     is_suggested: bool = False
+    is_timbre_heard: bool = False
 
 
-def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding: np.ndarray) -> ResolvedInstrument:
+# Pitches and harmonic centroids of the measured notes of the track (zapada.audio.note_brightness), or None.
+BrightnessReader = Callable[[], tuple[np.ndarray, np.ndarray] | None]
+
+
+def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding: np.ndarray,
+                       read_brightness: BrightnessReader | None = None) -> ResolvedInstrument:
     """The one chosen in the bar if it belongs to this viewer; otherwise that of the part if it belongs to this
-    viewer and is not a saxophone; otherwise, on Keys the saxophone that best covers the register of the part
-    (suggestion, editable) and on the others the default one."""
+    viewer and is not a saxophone; otherwise, on Keys the saxophone that best covers the register of the part and,
+    if `read_brightness` measures the track, sounds like it (suggestion, editable), and on the others the default
+    one. The track is only read when a saxophone is suggested."""
     candidates = {instrument.id: instrument for instrument in viewer_instruments(viewer)}
     if chosen in candidates:
         return ResolvedInstrument(candidates[chosen])
@@ -271,9 +316,13 @@ def resolve_instrument(viewer: str, part_instrument: str, chosen: str, sounding:
         return ResolvedInstrument(candidates[part_instrument])
     if viewer == WOODWIND_VIEWER:
         saxophones = [candidates[identifier] for identifier in SAXOPHONES if identifier in candidates]
-        suggestions = woodwind.suggest_saxophones([int(midi) for midi in sounding], saxophones)
+        brightness = read_brightness() if read_brightness is not None and len(sounding) else None
+        scores = woodwind.timbre_scores(*brightness, saxophones) if brightness is not None else {}
+        suggestions = woodwind.suggest_saxophones([int(midi) for midi in sounding], saxophones,
+                                                  scores.__getitem__ if scores else None)
         if suggestions:
-            return ResolvedInstrument(candidates[suggestions[0].instrument_id], is_suggested=True)
+            return ResolvedInstrument(candidates[suggestions[0].instrument_id], is_suggested=True,
+                                      is_timbre_heard=bool(scores))
         if part_instrument in candidates:
             return ResolvedInstrument(candidates[part_instrument])
         return ResolvedInstrument(saxophones[0])
@@ -505,6 +554,70 @@ def build_button_accordion_line(starts, ends, pitches, instrument: Instrument, s
             step_notes.append(ButtonAccordionNote(sounding, shown, shifted, button, alternatives))
         steps.append(ButtonAccordionStep(tuple(step_notes)))
     return _chord_line(starts, ends, events, steps, octaves, uncovered)
+
+
+def left_hand_mask(pitches: np.ndarray, hands: np.ndarray | None, treble_low: int) -> np.ndarray:
+    """The notes the left hand plays on the piano accordion: those of the left hand if the part has both (the hand
+    split of its notes, editable in the piano hands editor); otherwise those below the treble keyboard (`treble_low`,
+    already transposed)."""
+    if hands is not None and len(hands) == len(pitches):
+        hands = np.asarray(hands)
+        if np.any(hands == HAND_LEFT) and np.any(hands == HAND_RIGHT):
+            return hands == HAND_LEFT
+    return np.asarray(pitches) < treble_low
+
+
+def build_piano_accordion_line(starts, ends, pitches, instrument: Instrument, hands: np.ndarray | None = None,
+                               transpose: int = 0) -> FingeringLine:
+    """All the notes of the part (with chords) on the piano accordion: the right hand on the keys of the treble
+    keyboard (shifted by octaves into its range) and the left on the Stradella bass buttons, one button for the notes
+    it plays together (a chord button lights for its whole chord, held from its first note to its last)."""
+    starts = np.asarray(starts, dtype=np.float64)
+    ends = np.asarray(ends, dtype=np.float64)
+    sounding_pitches = np.asarray(pitches, dtype=np.int32) + transpose
+    is_left = left_hand_mask(sounding_pitches, hands, instrument.range_low)
+    groups = _onset_groups(starts)
+    left_groups = [[int(position) for position in group if is_left[position]] for group in groups]
+    presses = iter(stradella.assign_stradella([[int(sounding_pitches[position]) for position in group]
+                                               for group in left_groups]))
+    step_starts, step_ends, steps, octaves = [], [], [], []
+    note_starts, note_ends, note_steps = [], [], []
+    uncovered = 0
+    for group, left in zip(groups, left_groups, strict=True):
+        notes: list[PianoAccordionNote] = []
+        times: list[tuple[float, float]] = []
+        seen: set[int] = set()
+        for position in sorted((int(position) for position in group if not is_left[position]),
+                               key=lambda index: sounding_pitches[index]):
+            sounding = int(sounding_pitches[position])
+            shown, shifted, fits = _fit(sounding, instrument.range_low, instrument.range_high)
+            if not fits:
+                uncovered += 1
+                continue
+            if shown in seen:
+                continue
+            seen.add(shown)
+            notes.append(PianoAccordionNote(sounding, shown, shifted))
+            times.append((float(starts[position]), float(ends[position])))
+            octaves.append(shifted)
+        for button, played in next(presses):
+            members = [left[index] for index in played]
+            lowest = min(int(sounding_pitches[position]) for position in members)
+            notes.append(PianoAccordionNote(lowest, lowest, 0, button))
+            times.append((float(starts[members].min()), float(ends[members].max())))
+        if not notes:
+            continue
+        step_index = len(steps)
+        steps.append(PianoAccordionStep(tuple(notes)))
+        step_starts.append(float(starts[group].min()))
+        step_ends.append(float(ends[group].max()))
+        for start, end in times:
+            note_starts.append(start)
+            note_ends.append(end)
+            note_steps.append(step_index)
+    return FingeringLine(np.array(step_starts, dtype=np.float64), np.array(step_ends, dtype=np.float64), tuple(steps),
+                         most_common_shift(octaves), uncovered, np.array(note_starts, dtype=np.float64),
+                         np.array(note_ends, dtype=np.float64), np.array(note_steps, dtype=np.int32))
 
 
 def sounding_melody(starts, ends, pitches, transpose: int = 0) -> np.ndarray:

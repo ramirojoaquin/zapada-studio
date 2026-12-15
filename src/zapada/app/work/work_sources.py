@@ -36,7 +36,7 @@ from zapada.app.viewers.viewer_catalog import (
     tablature_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_color, part_name
-from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
+from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS, WOODWIND_VIEWER
 from zapada.app.work.notes_statistics import compute_statistics
 from zapada.app.work.stage_slots import FALLBACK_INSTRUMENT
 from zapada.app.work.work_loader import WorkSources, load_work_sources
@@ -585,6 +585,17 @@ class WorkSourcesMixin(WorkViewHost):
         transcription of the track otherwise."""
         return self._first_index if is_main_part(part) else self._track_index(part)
 
+    def _part_audio_file(self, part: Part | None) -> Path | None:
+        """The audio file of the track of a part (the saxophone suggestion hears its timbre), None for the main part,
+        a track without audio or a work whose track manifests cannot be read (logged)."""
+        if self.paths is None or part is None or is_main_part(part):
+            return None
+        try:
+            return track_audio_files(self.paths).get(part.track)
+        except CodedError as error:
+            logger.warning("Could not find the audio of track %s for its timbre: %s", part.track, error)
+            return None
+
     @staticmethod
     def _part_color(part: Part | None) -> QColor:
         return theme.RIGHT_HAND if is_main_part(part) else part_color(part)
@@ -652,7 +663,8 @@ class WorkSourcesMixin(WorkViewHost):
             else:
                 lines = tuple((part_name(line), self._track_index(line))
                               for line in section_line_parts(self.stage_slots.parts, part))
-                self.fingering.apply(viewer, index, instrument_id, transpose, color, lines)
+                audio_file = self._part_audio_file(part) if viewer == WOODWIND_VIEWER else None
+                self.fingering.apply(viewer, index, instrument_id, transpose, color, lines, audio_file)
         song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
         song_indexes = {viewer: self._part_index(part) for viewer, part in song_parts.items()}
         voice_lines = tuple(self._track_index(line)

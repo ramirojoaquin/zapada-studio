@@ -34,12 +34,11 @@ DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # "tablature" are the generic viewers (their sheets in the catalog). The string ones (string_viewer) have their
 # sheet's id: guitar, bass, ukulele (and small plucked strings) and bowed strings. The fingering ones
 # (fingering_lines) read the part in a sheet of their family: "woodwind" (keys), "valves" (pistons), "slide" (slide),
-# "harmonica", "bandoneon" and "button-accordion". "drum-kit" is the drums, "voice" the voice and
+# "harmonica", "bandoneon", "button-accordion" and "piano-accordion". "drum-kit" is the drums, "voice" the voice and
 # "karaoke" the work's lyrics.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
-           "bandoneon", "button-accordion", "drum-kit", "voice",
-           "karaoke")
+           "bandoneon", "button-accordion", "piano-accordion", "drum-kit", "voice", "karaoke")
 MAX_STAGE_SLOTS = 2
 # Ratio between the top and the bottom viewer when the stage is split.
 DEFAULT_SPLIT_SIZES = (1, 1)
@@ -106,9 +105,9 @@ NOTES_OPTION = "notes"
 NOTES_OWN = ""
 NOTES_MODES = ROLL_MODES
 NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
-                 "button-accordion", "drum-kit", "voice")
+                 "button-accordion", "piano-accordion", "drum-kit", "voice")
 LANE_ROLL_VIEWERS = ("tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
-                     "button-accordion")
+                     "button-accordion", "piano-accordion")
 # Options of the drums, voice and staff viewers, with their default value: drums in lanes (`lanes`) or staff
 # (`staff`) and the lanes that are not shown and whether the kit drawing is seen (`kit`); the lyrics and the original
 # voice curve in the voice viewer; the staff in written (`written`) or real (`concert`) pitch.

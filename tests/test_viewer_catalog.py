@@ -46,13 +46,15 @@ def test_each_family_has_its_native_viewer():
 
 
 def test_winds_and_bellows_have_their_fingering_viewer():
-    """Fingering viewers: the woodwinds in Keys, the brass in Valves or Slide, the harmonica and the bandoneon in their
-    own."""
+    """Fingering viewers: the woodwinds in Keys, the brass in Valves or Slide, the harmonica, the bandoneon and the
+    accordions in their own (the Stradella bass in the piano accordion, which draws both hands)."""
     assert native_viewer("alto-sax") == "woodwind" and native_viewer("oboe") == "woodwind"
     assert native_viewer("trumpet-bb") == "valves" and native_viewer("tuba") == "valves"
     assert native_viewer("trombone-tenor") == "slide" and native_viewer("bass-trombone") == "slide"
     assert native_viewer("diatonic-harmonica") == "harmonica"
-    assert native_viewer("bandoneon") == "bandoneon" and native_viewer("piano-accordion") == "piano"
+    assert native_viewer("bandoneon") == "bandoneon" and native_viewer("piano-accordion") == "piano-accordion"
+    assert native_viewer("stradella-accordion") == "piano-accordion"
+    assert native_viewer("button-accordion") == "button-accordion"
 
 
 def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
@@ -62,7 +64,7 @@ def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     assert sax[0].viewer == "woodwind" and sax[0].is_native
     assert [choice.viewer for choice in sax[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
                                                       "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
-                                                      "button-accordion",
+                                                      "button-accordion", "piano-accordion",
                                                       "drum-kit", "voice", "karaoke"]
     assert {choice.viewer for choice in sax if not choice.is_available} == {"drum-kit"}
     assert {choice.viewer: choice for choice in sax}["drum-kit"].reason == REASON_NEEDS_HITS
@@ -70,7 +72,7 @@ def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     assert drums["drum-kit"].is_native and drums["drum-kit"].is_available
     assert drums["roll"].is_available and drums["karaoke"].is_available
     for viewer in ("piano", "staff", "tablature", "guitar", "bass-4-string", "ukulele", "violin", "woodwind", "valves",
-                   "slide", "harmonica", "bandoneon", "voice"):
+                   "slide", "harmonica", "bandoneon", "piano-accordion", "voice"):
         assert drums[viewer].reason == REASON_NEEDS_PITCHES and not drums[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
 

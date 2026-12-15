@@ -1,6 +1,6 @@
 """Button accordion and button tablature: the button choice of the C and B systems, the
-tablature numbering, the ring size by time, the time lane and the off-screen frames of the bandoneon and
-the accordion (no window: QT_QPA_PLATFORM=offscreen)."""
+tablature numbering, the ring size by time, the time lane, the piano accordion (treble keys and Stradella bass) and
+the off-screen frames of the bandoneon and the accordions (no window: QT_QPA_PLATFORM=offscreen)."""
 import itertools
 from types import SimpleNamespace
 
@@ -10,6 +10,7 @@ from PySide6.QtCore import QRectF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.time_lane import GUTTER_WIDTH, LaneNotes, LaneRow, TimeLane, bar_rect
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.winds.approach_rings import (
@@ -21,19 +22,29 @@ from zapada.app.viewers.winds.approach_rings import (
     upcoming_rings,
 )
 from zapada.app.viewers.winds.button_tablature import bandoneon_row, build_lane_notes, build_ring_targets
-from zapada.app.viewers.winds.fingering_diagrams import PanelContext, accordion_geometry, button_places, panel_rects
+from zapada.app.viewers.winds.fingering_diagrams import (
+    PanelContext,
+    accordion_geometry,
+    button_places,
+    panel_rects,
+    stradella_button_text,
+    stradella_label,
+)
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
     BUTTON_ACCORDION_VIEWER,
     OPTION_RINGS,
     OPTION_ROWS,
     OPTION_SYSTEM,
+    PIANO_ACCORDION_VIEWER,
     RINGS_ON,
     build_bandoneon_line,
     build_button_accordion_line,
+    build_piano_accordion_line,
+    left_hand_mask,
 )
 from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build_fingering
-from zapada.instruments import button_accordion
+from zapada.instruments import button_accordion, stradella
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
 
@@ -223,3 +234,64 @@ def test_the_buttons_stay_inside_the_panel_and_the_5_row_accordion_fits_them_all
             assert diagram.contains(center) and radius > 4
     assert accordion_geometry(diagram, "B", 5).background.width() > 0
     assert button_places(context, QRectF(0, 0, 30, 20)) == {}
+
+
+def accordion_chords():
+    """Right hand E4 G4 C5 over a C bass, then D5 over a G major chord on the left."""
+    starts = np.array([0.5, 0.5, 1.0, 1.5, 2.0, 2.0, 2.0, 2.0])
+    pitches = np.array([parse_note(name) for name in ("E4", "C2", "G4", "C5", "D5", "G2", "B2", "D3")])
+    return starts, starts + 0.4, pitches
+
+
+def test_the_piano_accordion_splits_the_hands_by_the_treble_range_or_by_the_hands_editor():
+    pitches = np.array([48, 60, 64, 55])
+    assert left_hand_mask(pitches, None, 53).tolist() == [True, False, False, False]
+    hands = np.array([HAND_LEFT, HAND_RIGHT, HAND_RIGHT, HAND_LEFT])
+    assert left_hand_mask(pitches, hands, 53).tolist() == [True, False, False, True]
+    # Only one hand marked: the treble range decides.
+    assert left_hand_mask(pitches, np.full(4, HAND_RIGHT), 53).tolist() == [True, False, False, False]
+
+
+def test_the_piano_accordion_line_lights_keys_on_the_right_and_one_bass_button_per_chord():
+    instrument = CATALOG.get("piano-accordion")
+    line = build_piano_accordion_line(*accordion_chords(), instrument)
+    assert len(line) == 4 and line.uncovered == 0
+    left = [(note.button, note.sounding) for step in line.steps for note in step.notes if note.is_left]
+    assert left == [(stradella.StradellaButton(stradella.ROW_BASS, stradella.C_COLUMN), parse_note("C2")),
+                    (stradella.StradellaButton(stradella.ROW_MAJOR, stradella.C_COLUMN + 1), parse_note("G2"))]
+    right = [note.shown for step in line.steps for note in step.notes if not note.is_left]
+    assert right == [parse_note(name) for name in ("E4", "G4", "C5", "D5")]
+    # A melody above the treble keyboard is shifted down by octaves into it.
+    high = build_piano_accordion_line(np.array([0.0]), np.array([0.5]), np.array([parse_note("A7")]), instrument)
+    note = high.steps[0].notes[0]
+    assert instrument.range_low <= note.shown <= instrument.range_high and note.octaves < 0
+    assert stradella_label(left[1][0]) == "GM" and stradella_button_text(left[1][0]) == "Major chord G"
+
+
+def test_the_piano_accordion_lane_has_a_row_per_hand_part_and_rings_on_keys_and_buttons():
+    instrument = CATALOG.get("piano-accordion")
+    line = build_piano_accordion_line(*accordion_chords(), instrument)
+    context = PanelContext(PIANO_ACCORDION_VIEWER, instrument, "written", "C", theme.ACCENT.rgba())
+    lane = build_lane_notes(PIANO_ACCORDION_VIEWER, line, context)
+    assert [row.group for row in lane.rows] == [0, 1, 1, 1]
+    notes = [note for step in line.steps for note in step.notes]
+    assert lane.row_indexes.tolist() == [0 if not note.is_left else (2 if note.button.row == "bass" else 3)
+                                         for note in notes]
+    assert {label for label, note in zip(lane.labels, notes, strict=True) if note.is_left} == {"C", "GM"}
+    assert set(lane.colors) == {theme.RIGHT_HAND.rgba(), theme.LEFT_HAND.rgba()}
+    targets = build_ring_targets(PIANO_ACCORDION_VIEWER, line, context)
+    places = button_places(context, QRectF(0, 0, WIDTH, 360))
+    assert set(targets.places) <= set(places)
+    assert sum(1 for place in places if place[0] == "right") == instrument.range_high - instrument.range_low + 1
+    assert sum(1 for place in places if place[0] != "right") == len(stradella.ROWS) * stradella.COLUMN_COUNT
+    diagram = panel_rects(QRectF(0, 0, WIDTH, 360))[1]
+    assert all(diagram.contains(center) for center, _ in places.values())
+
+
+def test_the_piano_accordion_frame_changes_with_the_lit_hand():
+    instrument = CATALOG.get("piano-accordion")
+    line = build_piano_accordion_line(*accordion_chords(), instrument)
+    result = OffscreenFingering(PIANO_ACCORDION_VIEWER)
+    result.set_line(line, PanelContext(PIANO_ACCORDION_VIEWER, instrument, "written", "C", theme.ACCENT.rgba()), True)
+    frames = [render_frame(QuadFrame(result), WIDTH, HEIGHT, time) for time in (0.6, 1.1, 2.1)]
+    assert all(first != second for position, first in enumerate(frames) for second in frames[position + 1:])

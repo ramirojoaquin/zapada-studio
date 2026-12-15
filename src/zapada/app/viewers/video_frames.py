@@ -72,8 +72,9 @@ from zapada.app.viewers.voice.karaoke import OffscreenKaraoke
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle, style_with
 from zapada.app.viewers.voice.voice_panel import VOICE_KARAOKE, VOICE_ROLL
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS, OffscreenVoice, read_pitch_curve
-from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
+from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS, WOODWIND_VIEWER
 from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build_fingering
+from zapada.audio.track_spectrogram import track_audio_files
 from zapada.errors import CodedError
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.lyrics.timeline import LyricLine, read_lyric_lines
@@ -138,6 +139,11 @@ class WorkNotes:
             return sources[0][2] if sources else None
         source = self.source(part.notes_source) if part.has_notes else None
         return None if source is None else source[1]
+
+    def part_audio_file(self, part: Part) -> Path | None:
+        """The audio file of the track of the part (None for the main part or a track without audio); the export stops
+        with the CodedError of a broken track manifest like the rest of the work."""
+        return None if is_main_part(part) else track_audio_files(self.paths).get(part.track)
 
     def measure_times(self) -> np.ndarray:
         """The measures for the drums ruler, as on screen: the ones marked by hand or, without them, those of the tempo
@@ -240,8 +246,9 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
 
 def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
     """A fingering viewer with the saved instrument and options."""
+    audio_file = notes.part_audio_file(part) if viewer == WOODWIND_VIEWER else None
     built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
-                            notes.plan.transpose, part_notes_color(part))
+                            notes.plan.transpose, part_notes_color(part), audio_file)
     scene = OffscreenFingering(viewer)
     scene.set_line(built.line, built.context, built.show_rings, built.show_harmonics)
     show_notes_mode(scene, viewer, notes)

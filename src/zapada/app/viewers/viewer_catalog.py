@@ -2,16 +2,16 @@
 to "read in another instrument", with the reason of those that do not fit that part.
 
 The viewers are those of the stage (`view_state.VIEWERS`): piano, staff, roll, tablature, the string viewers
-(guitar, bass, ukulele and bowed, `string_viewer`), the fingering viewers (keys, valves, slide, harmonica and
-bandoneon, `fingering_lines`) and the song viewers: drums, voice and karaoke. The karaoke shows the lyrics of the work
-and fits any part; the drums only fit unpitched parts (their hits), and the others only pitched parts. The native one
-comes from the family of the instrument of the part (`NATIVE_VIEWER_BY_FAMILY`), except the string and fingering
-ones, which come from the instrument (`string_viewer_of` and `fingering_viewer_for`), and those set per instrument
-(`NATIVE_VIEWER_BY_INSTRUMENT`: the generic ones and the drums). A native viewer that does not fit the part
-(unpitched percussion on the piano) falls back to the roll. Extension point: each new family viewer adds its id
-to `view_state.VIEWERS`, its entry here in `NATIVE_VIEWER_BY_FAMILY` (or per instrument in `family_viewer_of`), its
-rule in `viewer_block_reason` and its panel in `stage.Stage`; the menu, the per work saving and the export take it
-from here.
+(guitar, bass, ukulele and bowed, `string_viewer`), the fingering viewers (keys, valves, slide, harmonica, bandoneon,
+button accordion and piano accordion, `fingering_lines`) and the song viewers: drums, voice and karaoke. The karaoke
+shows the lyrics of the work and fits any part; the drums only fit unpitched parts (their hits), and the others only
+pitched parts. The native one comes from the family of the instrument of the part (`NATIVE_VIEWER_BY_FAMILY`), except
+the string and fingering ones, which come from the instrument (`string_viewer_of` and `fingering_viewer_for`), and
+those set per instrument (`NATIVE_VIEWER_BY_INSTRUMENT`: the generic ones, the drums and the Stradella bass). A native
+viewer that does not fit the part (unpitched percussion on the piano) falls back to the roll. Extension point: each
+new family viewer adds its id to `view_state.VIEWERS`, its entry here in `NATIVE_VIEWER_BY_FAMILY` (or per instrument
+in `family_viewer_of`), its rule in `viewer_block_reason` and its panel in `stage.Stage`; the menu, the per work saving
+and the export take it from here.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from functools import cache
 from zapada.app.viewers.winds.fingering_lines import (
     FINGERING_VIEWERS,
     HARMONICA_VIEWER,
+    PIANO_ACCORDION_VIEWER,
     VALVES_VIEWER,
     WOODWIND_VIEWER,
     fingering_viewer_for,
@@ -53,8 +54,9 @@ NATIVE_VIEWER_BY_FAMILY = {
     "bowed": STAFF_VIEWER,
     "harmonica": HARMONICA_VIEWER,
 }
+# The Stradella bass is the left hand of the piano accordion: its viewer draws both hands.
 NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER,
-                               "drum-kit": DRUM_VIEWER}
+                               "drum-kit": DRUM_VIEWER, "stradella-accordion": PIANO_ACCORDION_VIEWER}
 # Instrument the tablature reads a part with when it is not a fretted string one.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
 # Viewers that need pitches: an unpitched part (drums) shows in the roll, which shows it per piece, and in the drums

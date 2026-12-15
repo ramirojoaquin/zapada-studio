@@ -48,6 +48,7 @@ from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
     BUTTON_ACCORDION_VIEWER,
     HARMONICA_VIEWER,
+    PIANO_ACCORDION_VIEWER,
     SLIDE_VIEWER,
     VALVES_VIEWER,
     WOODWIND_VIEWER,
@@ -70,6 +71,7 @@ VIEWER_LABELS = {
     HARMONICA_VIEWER: lambda: translate("Viewers", "Harmonica"),
     BANDONEON_VIEWER: lambda: translate("Viewers", "Bandoneon"),
     BUTTON_ACCORDION_VIEWER: lambda: translate("Viewers", "Button accordion"),
+    PIANO_ACCORDION_VIEWER: lambda: translate("Viewers", "Piano accordion"),
     DRUM_VIEWER: lambda: translate("Viewers", "Drums"),
     VOICE_VIEWER: lambda: translate("Viewers", "Voice"),
     KARAOKE_VIEWER: lambda: translate("Viewers", "Karaoke"),
@@ -82,6 +84,7 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       SLIDE_VIEWER: ("trombone-tenor", "brass"), HARMONICA_VIEWER: ("diatonic-harmonica", "harmonica"),
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
                       BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"),
+                      PIANO_ACCORDION_VIEWER: ("piano-accordion", "keyboard"),
                       DRUM_VIEWER: ("drum-kit", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
 # Viewers without an instrument sheet: their icon is one of the interface.

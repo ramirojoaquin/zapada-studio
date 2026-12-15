@@ -37,6 +37,7 @@ OWN_LABELS = {
     "harmonica": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
     "bandoneon": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
     "button-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
+    "piano-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
     "drum-kit": QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"), "voice": QT_TRANSLATE_NOOP("NotesModeOptions", "Bars"),
 }
 
