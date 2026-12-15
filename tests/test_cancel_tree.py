@@ -3,7 +3,9 @@ helper under the step, and the Windows branch with mocks (the real one runs in t
 release workflow)."""
 from __future__ import annotations
 
+import io
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -68,6 +70,64 @@ def test_closing_the_stdin_of_a_step_cancels_it_gracefully_without_any_signal(tm
         while not (is_gone(engine_pid) and is_gone(helper_pid)) and time.monotonic() < deadline:
             time.sleep(0.02)
         assert is_gone(engine_pid) and is_gone(helper_pid)
+    finally:
+        if step.poll() is None:
+            processes.kill_process_tree(step.pid)
+
+
+STDIN_OF_CHILD_CODE = """
+import subprocess, sys
+from zapada.runtime import processes
+processes.cancel_when_stdin_closes_from_environment()
+child = subprocess.run([sys.executable, "-c", "import sys; print(repr(sys.stdin.read()))"], capture_output=True,
+                       text=True, timeout=20)
+print(child.stdout.strip(), flush=True)
+import time
+time.sleep(600)
+"""
+
+
+def test_what_a_step_starts_inherits_an_empty_stdin_and_only_the_step_reads_the_apps_pipe(tmp_path):
+    environment = {**os.environ, processes.PARENT_PID_ENV: str(os.getpid())}
+    step = subprocess.Popen([sys.executable, "-c", STDIN_OF_CHILD_CODE], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, env=environment, text=True)
+    try:
+        assert step.stdout.readline().strip() == "''"
+        started = time.monotonic()
+        step.stdin.close()
+        step.wait(timeout=5)
+        assert time.monotonic() - started < 5
+    finally:
+        if step.poll() is None:
+            processes.kill_process_tree(step.pid)
+
+
+def test_a_replaced_stdin_without_a_descriptor_is_read_as_it_is():
+    stream = io.StringIO("cancel\n")
+    assert processes.take_private_stdin(stream) is stream
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
+def test_stopping_a_tree_waits_the_grace_when_the_signal_cannot_be_delivered_but_the_stdin_was_closed(monkeypatch):
+    monkeypatch.setattr(processes, "request_stop", lambda pid: False)
+    code = "import sys, time\nsys.stdin.read()\ntime.sleep(0.3)\n"
+    step = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE)
+    try:
+        assert processes.stop_tree(step.pid, grace_seconds=3, stdin=step.stdin) is True
+        assert step.wait(timeout=1) == 0
+    finally:
+        if step.poll() is None:
+            processes.kill_process_tree(step.pid)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
+def test_stopping_a_tree_escalates_at_once_when_nothing_could_ask_it_to_stop(monkeypatch):
+    monkeypatch.setattr(processes, "request_stop", lambda pid: False)
+    step = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+    try:
+        started = time.monotonic()
+        assert processes.stop_tree(step.pid, grace_seconds=5) is False
+        assert time.monotonic() - started < 3
     finally:
         if step.poll() is None:
             processes.kill_process_tree(step.pid)
@@ -177,18 +237,6 @@ def test_on_windows_the_engine_is_stopped_with_ctrl_break_and_then_forced(monkey
     assert calls == ["force 4242"]
 
 
-def test_on_windows_the_step_leads_a_new_process_group(monkeypatch):
-    monkeypatch.setattr(jobs_module.sys, "platform", "win32")
-    modifiers = []
-    # QProcess only has this method on Windows.
-    process = type("Process", (), {"setCreateProcessArgumentsModifier":
-                                   lambda self, modifier: modifiers.append(modifier)})()
-    arguments = type("Arguments", (), {"flags": 0x10})()
-    jobs_module.lead_own_process_group(process)
-    modifiers[0](arguments)
-    assert arguments.flags == 0x10 | processes.CREATE_NEW_PROCESS_GROUP
-
-
 def test_the_queue_asks_a_running_step_to_stop_and_falls_back_to_terminate(monkeypatch, tmp_path):
     requested = []
     monkeypatch.setattr(jobs_module.processes, "request_stop", lambda pid: requested.append(pid) or True)
@@ -240,3 +288,21 @@ def test_the_harness_writes_its_error_when_it_fails(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError):
         self_test.run_cancel_tree_as_app(str(tmp_path / "result.json"))
     assert "boom" in json.loads((tmp_path / "result.json").read_text(encoding="utf-8"))["error"]
+
+
+def test_windows_children_get_systemroot_and_no_error_dialogs(monkeypatch):
+    monkeypatch.setattr(processes.sys, "platform", "win32")
+    monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
+    assert processes.with_required_variables({"PATH": "x"})["SYSTEMROOT"] == r"C:\Windows"
+    assert processes.with_required_variables({"SystemRoot": "kept"}) == {"SystemRoot": "kept"}
+    modes = []
+    kernel = type("Kernel", (), {"SetErrorMode": staticmethod(modes.append)})
+    monkeypatch.setattr(processes.ctypes, "windll", type("Windll", (), {"kernel32": kernel}), raising=False)
+    processes.disable_error_dialogs()
+    assert modes == [processes.ERROR_MODE_NO_DIALOGS]
+
+
+def test_other_systems_leave_the_environment_and_error_mode_alone(monkeypatch):
+    monkeypatch.setattr(processes.sys, "platform", "linux")
+    assert processes.with_required_variables({"PATH": "x"}) == {"PATH": "x"}
+    processes.disable_error_dialogs()

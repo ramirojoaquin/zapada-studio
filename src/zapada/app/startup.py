@@ -23,6 +23,7 @@ from zapada.app.i18n import DEFAULT_LANGUAGE_SETTING, install_language, language
 from zapada.app.single_instance import claim_single_instance, paths_from_arguments
 from zapada.app.ui import brand, color_palettes, theme
 from zapada.project import AUTHOR
+from zapada.runtime import processes
 
 logger = logging.getLogger(__name__)
 
@@ -274,6 +275,7 @@ def identify_application(application: QApplication) -> None:
 def run() -> int:
     """The app's entry point: the application and the splash first, then the interface's modules and the window."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    processes.disable_error_dialogs()
     application = QApplication(sys.argv)
     identify_application(application)
     paths = paths_from_arguments(application.arguments()[1:])

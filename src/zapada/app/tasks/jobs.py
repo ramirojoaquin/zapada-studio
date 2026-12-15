@@ -15,7 +15,6 @@ import functools
 import itertools
 import logging
 import os
-import sys
 import time
 from collections import deque
 from collections.abc import Callable, Mapping
@@ -466,15 +465,6 @@ def jobs_conflict(earlier: Job, later: Job) -> bool:
         is_audio_only = later_stage.needs_only_audio and earlier.stage == FETCH_STAGE
         return not (is_audio_only and AUDIO_MILESTONE in earlier.milestones)
     return later.stage in prerequisite_stages(earlier.stage)
-
-
-def lead_own_process_group(process: QProcess) -> None:
-    """On Windows the step leads a new process group, so the cancel can send it CTRL_BREAK_EVENT (see
-    processes.request_stop). Elsewhere a step needs nothing: SIGTERM goes to its pid."""
-    if sys.platform == "win32":
-        def add_flag(arguments: QProcess.CreateProcessArguments) -> None:
-            arguments.flags |= processes.CREATE_NEW_PROCESS_GROUP
-        process.setCreateProcessArgumentsModifier(add_flag)
 
 
 def kill_step_tree(process: QProcess) -> None:
@@ -983,7 +973,6 @@ class JobQueue(QObject):
         process = self.create_process(self)
         process.setObjectName(process_name(job))
         process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        lead_own_process_group(process)
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("PYTHONUNBUFFERED", "1")
         # The step watches the app and ends with its whole tree if the app dies (zapada.runtime.processes).

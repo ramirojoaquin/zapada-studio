@@ -8,6 +8,7 @@ kills every process of the job the moment the app's last handle closes. The engi
 """
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 import signal
@@ -62,6 +63,31 @@ def hidden_window_options() -> dict[str, Any]:
     return {}
 
 
+# Windows error modes (SetErrorMode): no critical-error box, no crash report box, no file-open error box.
+ERROR_MODE_NO_DIALOGS = 0x0001 | 0x0002 | 0x8000
+# Variables Windows needs in the environment of every process it starts: without SYSTEMROOT, python.exe fails to
+# initialize (its random seed) and aborts.
+WINDOWS_REQUIRED_VARIABLES = ("SYSTEMROOT",)
+
+
+def disable_error_dialogs() -> None:
+    """Windows: neither this process nor the ones it starts (they inherit the error mode) can stop on an error box that
+    nobody sees, as an app without a console would otherwise leave them: a crashed engine just ends. Other systems
+    have no such boxes."""
+    if sys.platform == "win32":
+        ctypes.windll.kernel32.SetErrorMode(ERROR_MODE_NO_DIALOGS)
+
+
+def with_required_variables(environment: dict[str, str]) -> dict[str, str]:
+    """`environment` for a child process; on Windows with the variables the system needs (WINDOWS_REQUIRED_VARIABLES)
+    taken from this process when the given environment lacks them."""
+    if sys.platform != "win32":
+        return environment
+    missing = {name: os.environ[name] for name in WINDOWS_REQUIRED_VARIABLES
+               if name not in {key.upper() for key in environment} and name in os.environ}
+    return {**environment, **missing}
+
+
 def exit_with_parent(parent_pid: int) -> None:
     """For the start of a child process of the app: when the app with `parent_pid` dies, even abruptly, the child
     kills the processes it started and ends. It receives the app's pid to also cover a death before the child
@@ -96,15 +122,33 @@ def is_still_running(process: psutil.Process) -> bool:
         return False
 
 
+def take_private_stdin(stdin: IO[str]) -> IO[str]:
+    """A private, non-inheritable copy of the standard input of this process, which is then replaced by the null
+    device. The thread that waits for the cancel blocks in a synchronous read of the app's pipe; on Windows that read
+    holds a lock on the pipe, and any process started with the pipe as its standard input (every `subprocess` call
+    that does not redirect stdin, an engine for instance) hangs when Python starts, asking the pipe what it is. After
+    this, whatever the step starts inherits an empty input and only the returned stream reads the app's pipe. Without a
+    file descriptor to duplicate (a replaced `sys.stdin`) the stream is returned as it is."""
+    try:
+        descriptor = stdin.fileno()
+    except (AttributeError, OSError, ValueError):
+        return stdin
+    private = os.fdopen(os.dup(descriptor), encoding=getattr(stdin, "encoding", None) or "utf-8", errors="replace")
+    with open(os.devnull, "rb") as null_device:
+        os.dup2(null_device.fileno(), descriptor)
+    return private
+
+
 def cancel_when_stdin_closes_from_environment() -> None:
     """For the start of a CLI step the app launched (PARENT_PID_ENV is set): a daemon thread reads its stdin and, on
     end of file or a CANCEL_LINE, raises SIGTERM in the step, which takes the same graceful path as a cancel by signal
     (partial outputs removed, its engines stopped). It works without a console and on the 3 systems, unlike
-    CTRL_BREAK_EVENT, which needs the app and the step to share a console. Call it before
+    CTRL_BREAK_EVENT, which needs the app and the step to share a console. The thread reads a private copy of the
+    stdin (see `take_private_stdin`), so what the step starts never shares the pipe. Call it before
     `exit_with_parent_from_environment`, which removes the variable."""
     if not os.environ.get(PARENT_PID_ENV) or sys.stdin is None:
         return
-    stdin = sys.stdin
+    stdin = take_private_stdin(sys.stdin)
 
     def watch() -> None:
         try:
@@ -180,7 +224,8 @@ def force_stop_tree(pid: int) -> list[int]:
 def stop_tree(pid: int, grace_seconds: float = STOP_GRACE_SECONDS, stdin: IO | None = None) -> bool:
     """Ends `pid` and everything it started, waiting, like the app's queue does: closes the step's `stdin` (the
     channel that needs no console), asks it to stop with a signal and, if the tree is not gone after `grace_seconds`,
-    kills it. True if the graceful request alone was enough."""
+    kills it. True if the graceful request alone was enough. Without a console the signal cannot be delivered, but the
+    closed stdin is still asking the step to stop, so the grace is waited whenever one of the two channels was used."""
     try:
         root = psutil.Process(pid)
         tree = [*root.children(recursive=True), root]
@@ -188,7 +233,8 @@ def stop_tree(pid: int, grace_seconds: float = STOP_GRACE_SECONDS, stdin: IO | N
         return True
     if stdin is not None:
         stdin.close()
-    alive = wait_until_gone(tree, grace_seconds) if request_stop(pid) else tree
+    is_signal_delivered = request_stop(pid)
+    alive = wait_until_gone(tree, grace_seconds) if is_signal_delivered or stdin is not None else tree
     if alive:
         force_stop_tree(pid)
         _kill(alive)

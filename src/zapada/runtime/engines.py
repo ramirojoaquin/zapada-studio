@@ -130,7 +130,7 @@ def model_environment(environ: Mapping[str, str] | None = None) -> dict[str, str
     base["PYTHONPATH"] = engine_environment.append_engine_path(prepend_path(SOURCE_DIR, environ=base), base)
     base["PYTHONWARNINGS"] = "ignore"
     base.update(locations.environment_for_engines(base))
-    return base
+    return processes.with_required_variables(base)
 
 
 def script_invocation(engine_name: str, script: str, arguments: Sequence[str],
@@ -178,7 +178,7 @@ def omr_environment(environ: Mapping[str, str] | None = None) -> dict[str, str]:
     elif SYSTEM_TESSDATA.is_dir():
         base.setdefault("TESSDATA_PREFIX", str(SYSTEM_TESSDATA))
     base["QT_QPA_PLATFORM"] = "offscreen"
-    return base
+    return processes.with_required_variables(base)
 
 
 def omr_invocation(module: str, arguments: Sequence[str]) -> Invocation:

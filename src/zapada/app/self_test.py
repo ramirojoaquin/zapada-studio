@@ -346,7 +346,8 @@ ENGINE = (
 def run_engine():
     stage("starting the engine")
     try:
-        return engines.run_invocation(engines.Invocation([sys.executable, "-c", ENGINE, sys.argv[1]], dict(os.environ)))
+        return engines.run_invocation(engines.Invocation([sys.executable, "-c", ENGINE, sys.argv[1]],
+                                                         engines.model_environment()))
     finally:
         open(sys.argv[1] + ".cleaned", "w").write("cleaned")
 
