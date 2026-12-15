@@ -1157,7 +1157,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `export-work <work-folder> --format midi\|package --output <file> [--no-audio]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
 | `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |
-| `install-sounds [woodwinds\|brass\|strings\|keys-and-mallets]` | Downloads the instrument sound libraries (all of them without arguments) |
+| `install-sounds [woodwinds\|brass\|strings\|keys-and-mallets\|drums\|guitar\|bass\|double-bass\|synth]` | Downloads the instrument sound libraries (all of them without arguments) |
 | `install-tessdata` | Installs the full text model of Audiveris (tessdata) |
 | `install-desktop` | Installs the launcher in the applications menu (Linux only) |
 | `install-addon <audiveris\|musescore>` | Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder |

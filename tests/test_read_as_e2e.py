@@ -136,7 +136,8 @@ def test_settings_lists_the_packs_with_their_size_and_a_download_button(qtbot, w
     qtbot.addWidget(dialog)
     dialog.show()
     rows = {row.pack.id: row for row in dialog.sound_packs_section.rows}
-    assert set(rows) == {"woodwinds", "brass", "strings", "keys-and-mallets"}
+    assert set(rows) == {"woodwinds", "brass", "strings", "keys-and-mallets", "drums", "guitar", "bass", "double-bass",
+                         "synth"}
     assert format_size(rows["woodwinds"].pack.size) in rows["woodwinds"].name_label.text()
     assert rows["woodwinds"].button.text() == "Download" and rows["woodwinds"].status_label.text() == "Not downloaded"
     click(rows["woodwinds"].button)

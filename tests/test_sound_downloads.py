@@ -17,6 +17,8 @@ from zapada.runtime.model_downloads import ModelFile
 
 PACK_OF_FAMILY = {"woodwind": "woodwinds", "harmonica": "woodwinds", "brass": "brass", "bowed": "strings",
                   "keyboard": "keys-and-mallets", "percussion": "keys-and-mallets"}
+PACK_OF_LIBRARY = {"naked-drums": "drums", "shinyguitar": "guitar", "black-and-blue-basses": "bass",
+                   "dsmolken-double-bass": "double-bass", "caveman-cosmonaut": "synth"}
 
 
 def manifest_libraries():
@@ -47,7 +49,8 @@ def test_each_mapped_sfz_of_a_downloadable_library_is_in_the_pack_of_its_family(
     for instrument_id, sound in INSTRUMENT_SOUNDS.items():
         if not sound.sampled or not any(sound.sampled.startswith(folder) for folder in folders):
             continue
-        pack = packs[PACK_OF_FAMILY[families[instrument_id]]]
+        library = next(library["id"] for library in manifest_libraries() if sound.sampled.startswith(library["folder"]))
+        pack = packs[PACK_OF_LIBRARY.get(library) or PACK_OF_FAMILY[families[instrument_id]]]
         assert sound.sampled in {model_file.name for model_file in pack.files}, instrument_id
 
 
@@ -96,3 +99,26 @@ def test_ensure_pack_refuses_a_file_with_another_sha256(tmp_path, monkeypatch, e
 def test_install_sounds_rejects_an_unknown_pack(capsys):
     assert sound_downloads.run_install_sounds(["nope"]) == 1
     assert "Unknown pack" in capsys.readouterr().err
+
+
+def test_every_library_the_instruments_map_is_downloadable_with_its_license_file():
+    """No instrument depends on a library the app cannot download: each mapped SFZ is in a pack, with its license."""
+    packs = sound_downloads.load_packs()
+    libraries = {entry["id"]: entry for entry in manifest_libraries()}
+    for instrument_id, sound in INSTRUMENT_SOUNDS.items():
+        if sound.sampled and not sound.sampled.startswith("piano/"):
+            assert sound_downloads.pack_providing(sound.sampled) is not None, instrument_id
+    assert set(PACK_OF_LIBRARY) <= set(libraries)
+    for library_id, pack_id in PACK_OF_LIBRARY.items():
+        library = libraries[library_id]
+        assert packs[pack_id].libraries == (library_id,)
+        licenses = {model_file.name.lower() for model_file in packs[pack_id].files}
+        assert f"{library['folder']}/license" in licenses
+        assert library["license"] in {"CC0-1.0", "CC-BY-4.0"} and library["repository"].startswith("sfzinstruments/")
+
+
+def test_no_pack_file_goes_out_of_the_sounds_folder_or_is_listed_twice():
+    for pack in sound_downloads.load_packs().values():
+        names = [model_file.name for model_file in pack.files]
+        assert len(names) == len(set(names)), pack.id
+        assert all("//" not in name and "/./" not in name and "\\" not in name for name in names), pack.id

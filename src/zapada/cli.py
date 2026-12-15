@@ -169,7 +169,8 @@ COMMANDS: dict[str, Command] = {
     "install-piano-sound": Command("install-piano-sound",
                                    "Installs the open piano (Salamander) and builds sfizz (Linux and macOS)",
                                    installers.run_install_piano_sound),
-    "install-sounds": Command("install-sounds [woodwinds|brass|strings|keys-and-mallets]",
+    "install-sounds": Command("install-sounds [woodwinds|brass|strings|keys-and-mallets|drums|guitar|bass|double-bass"
+                              "|synth]",
                               "Downloads the instrument sound libraries (all of them without arguments)",
                               sound_downloads.run_install_sounds),
     "install-tessdata": Command("install-tessdata", "Installs the full text model of Audiveris (tessdata)",

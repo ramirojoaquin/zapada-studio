@@ -2,7 +2,8 @@
 
 The single source is `sound_libraries.json`, written by `scripts/build_sound_manifest.py`: the libraries (name, author,
 license, repository and pinned commit) and the packs (the files each one needs, with sha256, size and URL). A pack is
-a family of instruments (woodwinds, brass, strings, harpsichord and mallets); the woodwinds one comes down on the first
+a family of instruments (woodwinds, brass, strings, harpsichord and mallets) or a single library (drums, guitar, bass,
+double bass, synthesizer); the woodwinds one comes down on the first
 start (`first_start_downloads`) and the others on demand (`zapada-studio install-sounds <pack>`). The files go to the
 same folder `INSTRUMENT_SOUNDS` reads them from, through the same verified download as the models
 (`model_downloads`). Standard library plus the runtime modules.
@@ -65,7 +66,7 @@ def pack_providing(sampled: str) -> SoundPack | None:
 
 def remove_pack(pack_id: str, environ: Mapping[str, str] | None = None) -> int:
     """Deletes the files of a pack that are in the sounds folder (and the folders that stay empty); returns how many.
-    Only what the pack downloaded goes, so a library copied by hand next to it stays."""
+    Only what the pack downloaded goes, so a file of the person's own next to it stays."""
     directory = locations.sounds_dir(environ)
     removed = 0
     for model_file in load_packs()[pack_id].files:

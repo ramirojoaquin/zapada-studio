@@ -2,9 +2,9 @@
 
 It reads a local copy of the libraries (the sounds folder, `ZAPADA_SOUNDS_DIR` or the argument), follows every SFZ that
 `INSTRUMENT_SOUNDS` maps (its `#include`s, `#define`s and `sample=` lines) and writes, per pack, each file with its
-sha256, its size and its URL at the pinned commit of the library's repository. Only the three libraries with a public
-repository are listed; the others (drum, guitar, bass and synth libraries) are copied by hand, and an instrument
-mapped to them falls back to General MIDI.
+sha256, its size and its URL at the pinned commit of the library's repository. Every library the app maps is listed;
+the `$sample_dir` variable of the Karoryfer libraries is resolved with the `samples_dir` of the instrument that maps
+them, and each library's license file travels with its pack.
 
     python scripts/build_sound_manifest.py [sounds-folder]
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -22,6 +23,7 @@ from zapada.audio.instrument_sounds import INSTRUMENT_SOUNDS
 from zapada.instruments.catalog import load_catalog
 from zapada.runtime import locations
 
+SAMPLE_SUFFIXES = (".wav", ".flac", ".ogg")
 MANIFEST = Path(__file__).resolve().parents[1] / "src/zapada/runtime/sound_libraries.json"
 
 LIBRARIES = (
@@ -34,6 +36,22 @@ LIBRARIES = (
     {"id": "mtg-solosax", "folder": "winds/mtg-solosax", "name": "MTG Solo Saxophones",
      "author": "Music Technology Group, Universitat Pompeu Fabra", "license": "CC-BY-4.0",
      "repository": "sfzinstruments/MTG.SoloSax", "commit": "b494d256549b3d088fdec176ce82867f8a1f58b2"},
+    {"id": "naked-drums", "folder": "drums/naked-drums", "name": "Naked Drums", "author": "Wilkinson Audio",
+     "license": "CC-BY-4.0", "repository": "sfzinstruments/WilkinsonAudio.NakedDrums",
+     "commit": "407732a548606ac715ad8f3fbac63d9f4df77c0d", "license_file": "LICENSE"},
+    {"id": "shinyguitar", "folder": "guitar/shinyguitar", "name": "Shinyguitar", "author": "Karoryfer Samples",
+     "license": "CC0-1.0", "repository": "sfzinstruments/karoryfer.shinyguitar",
+     "commit": "57243cca85277dbcc120ce17c6178032f93c80f3", "license_file": "LICENSE"},
+    {"id": "black-and-blue-basses", "folder": "bass/black-and-blue-basses", "name": "Black and Blue Basses",
+     "author": "Karoryfer Samples", "license": "CC0-1.0",
+     "repository": "sfzinstruments/karoryfer.black-and-blue-basses",
+     "commit": "6e7d674cdb41be7a54dbccb15472401ad01099b9", "license_file": "license"},
+    {"id": "caveman-cosmonaut", "folder": "synth/caveman-cosmonaut", "name": "Caveman Cosmonaut",
+     "author": "Karoryfer Samples", "license": "CC0-1.0", "repository": "sfzinstruments/karoryfer.caveman-cosmonaut",
+     "commit": "9de9bcfcbc6d2b20bea5c1116cd07a310febc339", "license_file": "LICENSE"},
+    {"id": "dsmolken-double-bass", "folder": "strings/dsmolken-double-bass", "name": "Double bass (Otto Rubner, 1958)",
+     "author": "D. Smolken", "license": "CC0-1.0", "repository": "sfzinstruments/dsmolken.double-bass",
+     "commit": "c2985eb647109d2a8f30a70071e3e163339d7396", "license_file": "LICENSE"},
 )
 
 PACKS = (
@@ -43,35 +61,52 @@ PACKS = (
     {"id": "strings", "name": "Orchestral strings", "families": ("bowed",), "is_first_start": False},
     {"id": "keys-and-mallets", "name": "Harpsichord, harp, mallets and timpani",
      "families": ("keyboard", "percussion"), "is_first_start": False},
+    {"id": "drums", "name": "Drums and percussion kit", "libraries": ("naked-drums",), "is_first_start": False},
+    {"id": "guitar", "name": "Guitar", "libraries": ("shinyguitar",), "is_first_start": False},
+    {"id": "bass", "name": "Electric bass", "libraries": ("black-and-blue-basses",), "is_first_start": False},
+    {"id": "double-bass", "name": "Double bass", "libraries": ("dsmolken-double-bass",), "is_first_start": False},
+    {"id": "synth", "name": "Synthesizer", "libraries": ("caveman-cosmonaut",), "is_first_start": False},
 )
 
 
-def expand(sfz: Path, root: Path, files: set[Path], stack: tuple[Path, ...] = ()) -> str:
-    """The text of an SFZ with its `#include`s in place; the files read are added to `files`."""
-    if sfz in stack:
-        raise SystemExit(f"#include loop at {sfz}")
-    files.add(sfz)
-    text = sfz.read_text(encoding="utf-8", errors="replace")
-
-    def include(match: re.Match) -> str:
-        return expand(root / match.group(1).replace("\\", "/"), root, files, (*stack, sfz))
-
-    return re.sub(r'^[ \t]*#include\s+"([^"]+)"', include, text, flags=re.M)
-
-
-def read_references(sfz: Path, root: Path) -> set[Path]:
-    """Every file an SFZ needs: itself, what it includes and the samples of its regions (`#define`s applied)."""
+def read_references(sfz: Path, root: Path, variables: dict[str, str] | None = None) -> set[Path]:
+    """Every file an SFZ needs: itself, what it includes and the samples of its regions. The text is read in order, as
+    a player does: an `#include` goes in place and a `#define` can be redefined between two regions (Naked Drums
+    redefines `$RR` and `$CODE_01` before each region), so each `sample=` is expanded with the definitions in force at
+    that line. `variables` are the ones the player provides, such as `$sample_dir`."""
     needed: set[Path] = set()
-    text = expand(sfz, root, needed)
-    defines = dict(re.findall(r"^\s*#define\s+(\$\w+)\s+(\S+)", text, re.M))
-    for name in sorted(defines, key=len, reverse=True):
-        text = text.replace(name, defines[name])
-    default_path = ""
-    for line in text.splitlines():
-        if match := re.search(r"default_path=(.*?)(?=\s+\w+=|\s*$)", line):
-            default_path = match.group(1).replace("\\", "/")
-        for sample in re.finditer(r"sample=(.+?)(?=\s+\w+=|\s*$|\s*<)", line):
-            needed.add(root / default_path / sample.group(1).strip().replace("\\", "/"))
+    defines: dict[str, str] = dict(variables or {})
+    state = {"default_path": ""}
+
+    def substitute(line: str) -> str:
+        for _ in range(8):
+            before = line
+            for name in sorted(defines, key=len, reverse=True):
+                line = line.replace(name, defines[name])
+            if line == before:
+                break
+        return line
+
+    def read(path: Path, stack: tuple[Path, ...]) -> None:
+        if path in stack:
+            raise SystemExit(f"#include loop at {path}")
+        needed.add(path)
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if match := re.match(r'\s*#include\s+"([^"]+)"', line):
+                read(root / match.group(1).replace("\\", "/"), (*stack, path))
+                continue
+            if match := re.match(r"\s*#define\s+(\$\w+)\s+(\S+)", line):
+                defines[match.group(1)] = substitute(match.group(2))
+                continue
+            line = substitute(line)
+            if match := re.search(r"default_path=(.*?)(?=\s+\w+=|\s*$)", line):
+                state["default_path"] = match.group(1).replace("\\", "/")
+            for sample in re.finditer(r"sample=(.+?)(?=\s+\w+=|\s*$|\s*<)", line):
+                name = sample.group(1).strip().replace("\\", "/")
+                if not name.startswith("*"):  # `*silence`, `*sine`...: generated by the player, not a file
+                    needed.add(root / state["default_path"] / name)
+
+    read(sfz, ())
     return needed
 
 
@@ -86,18 +121,30 @@ def file_digest(path: Path) -> str:
 def build(sounds: Path) -> dict:
     families = {instrument.id: instrument.family for instrument in load_catalog().instruments}
     library_of = {library["folder"]: library for library in LIBRARIES}
-    pack_of = {family: pack for pack in PACKS for family in pack["families"]}
+    pack_of = {family: pack for pack in PACKS for family in pack.get("families", ())}
+    pack_of_library = {name: pack for pack in PACKS for name in pack.get("libraries", ())}
     files_by_pack: dict[str, dict[str, Path]] = defaultdict(dict)
     for instrument_id, sound in INSTRUMENT_SOUNDS.items():
-        pack = pack_of.get(families.get(instrument_id, ""))
         folder = next((folder for folder in library_of if sound.sampled and sound.sampled.startswith(folder)), None)
-        if pack is None or folder is None:
+        if folder is None:
+            continue
+        library = library_of[folder]
+        pack = pack_of_library.get(library["id"]) or pack_of.get(families.get(instrument_id, ""))
+        if pack is None:
             continue
         sfz = sounds / sound.sampled
         root = sfz.parent
-        for path in read_references(sfz, root):
+        variables = {"$sample_dir": str(sounds / sound.samples_dir)} if sound.samples_dir else None
+        references = read_references(sfz, root, variables)
+        if library.get("license_file"):
+            references.add(sounds / folder / library["license_file"])
+        for path in references:
             if not path.is_file():
+                if path.suffix.lower() in SAMPLE_SUFFIXES:
+                    print(f"{instrument_id}: sample the library itself lacks, left out: {path.name}", file=sys.stderr)
+                    continue
                 raise SystemExit(f"{instrument_id}: missing {path}")
+            path = Path(os.path.normpath(path))
             files_by_pack[pack["id"]][path.relative_to(sounds).as_posix()] = path
     packs = []
     for pack in PACKS:

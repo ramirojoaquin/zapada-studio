@@ -23,6 +23,11 @@ PACK_NAMES = {
     "brass": QT_TRANSLATE_NOOP("SoundPacks", "Brass"),
     "strings": QT_TRANSLATE_NOOP("SoundPacks", "Strings"),
     "keys-and-mallets": QT_TRANSLATE_NOOP("SoundPacks", "Keys and mallets"),
+    "drums": QT_TRANSLATE_NOOP("SoundPacks", "Drums and percussion"),
+    "guitar": QT_TRANSLATE_NOOP("SoundPacks", "Guitar"),
+    "bass": QT_TRANSLATE_NOOP("SoundPacks", "Electric bass"),
+    "double-bass": QT_TRANSLATE_NOOP("SoundPacks", "Double bass"),
+    "synth": QT_TRANSLATE_NOOP("SoundPacks", "Synthesizer"),
 }
 
 

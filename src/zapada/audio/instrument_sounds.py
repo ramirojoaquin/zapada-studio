@@ -4,8 +4,8 @@ instrument").
 Each sheet (or, if the sheet is generic, its part's family) has a sound: a sampled instrument in SFZ, rendered with
 sfizz, and as an always available fallback a General MIDI program, rendered with FluidSynth and the system soundfont.
 The SFZ is searched under the sounds folder (the `sounds` location of zapada.runtime.locations), in
-`<family>/<library>/<file>.sfz`: installing a library is copying it there, touching only gm()'s second argument in
-INSTRUMENT_SOUNDS (or FAMILY_SOUNDS). Without Qt."""
+`<family>/<library>/<file>.sfz`: the app downloads each library there (`runtime/sound_downloads`), and a new one is
+added by touching only gm()'s second argument in INSTRUMENT_SOUNDS (or FAMILY_SOUNDS). Without Qt."""
 from __future__ import annotations
 
 import hashlib
@@ -104,7 +104,7 @@ INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "piano": gm(1, PIANO_SAMPLED_SOUND),
     "organ": gm(17),
     "synthesizer": gm(90, "synth/caveman-cosmonaut/Programs/main.sfz", samples_dir="synth/caveman-cosmonaut/Samples",
-                      controllers=((15, 0), (19, 0), (21, 0)),
+                      controllers=((15, 0), (7, 127), (18, 127), (25, 127)),
                       sampled_range=(24, 84)),
     "harpsichord": gm(7, VCSL + "Chordophones/Zithers/Harpsichord, English - Normal.sfz", sampled_range=(34, 89)),
     "melodica": gm(23),
