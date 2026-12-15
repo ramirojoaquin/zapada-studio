@@ -291,7 +291,7 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="688"/>
+        <location filename="../tasks/task_progress.py" line="683"/>
         <source>{stage}: %n steps done</source>
         <translation>
             <numerusform>{stage}: %n step done</numerusform>
@@ -299,7 +299,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="774"/>
+        <location filename="../tasks/task_progress.py" line="769"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
@@ -307,7 +307,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="796"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Not finished yet: %n step left. You can keep using the app while it runs in the background.</numerusform>
@@ -318,7 +318,7 @@
 <context>
     <name>TaskStepRow</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="394"/>
+        <location filename="../tasks/task_progress.py" line="395"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} of %n track done</numerusform>

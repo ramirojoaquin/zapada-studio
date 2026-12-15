@@ -6918,238 +6918,238 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="129"/>
-        <location filename="../main_window.py" line="134"/>
+        <location filename="../main_window.py" line="126"/>
+        <location filename="../main_window.py" line="131"/>
         <source>Jobs</source>
         <translation>Zadania</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="132"/>
+        <location filename="../main_window.py" line="129"/>
         <source>Hide jobs</source>
         <translation>Ukryj zadania</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="279"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: manual.</source>
         <translation>Zadania równoległe: ręcznie.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="279"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Zadania równoległe: automatycznie.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="297"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: standard.</source>
         <translation>Kolory: standardowe.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="297"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: colorblind palette.</source>
         <translation>Kolory: paleta dla osób z zaburzeniami widzenia barw.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="313"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: follow the system.</source>
         <translation>Motyw: zgodny z systemem.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="313"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: dark.</source>
         <translation>Motyw: ciemny.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="314"/>
+        <location filename="../main_window.py" line="312"/>
         <source>Theme: light.</source>
         <translation>Motyw: jasny.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="456"/>
+        <location filename="../main_window.py" line="454"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Folder biblioteki jest ustawiony zmienną ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="463"/>
+        <location filename="../main_window.py" line="461"/>
         <source>Library folder: {folder}</source>
         <translation>Folder biblioteki: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="506"/>
+        <location filename="../main_window.py" line="504"/>
         <source>Settings saved.</source>
         <translation>Ustawienia zapisane.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="540"/>
+        <location filename="../main_window.py" line="538"/>
         <source>Open work</source>
         <translation>Otwórz utwór</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="540"/>
+        <location filename="../main_window.py" line="538"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Nie udało się otworzyć utworu:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="561"/>
+        <location filename="../main_window.py" line="559"/>
         <source>Delete work</source>
         <translation>Usuń utwór</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="562"/>
+        <location filename="../main_window.py" line="560"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Nie można usunąć „{title}”, dopóki ma zadania w toku. Poczekaj na ich zakończenie lub najpierw je anuluj.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="737"/>
+        <location filename="../main_window.py" line="735"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Aby utworzyć nowy utwór, wklej adres URL lub wybierz plik.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="575"/>
+        <location filename="../main_window.py" line="573"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Nie udało się przenieść „{title}” do kosza: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="305"/>
+        <location filename="../main_window.py" line="303"/>
         <source>High contrast: on.</source>
         <translation>Wysoki kontrast: włączony.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="305"/>
+        <location filename="../main_window.py" line="303"/>
         <source>High contrast: off.</source>
         <translation>Wysoki kontrast: wyłączony.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="579"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>„{title}” przeniesiono do kosza.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="600"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Could not save the changes: {error}</source>
         <translation>Nie udało się zapisać zmian: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="612"/>
+        <location filename="../main_window.py" line="610"/>
         <source>Recreate work</source>
         <translation>Utwórz utwór ponownie</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="615"/>
+        <location filename="../main_window.py" line="613"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Nie można ponownie utworzyć „{title}”, dopóki ma zadania w toku. Poczekaj na ich zakończenie lub najpierw je anuluj.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="624"/>
+        <location filename="../main_window.py" line="622"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>Oryginalne źródło „{title}” jest niedostępne ({source}), więc nie można go utworzyć ponownie. Nic nie zmieniono.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="625"/>
+        <location filename="../main_window.py" line="623"/>
         <source>no source recorded</source>
         <translation>brak zapisanego źródła</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="632"/>
+        <location filename="../main_window.py" line="630"/>
         <source>Recreate: {name}</source>
         <translation>Utwórz ponownie: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="649"/>
+        <location filename="../main_window.py" line="647"/>
         <source>Open local file</source>
         <translation>Otwórz plik lokalny</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="656"/>
-        <location filename="../main_window.py" line="705"/>
-        <location filename="../main_window.py" line="716"/>
+        <location filename="../main_window.py" line="654"/>
+        <location filename="../main_window.py" line="703"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Import work package</source>
         <translation>Importuj pakiet utworu</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="657"/>
+        <location filename="../main_window.py" line="655"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Pakiet utworu Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="686"/>
+        <location filename="../main_window.py" line="684"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Pakiet jest już importowany. Poczekaj na zakończenie.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="689"/>
+        <location filename="../main_window.py" line="687"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Importowanie pakietu „{name}”...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="706"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Utwór „{title}” zaimportowano z pakietu.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="735"/>
+        <location filename="../main_window.py" line="733"/>
         <source>New work</source>
         <translation>Nowy utwór</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="761"/>
         <source>Job failed: {label}</source>
         <translation>Zadanie nie powiodło się: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="764"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Show details</source>
         <translation>Pokaż szczegóły</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="764"/>
         <source>Job finished: {label}</source>
         <translation>Zadanie zakończone: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="771"/>
+        <location filename="../main_window.py" line="769"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Ten krok wymaga: {name}, a nie jest zainstalowany. Zapada Studio może go dla Ciebie zainstalować.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="772"/>
-        <location filename="../main_window.py" line="777"/>
+        <location filename="../main_window.py" line="770"/>
+        <location filename="../main_window.py" line="775"/>
         <source>Install {name}</source>
         <translation>Zainstaluj: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="784"/>
+        <location filename="../main_window.py" line="782"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio dodano do menu aplikacji.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="865"/>
+        <location filename="../main_window.py" line="863"/>
         <source>Quit</source>
         <translation>Zakończ</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="865"/>
+        <location filename="../main_window.py" line="863"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Trwają zadania. Zamknięcie je anuluje. Zakończyć mimo to?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="802"/>
+        <location filename="../main_window.py" line="800"/>
         <source>Use Fast separation quality</source>
         <translation>Użyj jakości separacji Szybka</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="741"/>
+        <location filename="../main_window.py" line="739"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Naraz można zaimportować tylko jeden utwór. Wklej link do pojedynczego utworu, a nie do playlisty, albumu lub wykonawcy.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="804"/>
+        <location filename="../main_window.py" line="802"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Silniki będą działać na procesorze, który jest znacznie wolniejszy niż karta graficzna: rozdzielenie utworu może potrwać wiele minut.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="812"/>
+        <location filename="../main_window.py" line="810"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Jakość separacji to teraz Szybka. Możesz ją zmienić w Ustawieniach.</translation>
     </message>
@@ -9135,18 +9135,10 @@
     </message>
 </context>
 <context>
-    <name>ReleaseNotesDialog</name>
-    <message>
-        <location filename="../dialogs/update_dialog.py" line="79"/>
-        <source>What&apos;s new in Zapada Studio {version}</source>
-        <translation>Nowości w Zapada Studio {version}</translation>
-    </message>
-</context>
-<context>
     <name>ReprocessDialog</name>
     <message>
         <location filename="../work/reprocess_dialog.py" line="33"/>
-        <location filename="../work/reprocess_dialog.py" line="61"/>
+        <location filename="../work/reprocess_dialog.py" line="66"/>
         <source>Reprocess</source>
         <translation>Przetwórz ponownie</translation>
     </message>
@@ -9161,12 +9153,12 @@
         <translation>Te kroki aktualizują utwór: wykonane starszą wersją lub brakujące. Ponowne przetworzenie zastępuje ich wynik; poprzedni jest najpierw kopiowany do folderu kopii zapasowych.</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <location filename="../work/reprocess_dialog.py" line="57"/>
         <source>Redone only if what comes before changes</source>
         <translation>Powtarzane tylko, jeśli zmieni się to, co je poprzedza</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Checking the steps…</source>
         <translation>Sprawdzanie kroków…</translation>
     </message>
@@ -9952,326 +9944,306 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="59"/>
+        <location filename="../dialogs/settings_dialog.py" line="61"/>
         <source>Automatic (GPU if available)</source>
         <translation>Automatyczny (GPU, jeśli dostępne)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="60"/>
+        <location filename="../dialogs/settings_dialog.py" line="62"/>
         <source>CPU only</source>
         <translation>Tylko CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="63"/>
+        <location filename="../dialogs/settings_dialog.py" line="65"/>
         <source>Fast</source>
         <translation>Szybko</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="64"/>
+        <location filename="../dialogs/settings_dialog.py" line="66"/>
         <source>Balanced</source>
         <translation>Zrównoważony</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="65"/>
+        <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Maximum</source>
         <translation>Maksymalny</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="68"/>
+        <location filename="../dialogs/settings_dialog.py" line="70"/>
         <source>Standard</source>
         <translation>Standardowe</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="69"/>
+        <location filename="../dialogs/settings_dialog.py" line="71"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Dla osób z zaburzeniami widzenia barw (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="72"/>
+        <location filename="../dialogs/settings_dialog.py" line="74"/>
         <source>Follow the system</source>
         <translation>Zgodnie z systemem</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="73"/>
+        <location filename="../dialogs/settings_dialog.py" line="75"/>
         <source>Dark</source>
         <translation>Ciemny</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="74"/>
+        <location filename="../dialogs/settings_dialog.py" line="76"/>
         <source>Light</source>
         <translation>Jasny</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="79"/>
         <source>Automatic (based on the machine)</source>
         <translation>Automatyczny (zależnie od komputera)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="78"/>
+        <location filename="../dialogs/settings_dialog.py" line="80"/>
         <source>Manual</source>
         <translation>Ręczny</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="102"/>
+        <location filename="../dialogs/settings_dialog.py" line="99"/>
         <source>Best available</source>
         <translation>Najlepszy dostępny</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="26"/>
+        <location filename="../settings.py" line="29"/>
         <source>Hidden</source>
         <translation>Ukryta</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="27"/>
+        <location filename="../settings.py" line="30"/>
         <source>Over the video keys</source>
         <translation>Na klawiszach nad wideo</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="28"/>
+        <location filename="../settings.py" line="31"/>
         <source>Floating panel</source>
         <translation>Pływający panel</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="29"/>
+        <location filename="../settings.py" line="32"/>
         <source>Below the video</source>
         <translation>Pod wideo</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
-        <source>Automatic</source>
-        <translation>Automatycznie</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="82"/>
-        <source>Notify only</source>
-        <translation>Tylko powiadamiaj</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="83"/>
-        <source>Off</source>
-        <translation>Wyłączone</translation>
     </message>
 </context>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="116"/>
-        <location filename="../dialogs/settings_dialog.py" line="152"/>
+        <location filename="../dialogs/settings_dialog.py" line="114"/>
+        <location filename="../dialogs/settings_dialog.py" line="146"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="122"/>
+        <location filename="../dialogs/settings_dialog.py" line="120"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="136"/>
+        <location filename="../dialogs/settings_dialog.py" line="134"/>
         <source>Transcription processor</source>
         <translation>Procesor transkrypcji</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="156"/>
+        <location filename="../dialogs/settings_dialog.py" line="150"/>
         <source>GENERAL</source>
         <translation>OGÓLNE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Language</source>
         <translation>Język</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Język menu i komunikatów. System podąża za komputerem.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>Theme</source>
         <translation>Motyw</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="155"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Jasny lub ciemny wygląd. Zgodnie z systemem zmienia się razem z komputerem.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="156"/>
         <source>Colors</source>
         <translation>Kolory</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="157"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Kolory rąk, ścieżek i instrumentów. Daltonizm zapewnia ich łatwe rozróżnienie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>High contrast</source>
         <translation>Wysoki kontrast</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="165"/>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Wyraźniejszy tekst, linie i obrysy fokusu dla osób słabowidzących. Działa z dowolnymi kolorami.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>Updates</source>
         <translation>Aktualizacje</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
-        <source>How the app finds out about new versions.</source>
-        <translation>Jak aplikacja dowiaduje się o nowych wersjach.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="168"/>
+        <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>LIBRARY</source>
         <translation>BIBLIOTEKA</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="170"/>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
         <source>Library folder</source>
         <translation>Folder biblioteki</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="171"/>
+        <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>NOTES AND VIEW</source>
         <translation>NUTY I WIDOK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Default notes source</source>
         <translation>Domyślne źródło nut</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="174"/>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Które nuty widoki pokazują najpierw, gdy utwór ma kilka wersji.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>Falling notes lookahead</source>
         <translation>Podgląd spadających nut</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="176"/>
+        <location filename="../dialogs/settings_dialog.py" line="169"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Ile sekund nadchodzących nut pokazuje widok spadających nut. Każdy utwór zapamiętuje własną wartość po zmianie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>Keyboard in fullscreen</source>
         <translation>Klawiatura na pełnym ekranie</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="172"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Gdzie trafia klawiatura pianina, gdy wideo wypełnia ekran.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="180"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>TRANSKRYPCJA I ZADANIA</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <location filename="../dialogs/settings_dialog.py" line="176"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Używaj karty graficznej, jeśli jest, albo zawsze procesora.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Więcej przebiegów oddziela instrumenty czyściej, ale trwa dłużej: Szybko robi 1, Zrównoważony 2, a Maksymalny tyle, ile każdy model.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <location filename="../dialogs/settings_dialog.py" line="181"/>
         <source>Without a graphics card, splitting Other into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
         <translation>Bez karty graficznej najdłuższym krokiem jest podział Inne na instrumenty. Wyłączone: każdy utwór oferuje go w swoim panelu Kroki, kiedy chcesz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="191"/>
+        <location filename="../dialogs/settings_dialog.py" line="184"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Maksymalna liczba wątków procesora używanych przez silniki. Wszystkie pozwala każdemu zdecydować samemu.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Automatycznie uruchamia naraz tyle zadań, ile zniesie ten komputer. Ręcznie używa liczb poniżej.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="189"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Ciężkie zadania (modele AI), które mogą działać jednocześnie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="198"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Lżejsze zadania (konwersje i analizy), które mogą działać jednocześnie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="200"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>BRZMIENIA INSTRUMENTÓW</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="206"/>
+        <location filename="../dialogs/settings_dialog.py" line="199"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Mikrofon, którego słuchają stroik i Mój głos.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="208"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Jak długo dźwięk wraca przez mikrofon, aby to, co grasz, było zsynchronizowane.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="367"/>
+        <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Podnosi kontrast całego interfejsu dla osób słabowidzących: tekst i linie co najmniej 7:1 względem tła, grubsze obrysy fokusu i nuty z obrysem. Łączy się z paletą dla daltonistów.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="453"/>
+        <location filename="../dialogs/settings_dialog.py" line="446"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Wystukuj rytm razem z regularnym kliknięciem, klawiszem lub mikrofonem; używane jest medianowe przesunięcie.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="203"/>
+        <location filename="../dialogs/settings_dialog.py" line="196"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MIKROFON I OPÓŹNIENIE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="205"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>Microphone (input)</source>
         <translation>Mikrofon (wejście)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="207"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>Input latency</source>
         <translation>Opóźnienie wejścia</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="339"/>
+        <location filename="../dialogs/settings_dialog.py" line="332"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Interfejs jasny lub ciemny. Opcja „Zgodnie z systemem” zmienia się razem z jasnym lub ciemnym trybem systemu operacyjnego.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="352"/>
+        <location filename="../dialogs/settings_dialog.py" line="345"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Kolory rąk, ścieżek i instrumentów. Paleta dla osób z zaburzeniami widzenia barw (Okabe-Ito) pozostaje rozróżnialna przy protanopii, deuteranopii i trytanopii.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="399"/>
+        <location filename="../dialogs/settings_dialog.py" line="392"/>
         <source>Choose...</source>
         <translation>Wybierz...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="411"/>
+        <location filename="../dialogs/settings_dialog.py" line="404"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>Ustawiony zmienną środowiskową ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="423"/>
+        <location filename="../dialogs/settings_dialog.py" line="416"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10280,130 +10252,156 @@ Szybkie utwory: {quick}
 Istniejące utwory nie są przenoszone.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="445"/>
+        <location filename="../dialogs/settings_dialog.py" line="438"/>
         <source>Calibrate</source>
         <translation>Kalibruj</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="452"/>
+        <location filename="../dialogs/settings_dialog.py" line="445"/>
         <source>Calibrate by tapping...</source>
         <translation>Kalibruj przez stukanie...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="460"/>
+        <location filename="../dialogs/settings_dialog.py" line="453"/>
         <source>not calibrated</source>
         <translation>nieskalibrowane</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="465"/>
+        <location filename="../dialogs/settings_dialog.py" line="458"/>
         <source>System default</source>
         <translation>Domyślne systemu</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="476"/>
+        <location filename="../dialogs/settings_dialog.py" line="469"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Mikrofon, którego słucha stroik.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="477"/>
+        <location filename="../dialogs/settings_dialog.py" line="470"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Odtwarza kilka kliknięć przez głośniki i mierzy, ile czasu zajmuje ich powrót przez mikrofon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="482"/>
+        <location filename="../dialogs/settings_dialog.py" line="475"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="484"/>
+        <location filename="../dialogs/settings_dialog.py" line="477"/>
         <source>Not calibrated</source>
         <translation>Nieskalibrowane</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="497"/>
+        <location filename="../dialogs/settings_dialog.py" line="490"/>
         <source>Measuring...</source>
         <translation>Pomiar...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="552"/>
+        <location filename="../dialogs/settings_dialog.py" line="545"/>
         <source>Parallel jobs</source>
         <translation>Zadania równoległe</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="563"/>
+        <location filename="../dialogs/settings_dialog.py" line="556"/>
         <source>AI jobs at once (manual)</source>
         <translation>Zadania AI naraz (ręcznie)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="565"/>
+        <location filename="../dialogs/settings_dialog.py" line="558"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Zadania CPU naraz (ręcznie)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="603"/>
+        <location filename="../dialogs/settings_dialog.py" line="596"/>
         <source>Split Other at import</source>
         <translation>Dziel Inne przy imporcie</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="626"/>
+        <location filename="../dialogs/settings_dialog.py" line="619"/>
         <source>With a graphics card every import splits Other into its instruments right away.</source>
         <translation>Z kartą graficzną każdy import od razu dzieli Inne na instrumenty.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <location filename="../dialogs/settings_dialog.py" line="620"/>
         <source>On: every import also splits Other into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
         <translation>Włączone: każdy import dzieli też Inne na fortepian, gitarę i resztę, co na procesorze może trwać dłużej niż wszystko inne razem. Wyłączone: import to pomija, a panel Kroki każdego utworu pokazuje to jako Na żądanie, z przyciskiem Wykonaj.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="660"/>
+        <location filename="../dialogs/settings_dialog.py" line="653"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Tryb automatyczny uruchamia więcej zadań naraz, dopóki pozwalają na to wolna pamięć GPU, RAM i rdzenie tego komputera, nie ruszając tego, czego używają inne programy. Ręczny używa stałych liczb poniżej.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="665"/>
+        <location filename="../dialogs/settings_dialog.py" line="676"/>
+        <source>Check for updates automatically</source>
+        <translation>Szukaj aktualizacji automatycznie</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="677"/>
+        <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
+        <translation>Szuka nowej wersji po uruchomieniu aplikacji i raz na dobę. Nigdy nic nie pobiera samodzielnie.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="679"/>
+        <source>Install updates automatically</source>
+        <translation>Instaluj aktualizacje automatycznie</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="680"/>
+        <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
+        <translation>Pobiera i instaluje nową wersję w tle, z tymi samymi sprawdzeniami. Dostajesz tylko powiadomienie o konieczności ponownego uruchomienia.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="704"/>
+        <location filename="../dialogs/settings_dialog.py" line="710"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Wyłączone dla tej instalacji przez zmienną ZAPADA_NO_UPDATE_CHECK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="671"/>
+        <location filename="../dialogs/settings_dialog.py" line="705"/>
+        <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
+        <translation>Zainstalowana aplikacja pyta stronę projektu na GitHubie o najnowsze wydanie po uruchomieniu i raz na dobę. Nic o tobie ani o twoich utworach nie jest wysyłane.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="711"/>
+        <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
+        <translation>Nowa wersja jest pobierana i instalowana w tle, z tymi samymi sprawdzeniami podpisu i sumy kontrolnej, a ty wybierasz, kiedy uruchomić ponownie. Pominięta wersja zostaje bez zmian.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="715"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Transkrypcja, śledzenie uderzeń, rozdzielanie i tekst korzystają z GPU, jeśli jest (NVIDIA, AMD, Intel lub Apple). Tylko CPU jest wolniejsze, ale działa na każdym komputerze.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="576"/>
+        <location filename="../dialogs/settings_dialog.py" line="569"/>
         <source>Separation quality</source>
         <translation>Jakość separacji</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="474"/>
+        <location filename="../dialogs/settings_dialog.py" line="467"/>
         <source>{device} (not connected)</source>
         <translation>{device} (niepodłączony)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="589"/>
-        <location filename="../dialogs/settings_dialog.py" line="595"/>
+        <location filename="../dialogs/settings_dialog.py" line="582"/>
+        <location filename="../dialogs/settings_dialog.py" line="588"/>
         <source>All</source>
         <translation>Wszystkie</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="591"/>
+        <location filename="../dialogs/settings_dialog.py" line="584"/>
         <source>CPU threads for the engines</source>
         <translation>Wątki procesora dla silników</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="637"/>
+        <location filename="../dialogs/settings_dialog.py" line="630"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Ile przebiegów po dźwięku wykonują modele separacji. Maksymalna jest najstaranniejsza i najwolniejsza; Szybka wykonuje jeden przebieg, który na komputerze bez karty graficznej jest kilka razy szybszy. Każdy utwór i tak jest rozdzielany w całości.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="643"/>
+        <location filename="../dialogs/settings_dialog.py" line="636"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Największa liczba wątków procesora, jakiej mogą używać silniki, aby komputer był używalny w trakcie ich pracy. Wszystkie pozwala każdemu silnikowi wybrać to, co pasuje do tego komputera.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="666"/>
-        <source>Once a day the installed app asks the project&apos;s GitHub page for the latest release. Automatic downloads it in the background and installs it when you restart or quit; Notify only just tells you; Off never asks. Nothing about you or your works is sent.</source>
-        <translation>Raz dziennie zainstalowana aplikacja sprawdza stronę projektu na GitHubie pod kątem najnowszej wersji. Automatycznie pobiera ją w tle i instaluje przy ponownym uruchomieniu lub zamknięciu; Tylko powiadamiaj jedynie informuje; Wyłączone nigdy nie sprawdza. Nic o Tobie ani Twoich utworach nie jest wysyłane.</translation>
     </message>
 </context>
 <context>
@@ -11135,21 +11133,26 @@ Istniejące utwory nie są przenoszone.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="299"/>
+        <source>Check for updates</source>
+        <translation>Szukaj aktualizacji</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="301"/>
         <source>About Zapada Studio</source>
         <translation>O programie Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="301"/>
+        <location filename="../shortcuts.py" line="303"/>
         <source>Report a problem...</source>
         <translation>Zgłoś problem...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="303"/>
+        <location filename="../shortcuts.py" line="305"/>
         <source>Quit</source>
         <translation>Zakończ</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="318"/>
+        <location filename="../shortcuts.py" line="320"/>
         <source>{first} or {second}</source>
         <translation>{first} lub {second}</translation>
     </message>
@@ -12930,32 +12933,32 @@ Szczegóły: {error}</translation>
         <translation>Pominięto: perkusja to perkusjonalia ręczne; każdy dźwięk ma własny wiersz</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="135"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Pending</source>
         <translation>Oczekuje</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="133"/>
+        <location filename="../tasks/task_progress.py" line="134"/>
         <source>Done</source>
         <translation>Gotowe</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="137"/>
         <source>Skipped</source>
         <translation>Pominięto</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Failed</source>
         <translation>Niepowodzenie</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Not run</source>
         <translation>Nie uruchomiono</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Waiting for you</source>
         <translation>Czeka na Ciebie</translation>
     </message>
@@ -12963,34 +12966,34 @@ Szczegóły: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="466"/>
+        <location filename="../tasks/task_progress.py" line="467"/>
         <source>Run in background</source>
         <translation>Uruchom w tle</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="468"/>
+        <location filename="../tasks/task_progress.py" line="469"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="470"/>
+        <location filename="../tasks/task_progress.py" line="471"/>
         <source>Retry</source>
         <translation>Ponów</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="681"/>
-        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="676"/>
+        <location filename="../tasks/task_progress.py" line="686"/>
         <source>Expand {name}</source>
         <translation>Rozwiń {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="682"/>
-        <location filename="../tasks/task_progress.py" line="692"/>
+        <location filename="../tasks/task_progress.py" line="677"/>
+        <location filename="../tasks/task_progress.py" line="687"/>
         <source>Collapse {name}</source>
         <translation>Zwiń {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="688"/>
+        <location filename="../tasks/task_progress.py" line="683"/>
         <source>{stage}: %n steps done</source>
         <translation>
             <numerusform>{stage}: gotowe kroki: %n</numerusform>
@@ -12999,7 +13002,7 @@ Szczegóły: {error}</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="774"/>
+        <location filename="../tasks/task_progress.py" line="769"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>Kroki: {done} z %n</numerusform>
@@ -13008,22 +13011,22 @@ Szczegóły: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="795"/>
+        <location filename="../tasks/task_progress.py" line="790"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Coś się nie powiodło. Ponów krok lub zamknij to okno.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="797"/>
+        <location filename="../tasks/task_progress.py" line="792"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Coś się nie powiodło. Ponów krok lub otwórz utwór w obecnym stanie.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="794"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Wszystko inne jest gotowe. Odpowiedz na pytanie, aby rozdzielić perkusję.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="796"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Jeszcze nie skończone: został %n krok. Możesz dalej korzystać z aplikacji, gdy działa w tle.</numerusform>
@@ -13032,17 +13035,17 @@ Szczegóły: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="804"/>
+        <location filename="../tasks/task_progress.py" line="799"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Trwa praca. Możesz dalej używać aplikacji: zadania działają w tle.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="806"/>
+        <location filename="../tasks/task_progress.py" line="801"/>
         <source>The task was cancelled.</source>
         <translation>Zadanie zostało anulowane.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="808"/>
+        <location filename="../tasks/task_progress.py" line="803"/>
         <source>Finished: every step is done.</source>
         <translation>Gotowe: wszystkie kroki wykonane.</translation>
     </message>
@@ -13050,12 +13053,12 @@ Szczegóły: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="277"/>
+        <location filename="../tasks/task_progress.py" line="278"/>
         <source>Retry</source>
         <translation>Ponów</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="394"/>
+        <location filename="../tasks/task_progress.py" line="395"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>Gotowe ścieżki: {done} z %n</numerusform>
@@ -13796,54 +13799,27 @@ Kliknij, by spróbować ponownie.</translation>
     </message>
 </context>
 <context>
+    <name>UpdateCard</name>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="269"/>
+        <source>Zapada Studio updates</source>
+        <translation>Aktualizacje Zapada Studio</translation>
+    </message>
+</context>
+<context>
     <name>UpdateController</name>
     <message>
-        <location filename="../update_controller.py" line="82"/>
-        <source>Downloading Zapada Studio {version} in the background.</source>
-        <translation>Zapada Studio {version} jest pobierane w tle.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="97"/>
-        <source>Zapada Studio {version} is ready to install.</source>
-        <translation>Zapada Studio {version} jest gotowe do instalacji.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="98"/>
-        <source>Restart to update</source>
-        <translation>Uruchom ponownie, aby zaktualizować</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="111"/>
-        <source>Zapada Studio {version} is available.</source>
-        <translation>Dostępne jest Zapada Studio {version}.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="112"/>
-        <source>Download</source>
-        <translation>Pobieranie</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="119"/>
-        <source>What&apos;s new</source>
-        <translation>Co nowego</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="132"/>
-        <source>Zapada Studio {version} is available. Your system&apos;s package manager updates it.</source>
-        <translation>Zapada Studio {version} jest dostępny. Zaktualizuje go menedżer pakietów systemu.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="184"/>
+        <location filename="../update_controller.py" line="307"/>
         <source>The update to Zapada Studio {version} could not be installed ({reason}). You are still on the previous version.</source>
         <translation>Nie udało się zainstalować aktualizacji do Zapada Studio {version} ({reason}). Nadal masz poprzednią wersję.</translation>
     </message>
     <message>
-        <location filename="../update_controller.py" line="186"/>
+        <location filename="../update_controller.py" line="309"/>
         <source>Show the log</source>
         <translation>Pokaż dziennik</translation>
     </message>
     <message>
-        <location filename="../update_controller.py" line="200"/>
+        <location filename="../update_controller.py" line="322"/>
         <source>Installing the update. Zapada Studio opens again when it finishes.</source>
         <translation>Instalowanie aktualizacji. Zapada Studio otworzy się ponownie po zakończeniu.</translation>
     </message>
@@ -13869,6 +13845,160 @@ Kliknij, by spróbować ponownie.</translation>
         <location filename="../dialogs/update_dialog.py" line="66"/>
         <source>The downloaded update did not pass the check, so it was not installed. Zapada Studio keeps working as before.</source>
         <translation>Pobrana aktualizacja nie przeszła weryfikacji, więc nie została zainstalowana. Zapada Studio działa dalej jak wcześniej.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatePanel</name>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="155"/>
+        <source>Checking for updates...</source>
+        <translation>Sprawdzanie aktualizacji...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="155"/>
+        <source>Looking for a new version of Zapada Studio.</source>
+        <translation>Szukanie nowej wersji Zapada Studio.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="158"/>
+        <source>Zapada Studio is up to date</source>
+        <translation>Zapada Studio jest aktualne</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="159"/>
+        <source>You have the latest version, {version}.</source>
+        <translation>Masz najnowszą wersję, {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="163"/>
+        <source>Zapada Studio {version} is available</source>
+        <translation>Dostępna jest Zapada Studio {version}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="170"/>
+        <source>Downloading Zapada Studio {version}</source>
+        <translation>Pobieranie Zapada Studio {version}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="171"/>
+        <source>It installs when the download ends. You can keep using the app.</source>
+        <translation>Zainstaluje się po zakończeniu pobierania. Możesz dalej korzystać z aplikacji.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="175"/>
+        <source>Zapada Studio {version} is ready</source>
+        <translation>Zapada Studio {version} jest gotowe</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="177"/>
+        <source>Restart to finish the update: the app closes, installs it and opens again. If you choose Later, it is installed when you quit.</source>
+        <translation>Uruchom ponownie, aby dokończyć aktualizację: aplikacja się zamknie, zainstaluje ją i otworzy ponownie. Jeśli wybierzesz Później, zostanie zainstalowana przy zamykaniu.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="182"/>
+        <source>The update could not be downloaded</source>
+        <translation>Nie udało się pobrać aktualizacji</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="183"/>
+        <source>Check your internet connection and try again. Your version keeps working as before.</source>
+        <translation>Sprawdź połączenie z internetem i spróbuj ponownie. Twoja wersja działa dalej jak dotąd.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="187"/>
+        <source>Could not check for updates</source>
+        <translation>Nie udało się sprawdzić aktualizacji</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="188"/>
+        <source>Check your internet connection and try again.</source>
+        <translation>Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="194"/>
+        <source>Zapada Studio updates</source>
+        <translation>Aktualizacje Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="195"/>
+        <source>Version {version}. Check whether there is a newer one.</source>
+        <translation>Wersja {version}. Sprawdź, czy jest nowsza.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="202"/>
+        <source>Skip this version</source>
+        <translation>Pomiń tę wersję</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="203"/>
+        <source>Later</source>
+        <translation>Później</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="204"/>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="205"/>
+        <source>Restart now</source>
+        <translation>Uruchom ponownie teraz</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="206"/>
+        <source>Close</source>
+        <translation>Zamknij</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="213"/>
+        <source>What&apos;s new</source>
+        <translation>Co nowego</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="221"/>
+        <source>Read the full release notes</source>
+        <translation>Przeczytaj pełne informacje o wydaniu</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="228"/>
+        <source>Your system&apos;s package manager updates it. You have version {version}.</source>
+        <translation>Menedżer pakietów systemu ją aktualizuje. Masz wersję {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="231"/>
+        <source>This installation cannot update itself: download the new version from its page. You have version {version}.</source>
+        <translation>Ta instalacja nie może zaktualizować się sama: pobierz nową wersję z jej strony. Masz wersję {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="233"/>
+        <source>You have version {version}. Nothing is downloaded until you choose Update.</source>
+        <translation>Masz wersję {version}. Nic nie zostanie pobrane, dopóki nie wybierzesz Aktualizuj.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="238"/>
+        <location filename="../dialogs/update_panel.py" line="243"/>
+        <source>Try again</source>
+        <translation>Spróbuj ponownie</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="239"/>
+        <source>Download</source>
+        <translation>Pobierz</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="239"/>
+        <source>Update</source>
+        <translation>Aktualizuj</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="244"/>
+        <source>Check again</source>
+        <translation>Sprawdź ponownie</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="244"/>
+        <source>Check for updates</source>
+        <translation>Szukaj aktualizacji</translation>
     </message>
 </context>
 <context>

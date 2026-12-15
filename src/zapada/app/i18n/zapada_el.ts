@@ -6901,238 +6901,238 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="129"/>
-        <location filename="../main_window.py" line="134"/>
+        <location filename="../main_window.py" line="126"/>
+        <location filename="../main_window.py" line="131"/>
         <source>Jobs</source>
         <translation>Εργασίες</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="132"/>
+        <location filename="../main_window.py" line="129"/>
         <source>Hide jobs</source>
         <translation>Απόκρυψη εργασιών</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="279"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: manual.</source>
         <translation>Παράλληλες εργασίες: χειροκίνητα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="279"/>
+        <location filename="../main_window.py" line="277"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Παράλληλες εργασίες: αυτόματα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="297"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: standard.</source>
         <translation>Χρώματα: στάνταρ.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="297"/>
+        <location filename="../main_window.py" line="295"/>
         <source>Colors: colorblind palette.</source>
         <translation>Χρώματα: παλέτα για αχρωματοψία.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="313"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: follow the system.</source>
         <translation>Θέμα: ακολουθεί το σύστημα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="313"/>
+        <location filename="../main_window.py" line="311"/>
         <source>Theme: dark.</source>
         <translation>Θέμα: σκούρο.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="314"/>
+        <location filename="../main_window.py" line="312"/>
         <source>Theme: light.</source>
         <translation>Θέμα: φωτεινό.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="456"/>
+        <location filename="../main_window.py" line="454"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Ο φάκελος της βιβλιοθήκης ορίζεται από τη μεταβλητή ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="463"/>
+        <location filename="../main_window.py" line="461"/>
         <source>Library folder: {folder}</source>
         <translation>Φάκελος βιβλιοθήκης: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="506"/>
+        <location filename="../main_window.py" line="504"/>
         <source>Settings saved.</source>
         <translation>Οι ρυθμίσεις αποθηκεύτηκαν.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="540"/>
+        <location filename="../main_window.py" line="538"/>
         <source>Open work</source>
         <translation>Άνοιγμα έργου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="540"/>
+        <location filename="../main_window.py" line="538"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Δεν ήταν δυνατό το άνοιγμα του έργου:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="561"/>
+        <location filename="../main_window.py" line="559"/>
         <source>Delete work</source>
         <translation>Διαγραφή έργου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="562"/>
+        <location filename="../main_window.py" line="560"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Το «{title}» δεν μπορεί να διαγραφεί όσο έχει εργασίες σε εξέλιξη. Περιμένετε να ολοκληρωθούν ή ακυρώστε τις πρώτα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="737"/>
+        <location filename="../main_window.py" line="735"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Για να δημιουργήσετε νέο έργο, επικολλήστε ένα URL ή επιλέξτε ένα αρχείο.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="575"/>
+        <location filename="../main_window.py" line="573"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Δεν ήταν δυνατή η μετακίνηση του «{title}» στον κάδο: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="305"/>
+        <location filename="../main_window.py" line="303"/>
         <source>High contrast: on.</source>
         <translation>Υψηλή αντίθεση: ενεργή.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="305"/>
+        <location filename="../main_window.py" line="303"/>
         <source>High contrast: off.</source>
         <translation>Υψηλή αντίθεση: ανενεργή.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="581"/>
+        <location filename="../main_window.py" line="579"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>Το «{title}» μετακινήθηκε στον κάδο.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="600"/>
+        <location filename="../main_window.py" line="598"/>
         <source>Could not save the changes: {error}</source>
         <translation>Δεν ήταν δυνατή η αποθήκευση των αλλαγών: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="612"/>
+        <location filename="../main_window.py" line="610"/>
         <source>Recreate work</source>
         <translation>Αναδημιουργία έργου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="615"/>
+        <location filename="../main_window.py" line="613"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Το «{title}» δεν μπορεί να αναδημιουργηθεί όσο έχει εργασίες σε εξέλιξη. Περιμένετε να ολοκληρωθούν ή ακυρώστε τις πρώτα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="624"/>
+        <location filename="../main_window.py" line="622"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>Η αρχική πηγή του «{title}» δεν είναι διαθέσιμη ({source}), οπότε δεν μπορεί να αναδημιουργηθεί. Τίποτα δεν άλλαξε.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="625"/>
+        <location filename="../main_window.py" line="623"/>
         <source>no source recorded</source>
         <translation>δεν έχει καταγραφεί πηγή</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="632"/>
+        <location filename="../main_window.py" line="630"/>
         <source>Recreate: {name}</source>
         <translation>Αναδημιουργία: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="649"/>
+        <location filename="../main_window.py" line="647"/>
         <source>Open local file</source>
         <translation>Άνοιγμα τοπικού αρχείου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="656"/>
-        <location filename="../main_window.py" line="705"/>
-        <location filename="../main_window.py" line="716"/>
+        <location filename="../main_window.py" line="654"/>
+        <location filename="../main_window.py" line="703"/>
+        <location filename="../main_window.py" line="714"/>
         <source>Import work package</source>
         <translation>Εισαγωγή πακέτου έργου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="657"/>
+        <location filename="../main_window.py" line="655"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Πακέτο έργου Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="686"/>
+        <location filename="../main_window.py" line="684"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Ένα πακέτο εισάγεται ήδη. Περιμένετε να ολοκληρωθεί.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="689"/>
+        <location filename="../main_window.py" line="687"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Εισαγωγή του πακέτου «{name}»...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="706"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Το έργο «{title}» εισήχθη από το πακέτο.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="735"/>
+        <location filename="../main_window.py" line="733"/>
         <source>New work</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="761"/>
         <source>Job failed: {label}</source>
         <translation>Η εργασία απέτυχε: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="764"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Show details</source>
         <translation>Εμφάνιση λεπτομερειών</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="766"/>
+        <location filename="../main_window.py" line="764"/>
         <source>Job finished: {label}</source>
         <translation>Η εργασία ολοκληρώθηκε: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="771"/>
+        <location filename="../main_window.py" line="769"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Το {name} χρειάζεται για αυτό το βήμα και δεν είναι εγκατεστημένο. Το Zapada Studio μπορεί να το εγκαταστήσει για εσάς.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="772"/>
-        <location filename="../main_window.py" line="777"/>
+        <location filename="../main_window.py" line="770"/>
+        <location filename="../main_window.py" line="775"/>
         <source>Install {name}</source>
         <translation>Εγκατάσταση του {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="784"/>
+        <location filename="../main_window.py" line="782"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Το Zapada Studio προστέθηκε στο μενού εφαρμογών.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="865"/>
+        <location filename="../main_window.py" line="863"/>
         <source>Quit</source>
         <translation>Έξοδος</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="865"/>
+        <location filename="../main_window.py" line="863"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Υπάρχουν εργασίες σε εξέλιξη. Η έξοδος τις ακυρώνει. Να γίνει έξοδος;</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="802"/>
+        <location filename="../main_window.py" line="800"/>
         <source>Use Fast separation quality</source>
         <translation>Χρήση ποιότητας διαχωρισμού Γρήγορη</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="741"/>
+        <location filename="../main_window.py" line="739"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Μπορεί να εισαχθεί μόνο ένα τραγούδι τη φορά. Επικολλήστε τον σύνδεσμο ενός μεμονωμένου τραγουδιού, όχι μιας λίστας αναπαραγωγής, ενός άλμπουμ ή ενός καλλιτέχνη.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="804"/>
+        <location filename="../main_window.py" line="802"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Οι μηχανές θα τρέξουν στον επεξεργαστή, που είναι πολύ πιο αργός από μια κάρτα γραφικών: ο διαχωρισμός ενός τραγουδιού μπορεί να πάρει πολλά λεπτά.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="812"/>
+        <location filename="../main_window.py" line="810"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Η ποιότητα διαχωρισμού είναι τώρα Γρήγορη. Μπορείτε να την αλλάξετε στις Ρυθμίσεις.</translation>
     </message>
@@ -9113,18 +9113,10 @@
     </message>
 </context>
 <context>
-    <name>ReleaseNotesDialog</name>
-    <message>
-        <location filename="../dialogs/update_dialog.py" line="79"/>
-        <source>What&apos;s new in Zapada Studio {version}</source>
-        <translation>Τι νέο υπάρχει στο Zapada Studio {version}</translation>
-    </message>
-</context>
-<context>
     <name>ReprocessDialog</name>
     <message>
         <location filename="../work/reprocess_dialog.py" line="33"/>
-        <location filename="../work/reprocess_dialog.py" line="61"/>
+        <location filename="../work/reprocess_dialog.py" line="66"/>
         <source>Reprocess</source>
         <translation>Επανεπεξεργασία</translation>
     </message>
@@ -9139,12 +9131,12 @@
         <translation>Αυτά τα βήματα ενημερώνουν το έργο: όσα έγιναν με παλαιότερη έκδοση ή λείπουν. Η επανεπεξεργασία αντικαθιστά το αποτέλεσμά τους· το προηγούμενο αντιγράφεται πρώτα στον φάκελο αντιγράφων ασφαλείας.</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="52"/>
+        <location filename="../work/reprocess_dialog.py" line="57"/>
         <source>Redone only if what comes before changes</source>
         <translation>Ξαναγίνονται μόνο αν αλλάξει ό,τι προηγείται</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="56"/>
+        <location filename="../work/reprocess_dialog.py" line="61"/>
         <source>Checking the steps…</source>
         <translation>Έλεγχος των βημάτων…</translation>
     </message>
@@ -9928,326 +9920,306 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="59"/>
+        <location filename="../dialogs/settings_dialog.py" line="61"/>
         <source>Automatic (GPU if available)</source>
         <translation>Αυτόματο (GPU αν είναι διαθέσιμη)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="60"/>
+        <location filename="../dialogs/settings_dialog.py" line="62"/>
         <source>CPU only</source>
         <translation>Μόνο CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="63"/>
+        <location filename="../dialogs/settings_dialog.py" line="65"/>
         <source>Fast</source>
         <translation>Γρήγορο</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="64"/>
+        <location filename="../dialogs/settings_dialog.py" line="66"/>
         <source>Balanced</source>
         <translation>Ισορροπημένο</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="65"/>
+        <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Maximum</source>
         <translation>Μέγιστο</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="68"/>
+        <location filename="../dialogs/settings_dialog.py" line="70"/>
         <source>Standard</source>
         <translation>Στάνταρ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="69"/>
+        <location filename="../dialogs/settings_dialog.py" line="71"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Για αχρωματοψία (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="72"/>
+        <location filename="../dialogs/settings_dialog.py" line="74"/>
         <source>Follow the system</source>
         <translation>Ακολουθεί το σύστημα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="73"/>
+        <location filename="../dialogs/settings_dialog.py" line="75"/>
         <source>Dark</source>
         <translation>Σκούρο</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="74"/>
+        <location filename="../dialogs/settings_dialog.py" line="76"/>
         <source>Light</source>
         <translation>Φωτεινό</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="79"/>
         <source>Automatic (based on the machine)</source>
         <translation>Αυτόματο (με βάση τον υπολογιστή)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="78"/>
+        <location filename="../dialogs/settings_dialog.py" line="80"/>
         <source>Manual</source>
         <translation>Χειροκίνητο</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="102"/>
+        <location filename="../dialogs/settings_dialog.py" line="99"/>
         <source>Best available</source>
         <translation>Το καλύτερο διαθέσιμο</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="26"/>
+        <location filename="../settings.py" line="29"/>
         <source>Hidden</source>
         <translation>Κρυφό</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="27"/>
+        <location filename="../settings.py" line="30"/>
         <source>Over the video keys</source>
         <translation>Πάνω από το βίντεο, πλήκτρα</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="28"/>
+        <location filename="../settings.py" line="31"/>
         <source>Floating panel</source>
         <translation>Αιωρούμενο πάνελ</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="29"/>
+        <location filename="../settings.py" line="32"/>
         <source>Below the video</source>
         <translation>Κάτω από το βίντεο</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
-        <source>Automatic</source>
-        <translation>Αυτόματα</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="82"/>
-        <source>Notify only</source>
-        <translation>Μόνο ειδοποίηση</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="83"/>
-        <source>Off</source>
-        <translation>Ανενεργά</translation>
     </message>
 </context>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="116"/>
-        <location filename="../dialogs/settings_dialog.py" line="152"/>
+        <location filename="../dialogs/settings_dialog.py" line="114"/>
+        <location filename="../dialogs/settings_dialog.py" line="146"/>
         <source>Settings</source>
         <translation>Ρυθμίσεις</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="122"/>
+        <location filename="../dialogs/settings_dialog.py" line="120"/>
         <source>System</source>
         <translation>Σύστημα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="136"/>
+        <location filename="../dialogs/settings_dialog.py" line="134"/>
         <source>Transcription processor</source>
         <translation>Επεξεργαστής μεταγραφής</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="156"/>
+        <location filename="../dialogs/settings_dialog.py" line="150"/>
         <source>GENERAL</source>
         <translation>ΓΕΝΙΚΑ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="152"/>
         <source>Language</source>
         <translation>Γλώσσα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Η γλώσσα των μενού και των μηνυμάτων. Το Σύστημα ακολουθεί τον υπολογιστή σας.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="154"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="155"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Φωτεινή ή σκούρα εμφάνιση. Το Ακολουθεί το σύστημα αλλάζει μαζί με τον υπολογιστή σας.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="156"/>
         <source>Colors</source>
         <translation>Χρώματα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="157"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Τα χρώματα των χεριών, των κομματιών και των οργάνων. Η Αχρωματοψία τα κρατά εύκολα διακριτά.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="158"/>
         <source>High contrast</source>
         <translation>Υψηλή αντίθεση</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="165"/>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Πιο έντονο κείμενο, γραμμές και περιγράμματα εστίασης για χαμηλή όραση. Λειτουργεί με οποιαδήποτε χρώματα.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>Updates</source>
         <translation>Ενημερώσεις</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
-        <source>How the app finds out about new versions.</source>
-        <translation>Πώς μαθαίνει η εφαρμογή για νέες εκδόσεις.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="168"/>
+        <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>LIBRARY</source>
         <translation>ΒΙΒΛΙΟΘΗΚΗ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="170"/>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
         <source>Library folder</source>
         <translation>Φάκελος βιβλιοθήκης</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="171"/>
+        <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>NOTES AND VIEW</source>
         <translation>ΝΟΤΕΣ ΚΑΙ ΠΡΟΒΟΛΗ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Default notes source</source>
         <translation>Προεπιλεγμένη πηγή νοτών</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="174"/>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Ποιες νότες δείχνουν πρώτα οι προβολείς όταν ένα έργο έχει πολλές εκδόσεις.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>Falling notes lookahead</source>
         <translation>Προπορεία πεφτουσών νοτών</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="176"/>
+        <location filename="../dialogs/settings_dialog.py" line="169"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Πόσα δευτερόλεπτα επερχόμενων νοτών δείχνει η προβολή πτώσης. Κάθε έργο θυμάται τη δική του τιμή μόλις την αλλάξετε.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>Keyboard in fullscreen</source>
         <translation>Πληκτρολόγιο σε πλήρη οθόνη</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="172"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Πού πηγαίνει το πληκτρολόγιο του πιάνου όταν το βίντεο γεμίζει την οθόνη.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="180"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>ΜΕΤΑΓΡΑΦΗ ΚΑΙ ΕΡΓΑΣΙΕΣ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <location filename="../dialogs/settings_dialog.py" line="176"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Χρήση της κάρτας γραφικών όταν υπάρχει, ή πάντα του επεξεργαστή.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Περισσότερα περάσματα χωρίζουν τα όργανα πιο καθαρά αλλά διαρκούν περισσότερο: το Γρήγορο κάνει 1, το Ισορροπημένο 2 και το Μέγιστο όσα κάνει κάθε μοντέλο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <location filename="../dialogs/settings_dialog.py" line="181"/>
         <source>Without a graphics card, splitting Other into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
         <translation>Χωρίς κάρτα γραφικών, το πιο μακρύ βήμα είναι ο χωρισμός των Άλλων στα όργανά τους. Απενεργοποιημένο, κάθε έργο το προσφέρει στον πίνακα Βήματα όποτε θέλετε.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="191"/>
+        <location filename="../dialogs/settings_dialog.py" line="184"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Ο μέγιστος αριθμός νημάτων επεξεργαστή που χρησιμοποιούν οι μηχανές. Το Όλα αφήνει την κάθε μία να αποφασίσει.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Το Αυτόματα εκτελεί ταυτόχρονα όσες εργασίες αντέχει αυτός ο υπολογιστής. Το Χειροκίνητο χρησιμοποιεί τους αριθμούς παρακάτω.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="189"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Βαριές εργασίες (τα μοντέλα AI) που μπορούν να εκτελούνται ταυτόχρονα.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="198"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Ελαφρύτερες εργασίες (μετατροπές και αναλύσεις) που μπορούν να εκτελούνται ταυτόχρονα.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="200"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>ΗΧΟΙ ΟΡΓΑΝΩΝ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="206"/>
+        <location filename="../dialogs/settings_dialog.py" line="199"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Το μικρόφωνο που ακούνε το κουρδιστήρι και η Φωνή μου.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="208"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Πόσο χρόνο παίρνει ο ήχος να επιστρέψει από το μικρόφωνο, ώστε αυτό που παίζετε να συγχρονίζεται.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="367"/>
+        <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Αυξάνει την αντίθεση ολόκληρης της διεπαφής για χαμηλή όραση: κείμενο και γραμμές τουλάχιστον 7:1 έναντι του φόντου, παχύτερα περιγράμματα εστίασης και νότες με περίγραμμα. Συνδυάζεται με την παλέτα για αχρωματοψία.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="453"/>
+        <location filename="../dialogs/settings_dialog.py" line="446"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Χτυπήστε στον ρυθμό ενός σταθερού κλικ με ένα πλήκτρο ή το μικρόφωνο· χρησιμοποιείται η διάμεση μετατόπιση.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="203"/>
+        <location filename="../dialogs/settings_dialog.py" line="196"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>ΜΙΚΡΟΦΩΝΟ ΚΑΙ ΚΑΘΥΣΤΕΡΗΣΗ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="205"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>Microphone (input)</source>
         <translation>Μικρόφωνο (είσοδος)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="207"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>Input latency</source>
         <translation>Καθυστέρηση εισόδου</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="339"/>
+        <location filename="../dialogs/settings_dialog.py" line="332"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Φωτεινή ή σκούρα διεπαφή. Το «Ακολουθεί το σύστημα» αλλάζει μαζί με τη φωτεινή ή σκούρα λειτουργία του λειτουργικού συστήματος.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="352"/>
+        <location filename="../dialogs/settings_dialog.py" line="345"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Χρώματα των χεριών, των κομματιών και των οργάνων. Η παλέτα για αχρωματοψία (Okabe-Ito) παραμένει διακριτή με πρωτανοπία, δευτερανοπία και τριτανοπία.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="399"/>
+        <location filename="../dialogs/settings_dialog.py" line="392"/>
         <source>Choose...</source>
         <translation>Επιλογή...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="411"/>
+        <location filename="../dialogs/settings_dialog.py" line="404"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>Ορίζεται από τη μεταβλητή περιβάλλοντος ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="423"/>
+        <location filename="../dialogs/settings_dialog.py" line="416"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10256,130 +10228,156 @@ Existing works are not moved.</source>
 Τα υπάρχοντα έργα δεν μετακινούνται.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="445"/>
+        <location filename="../dialogs/settings_dialog.py" line="438"/>
         <source>Calibrate</source>
         <translation>Βαθμονόμηση</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="452"/>
+        <location filename="../dialogs/settings_dialog.py" line="445"/>
         <source>Calibrate by tapping...</source>
         <translation>Βαθμονόμηση με χτυπήματα...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="460"/>
+        <location filename="../dialogs/settings_dialog.py" line="453"/>
         <source>not calibrated</source>
         <translation>δεν έχει βαθμονομηθεί</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="465"/>
+        <location filename="../dialogs/settings_dialog.py" line="458"/>
         <source>System default</source>
         <translation>Προεπιλογή συστήματος</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="476"/>
+        <location filename="../dialogs/settings_dialog.py" line="469"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Το μικρόφωνο που ακούει το κούρδισμα.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="477"/>
+        <location filename="../dialogs/settings_dialog.py" line="470"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Παίζει μερικά κλικ από τα ηχεία και μετρά πόσο χρόνο χρειάζονται για να επιστρέψουν από το μικρόφωνο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="482"/>
+        <location filename="../dialogs/settings_dialog.py" line="475"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="484"/>
+        <location filename="../dialogs/settings_dialog.py" line="477"/>
         <source>Not calibrated</source>
         <translation>Δεν έχει βαθμονομηθεί</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="497"/>
+        <location filename="../dialogs/settings_dialog.py" line="490"/>
         <source>Measuring...</source>
         <translation>Μέτρηση...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="552"/>
+        <location filename="../dialogs/settings_dialog.py" line="545"/>
         <source>Parallel jobs</source>
         <translation>Παράλληλες εργασίες</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="563"/>
+        <location filename="../dialogs/settings_dialog.py" line="556"/>
         <source>AI jobs at once (manual)</source>
         <translation>Εργασίες AI ταυτόχρονα (χειροκίνητο)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="565"/>
+        <location filename="../dialogs/settings_dialog.py" line="558"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Εργασίες CPU ταυτόχρονα (χειροκίνητο)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="603"/>
+        <location filename="../dialogs/settings_dialog.py" line="596"/>
         <source>Split Other at import</source>
         <translation>Χωρισμός των Άλλων κατά την εισαγωγή</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="626"/>
+        <location filename="../dialogs/settings_dialog.py" line="619"/>
         <source>With a graphics card every import splits Other into its instruments right away.</source>
         <translation>Με κάρτα γραφικών, κάθε εισαγωγή χωρίζει αμέσως τα Άλλα στα όργανά τους.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <location filename="../dialogs/settings_dialog.py" line="620"/>
         <source>On: every import also splits Other into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
         <translation>Ενεργό: κάθε εισαγωγή χωρίζει και τα Άλλα σε πιάνο, κιθάρα και τα υπόλοιπα, κάτι που στον επεξεργαστή μπορεί να διαρκέσει περισσότερο από όλα τα άλλα μαζί. Ανενεργό: η εισαγωγή το παραλείπει και ο πίνακας Βήματα κάθε έργου το δείχνει ως Κατ&apos; απαίτηση, με κουμπί Εκτέλεση.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="660"/>
+        <location filename="../dialogs/settings_dialog.py" line="653"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Το αυτόματο ξεκινά περισσότερες εργασίες ταυτόχρονα όσο το επιτρέπουν η ελεύθερη μνήμη GPU, η RAM και οι πυρήνες αυτού του υπολογιστή, αφήνοντας ήσυχο ό,τι χρησιμοποιούν άλλα προγράμματα. Το χειροκίνητο χρησιμοποιεί τους σταθερούς αριθμούς παρακάτω.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="665"/>
+        <location filename="../dialogs/settings_dialog.py" line="676"/>
+        <source>Check for updates automatically</source>
+        <translation>Αυτόματη αναζήτηση ενημερώσεων</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="677"/>
+        <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
+        <translation>Αναζητά νέα έκδοση όταν ανοίγει η εφαρμογή και μία φορά την ημέρα. Δεν κατεβάζει ποτέ τίποτα μόνη της.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="679"/>
+        <source>Install updates automatically</source>
+        <translation>Αυτόματη εγκατάσταση ενημερώσεων</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="680"/>
+        <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
+        <translation>Κατεβάζει και εγκαθιστά νέα έκδοση στο παρασκήνιο, με τους ίδιους ελέγχους. Λαμβάνετε μόνο ειδοποίηση για επανεκκίνηση.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="704"/>
+        <location filename="../dialogs/settings_dialog.py" line="710"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Απενεργοποιημένο για αυτή την εγκατάσταση από τη μεταβλητή ZAPADA_NO_UPDATE_CHECK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="671"/>
+        <location filename="../dialogs/settings_dialog.py" line="705"/>
+        <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
+        <translation>Η εγκατεστημένη εφαρμογή ρωτά τη σελίδα του έργου στο GitHub για την τελευταία κυκλοφορία όταν ανοίγει και μία φορά την ημέρα. Δεν αποστέλλεται τίποτα για εσάς ή για τα έργα σας.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="711"/>
+        <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
+        <translation>Μια νέα έκδοση κατεβαίνει και εγκαθίσταται στο παρασκήνιο, με τους ίδιους ελέγχους υπογραφής και checksum, και εσείς επιλέγετε πότε θα γίνει επανεκκίνηση. Μια έκδοση που παρακάμψατε μένει ως έχει.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="715"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Η μεταγραφή, η παρακολούθηση παλμού, ο διαχωρισμός και οι στίχοι χρησιμοποιούν τη GPU όταν υπάρχει (NVIDIA, AMD, Intel ή Apple). Το μόνο CPU είναι πιο αργό αλλά λειτουργεί σε οποιονδήποτε υπολογιστή.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="576"/>
+        <location filename="../dialogs/settings_dialog.py" line="569"/>
         <source>Separation quality</source>
         <translation>Ποιότητα διαχωρισμού</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="474"/>
+        <location filename="../dialogs/settings_dialog.py" line="467"/>
         <source>{device} (not connected)</source>
         <translation>{device} (μη συνδεδεμένο)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="589"/>
-        <location filename="../dialogs/settings_dialog.py" line="595"/>
+        <location filename="../dialogs/settings_dialog.py" line="582"/>
+        <location filename="../dialogs/settings_dialog.py" line="588"/>
         <source>All</source>
         <translation>Όλα</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="591"/>
+        <location filename="../dialogs/settings_dialog.py" line="584"/>
         <source>CPU threads for the engines</source>
         <translation>Νήματα CPU για τις μηχανές</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="637"/>
+        <location filename="../dialogs/settings_dialog.py" line="630"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Πόσα περάσματα κάνουν τα μοντέλα διαχωρισμού πάνω στον ήχο. Η Μέγιστη είναι η πιο προσεκτική και η πιο αργή· η Γρήγορη κάνει ένα πέρασμα, που σε υπολογιστή χωρίς κάρτα γραφικών είναι αρκετές φορές ταχύτερο. Κάθε έργο διαχωρίζεται πάντως ολόκληρο.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="643"/>
+        <location filename="../dialogs/settings_dialog.py" line="636"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Ο μέγιστος αριθμός νημάτων επεξεργαστή που μπορούν να χρησιμοποιήσουν οι μηχανές, ώστε ο υπολογιστής να παραμένει χρηστικός όσο δουλεύουν. Το Όλα αφήνει κάθε μηχανή να διαλέξει ό,τι ταιριάζει σε αυτό το μηχάνημα.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="666"/>
-        <source>Once a day the installed app asks the project&apos;s GitHub page for the latest release. Automatic downloads it in the background and installs it when you restart or quit; Notify only just tells you; Off never asks. Nothing about you or your works is sent.</source>
-        <translation>Μία φορά την ημέρα η εγκατεστημένη εφαρμογή ρωτά τη σελίδα του έργου στο GitHub για την τελευταία έκδοση. Το Αυτόματα την κατεβάζει στο παρασκήνιο και την εγκαθιστά στην επανεκκίνηση ή το κλείσιμο· το Μόνο ειδοποίηση απλώς σας ενημερώνει· το Ανενεργά δεν ρωτά ποτέ. Δεν στέλνεται τίποτα για εσάς ή τα έργα σας.</translation>
     </message>
 </context>
 <context>
@@ -11111,21 +11109,26 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../shortcuts.py" line="299"/>
+        <source>Check for updates</source>
+        <translation>Αναζήτηση ενημερώσεων</translation>
+    </message>
+    <message>
+        <location filename="../shortcuts.py" line="301"/>
         <source>About Zapada Studio</source>
         <translation>Σχετικά με το Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="301"/>
+        <location filename="../shortcuts.py" line="303"/>
         <source>Report a problem...</source>
         <translation>Αναφορά προβλήματος...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="303"/>
+        <location filename="../shortcuts.py" line="305"/>
         <source>Quit</source>
         <translation>Έξοδος</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="318"/>
+        <location filename="../shortcuts.py" line="320"/>
         <source>{first} or {second}</source>
         <translation>{first} ή {second}</translation>
     </message>
@@ -12901,32 +12904,32 @@ Details: {error}</source>
         <translation>Παραλείφθηκε: τα ντραμς είναι κρουστά χεριού· κάθε ήχος έχει τη δική του γραμμή</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="135"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Pending</source>
         <translation>Σε αναμονή</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="133"/>
+        <location filename="../tasks/task_progress.py" line="134"/>
         <source>Done</source>
         <translation>Έτοιμο</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="137"/>
         <source>Skipped</source>
         <translation>Παραλείφθηκε</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Failed</source>
         <translation>Απέτυχε</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Not run</source>
         <translation>Δεν εκτελέστηκε</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Waiting for you</source>
         <translation>Αναμονή για εσάς</translation>
     </message>
@@ -12934,34 +12937,34 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="466"/>
+        <location filename="../tasks/task_progress.py" line="467"/>
         <source>Run in background</source>
         <translation>Εκτέλεση στο παρασκήνιο</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="468"/>
+        <location filename="../tasks/task_progress.py" line="469"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="470"/>
+        <location filename="../tasks/task_progress.py" line="471"/>
         <source>Retry</source>
         <translation>Επανάληψη</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="681"/>
-        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="676"/>
+        <location filename="../tasks/task_progress.py" line="686"/>
         <source>Expand {name}</source>
         <translation>Ανάπτυξη {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="682"/>
-        <location filename="../tasks/task_progress.py" line="692"/>
+        <location filename="../tasks/task_progress.py" line="677"/>
+        <location filename="../tasks/task_progress.py" line="687"/>
         <source>Collapse {name}</source>
         <translation>Σύμπτυξη {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="688"/>
+        <location filename="../tasks/task_progress.py" line="683"/>
         <source>{stage}: %n steps done</source>
         <translation>
             <numerusform>{stage}: %n βήμα ολοκληρώθηκε</numerusform>
@@ -12969,7 +12972,7 @@ Details: {error}</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="774"/>
+        <location filename="../tasks/task_progress.py" line="769"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} από %n βήμα</numerusform>
@@ -12977,22 +12980,22 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="795"/>
+        <location filename="../tasks/task_progress.py" line="790"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Κάτι απέτυχε. Δοκιμάστε ξανά το βήμα ή κλείστε αυτό το παράθυρο.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="797"/>
+        <location filename="../tasks/task_progress.py" line="792"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Κάτι απέτυχε. Δοκιμάστε ξανά το βήμα ή ανοίξτε το έργο όπως είναι.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="794"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Όλα τα υπόλοιπα τελείωσαν. Απαντήστε στην ερώτηση για να διαχωριστούν τα ντραμς.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="796"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Δεν έχει τελειώσει ακόμη: απομένει %n βήμα. Μπορείτε να συνεχίσετε να χρησιμοποιείτε την εφαρμογή ενώ εκτελείται στο παρασκήνιο.</numerusform>
@@ -13000,17 +13003,17 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="804"/>
+        <location filename="../tasks/task_progress.py" line="799"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Σε εξέλιξη. Μπορείτε να συνεχίσετε να χρησιμοποιείτε την εφαρμογή: οι εργασίες τρέχουν στο παρασκήνιο.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="806"/>
+        <location filename="../tasks/task_progress.py" line="801"/>
         <source>The task was cancelled.</source>
         <translation>Η εργασία ακυρώθηκε.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="808"/>
+        <location filename="../tasks/task_progress.py" line="803"/>
         <source>Finished: every step is done.</source>
         <translation>Έτοιμο: όλα τα βήματα έχουν γίνει.</translation>
     </message>
@@ -13018,12 +13021,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="277"/>
+        <location filename="../tasks/task_progress.py" line="278"/>
         <source>Retry</source>
         <translation>Επανάληψη</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="394"/>
+        <location filename="../tasks/task_progress.py" line="395"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} από %n κομμάτι ολοκληρώθηκε</numerusform>
@@ -13761,54 +13764,27 @@ Click to try again.</source>
     </message>
 </context>
 <context>
+    <name>UpdateCard</name>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="269"/>
+        <source>Zapada Studio updates</source>
+        <translation>Ενημερώσεις του Zapada Studio</translation>
+    </message>
+</context>
+<context>
     <name>UpdateController</name>
     <message>
-        <location filename="../update_controller.py" line="82"/>
-        <source>Downloading Zapada Studio {version} in the background.</source>
-        <translation>Το Zapada Studio {version} λαμβάνεται στο παρασκήνιο.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="97"/>
-        <source>Zapada Studio {version} is ready to install.</source>
-        <translation>Το Zapada Studio {version} είναι έτοιμο για εγκατάσταση.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="98"/>
-        <source>Restart to update</source>
-        <translation>Επανεκκίνηση για ενημέρωση</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="111"/>
-        <source>Zapada Studio {version} is available.</source>
-        <translation>Το Zapada Studio {version} είναι διαθέσιμο.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="112"/>
-        <source>Download</source>
-        <translation>Λήψη</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="119"/>
-        <source>What&apos;s new</source>
-        <translation>Τι νέο υπάρχει</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="132"/>
-        <source>Zapada Studio {version} is available. Your system&apos;s package manager updates it.</source>
-        <translation>Το Zapada Studio {version} είναι διαθέσιμο. Ο διαχειριστής πακέτων του συστήματός σας το ενημερώνει.</translation>
-    </message>
-    <message>
-        <location filename="../update_controller.py" line="184"/>
+        <location filename="../update_controller.py" line="307"/>
         <source>The update to Zapada Studio {version} could not be installed ({reason}). You are still on the previous version.</source>
         <translation>Η ενημέρωση στο Zapada Studio {version} δεν μπόρεσε να εγκατασταθεί ({reason}). Παραμένετε στην προηγούμενη έκδοση.</translation>
     </message>
     <message>
-        <location filename="../update_controller.py" line="186"/>
+        <location filename="../update_controller.py" line="309"/>
         <source>Show the log</source>
         <translation>Εμφάνιση του αρχείου καταγραφής</translation>
     </message>
     <message>
-        <location filename="../update_controller.py" line="200"/>
+        <location filename="../update_controller.py" line="322"/>
         <source>Installing the update. Zapada Studio opens again when it finishes.</source>
         <translation>Γίνεται εγκατάσταση της ενημέρωσης. Το Zapada Studio θα ανοίξει ξανά όταν τελειώσει.</translation>
     </message>
@@ -13834,6 +13810,160 @@ Click to try again.</source>
         <location filename="../dialogs/update_dialog.py" line="66"/>
         <source>The downloaded update did not pass the check, so it was not installed. Zapada Studio keeps working as before.</source>
         <translation>Η ενημέρωση που λήφθηκε δεν πέρασε τον έλεγχο, γι&apos; αυτό δεν εγκαταστάθηκε. Το Zapada Studio συνεχίζει να λειτουργεί όπως πριν.</translation>
+    </message>
+</context>
+<context>
+    <name>UpdatePanel</name>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="155"/>
+        <source>Checking for updates...</source>
+        <translation>Έλεγχος για ενημερώσεις...</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="155"/>
+        <source>Looking for a new version of Zapada Studio.</source>
+        <translation>Αναζήτηση νέας έκδοσης του Zapada Studio.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="158"/>
+        <source>Zapada Studio is up to date</source>
+        <translation>Το Zapada Studio είναι ενημερωμένο</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="159"/>
+        <source>You have the latest version, {version}.</source>
+        <translation>Έχετε την τελευταία έκδοση, {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="163"/>
+        <source>Zapada Studio {version} is available</source>
+        <translation>Το Zapada Studio {version} είναι διαθέσιμο</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="170"/>
+        <source>Downloading Zapada Studio {version}</source>
+        <translation>Λήψη του Zapada Studio {version}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="171"/>
+        <source>It installs when the download ends. You can keep using the app.</source>
+        <translation>Εγκαθίσταται όταν ολοκληρωθεί η λήψη. Μπορείτε να συνεχίσετε να χρησιμοποιείτε την εφαρμογή.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="175"/>
+        <source>Zapada Studio {version} is ready</source>
+        <translation>Το Zapada Studio {version} είναι έτοιμο</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="177"/>
+        <source>Restart to finish the update: the app closes, installs it and opens again. If you choose Later, it is installed when you quit.</source>
+        <translation>Κάντε επανεκκίνηση για να ολοκληρωθεί η ενημέρωση: η εφαρμογή κλείνει, την εγκαθιστά και ανοίγει ξανά. Αν επιλέξετε Αργότερα, θα εγκατασταθεί όταν κλείσετε την εφαρμογή.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="182"/>
+        <source>The update could not be downloaded</source>
+        <translation>Η ενημέρωση δεν μπόρεσε να ληφθεί</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="183"/>
+        <source>Check your internet connection and try again. Your version keeps working as before.</source>
+        <translation>Ελέγξτε τη σύνδεσή σας στο internet και δοκιμάστε ξανά. Η έκδοσή σας συνεχίζει να λειτουργεί όπως πριν.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="187"/>
+        <source>Could not check for updates</source>
+        <translation>Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="188"/>
+        <source>Check your internet connection and try again.</source>
+        <translation>Ελέγξτε τη σύνδεσή σας στο internet και δοκιμάστε ξανά.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="194"/>
+        <source>Zapada Studio updates</source>
+        <translation>Ενημερώσεις του Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="195"/>
+        <source>Version {version}. Check whether there is a newer one.</source>
+        <translation>Έκδοση {version}. Ελέγξτε αν υπάρχει νεότερη.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="202"/>
+        <source>Skip this version</source>
+        <translation>Παράλειψη αυτής της έκδοσης</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="203"/>
+        <source>Later</source>
+        <translation>Αργότερα</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="204"/>
+        <source>Cancel</source>
+        <translation>Ακύρωση</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="205"/>
+        <source>Restart now</source>
+        <translation>Επανεκκίνηση τώρα</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="206"/>
+        <source>Close</source>
+        <translation>Κλείσιμο</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="213"/>
+        <source>What&apos;s new</source>
+        <translation>Τι νέο υπάρχει</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="221"/>
+        <source>Read the full release notes</source>
+        <translation>Διαβάστε τις πλήρεις σημειώσεις έκδοσης</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="228"/>
+        <source>Your system&apos;s package manager updates it. You have version {version}.</source>
+        <translation>Την ενημερώνει ο διαχειριστής πακέτων του συστήματός σας. Έχετε την έκδοση {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="231"/>
+        <source>This installation cannot update itself: download the new version from its page. You have version {version}.</source>
+        <translation>Αυτή η εγκατάσταση δεν μπορεί να ενημερωθεί μόνη της: κατεβάστε τη νέα έκδοση από τη σελίδα της. Έχετε την έκδοση {version}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="233"/>
+        <source>You have version {version}. Nothing is downloaded until you choose Update.</source>
+        <translation>Έχετε την έκδοση {version}. Δεν κατεβαίνει τίποτα μέχρι να επιλέξετε Ενημέρωση.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="238"/>
+        <location filename="../dialogs/update_panel.py" line="243"/>
+        <source>Try again</source>
+        <translation>Δοκιμή ξανά</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="239"/>
+        <source>Download</source>
+        <translation>Λήψη</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="239"/>
+        <source>Update</source>
+        <translation>Ενημέρωση</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="244"/>
+        <source>Check again</source>
+        <translation>Νέος έλεγχος</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/update_panel.py" line="244"/>
+        <source>Check for updates</source>
+        <translation>Αναζήτηση ενημερώσεων</translation>
     </message>
 </context>
 <context>
