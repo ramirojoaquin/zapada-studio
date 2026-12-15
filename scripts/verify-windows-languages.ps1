@@ -7,20 +7,33 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $entries = Get-Content $Cultures -Raw -Encoding UTF8 | ConvertFrom-Json
+function Remove-ComObject($ComObject) {
+    if ($null -ne $ComObject) { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($ComObject) }
+}
 $installer = New-Object -ComObject WindowsInstaller.Installer
-$database = $installer.OpenDatabase((Resolve-Path $Msi).Path, 0)   # msiOpenDatabaseModeReadOnly
-$template = [string]$database.SummaryInformation(0).Property(7)
+$database = $installer.OpenDatabase((Resolve-Path $Msi).Path, [int]0)   # msiOpenDatabaseModeReadOnly
+$summary = $database.SummaryInformation(0)
+$template = [string]$summary.Property(7)
+Remove-ComObject $summary
 $listed = $template.Split(";")[1].Split(",")
 $view = $database.OpenView("SELECT ``Name`` FROM ``_Storages``")
 $view.Execute()
 $storages = @()
-while ($record = $view.Fetch()) { $storages += $record.StringData(1) }
+while ($record = $view.Fetch()) { $storages += $record.StringData(1); Remove-ComObject $record }
 $view.Close()
+Remove-ComObject $view
+Remove-ComObject $database
+Remove-ComObject $installer
+[GC]::Collect()
+[GC]::WaitForPendingFinalizers()
 $failures = @()
 foreach ($entry in $entries | Where-Object { $_.culture -ne "en-US" }) {
     foreach ($lcid in @([int]$entry.lcid) + @($entry.extraLcids | ForEach-Object { [int]$_ })) {
-        if ($storages -notcontains [string]$lcid) { $failures += "$($entry.culture): no substorage $lcid" }
-        if ($listed -notcontains [string]$lcid) { $failures += "$($entry.culture): $lcid is not in the Template property" }
+        $hasStorage = $storages -contains [string]$lcid
+        $isListed = $listed -contains [string]$lcid
+        "$($entry.culture) ${lcid}: substorage $(if ($hasStorage) { 'found' } else { 'MISSING' }), Template $(if ($isListed) { 'lists it' } else { 'LACKS IT' })"
+        if (-not $hasStorage) { $failures += "$($entry.culture): no substorage $lcid" }
+        if (-not $isListed) { $failures += "$($entry.culture): $lcid is not in the Template property" }
     }
 }
 if ($listed -notcontains "1033") { $failures += "the Template property lacks the package's own language 1033" }

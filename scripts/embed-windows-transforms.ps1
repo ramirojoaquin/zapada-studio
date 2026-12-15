@@ -10,6 +10,11 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $entries = Get-Content $Cultures -Raw -Encoding UTF8 | ConvertFrom-Json
+# Every COM object is released before the script ends: build-windows.ps1 runs verify-windows-languages.ps1 in the same
+# process right after this one, and an object left alive keeps the MSI open and locked.
+function Remove-ComObject($ComObject) {
+    if ($null -ne $ComObject) { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($ComObject) }
+}
 $installer = New-Object -ComObject WindowsInstaller.Installer
 $database = $installer.OpenDatabase((Resolve-Path $Msi).Path, 1)   # msiOpenDatabaseModeTransact
 $view = $database.OpenView("SELECT ``Name``, ``Data`` FROM ``_Storages``")
@@ -25,6 +30,7 @@ foreach ($entry in $entries) {
         $record.StringData(1) = [string]$lcid
         $record.SetStream(2, $transform)
         $view.Modify(3, $record)   # msiViewModifyAssign
+        Remove-ComObject $record
     }
 }
 $view.Close()
@@ -34,4 +40,10 @@ $platform = ([string]$summary.Property(7)).Split(";")[0]
 $summary.Property(7) = "$platform;" + (($lcids | Select-Object -Unique) -join ",")
 $summary.Persist()
 $database.Commit()
+Remove-ComObject $summary
+Remove-ComObject $view
+Remove-ComObject $database
+Remove-ComObject $installer
+[GC]::Collect()
+[GC]::WaitForPendingFinalizers()
 "embedded $($lcids.Count) language ids in $Msi"
