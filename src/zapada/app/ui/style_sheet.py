@@ -371,7 +371,7 @@ QLabel#TaskMeta {{ color: {muted}; font-size: {small}px; }}
 QLabel#TaskMeta[state="pending"], QLabel#TaskMeta[state="skipped"], QLabel#TaskMeta[state="cancelled"] {{
     color: {faint};
 }}
-QLabel#TaskMeta[state="running"] {{ color: {accent_text}; }}
+QLabel#TaskMeta[state="running"], QLabel#TaskMeta[state="waiting"] {{ color: {accent_text}; }}
 QLabel#TaskMeta[state="failed"] {{ color: {danger}; font-weight: 600; }}
 QLabel#TaskWork {{ color: {muted}; }}
 QLabel#TaskPhase {{ color: {muted}; font-size: {small}px; font-weight: 600; }}

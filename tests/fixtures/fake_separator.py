@@ -3,7 +3,7 @@ engines/separation/separate.py and leaves the same tracks and the same manifest,
 
 It is invoked by zapada.runtime.engines through ZAPADA_ENGINE_PYTHON (a wrapper that discards the first
 argument, the path of separate.py). Variables: FAKE_SEPARATOR_<TRACK>_DBFS, the level of that track;
-FAKE_SEPARATOR_DRUMS_KIND (drum-kit, percussion or doubtful), what EfficientAT "hears" in the drums;
+FAKE_SEPARATOR_DRUMS_KIND (drum-kit, programmed, percussion or doubtful), what EfficientAT "hears" in the drums;
 FAKE_SEPARATOR_FAIL, an error code that is reported instead of separating.
 
 The curation of the 6 tracks (curate) is the real one (zapada.separation.recuration) with the mix fixed at MIX_DBFS (the
@@ -63,6 +63,9 @@ DRUMS_SCORES = {
                  "Silence": 0.01},
     "percussion": {"Drum kit": 0.05, "Snare drum": 0.04, "Bass drum": 0.03, "Hi-hat": 0.01, "Cymbal": 0.01,
                    "Timpani": 0.6, "Silence": 0.01},
+    # Programmed drums (808s, drum machine): the acoustic classes stay low, the electronic ones are heard.
+    "programmed": {"Drum kit": 0.006, "Snare drum": 0.002, "Bass drum": 0.005, "Hi-hat": 0.003, "Cymbal": 0.002,
+                   "Drum machine": 0.018, "Electronic music": 0.076, "Timpani": 0.003, "Silence": 0.18},
     "doubtful": {"Drum kit": 0.2, "Snare drum": 0.1, "Bass drum": 0.1, "Hi-hat": 0.05, "Cymbal": 0.05,
                  "Timpani": 0.25, "Silence": 0.01},
 }

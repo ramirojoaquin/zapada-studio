@@ -318,6 +318,14 @@ demand. The progress dialog shows from the start those steps as pending
 count adjusts and the overall bar does not go back (`ImportSession.overall_fraction`). The work does not become a
 project while it waits for the curation (`has_follow_up`).
 
+A split the curation leaves out never vanishes from the dialog (`pipeline.held_after_separation`, `TaskSession.held_stages`).
+Programmed drums (808s, drum machines, trap hats) count as a drum kit, so they are split. When the drums are doubtful, the
+row of "Fine separation: drums" stays with a question mark, the state "Waiting for you" and the line "Waiting for your
+answer: drum kit or percussion?" with the buttons Drum kit and Percussion: Drum kit records the decision in
+`curation.json` and queues DrumSep; Percussion leaves the row skipped with its reason. Discarded drums and percussion show
+the row as skipped with its reason. The footer says "Everything else is done. Answer the question to split the drums."
+while only the answer is pending.
+
 **Solo instrument** (`zapada.works.parts.solo_part`). After the separation, the parts with sound are the ones
 `transcribe-tracks` reads (`parts.sounding_parts`: without the lines of a section and without "other" when its curated
 units cover it). The work is of a solo instrument when:

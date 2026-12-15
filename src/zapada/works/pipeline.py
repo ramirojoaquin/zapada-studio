@@ -290,6 +290,17 @@ def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[
             if states[stage].status != StageStatus.NOT_APPLICABLE and not states[stage].is_declined]
 
 
+def held_after_separation(paths: WorkPaths) -> dict[str, str]:
+    """The steps `steps_after_separation` leaves out that the person must still see, with the reason: the split of the
+    drums (DrumSep) when the drums are in Discarded, are percussion or wait for the answer "drum kit or percussion?".
+    A step that vanished from the import dialog without a word looked like a bug."""
+    snapshot = read_work_snapshot(paths)
+    state = derive_stage_state(paths, SEPARATE_DRUMS_STAGE, snapshot=snapshot)
+    if state.status != StageStatus.NOT_APPLICABLE or state.reason not in HELD_DRUMS_REASONS:
+        return {}
+    return {SEPARATE_DRUMS_STAGE: state.reason}
+
+
 @dataclass(frozen=True)
 class StageState:
     stage: str
@@ -485,6 +496,8 @@ REASON_PIANO_DISCARDED = "piano-discarded"
 REASON_OTHER_DISCARDED = "other-discarded"
 REASON_VOCALS_DISCARDED = "vocals-discarded"
 REASON_DRUMS_NOT_SPLIT = "drums-not-split"
+REASON_DRUMS_DISCARDED = "drums-discarded"
+REASON_DRUMS_DOUBTFUL = "drums-doubtful"
 REASON_NO_LEAD_VOCALS = "no-lead-vocals"
 REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
 REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
@@ -494,6 +507,14 @@ REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
 AUDIO_ANALYSIS_STAGES = (ANALYZE_STAGE, CHORDS_STAGE, STRUCTURE_STAGE, BEATS_STAGE)
 # Step that splits each parent track into its children, with the parent it splits.
 SPLIT_STAGES = {SEPARATE_VOCALS_STAGE: stems.VOCALS_STEM, SEPARATE_DRUMS_STAGE: stems.DRUMS_STEM}
+# Why a kept parent track is not split (stem_curation.split_skip_reason), as the reason of its step.
+SPLIT_SKIP_REASONS = {
+    stem_curation.SKIP_DISCARDED_VOCALS: REASON_VOCALS_DISCARDED,
+    stem_curation.SKIP_DISCARDED_DRUMS: REASON_DRUMS_DISCARDED,
+    stem_curation.SKIP_PERCUSSION: REASON_DRUMS_NOT_SPLIT,
+    stem_curation.SKIP_DOUBTFUL_DRUMS: REASON_DRUMS_DOUBTFUL,
+}
+HELD_DRUMS_REASONS = (REASON_DRUMS_NOT_SPLIT, REASON_DRUMS_DISCARDED, REASON_DRUMS_DOUBTFUL)
 # Steps that read the tracks of a separated work: without any audible track there is nothing for them to do.
 TRACK_STAGES = (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE)
 # Steps that transcribe notes: a MIDI or a score work brings its notes from its file instead.
@@ -529,9 +550,11 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
         return ""
     if stage in SPLIT_STAGES:
         source = SPLIT_STAGES[stage]
-        if (not stem_curation.is_stem_kept(manifest, curation, source)
-                or stem_curation.split_skip_reason(curation, source)):
-            return REASON_VOCALS_DISCARDED if stage == SEPARATE_VOCALS_STAGE else REASON_DRUMS_NOT_SPLIT
+        if not stem_curation.is_stem_kept(manifest, curation, source):
+            return REASON_VOCALS_DISCARDED if stage == SEPARATE_VOCALS_STAGE else REASON_DRUMS_DISCARDED
+        skip = stem_curation.split_skip_reason(curation, source)
+        if skip:
+            return SPLIT_SKIP_REASONS.get(skip, REASON_VOCALS_DISCARDED)
     if stage == PIANO_STEM_TRANSCRIPTION_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.PIANO_STEM):
         return REASON_PIANO_DISCARDED
     if stage == SEPARATE_OTHERS_STAGE and not stem_curation.is_stem_kept(manifest, curation, stems.OTHERS_STEM):

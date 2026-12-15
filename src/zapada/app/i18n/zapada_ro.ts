@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Transcribing the piano</source>
         <translation>Se transcrie pianul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Se calculează spectrograma unei piste</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Generating the score</source>
         <translation>Se generează partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Importing the score</source>
         <translation>Se importă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Transcribing the lyrics</source>
         <translation>Se transcrie versurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Optimizing the mix</source>
         <translation>Se optimizează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Downloading</source>
         <translation>Se descarcă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>General separation</source>
         <translation>Separare generală</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Recognizing the instruments</source>
         <translation>Se recunosc instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Se calculează spectrograma mixului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Se calculează spectrogramele pistelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Working out the chords</source>
         <translation>Se află acordurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Finding verses and choruses</source>
         <translation>Se caută strofele și refrenele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Finding the beat</source>
         <translation>Se caută pulsul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Fine separation of the vocals</source>
         <translation>Separare fină a vocilor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Fine separation of the drums</source>
         <translation>Separare fină a bateriei</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Fine separation of the rest</source>
         <translation>Separare fină a restului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Transcribing the notes</source>
         <translation>Se transcriu notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Exporting the video</source>
         <translation>Se exportă videoclipul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Exporting the audio</source>
         <translation>Se exportă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Exporting the work</source>
         <translation>Se exportă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Exporting the score</source>
         <translation>Se exportă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Installing the AI engine</source>
         <translation>Se instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Installing a program</source>
         <translation>Se instalează un program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Downloading instrument sounds</source>
         <translation>Se descarcă sunetele instrumentelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="282"/>
+        <location filename="../tasks/step_labels.py" line="283"/>
         <source>Transcribing {part}</source>
         <translation>Se transcrie {part}</translation>
     </message>
@@ -4867,22 +4867,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Download</source>
         <translation>Descărcare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Read the file</source>
         <translation>Citirea fișierului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Read the score</source>
         <translation>Citirea partiturii</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Prepare the video</source>
         <translation>Pregătește videoul</translation>
     </message>
@@ -5099,123 +5099,123 @@
         <translation>Programul nu a scris încă nimic</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="665"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcrie partida: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="322"/>
+        <location filename="../tasks/step_labels.py" line="323"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (trecerea {pass_number} din {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="345"/>
+        <location filename="../tasks/step_labels.py" line="346"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Alinierea versurilor ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="369"/>
+        <location filename="../tasks/step_labels.py" line="370"/>
         <source>drum hits</source>
         <translation>loviturile de baterie</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>Downloading {amount}</source>
         <translation>Se descarcă {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="414"/>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Se descarcă {done} din {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Frame {done} of {total}</source>
         <translation>Cadrul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Frame {done}</source>
         <translation>Cadrul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="440"/>
+        <location filename="../tasks/step_labels.py" line="441"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmentul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="441"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Segment {done}</source>
         <translation>Segmentul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Block {done} of {total}</source>
         <translation>Blocul {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Block {done}</source>
         <translation>Blocul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Tile {done} of {total}</source>
         <translation>Dala {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Tile {done}</source>
         <translation>Dala {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Sheet {done} of {total}</source>
         <translation>Foaia {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Sheet {done}</source>
         <translation>Foaia {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Track {done} of {total}</source>
         <translation>Pista {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Track {done}</source>
         <translation>Pista {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="457"/>
+        <location filename="../tasks/step_labels.py" line="458"/>
         <source>on GPU</source>
         <translation>pe GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="459"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>on CPU (slower)</source>
         <translation>pe CPU (mai lent)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>almost done</source>
         <translation>aproape gata</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>{time} left</source>
         <translation>{time} rămase</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
-        <location filename="../tasks/step_labels.py" line="349"/>
+        <location filename="../tasks/step_labels.py" line="350"/>
         <source>Instrument sounds</source>
         <translation>Sunete de instrumente</translation>
     </message>
@@ -7954,132 +7954,132 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Transcribe the separated piano</source>
         <translation>Transcrie pianul separat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Spectrogram of a track</source>
         <translation>Spectrograma unei piste</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Import score</source>
         <translation>Importă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Transcribe the lyrics</source>
         <translation>Transcrie versurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Optimize the mix</source>
         <translation>Optimizează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>Download</source>
         <translation>Descarcă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>General separation</source>
         <translation>Separare generală</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Recognize the instruments</source>
         <translation>Recunoaște instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of the mix</source>
         <translation>Spectrograma mixului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Spectrograms of the tracks</source>
         <translation>Spectrogramele pistelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Work out the chords</source>
         <translation>Află acordurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Find verses and choruses</source>
         <translation>Caută strofele și refrenele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Find the beat</source>
         <translation>Caută pulsul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Score</source>
         <translation>Partitură</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Fine separation: vocals</source>
         <translation>Separare fină: voci</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Fine separation: drums</source>
         <translation>Separare fină: baterie</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Fine separation: the rest</source>
         <translation>Separare fină: restul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Transcribe a part</source>
         <translation>Transcrie o partidă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Transcribe the notes</source>
         <translation>Transcrie notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export video</source>
         <translation>Exportă videoclip</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Export audio</source>
         <translation>Exportă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Export the work</source>
         <translation>Exportă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Export the score</source>
         <translation>Exportă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Install the AI engine</source>
         <translation>Instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Install a program</source>
         <translation>Instalează un program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Download instrument sounds</source>
         <translation>Descarcă sunetele instrumentelor</translation>
     </message>
@@ -8092,27 +8092,27 @@
         <translation>Rezultatele anterioare au fost copiate în {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Complete missing steps</source>
         <translation>Completează pașii lipsă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Reprocess steps</source>
         <translation>Reprocesează pașii</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Import work</source>
         <translation>Importă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Separate instruments</source>
         <translation>Separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Generate score</source>
         <translation>Generează partitura</translation>
     </message>
@@ -8201,253 +8201,273 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="101"/>
-        <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
-        <translation>Pista de baterie este în Eliminate, conține percuție orchestrală sau așteaptă răspunsul tău în panoul Piste</translation>
+        <source>The drums track holds orchestral percussion, which stays whole</source>
+        <translation>Pista de tobe conține percuție orchestrală, care rămâne întreagă</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <source>The drums track is in Discarded</source>
+        <translation>Pista de tobe este în Eliminate</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="104"/>
+        <source>There are no drums to split in this recording. Recover the track in the Tracks panel if it has some</source>
+        <translation>Nu există tobe de separat în această înregistrare. Recuperează pista în panoul Piste dacă are</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <source>Waiting for your answer about the drums</source>
+        <translation>Se așteaptă răspunsul tău despre tobe</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <source>Answer in the Tracks panel whether the drums are a drum kit or percussion: a drum kit is split into its pieces</source>
+        <translation>Răspunde în panoul Piste dacă tobele sunt o baterie sau percuție: o baterie se separă în piesele ei</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>This work has no lead vocals track</source>
         <translation>Această lucrare nu are pistă de voce principală</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="105"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Separă mai întâi vocea principală și vocile de acompaniament ca să obții vocea principală</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>No separated track has sound</source>
         <translation>Nicio pistă separată nu are sunet</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Nu există note de citit în pistele separate ale acestei înregistrări</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>The lead vocals are silent</source>
         <translation>Vocea principală este mută</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Nu există versuri de transcris în această înregistrare</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>The notes come from the MIDI file</source>
         <translation>Notele provin din fișierul MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>O lucrare MIDI are deja notele ei: nu este nimic de transcris</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>by verse</source>
         <translation>pe versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="126"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Nu există un model de sincronizare a cuvintelor cu licență liberă pentru această limbă: versurile urmează timpii versurilor de la Whisper, fără timpul fiecărui cuvânt</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Needs {steps} first</source>
         <translation>Are nevoie mai întâi de {steps}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="132"/>
+        <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Înlocuiește {files}. Mai întâi se face o copie în Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="135"/>
+        <location filename="../tasks/pipeline_view.py" line="142"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} se refac din sursă, fără copie.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="137"/>
+        <location filename="../tasks/pipeline_view.py" line="144"/>
         <source>There is nothing to replace.</source>
         <translation>Nu este nimic de înlocuit.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="157"/>
+        <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>Done {when}</source>
         <translation>Făcut {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="160"/>
+        <location filename="../tasks/pipeline_view.py" line="167"/>
         <source>in {duration}</source>
         <translation>în {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="162"/>
+        <location filename="../tasks/pipeline_view.py" line="169"/>
         <source>from the {source} notes</source>
         <translation>din notele {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="178"/>
         <source>Cancelling...</source>
         <translation>Se anulează...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="180"/>
         <source>Running</source>
         <translation>Rulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="175"/>
+        <location filename="../tasks/pipeline_view.py" line="182"/>
         <source>Running {percent}</source>
         <translation>Rulează {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="189"/>
+        <location filename="../tasks/pipeline_view.py" line="196"/>
         <source>Still working, no news for {duration}.</source>
         <translation>Încă lucrează, fără noutăți de {duration}.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
+        <location filename="../tasks/pipeline_view.py" line="197"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>Unii pași tac minute în șir: așteaptă sau raportează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="201"/>
+        <location filename="../tasks/pipeline_view.py" line="208"/>
         <source>Failed: {error}</source>
         <translation>Eșuat: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="202"/>
+        <location filename="../tasks/pipeline_view.py" line="209"/>
         <source>Failed</source>
         <translation>Eșuat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="234"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="539"/>
+        <location filename="../tasks/pipeline_view.py" line="241"/>
+        <location filename="../tasks/pipeline_view.py" line="408"/>
+        <location filename="../tasks/pipeline_view.py" line="546"/>
         <source>Run</source>
         <translation>Rulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="237"/>
+        <location filename="../tasks/pipeline_view.py" line="244"/>
         <source>Show what the last run did</source>
         <translation>Arată ce a făcut ultima rulare</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="267"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Rulează acest pas pe CPU (mai lent)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="269"/>
         <source>Use Fast quality and retry</source>
         <translation>Folosește calitatea Rapidă și reîncearcă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="271"/>
         <source>Report a problem</source>
         <translation>Raportează o problemă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="294"/>
         <source>This step has not run since the app opened.</source>
         <translation>Acest pas nu a rulat de la deschiderea aplicației.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="310"/>
         <source>Keep</source>
         <translation>Păstrează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="534"/>
+        <location filename="../tasks/pipeline_view.py" line="311"/>
+        <location filename="../tasks/pipeline_view.py" line="404"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Redo</source>
         <translation>Refă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="539"/>
+        <location filename="../tasks/pipeline_view.py" line="404"/>
+        <location filename="../tasks/pipeline_view.py" line="546"/>
         <source>Run...</source>
         <translation>Rulează...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="531"/>
+        <location filename="../tasks/pipeline_view.py" line="405"/>
+        <location filename="../tasks/pipeline_view.py" line="538"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="405"/>
+        <location filename="../tasks/pipeline_view.py" line="531"/>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="469"/>
+        <location filename="../tasks/pipeline_view.py" line="476"/>
         <source>Waiting for memory</source>
         <translation>Se așteaptă memorie</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="470"/>
+        <location filename="../tasks/pipeline_view.py" line="477"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>A rămas fără memorie. Reîncepe singur de îndată ce calculatorul are destulă memorie liberă.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="474"/>
+        <location filename="../tasks/pipeline_view.py" line="481"/>
         <source>Queued</source>
         <translation>În coadă</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="503"/>
+        <location filename="../tasks/pipeline_view.py" line="510"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Depășit: limba versurilor s-a schimbat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="512"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Depășit: făcut de o versiune mai veche a aplicației</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="508"/>
+        <location filename="../tasks/pipeline_view.py" line="515"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Depășit: {file} s-a schimbat după el</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="512"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Not run</source>
         <translation>Neexecutat</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="548"/>
+        <location filename="../tasks/pipeline_view.py" line="555"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Îl rulează din nou; confirmi mai întâi ce se înlocuiește</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="598"/>
+        <location filename="../tasks/pipeline_view.py" line="605"/>
         <source>Steps of this work</source>
         <translation>Pașii acestei lucrări</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="602"/>
+        <location filename="../tasks/pipeline_view.py" line="609"/>
         <source>Show progress</source>
         <translation>Arată progresul</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="644"/>
+        <location filename="../tasks/pipeline_view.py" line="651"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Deschide o lucrare sau alege „Arată pașii” pe o lucrare din bibliotecă ca să-i vezi pașii aici.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="704"/>
         <source>The work does not say where its video came from</source>
         <translation>Lucrarea nu spune de unde provine videoclipul ei</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="704"/>
+        <location filename="../tasks/pipeline_view.py" line="711"/>
         <source>Runs in order: {steps}</source>
         <translation>Rulează în ordine: {steps}</translation>
     </message>
@@ -11260,77 +11280,77 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>The audio and video of the work</source>
         <translation>Audio și videoul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Ca să ruleze fluent la orice viteză</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Vocile, bateria și fiecare grup de instrumente</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>What plays in each track</source>
         <translation>Ce se aude în fiecare pistă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Vocea principală și corurile separat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Each piece of the kit in its own track</source>
         <translation>Fiecare piesă a bateriei în propria pistă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="216"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Suflători, clape, acordeon și altele, fiecare în propria pistă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>The frequencies of the whole song</source>
         <translation>Frecvențele întregii melodii</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>They appear as each track is separated</source>
         <translation>Apar pe măsură ce fiecare pistă este separată</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo și măsuri, pentru metronom</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>The chords of the whole song</source>
         <translation>Acordurile întregii melodii</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>The parts of the song</source>
         <translation>Părțile melodiei</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>What each instrument plays</source>
         <translation>Ce cântă fiecare instrument</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Synchronized word by word</source>
         <translation>Sincronizate cuvânt cu cuvânt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Se face la cerere, când exporți sau deschizi</translation>
     </message>
@@ -11338,22 +11358,22 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Prepare</source>
         <translation>Pregătește</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Separate</source>
         <translation>Separă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Listen</source>
         <translation>Ascultă</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Transcribe</source>
         <translation>Transcrie</translation>
     </message>
@@ -11566,67 +11586,67 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>Separă cele 6 instrumente cu modelul curent.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
-        <source>Sorts the separated tracks and tells a drum kit from percussion.</source>
-        <translation>Sortează pistele separate și deosebește o baterie de percuție.</translation>
+        <location filename="../tasks/step_labels.py" line="53"/>
+        <source>Recognizes the programmed drums of electronic and urban songs as a drum kit.</source>
+        <translation>Recunoaște tobele programate din melodiile electronice și urbane drept baterie.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>Separă vocea principală și corurile.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Splits the drum kit into its 6 pieces.</source>
         <translation>Împarte bateria în cele 6 piese ale ei.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Separates the other instruments into their own tracks.</source>
         <translation>Separă celelalte instrumente în piste proprii.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>Desenează spectrograma fiecărei piste separate.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>Desenează spectrograma cu rezoluția curentă.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>Detectează timpii și primii timpi ai melodiei.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>Transcrie versurile cu cuvintele și silabele lor.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>Transcrie fiecare pistă cu motorul potrivit.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Builds the score draft from the notes.</source>
         <translation>Construiește schița partiturii din note.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>Citește acordurile melodiei din audio.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Finds the sections of the song.</source>
         <translation>Găsește secțiunile melodiei.</translation>
     </message>
@@ -11634,377 +11654,377 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Read the video information</source>
         <translation>Citește informațiile videoclipului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Download the video</source>
         <translation>Descarcă videoclipul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Download the audio</source>
         <translation>Descarcă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Merge video and audio</source>
         <translation>Îmbină video și audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the file</source>
         <translation>Citește fișierul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Copy the file into the work</source>
         <translation>Copiază fișierul în lucrare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Read the MIDI notes</source>
         <translation>Citește notele MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Write the work package</source>
         <translation>Scrie pachetul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Render the MIDI to audio</source>
         <translation>Redă MIDI în audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Read the Spotify track</source>
         <translation>Citește piesa Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Find the song on YouTube</source>
         <translation>Găsește melodia pe YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Copy the video into the work</source>
         <translation>Copiază videoclipul în lucrare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Create the playback proxy</source>
         <translation>Creează proxy-ul de redare</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Extract the audio</source>
         <translation>Extrage audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Make the thumbnail</source>
         <translation>Face miniatura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Save the work file</source>
         <translation>Salvează fișierul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Load the model</source>
         <translation>Încarcă modelul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Read the audio</source>
         <translation>Citește audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Transcribe the notes</source>
         <translation>Transcrie notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Save the notes</source>
         <translation>Salvează notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Save the MIDI</source>
         <translation>Salvează MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the score</source>
         <translation>Salvează partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Download the AI engine</source>
         <translation>Descarcă motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Install the AI engine</source>
         <translation>Instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Check the AI engine</source>
         <translation>Verifică motorul AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Download the models and programs</source>
         <translation>Descarcă modelele și programele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Download the program</source>
         <translation>Descarcă programul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Install the program</source>
         <translation>Instalează programul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Download instrument sounds</source>
         <translation>Descarcă sunetele instrumentelor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Compute the spectrogram</source>
         <translation>Calculează spectrograma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Save the spectrogram tiles</source>
         <translation>Salvează dalele spectrogramei</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Read the notes</source>
         <translation>Citește notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Build the tempo map</source>
         <translation>Construiește harta de tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Quantize the notes</source>
         <translation>Cuantizează notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Build the score</source>
         <translation>Construiește partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Save the MusicXML</source>
         <translation>Salvează MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Gravează PDF-ul (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the score (Audiveris)</source>
         <translation>Citește partitura (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Extract the MusicXML</source>
         <translation>Extrage MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Repair the MusicXML</source>
         <translation>Repară MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Convert the score to MusicXML</source>
         <translation>Convertește partitura în MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Listen to the audio</source>
         <translation>Ascultă audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Verifică pianul într-un fragment scurt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Decide the kind of work</source>
         <translation>Decide tipul lucrării</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Check the graphics memory</source>
         <translation>Verifică memoria grafică</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Separate the instruments</source>
         <translation>Separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Separă vocea principală și vocile de acompaniament</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Separate the drum kit</source>
         <translation>Separă bateria</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Save the stems</source>
         <translation>Salvează stem-urile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Download the model (first time only)</source>
         <translation>Descarcă modelul (doar prima dată)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>Separă instrumentele din „altele”</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Sort and save the found instruments</source>
         <translation>Sortează și salvează instrumentele găsite</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Measure each track against the mix</source>
         <translation>Măsoară fiecare pistă față de mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>Deosebește o baterie de percuția orchestrală</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Load the lyrics models</source>
         <translation>Încarcă modelele de versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Transcribe the vocals</source>
         <translation>Transcrie vocea</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Align the words and syllables</source>
         <translation>Aliniază cuvintele și silabele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Write the lyrics file</source>
         <translation>Scrie fișierul de versuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Render the mix</source>
         <translation>Randează mixul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Check the track and the instrument</source>
         <translation>Verifică pista și instrumentul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Find the notes</source>
         <translation>Găsește notele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Elimină notele fantomă (liniște, scurgeri și zgomot)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Detect the drum hits</source>
         <translation>Detectează loviturile de baterie</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Pregătește vizualizatoarele și encoderul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Render the audio of the video</source>
         <translation>Randează audio-ul videoclipului</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Write the audio files</source>
         <translation>Scrie fișierele audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Draw and encode the frames</source>
         <translation>Desenează și codifică cadrele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Join the image and the audio</source>
         <translation>Unește imaginea și audio-ul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Citește armonia (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Choose the chords</source>
         <translation>Alege acordurile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Measure the sound of each bar</source>
         <translation>Măsoară sunetul fiecărei măsuri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Find where the sections change</source>
         <translation>Găsește unde se schimbă secțiunile</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Name the sections by their repetitions</source>
         <translation>Denumește secțiunile după repetările lor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Find the beats (Beat This)</source>
         <translation>Găsește pulsul (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Save the beats</source>
         <translation>Salvează pulsul</translation>
     </message>
@@ -12661,12 +12681,12 @@ Detalii: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="53"/>
+        <location filename="../tasks/import_session.py" line="55"/>
         <source>Importing work</source>
         <translation>Se importă lucrarea</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="60"/>
+        <location filename="../tasks/import_session.py" line="62"/>
         <source>Open work</source>
         <translation>Deschide lucrarea</translation>
     </message>
@@ -12686,24 +12706,39 @@ Detalii: {error}</translation>
         <translation>Se separă instrumentele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="381"/>
+        <location filename="../tasks/step_labels.py" line="382"/>
         <source>Redoing: {step}</source>
         <translation>Se refac: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="383"/>
+        <location filename="../tasks/step_labels.py" line="384"/>
         <source>Generating score</source>
         <translation>Se generează partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="385"/>
+        <location filename="../tasks/step_labels.py" line="386"/>
         <source>Importing score</source>
         <translation>Se importă partitura</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="386"/>
+        <location filename="../tasks/step_labels.py" line="387"/>
         <source>Running: {step}</source>
         <translation>Rulează: {step}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="474"/>
+        <source>Waiting for your answer: drum kit or percussion?</source>
+        <translation>Se așteaptă răspunsul tău: baterie sau percuție?</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="476"/>
+        <source>Skipped: the drums track is in Discarded</source>
+        <translation>Omis: pista de tobe este în Eliminate</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="477"/>
+        <source>Skipped: the drums are percussion, not a drum kit</source>
+        <translation>Omis: tobele sunt percuție, nu o baterie</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="135"/>
@@ -12730,38 +12765,43 @@ Detalii: {error}</translation>
         <source>Not run</source>
         <translation>Neexecutat</translation>
     </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="139"/>
+        <source>Waiting for you</source>
+        <translation>Te așteaptă</translation>
+    </message>
 </context>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="436"/>
+        <location filename="../tasks/task_progress.py" line="466"/>
         <source>Run in background</source>
         <translation>Rulează în fundal</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="438"/>
+        <location filename="../tasks/task_progress.py" line="468"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="440"/>
+        <location filename="../tasks/task_progress.py" line="470"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="650"/>
-        <location filename="../tasks/task_progress.py" line="660"/>
+        <location filename="../tasks/task_progress.py" line="681"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
         <source>Expand {name}</source>
         <translation>Extinde {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="651"/>
-        <location filename="../tasks/task_progress.py" line="661"/>
+        <location filename="../tasks/task_progress.py" line="682"/>
+        <location filename="../tasks/task_progress.py" line="692"/>
         <source>Collapse {name}</source>
         <translation>Restrânge {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="688"/>
         <source>{stage}: %n steps done</source>
         <translation>
             <numerusform>{stage}: %n pas terminat</numerusform>
@@ -12770,7 +12810,7 @@ Detalii: {error}</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="743"/>
+        <location filename="../tasks/task_progress.py" line="774"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} din %n pas</numerusform>
@@ -12779,17 +12819,22 @@ Detalii: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="764"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Ceva a eșuat. Reîncearcă pasul sau închide această fereastră.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="766"/>
+        <location filename="../tasks/task_progress.py" line="797"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Ceva a eșuat. Reîncearcă pasul sau deschide lucrarea așa cum este.</translation>
     </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="799"/>
+        <source>Everything else is done. Answer the question to split the drums.</source>
+        <translation>Tot restul s-a terminat. Răspunde la întrebare pentru a separa tobele.</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="768"/>
+        <location filename="../tasks/task_progress.py" line="801"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Încă nu s-a terminat: a mai rămas %n pas. Poți continua să folosești aplicația cât timp rulează în fundal.</numerusform>
@@ -12798,17 +12843,17 @@ Detalii: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="771"/>
+        <location filename="../tasks/task_progress.py" line="804"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Se lucrează. Poți continua să folosești aplicația: sarcinile rulează în fundal.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="773"/>
+        <location filename="../tasks/task_progress.py" line="806"/>
         <source>The task was cancelled.</source>
         <translation>Sarcina a fost anulată.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="775"/>
+        <location filename="../tasks/task_progress.py" line="808"/>
         <source>Finished: every step is done.</source>
         <translation>Terminat: toți pașii sunt făcuți.</translation>
     </message>
@@ -12816,12 +12861,12 @@ Detalii: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="274"/>
+        <location filename="../tasks/task_progress.py" line="277"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="367"/>
+        <location filename="../tasks/task_progress.py" line="394"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} din %n pistă terminată</numerusform>

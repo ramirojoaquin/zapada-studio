@@ -98,8 +98,15 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
                                           "panel if it has some"))
     if reason == pipeline.REASON_DRUMS_NOT_SPLIT:
         return (translate("PipelineView", "The drums are not split into pieces"),
-                translate("PipelineView", "The drums track is in Discarded, holds orchestral percussion or waits for "
-                                          "your answer in the Tracks panel"))
+                translate("PipelineView", "The drums track holds orchestral percussion, which stays whole"))
+    if reason == pipeline.REASON_DRUMS_DISCARDED:
+        return (translate("PipelineView", "The drums track is in Discarded"),
+                translate("PipelineView", "There are no drums to split in this recording. Recover the track in the "
+                                          "Tracks panel if it has some"))
+    if reason == pipeline.REASON_DRUMS_DOUBTFUL:
+        return (translate("PipelineView", "Waiting for your answer about the drums"),
+                translate("PipelineView", "Answer in the Tracks panel whether the drums are a drum kit or percussion: "
+                                          "a drum kit is split into its pieces"))
     if reason == pipeline.REASON_NO_LEAD_VOCALS:
         return (translate("PipelineView", "This work has no lead vocals track"),
                 translate("PipelineView", "Separate the lead and backing vocals first to get the lead vocals"))

@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Transcribing the piano</source>
         <translation>पियानो ट्रांसक्राइब हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Computing the spectrogram of a track</source>
         <translation>ट्रैक का स्पेक्ट्रोग्राम बनाया जा रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Generating the score</source>
         <translation>स्कोर बनाया जा रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Importing the score</source>
         <translation>स्कोर इम्पोर्ट हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Transcribing the lyrics</source>
         <translation>बोल ट्रांसक्राइब हो रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Optimizing the mix</source>
         <translation>मिक्स ऑप्टिमाइज़ हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Downloading</source>
         <translation>डाउनलोड हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>General separation</source>
         <translation>सामान्य अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Recognizing the instruments</source>
         <translation>वाद्य पहचाने जा रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>मिक्स का स्पेक्ट्रोग्राम बन रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>ट्रैकों के स्पेक्ट्रोग्राम बन रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Working out the chords</source>
         <translation>कॉर्ड का विश्लेषण हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Finding verses and choruses</source>
         <translation>अंतरे और कोरस खोजे जा रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Finding the beat</source>
         <translation>बीट खोजी जा रही है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Fine separation of the vocals</source>
         <translation>वोकल का बारीक अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Fine separation of the drums</source>
         <translation>ड्रम का बारीक अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Fine separation of the rest</source>
         <translation>बाकी का बारीक अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Transcribing the notes</source>
         <translation>नोट ट्रांसक्राइब हो रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Exporting the video</source>
         <translation>वीडियो एक्सपोर्ट हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Exporting the audio</source>
         <translation>ऑडियो एक्सपोर्ट हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Exporting the work</source>
         <translation>रचना एक्सपोर्ट हो रही है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Exporting the score</source>
         <translation>स्कोर एक्सपोर्ट हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Installing the AI engine</source>
         <translation>AI इंजन इंस्टॉल हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Installing a program</source>
         <translation>प्रोग्राम इंस्टॉल हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Downloading instrument sounds</source>
         <translation>वाद्य ध्वनियाँ डाउनलोड हो रही हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="282"/>
+        <location filename="../tasks/step_labels.py" line="283"/>
         <source>Transcribing {part}</source>
         <translation>{part} ट्रांसक्राइब हो रहा है</translation>
     </message>
@@ -4855,22 +4855,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Download</source>
         <translation>डाउनलोड</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Read the file</source>
         <translation>फ़ाइल पढ़ना</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Read the score</source>
         <translation>स्कोर पढ़ना</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Prepare the video</source>
         <translation>वीडियो तैयार हो रहा है</translation>
     </message>
@@ -5086,123 +5086,123 @@
         <translation>प्रोग्राम ने अभी तक कुछ नहीं लिखा</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="665"/>
+        <location filename="../tasks/jobs.py" line="667"/>
         <source>Transcribe the part: {part}</source>
         <translation>भाग ट्रांसक्राइब करें: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="322"/>
+        <location filename="../tasks/step_labels.py" line="323"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (पास {pass_number} / {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="345"/>
+        <location filename="../tasks/step_labels.py" line="346"/>
         <source>Lyrics alignment ({language})</source>
         <translation>बोलों का संरेखण ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="369"/>
+        <location filename="../tasks/step_labels.py" line="370"/>
         <source>drum hits</source>
         <translation>ड्रम हिट</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>Downloading {amount}</source>
         <translation>{amount} डाउनलोड हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="414"/>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} / {total} {unit} डाउनलोड हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Frame {done} of {total}</source>
         <translation>फ़्रेम {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Frame {done}</source>
         <translation>फ़्रेम {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="440"/>
+        <location filename="../tasks/step_labels.py" line="441"/>
         <source>Segment {done} of {total}</source>
         <translation>सेगमेंट {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="441"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Segment {done}</source>
         <translation>सेगमेंट {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Block {done} of {total}</source>
         <translation>ब्लॉक {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Block {done}</source>
         <translation>ब्लॉक {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Tile {done} of {total}</source>
         <translation>टाइल {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Tile {done}</source>
         <translation>टाइल {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Sheet {done} of {total}</source>
         <translation>शीट {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Sheet {done}</source>
         <translation>शीट {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Track {done} of {total}</source>
         <translation>ट्रैक {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Track {done}</source>
         <translation>ट्रैक {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="457"/>
+        <location filename="../tasks/step_labels.py" line="458"/>
         <source>on GPU</source>
         <translation>GPU पर</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="459"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>on CPU (slower)</source>
         <translation>CPU पर (धीमा)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>almost done</source>
         <translation>लगभग पूरा</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>{time} left</source>
         <translation>{time} बाकी</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
-        <location filename="../tasks/step_labels.py" line="349"/>
+        <location filename="../tasks/step_labels.py" line="350"/>
         <source>Instrument sounds</source>
         <translation>वाद्य ध्वनियाँ</translation>
     </message>
@@ -7933,132 +7933,132 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="24"/>
         <source>Transcribe the separated piano</source>
         <translation>अलग किया गया पियानो ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Spectrogram of a track</source>
         <translation>ट्रैक का स्पेक्ट्रोग्राम</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Import score</source>
         <translation>स्कोर इम्पोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Transcribe the lyrics</source>
         <translation>बोल ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Optimize the mix</source>
         <translation>मिक्स ऑप्टिमाइज़ करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="20"/>
+        <location filename="../tasks/step_labels.py" line="21"/>
         <source>Download</source>
         <translation>डाउनलोड</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="22"/>
         <source>General separation</source>
         <translation>सामान्य अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="23"/>
         <source>Recognize the instruments</source>
         <translation>वाद्यों की पहचान</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Spectrogram of the mix</source>
         <translation>मिक्स का स्पेक्ट्रोग्राम</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Spectrograms of the tracks</source>
         <translation>ट्रैकों के स्पेक्ट्रोग्राम</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Work out the chords</source>
         <translation>कॉर्ड विश्लेषण</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Find verses and choruses</source>
         <translation>अंतरे और कोरस की खोज</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Find the beat</source>
         <translation>बीट की खोज</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Score</source>
         <translation>स्कोर</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Fine separation: vocals</source>
         <translation>बारीक अलगाव: वोकल</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Fine separation: drums</source>
         <translation>बारीक अलगाव: ड्रम</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Fine separation: the rest</source>
         <translation>बारीक अलगाव: बाकी</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Transcribe a part</source>
         <translation>एक भाग ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Transcribe the notes</source>
         <translation>नोट ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Export video</source>
         <translation>वीडियो एक्सपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Export audio</source>
         <translation>ऑडियो एक्सपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Export the work</source>
         <translation>रचना एक्सपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Export the score</source>
         <translation>स्कोर एक्सपोर्ट</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Install the AI engine</source>
         <translation>AI इंजन इंस्टॉल करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Install a program</source>
         <translation>प्रोग्राम इंस्टॉल करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Download instrument sounds</source>
         <translation>वाद्य ध्वनियाँ डाउनलोड करें</translation>
     </message>
@@ -8071,27 +8071,27 @@
         <translation>पिछले नतीजे {path} में कॉपी किए गए</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>Complete missing steps</source>
         <translation>छूटे हुए चरण पूरे करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>Reprocess steps</source>
         <translation>चरण दोबारा प्रोसेस करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>Import work</source>
         <translation>रचना इम्पोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Separate instruments</source>
         <translation>वाद्य अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Generate score</source>
         <translation>स्कोर बनाएँ</translation>
     </message>
@@ -8180,253 +8180,273 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="101"/>
-        <source>The drums track is in Discarded, holds orchestral percussion or waits for your answer in the Tracks panel</source>
-        <translation>ड्रम ट्रैक &quot;छोड़े गए&quot; में है, ऑर्केस्ट्रा परकशन है, या ट्रैक पैनल में आपके जवाब की प्रतीक्षा में है</translation>
+        <source>The drums track holds orchestral percussion, which stays whole</source>
+        <translation>ड्रम ट्रैक में ऑर्केस्ट्रा के ताल वाद्य हैं, जो पूरे ही रहते हैं</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="103"/>
+        <source>The drums track is in Discarded</source>
+        <translation>ड्रम ट्रैक रद्द किए गए में है</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="104"/>
+        <source>There are no drums to split in this recording. Recover the track in the Tracks panel if it has some</source>
+        <translation>इस रिकॉर्डिंग में अलग करने के लिए ड्रम नहीं हैं। अगर हों तो ट्रैक पैनल में ट्रैक वापस लाएँ</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <source>Waiting for your answer about the drums</source>
+        <translation>ड्रम के बारे में आपके जवाब का इंतज़ार है</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <source>Answer in the Tracks panel whether the drums are a drum kit or percussion: a drum kit is split into its pieces</source>
+        <translation>ट्रैक पैनल में बताएँ कि ड्रम ड्रम किट हैं या ताल वाद्य: ड्रम किट को उसके हिस्सों में अलग किया जाता है</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>This work has no lead vocals track</source>
         <translation>इस रचना में मुख्य वोकल ट्रैक नहीं है</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="105"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>मुख्य वोकल पाने के लिए पहले मुख्य और बैकिंग वोकल अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>No separated track has sound</source>
         <translation>किसी अलग किए ट्रैक में आवाज़ नहीं है</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>इस रिकॉर्डिंग के अलग किए ट्रैक में पढ़ने लायक नोट नहीं हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="110"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>The lead vocals are silent</source>
         <translation>मुख्य वोकल मौन है</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>इस रिकॉर्डिंग में ट्रांसक्राइब करने के लिए बोल नहीं हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="119"/>
         <source>The notes come from the MIDI file</source>
         <translation>नोट MIDI फ़ाइल से आते हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="113"/>
+        <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>MIDI रचना में नोट पहले से हैं: ट्रांसक्राइब करने को कुछ नहीं है</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>by verse</source>
         <translation>पद के अनुसार</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="126"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>इस भाषा के लिए मुफ़्त लाइसेंस वाला शब्द-समय मॉडल नहीं है: बोल Whisper के पदों के समय पर चलते हैं, हर शब्द के समय के बिना</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>Needs {steps} first</source>
         <translation>पहले {steps} चाहिए</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="132"/>
+        <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>{files} बदलता है। पहले एक कॉपी Transcription/backups में जाती है।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="135"/>
+        <location filename="../tasks/pipeline_view.py" line="142"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} स्रोत से फिर बनाए जाते हैं, बिना कॉपी के।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="137"/>
+        <location filename="../tasks/pipeline_view.py" line="144"/>
         <source>There is nothing to replace.</source>
         <translation>बदलने को कुछ नहीं है।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="157"/>
+        <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>Done {when}</source>
         <translation>{when} पूरा हुआ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="160"/>
+        <location filename="../tasks/pipeline_view.py" line="167"/>
         <source>in {duration}</source>
         <translation>{duration} में</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="162"/>
+        <location filename="../tasks/pipeline_view.py" line="169"/>
         <source>from the {source} notes</source>
         <translation>{source} के नोट से</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="171"/>
+        <location filename="../tasks/pipeline_view.py" line="178"/>
         <source>Cancelling...</source>
         <translation>रद्द हो रहा है...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="173"/>
+        <location filename="../tasks/pipeline_view.py" line="180"/>
         <source>Running</source>
         <translation>चल रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="175"/>
+        <location filename="../tasks/pipeline_view.py" line="182"/>
         <source>Running {percent}</source>
         <translation>चल रहा है {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="189"/>
+        <location filename="../tasks/pipeline_view.py" line="196"/>
         <source>Still working, no news for {duration}.</source>
         <translation>काम जारी है, {duration} से कोई खबर नहीं।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="190"/>
+        <location filename="../tasks/pipeline_view.py" line="197"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>कुछ चरण कई मिनट तक चुप रहते हैं: प्रतीक्षा करें या रिपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="201"/>
+        <location filename="../tasks/pipeline_view.py" line="208"/>
         <source>Failed: {error}</source>
         <translation>विफल: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="202"/>
+        <location filename="../tasks/pipeline_view.py" line="209"/>
         <source>Failed</source>
         <translation>विफल</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="234"/>
-        <location filename="../tasks/pipeline_view.py" line="401"/>
-        <location filename="../tasks/pipeline_view.py" line="539"/>
+        <location filename="../tasks/pipeline_view.py" line="241"/>
+        <location filename="../tasks/pipeline_view.py" line="408"/>
+        <location filename="../tasks/pipeline_view.py" line="546"/>
         <source>Run</source>
         <translation>चलाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="237"/>
+        <location filename="../tasks/pipeline_view.py" line="244"/>
         <source>Show what the last run did</source>
         <translation>दिखाएँ कि पिछली बार क्या हुआ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="260"/>
+        <location filename="../tasks/pipeline_view.py" line="267"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>यह चरण CPU पर चलाएँ (धीमा)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="262"/>
+        <location filename="../tasks/pipeline_view.py" line="269"/>
         <source>Use Fast quality and retry</source>
         <translation>तेज़ गुणवत्ता इस्तेमाल करें और फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="264"/>
+        <location filename="../tasks/pipeline_view.py" line="271"/>
         <source>Report a problem</source>
         <translation>समस्या की रिपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="287"/>
+        <location filename="../tasks/pipeline_view.py" line="294"/>
         <source>This step has not run since the app opened.</source>
         <translation>ऐप खुलने के बाद यह चरण नहीं चला है।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="303"/>
+        <location filename="../tasks/pipeline_view.py" line="310"/>
         <source>Keep</source>
         <translation>रखें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="304"/>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="534"/>
+        <location filename="../tasks/pipeline_view.py" line="311"/>
+        <location filename="../tasks/pipeline_view.py" line="404"/>
+        <location filename="../tasks/pipeline_view.py" line="541"/>
         <source>Redo</source>
         <translation>फिर करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="397"/>
-        <location filename="../tasks/pipeline_view.py" line="539"/>
+        <location filename="../tasks/pipeline_view.py" line="404"/>
+        <location filename="../tasks/pipeline_view.py" line="546"/>
         <source>Run...</source>
         <translation>चलाएँ...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="531"/>
+        <location filename="../tasks/pipeline_view.py" line="405"/>
+        <location filename="../tasks/pipeline_view.py" line="538"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="398"/>
-        <location filename="../tasks/pipeline_view.py" line="524"/>
+        <location filename="../tasks/pipeline_view.py" line="405"/>
+        <location filename="../tasks/pipeline_view.py" line="531"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="469"/>
+        <location filename="../tasks/pipeline_view.py" line="476"/>
         <source>Waiting for memory</source>
         <translation>मेमोरी का इंतज़ार</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="470"/>
+        <location filename="../tasks/pipeline_view.py" line="477"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>मेमोरी खत्म हो गई थी। कंप्यूटर में पर्याप्त खाली मेमोरी होते ही यह अपने आप फिर शुरू हो जाएगा।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="474"/>
+        <location filename="../tasks/pipeline_view.py" line="481"/>
         <source>Queued</source>
         <translation>कतार में</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="503"/>
+        <location filename="../tasks/pipeline_view.py" line="510"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>पुराना: बोलों की भाषा बदल गई</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="505"/>
+        <location filename="../tasks/pipeline_view.py" line="512"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>पुराना: ऐप के पिछले संस्करण से बना</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="508"/>
+        <location filename="../tasks/pipeline_view.py" line="515"/>
         <source>Outdated: {file} changed after it</source>
         <translation>पुराना: उसके बाद {file} बदली</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="512"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Not run</source>
         <translation>चलाया नहीं गया</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="548"/>
+        <location filename="../tasks/pipeline_view.py" line="555"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>इसे फिर चलाता है; क्या बदलेगा यह पहले आप पक्का करते हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="598"/>
+        <location filename="../tasks/pipeline_view.py" line="605"/>
         <source>Steps of this work</source>
         <translation>इस रचना के चरण</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="602"/>
+        <location filename="../tasks/pipeline_view.py" line="609"/>
         <source>Show progress</source>
         <translation>प्रगति दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="644"/>
+        <location filename="../tasks/pipeline_view.py" line="651"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>यहाँ चरण देखने के लिए कोई रचना खोलें, या लाइब्रेरी में किसी रचना पर &quot;चरण दिखाएँ&quot; चुनें।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="697"/>
+        <location filename="../tasks/pipeline_view.py" line="704"/>
         <source>The work does not say where its video came from</source>
         <translation>रचना यह नहीं बताती कि उसका वीडियो कहाँ से आया</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="704"/>
+        <location filename="../tasks/pipeline_view.py" line="711"/>
         <source>Runs in order: {steps}</source>
         <translation>क्रम से चलते हैं: {steps}</translation>
     </message>
@@ -11233,77 +11253,77 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>The audio and video of the work</source>
         <translation>रचना का ऑडियो और वीडियो</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>So it plays smoothly at any speed</source>
         <translation>हर गति पर सहज प्लेबैक के लिए</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>वोकल, ड्रम और वाद्यों का हर समूह</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>What plays in each track</source>
         <translation>हर ट्रैक में क्या बज रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>मुख्य वोकल और कोरस अलग-अलग</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Each piece of the kit in its own track</source>
         <translation>ड्रम किट का हर हिस्सा अपने ट्रैक में</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="216"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>सुषिर वाद्य, कीबोर्ड, अकॉर्डियन और बहुत कुछ, हर एक अपने ट्रैक में</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>The frequencies of the whole song</source>
         <translation>पूरे गाने की आवृत्तियाँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>They appear as each track is separated</source>
         <translation>हर ट्रैक अलग होते ही दिखती हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>मेट्रोनोम के लिए टेम्पो और मात्राएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>The chords of the whole song</source>
         <translation>पूरे गाने के कॉर्ड</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>The parts of the song</source>
         <translation>गाने के हिस्से</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>What each instrument plays</source>
         <translation>हर वाद्य क्या बजाता है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Synchronized word by word</source>
         <translation>शब्द-दर-शब्द सिंक</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Made on demand, when you export or open it</source>
         <translation>एक्सपोर्ट या खोलते समय ज़रूरत पर बनते हैं</translation>
     </message>
@@ -11311,22 +11331,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Prepare</source>
         <translation>तैयारी</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Separate</source>
         <translation>अलगाव</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Listen</source>
         <translation>सुनना</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Transcribe</source>
         <translation>नोटेशन</translation>
     </message>
@@ -11539,67 +11559,67 @@ Existing works are not moved.</source>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>मौजूदा मॉडल से 6 वाद्य अलग करता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="52"/>
-        <source>Sorts the separated tracks and tells a drum kit from percussion.</source>
-        <translation>अलग किए ट्रैक साफ़ करता है और ड्रम किट को पर्क्यूशन से अलग करता है।</translation>
+        <location filename="../tasks/step_labels.py" line="53"/>
+        <source>Recognizes the programmed drums of electronic and urban songs as a drum kit.</source>
+        <translation>इलेक्ट्रॉनिक और अर्बन गानों के प्रोग्राम किए गए ड्रम को ड्रम किट के रूप में पहचानता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="55"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>मुख्य वोकल को कोरस से अलग करता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Splits the drum kit into its 6 pieces.</source>
         <translation>ड्रम किट को उसके 6 हिस्सों में बाँटता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Separates the other instruments into their own tracks.</source>
         <translation>बाकी वाद्यों को उनके अपने ट्रैक में अलग करता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>हर अलग किए ट्रैक का स्पेक्ट्रोग्राम बनाता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>मौजूदा रिज़ॉल्यूशन में स्पेक्ट्रोग्राम बनाता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>गाने की बीट और पहली बीट खोजता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>बोल का शब्दों और अक्षरांशों सहित नोटेशन करता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>हर ट्रैक का नोटेशन उसके लिए उपयुक्त इंजन से करता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Builds the score draft from the notes.</source>
         <translation>नोटों से स्कोर का मसौदा बनाता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>ऑडियो से गाने के कॉर्ड पढ़ता है।</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Finds the sections of the song.</source>
         <translation>गाने के हिस्से खोजता है।</translation>
     </message>
@@ -11607,377 +11627,377 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Read the video information</source>
         <translation>वीडियो की जानकारी पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Download the video</source>
         <translation>वीडियो डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Download the audio</source>
         <translation>ऑडियो डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Merge video and audio</source>
         <translation>वीडियो और ऑडियो जोड़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Read the file</source>
         <translation>फ़ाइल पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Copy the file into the work</source>
         <translation>फ़ाइल को रचना में कॉपी करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Read the MIDI notes</source>
         <translation>MIDI नोट पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Write the work package</source>
         <translation>वर्क पैकेज लिखें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Render the MIDI to audio</source>
         <translation>MIDI को ऑडियो में रेंडर करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Read the Spotify track</source>
         <translation>Spotify ट्रैक पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Find the song on YouTube</source>
         <translation>YouTube पर गाना खोजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Copy the video into the work</source>
         <translation>वीडियो को रचना में कॉपी करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Create the playback proxy</source>
         <translation>प्लेबैक प्रॉक्सी बनाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Extract the audio</source>
         <translation>ऑडियो निकालें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Make the thumbnail</source>
         <translation>थंबनेल बनाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Save the work file</source>
         <translation>रचना की फ़ाइल सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Load the model</source>
         <translation>मॉडल लोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Read the audio</source>
         <translation>ऑडियो पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Transcribe the notes</source>
         <translation>नोट ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Save the notes</source>
         <translation>नोट सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Save the MIDI</source>
         <translation>MIDI सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the score</source>
         <translation>स्कोर सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Download the AI engine</source>
         <translation>AI इंजन डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Install the AI engine</source>
         <translation>AI इंजन इंस्टॉल करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Check the AI engine</source>
         <translation>AI इंजन जाँचें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Download the models and programs</source>
         <translation>मॉडल और प्रोग्राम डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Download the program</source>
         <translation>प्रोग्राम डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Install the program</source>
         <translation>प्रोग्राम इंस्टॉल करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Download instrument sounds</source>
         <translation>वाद्य ध्वनियाँ डाउनलोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Compute the spectrogram</source>
         <translation>स्पेक्ट्रोग्राम की गणना करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Save the spectrogram tiles</source>
         <translation>स्पेक्ट्रोग्राम टाइल सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Read the notes</source>
         <translation>नोट पढ़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Build the tempo map</source>
         <translation>टेम्पो मैप बनाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Quantize the notes</source>
         <translation>नोट क्वांटाइज़ करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Build the score</source>
         <translation>स्कोर बनाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Save the MusicXML</source>
         <translation>MusicXML सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>PDF तैयार करें (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the score (Audiveris)</source>
         <translation>स्कोर पढ़ें (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Extract the MusicXML</source>
         <translation>MusicXML निकालें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Repair the MusicXML</source>
         <translation>MusicXML ठीक करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Convert the score to MusicXML</source>
         <translation>स्कोर को MusicXML में बदलें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Listen to the audio</source>
         <translation>ऑडियो सुनें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Check the piano in a short excerpt</source>
         <translation>एक छोटे अंश में पियानो जाँचें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Decide the kind of work</source>
         <translation>रचना का प्रकार तय करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Check the graphics memory</source>
         <translation>ग्राफ़िक्स मेमोरी जाँचें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Separate the instruments</source>
         <translation>वाद्य अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Separate the lead and backing vocals</source>
         <translation>मुख्य और बैकिंग वोकल अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Separate the drum kit</source>
         <translation>ड्रम किट अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Save the stems</source>
         <translation>स्टेम सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Download the model (first time only)</source>
         <translation>मॉडल डाउनलोड करें (केवल पहली बार)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>&quot;अन्य&quot; के वाद्य अलग करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Sort and save the found instruments</source>
         <translation>मिले हुए वाद्य छाँटें और सहेजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Measure each track against the mix</source>
         <translation>हर ट्रैक को मिक्स के मुकाबले मापें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Tell a drum kit from orchestral percussion</source>
         <translation>ड्रम किट और ऑर्केस्ट्रा परकशन में फ़र्क करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Load the lyrics models</source>
         <translation>बोलों के मॉडल लोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Transcribe the vocals</source>
         <translation>वोकल ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Align the words and syllables</source>
         <translation>शब्द और अक्षर अलाइन करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Write the lyrics file</source>
         <translation>बोलों की फ़ाइल लिखें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Render the mix</source>
         <translation>मिक्स रेंडर करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Check the track and the instrument</source>
         <translation>ट्रैक और वाद्य जाँचें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Find the notes</source>
         <translation>नोट खोजें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>घोस्ट नोट हटाएँ (मौन, रिसाव और शोर)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Detect the drum hits</source>
         <translation>ड्रम हिट पहचानें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>विज़ुअलाइज़र और एन्कोडर तैयार करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Render the audio of the video</source>
         <translation>वीडियो का ऑडियो रेंडर करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Write the audio files</source>
         <translation>ऑडियो फ़ाइलें लिखें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Draw and encode the frames</source>
         <translation>फ़्रेम बनाएँ और एन्कोड करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Join the image and the audio</source>
         <translation>तस्वीर और ऑडियो जोड़ें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>हार्मनी पढ़ें (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Choose the chords</source>
         <translation>कॉर्ड चुनें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Measure the sound of each bar</source>
         <translation>हर बार की आवाज़ मापें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Find where the sections change</source>
         <translation>खोजें कि हिस्से कहाँ बदलते हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Name the sections by their repetitions</source>
         <translation>हिस्सों के नाम उनके दोहराव से तय करें</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Find the beats (Beat This)</source>
         <translation>बीट खोजें (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Save the beats</source>
         <translation>बीट सहेजें</translation>
     </message>
@@ -12633,12 +12653,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="53"/>
+        <location filename="../tasks/import_session.py" line="55"/>
         <source>Importing work</source>
         <translation>रचना इम्पोर्ट हो रही है</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="60"/>
+        <location filename="../tasks/import_session.py" line="62"/>
         <source>Open work</source>
         <translation>रचना खोलें</translation>
     </message>
@@ -12658,24 +12678,39 @@ Details: {error}</source>
         <translation>वाद्य अलग हो रहे हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="381"/>
+        <location filename="../tasks/step_labels.py" line="382"/>
         <source>Redoing: {step}</source>
         <translation>फिर से हो रहा है: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="383"/>
+        <location filename="../tasks/step_labels.py" line="384"/>
         <source>Generating score</source>
         <translation>स्कोर बन रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="385"/>
+        <location filename="../tasks/step_labels.py" line="386"/>
         <source>Importing score</source>
         <translation>स्कोर इम्पोर्ट हो रहा है</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="386"/>
+        <location filename="../tasks/step_labels.py" line="387"/>
         <source>Running: {step}</source>
         <translation>चल रहा है: {step}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="474"/>
+        <source>Waiting for your answer: drum kit or percussion?</source>
+        <translation>आपके जवाब का इंतज़ार है: ड्रम किट या ताल वाद्य?</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="476"/>
+        <source>Skipped: the drums track is in Discarded</source>
+        <translation>छोड़ा गया: ड्रम ट्रैक रद्द किए गए में है</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="477"/>
+        <source>Skipped: the drums are percussion, not a drum kit</source>
+        <translation>छोड़ा गया: ड्रम ताल वाद्य हैं, ड्रम किट नहीं</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="135"/>
@@ -12702,38 +12737,43 @@ Details: {error}</source>
         <source>Not run</source>
         <translation>चलाया नहीं गया</translation>
     </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="139"/>
+        <source>Waiting for you</source>
+        <translation>आपके जवाब का इंतज़ार</translation>
+    </message>
 </context>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="436"/>
+        <location filename="../tasks/task_progress.py" line="466"/>
         <source>Run in background</source>
         <translation>बैकग्राउंड में चलाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="438"/>
+        <location filename="../tasks/task_progress.py" line="468"/>
         <source>Close</source>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="440"/>
+        <location filename="../tasks/task_progress.py" line="470"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="650"/>
-        <location filename="../tasks/task_progress.py" line="660"/>
+        <location filename="../tasks/task_progress.py" line="681"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
         <source>Expand {name}</source>
         <translation>{name} को खोलें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="651"/>
-        <location filename="../tasks/task_progress.py" line="661"/>
+        <location filename="../tasks/task_progress.py" line="682"/>
+        <location filename="../tasks/task_progress.py" line="692"/>
         <source>Collapse {name}</source>
         <translation>{name} को समेटें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="688"/>
         <source>{stage}: %n steps done</source>
         <translation>
             <numerusform>{stage}: %n चरण पूरा</numerusform>
@@ -12741,7 +12781,7 @@ Details: {error}</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="743"/>
+        <location filename="../tasks/task_progress.py" line="774"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n में से {done} चरण</numerusform>
@@ -12749,17 +12789,22 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="764"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या इस विंडो को बंद करें।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="766"/>
+        <location filename="../tasks/task_progress.py" line="797"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या रचना को जैसी है वैसी खोलें।</translation>
     </message>
+    <message>
+        <location filename="../tasks/task_progress.py" line="799"/>
+        <source>Everything else is done. Answer the question to split the drums.</source>
+        <translation>बाकी सब पूरा हो गया। ड्रम अलग करने के लिए सवाल का जवाब दें।</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="768"/>
+        <location filename="../tasks/task_progress.py" line="801"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>अभी पूरा नहीं हुआ: %n चरण बाकी है। पृष्ठभूमि में चलते समय आप ऐप इस्तेमाल करते रह सकते हैं।</numerusform>
@@ -12767,17 +12812,17 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="771"/>
+        <location filename="../tasks/task_progress.py" line="804"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>काम चल रहा है। आप ऐप इस्तेमाल करते रह सकते हैं: जॉब बैकग्राउंड में चलते हैं।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="773"/>
+        <location filename="../tasks/task_progress.py" line="806"/>
         <source>The task was cancelled.</source>
         <translation>कार्य रद्द कर दिया गया।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="775"/>
+        <location filename="../tasks/task_progress.py" line="808"/>
         <source>Finished: every step is done.</source>
         <translation>पूरा हुआ: सभी चरण हो गए।</translation>
     </message>
@@ -12785,12 +12830,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="274"/>
+        <location filename="../tasks/task_progress.py" line="277"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="367"/>
+        <location filename="../tasks/task_progress.py" line="394"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>%n में से {done} ट्रैक पूरे</numerusform>

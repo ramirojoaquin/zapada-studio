@@ -24,6 +24,8 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_session import TaskSession
 from zapada.app.ui.live_text import translate
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
+from zapada.separation.curated_tracks import record_curation_decision
+from zapada.separation.stem_curation import stem_key
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import CURATE_STEMS_STAGE, FETCH_STAGE
@@ -91,8 +93,30 @@ class ImportSession(TaskSession):
         if job.status != JobStatus.DONE:
             return
         self.expected_stages = []
-        follow_up = pipeline.steps_after_separation(WorkPaths(self.root), self.request.is_lyrics_wanted)
-        self.pending_stages.extend(stage for stage in follow_up if stage not in self.pending_stages)
+        self._plan_after_separation()
+
+    def answer_held(self, stage: str, choice: str) -> None:
+        """The person answered "drum kit or percussion?" in the dialog: the answer is saved like the Tracks panel does
+        and what it allows (DrumSep, for a drum kit) is queued."""
+        try:
+            record_curation_decision(WorkPaths(self.root).curation_file, stem_key(pipeline.SPLIT_STAGES[stage]),
+                                     "answer", choice)
+        except (OSError, ValueError, CodedError) as error:
+            logger.error("Could not save the answer %s for %s in %s: %s", choice, stage, self.root, error)
+            self.error = ErrorInfo.from_exception(error)
+            self.changed.emit()
+            return
+        self.error = NO_ERROR
+        self._plan_after_separation()
+
+    def _plan_after_separation(self) -> None:
+        """Queues what the curation leaves to do and keeps in the list the steps it leaves out on purpose."""
+        paths = WorkPaths(self.root)
+        follow_up = [stage for stage in pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted)
+                     if not self._has_stage(stage)]
+        self.held_stages = pipeline.held_after_separation(paths)
+        self.pending_stages.extend(follow_up)
+        self.changed.emit()
         self._enqueue_stages(follow_up)
 
     def _has_stage(self, stage: str) -> bool:
@@ -104,6 +128,7 @@ class ImportSession(TaskSession):
             self.queue.cancel(job)
         self.pending_stages = []
         self.expected_stages = []
+        self.held_stages = {}
         self.awaiting_stages.clear()
         self.changed.emit()
 

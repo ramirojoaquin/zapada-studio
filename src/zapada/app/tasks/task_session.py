@@ -26,7 +26,7 @@ from zapada.app.tasks.jobs import (
     elapsed_of,
 )
 from zapada.app.tasks.step_groups import StepGroup, job_groups
-from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, stage_row_label
+from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, held_answers, held_note, stage_row_label
 from zapada.app.ui.live_text import Text, resolve_text
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
@@ -77,6 +77,9 @@ class TaskRow:
     job: Job | None = None
     group: StepGroup | None = None
     error: ErrorInfo = NO_ERROR
+    # A held step (`TaskSession.held_stages`): what it says under its name and the (choice, button text) it offers.
+    note: str = ""
+    answers: tuple[tuple[str, str], ...] = ()
 
 
 JOB_STATUS_TO_STEP = {
@@ -110,6 +113,9 @@ class TaskSession(QObject):
         # Announced steps that cannot be queued yet (they depend on a decision or a result): they show as pending at the
         # end of the list and the count adjusts when they are replaced by the real ones.
         self.expected_stages: list[str] = []
+        # Steps that will not be queued, with why (pipeline.held_after_separation): they stay in the list as skipped,
+        # or waiting for an answer, so a step the import announced never vanishes.
+        self.held_stages: dict[str, str] = {}
         self.error = NO_ERROR
         self.final_label: Text | None = None
         self.on_finish: Callable[[], None] | None = None
@@ -281,7 +287,17 @@ class TaskSession(QObject):
             rows.extend(self._job_rows(position, job))
         rows.extend(self._pending_row(stage) for stage in self.pending_stages)
         rows.extend(self._expected_row(stage) for stage in self.expected_stages)
+        rows.extend(self._held_row(stage, reason) for stage, reason in self.held_stages.items())
         return rows
+
+    def _held_row(self, stage: str, reason: str) -> TaskRow:
+        answers = held_answers(reason)
+        return TaskRow(f"held:{stage}", stage_row_label(stage), StepStatus.WAITING if answers else StepStatus.SKIPPED,
+                       note=held_note(reason), answers=answers)
+
+    def answer_held(self, stage: str, choice: str) -> None:
+        """The person answered the question a held step waits on; only an import holds steps."""
+        raise NotImplementedError(f"{type(self).__name__} holds no step to answer")
 
     def _expected_row(self, stage: str) -> TaskRow:
         """An announced step that will no longer run (the task ended or was stopped without queuing it) shows as not

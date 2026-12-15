@@ -13,6 +13,7 @@ from zapada.app.ui.live_text import translate
 from zapada.runtime import addons, first_start_downloads, model_downloads
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
+from zapada.works import pipeline
 from zapada.works.parts import FALLBACK_INSTRUMENT
 from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
@@ -50,7 +51,7 @@ STAGE_LABELS = {
 STEP_IMPROVEMENTS = {
     "separate-stems": QT_TRANSLATE_NOOP("StepImprovements", "Separates the 6 instruments with the current model."),
     "curate-stems": QT_TRANSLATE_NOOP("StepImprovements",
-                                      "Sorts the separated tracks and tells a drum kit from percussion."),
+                                      "Recognizes the programmed drums of electronic and urban songs as a drum kit."),
     "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
     "separate-drums": QT_TRANSLATE_NOOP("StepImprovements", "Splits the drum kit into its 6 pieces."),
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
@@ -466,3 +467,25 @@ def format_remaining(seconds: float | None) -> str:
     if seconds < 1:
         return translate("Jobs", "almost done")
     return translate("Jobs", "{time} left").format(time=format_clock(seconds))
+
+
+# Steps the import holds instead of queuing (pipeline.held_after_separation): what the row says.
+HELD_NOTES = {
+    pipeline.REASON_DRUMS_DOUBTFUL: QT_TRANSLATE_NOOP("TaskProgress",
+                                                      "Waiting for your answer: drum kit or percussion?"),
+    pipeline.REASON_DRUMS_DISCARDED: QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums track is in Discarded"),
+    pipeline.REASON_DRUMS_NOT_SPLIT: QT_TRANSLATE_NOOP("TaskProgress",
+                                                       "Skipped: the drums are percussion, not a drum kit"),
+}
+
+
+def held_note(reason: str) -> str:
+    return QCoreApplication.translate("TaskProgress", HELD_NOTES[reason]) if reason in HELD_NOTES else ""
+
+
+def held_answers(reason: str) -> tuple[tuple[str, str], ...]:
+    """The (choice saved in curation.json, button text) a held step offers: the drums question has the 2 candidates
+    of stem_curation.DRUMS_CANDIDATES."""
+    if reason != pipeline.REASON_DRUMS_DOUBTFUL:
+        return ()
+    return (("Drum kit", instrument_name("drum-kit")), ("Percussion", head_name("percussion")))

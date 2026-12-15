@@ -8,7 +8,7 @@ import json
 
 import pytest
 from curated_work import write_stem_curation
-from PySide6.QtCore import QPoint, QSettings, Qt, QTimer
+from PySide6.QtCore import QPoint, QRect, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
@@ -16,7 +16,8 @@ from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMess
 from zapada.app import main_window
 from zapada.app.library.work_dialogs import NewWorkDialog
 from zapada.app.settings import AppSettings
-from zapada.app.tasks.jobs import JobStatus
+from zapada.app.tasks.jobs import JobStatus, StepStatus
+from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.works import library, pipeline
 from zapada.works.work import WorkPaths
@@ -171,3 +172,87 @@ def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.
     assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("piano-stem")]
+
+
+def finish_every_job(window, session) -> None:
+    """Ends every job, and the follow-ups each one brings, until the session has nothing left to run."""
+    while active := [job for job in session.jobs if job.is_active]:
+        active[0].status = JobStatus.DONE
+        window._on_job_finished(active[0])
+
+
+def held_row(session):
+    return next((row for row in session.rows() if row.key == "held:separate-drums"), None)
+
+
+def answer_button(dialog, text):
+    return next(button for widget in dialog.step_rows for button in widget.answer_buttons if button.text() == text)
+
+
+@pytest.mark.parametrize("drums_kind", ["doubtful", "programmed"])
+def test_the_drum_split_never_vanishes_after_the_curation(qtbot, window, monkeypatch, drums_kind):
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    assert "separate-drums" in session.expected_stages
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind=drums_kind)
+    if drums_kind == "programmed":
+        assert "separate-drums" in queued_stages(window, session) and held_row(session) is None
+        return
+    assert "separate-drums" not in queued_stages(window, session)
+    row = held_row(session)
+    assert row.status == StepStatus.WAITING
+    assert row.note == "Waiting for your answer: drum kit or percussion?"
+    assert [choice for choice, _text in row.answers] == ["Drum kit", "Percussion"]
+
+
+def test_answering_a_drum_kit_in_the_dialog_queues_the_drum_split(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="doubtful")
+    finish_every_job(window, session)
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    assert not session.is_active
+    assert "Answer the question" in dialog.status_label.text()
+    QTest.mouseClick(answer_button(dialog, "Drum kit"), Qt.MouseButton.LeftButton)
+    assert "separate-drums" in queued_stages(window, session)
+    assert held_row(session) is None
+    decisions = json.loads(WorkPaths(session.root).curation_file.read_text(encoding="utf-8"))["user_decisions"]
+    assert [(entry["key"], entry["action"], entry["choice"]) for entry in decisions] == [
+        ("mix/drums", "answer", "Drum kit")]
+
+
+def test_answering_percussion_in_the_dialog_leaves_the_drum_split_skipped_with_its_reason(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="doubtful")
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    QTest.mouseClick(answer_button(dialog, "Percussion"), Qt.MouseButton.LeftButton)
+    assert "separate-drums" not in queued_stages(window, session)
+    row = held_row(session)
+    assert (row.status, row.note, row.answers) == (StepStatus.SKIPPED,
+                                                   "Skipped: the drums are percussion, not a drum kit", ())
+    assert not any(widget.answer_buttons for widget in dialog.step_rows)
+
+
+def test_discarded_drums_show_the_drum_split_as_skipped(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, discarded=("drums",), has_audio=True)
+    row = held_row(session)
+    assert (row.status, row.note) == (StepStatus.SKIPPED, "Skipped: the drums track is in Discarded")
+
+
+def test_a_stage_with_a_waiting_drum_question_never_folds_away(qtbot, window, monkeypatch):
+    monkeypatch.setattr(TaskProgressDialog, "available_area", lambda self: QRect(0, 0, 1600, 280))
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="doubtful")
+    finish_every_job(window, session)
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    waiting = next(widget for widget in dialog.step_rows if widget.row.status == StepStatus.WAITING)
+    assert waiting.isVisible()
+    assert all(button.isVisible() for button in waiting.answer_buttons)

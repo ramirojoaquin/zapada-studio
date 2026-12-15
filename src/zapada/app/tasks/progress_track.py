@@ -196,6 +196,7 @@ GLYPH_ICONS = {
     StepStatus.FAILED: ("ph.x-circle-fill", theme.DANGER),
     StepStatus.SKIPPED: ("ph.check-circle", theme.TEXT_FAINT),
     StepStatus.CANCELLED: ("ph.minus-circle", theme.TEXT_FAINT),
+    StepStatus.WAITING: ("ph.question", theme.ACCENT),
     JobStatus.QUEUED: ("ph.clock", theme.TEXT_MUTED),
     JobStatus.DONE: ("ph.check-circle-fill", theme.SUCCESS),
     JobStatus.FAILED: ("ph.x-circle-fill", theme.DANGER),

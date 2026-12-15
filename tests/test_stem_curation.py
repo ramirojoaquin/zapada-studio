@@ -182,6 +182,9 @@ KIT = {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cym
        "Silence": 0.01}
 
 
+NOTHING = {name: 0.0 for name in KIT}
+
+
 @pytest.mark.parametrize("scores, level, kind, is_empty, is_doubtful", [
     (KIT, -6.0, DRUM_KIT, False, False),
     ({**KIT, "Drum kit": 0.05, "Snare drum": 0.04, "Timpani": 0.6}, -6.0, PERCUSSION, False, False),
@@ -191,7 +194,15 @@ KIT = {"Drum kit": 0.6, "Snare drum": 0.4, "Bass drum": 0.3, "Hi-hat": 0.2, "Cym
     ({name: 0.01 for name in KIT}, -6.0, DRUM_KIT, False, True),
     ({**KIT, "Silence": 0.5}, -6.0, DRUM_KIT, True, False),
     (KIT, -61.0, DRUM_KIT, True, False),
-], ids=["drums", "percussion", "tie", "small-margin", "nothing-clear", "silence", "very-low"])
+    # Programmed drums (synthetic numbers shaped like the measured ones): the acoustic classes stay low, the
+    # electronic ones are heard, and timpani may fire a little by mistake.
+    ({**NOTHING, "Drum kit": 0.006, "Hi-hat": 0.003, "Electronic music": 0.076, "Timpani": 0.003, "Silence": 0.18},
+     -6.0, DRUM_KIT, False, False),
+    ({**NOTHING, "Drum kit": 0.007, "Drum machine": 0.057, "Timpani": 0.022, "Silence": 0.3}, -6.0, DRUM_KIT, False,
+     False),
+    ({**NOTHING, "Drum kit": 0.006, "Electronic music": 0.01, "Timpani": 0.002}, -6.0, DRUM_KIT, False, True),
+], ids=["drums", "percussion", "tie", "small-margin", "nothing-clear", "silence", "very-low", "electronic-drums",
+        "electronic-drums-false-timpani", "electronic-nothing-clear"])
 def test_the_drums_rule(scores, level, kind, is_empty, is_doubtful):
     verdict = classify_drums(scores, level)
     assert (verdict.kind, verdict.is_empty, verdict.is_doubtful) == (kind, is_empty, is_doubtful)

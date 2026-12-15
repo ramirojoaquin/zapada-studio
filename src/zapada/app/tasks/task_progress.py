@@ -77,8 +77,8 @@ WEB_SCHEMES = ("http", "https")
 NOISE_PARAMETERS = frozenset({"list", "index", "start_radio", "pp", "si", "feature", "t", "ab_channel", "fbclid",
                               "gclid", "igshid", "rco"})
 NOISE_PREFIXES = ("utm_",)
-# Rows of a step not queued yet (task_session): pending, or announced and expected after a decision.
-UNQUEUED_ROW_PREFIXES = ("pending:", "expected:")
+# Rows of a step not queued yet (task_session): pending, announced and expected after a decision, or held.
+UNQUEUED_ROW_PREFIXES = ("pending:", "expected:", "held:")
 # Subjects already finished that the running step still names before the current one ("Bass ✓ · Guitar ✓ · Piano…").
 TRAIL_LENGTH = 3
 DONE_MARK = "\u2713"
@@ -136,6 +136,7 @@ def meta_text(row: TaskRow, now: float) -> str:
         StepStatus.SKIPPED: translate("TaskProgress", "Skipped"),
         StepStatus.FAILED: translate("TaskProgress", "Failed"),
         StepStatus.CANCELLED: translate("TaskProgress", "Not run"),
+        StepStatus.WAITING: translate("TaskProgress", "Waiting for you"),
     }[status]
 
 
@@ -250,6 +251,8 @@ class TaskStepRow(ToggleFrame):
     its tracks: folded, it says how many are done, which ones run and the progress of all of them together."""
 
     retry_requested = Signal(object)
+    # (stage, choice) of an answer button of a held step.
+    answer_requested = Signal(str, str)
 
     def __init__(self, row: TaskRow, level: str = STEP_LEVEL, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -291,6 +294,11 @@ class TaskStepRow(ToggleFrame):
         top.addWidget(self.label, 1)
         top.addWidget(self.meta)
         top.addWidget(self.retry_button)
+        self.answers_layout = QHBoxLayout()
+        self.answers_layout.setContentsMargins(0, 2, 0, 0)
+        self.answers_layout.setSpacing(theme.SPACE_2)
+        self.answer_buttons: list[QPushButton] = []
+        self._shown_answers: tuple[tuple[str, str], ...] = ()
         top.addWidget(self.caret)
         self.summary_count = make_label("TaskDetail", theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
         self.summary_names = EdgeElidedLabel()
@@ -318,6 +326,7 @@ class TaskStepRow(ToggleFrame):
         below.addWidget(self.track)
         below.addWidget(self.summary_box)
         below.addWidget(self.error)
+        below.addLayout(self.answers_layout)
         layout = QVBoxLayout(self)
         indent = GLYPH_SIZE + theme.SPACE_2 if level == TRACK_LEVEL else 0
         layout.setContentsMargins(theme.SPACE_2 + indent, ROW_PADDING, theme.SPACE_2, ROW_PADDING)
@@ -349,7 +358,7 @@ class TaskStepRow(ToggleFrame):
         self.trail.setToolTip(trail)
         self.trail.setVisible(bool(trail))
         detail = running_detail(row, now) if is_running else (
-            group_skip_reason(row.group) if row.group is not None else "")
+            group_skip_reason(row.group) if row.group is not None else row.note)
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
         is_failed = status == StepStatus.FAILED and self.level != TRACKS_LEVEL
@@ -358,6 +367,24 @@ class TaskStepRow(ToggleFrame):
         self.error.setToolTip(row.error.detail if is_failed else "")
         self.error.setVisible(is_failed and bool(row.error))
         self.retry_button.setVisible(is_failed)
+        self._show_answers(row)
+
+    def _show_answers(self, row: TaskRow) -> None:
+        """The answer buttons of a held step, one per candidate (the row of a step that is not held has none)."""
+        if row.answers == self._shown_answers:
+            return
+        self._shown_answers = row.answers
+        for button in self.answer_buttons:
+            self.answers_layout.removeWidget(button)
+            button.deleteLater()
+        self.answer_buttons = []
+        stage = row.key.removeprefix("held:")
+        for choice, text in row.answers:
+            button = small_button(text)
+            button.clicked.connect(lambda _checked=False, choice=choice: self.answer_requested.emit(stage, choice))
+            self.answers_layout.addWidget(button)
+            self.answer_buttons.append(button)
+        self.answers_layout.addStretch(1)
 
 
     def refresh_summary(self, tracks: list[TaskRow]) -> None:
@@ -587,6 +614,7 @@ class TaskProgressDialog(QDialog):
             previous = phase
             widget = TaskStepRow(row, level)
             widget.retry_requested.connect(self.session.retry)
+            widget.answer_requested.connect(self.session.answer_held)
             if level == TRACKS_LEVEL:
                 widget.toggle_requested.connect(lambda key=row.key: self._toggle_step(key))
             self.step_rows.append(widget)
@@ -767,6 +795,8 @@ class TaskProgressDialog(QDialog):
             text, tone = self.tr("Something failed. Retry the step or close this window."), "danger"
             if session.has_final_action and session.can_finish:
                 text = self.tr("Something failed. Retry the step or open the work as it is.")
+        elif not is_active and any(row.status == StepStatus.WAITING for row in rows):
+            text, tone = self.tr("Everything else is done. Answer the question to split the drums."), ""
         elif is_active and total > finished:
             text, tone = self.tr("Not finished yet: %n steps left. You can keep using the app while they run in the "
                                  "background.", None, total - finished), ""

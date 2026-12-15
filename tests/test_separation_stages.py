@@ -372,13 +372,28 @@ def test_a_skipped_drum_split_is_missing_again_when_the_user_keeps_a_drum_kit(tm
     assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
 
 
-def test_percussion_is_not_split_and_answering_percussion_keeps_it_whole(tmp_path, fake_environment):
+def test_a_doubtful_drum_track_waits_for_its_answer_and_percussion_keeps_it_whole(tmp_path, fake_environment):
     paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="doubtful")
     state = pipeline.derive_stage_state(paths, "separate-drums")
-    assert (state.status, state.reason) == (StageStatus.NOT_APPLICABLE, pipeline.REASON_DRUMS_NOT_SPLIT)
+    assert (state.status, state.reason) == (StageStatus.NOT_APPLICABLE, pipeline.REASON_DRUMS_DOUBTFUL)
+    assert pipeline.held_after_separation(paths) == {"separate-drums": pipeline.REASON_DRUMS_DOUBTFUL}
     add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Percussion"})
     assert pipeline.derive_stage_state(paths, "separate-drums").reason == pipeline.REASON_DRUMS_NOT_SPLIT
+    assert pipeline.held_after_separation(paths) == {"separate-drums": pipeline.REASON_DRUMS_NOT_SPLIT}
     assert "separate-drums" not in pipeline.steps_after_separation(paths)
+
+
+def test_a_drum_kit_is_split_and_holds_nothing(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="programmed")
+    assert "separate-drums" in pipeline.steps_after_separation(paths)
+    assert pipeline.held_after_separation(paths) == {}
+
+
+def test_discarded_drums_are_held_as_skipped_with_their_reason(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_DBFS="-75")
+    state = pipeline.derive_stage_state(paths, "separate-drums")
+    assert (state.status, state.reason) == (StageStatus.NOT_APPLICABLE, pipeline.REASON_DRUMS_DISCARDED)
+    assert pipeline.held_after_separation(paths) == {"separate-drums": pipeline.REASON_DRUMS_DISCARDED}
 
 
 def test_the_split_stages_run_even_when_the_piano_is_silent(tmp_path, fake_environment):

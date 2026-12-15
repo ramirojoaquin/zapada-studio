@@ -101,8 +101,11 @@ def stem_of_key(key: str) -> str | None:
 
 DRUM_KIT = "drum-kit"
 PERCUSSION = "percussion"
-# AudioSet classes of EfficientAT the rule reads (mean probability over 10 s windows of the drums track).
-DRUM_KIT_CLASSES = ("Drum kit", "Snare drum", "Bass drum", "Hi-hat", "Cymbal")
+# AudioSet classes of EfficientAT the rule reads (mean probability over 10 s windows of the drums track). Programmed
+# drums (808s, drum machines, trap hats) hardly sound like an acoustic "Drum kit" to the classifier: on the drums of
+# electronic and urban songs it gives "Drum kit" 0.004 to 0.05 but "Drum machine" or "Electronic music" 0.05 to 0.35,
+# so those 2 count as a drum kit too (DrumSep splits them well).
+DRUM_KIT_CLASSES = ("Drum kit", "Snare drum", "Bass drum", "Hi-hat", "Cymbal", "Drum machine", "Electronic music")
 TIMPANI_CLASS = "Timpani"
 SILENCE_CLASS = "Silence"
 DRUMS_CLASSES = (*DRUM_KIT_CLASSES, TIMPANI_CLASS, SILENCE_CLASS)

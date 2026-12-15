@@ -108,6 +108,8 @@ class StepStatus(Enum):
     FAILED = "failed"
     SKIPPED = "skipped"
     CANCELLED = "cancelled"
+    # A step the import holds until the person answers a question (the drums: drum kit or percussion?).
+    WAITING = "waiting"
 
 
 ACTIVE_STATUSES = (JobStatus.QUEUED, JobStatus.RUNNING)
