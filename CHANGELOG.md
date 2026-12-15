@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-15
+
+### Added
+
+- Every kind of percussion is transcribed: Latin, orchestral, hand and electronic percussion get one lane per instrument in a new Percussion viewer, named by our own percussion sound classifier (or by its family, such as "Bells (cowbell or agogo)", when the exact instrument is unsure). The classifier is downloaded the first time a percussion part is transcribed.
+- Percussion played beside a drum kit is found and shown in the Percussion viewer, and the Drums viewer says so.
+
+### Changed
+
+- Cancelling a step on Windows stops it and every process it started within a second, letting it clean up first, instead of taking 10 seconds.
+
 ## [0.3.4] - 2026-12-15
 
 ### Added
