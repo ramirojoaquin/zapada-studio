@@ -17,7 +17,7 @@ from zapada.audio.track_tree import TrackNode, build_track_tree
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.score.beat_map import read_work_beat_map
-from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.curated_tracks import read_current_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.transcription.notes_io import (
     DEFAULT_BEATS_PER_MINUTE,
@@ -102,7 +102,7 @@ def midi_tracks(work_root: Path) -> MidiTracks:
     if manifest is None:
         return MidiTracks(tuple(TrackNode(part.track, part.track in with_notes) for part in parts), with_notes)
     lines = {part.track: part.section for part in parts if part.line}
-    tree = build_track_tree(manifest, with_notes, read_curated_tracks(paths.curation_file), lines)
+    tree = build_track_tree(manifest, with_notes, read_current_curated_tracks(paths.curation_file), lines)
     return MidiTracks(tree, with_notes)
 
 

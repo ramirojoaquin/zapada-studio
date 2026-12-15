@@ -20,7 +20,7 @@ from zapada.audio.mix_state import (
     recorded_state,
 )
 from zapada.errors import CodedError
-from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.curated_tracks import read_current_curated_tracks
 from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -65,7 +65,7 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
                                                                      dict[str, EqChain]] | None:
     """The gains, pans and equalizers of the mixer state saved in work.json (as the player builds them); None if the
     original sounds."""
-    curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+    curated = read_current_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
     curated_mix = curated.mix() if curated is not None else NO_CURATION
     state = load_mix_state(paths)
     names = stem_names
@@ -106,7 +106,7 @@ def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
         mix = saved_mix(paths, stem_names)
     if mix is not None:
         gains, pans, eqs = mix
-        curated = read_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+        curated = read_current_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
         source_paths = add_part_sources(mix_source_paths(paths, manifest, curated), paths, gains)
         sample_rate = manifest.sample_rate
         total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)

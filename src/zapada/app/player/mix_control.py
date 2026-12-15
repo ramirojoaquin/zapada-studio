@@ -57,7 +57,7 @@ from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import (
     CuratedTracks,
-    read_curated_tracks,
+    read_current_curated_tracks,
     record_curation_decision,
     split_sections,
 )
@@ -401,7 +401,7 @@ class MixControlMixin:
         self._curated, self._curated_mix = None, NO_CURATION
         if self._stem_names:
             try:
-                self._curated = read_curated_tracks(self._mix_paths.curation_file)
+                self._curated = read_current_curated_tracks(self._mix_paths.curation_file)
             except CodedError as error:
                 logger.error("Could not read the curation of %s: %s", self._mix_paths.root, error.info)
                 self._report_error(error.info)

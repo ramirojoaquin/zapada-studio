@@ -30,7 +30,7 @@ from zapada.audio.track_mix import open_sources
 from zapada.errors import CodedError, ErrorInfo
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
-from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, split_sections
+from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks, split_sections
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
 from zapada.transcription.track_notes import read_tracks_manifest
@@ -170,7 +170,7 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
 
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
-    curated = read_curated_tracks(paths.curation_file)
+    curated = read_current_curated_tracks(paths.curation_file)
     files = mix_source_paths(paths, manifest, curated,
                              line_files(read_tracks_manifest(paths), split_sections(curated)))
     sources = open_sources(add_part_sources(files, paths, gains), manifest.sample_rate)

@@ -25,7 +25,7 @@ from zapada.audio.track_tree import TrackNode, build_track_tree
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
-from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks
+from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
@@ -108,7 +108,7 @@ def exportable_tracks(paths: WorkPaths) -> ExportableTracks:
         return ExportableTracks()
     curated: CuratedTracks | None = None
     try:
-        curated = read_curated_tracks(paths.curation_file)
+        curated = read_current_curated_tracks(paths.curation_file)
     except CodedError as error:
         logger.warning("Export audio lists the tracks of %s without its curation: %s", paths.root, error)
     files = mix_source_paths(paths, manifest, curated)

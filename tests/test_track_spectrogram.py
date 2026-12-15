@@ -13,11 +13,13 @@ from zapada.audio import analyze_track, analyze_tracks
 from zapada.audio.track_spectrogram import (
     TrackSpectrogramStatus,
     spectrogram_tracks,
+    track_audio_files,
     track_spectrogram_dir,
     track_spectrogram_status,
 )
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
+from zapada.works.audio_plan import saved_mix
 from zapada.works.work import WorkPaths
 
 
@@ -162,3 +164,20 @@ def test_a_failing_track_fails_the_batch_with_its_code_after_the_others_finish(t
     assert failure.value.info.code == "track-spectrogram-failed"
     assert failure.value.info.params == {"tracks": "bass"}
     assert track_spectrogram_status(paths, "vocals") == TrackSpectrogramStatus.READY
+
+
+def test_a_curation_of_an_older_format_counts_as_missing_for_the_tracks_the_work_shows(tmp_path):
+    """The work opens showing the tracks of stems.json until Reprocess curates it again: listing them for the
+    spectrograms or the audio plan is no error, so no notice besides the Reprocess one is posted."""
+    paths = make_mix_work(tmp_path / "work", seconds=1.0, tones={"guitar": 330.0, "bass": 110.0})
+    paths.curation_file.write_text(json.dumps({"version": 1, "heads": []}), encoding="utf-8")
+    assert [node.id for node in spectrogram_tracks(paths)] == ["bass", "guitar"]
+    assert set(track_audio_files(paths)) == {"bass", "guitar"}
+    assert saved_mix(paths, ("bass", "guitar", "other")) is None
+
+
+def test_a_broken_curation_is_still_an_error_for_the_tracks_the_work_shows(tmp_path):
+    paths = make_mix_work(tmp_path / "work", seconds=1.0, tones={"bass": 110.0})
+    paths.curation_file.write_text("{broken", encoding="utf-8")
+    with pytest.raises(CodedError, match="curation-unreadable"):
+        spectrogram_tracks(paths)
