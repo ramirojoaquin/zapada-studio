@@ -228,6 +228,8 @@ class MultitrackSection(QObject):
             source.pan_changed.connect(player.set_track_pan_percent)
         view.mine_toggled.connect(self.set_mine)
         dock.source_changed.connect(player.set_track_source)
+        dock.sound_requested.connect(player.set_track_sound)
+        dock.set_sound_choices(player.track_sound_choices, player.track_sound)
         dock.eq_changed.connect(player.set_track_eq)
         dock.eq_reset_requested.connect(player.reset_track_eq)
         dock.mine_toggled.connect(self.set_mine)

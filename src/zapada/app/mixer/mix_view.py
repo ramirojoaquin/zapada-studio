@@ -228,6 +228,9 @@ class MixSection(QObject):
         panel.solo_requested.connect(player.set_track_solo)
         panel.volume_requested.connect(player.set_track_volume_percent)
         panel.source_requested.connect(player.set_track_source)
+        panel.sound_requested.connect(player.set_track_sound)
+        panel.set_sound_choices(player.track_sound_choices, player.track_sound)
+        player.midi_loading_changed.connect(self._show_midi_loading)
         panel.curation_requested.connect(self.decide_curation)
         panel.sensitivity_requested.connect(player.set_sensitivity)
         self.click_strip.enabled_requested.connect(player.set_click_enabled)
@@ -469,6 +472,10 @@ class MixSection(QObject):
             return False
         self.message_posted.emit(self.tr("Mixer change redone"))
         return True
+
+    def _show_midi_loading(self) -> None:
+        done, total = self.player.midi_loading_progress()
+        self.panel.set_midi_loading(self.player.midi_loading_tracks(), done, total)
 
     def _show_part_midi(self) -> None:
         if self.paths is None or not self.is_available():

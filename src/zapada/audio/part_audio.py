@@ -31,6 +31,7 @@ from zapada.audio.instrument_sounds import (
     sampled_note,
     stage_sfz,
 )
+from zapada.audio.mix_state import load_mix_state
 from zapada.audio.soundfont import (
     PEAK_TARGET,
     build_fluidsynth_command,
@@ -91,6 +92,7 @@ class NotePart:
     instrument: str
     family: str
     reference_audio: Path | None
+    sound_id: str = ""  # the catalog instrument whose sound the person chose for the track; "" = its own
 
 
 def read_as_instruments(paths: WorkPaths) -> dict[str, str]:
@@ -103,6 +105,16 @@ def read_as_instruments(paths: WorkPaths) -> dict[str, str]:
         return {}
 
 
+def read_chosen_sounds(paths: WorkPaths) -> dict[str, str]:
+    """Track to the sound the person chose for it ("Change sound" in the mixer, saved in the work's mix). A mix that
+    cannot be read leaves every part with the sound of its instrument."""
+    try:
+        return {track: settings.sound for track, settings in load_mix_state(paths).tracks.items() if settings.sound}
+    except CodedError as error:
+        logger.error("Could not read the mix of %s, the parts sound with their own instrument: %s", paths.root, error)
+        return {}
+
+
 def list_note_parts(work_root: Path) -> list[NotePart]:
     """The parts of the lanes that already have notes, each with the instrument it is read as (the sound of the
     synthesized notes follows "View as"; the separated audio stays). Raises CodedError if stems.json, tracks.json or
@@ -110,16 +122,17 @@ def list_note_parts(work_root: Path) -> list[NotePart]:
     paths = WorkPaths(Path(work_root))
     parts = available_parts(paths.root)
     read_as = read_as_instruments(paths)
+    chosen_sounds = read_chosen_sounds(paths)
     families = {part.track: part.family for part in parts}
     lanes = [NotePart(lane.track, lane.notes_source, paths.notes_file(lane.notes_source),
                       read_as.get(lane.track, lane.instrument),
-                      families.get(lane.track, ""), lane.audio_file)
+                      families.get(lane.track, ""), lane.audio_file, chosen_sounds.get(lane.track, ""))
              for lane in build_lanes(paths.root, parts) if lane.has_notes]
     # A section's lines are not lanes, but their MIDI sounds in their place in the mixer (and completes a section when
     # Play along chooses a line that is not clean).
     lines = [NotePart(part.track, part.notes_source, paths.notes_file(part.notes_source),
                       read_as.get(part.track, part.instrument), part.family,
-                      line_audio_file(paths, part.section, part.line))
+                      line_audio_file(paths, part.section, part.line), chosen_sounds.get(part.track, ""))
              for part in parts if part.line and part.has_notes]
     return lanes + lines
 
@@ -129,7 +142,7 @@ def missing_sound_packs(parts: list[NotePart]) -> list[str]:
     sound with their General MIDI program."""
     packs: list[str] = []
     for part in parts:
-        pack = missing_sound_pack(part.instrument, part.family)
+        pack = missing_sound_pack(part.sound_id or part.instrument, part.family)
         if pack is not None and pack.id not in packs:
             packs.append(pack.id)
     return packs
@@ -180,7 +193,7 @@ def stale_renders(paths: WorkPaths, part: NotePart, current: Path) -> list[Path]
 
 
 def resolve_part_sound(part: NotePart) -> ResolvedSound:
-    return resolve_sound(part.instrument, part.family, has_sfizz=find_sfizz_render() is not None)
+    return resolve_sound(part.sound_id or part.instrument, part.family, has_sfizz=find_sfizz_render() is not None)
 
 
 def current_renders(work_root: Path) -> dict[str, Path]:
@@ -259,9 +272,16 @@ def level_render(samples: numpy.ndarray, target_rms: float, frames: int | None) 
     level = rms(samples)
     if level <= SILENCE_RMS:
         return samples
-    peak = float(numpy.max(numpy.abs(samples)))
-    gain = min(target_rms / level, PEAK_TARGET / peak)
+    gain = level_gain(level, float(numpy.max(numpy.abs(samples))), target_rms)
     return (samples * gain).astype(numpy.float32)
+
+
+def level_gain(level: float, peak: float, target_rms: float) -> float:
+    """The gain `level_render` gives a render with this RMS and peak (1 if it is silent): its RMS goes to the track's
+    without the peak passing PEAK_TARGET. The live voices use it to sound at the level of their render."""
+    if level <= SILENCE_RMS:
+        return 1.0
+    return min(target_rms / level, PEAK_TARGET / peak)
 
 
 def render_part(paths: WorkPaths, part: NotePart, sample_rate: int) -> Path:

@@ -15,6 +15,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.runtime import locations, sound_downloads
 from zapada.runtime.sound_downloads import SoundPack
 
@@ -244,7 +245,8 @@ def mirror_path(target: Path, mirror: Path) -> None:
         shutil.copy2(target, mirror)
 
 
-def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | None = None) -> Path:
+def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | None = None,
+              is_ram_based: bool = True) -> Path:
     """The SFZ ready for sfizz, built in `scratch` with the root SFZ, its siblings (files and folders) and the
     neighboring folders of its folder linked, because SFZs include each other by paths relative to the root file and
     some look for the samples in `../<folder>`. Two changes to the text:
@@ -254,10 +256,14 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
       loaded a note could be cut at 0.19 s and come out at another pitch. With the whole sample the audio does not
       depend on the clock.
     - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
-      `samples_dir`."""
+      `samples_dir`.
+
+    The live synthesizer asks for `is_ram_based=False`: it plays in real time, so it keeps sfizz's streaming (only the
+    start of each sample in memory) instead of paying the whole library's RAM and loading time up front."""
     if sound.sfz is None:
         raise ValueError("the sound has no SFZ to prepare")
-    staged_root = scratch / "sfz" / hashlib.sha1(str(sound.sfz).encode("utf-8")).hexdigest()[:12]
+    key = f"{sound.sfz}:{is_ram_based}"
+    staged_root = scratch / "sfz" / hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
     staged = staged_root / sound.sfz.parent.name
     root = staged / sound.sfz.name
     if root.is_file():
@@ -269,7 +275,7 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
     for sibling in sound.sfz.parent.iterdir():
         if sibling != sound.sfz:
             link_path(sibling, staged / sibling.name)
-    preamble = RAM_PRELOAD_HINT
+    preamble = RAM_PRELOAD_HINT if is_ram_based else ""
     if sound.sound.samples_dir:
         samples = sounds_dir(environ) / sound.sound.samples_dir
         if not (staged_root / samples.name).exists():
@@ -312,3 +318,41 @@ def missing_sound_pack(instrument_id: str, family: str = "", environ: dict[str, 
     if not sampled or (sounds_dir(environ) / sampled).is_file():
         return None
     return sound_downloads.pack_providing(sampled)
+
+
+GENERIC_FAMILY = "generic"
+
+
+@dataclass(frozen=True)
+class SoundChoice:
+    """A sound a track can be changed to: the catalog instrument whose sound it is (what the mix stores) and the name
+    to show."""
+
+    id: str
+    name: str
+
+
+def sound_choices(instrument_id: str, family: str = "") -> list[SoundChoice]:
+    """The sounds of the instruments of the same catalog family as the track's instrument (or, for a generic sheet,
+    as its part's `family`), one for each different sound, named after the first instrument that has it. The sound the
+    track has by default comes first."""
+    catalog = load_catalog()
+    try:
+        sheet_family = catalog.get(instrument_id).family
+    except InstrumentNotFoundError:
+        sheet_family = GENERIC_FAMILY
+    if sheet_family != GENERIC_FAMILY:
+        family = sheet_family
+    default = instrument_sound(instrument_id, family)
+    choices: list[SoundChoice] = []
+    seen: list[InstrumentSound] = []
+    for instrument in catalog.by_family(family):
+        sound = INSTRUMENT_SOUNDS.get(instrument.id)
+        if sound is None or sound in seen:
+            continue
+        seen.append(sound)
+        choices.append(SoundChoice(instrument.id, instrument.name))
+    own = next((index for index, sound in enumerate(seen) if sound == default), None)
+    if own is not None:
+        choices.insert(0, choices.pop(own))
+    return choices

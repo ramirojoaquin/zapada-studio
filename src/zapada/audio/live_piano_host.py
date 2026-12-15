@@ -16,6 +16,7 @@ from multiprocessing.connection import Connection
 from zapada.audio.audio_output import SoundDeviceOutput, limit_realtime_cpu
 from zapada.audio.host_loop import serve_connection
 from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
+from zapada.audio.live_voices import tuning_frequency
 from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import SfizzSynth, find_libsfizz, load_library
 from zapada.audio.soundfont import PIANO_POLYPHONY, PIANO_RESAMPLING_QUALITY, find_piano_sfz
@@ -78,6 +79,8 @@ class PianoHost:
             self.engine.post_events(self._events)
         elif name == "transpose":
             self.engine.post_transpose(*arguments)
+        elif name == "tuning":
+            self.engine.post_tuning(tuning_frequency(*arguments))
         elif name == "loop":
             self.engine.post_loop(*arguments)
         elif name == "gain":

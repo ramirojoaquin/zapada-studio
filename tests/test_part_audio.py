@@ -21,7 +21,17 @@ from zapada.audio.instrument_sounds import (
     instrument_sound,
     resolve_sound,
 )
-from zapada.audio.mix_state import CuratedMix, MixState, PartMode, TrackSettings, YourPart, part_gains, part_pans
+from zapada.audio.mix_state import (
+    CuratedMix,
+    MixState,
+    PartMode,
+    TrackSettings,
+    TrackSource,
+    YourPart,
+    part_gains,
+    part_pans,
+    save_mix_state,
+)
 from zapada.audio.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.model import FAMILIES
@@ -335,3 +345,17 @@ def test_a_cross_volume_staging_copies_the_file_when_hard_links_fail(tmp_path, m
     source.write_bytes(b"samples")
     instrument_sounds.mirror_path(source, tmp_path / "copy.wav")
     assert (tmp_path / "copy.wav").read_bytes() == b"samples"
+
+
+@needs_fluidsynth
+def test_the_chosen_sound_of_a_track_changes_what_it_is_rendered_with_and_its_key(tmp_path):
+    paths = make_band(tmp_path / "band")
+    paths.work_file.write_text("{}", encoding="utf-8")
+    before = {part.track: part for part in part_audio.list_note_parts(paths.root)}["bass"]
+    assert before.sound_id == ""
+    save_mix_state(paths, MixState(tracks={"bass": TrackSettings(source=TrackSource.MIDI, sound="ukulele")}))
+    after = {part.track: part for part in part_audio.list_note_parts(paths.root)}["bass"]
+    assert after.sound_id == "ukulele"
+    resolved_before, resolved_after = part_audio.resolve_part_sound(before), part_audio.resolve_part_sound(after)
+    assert resolved_after.sound != resolved_before.sound
+    assert part_audio.render_key(after, resolved_after, RATE) != part_audio.render_key(before, resolved_before, RATE)

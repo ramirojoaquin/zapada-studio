@@ -38,6 +38,8 @@ class PlaybackClock:
         self._state = ClockState()
         # Receives each new state and the duration (the live piano passes them to its process).
         self.listener: Callable[[ClockState, float], None] | None = None
+        # More receivers of the same state (the live voices' process), besides the live piano's `listener`.
+        self.observers: list[Callable[[ClockState, float], None]] = []
 
     @property
     def duration(self) -> float:
@@ -51,6 +53,8 @@ class PlaybackClock:
     def _notify(self) -> None:
         if self.listener is not None:
             self.listener(self._state, self._duration)
+        for observer in self.observers:
+            observer(self._state, self._duration)
 
     def state(self) -> ClockState:
         return self._state

@@ -78,13 +78,15 @@ class TrackSettings:
     pan_percent: int = 0
     eq: EqSettings = FLAT_EQ
     source: TrackSource = TrackSource.ORIGINAL
+    sound: str = ""  # the catalog instrument whose MIDI sound the track uses; "" = the sound of its own instrument
 
     def is_default(self) -> bool:
         return self == TrackSettings()
 
     def is_sound_default(self) -> bool:
-        """M, S, volume, pan and equalizer are the default; the source does not change how a recording sounds."""
-        return replace(self, source=TrackSource.ORIGINAL).is_default()
+        """M, S, volume, pan and equalizer are the default; the source and the MIDI sound do not change how a recording
+        sounds."""
+        return replace(self, source=TrackSource.ORIGINAL, sound="").is_default()
 
 
 @dataclass
@@ -114,11 +116,13 @@ class MixState:
 
     @staticmethod
     def _optional_payload(settings: TrackSettings) -> dict:
-        """The equalizer and the source of a track are only stored when they are not the default; an absent one means
-        flat and original."""
+        """The equalizer, the source and the MIDI sound of a track are only stored when they are not the default; an
+        absent one means flat, original and the sound of its own instrument."""
         payload = {} if settings.eq == FLAT_EQ else {"eq": eq_payload(settings.eq)}
         if settings.source != TrackSource.ORIGINAL:
             payload["source"] = settings.source.value
+        if settings.sound:
+            payload["sound"] = settings.sound
         return payload
 
     def to_payload(self) -> dict:
@@ -169,7 +173,8 @@ def _read_track_settings(name: str, value: object) -> TrackSettings:
         is_muted=bool(value.get("muted", False)), is_soloed=bool(value.get("soloed", False)),
         pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"),
         eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ,
-        source=_read_track_source(name, value))
+        source=_read_track_source(name, value),
+        sound=_checked_type(value.get("sound", ""), str, f"tracks.{name}.sound"))
 
 
 def _read_your_part(part: dict) -> YourPart:
@@ -203,7 +208,7 @@ def sound_of(state: MixState) -> tuple:
     """What undo restores: M, S, volume, pan, equalizer and source of each track and Play along (switch, part, mode
     and guide level). The open families belong to the view and do not count."""
     tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent, settings.eq,
-              settings.source)
+              settings.source, settings.sound)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
     return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
@@ -313,8 +318,9 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
     (a single S) without turning Play along on. Without a chosen part, "Without my part" and "Only my part" leave
     everything sounding. The source of each track (Original or MIDI) is not a level: it stays."""
     result = state.copy()
-    result.tracks = {name: TrackSettings(source=settings.source) for name, settings in state.tracks.items()
-                     if settings.source != TrackSource.ORIGINAL}
+    result.tracks = {name: TrackSettings(source=settings.source, sound=settings.sound)
+                     for name, settings in state.tracks.items()
+                     if settings.source != TrackSource.ORIGINAL or settings.sound}
     result.is_your_part_enabled = preset == MixPreset.WITHOUT_MY_PART
     if preset == MixPreset.ONLY_MY_PART and state.your_part.track is not None:
         result.tracks[state.your_part.track] = replace(result.settings(state.your_part.track), is_soloed=True)

@@ -66,6 +66,7 @@ def load_library(path: Path) -> ctypes.CDLL:
         "sfizz_send_note_on": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_off": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_cc": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
+        "sfizz_set_tuning_frequency": ([synth, ctypes.c_float], None),
         "sfizz_render_block": ([synth, ctypes.POINTER(FLOAT_POINTER), ctypes.c_int, ctypes.c_int], None),
     }
     for name, (arguments, result) in signatures.items():
@@ -112,6 +113,10 @@ class SfizzSynth:
 
     def send_cc(self, delay: int, controller: int, value: int) -> None:
         self._cc(self._handle, delay, controller, value)
+
+    def set_tuning_frequency(self, hertz: float) -> None:
+        """The frequency of A4 (440 Hz is the standard): every note sounds as much higher or lower as it differs."""
+        self._library.sfizz_set_tuning_frequency(self._handle, float(hertz))
 
     def render_block(self, channels: ctypes.Array, frames: int) -> None:
         """Renders `frames` frames into the two channels of `channels` (pointers to preallocated floats)."""

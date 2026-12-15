@@ -93,6 +93,19 @@ def test_optimize_of_a_midi_track_renders_the_gains_the_mixer_plays_and_changes_
     assert controller.current_proxy_key() != key
 
 
+def test_the_chosen_sound_of_a_midi_track_changes_the_optimize_key(midi_player):
+    controller = midi_player.controller
+    controller.attach_part_renders(midi_player.renders)
+    controller.set_track_source("bass", "midi")
+    key = controller.current_proxy_key()
+    controller.set_track_sound("bass", "harp")
+    assert controller.current_proxy_key() != key
+    controller.set_track_sound("bass", "")
+    assert controller.current_proxy_key() == key
+    controller.set_fine_tuning(20, 440)
+    assert controller.current_proxy_key() != key
+
+
 def test_switching_one_track_to_midi_changes_only_its_source_in_the_mix(midi_player):
     controller = midi_player.controller
     controller.attach_part_renders(midi_player.renders)

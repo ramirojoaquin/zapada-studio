@@ -29,6 +29,10 @@ class SilentSynth:
     def __init__(self) -> None:
         self.notes_on: list[int] = []
         self.is_closed = False
+        self.tuning_hz = 440.0
+
+    def set_tuning_frequency(self, hertz: float) -> None:
+        self.tuning_hz = hertz
 
     def send_note_on(self, _delay: int, note: int, _velocity: int) -> None:
         self.notes_on.append(note)

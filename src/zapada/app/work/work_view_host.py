@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from zapada.app.mixer.multitrack_section import MultitrackSection
     from zapada.app.player.controller import PlayerController
     from zapada.app.player.live_piano import LivePiano
+    from zapada.app.player.live_voices import LiveVoices
     from zapada.app.player.midi_render import MidiRenderer
     from zapada.app.player.mpv_video import MpvVideoWidget
     from zapada.app.player.part_render import PartRenderer
@@ -80,8 +81,10 @@ class WorkViewHost(Protocol):
     controller: PlayerController
     video: MpvVideoWidget
     live_piano: LivePiano
+    live_voices: LiveVoices
     renderer: MidiRenderer
     part_renderer: PartRenderer
+    export_renderer: PartRenderer
     transport: TransportBar
 
     # Stage, viewers and their bars.

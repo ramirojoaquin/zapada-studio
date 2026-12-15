@@ -3,6 +3,8 @@ parts, MusicXML and the `.zapada` package. Each one asks where to save and runs 
 job of the queue."""
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -12,6 +14,7 @@ from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
 from zapada.app.dialogs.midi_export_dialog import MidiExportDialog
 from zapada.app.export.video_export import build_arguments as export_arguments
+from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.viewer_menus import part_name
@@ -29,6 +32,8 @@ if TYPE_CHECKING:
 else:
     WorkViewHost = object
 
+logger = logging.getLogger(__name__)
+
 MIDI_EXTENSION = ".mid"
 
 
@@ -39,8 +44,15 @@ class WorkExportMixin(WorkViewHost):
         self.export_dialog: ExportDialog | None = None
         self.audio_export_dialog: AudioExportDialog | None = None
         self.midi_export_dialog: MidiExportDialog | None = None
+        self._after_live_renders: Callable[[], None] | None = None
+        self._live_renders_wanted: tuple[str, ...] = ()
+        self._on_live_renders_failed: Callable[[], None] | None = None
 
     def _connect_export_signals(self) -> None:
+        self.export_renderer.rendered.connect(self._on_live_renders_ready)
+        self.export_renderer.progress.connect(self._on_live_renders_progress)
+        self.export_renderer.failed.connect(self._on_live_renders_error)
+        self.controller.live_renders_requested.connect(self._render_live_tracks_for_optimize)
         panel = self.export_panel
         panel.export_video_requested.connect(self.open_export_dialog)
         panel.export_audio_requested.connect(self.open_audio_export_dialog)
@@ -49,11 +61,53 @@ class WorkExportMixin(WorkViewHost):
         panel.chord_sheet_requested.connect(self.show_chord_sheet)
         panel.export_package_requested.connect(lambda: self.export_package())
 
+    def run_with_live_renders(self, proceed: Callable[[], None], on_failure: Callable[[], None] | None = None) -> None:
+        """The exports and Optimize mix the render of each track that plays live (never its recording): the missing
+        renders are made first, in the background and with their progress, and then `proceed` runs."""
+        missing = self.controller.live_tracks_without_render()
+        if not missing:
+            proceed()
+            return
+        if self.paths is None or self.export_renderer.is_busy():
+            self.message_posted.emit(translate("WorkView", "The sounds of the tracks are still being rendered."))
+            if on_failure is not None:
+                on_failure()
+            return
+        self._after_live_renders, self._on_live_renders_failed = proceed, on_failure
+        self._live_renders_wanted = missing
+        self.audio_panel.set_status(
+            lambda: translate("WorkView", "Rendering the sounds of the tracks you hear, to use them in the mix..."))
+        self.export_renderer.render(self.paths.root, missing)
+
+    def _render_live_tracks_for_optimize(self, _tracks: object) -> None:
+        self.run_with_live_renders(self.controller.start_optimize, self.controller.optimize_stopped.emit)
+
+    def _on_live_renders_ready(self, renders: dict[str, Path]) -> None:
+        if self._after_live_renders is None or not all(track in renders for track in self._live_renders_wanted):
+            return
+        proceed, self._after_live_renders, self._on_live_renders_failed = self._after_live_renders, None, None
+        proceed()
+
+    def _on_live_renders_progress(self, done: int, total: int) -> None:
+        if self._after_live_renders is not None:
+            text = translate("WorkView", "Rendering the sounds of the tracks you hear: {done} of {total}...")
+            self.audio_panel.set_status(lambda: text.format(done=done, total=total))
+
+    def _on_live_renders_error(self, error) -> None:
+        logger.error("The renders of the live tracks failed: %s", error)
+        on_failure, self._after_live_renders, self._on_live_renders_failed = self._on_live_renders_failed, None, None
+        self.message_posted.emit(error_text(error))
+        if on_failure is not None:
+            on_failure()
+
     def open_export_dialog(self) -> None:
         """Export video: the dialog with what the stage shows; once accepted, the export-video job in
         the Jobs panel."""
         if self.paths is None:
             return
+        self.run_with_live_renders(self._show_export_dialog)
+
+    def _show_export_dialog(self) -> None:
         self.export_dialog = ExportDialog(self._export_context(), self)
         self.export_dialog.accepted.connect(self._enqueue_export)
         self.export_dialog.open()
@@ -93,6 +147,9 @@ class WorkExportMixin(WorkViewHost):
         the Jobs panel."""
         if self.paths is None:
             return
+        self.run_with_live_renders(self._show_audio_export_dialog)
+
+    def _show_audio_export_dialog(self) -> None:
         controller = self.controller
         has_loop = controller.loop_start is not None and controller.loop_end is not None
         mix = None if controller.is_original_playback() else controller.current_playback_mix()

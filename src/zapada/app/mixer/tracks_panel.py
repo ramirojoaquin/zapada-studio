@@ -8,15 +8,17 @@ Optimize. The panel only shows and asks: whoever uses it (MixSection) talks to t
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPoint, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QActionGroup, QColor, QPainter
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
     QMenu,
+    QProgressBar,
     QSizePolicy,
     QSlider,
     QToolButton,
@@ -36,6 +38,7 @@ from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
 from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
+from zapada.audio.instrument_sounds import SoundChoice
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, TrackSource
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
 from zapada.separation.curated_tracks import CuratedTracks
@@ -48,6 +51,7 @@ CHILD_DOT_SIZE = 8
 CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
 SOURCE_BUTTON_SIZE = QSize(40, 22)
+LOADING_BAR_HEIGHT = 4
 VOLUME_WIDTH = 56
 COMPACT_SLIDER_HEIGHT = 13
 QWIDGETSIZE_MAX = 16777215
@@ -156,6 +160,25 @@ def make_source_button() -> QToolButton:
     return button
 
 
+def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
+                    on_chosen: Callable[[str], None]) -> QMenu:
+    """The Change sound menu of a track (in its row and in its mixer strip): its own sound and the sounds of the
+    instruments of its family, the current one checked."""
+    menu = QMenu(parent)
+    menu.setObjectName("TrackSoundMenu")
+    menu.setToolTipsVisible(True)
+    group = QActionGroup(menu)
+    group.setExclusive(True)
+    for choice in [SoundChoice("", translate("TracksPanel", "Its own sound")), *choices]:
+        action = menu.addAction(choice.name, lambda choice=choice: on_chosen(choice.id))
+        action.setCheckable(True)
+        action.setChecked(choice.id == current)
+        group.addAction(action)
+        if not choice.id:
+            menu.addSeparator()
+    return menu
+
+
 class TrackRow(QFrame):
     """Row of a track. It emits what the user asks for; `apply` brings it up to date with the mixer state."""
 
@@ -163,6 +186,7 @@ class TrackRow(QFrame):
     solo_toggled = Signal(str, bool)
     volume_changed = Signal(str, int)
     source_changed = Signal(str, str)
+    sound_requested = Signal(str)
     expand_toggled = Signal(str, bool)
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -210,6 +234,22 @@ class TrackRow(QFrame):
         self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
                                               lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
         self.source_button = make_source_button()
+        # "Change sound": only while the track plays its MIDI, where it matters.
+        self.sound_button = IconButton("ph.speaker-high",
+                                       lambda: translate("TracksPanel", "Change the sound of this track"),
+                                       size=CARET_SIZE)
+        self.sound_button.setObjectName("SoundButton")
+        self.sound_button.hide()
+        # What the MIDI of the track is doing while its sound is prepared: it keeps playing what it played until then.
+        self.loading_label = QLabel()
+        self.loading_label.setObjectName("TrackDetail")
+        self.loading_bar = QProgressBar()
+        self.loading_bar.setObjectName("TrackLoading")
+        self.loading_bar.setTextVisible(False)
+        self.loading_bar.setFixedHeight(LOADING_BAR_HEIGHT)
+        self.loading_bar.setRange(0, 0)
+        self.loading_label.hide()
+        self.loading_bar.hide()
         self.volume = TrackVolume(color)
         self.notes_button = TrackNotesButton(node.has_notes)
         # Curation options (confirm, remove, return a fold): only on the curated units and on the SW tracks with
@@ -229,6 +269,8 @@ class TrackRow(QFrame):
         texts.addWidget(self.name_label)
         texts.addWidget(self.mine_badge, 0, Qt.AlignmentFlag.AlignLeft)
         texts.addWidget(self.detail_label)
+        texts.addWidget(self.loading_label)
+        texts.addWidget(self.loading_bar)
         layout = QHBoxLayout(self)
         # Each level of children is indented a bit more (those of a curated family sit under its arrow).
         indent = theme.SPACE_1 if node.parent is None else theme.SPACE_5 + (node.depth() - 1) * theme.SPACE_3
@@ -244,6 +286,7 @@ class TrackRow(QFrame):
         layout.addWidget(self.mute_button)
         layout.addWidget(self.solo_button)
         layout.addWidget(self.source_button)
+        layout.addWidget(self.sound_button)
         layout.addWidget(self.volume)
         layout.addWidget(self.notes_button)
         if self.options_button is not None:
@@ -256,6 +299,7 @@ class TrackRow(QFrame):
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.node.id, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.node.id, checked))
         self.source_button.toggled.connect(self._on_source_toggled)
+        self.sound_button.clicked.connect(lambda: self.sound_requested.emit(self.node.id))
         self.volume.volume_changed.connect(lambda value: self.volume_changed.emit(self.node.id, value))
         self.notes_button.notes_requested.connect(lambda: self.notes_requested.emit(self.node.id))
         self.notes_button.transcribe_requested.connect(lambda: self.transcribe_requested.emit(self.node.id))
@@ -270,6 +314,22 @@ class TrackRow(QFrame):
 
     def _on_source_toggled(self, is_midi: bool) -> None:
         self.source_changed.emit(self.node.id, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+
+    def set_loading(self, is_loading: bool, done: int = 0, total: int = 0) -> None:
+        """The MIDI sound of the track is being prepared: a bar (filling with the parts done of the batch it belongs
+        to once it is known, otherwise running) and its text."""
+        self.loading_label.setVisible(is_loading)
+        self.loading_bar.setVisible(is_loading)
+        if not is_loading:
+            return
+        if total > 1:
+            self.loading_bar.setRange(0, total)
+            self.loading_bar.setValue(done)
+            self.loading_label.setText(translate("TracksPanel", "Loading the MIDI sound: {done} of {total}").format(
+                done=done, total=total))
+        else:
+            self.loading_bar.setRange(0, 0)
+            self.loading_label.setText(translate("TracksPanel", "Loading the MIDI sound..."))
 
     def _expand_tooltip(self) -> str:
         if self.node.id == OTHERS_STEM:
@@ -297,6 +357,7 @@ class TrackRow(QFrame):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
+        self.sound_button.setVisible(settings.source == TrackSource.MIDI)
         self.mute_button.setProperty("inherited", is_inherited_mute and not settings.is_muted)
         self.mute_button.setEnabled(not is_inherited_mute)
         self.mute_button.style().polish(self.mute_button)
@@ -338,6 +399,7 @@ class TracksPanel(QWidget):
     solo_requested = Signal(str, bool)
     volume_requested = Signal(str, int)
     source_requested = Signal(str, str)
+    sound_requested = Signal(str, str)
     notes_requested = Signal(str)
     # The notes button of a track without notes: transcribe it, retry or, if it already runs, say where to
     # follow it.
@@ -355,6 +417,10 @@ class TracksPanel(QWidget):
         self.rows: dict[str, TrackRow] = {}
         self.curation: CuratedTracks | None = None
         self.options_menu: QMenu | None = None
+        self.sound_menu: QMenu | None = None
+        self._loading: tuple[frozenset[str], int, int] = (frozenset(), 0, 0)
+        self._sound_choices: Callable[[str], list[SoundChoice]] = lambda track: []
+        self._current_sound: Callable[[str], str] = lambda track: ""
         self.transcriptions: dict[str, TrackTranscription] = {}
         # The tracks with a lane in the multitrack: M, S and volume are in their header and the row does not repeat
         # them.
@@ -450,6 +516,7 @@ class TracksPanel(QWidget):
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
             row.source_changed.connect(self.source_requested)
+            row.sound_requested.connect(self.show_sounds)
             row.notes_requested.connect(self.notes_requested)
             row.transcribe_requested.connect(self.transcribe_requested)
             row.expand_toggled.connect(self._on_expand_toggled)
@@ -462,6 +529,7 @@ class TracksPanel(QWidget):
             if node.unit is not None and node.children:
                 self.rows[node.id].set_expanded(node.id not in self._folded_families)
         self.curation_section.set_curation(curation)
+        self.set_midi_loading(*self._loading)
         self.set_transcriptions(self.transcriptions)
         self.set_lane_tracks(self.lane_tracks)
         self.set_optimize_state("idle")
@@ -515,6 +583,26 @@ class TracksPanel(QWidget):
     def set_original_active(self, is_active: bool) -> None:
         self._is_original_active = is_active
         self._retranslate()
+
+    def set_sound_choices(self, choices: Callable[[str], list[SoundChoice]], current: Callable[[str], str]) -> None:
+        """Where the Change sound menu asks for the sounds of a track and the one it has."""
+        self._sound_choices, self._current_sound = choices, current
+
+    def show_sounds(self, track: str) -> None:
+        """The Change sound menu of a track: its own sound and the sounds of the instruments of its family."""
+        button = self.rows[track].sound_button
+        menu = make_sound_menu(self, self._sound_choices(track), self._current_sound(track),
+                               lambda sound: self.sound_requested.emit(track, sound))
+        if self.sound_menu is not None:
+            self.sound_menu.deleteLater()
+        self.sound_menu = menu
+        menu.popup(button.mapToGlobal(QPoint(0, button.height())))
+
+    def set_midi_loading(self, tracks: frozenset[str], done: int = 0, total: int = 0) -> None:
+        """The tracks whose MIDI sound is being prepared show it in their row."""
+        self._loading = (tracks, done, total)
+        for track, row in self.rows.items():
+            row.set_loading(track in tracks, done, total)
 
     def set_part_midi_active(self, is_active: bool) -> None:
         """The MIDI of the parts is heard (some track has the MIDI source and renders): the source label says so."""

@@ -10,10 +10,12 @@ from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QTimer
 
-from zapada.app.player.listening import ListeningMode, listening_gains
+from zapada.app.player.listening import ListeningMode, listening_gains, mix_amplitude
+from zapada.app.player.live_voices import LiveTrack
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.workers import LatestTask
 from zapada.audio.equalizer import FLAT_EQ, EqChain
+from zapada.audio.instrument_sounds import SoundChoice, sound_choices
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.mix_state import (
     GUIDE_SLIDER,
@@ -49,6 +51,7 @@ from zapada.audio.mix_state import (
     source_pans,
     volume_slider,
 )
+from zapada.audio.part_audio import current_renders, list_note_parts
 from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import CuratedTracks, read_curated_tracks, record_curation_decision
@@ -104,6 +107,8 @@ class MixControlMixin:
         self._is_mix_loaded = False
         # MIDI audio of each part (zapada.audio.part_audio): the one there is and the one the mixer process has.
         self._part_renders: dict[str, Path] = {}
+        self._midi_loading_tracks: frozenset[str] = frozenset()
+        self._midi_loading_progress = (0, 0)
         self._sent_part_renders: dict[str, Path] = {}
         # The files the mixer process has (or is loading): empty while nothing was sent.
         self._sent_sources: dict[str, str] = {}
@@ -228,7 +233,69 @@ class MixControlMixin:
 
     def is_part_midi_wanted(self) -> bool:
         """Some track has the MIDI source and there is MIDI audio of the parts: the mixer plays it, track by track."""
-        return bool(self._part_renders) and self.has_recording and self.has_midi_source()
+        return bool(self._part_renders or self._ready_live_tracks()) and self.has_recording and self.has_midi_source()
+
+    def attach_live_tracks(self, tracks: dict[str, LiveTrack]) -> None:
+        """The tracks that play their MIDI live (not rendered): each keeps its recording until its voice is ready. An
+        empty dictionary takes the sound from all of them."""
+        if self.live_voices is None:
+            return
+        known = {track: live for track, live in tracks.items() if track in self.mix_track_ids()}
+        if self.live_voices.set_tracks(known):
+            self._on_live_voices_changed()
+
+    def is_live_available(self) -> bool:
+        return self.live_voices is not None and self.live_voices.is_available()
+
+    def eq_tracks(self, tracks) -> frozenset[str]:
+        """The tracks among `tracks` whose lane has an equalizer on: their MIDI needs the mixer, so it is rendered."""
+        eqs = part_eqs(self._mix_state, self._stem_names, tuple(tracks), self._curated_mix)
+        return frozenset(eqs)
+
+    def live_tracks(self) -> tuple[str, ...]:
+        """The tracks asked to play live (their voice may still be loading)."""
+        return self.live_voices.live_tracks() if self.live_voices is not None else ()
+
+    def _ready_live_tracks(self) -> tuple[str, ...]:
+        if self.live_voices is None:
+            return ()
+        return tuple(track for track in self.live_voices.live_tracks() if self.live_voices.is_voice_ready(track))
+
+    def _played_parts(self) -> tuple[str, ...]:
+        """The tracks whose MIDI the app has ready to play: the mixer's renders and the live voices that are loaded."""
+        return (*self._sent_part_renders, *(track for track in self._ready_live_tracks()
+                                            if track not in self._sent_part_renders))
+
+    def _on_live_voice_ready(self, _track: str) -> None:
+        self._on_live_voices_changed()
+
+    def _on_live_voice_failed(self, _track: str, _info: ErrorInfo) -> None:
+        self._on_live_voices_changed()
+
+    def _on_live_voices_changed(self) -> None:
+        """A live voice came, went or finished loading: the recorded tracks and the voices get their levels."""
+        self._send_mixer_gains()
+        self._apply_levels()
+        self._update_mix_engine()
+        self._invalidate_stale_proxy()
+        self.midi_loading_changed.emit()
+        self.listening_changed.emit()
+
+    def _send_live_voice_levels(self) -> None:
+        """Gain and pan of each live voice, from the M, S, volume and pan of its lane and the master volume; the output
+        stays open while some voice is heard."""
+        if self.live_voices is None or self._mix_paths is None:
+            return
+        ready = self._ready_live_tracks()
+        state = self._mix_state
+        if ready:
+            midi = self._midi_tracks(state)
+            gains = part_gains(state, self._stem_names, ready, self._curated_mix)
+            pans = part_pans(state, self._stem_names, ready, self._curated_mix)
+            master = 0.0 if self.is_muted else mix_amplitude(self.volume_percent, 1.0)
+            self.live_voices.set_levels({track: (gains[track] * master if track in midi else 0.0, pans[track])
+                                         for track in ready})
+        self.live_voices.set_active(bool(ready) and self.is_part_midi_wanted() and self._active_proxy is None)
 
     def has_midi_source(self) -> bool:
         """Some track of the open work has the MIDI source (with or without its MIDI audio rendered yet)."""
@@ -248,6 +315,46 @@ class MixControlMixin:
         """What a track plays: its recording (Original) or its MIDI audio. The others are not touched."""
         source = TrackSource(source)
         self._change_track(track_id, lambda settings: replace(settings, source=source))
+
+    def set_track_sound(self, track_id: str, sound: str) -> None:
+        """The sound the MIDI of a track plays with: the catalog instrument it takes it from ("" = its own). It is
+        saved at once because the render of the part reads it from work.json."""
+        self._change_track(track_id, lambda settings: replace(settings, sound=sound), is_saved_now=True)
+
+    def track_sound(self, track_id: str) -> str:
+        return self._mix_state.settings(track_id).sound
+
+    def track_sound_choices(self, track_id: str) -> list[SoundChoice]:
+        """The sounds the MIDI of the track can be changed to (those of its instrument family); empty if it has no
+        part with notes."""
+        if self._mix_paths is None:
+            return []
+        try:
+            part = next((part for part in list_note_parts(self._mix_paths.root) if part.track == track_id), None)
+        except CodedError as error:
+            logger.error("Could not read the parts of %s: %s", self._mix_paths.root, error)
+            return []
+        return [] if part is None else sound_choices(part.instrument, part.family)
+
+    def set_midi_loading_tracks(self, tracks: frozenset[str]) -> None:
+        """The tracks whose MIDI sound is being prepared: they keep playing what they played until it is ready."""
+        if tracks != self._midi_loading_tracks:
+            self._midi_loading_tracks = tracks
+            self._midi_loading_progress = (0, 0)
+            self.midi_loading_changed.emit()
+
+    def set_midi_loading_progress(self, done: int, total: int) -> None:
+        """How many of the parts being prepared are ready."""
+        self._midi_loading_progress = (done, total)
+        self.midi_loading_changed.emit()
+
+    def midi_loading_tracks(self) -> frozenset[str]:
+        """The tracks whose MIDI sound is being prepared: rendered or loading their live voice."""
+        live = self.live_voices.loading_tracks() if self.live_voices is not None else frozenset()
+        return self._midi_loading_tracks | live
+
+    def midi_loading_progress(self) -> tuple[int, int]:
+        return self._midi_loading_progress
 
     def set_all_track_sources(self, source: TrackSource | str) -> None:
         """Every track of the work plays its recording or its MIDI audio (undone in one step)."""
@@ -273,6 +380,7 @@ class MixControlMixin:
         return True
 
     def _send_mixer_gains(self) -> None:
+        self._send_live_voice_levels()
         if not self._is_mix_loaded:
             return
         self.track_mixer.send("gains", self._mixer_gains(), self._mixer_meter_gains(), self._mixer_pans(),
@@ -359,6 +467,9 @@ class MixControlMixin:
         self._is_mix_loaded = False
         self._active_proxy = None
         self._part_renders, self._sent_part_renders, self._sent_sources = {}, {}, {}
+        if self.live_voices is not None:
+            self.live_voices.set_tracks({})
+            self.live_voices.set_active(False)
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._recuration.cancel()
@@ -526,7 +637,7 @@ class MixControlMixin:
         if track_id not in self.mix_track_ids():
             raise ValueError(f"The work has no track {track_id!r}")
 
-    def _change_track(self, track_id: str, change, slider: str = "") -> None:
+    def _change_track(self, track_id: str, change, slider: str = "", is_saved_now: bool = False) -> None:
         self._check_track(track_id)
         state = self._mix_state.copy()
         settings = change(state.settings(track_id))
@@ -534,7 +645,7 @@ class MixControlMixin:
             state.tracks.pop(track_id, None)
         else:
             state.tracks[track_id] = settings
-        self._change_mix(state, slider=slider)
+        self._change_mix(state, slider=slider, is_saved_now=is_saved_now)
 
     def can_undo_mix(self) -> bool:
         return self._mix_history.can_undo()
@@ -558,16 +669,22 @@ class MixControlMixin:
         self._change_mix(state, is_user_edit=False)
         return True
 
-    def _change_mix(self, state: MixState, is_user_edit: bool = True, slider: str = "") -> None:
+    def _change_mix(self, state: MixState, is_user_edit: bool = True, slider: str = "",
+                    is_saved_now: bool = False) -> None:
         """Applies a new mixer state. A user change (not an undo, nor what a curation decision brings along) goes into
-        the undo history; consecutive ones of the same `slider` make a single step."""
+        the undo history; consecutive ones of the same `slider` make a single step. It is saved after a moment, or
+        before anyone is told when `is_saved_now` (what reads work.json, like the render of a part, needs it)."""
         if state == self._mix_state:
             return
         if is_user_edit and self._mix_history.record(self._mix_state, state, slider):
             self.mix_edited.emit()
         self._mix_state = state
         if self._mix_paths is not None:
-            self._save_timer.start()
+            if is_saved_now:
+                self._save_timer.stop()
+                self._save_mix_state()
+            else:
+                self._save_timer.start()
         if self._derive_listening_mode():
             self.apply_listening_mode()
         else:
@@ -595,8 +712,32 @@ class MixControlMixin:
     def current_playback_mix(self) -> tuple[dict[str, float], dict[str, float], dict[str, EqChain]]:
         """The gains, pans and equalizers of what the mix plays (the ones Optimize and the exports use): the file of
         each recorded track and the MIDI audio of each track with the MIDI source."""
-        renders = self._sent_part_renders if self.is_part_midi_wanted() else {}
+        renders = self._played_parts() if self.is_part_midi_wanted() else ()
         return playback_mix(self._mix_state, self._stem_names, renders, self._curated_mix)
+
+    def live_tracks_without_render(self) -> tuple[str, ...]:
+        """The tracks that play live and have no up-to-date render on disk: the exports and Optimize mix the render of
+        what the user hears, so these are rendered (on demand) before them."""
+        pending = tuple(track for track in self._ready_live_tracks() if track not in self._sent_part_renders)
+        if not pending or self._mix_paths is None or not self.is_part_midi_wanted():
+            return ()
+        try:
+            rendered = current_renders(self._mix_paths.root)
+        except CodedError as error:
+            logger.error("Could not read the renders of %s: %s", self._mix_paths.root, error)
+            return pending
+        return tuple(track for track in pending if track not in rendered)
+
+    def _midi_sounds(self) -> dict[str, str]:
+        """The sound chosen for each track that plays its MIDI: what its render (or live voice) is made with."""
+        return {track: settings.sound for track, settings in self._mix_state.tracks.items()
+                if settings.sound and settings.source == TrackSource.MIDI}
+
+    def live_part_gains(self) -> dict[str, float]:
+        """The gain of the render (`part_term`) each live track would have in an export: part of the Optimize key."""
+        gains = self.current_playback_mix()[0]
+        return {part_term(track): gains[part_term(track)] for track in self._ready_live_tracks()
+                if track not in self._sent_part_renders and part_term(track) in gains}
 
     def current_source_gains(self) -> dict[str, float]:
         """The gains of each file of the current mix (the ones Optimize and the video export use)."""
@@ -628,7 +769,7 @@ class MixControlMixin:
         """The tracks that play their MIDI audio now: MIDI source and a render the mixer has."""
         if not self.is_part_midi_wanted():
             return frozenset()
-        return midi_tracks(state, self._stem_names, self._sent_part_renders, self._curated_mix)
+        return midi_tracks(state, self._stem_names, self._played_parts(), self._curated_mix)
 
     def _mixer_gains(self, state: MixState | None = None) -> dict[str, float]:
         """What the mixer gets: the original audio, while the mix leaves everything as recorded, or else the recorded
@@ -643,8 +784,9 @@ class MixControlMixin:
         gains = {ORIGINAL_SOURCE: recorded_share if is_original else 0.0}
         gains.update({name: gain * track_share
                       for name, gain in source_gains(recorded, self._stem_names, self._curated_mix).items()})
-        for track, gain in part_gains(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
-            gains[part_term(track)] = gain * midi_share if track in midi else 0.0
+        for track, gain in part_gains(state, self._stem_names, self._played_parts(), self._curated_mix).items():
+            if track in self._sent_part_renders:
+                gains[part_term(track)] = gain * midi_share if track in midi else 0.0
         # Play along on a line that is not clean: the sister lines sound in MIDI instead of the section's recording.
         for track, gain in line_fallback_gains(state, self._stem_names, self._curated_mix).items():
             if track in self._sent_part_renders:

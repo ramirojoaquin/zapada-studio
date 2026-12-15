@@ -7,10 +7,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from zapada.app.player.listening import ListeningMode, listening_label
+from zapada.app.player.live_voices import LiveTrack
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui.data_names import note_source_name, track_name
 from zapada.app.ui.live_text import translate
-from zapada.errors import ErrorInfo
+from zapada.audio.live_voices import PlanTrack, PlaybackPath, plan_midi_playback, read_voice_notes
+from zapada.audio.part_audio import list_note_parts, resolve_part_sound
+from zapada.errors import CodedError, ErrorInfo
+from zapada.transcription.notes_io import read_notes_file
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -28,6 +32,10 @@ class WorkListeningMixin(WorkViewHost):
         # The mode the person asked for while its audio is not ready yet (a render or the live piano).
         self._pending_mode: ListeningMode | None = None
         self._rendered_source: str | None = None
+        # The MIDI tracks (and the sound each one has) the last render was asked for.
+        self._midi_signature: frozenset[tuple[str, str, bool]] = frozenset()
+        # (track, sound) whose live voice failed: it is rendered instead.
+        self._failed_live: set[tuple[str, str]] = set()
 
     def _connect_listening_signals(self) -> None:
         self.transport.listening_requested.connect(self.request_listening_mode)
@@ -36,8 +44,10 @@ class WorkListeningMixin(WorkViewHost):
         self.renderer.failed.connect(self._on_render_failed)
         self.live_piano.ready.connect(self._on_live_piano_ready)
         self.live_piano.failed.connect(self._on_live_piano_failed)
+        self.live_voices.voice_failed.connect(self._on_live_voice_failed)
         self.part_renderer.rendered.connect(self._on_parts_rendered)
         self.part_renderer.progress.connect(self._on_parts_render_progress)
+        self.part_renderer.loading_changed.connect(self.controller.set_midi_loading_tracks)
         self.part_renderer.failed.connect(self._on_parts_render_failed)
         self.controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
         self.controller.mix_state_changed.connect(lambda _state: self._on_track_sources_changed())
@@ -46,6 +56,7 @@ class WorkListeningMixin(WorkViewHost):
         """A work opens playing its original audio, with nothing rendered yet."""
         self._rendered_source = None
         self._pending_mode = None
+        self._midi_signature = frozenset()
         self.controller.reset_listening_mode()
         self.transport.set_listening(ListeningMode.ORIGINAL)
         self.audio_panel.set_sources(ListeningMode.ORIGINAL, 0, 0)
@@ -85,15 +96,23 @@ class WorkListeningMixin(WorkViewHost):
         self.audio_panel.set_sources(mode, midi_count, track_count)
         if midi_count:
             self._prepare_midi_audio()
-        elif not self.part_renderer.is_busy():
+            return
+        self._midi_signature = frozenset()
+        self.controller.attach_live_tracks({})
+        if not self.part_renderer.is_busy():
             self.audio_panel.set_status(lambda: translate("WorkView", "Playing the original audio."))
 
     def _prepare_midi_audio(self) -> None:
         """Renders what the tracks that play as MIDI need: the whole transcription (or the live piano) and the audio of
-        each part."""
-        missing = set(self.controller.midi_source_tracks()) - set(self.controller.part_render_tracks())
-        if missing and not self.part_renderer.is_busy():
-            self._start_part_render()
+        the parts, only of the tracks that changed to MIDI or to another sound (each one keeps playing what it played
+        until its own audio is ready)."""
+        tracks = self.controller.midi_source_tracks()
+        equalized = self.controller.eq_tracks(tracks)
+        signature = frozenset((track, self.controller.track_sound(track), track in equalized) for track in tracks)
+        missing = set(tracks) - set(self.controller.part_render_tracks()) - set(self.controller.live_tracks())
+        if signature != self._midi_signature or missing:
+            self._midi_signature = signature
+            self._start_part_render(tracks)
         self._start_render()
 
     def cycle_listening_mode(self) -> None:
@@ -156,15 +175,56 @@ class WorkListeningMixin(WorkViewHost):
             return
         self._apply_pending_mode()
 
-    def _start_part_render(self) -> None:
+    def _start_part_render(self, tracks: tuple[str, ...] | None = None) -> None:
         """With the work separated, each part with notes plays in the mixer with the sound of its instrument: the ones
-        whose render is not up to date are rendered (docs/app.md, "Sound of each instrument")."""
+        whose render is not up to date (all of them, or only `tracks`) are rendered (docs/app.md, "Sound of each
+        instrument")."""
         if self.paths is None or not self.controller.track_names():
+            return
+        tracks = self._plan_live_voices(tracks)
+        if tracks is not None and not tracks:
+            self.part_renderer.render(self.paths.root, tracks)
             return
         if not self.part_renderer.is_busy():
             self.audio_panel.set_status(
                 lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
-        self.part_renderer.render(self.paths.root)
+        self.part_renderer.render(self.paths.root, tracks)
+
+    def _plan_live_voices(self, tracks: tuple[str, ...] | None) -> tuple[str, ...] | None:
+        """Chooses which tracks with the MIDI source sound live (plan_midi_playback) and hands them to the live voices;
+        returns the tracks of `tracks` (None: all the parts) that still have to be rendered."""
+        try:
+            parts = list_note_parts(self.paths.root)
+        except CodedError as error:
+            logger.error("Could not read the parts of %s: %s", self.paths.root, error)
+            return tracks
+        wanted = set(self.controller.midi_source_tracks())
+        equalized = self.controller.eq_tracks(wanted)
+        resolved = {part.track: resolve_part_sound(part) for part in parts if part.track in wanted}
+        plan = plan_midi_playback(
+            [PlanTrack(track, str(sound.sfz or ""),
+                       track not in equalized and (track, self.controller.track_sound(track)) not in self._failed_live)
+             for track, sound in resolved.items()],
+            self.controller.is_live_available(), self.controller.live_tracks())
+        live = {}
+        for part in parts:
+            if plan.get(part.track) == PlaybackPath.LIVE:
+                try:
+                    notes, pedal = read_notes_file(part.notes_file)
+                except CodedError as error:
+                    logger.error("Could not read the notes of %s for its live voice: %s", part.track, error)
+                    continue
+                live[part.track] = LiveTrack(resolved[part.track], read_voice_notes(notes, pedal),
+                                            str(part.reference_audio or ""))
+        self.controller.attach_live_tracks(live)
+        return tuple(part.track for part in parts
+                     if part.track not in live and (tracks is None or part.track in tracks))
+
+    def _on_live_voice_failed(self, track: str, _error: object) -> None:
+        """A live voice could not load (or its process ended): the track is rendered instead."""
+        self._failed_live.add((track, self.controller.track_sound(track)))
+        self._midi_signature = frozenset()
+        self._prepare_midi_audio()
 
     def _render_line_fallback(self) -> None:
         """Play along on a line that is not clean plays its sister lines in MIDI even while the original sounds: if
@@ -175,6 +235,7 @@ class WorkListeningMixin(WorkViewHost):
                 self._start_part_render()
 
     def _on_parts_render_progress(self, done: int, total: int) -> None:
+        self.controller.set_midi_loading_progress(done, total)
         self.audio_panel.set_status(
             lambda: translate("WorkView", "Rendering the MIDI of each part: {done} of {total}...").format(
                 done=done, total=total))

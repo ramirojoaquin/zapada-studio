@@ -29,8 +29,8 @@ class ProxyOptimizationMixin:
 
     def current_proxy_key(self) -> str:
         speed, pitch, is_coupled = self._mixer_audio()
-        return proxy_key(self._mixer_gains(), speed, pitch, is_coupled, self._manifest_stamp, self._mixer_pans(),
-                         self._mixer_eqs())
+        return proxy_key({**self._mixer_gains(), **self.live_part_gains()}, speed, pitch, is_coupled,
+                         self._manifest_stamp, self._mixer_pans(), self._mixer_eqs(), self._midi_sounds())
 
     def is_optimized(self) -> bool:
         """The Optimize proxy (the already rendered mix) sounds instead of the live mix."""
@@ -46,6 +46,10 @@ class ProxyOptimizationMixin:
             return False
         if self.needs_line_fallback() or self.is_transcription_wanted():
             return False
+        missing = self.live_tracks_without_render()
+        if missing:
+            self.live_renders_requested.emit(missing)
+            return True
         key = self.current_proxy_key()
         if self._active_proxy is not None and self._active_proxy[0] == key:
             return True
@@ -80,6 +84,7 @@ class ProxyOptimizationMixin:
         speed, pitch, is_coupled = self._mixer_audio()
         self._active_proxy = (key, path)
         self.track_mixer.send("proxy", str(path), pitch_scale(pitch) if is_coupled else speed)
+        self._send_live_voice_levels()
         for other in mix_proxies(self._mix_paths.root, self._work_id):
             if other != path:
                 other.unlink(missing_ok=True)
@@ -103,4 +108,5 @@ class ProxyOptimizationMixin:
         if is_stale_proxy:
             self._active_proxy = None
             self.track_mixer.send("proxy", None, 1.0)
+            self._send_live_voice_levels()
         self.optimize_invalidated.emit()

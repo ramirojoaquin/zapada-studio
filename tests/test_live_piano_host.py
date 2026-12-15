@@ -22,6 +22,10 @@ from zapada.errors import CodedError
 class CountingSynth:
     def __init__(self) -> None:
         self.is_closed = False
+        self.tuning_hz = 440.0
+
+    def set_tuning_frequency(self, hertz: float) -> None:
+        self.tuning_hz = hertz
 
     def send_note_on(self, _delay: int, _note: int, _velocity: int) -> None:
         pass
@@ -132,6 +136,14 @@ def test_the_host_serves_commands_until_shutdown():
     app_end.send(("shutdown",))
     thread.join(2)
     assert not thread.is_alive() and synth.is_closed
+
+
+def test_the_host_moves_the_a_of_the_piano_with_the_fine_tuning():
+    synth = CountingSynth()
+    host = PianoHost(synth, QuietOutput)
+    host.handle(("tuning", 0.5))
+    host.engine._apply_commands()
+    assert synth.tuning_hz == pytest.approx(440.0 * 2 ** (0.5 / 12))
 
 
 def test_the_clock_reports_each_new_state_and_the_duration():

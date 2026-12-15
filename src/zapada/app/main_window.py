@@ -907,6 +907,7 @@ def run_main_window(application: QApplication, instance: InstanceServer, paths: 
         QTimer.singleShot(0, lambda: window.open_external_paths(paths))
     window.show_no_gpu_notice()
     window.work_view.live_piano.start_loading()
+    window.work_view.live_voices.enable()
     # What exists at startup (modules, the window and its views) lives for the whole run: frozen, the full collection
     # only walks what was created afterwards.
     gc.collect()

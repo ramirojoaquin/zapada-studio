@@ -389,11 +389,12 @@ QLabel#MineBadge {{
     color: {accent_text}; background: {accent_soft}; font-size: {caption}px; font-weight: 600; padding: 0 6px;
     border-radius: 7px;
 }}
-QToolButton#MuteButton, QToolButton#SoloButton, QToolButton#SourceButton {{
+QToolButton#MuteButton, QToolButton#SoloButton, QToolButton#SourceButton, QToolButton#StripSoundButton {{
     background: {bg}; border: 1px solid {border_strong}; border-radius: 5px; padding: 0; color: {muted};
     font-size: {caption}px; font-weight: 700;
 }}
-QToolButton#MuteButton:hover, QToolButton#SoloButton:hover, QToolButton#SourceButton:hover {{
+QToolButton#MuteButton:hover, QToolButton#SoloButton:hover, QToolButton#SourceButton:hover,
+QToolButton#StripSoundButton:hover {{
     color: {text};
 }}
 QToolButton#MuteButton:checked {{ background: {danger_soft}; border-color: {danger}; color: {danger}; }}

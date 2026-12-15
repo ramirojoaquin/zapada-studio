@@ -18,6 +18,7 @@ from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.live_piano import LivePiano
+from zapada.app.player.live_voices import LiveVoices
 from zapada.app.player.midi_render import MidiRenderer
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.player.part_render import PartRenderer
@@ -131,6 +132,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     def __init__(self, queue: JobQueue, settings: AppSettings | None = None, runner: PipelineRunner | None = None,
                  parent: QWidget | None = None,
                  live_piano_factory: Callable[[PlaybackClock, QObject], LivePiano] = LivePiano,
+                 live_voices_factory: Callable[[PlaybackClock, QObject], LiveVoices] | None = None,
                  mix_player_factory: Callable[[QObject], MixPlayer] | None = None,
                  audio_input: AudioInput | None = None) -> None:
         super().__init__(parent)
@@ -161,9 +163,12 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         # The live piano starts loading when the window shows (main_window.run); meanwhile the WAV plays.
         self.live_piano = live_piano_factory(self.controller.clock, self)
         self.controller.attach_live_piano(self.live_piano)
+        self.live_voices = (live_voices_factory or LiveVoices)(self.controller.clock, self)
+        self.controller.attach_live_voices(self.live_voices)
         self.controller.attach_job_queue(queue)
         self.renderer = MidiRenderer(self)
         self.part_renderer = PartRenderer(self)
+        self.export_renderer = PartRenderer(self)
         clock = self.controller.clock
         self.stage = Stage(self.video, clock)
         self.roll = self.stage.roll
@@ -708,6 +713,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
                                          self.controller.independent_speed_percent, self.controller.is_coupled)
         self.controller.pause()
         self.part_renderer.cancel()
+        self.export_renderer.cancel()
         self.mix.close_work()
         self.multitrack.close_work()
         self.close_chord_sheet()

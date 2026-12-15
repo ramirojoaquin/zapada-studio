@@ -45,6 +45,7 @@ class LiveSynth(Protocol):
     def send_note_off(self, delay: int, note: int) -> None: ...
     def send_cc(self, delay: int, controller: int, value: int) -> None: ...
     def render_block(self, channels: ctypes.Array, frames: int) -> None: ...
+    def set_tuning_frequency(self, hertz: float) -> None: ...
 
 
 class ClockSource(Protocol):
@@ -109,6 +110,7 @@ class Command(Enum):
     TRANSPOSE = "transpose"
     LOOP = "loop"
     GAIN = "gain"
+    TUNING = "tuning"
 
 
 class LivePianoEngine:
@@ -152,10 +154,16 @@ class LivePianoEngine:
     def post_gain(self, gain: float) -> None:
         self.commands.append((Command.GAIN, max(0.0, float(gain))))
 
+    def post_tuning(self, reference_hz: float) -> None:
+        """The frequency of A4 the synthesizer plays with (fine tuning)."""
+        self.commands.append((Command.TUNING, float(reference_hz)))
+
     def _apply_commands(self) -> None:
         while self.commands:
             name, value = self.commands.popleft()
-            if name is Command.EVENTS:
+            if name is Command.TUNING:
+                self.synth.set_tuning_frequency(value)
+            elif name is Command.EVENTS:
                 self._events = value
                 self._cut_sound(0)
                 self._cursor = None

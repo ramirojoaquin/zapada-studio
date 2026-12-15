@@ -47,6 +47,7 @@ class LivePiano(QObject):
         self.error: ErrorInfo | None = None
         self.events: PianoEvents | None = None
         self.transpose = 0
+        self.fine_semitones = 0.0
         self.loop: tuple[float, float] | None = None
         self.gain = 0.0
         self.is_active = False
@@ -70,6 +71,7 @@ class LivePiano(QObject):
         self._send_clock(self.clock.state(), self.clock.duration)
         self._send(("events", self.events))
         self._send(("transpose", self.transpose))
+        self._send(("tuning", self.fine_semitones))
         self._send(("loop", self.loop))
         self._send(("gain", self.gain))
 
@@ -121,6 +123,11 @@ class LivePiano(QObject):
     def set_transpose(self, semitones: int) -> None:
         self.transpose = semitones
         self._send(("transpose", semitones))
+
+    def set_fine_tuning(self, semitones: float) -> None:
+        """The fine tuning (cents and reference A, in semitones): the host moves the A4 of the synthesizer."""
+        self.fine_semitones = semitones
+        self._send(("tuning", semitones))
 
     def set_loop(self, loop: tuple[float, float] | None) -> None:
         self.loop = loop

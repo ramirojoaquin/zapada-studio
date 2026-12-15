@@ -21,6 +21,7 @@ from zapada.app.player.listening import (
     mpv_volume,
 )
 from zapada.app.player.live_piano import LivePiano
+from zapada.app.player.live_voices import LiveVoices
 from zapada.app.player.mix_control import MixControlMixin
 from zapada.app.player.pitch_speed import (
     DEFAULT_FINE_CENTS,
@@ -89,6 +90,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     click_changed = Signal()
     error_occurred = Signal(str)
     listening_changed = Signal()
+    midi_loading_changed = Signal()  # the tracks whose MIDI sound is being prepared, or how far along they are
     # Track mixer (API for the interface, docs/app.md): the new state after each change, the level of each track from 0
     # to 1 about 30 times a second while the mix sounds, and the Optimize proxy ready, invalidated or stopped without a
     # proxy (the job failed or was cancelled).
@@ -106,6 +108,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     optimize_ready = Signal()
     optimize_invalidated = Signal()
     optimize_stopped = Signal()
+    live_renders_requested = Signal(object)  # tracks that play live and Optimize needs rendered
 
 
     def __init__(self, player: mpv.MPV, parent: QObject | None = None, track_mixer: TrackMixer | None = None) -> None:
@@ -127,6 +130,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.volume_percent = DEFAULT_VOLUME_PERCENT
         self.is_muted = False
         self.live_piano: LivePiano | None = None
+        self.live_voices: LiveVoices | None = None
         self.has_recording = True
         self._fixed_duration: float | None = None
         self._previous_time = 0.0
@@ -234,6 +238,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
             self.stop_practice()
         if self.live_piano is not None:
             self.live_piano.set_loop((self.loop_start, self.loop_end) if self.has_loop() else None)
+        if self.live_voices is not None:
+            self.live_voices.set_loop((self.loop_start, self.loop_end) if self.has_loop() else None)
         if self._is_mix_loaded:
             self.track_mixer.send("loop", *self._mix_loop())
         self.loop_changed.emit(self.loop_start, self.loop_end)
@@ -303,6 +309,16 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         live_piano.ready.connect(self.apply_listening_mode)
         live_piano.failed.connect(lambda _info: self.apply_listening_mode())
         live_piano.set_transpose(self.transpose_semitones)
+        live_piano.set_fine_tuning(self._fine_semitones())
+
+    def attach_live_voices(self, live_voices: LiveVoices) -> None:
+        """The tracks that play their MIDI live (zapada.audio.live_voices): each one replaces its recording as soon as
+        its voice is ready; one that fails is reported so the work renders it instead."""
+        self.live_voices = live_voices
+        live_voices.voice_ready.connect(self._on_live_voice_ready)
+        live_voices.voice_failed.connect(self._on_live_voice_failed)
+        live_voices.set_transpose(self.transpose_semitones)
+        live_voices.set_fine_tuning(self._fine_semitones())
 
     def is_silent_source(self) -> bool:
         return self._fixed_duration is not None
@@ -381,6 +397,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._apply_audio()
         if self.live_piano is not None:
             self.live_piano.set_transpose(self.transpose_semitones)
+        if self.live_voices is not None:
+            self.live_voices.set_transpose(self.transpose_semitones)
         self.transpose_changed.emit(self.transpose_semitones)
 
     @property
@@ -389,10 +407,17 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         use only `transpose_semitones`."""
         return self.transpose_semitones + fine_tuning_semitones(self.fine_cents, self.reference_hz)
 
+    def _fine_semitones(self) -> float:
+        return fine_tuning_semitones(self.fine_cents, self.reference_hz)
+
     def set_fine_tuning(self, cents: int, reference_hz: int) -> None:
         """Fine tuning: cents from -50 to +50 and reference A from 415 to 466 Hz. It only moves the audio."""
         self.fine_cents = clamp_fine_cents(cents)
         self.reference_hz = clamp_reference_hz(reference_hz)
+        if self.live_piano is not None:
+            self.live_piano.set_fine_tuning(self._fine_semitones())
+        if self.live_voices is not None:
+            self.live_voices.set_fine_tuning(self._fine_semitones())
         self._apply_audio()
         self.tuning_changed.emit(self.fine_cents, self.reference_hz)
 
@@ -582,6 +607,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         return listening_gains(self.listening_mode, self.has_recording)
 
     def _apply_levels(self) -> None:
+        self._send_live_voice_levels()
         original_gain, live_gain = self.listening_gains()
         volume = mpv_volume(self.volume_percent, original_gain)
         self._run(QT_TRANSLATE_NOOP("Player", "Could not change the volume: {error}"),
@@ -616,6 +642,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.track_mixer.shutdown()
         if self.live_piano is not None:
             self.live_piano.shutdown()
+        if self.live_voices is not None:
+            self.live_voices.shutdown()
         try:
             self._forget_mpv_observers()
             self.player.terminate()

@@ -359,3 +359,26 @@ def test_saving_the_mix_while_another_process_updates_work_json_loses_nothing(tm
     document = read_work_document(paths)
     assert all(document[f"step-{index}"] for index in range(40))
     assert load_mix_state(paths).settings("bass").volume_percent == 39
+
+
+# Chosen sound of a track
+
+
+def test_the_chosen_sound_round_trips_and_is_only_written_when_there_is_one():
+    state = MixState(tracks={"bass": TrackSettings(source=TrackSource.MIDI, sound="ukulele"),
+                             "guitar": TrackSettings(source=TrackSource.MIDI)})
+    payload = state.to_payload()
+    assert payload["tracks"]["bass"]["sound"] == "ukulele"
+    assert "sound" not in payload["tracks"]["guitar"]
+    assert read_mix_state({"mix": payload}).tracks["bass"].sound == "ukulele"
+
+
+def test_a_sound_that_is_not_text_is_an_error():
+    with pytest.raises(CodedError) as error:
+        read_mix_state({"mix": {"version": 1, "tracks": {"bass": {"sound": 3}}}})
+    assert error.value.info.code == "mix-state-invalid"
+
+
+def test_a_preset_keeps_the_chosen_sound_of_a_track():
+    state = MixState(tracks={"bass": TrackSettings(volume_percent=40, sound="ukulele")})
+    assert apply_preset(state, MixPreset.ALL).tracks["bass"].sound == "ukulele"

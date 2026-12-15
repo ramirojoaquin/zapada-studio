@@ -51,6 +51,7 @@ class FakeMixPlayer(QObject):
     optimize_ready = Signal()
     optimize_stopped = Signal()
     click_changed = Signal()
+    midi_loading_changed = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -194,6 +195,22 @@ class FakeMixPlayer(QObject):
     def set_track_source(self, track_id: str, source: str) -> None:
         self._track(track_id).source = TrackSource(source)
         self._changed("set_track_source", track_id, source)
+
+    def set_track_sound(self, track_id: str, sound: str) -> None:
+        self._track(track_id).sound = sound
+        self._changed("set_track_sound", track_id, sound)
+
+    def track_sound(self, track_id: str) -> str:
+        return self.state.settings(track_id).sound
+
+    def track_sound_choices(self, track_id: str) -> list:
+        return []
+
+    def midi_loading_tracks(self) -> frozenset[str]:
+        return frozenset()
+
+    def midi_loading_progress(self) -> tuple[int, int]:
+        return 0, 0
 
     def apply_preset(self, preset: MixPreset) -> None:
         self.state = apply_preset(self.state, preset)

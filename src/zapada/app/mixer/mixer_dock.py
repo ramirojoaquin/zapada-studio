@@ -12,11 +12,21 @@ person changes, as with the lane headers.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QFontMetrics, QPainter, QWheelEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from zapada.app.mixer.click_strip import ClickStrip
 from zapada.app.mixer.eq_popover import EqPopover
@@ -31,7 +41,7 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.tracks_panel import make_source_button, make_toggle_letter
+from zapada.app.mixer.tracks_panel import make_sound_menu, make_source_button, make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
@@ -48,6 +58,7 @@ from zapada.audio.equalizer import (
     MIN_MID_HZ,
     EqSettings,
 )
+from zapada.audio.instrument_sounds import SoundChoice
 from zapada.audio.mix_state import VOLUME_DECIMALS, TrackSource
 
 STRIP_WIDTH = 78
@@ -95,6 +106,7 @@ class ChannelStrip(QFrame):
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
     source_changed = Signal(str, str)
+    sound_requested = Signal(str)
     open_requested = Signal(str)
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
@@ -126,6 +138,18 @@ class ChannelStrip(QFrame):
             button.setFixedSize(STRIP_BUTTON_SIZE)
         self.source_button = make_source_button()
         self.source_button.setFixedSize(STRIP_BUTTON_SIZE.width() * 2 + 2, STRIP_BUTTON_SIZE.height())
+        # "Change sound": only while the track plays its MIDI.
+        self.sound_button = QToolButton()
+        self.sound_button.setObjectName("StripSoundButton")
+        self.sound_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.sound_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.sound_button.setFixedSize(STRIP_WIDTH - 2 * theme.SPACE_1, STRIP_BUTTON_SIZE.height())
+        self.sound_button.hide()
+        self.sound_name: Callable[[], str] = lambda: ""
+        # Its slot stays reserved so the faders of the strips line up whatever their source.
+        policy = self.sound_button.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.sound_button.setSizePolicy(policy)
         self.eq_button = QToolButton()
         self.eq_button.setObjectName("StripEq")
         self.eq_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -168,16 +192,18 @@ class ChannelStrip(QFrame):
         layout.addWidget(self.pan_label)
         layout.addLayout(buttons)
         layout.addWidget(self.source_button)
+        layout.addWidget(self.sound_button)
         layout.addWidget(self.eq_button)
         layout.addLayout(level, 1)
         layout.addWidget(self.mine_button)
         layout.addWidget(self.open_button)
-        for widget in (self.pan, self.source_button, self.mine_button, self.open_button):
+        for widget in (self.pan, self.source_button, self.sound_button, self.mine_button, self.open_button):
             layout.setAlignment(widget, Qt.AlignmentFlag.AlignHCenter)
         layout.setContentsMargins(theme.SPACE_1, 0, theme.SPACE_1, theme.SPACE_1)
         self.mute_button.toggled.connect(lambda checked: self.mute_toggled.emit(self.track, checked))
         self.solo_button.toggled.connect(lambda checked: self.solo_toggled.emit(self.track, checked))
         self.source_button.toggled.connect(self._on_source_toggled)
+        self.sound_button.clicked.connect(lambda: self.sound_requested.emit(self.track))
         self.fader.value_changed.connect(lambda value: self.volume_changed.emit(self.track, value))
         self.pan.value_changed.connect(self._on_pan_changed)
         self.eq_button.clicked.connect(self._toggle_eq_popover)
@@ -246,6 +272,16 @@ class ChannelStrip(QFrame):
         self.pan_label.setText(pan_text(percent))
         self.pan_changed.emit(self.track, percent)
 
+    def refresh_sound(self) -> None:
+        """The button shows the name of the sound the track plays with (elided to the strip) and a chevron."""
+        name = self.sound_name()
+        chevron = " \u25be"
+        metrics = QFontMetrics(self.sound_button.font())
+        room = self.sound_button.width() - metrics.horizontalAdvance(chevron) - theme.SPACE_1
+        self.sound_button.setText(metrics.elidedText(name, Qt.TextElideMode.ElideRight, room) + chevron)
+        tooltip = translate("TracksPanel", "Sound of this track: {sound}. Click to change it.")
+        self.sound_button.setToolTip(tooltip.format(sound=name))
+
     def _on_source_toggled(self, is_midi: bool) -> None:
         self.source_changed.emit(self.track, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
 
@@ -256,6 +292,8 @@ class ChannelStrip(QFrame):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
+        self.sound_button.setVisible(source == TrackSource.MIDI)
+        self.refresh_sound()
         self.fader.set_value(volume_percent)
         self._is_muted = is_muted
         self.fader.setEnabled(self._is_available and not is_muted)
@@ -274,8 +312,8 @@ class ChannelStrip(QFrame):
 
     def set_available(self, is_available: bool) -> None:
         self._is_available = is_available
-        for widget in (self.mute_button, self.solo_button, self.source_button, self.pan, self.mine_button,
-                       self.eq_button):
+        for widget in (self.mute_button, self.solo_button, self.source_button, self.sound_button, self.pan,
+                       self.mine_button, self.eq_button):
             widget.setEnabled(is_available)
         self.fader.setEnabled(is_available and not self._is_muted)
 
@@ -375,6 +413,7 @@ class MixerDock(QFrame):
     eq_reset_requested = Signal(str)
     mine_toggled = Signal(str, bool)
     source_changed = Signal(str, str)
+    sound_requested = Signal(str, str)
     open_requested = Signal(str)
     master_volume_changed = Signal(int)
     maximize_toggled = Signal(bool)
@@ -386,6 +425,9 @@ class MixerDock(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setMinimumHeight(MIXER_MIN_HEIGHT)
         self.strips: dict[str, ChannelStrip] = {}
+        self.sound_menu: QMenu | None = None
+        self._sound_choices: Callable[[str], list[SoundChoice]] = lambda track: []
+        self._current_sound: Callable[[str], str] = lambda track: ""
         self.title_label = QLabel()
         self.title_label.setObjectName("TrackName")
         self.maximize_button = IconButton("ph.arrows-out-simple", "", is_checkable=True)
@@ -492,12 +534,43 @@ class MixerDock(QFrame):
         strip.eq_reset_requested.connect(self.eq_reset_requested)
         strip.mine_toggled.connect(self.mine_toggled)
         strip.source_changed.connect(self.source_changed)
+        strip.sound_requested.connect(self.show_sounds)
+        strip.sound_name = lambda track=strip.track: self._sound_name(track)
         strip.open_requested.connect(self.open_requested)
         return strip
+
+    def set_sound_choices(self, choices: Callable[[str], list[SoundChoice]], current: Callable[[str], str]) -> None:
+        """Where the Change sound menu asks for the sounds of a track and the one it has."""
+        self._sound_choices, self._current_sound = choices, current
+
+    def _sound_name(self, track: str) -> str:
+        """The name of the sound the track plays with: its own, or the one chosen from its family."""
+        current = self._current_sound(track)
+        choices = self._sound_choices(track)
+        names = {choice.id: choice.name for choice in choices}
+        if current in names:
+            return names[current]
+        return choices[0].name if choices else translate("TracksPanel", "Default",
+                                                         "sound a track has by default, on a small button")
+
+    def show_sounds(self, track: str) -> None:
+        """The Change sound menu of a strip."""
+        button = self.strips[track].sound_button
+        menu = make_sound_menu(self, self._sound_choices(track), self._current_sound(track),
+                               lambda sound: self._choose_sound(track, sound))
+        if self.sound_menu is not None:
+            self.sound_menu.deleteLater()
+        self.sound_menu = menu
+        menu.popup(button.mapToGlobal(QPoint(0, button.height())))
+
+    def _choose_sound(self, track: str, sound: str) -> None:
+        self.sound_requested.emit(track, sound)
+        self.strips[track].refresh_sound()
 
     def refresh_lanes(self) -> None:
         for strip in self.strips.values():
             strip.refresh_texts()
+            strip.refresh_sound()
 
     def set_lane_mix(self, track: str, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int,
                      is_mine: bool, eq: EqSettings = FLAT_EQ, source: TrackSource = TrackSource.ORIGINAL) -> None:

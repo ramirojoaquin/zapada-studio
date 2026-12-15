@@ -48,15 +48,18 @@ GAIN_DIGITS = 4
 
 def proxy_key(gains: dict[str, float], speed: float, pitch_semitones: float, is_coupled: bool,
               manifest_stamp: int, pans: dict[str, float] | None = None,
-              eqs: dict[str, EqChain] | None = None) -> str:
+              eqs: dict[str, EqChain] | None = None, sounds: dict[str, str] | None = None) -> str:
     """Configuration key: gains (rounded), pans (only those not at center, so the keys of mixes without pan do not
-    change), equalizers (only those that are not flat), speed, transposition, mode and the manifest's date."""
+    change), equalizers (only those that are not flat), the sound chosen for each track that plays its MIDI (only
+    those that were changed), speed, transposition (fine tuning included), mode and the manifest's date."""
     payload = {"gains": {name: round(gain, GAIN_DIGITS) for name, gain in sorted(gains.items())},
                "speed": round(speed, 6), "pitch": round(float(pitch_semitones), 4), "coupled": is_coupled,
                "stems": manifest_stamp}
     off_center = {name: round(pan, GAIN_DIGITS) for name, pan in sorted((pans or {}).items()) if pan != 0.0}
     if off_center:
         payload["pans"] = off_center
+    if sounds:
+        payload["sounds"] = dict(sorted(sounds.items()))
     if eqs:
         payload["eqs"] = {name: chain_to_text(chain) for name, chain in sorted(eqs.items()) if chain}
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:KEY_LENGTH]
