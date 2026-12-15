@@ -10,7 +10,7 @@ import pytest
 from job_queue_double import IdleProcess
 from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QCheckBox, QDialogButtonBox, QLabel, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialogButtonBox, QFrame, QLabel, QWidget
 from test_reprocess_e2e import FakeWork, run_the_queue
 from test_work_actions_e2e import make_piano_work
 
@@ -188,15 +188,20 @@ def test_the_conditional_steps_come_under_the_stage_groups_in_pipeline_order(
 
     def play(dialog: ReprocessDialog) -> None:
         names = [widget.objectName() for widget in dialog.findChildren(QWidget)
-                 if widget.objectName().startswith("ReprocessCheck-") or widget.objectName() == "SectionTitle"]
-        texts = [widget.text() for widget in dialog.findChildren(QLabel) if widget.objectName() == "SectionTitle"]
-        seen["titles"] = texts
-        seen["order"] = [name.removeprefix("ReprocessCheck-") for name in names if name != "SectionTitle"]
+                 if widget.objectName().startswith("ReprocessCheck-")]
+        seen["titles"] = [widget.text() for widget in dialog.findChildren(QLabel)
+                          if widget.objectName() in ("SectionTitle", "SubTitle")]
+        seen["order"] = [name.removeprefix("ReprocessCheck-") for name in names]
+        seen["is_section_apart"] = dialog.findChild(QFrame, "SectionSeparator") is not None
+        seen["is_group_indented"] = all(
+            label.contentsMargins().left() > 0 for label in dialog.findChildren(QLabel)
+            if label.objectName() == "SectionTitle" and label.text() in ("Listen", "Transcribe"))
         click(dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel))
 
     open_dialog_and(window, qtbot, tmp_path, monkeypatch, play)
     assert seen["titles"] == ["Separate", "Redone only if what comes before changes", "Separate", "Listen",
                               "Transcribe"]
+    assert seen["is_section_apart"] and seen["is_group_indented"]
     assert seen["order"] == ["curate-stems", "separate-vocals", "separate-drums", "separate-others",
                              "analyze-tracks", "chords", "structure", "lyrics", "transcribe-tracks"]
 

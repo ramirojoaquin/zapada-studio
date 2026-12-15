@@ -3,7 +3,7 @@ line on what the current version does better, and those outdated or missing), ch
 the done steps that read them, unchecked, which are redone only if what they read changes."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFrame, QLabel, QVBoxLayout, QWidget
 
 from zapada.app.tasks.step_labels import (
     stage_description,
@@ -49,10 +49,15 @@ class ReprocessDialog(QDialog):
         layout.addWidget(hint)
         self._add_groups(layout, stages, improved)
         if self.conditional_stages:
+            separator = QFrame()
+            separator.setObjectName("SectionSeparator")
+            separator.setFixedHeight(1)
+            layout.addSpacing(theme.SPACE_2)
+            layout.addWidget(separator)
             self.conditional_header = QLabel(translate("ReprocessDialog", "Redone only if what comes before changes"))
-            self.conditional_header.setObjectName("SectionTitle")
+            self.conditional_header.setObjectName("SubTitle")
             layout.addWidget(self.conditional_header)
-            self._add_groups(layout, self.conditional_stages, set())
+            self._add_groups(layout, self.conditional_stages, set(), indent=theme.SPACE_6)
         self.checking_label = QLabel(translate("ReprocessDialog", "Checking the steps…"))
         self.checking_label.setObjectName("Caption")
         self.checking_label.setVisible(is_checking)
@@ -69,10 +74,12 @@ class ReprocessDialog(QDialog):
         self._update_accept()
         self.content_height = ContentHeight(self)
 
-    def _add_groups(self, layout: QVBoxLayout, stages: list[str], improved: set[str] | None) -> None:
+    def _add_groups(self, layout: QVBoxLayout, stages: list[str], improved: set[str] | None, indent: int = 0) -> None:
+        """The steps under their stage headings; `indent` moves the headings in, to read as part of a section."""
         for group, members in stages_by_group(stages):
             header = QLabel(stage_group_label(group))
             header.setObjectName("SectionTitle")
+            header.setContentsMargins(indent, 0, 0, 0)
             layout.addWidget(header)
             for stage in members:
                 layout.addWidget(self.checks[stage])

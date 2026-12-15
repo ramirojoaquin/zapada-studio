@@ -20,7 +20,7 @@ from zapada.app.tasks.step_labels import (
     stage_label,
     task_heading,
 )
-from zapada.app.tasks.task_session import TaskRequest
+from zapada.app.tasks.task_session import PlannedContinuation, TaskRequest
 from zapada.app.ui.live_text import translate
 from zapada.errors import CodedError
 from zapada.lyrics.document import REPLACE_EDITED_ARGUMENT
@@ -165,7 +165,7 @@ class PipelineRunner(QObject):
         def enqueue() -> list[Job]:
             return self.run_full_pipeline(root, first, title, REPROCESS_LABEL).jobs
 
-        def continuation(job: Job) -> list[Job] | None:
+        def continuation(job: Job) -> list[Job] | PlannedContinuation | None:
             if job.status != JobStatus.DONE:
                 if awaiting[0] and job.stage == CURATE_STEMS_STAGE:
                     awaiting[0] = False
@@ -176,12 +176,20 @@ class PipelineRunner(QObject):
             if awaiting[0] and not has_curated:
                 return None
             awaiting[0] = False
-            steps = [stage for stage in plan_reprocess(paths, self.work_kind(root), self.queue.active_stages(root),
-                                                       redone=finished, forced=set(forced) - finished)
-                     if stage not in declined]
-            if steps:
-                return self.run_full_pipeline(root, steps, title, REPROCESS_LABEL).jobs
-            return [] if has_curated else None
+            kind, active = self.work_kind(root), self.queue.active_stages(root)
+            redone, forced_now = frozenset(finished), set(forced) - finished
+
+            def read_steps() -> list[str]:
+                # Compares the content of what the steps read (audio included): never on the interface thread.
+                return [stage for stage in plan_reprocess(paths, kind, active, redone=redone, forced=forced_now)
+                        if stage not in declined]
+
+            def enqueue_steps(steps: list[str]) -> list[Job] | None:
+                if steps:
+                    return self.run_full_pipeline(root, steps, title, REPROCESS_LABEL).jobs
+                return [] if has_curated else None
+
+            return PlannedContinuation(read_steps, enqueue_steps)
 
         return TaskRequest(root, title, lambda: translate("PipelineRunner", REPROCESS_LABEL), enqueue,
                            stages=tuple(stages), expected_stages=tuple(later), continuation=continuation)

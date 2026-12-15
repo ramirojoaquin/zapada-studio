@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import threading
 from datetime import datetime
 
 import pytest
@@ -21,7 +22,7 @@ from zapada.app.work import work_actions
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.progress import PREFIX
 from zapada.runtime import resource_budget
-from zapada.works import pipeline, step_versions
+from zapada.works import input_fingerprints, pipeline, step_versions
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import OUTDATED_FORMAT, Resource, StageState, StageStatus
 from zapada.works.step_versions import OUTDATED_STEP_VERSION, STEP_VERSIONS, StepReport
@@ -105,7 +106,8 @@ def run_the_queue(window, qtbot) -> list[str]:
     queue, ran = window.queue, []
 
     def is_busy() -> bool:
-        return any(job.status in (JobStatus.QUEUED, JobStatus.RUNNING) for job in queue.jobs)
+        return (any(job.status in (JobStatus.QUEUED, JobStatus.RUNNING) for job in queue.jobs)
+                or any(session.is_active for session in window.tasks.sessions))
 
     while is_busy():
         qtbot.waitUntil(lambda: any(job.status == JobStatus.RUNNING for job in queue.jobs) or not is_busy(),
@@ -121,6 +123,13 @@ def run_the_queue(window, qtbot) -> list[str]:
 
 
 def test_one_reprocess_click_leaves_every_step_done(window, qtbot, tmp_path, monkeypatch):
+    compared_on = []
+
+    def has_changed_inputs(paths, stage) -> bool:
+        compared_on.append(threading.current_thread())
+        return True
+
+    monkeypatch.setattr(input_fingerprints, "has_changed_inputs", has_changed_inputs)
     root = make_piano_work(tmp_path / "work")
     requests = []
     window.work_view.task_requested.connect(requests.append)
@@ -153,3 +162,5 @@ def test_one_reprocess_click_leaves_every_step_done(window, qtbot, tmp_path, mon
     assert len(requests) == 1
     assert all(job.status == JobStatus.DONE for job in window.queue.jobs)
     assert {job.stage for job in window.queue.jobs if job.steps} <= set(work.devices)
+    # What the steps read is compared (audio hashed) after each step ends, never on the interface thread.
+    assert compared_on and threading.main_thread() not in compared_on

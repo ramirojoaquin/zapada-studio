@@ -8,6 +8,7 @@ the PDF of a score. The rows come from the plan events each job sends (there is 
 from __future__ import annotations
 
 import logging
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,7 @@ from zapada.app.tasks.jobs import (
 from zapada.app.tasks.step_groups import StepGroup, job_groups
 from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, held_answers, held_note, stage_row_label
 from zapada.app.ui.live_text import Text, resolve_text
+from zapada.app.ui.workers import LatestTask
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
@@ -36,6 +38,16 @@ if TYPE_CHECKING:
     from zapada.app.tasks.pipeline_runner import PipelineRunner
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class PlannedContinuation:
+    """What a continuation returns when deciding what follows needs to read files (hashing audio): `read` runs in a
+    background thread and only reads; `enqueue` then runs on the interface thread with its result and gives the jobs
+    to queue (or None, as a continuation does)."""
+
+    read: Callable[[], object]
+    enqueue: Callable[[object], list[Job] | None]
 
 
 @dataclass
@@ -64,7 +76,7 @@ class TaskRequest:
     expected_stages: tuple[str, ...] = ()
     # Called when a job of the action ends: the jobs it queued for what that result allows (Reprocess queues what
     # follows the curation once it ends), or None if that job was not the one awaited.
-    continuation: Callable[[Job], list[Job] | None] | None = None
+    continuation: Callable[[Job], list[Job] | PlannedContinuation | None] | None = None
 
 
 @dataclass
@@ -128,7 +140,14 @@ class TaskSession(QObject):
         self.due_follow_ups: set[str] = set()
         # Follow-ups that may join the action without a previous run in it (TaskRequest.follow_up_stages).
         self.joining_follow_ups: set[str] = set()
-        self.continuation: Callable[[Job], list[Job] | None] | None = None
+        self.continuation: Callable[[Job], list[Job] | PlannedContinuation | None] | None = None
+        # Jobs that ended and whose continuation has not been asked yet, one at a time: the answer of one (what is
+        # already queued) is what the next one plans from.
+        self._ended_jobs: deque[Job] = deque()
+        self._continuation_task = LatestTask("read what follows a step", self)
+        self._continuation_task.finished.connect(self._apply_continuation)
+        self._continuation_task.failed.connect(self._fail_continuation)
+        self._planned: PlannedContinuation | None = None
         self.throughput = ThroughputWindow()
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
@@ -150,13 +169,47 @@ class TaskSession(QObject):
         announced steps."""
         if self.continuation is None or not self.owns(job) or job.is_active:
             return
+        self._ended_jobs.append(job)
+        self._continue_with_next()
+
+    def _continue_with_next(self) -> None:
+        while self._planned is None and self._ended_jobs:
+            job = self._ended_jobs.popleft()
+            try:
+                result = self.continuation(job)
+            except (OSError, ValueError, CodedError) as error:
+                self._fail_with(job.stage, error)
+                continue
+            if isinstance(result, PlannedContinuation):
+                self._planned = result
+                self._continuation_task.start(result.read)
+                self.changed.emit()
+            else:
+                self._add_continuation_jobs(result)
+
+    def _apply_continuation(self, read_result: object) -> None:
+        planned, self._planned = self._planned, None
         try:
-            jobs = self.continuation(job)
+            jobs = planned.enqueue(read_result)
         except (OSError, ValueError, CodedError) as error:
-            logger.error("Could not queue what follows %s in %s: %s", job.stage, self.root, error)
-            self.error = ErrorInfo.from_exception(error)
-            self.changed.emit()
-            return
+            self._fail_with("", error)
+        else:
+            self._add_continuation_jobs(jobs)
+        self._continue_with_next()
+
+    def _fail_continuation(self, message: str) -> None:
+        self._planned = None
+        logger.error("Could not read what follows a step in %s: %s", self.root, message)
+        self.error = ErrorInfo.from_exception(RuntimeError(message))
+        self.changed.emit()
+        self._continue_with_next()
+
+    def _fail_with(self, stage: str, error: Exception) -> None:
+        logger.error("Could not queue what follows %s in %s: %s", stage, self.root, error)
+        self.error = ErrorInfo.from_exception(error)
+        self.changed.emit()
+
+    def _add_continuation_jobs(self, jobs: list[Job] | None) -> None:
         if jobs is None:
             return
         self.expected_stages = []
@@ -275,7 +328,7 @@ class TaskSession(QObject):
 
     @property
     def is_active(self) -> bool:
-        if any(job.is_active for job in self.jobs):
+        if any(job.is_active for job in self.jobs) or self._planned is not None or self._ended_jobs:
             return True
         return bool(self.pending_stages) and not self.is_blocked and not self.error
 
