@@ -29,7 +29,6 @@ from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signa
 from zapada.app.tasks.job_log import LOGGED_STAGES, JobLogFile
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
-from zapada.audio.track_spectrogram import build_arguments as track_analysis_arguments
 from zapada.errors import EXIT_GPU_MEMORY, GPU_OUT_OF_MEMORY, NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import ProtocolError, parse_line
 from zapada.runtime import device, engine_options, engines, locations, observed_costs, processes, resource_budget
@@ -50,7 +49,7 @@ from zapada.works.pipeline import (
     find_stage,
     prerequisite_stages,
 )
-from zapada.works.stages import FETCH_STAGE, TRACK_ANALYSIS_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.stages import FETCH_STAGE, TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -614,13 +613,6 @@ class JobQueue(QObject):
         return self.enqueue(label, arguments, work_root, TRACK_TRANSCRIPTION_STAGE,
                             lambda _job: backup_track_outputs(WorkPaths(work_root), track, engine=replaced),
                             work_title)
-
-    def enqueue_track_analysis(self, work_root: Path, track: str, part_name: str, work_title: str = "") -> Job:
-        """Queues the spectrogram of one track (analyze-track); `part_name` is the name of the track the user sees.
-        Nothing is backed up: it is a cache the step computes again from the track."""
-        label = translate("Jobs", "Spectrogram of {part}").format(part=part_name)
-        return self.enqueue(label, track_analysis_arguments(work_root, track), work_root, TRACK_ANALYSIS_STAGE,
-                            work_title=work_title)
 
     def active_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:
         """The queued or running job of that per-track step (transcribing it, by default) for that track of the work,

@@ -40,6 +40,7 @@ from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS
 from zapada.app.work.notes_statistics import compute_statistics
 from zapada.app.work.stage_slots import FALLBACK_INSTRUMENT
 from zapada.app.work.work_loader import WorkSources, load_work_sources
+from zapada.audio.analyze_tracks import prune_track_spectrograms
 from zapada.audio.live_piano import PianoEvents, build_piano_events
 from zapada.audio.track_spectrogram import (
     TrackSpectrogramStatus,
@@ -53,9 +54,9 @@ from zapada.errors import CodedError, ErrorInfo
 from zapada.instruments.tablature import TabNotes, build_tab_notes
 from zapada.score.score_reliability import REASON_TRANSCRIBED_AUDIO
 from zapada.transcription.hand_overrides import HandOverrideSet
-from zapada.works import library
+from zapada.works import library, pipeline
 from zapada.works.parts import Part, section_line_parts
-from zapada.works.stages import TRACK_ANALYSIS_STAGE
+from zapada.works.stages import TRACKS_ANALYSIS_STAGE
 from zapada.works.view_state import STRING_VIEWERS
 
 if TYPE_CHECKING:
@@ -121,7 +122,7 @@ class WorkSourcesMixin(WorkViewHost):
         relabel_combo(self, track_combo, self._spectrogram_track_name)
         enable_reset_on_right_click(track_combo, lambda: self._choose_spectrogram_track(""),
                                     lambda: translate("WorkView", "Mix"))
-        self.queue.job_finished.connect(self._on_track_analysis_finished)
+        self.queue.job_finished.connect(self._on_tracks_analysis_finished)
         for family in (self.strings, self.fingering, self.song_viewers, self.stage.notes_modes):
             family.options_changed.connect(self._on_viewer_options_changed)
         self.song_viewers.staff_offset_changed.connect(self._apply_staff_transpose)
@@ -268,31 +269,50 @@ class WorkSourcesMixin(WorkViewHost):
 
     def _shown_spectrogram_dir(self) -> Path:
         """Where the tiles to draw are: the chosen track's when they are ready; otherwise the mix's, with a notice
-        that says why (being computed, or failed). A missing or outdated spectrogram of the chosen track is queued,
-        unless its last job in this session failed (choosing the track again retries it)."""
+        that says why (being computed, waiting for the separation, or failed). The spectrograms of the tracks are
+        computed by the pipeline; a missing one is asked for here only if nothing is computing it."""
         track = self._spectrogram_track
         if not track:
             self._set_spectrogram_notice("")
             return self.paths.analysis_dir
-        status = track_spectrogram_status(self.paths, track, track_audio_files(self.paths))
-        if status == TrackSpectrogramStatus.READY:
+        if track_spectrogram_status(self.paths, track, track_audio_files(self.paths)) == TrackSpectrogramStatus.READY:
             self._set_spectrogram_notice("")
             return track_spectrogram_dir(self.paths, track)
         name = self._spectrogram_track_name(track)
-        last = self.queue.last_track_job(self.paths.root, track, TRACK_ANALYSIS_STAGE)
+        last = self.queue.last_job(self.paths.root, TRACKS_ANALYSIS_STAGE)
         if last is not None and last.status == JobStatus.FAILED:
             self._set_spectrogram_notice(translate(
                 "WorkView", "Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the "
                             "track again to retry.").format(track=name, error=error_message(last.error)))
             return self.paths.analysis_dir
-        is_computing = last is not None and last.is_active
-        if not is_computing and (last is None or status == TrackSpectrogramStatus.OUTDATED):
-            self.queue.enqueue_track_analysis(self.paths.root, track, name, self.work_title())
-            is_computing = True
+        is_computing = self.request_track_spectrograms()
         self._set_spectrogram_notice(translate(
             "WorkView", "Computing the spectrogram of {track}. Meanwhile it shows the mix.").format(track=name)
-            if is_computing else "")
+            if is_computing else translate(
+                "WorkView", "The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.").format(
+                track=name))
         return self.paths.analysis_dir
+
+    def request_track_spectrograms(self) -> bool:
+        """Makes sure the spectrograms of the tracks are computed: queues the batch if some track lacks one (or its
+        audio changed) and the separation is done, and removes those of tracks that left the work. Returns whether a
+        batch is queued or running."""
+        if self.paths is None:
+            return False
+        try:
+            prune_track_spectrograms(self.paths, [node.id for node in spectrogram_tracks(self.paths)])
+        except (CodedError, OSError) as error:
+            logger.warning("Could not remove the spectrograms of the tracks that left %s: %s", self.paths.root, error)
+        root = self.paths.root
+        if self.queue.active_job(root, TRACKS_ANALYSIS_STAGE) is not None:
+            return True
+        states = self.runner.states(root)
+        if states[TRACKS_ANALYSIS_STAGE].status not in (pipeline.StageStatus.MISSING, pipeline.StageStatus.OUTDATED):
+            return False
+        if pipeline.missing_requirements(TRACKS_ANALYSIS_STAGE, states, self.queue.active_stages(root)):
+            return False
+        self.runner.run_stage(root, TRACKS_ANALYSIS_STAGE)
+        return True
 
     def _set_spectrogram_notice(self, text: str) -> None:
         self._spectrogram_notice = text
@@ -302,20 +322,19 @@ class WorkSourcesMixin(WorkViewHost):
         self._choose_spectrogram_track(self.stage.roll_toolbar.spectrogram_track_combo.currentData() or "")
 
     def _choose_spectrogram_track(self, track: str) -> None:
-        """Shows the spectrogram of `track` ("" the mix). Choosing a track whose last computation failed retries it."""
+        """Shows the spectrogram of `track` ("" the mix). Choosing a track after the batch failed retries it."""
         if self.paths is None:
             return
-        last = self.queue.last_track_job(self.paths.root, track, TRACK_ANALYSIS_STAGE) if track else None
-        if last is not None and last.status == JobStatus.FAILED:
-            self.queue.enqueue_track_analysis(self.paths.root, track, self._spectrogram_track_name(track),
-                                              self.work_title())
         self._spectrogram_track = track
+        last = self.queue.last_job(self.paths.root, TRACKS_ANALYSIS_STAGE) if track else None
+        if last is not None and last.status == JobStatus.FAILED:
+            self.runner.run_stage(self.paths.root, TRACKS_ANALYSIS_STAGE)
         self._reload_spectrogram()
 
-    def _on_track_analysis_finished(self, job: Job) -> None:
-        """A spectrogram of a track of the open work ended: shown if it is the chosen one, or its failure explained. A
-        cancelled one goes back to the mix."""
-        if self.paths is None or job.work_root != self.paths.root or job.stage != TRACK_ANALYSIS_STAGE:
+    def _on_tracks_analysis_finished(self, job: Job) -> None:
+        """The spectrograms of the tracks of the open work ended: the chosen one is shown, or the failure explained. A
+        cancelled batch goes back to the mix."""
+        if self.paths is None or job.work_root != self.paths.root or job.stage != TRACKS_ANALYSIS_STAGE:
             return
         if job.status == JobStatus.CANCELLED and self._spectrogram_track and not self._is_track_spectrogram_ready():
             self._spectrogram_track = ""

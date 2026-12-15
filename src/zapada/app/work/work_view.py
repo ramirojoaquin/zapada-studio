@@ -741,6 +741,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage_slots.refresh_bars()
         self.multitrack.refresh_work()
         self._apply_work_layout()
+        if not self.mix.player.is_recurating():
+            self.request_track_spectrograms()
 
     def refresh_palette(self) -> None:
         """The data palette changed (Settings or the command palette): the viewers, the statistics bar and the mixer

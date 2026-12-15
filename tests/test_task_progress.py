@@ -22,7 +22,8 @@ PLAN = ["metadata", "download-video", "merge"]
 # what the curation decides is announced as pending until it ends.
 IMPORT_ROWS = ["Separate instruments", "Sort the separated tracks", "Analyze spectrogram", "Detect the beat",
                "Separate the lead and backing vocals", "Transcribe the lyrics", "Separate the drum kit",
-               "Separate the other instruments", "Transcribe the notes", "Generate score"]
+               "Separate the other instruments", "Transcribe the notes",
+               "Analyze the spectrogram of each track", "Generate score"]
 IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 
 
@@ -211,7 +212,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.close()
     import_dialog.show()
     assert badges(import_dialog)[0] == "OK"
-    assert import_dialog.summary.text().startswith("Nocturne  ·  1 of 13 steps")
+    assert import_dialog.summary.text().startswith("Nocturne  ·  1 of 14 steps")
 
 
 @pytest.fixture

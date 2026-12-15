@@ -134,7 +134,8 @@ def test_several_tracks_read_their_notes_from_the_tracks_after_all_the_separatio
     assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
                                                       "transcribe-tracks", "score"]
     assert pipeline.SEPARATION_STEPS == ("separate-stems", "curate-stems", "separate-vocals", "lyrics",
-                                         "separate-drums", "separate-others", "transcribe-tracks", "score")
+                                         "separate-drums", "separate-others", "transcribe-tracks", "analyze-tracks",
+                                         "score")
     assert pipeline.derive_stage_state(paths, "separate-stems").status == StageStatus.DONE
     assert pipeline.derive_stage_state(paths, "curate-stems").status == StageStatus.DONE
     state = pipeline.derive_stage_state(paths, "transcribe-audio")
@@ -260,7 +261,8 @@ def test_a_silent_separated_piano_leaves_the_piano_transcription_not_applicable(
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.reason == pipeline.REASON_PIANO_DISCARDED
     assert pipeline.steps_after_separation(paths) == [
-        "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "score"]
+        "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "analyze-tracks",
+        "score"]
 
 
 def test_redoing_the_separation_backs_up_only_the_manifest(tmp_path, fake_environment):
@@ -387,7 +389,8 @@ def test_percussion_is_not_split_and_answering_percussion_keeps_it_whole(tmp_pat
 def test_the_split_stages_run_even_when_the_piano_is_silent(tmp_path, fake_environment):
     paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_PIANO_DBFS="-75")
     assert pipeline.steps_after_separation(paths) == [
-        "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "score"]
+        "separate-vocals", "lyrics", "separate-drums", "separate-others", "transcribe-tracks", "analyze-tracks",
+        "score"]
     split_all(paths, fake_environment)
     assert stems.read_manifest(paths.stems_manifest_file).entry("kick") is not None
 
