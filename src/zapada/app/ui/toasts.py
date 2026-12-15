@@ -1,6 +1,6 @@
 """Non-blocking notices (toasts) stacked at the bottom right of an area without controls (the one the window
 provides: the stage when a work is open, so they do not cover the transport, the sidebar or the jobs panel); they
-go away on their own with a fade."""
+go away on their own with a fade, except those with a button, which wait for the person to act or close them."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -26,7 +26,8 @@ MAX_TOASTS = 4
 class Toast(QFrame):
     """A notice (a fixed text, or a function that builds it in the current language and rebuilds it when it changes);
     with `action_text` it adds a button (for example, to see the detail of a failed job) and `actions` adds one
-    button per (text, function) pair."""
+    button per (text, function) pair. A notice with a button asks for something, so it stays until the person clicks
+    it or closes it; one without buttons closes by itself after TOAST_SECONDS."""
 
     def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
                  on_action: Callable[[], None] | None = None,
@@ -86,13 +87,14 @@ class Toast(QFrame):
         self._timer.setInterval(int(TOAST_SECONDS.get(kind, 4.0) * 1000))
         self._timer.timeout.connect(self.dismiss)
         self._is_closing = False
-        self._is_kept_open = False
+        self._is_kept_open = bool(self.action_buttons)
 
     def appear(self) -> None:
         self._fade.setStartValue(0.0)
         self._fade.setEndValue(1.0)
         self._fade.start()
-        self._timer.start()
+        if not self._is_kept_open:
+            self._timer.start()
 
     def keep_open(self) -> None:
         """The notice does not close by itself (a process in progress): whoever created it closes it with `dismiss`."""

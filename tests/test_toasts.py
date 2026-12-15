@@ -1,9 +1,11 @@
 """Toasts: the stack is capped, an action toast stays open and the timer pauses while the mouse is over one."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
+from zapada.app.ui import toasts
 from zapada.app.ui.toasts import MAX_TOASTS, ToastHost
 
 
@@ -43,3 +45,21 @@ def test_hovering_a_toast_pauses_its_timer_and_leaving_resumes_it(qtbot) -> None
     assert not toast._timer.isActive()
     QApplication.sendEvent(toast, QEvent(QEvent.Type.Leave))
     assert toast._timer.isActive()
+
+
+def test_a_toast_with_a_button_waits_for_the_person_and_an_info_one_goes_away(qtbot, monkeypatch) -> None:
+    monkeypatch.setitem(toasts.TOAST_SECONDS, "info", 0.05)
+    window = make_window(qtbot)
+    host = window.host
+    clicked = []
+    actionable = host.show_message("2 steps made by an older version",
+                                   actions=[("Reprocess", lambda: clicked.append(1))])
+    passing = host.show_message("Saved")
+    qtbot.waitUntil(lambda: passing not in host.toasts(), timeout=3000)
+    qtbot.wait(200)
+    assert actionable in host.toasts() and not actionable._timer.isActive()
+    QApplication.sendEvent(actionable, QEvent(QEvent.Type.Leave))
+    assert not actionable._timer.isActive()
+    QTest.mouseClick(actionable.action_buttons[0], Qt.MouseButton.LeftButton)
+    assert clicked == [1]
+    qtbot.waitUntil(lambda: actionable not in host.toasts(), timeout=3000)
