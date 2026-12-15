@@ -169,6 +169,7 @@ INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "chromatic-harmonica-12": gm(23, HARMONICA.format("Super64 - Normal"), sampled_range=(48, 97)),
     "chromatic-harmonica-16": gm(23, HARMONICA.format("Super64 - Normal"), sampled_range=(48, 97)),
     "drum-kit": PERCUSSION,
+    "percussion": PERCUSSION,
     "congas": PERCUSSION,
     "bongos": PERCUSSION,
     "timbales": PERCUSSION,

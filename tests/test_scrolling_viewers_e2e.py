@@ -9,6 +9,7 @@ from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.viewers.drums.drum_viewer import DrumWidget
+from zapada.app.viewers.percussion.percussion_viewer import PercussionWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
 from zapada.app.viewers.scrolling_scene import ZOOM_FACTOR
 from zapada.app.viewers.strings.string_viewer import StringViewerWidget
@@ -25,6 +26,7 @@ WIDGETS = {
     "fingering": lambda clock: FingeringCanvas(VALVES_VIEWER, clock),
     "roll": lambda clock: PianoRollWidget(clock),
     "drums": lambda clock: DrumWidget(clock),
+    "percussion": lambda clock: PercussionWidget(clock),
     "voice": lambda clock: VoiceWidget(clock),
 }
 

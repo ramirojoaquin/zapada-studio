@@ -149,6 +149,24 @@
           "urls": ["https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"]
         }
       ]
+    },
+    {
+      "id": "zapada-percussion-classifier",
+      "name": "Zapada Studio percussion sound classifier",
+      "role": "transcription",
+      "author": "Zapada Studio",
+      "origin": "https://github.com/ramirojoaquin/zapada-studio",
+      "license": "GPL-3.0-or-later",
+      "on_demand": true,
+      "note": "Trained by scripts/train-percussion-classifier.py (model card: docs/licenses.md, \"Percussion sound classifier\"), published as an asset of the v0.3.5 release of this repository and downloaded by the first percussion transcription (on_demand).",
+      "files": [
+        {
+          "name": "zapada-percussion-classifier-1.npz",
+          "sha256": "50cb8fd4f2950ddaca749309face084adbc99f836e0cd426a4168168d806cef7",
+          "size": 1462942,
+          "urls": ["https://github.com/ramirojoaquin/zapada-studio/releases/download/v0.3.5/zapada-percussion-classifier-1.npz"]
+        }
+      ]
     }
   ]
 }

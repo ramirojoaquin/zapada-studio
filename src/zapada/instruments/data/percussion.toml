@@ -17,6 +17,22 @@ url = "docs/instruments.md"
 covers = ["range", "transposition", "description"]
 
 [[instrument]]
+id = "percussion"
+name = "Percussion"
+family = "percussion"
+description = "Every percussion sound in its own lane: Latin, electronic, orchestral or hand percussion"
+icon = "assets/instruments/percussion.svg"
+transposition = 0
+pitched = false
+musician_review = true
+
+[[instrument.source]]
+name = "Zapada Studio viewer catalog (own estimates, approximate ranges)"
+license = "GPL-3.0-or-later"
+url = "docs/instruments.md"
+covers = ["range", "transposition", "description"]
+
+[[instrument]]
 id = "congas"
 name = "Congas"
 family = "percussion"

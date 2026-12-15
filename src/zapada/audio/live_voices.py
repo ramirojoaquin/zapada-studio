@@ -33,6 +33,7 @@ from zapada.audio.live_piano import (
     PianoEvents,
     build_piano_events,
 )
+from zapada.instruments.percussion_sounds import playback_note
 
 # What the live voices may use together, as a percentage of one core: the audio thread of their process must keep a wide
 # margin (each block has 5.33 ms) while the mixer, mpv and the interface run on the same machine.
@@ -131,9 +132,11 @@ def read_voice_notes(notes: list[dict], pedal: list[dict]) -> VoiceNotes:
 
 def voice_pitches(sound: InstrumentSound, pitches: np.ndarray, transpose: int) -> np.ndarray:
     """The SFZ note of each pitch, as the render sends it: a percussion keeps its notes (a transposition does not move
-    the drums), the rest are moved by the app's transposition and then fitted to the SFZ's range."""
-    shift = 0 if sound.is_percussion else transpose
-    return np.array([sampled_note(sound, int(pitch) + shift) for pitch in pitches], dtype=np.int16)
+    the drums, and its notes General MIDI lacks sound as their stand-in), the rest are moved by the app's
+    transposition and then fitted to the SFZ's range."""
+    if sound.is_percussion:
+        return np.array([sampled_note(sound, playback_note(int(pitch))) for pitch in pitches], dtype=np.int16)
+    return np.array([sampled_note(sound, int(pitch) + transpose) for pitch in pitches], dtype=np.int16)
 
 
 def build_voice_events(notes: VoiceNotes, sound: InstrumentSound, transpose: int) -> PianoEvents:

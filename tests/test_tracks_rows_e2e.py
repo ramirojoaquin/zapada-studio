@@ -16,6 +16,7 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.task_progress import TRACK_LEVEL, TRACKS_LEVEL, TaskProgressDialog
 from zapada.app.tasks.task_session import TaskSession
 from zapada.progress import PlannedStep, ProgressReporter
+from zapada.transcription.track_notes import DRUM_HITS
 from zapada.transcription.track_transcription import build_plan
 from zapada.transcription.tracks_transcription import part_group, part_step
 from zapada.works.pipeline import TRACKS_TRANSCRIPTION_STAGE
@@ -33,14 +34,15 @@ def events_of(write_file):
 
 def plan_and_subjects(reporter):
     reporter.plan([PlannedStep(part_step(key, step.id), step.weight, part_group(key))
-                   for key, _, _, is_drums in PARTS for step in build_plan(is_drums)])
+                   for key, _, _, is_drums in PARTS for step in build_plan(DRUM_HITS if is_drums else None)])
     for key, instrument, engine, is_drums in PARTS:
-        reporter.subject(part_step(key, build_plan(is_drums)[0].id), "instrument", [instrument], engine=engine)
+        reporter.subject(part_step(key, build_plan(DRUM_HITS if is_drums else None)[0].id), "instrument",
+                         [instrument], engine=engine)
 
 
 def first_step(key):
     is_drums = dict((part[0], part[3]) for part in PARTS)[key]
-    return part_step(key, build_plan(is_drums)[0].id)
+    return part_step(key, build_plan(DRUM_HITS if is_drums else None)[0].id)
 
 
 @pytest.fixture
@@ -135,5 +137,5 @@ def test_the_group_of_a_part_expands_into_its_steps_in_the_panel(panel, job_queu
     QTest.mouseClick(bass.expand_button, Qt.MouseButton.LeftButton)
     assert not bass.steps.isHidden()
     names = [step.label.text() for step in bass.step_rows]
-    assert len(names) == len(build_plan(False)) and all(names)
+    assert len(names) == len(build_plan(None)) and all(names)
     assert not any(name.startswith("bass:") for name in names)

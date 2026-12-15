@@ -105,10 +105,30 @@ PERCUSSION = "percussion"
 # drums (808s, drum machines, trap hats) hardly sound like an acoustic "Drum kit" to the classifier: on the drums of
 # electronic and urban songs it gives "Drum kit" 0.004 to 0.05 but "Drum machine" or "Electronic music" 0.05 to 0.35,
 # so those 2 count as a drum kit too (DrumSep splits them well).
-DRUM_KIT_CLASSES = ("Drum kit", "Snare drum", "Bass drum", "Hi-hat", "Cymbal", "Drum machine", "Electronic music")
+ACOUSTIC_KIT_CLASSES = ("Drum kit", "Snare drum", "Bass drum", "Hi-hat", "Cymbal")
+ELECTRONIC_KIT_CLASSES = ("Drum machine", "Electronic music")
+DRUM_KIT_CLASSES = (*ACOUSTIC_KIT_CLASSES, *ELECTRONIC_KIT_CLASSES)
 TIMPANI_CLASS = "Timpani"
 SILENCE_CLASS = "Silence"
-DRUMS_CLASSES = (*DRUM_KIT_CLASSES, TIMPANI_CLASS, SILENCE_CLASS)
+# The percussion that is not a drum kit, by style (AudioSet has no conga, bongo, timbales, claves or guiro: on the
+# synthetic Latin clips of the percussion measurement the claves and the agogo come out as "Wood block" 0.17 to 0.37
+# and the cowbell as "Cowbell" 0.04 to 0.29, against a drum kit of 0.01 to 0.05). Each style is the strongest class
+# of its group; the percussion side of the rule is the strongest of all.
+LATIN_CLASSES = ("Wood block", "Cowbell", "Maraca", "Rattle (instrument)")
+ORCHESTRAL_CLASSES = (TIMPANI_CLASS, "Gong", "Tubular bells", "Mallet percussion", "Marimba, xylophone",
+                      "Glockenspiel", "Vibraphone")
+HAND_PERCUSSION_CLASSES = ("Tabla", "Tambourine", "Steelpan")
+PERCUSSION_CLASSES = (*LATIN_CLASSES, *ORCHESTRAL_CLASSES, *HAND_PERCUSSION_CLASSES)
+DRUMS_CLASSES = (*DRUM_KIT_CLASSES, *PERCUSSION_CLASSES, SILENCE_CLASS)
+# Styles of the drums track (`DrumsVerdict.style`): 2 of a drum kit (DrumSep splits them) and 3 of percussion.
+ACOUSTIC_KIT = "acoustic-kit"
+ELECTRONIC_KIT = "electronic-kit"
+LATIN_PERCUSSION = "latin"
+ORCHESTRAL_PERCUSSION = "orchestral"
+HAND_PERCUSSION = "hand"
+KIT_STYLES = (ACOUSTIC_KIT, ELECTRONIC_KIT)
+PERCUSSION_STYLES = {LATIN_PERCUSSION: LATIN_CLASSES, ORCHESTRAL_PERCUSSION: ORCHESTRAL_CLASSES,
+                     HAND_PERCUSSION: HAND_PERCUSSION_CLASSES}
 # Rule validated on 7 orchestral works: the track is empty if the classifier hears mostly silence or it is very low.
 DRUMS_EMPTY_SILENCE = 0.4
 DRUMS_EMPTY_LEVEL_DB = -60.0
@@ -133,19 +153,44 @@ class DrumsVerdict:
     is_empty: bool
     is_doubtful: bool
     silence_score: float
+    style: str = ACOUSTIC_KIT
+    percussion_style: str = HAND_PERCUSSION
+
+
+def strongest(scores: dict[str, float], classes: tuple[str, ...]) -> float:
+    return max(float(scores.get(name, 0.0)) for name in classes)
+
+
+def kit_style(scores: dict[str, float]) -> str:
+    """Electronic kit if a programmed drum class beats every acoustic one (808s, drum machines, trap)."""
+    is_electronic = strongest(scores, ELECTRONIC_KIT_CLASSES) > strongest(scores, ACOUSTIC_KIT_CLASSES)
+    return ELECTRONIC_KIT if is_electronic else ACOUSTIC_KIT
+
+
+def percussion_style(scores: dict[str, float]) -> str:
+    """The style of percussion whose strongest class is the most likely; hand percussion if none is heard (the
+    style of the percussion AudioSet does not name: frame drums, djembe, cajon)."""
+    style, score = max(((style, strongest(scores, classes)) for style, classes in PERCUSSION_STYLES.items()),
+                       key=lambda pair: pair[1])
+    return style if score > 0 else HAND_PERCUSSION
 
 
 def classify_drums(scores: dict[str, float], level_db: float) -> DrumsVerdict:
-    """Drum kit if the strongest drum kit class is at least as likely as timpani; otherwise percussion. `scores` are
-    the mean probabilities of DRUMS_CLASSES and `level_db` the level of the track relative to the mix."""
-    drum_kit = max(float(scores.get(name, 0.0)) for name in DRUM_KIT_CLASSES)
-    timpani = float(scores.get(TIMPANI_CLASS, 0.0))
+    """Drum kit if the strongest drum kit class is at least as likely as the strongest percussion class; otherwise
+    percussion. `scores` are the mean probabilities of DRUMS_CLASSES (a curation of an older version has fewer: the
+    missing ones count as 0) and `level_db` the level of the track relative to the mix. A drum kit is doubtful only
+    against timpani, as before the other percussion classes: a real kit's rim clicks and cross-sticks make "Wood block"
+    nearly as likely as "Drum kit" (0.17 against 0.18 on a country song of MDB Drums), and the percussion beside a kit
+    is found by its transcription anyway; percussion is doubtful against the drum kit."""
+    drum_kit = strongest(scores, DRUM_KIT_CLASSES)
+    percussion = strongest(scores, PERCUSSION_CLASSES)
     silence = float(scores.get(SILENCE_CLASS, 0.0))
     is_empty = silence > DRUMS_EMPTY_SILENCE or level_db < DRUMS_EMPTY_LEVEL_DB
-    strong, weak = max(drum_kit, timpani), min(drum_kit, timpani)
+    kind = DRUM_KIT if drum_kit >= percussion else PERCUSSION
+    strong, weak = (drum_kit, float(scores.get(TIMPANI_CLASS, 0.0))) if kind == DRUM_KIT else (percussion, drum_kit)
     is_doubtful = strong < DRUMS_CLEAR_SCORE or strong < weak * DRUMS_DOUBT_RATIO
-    return DrumsVerdict(DRUM_KIT if drum_kit >= timpani else PERCUSSION, is_empty, is_doubtful and not is_empty,
-                        silence)
+    style = kit_style(scores) if kind == DRUM_KIT else percussion_style(scores)
+    return DrumsVerdict(kind, is_empty, is_doubtful and not is_empty, silence, style, percussion_style(scores))
 
 
 def drums_empty_reason(verdict: DrumsVerdict, level_db: float) -> str:
@@ -193,6 +238,17 @@ class StemCuration:
     @property
     def is_percussion(self) -> bool:
         return self.drums_kind == PERCUSSION
+
+    @property
+    def drums_style(self) -> str:
+        """The style of the drums after the user's answer: the classifier's kit style for a drum kit, its percussion
+        style for percussion (`ACOUSTIC_KIT`, `ELECTRONIC_KIT`, `LATIN_PERCUSSION`, `ORCHESTRAL_PERCUSSION` or
+        `HAND_PERCUSSION`)."""
+        if self.drums is None:
+            return ACOUSTIC_KIT if not self.is_percussion else HAND_PERCUSSION
+        if self.is_percussion:
+            return self.drums.percussion_style
+        return self.drums.style if self.drums.kind == DRUM_KIT else ACOUSTIC_KIT
 
 
 def stem_curation_from_payload(payload: dict) -> StemCuration | None:

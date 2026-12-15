@@ -364,7 +364,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         seek = self.controller.seek
         for viewer in (self.roll, self.falling, self.score_view, self.generic_roll, self.tablature,
                        *self.strings.canvases.values(), *self.fingering.canvases.values(), self.stage.drums,
-                       self.stage.voice):
+                       self.stage.percussion, self.stage.voice):
             viewer.seek_requested.connect(seek)
         self.score_view.layout_chosen.connect(self._on_score_layout_chosen)
         self.score_view.key_changed.connect(self._on_staff_key_changed)
@@ -376,6 +376,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.falling.lookahead_changed.connect(self._on_lookahead_changed)
         self.stage.roll_options.zoom_in_button.clicked.connect(lambda: self.generic_roll.zoom(1))
         self.stage.roll_options.zoom_out_button.clicked.connect(lambda: self.generic_roll.zoom(-1))
+        self.stage.percussion_options.zoom_in_button.clicked.connect(lambda: self.stage.percussion.zoom(1))
+        self.stage.percussion_options.zoom_out_button.clicked.connect(lambda: self.stage.percussion.zoom(-1))
         tablature_zoom = self.stage.tablature_options.zoom
         tablature_zoom.zoom_in_button.clicked.connect(lambda: self.tablature.zoom(1))
         tablature_zoom.zoom_out_button.clicked.connect(lambda: self.tablature.zoom(-1))

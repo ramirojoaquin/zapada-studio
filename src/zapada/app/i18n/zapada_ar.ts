@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Transcribing the piano</source>
         <translation>جارٍ تفريغ البيانو إلى نوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Computing the spectrogram of a track</source>
         <translation>جارٍ حساب المخطط الطيفي لمسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Generating the score</source>
         <translation>جارٍ إنشاء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Importing the score</source>
         <translation>جارٍ استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Transcribing the lyrics</source>
         <translation>جارٍ تفريغ كلمات الأغنية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Optimizing the mix</source>
         <translation>جارٍ تحسين المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Downloading</source>
         <translation>جارٍ التنزيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>General separation</source>
         <translation>الفصل العام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Recognizing the instruments</source>
         <translation>جارٍ التعرف على الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>جارٍ حساب طيف الخلطة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>جارٍ حساب أطياف المسارات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Working out the chords</source>
         <translation>جارٍ تحليل الأكوردات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Finding verses and choruses</source>
         <translation>جارٍ البحث عن المقاطع والكورَس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Finding the beat</source>
         <translation>جارٍ البحث عن الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Fine separation of the vocals</source>
         <translation>فصل دقيق للغناء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Fine separation of the drums</source>
         <translation>فصل دقيق للطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Fine separation of the rest</source>
         <translation>فصل دقيق للباقي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Transcribing the notes</source>
         <translation>جارٍ تفريغ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Exporting the video</source>
         <translation>جارٍ تصدير الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Exporting the audio</source>
         <translation>جارٍ تصدير الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Exporting the work</source>
         <translation>جارٍ تصدير العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Exporting the score</source>
         <translation>جارٍ تصدير النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Installing the AI engine</source>
         <translation>جارٍ تثبيت محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Installing a program</source>
         <translation>جارٍ تثبيت برنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Downloading instrument sounds</source>
         <translation>جارٍ تنزيل أصوات الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Transcribing {part}</source>
         <translation>جارٍ تفريغ {part}</translation>
     </message>
@@ -1178,6 +1178,31 @@
         <translation>مثبّت macOS</translation>
     </message>
     <message>
+        <location filename="../dialogs/credits.py" line="372"/>
+        <source>Tells a drum kit from percussion, and its style, on the CPU</source>
+        <translation>يميّز طقم الطبول عن الإيقاع وأسلوبه، على المعالج</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="437"/>
+        <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
+        <translation>بنك أصوات General MIDI مضمّن مع المثبِّتات; تدريب مصنّف أصوات الإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="440"/>
+        <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
+        <translation>بنك أصوات النظام، يُستخدم إن لم يكن GeneralUser GS مثبّتًا; تدريب مصنّف أصوات الإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="443"/>
+        <source>Orchestral instruments; training of the percussion sound classifier</source>
+        <translation>آلات الأوركسترا; تدريب مصنّف أصوات الإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="446"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
+        <translation>الهارب والهاربسيكورد والريكوردر والزيلوفون والفيبرافون; تدريب مصنّف أصوات الإيقاع</translation>
+    </message>
+    <message>
         <location filename="../dialogs/credits.py" line="170"/>
         <location filename="../dialogs/credits.py" line="217"/>
         <location filename="../dialogs/credits.py" line="241"/>
@@ -1291,102 +1316,82 @@
         <translation>الآلات داخل «أخرى»</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="372"/>
-        <source>Tells a drum kit from orchestral percussion, on the CPU</source>
-        <translation>يميّز طقم الطبول من إيقاع الأوركسترا، على المعالج</translation>
+        <location filename="../dialogs/credits.py" line="375"/>
+        <source>Names each percussion sound (conga, cowbell, shaker...)</source>
+        <translation>يسمّي كل صوت إيقاع (كونغا، جرس البقر، شيكر...)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="374"/>
+        <location filename="../dialogs/credits.py" line="377"/>
         <source>Lyrics</source>
         <translation>كلمات الأغنية</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="378"/>
+        <location filename="../dialogs/credits.py" line="381"/>
         <source>Voice activity in WhisperX</source>
         <translation>اكتشاف النشاط الصوتي في WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="381"/>
+        <location filename="../dialogs/credits.py" line="384"/>
         <source>Notes of bowed strings</source>
         <translation>نوتات الآلات الوترية بالقوس</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="421"/>
+        <location filename="../dialogs/credits.py" line="434"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>بنك أصوات General MIDI للآلات التي بلا عينات</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="424"/>
-        <source>General MIDI soundfont included with the installers</source>
-        <translation>بنك أصوات General MIDI مضمّن مع المثبِّتات</translation>
+        <location filename="../dialogs/credits.py" line="449"/>
+        <source>Drums and percussion; training of the percussion sound classifier</source>
+        <translation>الطبول والإيقاع; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="426"/>
-        <source>System soundfont, used if GeneralUser GS is not installed</source>
-        <translation>بنك أصوات النظام، يُستخدم إن لم يكن GeneralUser GS مثبّتًا</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="428"/>
-        <source>Orchestral instruments</source>
-        <translation>آلات الأوركسترا</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="430"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone</source>
-        <translation>الهارب والهاربسيكورد والريكوردر والزيلوفون والفيبرافون</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="432"/>
-        <source>Drums and percussion</source>
-        <translation>الطبول والإيقاع</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/credits.py" line="434"/>
+        <location filename="../dialogs/credits.py" line="452"/>
         <source>Saxophones</source>
         <translation>الساكسفونات</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="437"/>
+        <location filename="../dialogs/credits.py" line="455"/>
         <source>Electric basses</source>
         <translation>الباسات الكهربائية</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="439"/>
+        <location filename="../dialogs/credits.py" line="457"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>الغيتارات والماندولين والبوزوكي</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="441"/>
+        <location filename="../dialogs/credits.py" line="459"/>
         <source>Synthesizer</source>
         <translation>السينثيسايزر</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="443"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Double bass</source>
         <translation>الكونترباص</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="449"/>
+        <location filename="../dialogs/credits.py" line="467"/>
         <source>Drawn for Zapada Studio</source>
         <translation>رُسم خصيصًا لـ Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="455"/>
+        <location filename="../dialogs/credits.py" line="473"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>رُجع إليه للتحقق من توزيع الباندونيون</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="475"/>
         <source>Drum note numbers</source>
         <translation>أرقام نوتات الطبول</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="460"/>
+        <location filename="../dialogs/credits.py" line="478"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>كُتب خصيصًا لـ Zapada Studio، ويحتاج إلى مراجعة موسيقي</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="463"/>
+        <location filename="../dialogs/credits.py" line="481"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>شيفرة الخادم. يُبحث عن الكلمات فقط عند الضغط على «بحث عن الكلمات» في LRCLIB؛ وكلمات الأغاني بلا رخصة معلنة وتبقى لأصحابها</translation>
     </message>
@@ -1470,961 +1475,1091 @@
 <context>
     <name>DataNames</name>
     <message>
-        <location filename="../ui/data_names.py" line="24"/>
-        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="25"/>
+        <location filename="../ui/data_names.py" line="115"/>
         <source>Violin</source>
         <translation>كمان</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="25"/>
-        <location filename="../ui/data_names.py" line="114"/>
+        <location filename="../ui/data_names.py" line="26"/>
+        <location filename="../ui/data_names.py" line="116"/>
         <source>Viola</source>
         <translation>فيولا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="26"/>
-        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="27"/>
+        <location filename="../ui/data_names.py" line="117"/>
         <source>Cello</source>
         <translation>تشيلو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="27"/>
-        <location filename="../ui/data_names.py" line="116"/>
+        <location filename="../ui/data_names.py" line="28"/>
+        <location filename="../ui/data_names.py" line="118"/>
         <source>Double bass</source>
         <translation>كونترباص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="28"/>
+        <location filename="../ui/data_names.py" line="29"/>
         <source>Trumpet in B flat</source>
         <translation>ترومبيت بسلّم سي بيمول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="29"/>
+        <location filename="../ui/data_names.py" line="30"/>
         <source>Trumpet in C</source>
         <translation>ترومبيت بسلّم دو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="30"/>
+        <location filename="../ui/data_names.py" line="31"/>
         <source>Flugelhorn</source>
         <translation>فلوغلهورن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="31"/>
+        <location filename="../ui/data_names.py" line="32"/>
         <source>French horn in F</source>
         <translation>هورن فرنسي بسلّم فا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="32"/>
+        <location filename="../ui/data_names.py" line="33"/>
         <source>Tenor trombone</source>
         <translation>ترومبون تينور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="33"/>
+        <location filename="../ui/data_names.py" line="34"/>
         <source>Bass trombone</source>
         <translation>ترومبون باص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="34"/>
+        <location filename="../ui/data_names.py" line="35"/>
         <source>Euphonium</source>
         <translation>يوفونيوم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="35"/>
-        <location filename="../ui/data_names.py" line="146"/>
+        <location filename="../ui/data_names.py" line="36"/>
+        <location filename="../ui/data_names.py" line="148"/>
         <source>Tuba</source>
         <translation>توبا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="36"/>
+        <location filename="../ui/data_names.py" line="37"/>
         <source>Guitar</source>
         <translation>غيتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="38"/>
         <source>7-string guitar</source>
         <translation>غيتار بـ7 أوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="39"/>
         <source>12-string guitar</source>
         <translation>غيتار بـ12 وترًا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="40"/>
         <source>4-string bass</source>
         <translation>باص بـ4 أوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="40"/>
+        <location filename="../ui/data_names.py" line="41"/>
         <source>5-string bass</source>
         <translation>باص بـ5 أوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="41"/>
+        <location filename="../ui/data_names.py" line="42"/>
         <source>6-string bass</source>
         <translation>باص بـ6 أوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="42"/>
+        <location filename="../ui/data_names.py" line="43"/>
         <source>Fretless bass</source>
         <translation>باص بلا حزوز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="43"/>
-        <location filename="../ui/data_names.py" line="123"/>
+        <location filename="../ui/data_names.py" line="44"/>
+        <location filename="../ui/data_names.py" line="125"/>
         <source>Ukulele</source>
         <translation>يوكوليلي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="44"/>
+        <location filename="../ui/data_names.py" line="45"/>
         <source>Baritone ukulele</source>
         <translation>يوكوليلي باريتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="45"/>
-        <location filename="../ui/data_names.py" line="121"/>
+        <location filename="../ui/data_names.py" line="46"/>
+        <location filename="../ui/data_names.py" line="123"/>
         <source>Mandolin</source>
         <translation>ماندولين</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="46"/>
+        <location filename="../ui/data_names.py" line="47"/>
         <source>5-string banjo</source>
         <translation>بانجو بـ5 أوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="47"/>
+        <location filename="../ui/data_names.py" line="48"/>
         <source>Charango</source>
         <translation>تشارانغو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="49"/>
         <source>Venezuelan cuatro</source>
         <translation>كواترو فنزويلي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="49"/>
+        <location filename="../ui/data_names.py" line="50"/>
         <source>Irish bouzouki</source>
         <translation>بوزوكي أيرلندي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="50"/>
+        <location filename="../ui/data_names.py" line="51"/>
         <source>Cavaquinho</source>
         <translation>كافاكينيو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="51"/>
+        <location filename="../ui/data_names.py" line="52"/>
         <source>Staff</source>
         <translation>المدرّج الموسيقي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="52"/>
+        <location filename="../ui/data_names.py" line="53"/>
         <source>Tablature</source>
         <translation>التابلاتشر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="53"/>
+        <location filename="../ui/data_names.py" line="54"/>
         <source>Roll</source>
         <translation>الشريط</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="54"/>
+        <location filename="../ui/data_names.py" line="55"/>
         <source>10-hole diatonic harmonica</source>
         <translation>هارمونيكا دياتونية بـ10 ثقوب</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="55"/>
+        <location filename="../ui/data_names.py" line="56"/>
         <source>12-hole chromatic harmonica</source>
         <translation>هارمونيكا كروماتية بـ12 ثقبًا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="56"/>
+        <location filename="../ui/data_names.py" line="57"/>
         <source>16-hole chromatic harmonica</source>
         <translation>هارمونيكا كروماتية بـ16 ثقبًا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="57"/>
-        <location filename="../ui/data_names.py" line="128"/>
+        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="130"/>
         <source>Piano</source>
         <translation>بيانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="58"/>
-        <location filename="../ui/data_names.py" line="130"/>
+        <location filename="../ui/data_names.py" line="59"/>
+        <location filename="../ui/data_names.py" line="132"/>
         <source>Organ</source>
         <translation>أورغ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="59"/>
-        <location filename="../ui/data_names.py" line="132"/>
+        <location filename="../ui/data_names.py" line="60"/>
+        <location filename="../ui/data_names.py" line="134"/>
         <source>Synthesizer</source>
         <translation>سينثيسايزر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="60"/>
-        <location filename="../ui/data_names.py" line="131"/>
+        <location filename="../ui/data_names.py" line="61"/>
+        <location filename="../ui/data_names.py" line="133"/>
         <source>Harpsichord</source>
         <translation>هاربسيكورد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="61"/>
+        <location filename="../ui/data_names.py" line="62"/>
         <source>Melodica</source>
         <translation>ميلوديكا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="62"/>
+        <location filename="../ui/data_names.py" line="63"/>
         <source>Accordion, piano side</source>
         <translation>أكورديون، جهة البيانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="63"/>
+        <location filename="../ui/data_names.py" line="64"/>
         <source>Accordion, Stradella bass</source>
         <translation>أكورديون، باص ستراديلا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="64"/>
+        <location filename="../ui/data_names.py" line="65"/>
         <source>Button accordion</source>
         <translation>أكورديون بالأزرار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="65"/>
+        <location filename="../ui/data_names.py" line="66"/>
         <source>Bandoneon</source>
         <translation>باندونيون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="66"/>
-        <location filename="../ui/data_names.py" line="125"/>
+        <location filename="../ui/data_names.py" line="67"/>
+        <location filename="../ui/data_names.py" line="127"/>
         <source>Harp</source>
         <translation>هارب</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="67"/>
+        <location filename="../ui/data_names.py" line="68"/>
         <source>Drum kit</source>
         <translation>طقم طبول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="68"/>
-        <location filename="../ui/data_names.py" line="153"/>
+        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="155"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Congas</source>
         <translation>كونغا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="69"/>
+        <location filename="../ui/data_names.py" line="71"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Bongos</source>
         <translation>بونغو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Timbales</source>
         <translation>تيمبالي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="71"/>
+        <location filename="../ui/data_names.py" line="73"/>
         <source>Peruvian cajon</source>
         <translation>كاخون بيروفي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="74"/>
         <source>Bombo legüero</source>
         <translation>بومبو ليغويرو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="73"/>
+        <location filename="../ui/data_names.py" line="75"/>
         <source>Guiro, maracas, claves and cowbell</source>
         <translation>غيرو ومارياكاس وكلافيس وجرس البقرة</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="74"/>
-        <location filename="../ui/data_names.py" line="156"/>
+        <location filename="../ui/data_names.py" line="76"/>
+        <location filename="../ui/data_names.py" line="158"/>
         <source>Orchestral timpani</source>
         <translation>تيمباني أوركسترالي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="75"/>
+        <location filename="../ui/data_names.py" line="77"/>
         <source>Xylophone</source>
         <translation>زيلوفون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="76"/>
-        <location filename="../ui/data_names.py" line="159"/>
+        <location filename="../ui/data_names.py" line="78"/>
+        <location filename="../ui/data_names.py" line="161"/>
         <source>Marimba</source>
         <translation>ماريمبا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="77"/>
+        <location filename="../ui/data_names.py" line="79"/>
         <source>Vibraphone</source>
         <translation>فيبرافون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="78"/>
-        <location filename="../ui/data_names.py" line="158"/>
+        <location filename="../ui/data_names.py" line="80"/>
+        <location filename="../ui/data_names.py" line="160"/>
         <source>Glockenspiel</source>
         <translation>غلوكنشبيل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="81"/>
         <source>Soprano</source>
         <translation>سوبرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="80"/>
+        <location filename="../ui/data_names.py" line="82"/>
         <source>Mezzo-soprano</source>
         <translation>ميزو سوبرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="83"/>
         <source>Contralto</source>
         <translation>كونترالتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="84"/>
         <source>Tenor</source>
         <translation>تينور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="83"/>
+        <location filename="../ui/data_names.py" line="85"/>
         <source>Baritone</source>
         <translation>باريتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="86"/>
         <source>Bass voice</source>
         <translation>صوت باص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="85"/>
+        <location filename="../ui/data_names.py" line="87"/>
         <source>Choir</source>
         <translation>جوقة</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="86"/>
-        <location filename="../ui/data_names.py" line="137"/>
+        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="139"/>
         <source>Flute</source>
         <translation>فلوت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="87"/>
+        <location filename="../ui/data_names.py" line="89"/>
         <source>Piccolo</source>
         <translation>بيكولو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="90"/>
         <source>Soprano recorder</source>
         <translation>ريكوردر سوبرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="89"/>
+        <location filename="../ui/data_names.py" line="91"/>
         <source>Sopranino recorder</source>
         <translation>ريكوردر سوبرانينو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="92"/>
         <source>Alto recorder</source>
         <translation>ريكوردر ألتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="91"/>
+        <location filename="../ui/data_names.py" line="93"/>
         <source>Tenor recorder</source>
         <translation>ريكوردر تينور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="94"/>
         <source>Alto flute</source>
         <translation>فلوت ألتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="93"/>
+        <location filename="../ui/data_names.py" line="95"/>
         <source>Bass flute</source>
         <translation>فلوت باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="94"/>
+        <location filename="../ui/data_names.py" line="96"/>
         <source>Quena</source>
         <translation>كينا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="95"/>
+        <location filename="../ui/data_names.py" line="97"/>
         <source>Clarinet in B flat</source>
         <translation>كلارينيت بسلّم سي بيمول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="96"/>
+        <location filename="../ui/data_names.py" line="98"/>
         <source>Clarinet in A</source>
         <translation>كلارينيت لا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="97"/>
+        <location filename="../ui/data_names.py" line="99"/>
         <source>Clarinet in E flat</source>
         <translation>كلارينيت مي بيمول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="98"/>
+        <location filename="../ui/data_names.py" line="100"/>
         <source>Bass clarinet</source>
         <translation>كلارينيت باص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="99"/>
-        <location filename="../ui/data_names.py" line="139"/>
+        <location filename="../ui/data_names.py" line="101"/>
+        <location filename="../ui/data_names.py" line="141"/>
         <source>Oboe</source>
         <translation>أوبوا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="102"/>
         <source>English horn</source>
         <translation>إنجليش هورن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="101"/>
-        <location filename="../ui/data_names.py" line="140"/>
+        <location filename="../ui/data_names.py" line="103"/>
+        <location filename="../ui/data_names.py" line="142"/>
         <source>Bassoon</source>
         <translation>باسون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="102"/>
+        <location filename="../ui/data_names.py" line="104"/>
         <source>Contrabassoon</source>
         <translation>كونترابسون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="103"/>
+        <location filename="../ui/data_names.py" line="105"/>
         <source>Soprano saxophone</source>
         <translation>ساكسفون سوبرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="104"/>
+        <location filename="../ui/data_names.py" line="106"/>
         <source>Alto saxophone</source>
         <translation>ساكسفون ألتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="105"/>
+        <location filename="../ui/data_names.py" line="107"/>
         <source>Tenor saxophone</source>
         <translation>ساكسفون تينور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="106"/>
+        <location filename="../ui/data_names.py" line="108"/>
         <source>Baritone saxophone</source>
         <translation>ساكسفون باريتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="111"/>
+        <location filename="../ui/data_names.py" line="113"/>
         <source>Strings</source>
         <translation>الأوتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="112"/>
+        <location filename="../ui/data_names.py" line="114"/>
         <source>Bowed strings</source>
         <translation>الأوتار بالقوس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="117"/>
+        <location filename="../ui/data_names.py" line="119"/>
         <source>Guitars</source>
         <translation>الغيتارات</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="118"/>
+        <location filename="../ui/data_names.py" line="120"/>
         <source>Acoustic guitar</source>
         <translation>غيتار أكوستيك</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="119"/>
+        <location filename="../ui/data_names.py" line="121"/>
         <source>Electric guitar</source>
         <translation>غيتار كهربائي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="120"/>
+        <location filename="../ui/data_names.py" line="122"/>
         <source>Dobro</source>
         <translation>دوبرو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="122"/>
+        <location filename="../ui/data_names.py" line="124"/>
         <source>Banjo</source>
         <translation>بانجو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="124"/>
+        <location filename="../ui/data_names.py" line="126"/>
         <source>Sitar</source>
         <translation>سيتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="126"/>
+        <location filename="../ui/data_names.py" line="128"/>
         <source>Bass</source>
         <translation>باص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="127"/>
+        <location filename="../ui/data_names.py" line="129"/>
         <source>Keyboards</source>
         <translation>الكيبورد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="129"/>
+        <location filename="../ui/data_names.py" line="131"/>
         <source>Digital piano</source>
         <translation>بيانو رقمي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="133"/>
+        <location filename="../ui/data_names.py" line="135"/>
         <source>Accordion or bandoneon</source>
         <translation>أكورديون أو باندونيون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="134"/>
+        <location filename="../ui/data_names.py" line="136"/>
         <source>Harmonica</source>
         <translation>هارمونيكا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="135"/>
+        <location filename="../ui/data_names.py" line="137"/>
         <source>Winds</source>
         <translation>الآلات النفخية</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="136"/>
+        <location filename="../ui/data_names.py" line="138"/>
         <source>Woodwinds</source>
         <translation>النفخ الخشبي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="138"/>
+        <location filename="../ui/data_names.py" line="140"/>
         <source>Clarinet</source>
         <translation>كلارينيت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="141"/>
+        <location filename="../ui/data_names.py" line="143"/>
         <source>Saxophone</source>
         <translation>ساكسفون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="142"/>
+        <location filename="../ui/data_names.py" line="144"/>
         <source>Brass</source>
         <translation>النفخ النحاسي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="143"/>
+        <location filename="../ui/data_names.py" line="145"/>
         <source>Trumpet</source>
         <translation>ترومبيت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="144"/>
+        <location filename="../ui/data_names.py" line="146"/>
         <source>Trombone</source>
         <translation>ترومبون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="145"/>
+        <location filename="../ui/data_names.py" line="147"/>
         <source>French horn</source>
         <translation>هورن فرنسي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="147"/>
+        <location filename="../ui/data_names.py" line="149"/>
         <source>Drums</source>
         <translation>الطبول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="148"/>
+        <location filename="../ui/data_names.py" line="150"/>
         <source>Kick</source>
         <translation>الكيك</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="149"/>
+        <location filename="../ui/data_names.py" line="151"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Snare</source>
         <translation>السنير</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="150"/>
+        <location filename="../ui/data_names.py" line="152"/>
+        <location filename="../ui/data_names.py" line="217"/>
         <source>Hi-hat</source>
         <translation>الهاي هات</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="151"/>
+        <location filename="../ui/data_names.py" line="153"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Toms</source>
         <translation>التومز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="152"/>
+        <location filename="../ui/data_names.py" line="210"/>
+        <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
+        <translation>هل مسار الطبول طقم طبول أم إيقاع (كونغا، شيكر، تيمباني، طبول يدوية)؟ يُقسَّم طقم الطبول إلى قطعه؛ ويبقى الإيقاع كاملًا، ولكل صوت صفّه الخاص.</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="215"/>
+        <source>Crash cymbal</source>
+        <translation>صنج الكراش</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="216"/>
+        <source>Ride</source>
+        <translation>رايد</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="221"/>
+        <source>Shaker</source>
+        <translation>شيكر</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="222"/>
+        <source>Cabasa</source>
+        <translation>كاباسا</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="223"/>
+        <source>Guiro</source>
+        <translation>غويرو</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="224"/>
+        <source>Claves</source>
+        <translation>كلافيس</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="225"/>
+        <source>Wood block</source>
+        <translation>قالب خشبي</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="226"/>
+        <source>Cowbell</source>
+        <translation>جرس البقر</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="227"/>
+        <source>Agogo</source>
+        <translation>أغوغو</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="228"/>
+        <source>Mallets</source>
+        <translation>آلات المطارق</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="229"/>
+        <source>Steelpan</source>
+        <translation>ستيل بان</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="230"/>
+        <source>Clap</source>
+        <translation>تصفيق</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="231"/>
+        <source>Rim</source>
+        <translation>حافة</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="236"/>
+        <source>Hand drum</source>
+        <translation>طبل يدوي</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="237"/>
+        <source>Cajon</source>
+        <translation>كاخون</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="239"/>
+        <source>Timpani</source>
+        <translation>تيمباني</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="240"/>
+        <source>Gong</source>
+        <translation>غونغ</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="241"/>
+        <source>Bass drum</source>
+        <translation>طبل جهير</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="243"/>
+        <source>Claves or wood block</source>
+        <translation>كلافيس أو قالب خشبي</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="244"/>
+        <source>Cowbell or agogo</source>
+        <translation>جرس البقر أو أغوغو</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="245"/>
+        <source>Hand drums</source>
+        <translation>طبول يدوية</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="246"/>
+        <source>Bass drum or low tom</source>
+        <translation>طبل جهير أو توم منخفض</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="248"/>
+        <source>Percussion {number}</source>
+        <translation>إيقاع {number}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="69"/>
+        <location filename="../ui/data_names.py" line="154"/>
         <source>Percussion</source>
         <translation>الإيقاع</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="154"/>
+        <location filename="../ui/data_names.py" line="156"/>
+        <location filename="../ui/data_names.py" line="220"/>
         <source>Tambourine</source>
         <translation>الدف</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="155"/>
+        <location filename="../ui/data_names.py" line="157"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>Triangle</source>
         <translation>المثلث</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="157"/>
+        <location filename="../ui/data_names.py" line="159"/>
+        <location filename="../ui/data_names.py" line="219"/>
         <source>Bells</source>
         <translation>الأجراس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="160"/>
+        <location filename="../ui/data_names.py" line="162"/>
         <source>Wind chimes</source>
         <translation>أجراس الرياح</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="161"/>
+        <location filename="../ui/data_names.py" line="163"/>
         <source>Vocals</source>
         <translation>الغناء</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="162"/>
+        <location filename="../ui/data_names.py" line="164"/>
         <source>Lead vocal</source>
         <translation>الغناء الرئيسي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="163"/>
+        <location filename="../ui/data_names.py" line="165"/>
         <source>Backing vocals</source>
         <translation>الغناء الخلفي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="168"/>
+        <location filename="../ui/data_names.py" line="170"/>
         <source>Standard</source>
         <translation>قياسي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="169"/>
+        <location filename="../ui/data_names.py" line="171"/>
         <source>Drop D</source>
         <translation>Drop D</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="170"/>
+        <location filename="../ui/data_names.py" line="172"/>
         <source>Linear</source>
         <translation>خطي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="171"/>
+        <location filename="../ui/data_names.py" line="173"/>
         <source>Fifths</source>
         <translation>بالخامسات</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="172"/>
+        <location filename="../ui/data_names.py" line="174"/>
         <source>Re-entrant</source>
         <translation>بالرجوع</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="177"/>
+        <location filename="../ui/data_names.py" line="179"/>
         <source>Accordion or bandoneon (doubtful)</source>
         <translation>أكورديون أو باندونيون (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="178"/>
+        <location filename="../ui/data_names.py" line="180"/>
         <source>Bass or double bass (doubtful)</source>
         <translation>باص أو كونترباص (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="179"/>
+        <location filename="../ui/data_names.py" line="181"/>
         <source>Harpsichord (doubtful)</source>
         <translation>هاربسيكورد (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="180"/>
+        <location filename="../ui/data_names.py" line="182"/>
         <source>Viola or violin (doubtful)</source>
         <translation>فيولا أو كمان (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="181"/>
+        <location filename="../ui/data_names.py" line="183"/>
         <source>Oboe or English horn (doubtful)</source>
         <translation>أوبوا أو إنجليش هورن (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="182"/>
+        <location filename="../ui/data_names.py" line="184"/>
         <source>Harmonica or melodica (doubtful)</source>
         <translation>هارمونيكا أو ميلوديكا (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="185"/>
+        <location filename="../ui/data_names.py" line="187"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
         <translation>هل هو باندونيون أم أكورديون أم كونسرتينا؟ صوتها متشابه مع أصوات الباندونيون.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="187"/>
+        <location filename="../ui/data_names.py" line="189"/>
         <source>Is it an electric bass or a double bass?</source>
         <translation>هل هو باص كهربائي أم كونترباص؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="188"/>
+        <location filename="../ui/data_names.py" line="190"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
         <translation>هل هو هاربسيكورد أم آلة لوحة مفاتيح ذات صوت منقور (بيانو أو غيتار أو هارب)؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="190"/>
+        <location filename="../ui/data_names.py" line="192"/>
         <source>Is it a viola or a violin playing low?</source>
         <translation>هل هي فيولا أم كمان يعزف في الطبقة المنخفضة؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="191"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Is it an oboe or an English horn?</source>
         <translation>هل هو أوبوا أم إنجليش هورن؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="194"/>
         <source>Is it a harmonica or a melodica?</source>
         <translation>هل هي هارمونيكا أم ميلوديكا؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="195"/>
+        <location filename="../ui/data_names.py" line="197"/>
         <source>{name} (doubtful)</source>
         <translation>{name} (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="198"/>
+        <location filename="../ui/data_names.py" line="200"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>لا يستطيع النموذج تمييز {name} من الآلات الأخرى. أيّ آلة هي؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="200"/>
+        <location filename="../ui/data_names.py" line="202"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>اكتُشف الصوت نفسه بواسطة رؤوس من عائلات أخرى: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="204"/>
+        <location filename="../ui/data_names.py" line="206"/>
         <source>Concertina</source>
         <translation>كونسرتينا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="207"/>
+        <location filename="../ui/data_names.py" line="209"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>طقم طبول أو إيقاع (غير مؤكد)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="208"/>
-        <source>Is the drums track a drum kit or orchestral percussion (timpani, bass drum, cymbals)? A drum kit is split into its pieces; percussion stays whole.</source>
-        <translation>هل مسار الطبول طقم طبول أم إيقاع أوركسترالي (تيمباني وطبل كبير وصنوج)؟ يُقسَّم طقم الطبول إلى قطعه؛ أما الإيقاع فيبقى كاملًا.</translation>
+        <location filename="../ui/data_names.py" line="242"/>
+        <source>Shakers or tambourine</source>
+        <translation>شيكرات أو دف</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="314"/>
         <source>Separated piano</source>
         <translation>بيانو مفصول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="315"/>
         <source>Score (notation)</source>
         <translation>نوتة موسيقية (تدوين)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="316"/>
         <source>Score (OMR)</source>
         <translation>نوتة موسيقية (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="271"/>
+        <location filename="../ui/data_names.py" line="317"/>
         <source>MIDI file</source>
         <translation>ملف MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="348"/>
+        <location filename="../ui/data_names.py" line="394"/>
         <source>E with the right little finger</source>
         <translation>E بالخنصر الأيمن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="395"/>
         <source>F with the left little finger</source>
         <translation>F بالخنصر الأيسر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="396"/>
         <source>Forked Eb</source>
         <translation>Eb متشعّب</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="351"/>
+        <location filename="../ui/data_names.py" line="397"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb الحلق مع المفاتيح الجانبية</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="398"/>
         <source>Bb one and one</source>
         <translation>Bb واحد وواحد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="399"/>
         <source>Lever Bb</source>
         <translation>Bb بالرافعة</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="354"/>
+        <location filename="../ui/data_names.py" line="400"/>
         <source>Left Eb</source>
         <translation>Eb الأيسر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="401"/>
         <source>Forked F</source>
         <translation>F متشعّب</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="356"/>
+        <location filename="../ui/data_names.py" line="402"/>
         <source>Left F</source>
         <translation>F الأيسر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="357"/>
+        <location filename="../ui/data_names.py" line="403"/>
         <source>Side Bb</source>
         <translation>Bb الجانبي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="358"/>
+        <location filename="../ui/data_names.py" line="404"/>
         <source>Side C</source>
         <translation>C الجانبي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="359"/>
+        <location filename="../ui/data_names.py" line="405"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>يُعزف مفتاح Eb المنخفض بالإبهام الأيمن أو بالخنصر، حسب الطراز.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="361"/>
+        <location filename="../ui/data_names.py" line="407"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>تعتمد المفاتيح المنخفضة للإبهام الأيسر التي تُضغط معًا على آلة الباصون.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="362"/>
+        <location filename="../ui/data_names.py" line="408"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>لم يتأكد بعد أيّ إصبع يضغط مفتاح C#.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="363"/>
+        <location filename="../ui/data_names.py" line="409"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>لم يتأكد بعد أيّ إصبع يضغط مفتاح Eb.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="364"/>
+        <location filename="../ui/data_names.py" line="410"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>لم يتأكد بعد المفتاح والأصابع.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="365"/>
+        <location filename="../ui/data_names.py" line="411"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>اليد اليسرى مفتوحة واليمنى مغلقة، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="366"/>
+        <location filename="../ui/data_names.py" line="412"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>يُضغط مفتاح A العالي عند الهجمة؛ لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="367"/>
+        <location filename="../ui/data_names.py" line="413"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>لم يتأكد بعد إن كان يُضاف مفتاح عند الهجمة.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="368"/>
+        <location filename="../ui/data_names.py" line="414"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>لم يتأكد بعد المفتاح عند الهجمة.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="369"/>
+        <location filename="../ui/data_names.py" line="415"/>
         <source>Still to be confirmed.</source>
         <translation>لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="370"/>
+        <location filename="../ui/data_names.py" line="416"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>ليس لكل كلارينيت بنظام بوم مفتاح F/C للخنصر الأيسر.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="371"/>
+        <location filename="../ui/data_names.py" line="417"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>متشعّب بالوسطى اليمنى؛ تعطي بعض الجداول مفتاحًا جانبيًا.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="372"/>
+        <location filename="../ui/data_names.py" line="418"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>يختلف موضع مفتاح C#/G# حسب الطراز.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="373"/>
+        <location filename="../ui/data_names.py" line="419"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>تعتمد المفاتيح الجانبية المضافة على المدرسة.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="374"/>
+        <location filename="../ui/data_names.py" line="420"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>تعطي بعض الجداول تركيبة أخرى لليد اليسرى.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="375"/>
+        <location filename="../ui/data_names.py" line="421"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>يذهب الخنصر إلى C المنخفض أو إلى C# حسب الفلوت.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="376"/>
+        <location filename="../ui/data_names.py" line="422"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>تصبيع أعلى المدى، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="377"/>
+        <location filename="../ui/data_names.py" line="423"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F متشعّب: مع مفتاح رنين F لا حاجة إلى Eb الأيمن.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="378"/>
+        <location filename="../ui/data_names.py" line="424"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F الأيسر: لم يتأكد بعد أيّ أصابع اليد اليمنى تنزل.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="379"/>
+        <location filename="../ui/data_names.py" line="425"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>لم يتأكد بعد إن كان بالبنصر الأيمن أو بالوسطى اليمنى.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="427"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>لبعض آلات الأوبوا مفتاح Bb خاص؛ لم يتأكد بعد التصبيع المعتاد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="428"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>لم يتأكد بعد أيّ أصابع اليد اليسرى تنزل.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="429"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>لم يتأكد بعد؛ تضيف آلات أوبوا عديدة مفاتيح رنين.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="384"/>
+        <location filename="../ui/data_names.py" line="430"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 في البيكولو: من دون قدم C يبقى الخنصر على Eb؛ تختلف التصبيعات العالية بين الطرازات.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="386"/>
+        <location filename="../ui/data_names.py" line="432"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>يُعزف أيضًا متشعّبًا (الإبهام والوسطى والبنصر الأيسر).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="387"/>
+        <location filename="../ui/data_names.py" line="433"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>يستخدم كثير من عازفي الكينا تصبيع G4 وينفخون بقوة أكبر.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="388"/>
+        <location filename="../ui/data_names.py" line="434"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>السجل العالي (التوافقي الرابع لـ G4)، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="389"/>
+        <location filename="../ui/data_names.py" line="435"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>السجل العالي (التوافقي الرابع لـ G#4)، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="390"/>
+        <location filename="../ui/data_names.py" line="436"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>السجل العالي (التوافقي الرابع لـ A4)، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="391"/>
+        <location filename="../ui/data_names.py" line="437"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>تضيف بعض الجداول السبابة والوسطى اليمنى لضبط الطبقة.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="392"/>
+        <location filename="../ui/data_names.py" line="438"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>لم يتأكد بعد إن كان يُضاف الخنصر الأيمن.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="393"/>
+        <location filename="../ui/data_names.py" line="439"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>تصبيع متشعّب عالٍ، لم يتأكد بعد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="394"/>
+        <location filename="../ui/data_names.py" line="440"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>تحتاج بعض الطرازات أيضًا إلى E الجانبي؛ وكثير من السوبرانو بلا مفتاح F# العالي.</translation>
     </message>
@@ -2465,75 +2600,75 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="66"/>
-        <location filename="../viewers/song_viewer_options.py" line="75"/>
+        <location filename="../viewers/song_viewer_options.py" line="67"/>
+        <location filename="../viewers/song_viewer_options.py" line="76"/>
         <source>Lanes</source>
         <translation>المسارات</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
         <source>One lane per piece of the kit</source>
         <translation>مسار لكل قطعة من الطقم</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="69"/>
         <source>Staff</source>
         <translation>المدرّج</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="69"/>
+        <location filename="../viewers/song_viewer_options.py" line="70"/>
         <source>The hits on a drum staff</source>
         <translation>الضربات على مدرّج الطبول</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>Lanes or Staff</source>
         <translation>المسارات أو المدرّج</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="73"/>
+        <location filename="../viewers/song_viewer_options.py" line="74"/>
         <source>Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a drum staff, to read them as sheet music.</source>
         <translation>المسارات ترسم صفًا لكل قطعة من الطقم، وهي سهلة المتابعة. المدرّج يكتب الضربات على مدرّج الطبول لتقرأها كنوتة.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="76"/>
-        <location filename="../viewers/song_viewer_options.py" line="80"/>
+        <location filename="../viewers/song_viewer_options.py" line="77"/>
+        <location filename="../viewers/song_viewer_options.py" line="81"/>
         <source>Kit</source>
         <translation>الطقم</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="77"/>
+        <location filename="../viewers/song_viewer_options.py" line="78"/>
         <source>Show the drum kit lighting up with each hit</source>
         <translation>أظهر طقم الطبول وهو يضيء مع كل ضربة</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="81"/>
+        <location filename="../viewers/song_viewer_options.py" line="82"/>
         <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
         <translation>يعرض طقم طبول يضيء مع كل ضربة. استخدمه لتتعلم أي قطعة تضرب.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <source>On</source>
         <translation>مفعّل</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="92"/>
-        <location filename="../viewers/song_viewer_options.py" line="96"/>
+        <location filename="../viewers/song_viewer_options.py" line="93"/>
+        <location filename="../viewers/song_viewer_options.py" line="97"/>
         <source>Pieces</source>
         <translation>القطع</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="93"/>
+        <location filename="../viewers/song_viewer_options.py" line="94"/>
         <source>Choose which pieces to show</source>
         <translation>اختر القطع التي تريد إظهارها</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="97"/>
+        <location filename="../viewers/song_viewer_options.py" line="98"/>
         <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
         <translation>يختار أي قطع الطقم تُرسم. أخفِ ما لا تحتاجه لتقرأ نمطًا أبسط.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="99"/>
+        <location filename="../viewers/song_viewer_options.py" line="100"/>
         <source>All pieces</source>
         <translation>كل القطع</translation>
     </message>
@@ -2609,12 +2744,12 @@
 <context>
     <name>EmptyPartNotice</name>
     <message>
-        <location filename="../work/stage_bars.py" line="119"/>
+        <location filename="../work/stage_bars.py" line="121"/>
         <source>Transcribe</source>
         <translation>تفريغ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="120"/>
+        <location filename="../work/stage_bars.py" line="122"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>فرّغ هذا الجزء (يعمل في لوحة المهام)</translation>
     </message>
@@ -4903,22 +5038,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Download</source>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Read the file</source>
         <translation>قراءة الملف</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Read the score</source>
         <translation>قراءة النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Prepare the video</source>
         <translation>جارٍ تجهيز الفيديو</translation>
     </message>
@@ -5138,123 +5273,138 @@
         <translation>لم يكتب البرنامج شيئًا بعد</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="667"/>
+        <location filename="../tasks/jobs.py" line="677"/>
         <source>Transcribe the part: {part}</source>
         <translation>تفريغ الجزء: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="323"/>
+        <location filename="../tasks/step_labels.py" line="326"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (المرور {pass_number} من {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="346"/>
+        <location filename="../tasks/step_labels.py" line="349"/>
         <source>Lyrics alignment ({language})</source>
         <translation>محاذاة الكلمات ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="370"/>
+        <location filename="../tasks/step_labels.py" line="373"/>
         <source>drum hits</source>
         <translation>ضربات الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="375"/>
+        <source>percussion hits</source>
+        <translation>ضربات الإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>Downloading {amount}</source>
         <translation>جارٍ تنزيل {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="415"/>
+        <location filename="../tasks/step_labels.py" line="420"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>جارٍ تنزيل {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="440"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Frame {done} of {total}</source>
         <translation>الإطار {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="440"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Frame {done}</source>
         <translation>الإطار {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="441"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Segment {done} of {total}</source>
         <translation>المقطع {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Segment {done}</source>
         <translation>المقطع {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="448"/>
         <source>Block {done} of {total}</source>
         <translation>الكتلة {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="448"/>
         <source>Block {done}</source>
         <translation>الكتلة {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="449"/>
         <source>Tile {done} of {total}</source>
         <translation>المربع {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="444"/>
+        <location filename="../tasks/step_labels.py" line="449"/>
         <source>Tile {done}</source>
         <translation>المربع {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>Sheet {done} of {total}</source>
         <translation>الورقة {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>Sheet {done}</source>
         <translation>الورقة {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Track {done} of {total}</source>
         <translation>المسار {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Track {done}</source>
         <translation>المسار {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="452"/>
+        <source>Sound {done} of {total}</source>
+        <translation>الصوت {done} من {total}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="452"/>
+        <source>Sound {done}</source>
+        <translation>الصوت {done}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="457"/>
         <source>{rate} fps</source>
         <translation>{rate} إطارًا في الثانية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="458"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>on GPU</source>
         <translation>على وحدة الرسوميات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="460"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>on CPU (slower)</source>
         <translation>على المعالج (أبطأ)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="474"/>
         <source>almost done</source>
         <translation>اقترب من الانتهاء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="475"/>
         <source>{time} left</source>
         <translation>بقي {time}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
-        <location filename="../tasks/step_labels.py" line="350"/>
+        <location filename="../tasks/step_labels.py" line="353"/>
         <source>Instrument sounds</source>
         <translation>أصوات الآلات</translation>
     </message>
@@ -5300,12 +5450,12 @@
 <context>
     <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="293"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
         <source>Karaoke settings</source>
         <translation>إعدادات الكاريوكي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <location filename="../viewers/song_viewer_options.py" line="295"/>
         <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
         <translation>يغيّر ألوان الكلمات وحجمها. استخدمه إذا كان الكاريوكي صعب القراءة.</translation>
     </message>
@@ -5313,62 +5463,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <location filename="../viewers/song_viewer_options.py" line="304"/>
         <source>Sung part of the line</source>
         <translation>الجزء المغنّى من السطر</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <location filename="../viewers/song_viewer_options.py" line="305"/>
         <source>Not sung yet</source>
         <translation>لم يُغنَّ بعد</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <location filename="../viewers/song_viewer_options.py" line="306"/>
         <source>Lines already sung</source>
         <translation>الأسطر التي غُنّيت</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <location filename="../viewers/song_viewer_options.py" line="307"/>
         <source>Next lines</source>
         <translation>الأسطر التالية</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <location filename="../viewers/song_viewer_options.py" line="308"/>
         <source>Background</source>
         <translation>الخلفية</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <location filename="../viewers/song_viewer_options.py" line="356"/>
         <source>Karaoke settings</source>
         <translation>إعدادات الكاريوكي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="361"/>
         <source>Lines before the current one</source>
         <translation>الأسطر قبل السطر الحالي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="362"/>
         <source>Lines after the current one</source>
         <translation>الأسطر بعد السطر الحالي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="363"/>
         <source>Size of the current line</source>
         <translation>حجم السطر الحالي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="363"/>
+        <location filename="../viewers/song_viewer_options.py" line="364"/>
         <source>Size of the other lines</source>
         <translation>حجم الأسطر الأخرى</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="391"/>
+        <location filename="../viewers/song_viewer_options.py" line="392"/>
         <source>Reset</source>
         <translation>إعادة الضبط</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="392"/>
+        <location filename="../viewers/song_viewer_options.py" line="393"/>
         <source>Back to the factory values</source>
         <translation>العودة إلى قيم المصنع</translation>
     </message>
@@ -7982,34 +8132,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
-        <location filename="../work/stage_bars.py" line="693"/>
+        <location filename="../work/stage_bars.py" line="674"/>
+        <location filename="../work/stage_bars.py" line="695"/>
         <source>Keyboard</source>
         <translation>لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="673"/>
-        <location filename="../work/stage_bars.py" line="693"/>
+        <location filename="../work/stage_bars.py" line="675"/>
+        <location filename="../work/stage_bars.py" line="695"/>
         <source>Note roll</source>
         <translation>شريط النوتات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="685"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>يُظهر لوحة مفاتيح البيانو أو يخفيها. استخدمه لترى أي المفاتيح تُعزف.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="684"/>
+        <location filename="../work/stage_bars.py" line="686"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>يُظهر النوتات مع شريط خياراتها أو يخفيها. استخدمه لمتابعة النوتات وهي قادمة.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="688"/>
+        <location filename="../work/stage_bars.py" line="690"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>لوحة المفاتيح هي الجزء الوحيد المتبقي، لذا تبقى مفعّلة. أظهر النوتات لتتمكن من إخفائها.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="690"/>
+        <location filename="../work/stage_bars.py" line="692"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>النوتات هي الجزء الوحيد المتبقي، لذا تبقى مفعّلة. أظهر لوحة المفاتيح لتتمكن من إخفائها.</translation>
     </message>
@@ -8155,27 +8305,27 @@
         <translation>نُسخت النتائج السابقة إلى {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Complete missing steps</source>
         <translation>إكمال الخطوات الناقصة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Reprocess steps</source>
         <translation>إعادة معالجة الخطوات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="245"/>
         <source>Import work</source>
         <translation>استيراد العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="246"/>
         <source>Separate instruments</source>
         <translation>فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="244"/>
+        <location filename="../tasks/step_labels.py" line="247"/>
         <source>Generate score</source>
         <translation>إنشاء النوتة الموسيقية</translation>
     </message>
@@ -9165,234 +9315,234 @@
 <context>
     <name>RollToolbar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="210"/>
-        <location filename="../work/stage_bars.py" line="332"/>
+        <location filename="../work/stage_bars.py" line="212"/>
+        <location filename="../work/stage_bars.py" line="334"/>
         <source>Compare</source>
         <translation>مقارنة</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="213"/>
-        <location filename="../work/stage_bars.py" line="285"/>
-        <location filename="../work/stage_bars.py" line="337"/>
+        <location filename="../work/stage_bars.py" line="215"/>
+        <location filename="../work/stage_bars.py" line="287"/>
+        <location filename="../work/stage_bars.py" line="339"/>
         <source>Notes</source>
         <translation>النوتات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="216"/>
-        <location filename="../work/stage_bars.py" line="340"/>
+        <location filename="../work/stage_bars.py" line="218"/>
+        <location filename="../work/stage_bars.py" line="342"/>
         <source>Fingers</source>
         <translation>الأصابع</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="218"/>
-        <location filename="../work/stage_bars.py" line="344"/>
+        <location filename="../work/stage_bars.py" line="220"/>
+        <location filename="../work/stage_bars.py" line="346"/>
         <source>Spectrogram</source>
         <translation>المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="224"/>
-        <location filename="../work/stage_bars.py" line="347"/>
+        <location filename="../work/stage_bars.py" line="226"/>
+        <location filename="../work/stage_bars.py" line="349"/>
         <source>Spectrogram opacity</source>
         <translation>شفافية المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="230"/>
+        <location filename="../work/stage_bars.py" line="232"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>الصوت الذي يعرضه المخطط الطيفي: المزيج أو مسار مفصول واحد (يُحسب عند اختياره أول مرة)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="235"/>
+        <location filename="../work/stage_bars.py" line="237"/>
         <source>Scroll</source>
         <translation>تمرير</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="236"/>
+        <location filename="../work/stage_bars.py" line="238"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>النوتات تتحرك جانبيًا فوق لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="237"/>
+        <location filename="../work/stage_bars.py" line="239"/>
         <source>Falling</source>
         <translation>ساقط</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="238"/>
+        <location filename="../work/stage_bars.py" line="240"/>
         <source>Notes fall onto the keyboard</source>
         <translation>النوتات تسقط على لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="240"/>
-        <location filename="../work/stage_bars.py" line="360"/>
+        <location filename="../work/stage_bars.py" line="242"/>
+        <location filename="../work/stage_bars.py" line="362"/>
         <source>Lookahead</source>
         <translation>النظر إلى الأمام</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="245"/>
+        <location filename="../work/stage_bars.py" line="247"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>ثوانٍ من النوتات القادمة  (Ctrl+العجلة على النوتات)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="249"/>
-        <location filename="../work/stage_bars.py" line="355"/>
+        <location filename="../work/stage_bars.py" line="251"/>
+        <location filename="../work/stage_bars.py" line="357"/>
         <source>Score</source>
         <translation>النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="250"/>
+        <location filename="../work/stage_bars.py" line="252"/>
         <source>View or export the score of this work</source>
         <translation>اعرض النوتة الموسيقية لهذا العمل أو صدّرها</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="254"/>
+        <location filename="../work/stage_bars.py" line="256"/>
         <source>View score</source>
         <translation>عرض النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="260"/>
+        <location filename="../work/stage_bars.py" line="262"/>
         <source>Export {format}...</source>
         <translation>تصدير {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="268"/>
+        <location filename="../work/stage_bars.py" line="270"/>
         <source>Statistics bar</source>
         <translation>شريط الإحصاءات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="269"/>
+        <location filename="../work/stage_bars.py" line="271"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>النوتات واليدان والمدى والمدة تحت النوتات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="273"/>
-        <location filename="../work/stage_bars.py" line="369"/>
+        <location filename="../work/stage_bars.py" line="275"/>
+        <location filename="../work/stage_bars.py" line="371"/>
         <source>Notes options</source>
         <translation>خيارات النوتات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="278"/>
+        <location filename="../work/stage_bars.py" line="280"/>
         <source>More options of the notes</source>
         <translation>مزيد من خيارات النغمات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="311"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>shown</source>
         <translation>ظاهر</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="313"/>
+        <location filename="../work/stage_bars.py" line="315"/>
         <source>hidden</source>
         <translation>مخفي</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
+        <location filename="../work/stage_bars.py" line="318"/>
         <source>Statistics bar shown</source>
         <translation>شريط الإحصاءات ظاهر</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="329"/>
+        <location filename="../work/stage_bars.py" line="331"/>
         <source>Notes source</source>
         <translation>مصدر النوتات</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="330"/>
+        <location filename="../work/stage_bars.py" line="332"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>من أي تفريغ تأتي النوتات. غيّره إذا بدت نوتات مصدر ما خاطئة، أو لتسمع وترى نسخة أخرى.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="333"/>
+        <location filename="../work/stage_bars.py" line="335"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>يرسم مجموعة ثانية من النوتات فوق الأولى. استخدمه لترى أين يتفق المصدران وأين يختلفان.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="335"/>
+        <location filename="../work/stage_bars.py" line="337"/>
         <source>Compare with</source>
         <translation>مقارنة مع</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="336"/>
+        <location filename="../work/stage_bars.py" line="338"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>المجموعة الثانية من النوتات للمقارنة. تعمل ما دامت المقارنة مفعّلة.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="338"/>
+        <location filename="../work/stage_bars.py" line="340"/>
         <source>Shows or hides the notes. Turn them off to look only at the spectrogram.</source>
         <translation>يُظهر النوتات أو يخفيها. أوقفها لتنظر إلى المخطط الطيفي فقط.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="341"/>
-        <location filename="../work/stage_bars.py" line="376"/>
+        <location filename="../work/stage_bars.py" line="343"/>
+        <location filename="../work/stage_bars.py" line="378"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>يكتب رقم الإصبع على كل نوتة. يتطلب أن تكون لكل نوتة يد.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="345"/>
+        <location filename="../work/stage_bars.py" line="347"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>يلوّن الصوت خلف النوتات: الأكثر سطوعًا أعلى صوتًا. استخدمه للتحقق من النوتات مقابل ما تسمعه.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="348"/>
+        <location filename="../work/stage_bars.py" line="350"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>مدى وضوح المخطط الطيفي فوق النوتات.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="349"/>
+        <location filename="../work/stage_bars.py" line="351"/>
         <source>Spectrogram audio</source>
         <translation>صوت المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="350"/>
+        <location filename="../work/stage_bars.py" line="352"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>أي صوت يعرضه المخطط الطيفي: المزيج أو مسار منفصل واحد. يُحسب المسار عند اختياره لأول مرة.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="352"/>
+        <location filename="../work/stage_bars.py" line="354"/>
         <source>More</source>
         <translation>المزيد</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="353"/>
+        <location filename="../work/stage_bars.py" line="355"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>يضم عناصر التحكم التي لا تتسع لها الشريط. وسّع النافذة لرؤيتها كلها.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="356"/>
+        <location filename="../work/stage_bars.py" line="358"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>يفتح نوتة هذا العمل، أو يصدّره بصيغة PDF أو MusicXML أو MIDI.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="357"/>
+        <location filename="../work/stage_bars.py" line="359"/>
         <source>Scroll or Falling</source>
         <translation>تمرير أو ساقط</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="358"/>
+        <location filename="../work/stage_bars.py" line="360"/>
         <source>Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>تمرير يحرك النوتات جانبيًا فوق شريط لوحة المفاتيح. ساقط يُسقطها على لوحة المفاتيح، كما في فيديو تعليمي.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="361"/>
+        <location filename="../work/stage_bars.py" line="363"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>كم ثانية من النوتات القادمة يعرضها ساقط. عدد أكبر من الثواني يُظهر أبعد، لكن النوتات تصغر. Ctrl وعجلة الفأرة فوق النوتات تفعلان الشيء نفسه.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="363"/>
-        <location filename="../work/stage_bars.py" line="366"/>
+        <location filename="../work/stage_bars.py" line="365"/>
+        <location filename="../work/stage_bars.py" line="368"/>
         <source>Zoom</source>
         <translation>التكبير</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="364"/>
-        <location filename="../work/stage_bars.py" line="367"/>
+        <location filename="../work/stage_bars.py" line="366"/>
+        <location filename="../work/stage_bars.py" line="369"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>يجعل النوتات أعرض أو أضيق في الزمن. كبّر لقراءة مقطع سريع، وصغّر لرؤية الصورة كاملة.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="370"/>
+        <location filename="../work/stage_bars.py" line="372"/>
         <source>More options of the notes, such as the statistics bar under them.</source>
         <translation>مزيد من خيارات النوتات، مثل شريط الإحصاءات تحتها.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="374"/>
+        <location filename="../work/stage_bars.py" line="376"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>لم تُعيَّن يد للنوتات، فلا توجد أصابع لعرضها. حدّد نوتات واضغط 1 (يسار) أو 2 (يمين).</translation>
     </message>
@@ -11077,34 +11227,46 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="256"/>
+        <location filename="../viewers/song_viewers.py" line="264"/>
         <source>The microphone could not be opened</source>
         <translation>تعذّر فتح الميكروفون</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="320"/>
+        <location filename="../viewers/song_viewers.py" line="328"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>تعذّرت قراءة الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="337"/>
+        <location filename="../viewers/song_viewers.py" line="345"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>تعذّر حفظ الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="377"/>
+        <location filename="../viewers/song_viewers.py" line="395"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>تعذّرت قراءة درجة الصوت: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="403"/>
+        <location filename="../viewers/song_viewers.py" line="421"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>إزاحة الأوكتاف {octaves:+d}: الجزء لا يناسب هذا الصوت</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="406"/>
+        <location filename="../viewers/song_viewers.py" line="424"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>لا كلمات بعد: فرّغها من لوحة المهام</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../viewers/song_viewers.py" line="427"/>
+        <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
+        <translation>
+            <numerusform>%n ضربة إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
+            <numerusform>%n ضربة إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
+            <numerusform>%n ضربتا إيقاع بجانب الطقم: شاهدهما في عارض الإيقاع</numerusform>
+            <numerusform>%n ضربات إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
+            <numerusform>%n ضربة إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
+            <numerusform>%n ضربة إيقاع بجانب الطقم: شاهدها في عارض الإيقاع</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -11308,39 +11470,39 @@ Existing works are not moved.</source>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="254"/>
-        <location filename="../viewers/song_viewer_options.py" line="262"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
+        <location filename="../viewers/song_viewer_options.py" line="263"/>
         <source>Written</source>
         <translation>المكتوبة</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="255"/>
+        <location filename="../viewers/song_viewer_options.py" line="256"/>
         <source>Concert</source>
         <translation>الصوتية</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <location filename="../viewers/song_viewer_options.py" line="259"/>
         <source>Written or Concert</source>
         <translation>المكتوبة أو الصوتية</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <location filename="../viewers/song_viewer_options.py" line="260"/>
         <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
         <translation>للآلات التي تُسمع أعلى أو أخفض مما كُتب لها، مثل الكلارينت. المكتوبة تعرض ما يقرؤه العازف؛ الصوتية تعرض النوتات المسموعة.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="269"/>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <location filename="../viewers/song_viewer_options.py" line="275"/>
         <source>This instrument sounds as written, so Written and Concert look the same.</source>
         <translation>هذه الآلة تُسمع كما كُتبت، لذا تبدو المكتوبة والصوتية متطابقتين.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <location filename="../viewers/song_viewer_options.py" line="271"/>
         <source>Written: the notes as the player of this instrument reads them.</source>
         <translation>المكتوبة: النوتات كما يقرأها عازف هذه الآلة.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="276"/>
         <source>Concert: the notes as they sound, in concert pitch.</source>
         <translation>الصوتية: النوتات كما تُسمع، بطبقة الحفل.</translation>
     </message>
@@ -11348,12 +11510,12 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="187"/>
+        <location filename="../work/stage.py" line="193"/>
         <source>Show the video</source>
         <translation>إظهار الفيديو</translation>
     </message>
     <message>
-        <location filename="../work/stage.py" line="188"/>
+        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>إظهار عارض</translation>
     </message>
@@ -11361,77 +11523,77 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>The audio and video of the work</source>
         <translation>صوت العمل وفيديوه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>So it plays smoothly at any speed</source>
         <translation>لتشغيل سلس بأي سرعة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>الغناء والطبول وكل مجموعة آلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>What plays in each track</source>
         <translation>ما يُعزف في كل مسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>الغناء الرئيسي والكورَس منفصلان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="216"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>Each piece of the kit in its own track</source>
         <translation>كل جزء من طقم الطبول في مسار خاص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>آلات النفخ ولوحات المفاتيح والأكورديون وغيرها، كلٌّ في مسار خاص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>The frequencies of the whole song</source>
         <translation>ترددات الأغنية كلها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>They appear as each track is separated</source>
         <translation>تظهر كلما فُصل كل مسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>الإيقاع والموازير، للمترونوم</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>The chords of the whole song</source>
         <translation>أكوردات الأغنية كلها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>The parts of the song</source>
         <translation>أقسام الأغنية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>What each instrument plays</source>
         <translation>ما تعزفه كل آلة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Synchronized word by word</source>
         <translation>متزامن كلمة بكلمة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Made on demand, when you export or open it</source>
         <translation>تُنشأ عند الحاجة، عند التصدير أو الفتح</translation>
     </message>
@@ -11439,22 +11601,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Prepare</source>
         <translation>التحضير</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Separate</source>
         <translation>الفصل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Listen</source>
         <translation>الاستماع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Transcribe</source>
         <translation>التدوين</translation>
     </message>
@@ -11673,61 +11835,61 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="53"/>
-        <source>Recognizes the programmed drums of electronic and urban songs as a drum kit.</source>
-        <translation>يتعرف على الطبول المبرمجة في الأغاني الإلكترونية والحضرية على أنها طقم طبول.</translation>
+        <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
+        <translation>يتعرّف على الإيقاع اللاتيني والأوركسترالي واليدوي إلى جانب أطقم الطبول الصوتية والإلكترونية.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="55"/>
+        <location filename="../tasks/step_labels.py" line="56"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>يفصل الغناء الرئيسي عن الكورَس.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="56"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Splits the drum kit into its 6 pieces.</source>
         <translation>يقسّم طقم الطبول إلى أجزائه الستة.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Separates the other instruments into their own tracks.</source>
         <translation>يفصل بقية الآلات في مساراتها الخاصة.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="59"/>
+        <location filename="../tasks/step_labels.py" line="60"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>يرسم طيف كل مسار مفصول.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>يرسم الأطياف بالدقة الحالية.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>يبحث عن إيقاع الأغنية وأول نبضة فيها.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>يدوّن الكلمات بكلماتها ومقاطعها.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>يدوّن كل مسار بالمحرك المناسب.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Builds the score draft from the notes.</source>
         <translation>يبني مسودة نوتة من النغمات.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>يقرأ أكوردات الأغنية من الصوت.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Finds the sections of the song.</source>
         <translation>يبحث عن أقسام الأغنية.</translation>
     </message>
@@ -11735,377 +11897,382 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Read the video information</source>
         <translation>قراءة معلومات الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Download the video</source>
         <translation>تنزيل الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Download the audio</source>
         <translation>تنزيل الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Merge video and audio</source>
         <translation>دمج الفيديو والصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Read the file</source>
         <translation>قراءة الملف</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Copy the file into the work</source>
         <translation>نسخ الملف إلى العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Read the MIDI notes</source>
         <translation>قراءة نوتات MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Write the work package</source>
         <translation>كتابة حزمة العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Render the MIDI to audio</source>
         <translation>تحويل MIDI إلى صوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Read the Spotify track</source>
         <translation>قراءة أغنية Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Find the song on YouTube</source>
         <translation>البحث عن الأغنية في YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Copy the video into the work</source>
         <translation>نسخ الفيديو إلى العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Create the playback proxy</source>
         <translation>إنشاء وسيط التشغيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Extract the audio</source>
         <translation>استخراج الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Make the thumbnail</source>
         <translation>إنشاء الصورة المصغرة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Save the work file</source>
         <translation>حفظ ملف العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Load the model</source>
         <translation>تحميل النموذج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Read the audio</source>
         <translation>قراءة الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Transcribe the notes</source>
         <translation>تفريغ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Save the notes</source>
         <translation>حفظ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the MIDI</source>
         <translation>حفظ MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Save the score</source>
         <translation>حفظ النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Download the AI engine</source>
         <translation>تنزيل محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Install the AI engine</source>
         <translation>تثبيت محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Check the AI engine</source>
         <translation>فحص محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Download the models and programs</source>
         <translation>تنزيل النماذج والبرامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Download the program</source>
         <translation>تنزيل البرنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Install the program</source>
         <translation>تثبيت البرنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Download instrument sounds</source>
         <translation>تنزيل أصوات الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Compute the spectrogram</source>
         <translation>حساب المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Save the spectrogram tiles</source>
         <translation>حفظ مربعات المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Read the notes</source>
         <translation>قراءة النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Build the tempo map</source>
         <translation>بناء خريطة الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Quantize the notes</source>
         <translation>تكميم النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Build the score</source>
         <translation>بناء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Save the MusicXML</source>
         <translation>حفظ MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>حفر ملف PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Read the score (Audiveris)</source>
         <translation>قراءة النوتة الموسيقية (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Extract the MusicXML</source>
         <translation>استخراج MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Repair the MusicXML</source>
         <translation>إصلاح MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Convert the score to MusicXML</source>
         <translation>تحويل النوتة الموسيقية إلى MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Listen to the audio</source>
         <translation>الاستماع إلى الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Check the piano in a short excerpt</source>
         <translation>فحص البيانو في مقطع قصير</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Decide the kind of work</source>
         <translation>تحديد نوع العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Check the graphics memory</source>
         <translation>فحص ذاكرة الرسوميات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Separate the instruments</source>
         <translation>فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Separate the lead and backing vocals</source>
         <translation>فصل الغناء الرئيسي والخلفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Separate the drum kit</source>
         <translation>فصل طقم الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Save the stems</source>
         <translation>حفظ المسارات المفصولة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Download the model (first time only)</source>
         <translation>تنزيل النموذج (أول مرة فقط)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Separate the instruments in &quot;other&quot;</source>
         <translation>فصل الآلات في «أخرى»</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Sort and save the found instruments</source>
         <translation>فرز الآلات التي وُجدت وحفظها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Measure each track against the mix</source>
         <translation>قياس كل مسار مقابل المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
-        <source>Tell a drum kit from orchestral percussion</source>
-        <translation>تمييز طقم الطبول من إيقاع الأوركسترا</translation>
+        <location filename="../tasks/step_labels.py" line="154"/>
+        <source>Tell a drum kit from percussion, and its style</source>
+        <translation>تمييز طقم الطبول عن الإيقاع وأسلوبه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Load the lyrics models</source>
         <translation>تحميل نماذج الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Transcribe the vocals</source>
         <translation>تفريغ الغناء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Align the words and syllables</source>
         <translation>محاذاة الكلمات والمقاطع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Write the lyrics file</source>
         <translation>كتابة ملف الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Render the mix</source>
         <translation>توليد المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Check the track and the instrument</source>
         <translation>فحص المسار والآلة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Find the notes</source>
         <translation>البحث عن النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>إسقاط النوتات الشبحية (الصمت والتسرّب والضجيج)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Detect the drum hits</source>
         <translation>اكتشاف ضربات الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
+        <source>Find each percussion sound and its hits</source>
+        <translation>إيجاد كل صوت إيقاع وضرباته</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>تجهيز العارضات والمشفّر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Render the audio of the video</source>
         <translation>توليد صوت الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Write the audio files</source>
         <translation>كتابة ملفات الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Draw and encode the frames</source>
         <translation>رسم الإطارات وترميزها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Join the image and the audio</source>
         <translation>دمج الصورة والصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>قراءة التوافق (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Choose the chords</source>
         <translation>اختيار الأكوردات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Measure the sound of each bar</source>
         <translation>قياس صوت كل ميزان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Find where the sections change</source>
         <translation>البحث عن مواضع تغيّر الأقسام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Name the sections by their repetitions</source>
         <translation>تسمية الأقسام بحسب تكرارها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Find the beats (Beat This)</source>
         <translation>إيجاد النبضات (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Save the beats</source>
         <translation>حفظ النبضات</translation>
     </message>
@@ -12620,12 +12787,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="720"/>
+        <location filename="../work/stage_bars.py" line="722"/>
         <source>Instrument</source>
         <translation>الآلة</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="721"/>
+        <location filename="../work/stage_bars.py" line="723"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>الآلة التي يُقرأ عليها هذا الجزء. اختر التي تعزف عليها لتناسبك الأصابع.</translation>
     </message>
@@ -12765,12 +12932,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="55"/>
+        <location filename="../tasks/import_session.py" line="66"/>
         <source>Importing work</source>
         <translation>جارٍ استيراد العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="62"/>
+        <location filename="../tasks/import_session.py" line="73"/>
         <source>Open work</source>
         <translation>فتح العمل</translation>
     </message>
@@ -12790,39 +12957,54 @@ Details: {error}</source>
         <translation>جارٍ فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="382"/>
+        <location filename="../tasks/step_labels.py" line="387"/>
         <source>Redoing: {step}</source>
         <translation>جارٍ إعادة: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="384"/>
+        <location filename="../tasks/step_labels.py" line="389"/>
         <source>Generating score</source>
         <translation>جارٍ إنشاء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="386"/>
+        <location filename="../tasks/step_labels.py" line="391"/>
         <source>Importing score</source>
         <translation>جارٍ استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="387"/>
+        <location filename="../tasks/step_labels.py" line="392"/>
         <source>Running: {step}</source>
         <translation>قيد التشغيل: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="474"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>في انتظار إجابتك: طقم طبول أم إيقاع؟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="476"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>تم التخطي: مسار الطبول في المستبعَدة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="477"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Skipped: the drums are percussion, not a drum kit</source>
         <translation>تم التخطي: الطبول إيقاع وليست طقم طبول</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="490"/>
+        <source>Skipped: the drums are Latin percussion; each sound gets its own lane</source>
+        <translation>تم التخطي: الطبول إيقاع لاتيني؛ لكل صوت صفّه الخاص</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="491"/>
+        <source>Skipped: the drums are orchestral percussion; each sound gets its own lane</source>
+        <translation>تم التخطي: الطبول إيقاع أوركسترالي؛ لكل صوت صفّه الخاص</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="493"/>
+        <source>Skipped: the drums are hand percussion; each sound gets its own lane</source>
+        <translation>تم التخطي: الطبول إيقاع يدوي؛ لكل صوت صفّه الخاص</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="135"/>
@@ -13048,77 +13230,77 @@ Click to try again.</source>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="279"/>
         <source>Vocals</source>
         <translation>الغناء</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="280"/>
         <source>Lead vocals</source>
         <translation>الغناء الرئيسي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="281"/>
         <source>Backing vocals</source>
         <translation>الغناء الخلفي</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="282"/>
         <source>Drums</source>
         <translation>الطبول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="283"/>
         <source>Kick</source>
         <translation>الكيك</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="284"/>
         <source>Snare</source>
         <translation>السنير</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="285"/>
         <source>Toms</source>
         <translation>التومز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="286"/>
         <source>Hi-hat</source>
         <translation>الهاي هات</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="287"/>
         <source>Ride cymbal</source>
         <translation>صنج الرايد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="288"/>
         <source>Crash cymbal</source>
         <translation>صنج الكراش</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="289"/>
         <source>Bass</source>
         <translation>الباص</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="290"/>
         <source>Guitar</source>
         <translation>الغيتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="291"/>
         <source>Piano</source>
         <translation>البيانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="292"/>
         <source>Other</source>
         <translation>أخرى</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="293"/>
         <location filename="../ui/track_visuals.py" line="24"/>
         <source>Percussion</source>
         <translation>الإيقاع</translation>
@@ -13800,109 +13982,109 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="473"/>
-        <location filename="../work/stage_bars.py" line="541"/>
+        <location filename="../work/stage_bars.py" line="475"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>All parts</source>
         <translation>كل الأجزاء</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="474"/>
+        <location filename="../work/stage_bars.py" line="476"/>
         <source>Back to all the parts (Escape)</source>
         <translation>العودة إلى كل الأجزاء (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="488"/>
+        <location filename="../work/stage_bars.py" line="490"/>
         <source>in</source>
         <translation>في</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="494"/>
+        <location filename="../work/stage_bars.py" line="496"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>عرض هذا الجزء كأي آلة (ناي، كمان، ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="508"/>
+        <location filename="../work/stage_bars.py" line="510"/>
         <source>More options of this viewer</source>
         <translation>مزيد من خيارات هذا العارض</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="511"/>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="513"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>Back to my part</source>
         <translation>العودة إلى جزئي</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="542"/>
+        <location filename="../work/stage_bars.py" line="544"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>يعود إلى قائمة كل الأجزاء. استخدمه بعد فتح جزء منها.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="545"/>
         <source>Part</source>
         <translation>الجزء</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="544"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>الجزء الذي يعرضه هذا العارض، مثل الغناء الرئيسي أو البيانو. انقر لرؤية جزء آخر من العمل.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>Viewer</source>
         <translation>العارض</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="547"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>كيف يُرسم الجزء: كبيانو أو عنق غيتار أو طبول أو مدرّج موسيقي وهكذا. انقر لاختيار طريقة عرض أخرى.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>View as</source>
         <translation>عرض كـ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="550"/>
+        <location filename="../work/stage_bars.py" line="552"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>يقرأ هذا الجزء كآلة أخرى، مثل اللحن كفلوت أو كمان، لتناسب النوتات ما تستطيع تلك الآلة عزفه.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="553"/>
+        <location filename="../work/stage_bars.py" line="555"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>يعود إلى الجزء الذي تعزفه بعد النظر في جزء آخر.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="556"/>
         <source>Split</source>
         <translation>تقسيم</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>يعرض عارضين اثنين معًا، أحدهما فوق الآخر. استخدمه لمتابعة الجزء نفسه بطريقتين، أو لرؤية جزأين معًا.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="559"/>
         <source>More</source>
         <translation>المزيد</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="558"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>يحتوي عناصر التحكم التي لا تتسع في الشريط. وسّع النافذة لرؤيتها كلها.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="562"/>
         <source>Close</source>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="563"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>يغلق الجزء ويعود إلى الكل (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="564"/>
+        <location filename="../work/stage_bars.py" line="566"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>يغلق هذا العارض. يمكنك فتحه مجددًا من قائمة العارض.</translation>
     </message>
@@ -13910,193 +14092,198 @@ Click to try again.</source>
 <context>
     <name>Viewers</name>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="60"/>
+        <location filename="../viewers/viewer_menus.py" line="61"/>
         <source>Piano</source>
         <translation>بيانو</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="61"/>
+        <location filename="../viewers/viewer_menus.py" line="62"/>
         <source>Staff</source>
         <translation>المدرّج</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="62"/>
+        <location filename="../viewers/viewer_menus.py" line="63"/>
         <source>Roll</source>
         <translation>الشريط</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="63"/>
+        <location filename="../viewers/viewer_menus.py" line="64"/>
         <source>Tablature</source>
         <translation>تابلاتشر</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="64"/>
+        <location filename="../viewers/viewer_menus.py" line="65"/>
         <source>Guitar</source>
         <translation>غيتار</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="65"/>
+        <location filename="../viewers/viewer_menus.py" line="66"/>
         <source>Bass</source>
         <translation>باص</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="66"/>
+        <location filename="../viewers/viewer_menus.py" line="67"/>
         <source>Ukulele</source>
         <translation>يوكوليلي</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="67"/>
+        <location filename="../viewers/viewer_menus.py" line="68"/>
         <source>Bowed strings</source>
         <translation>الأوتار بالقوس</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="68"/>
+        <location filename="../viewers/viewer_menus.py" line="69"/>
         <source>Keys</source>
         <translation>المفاتيح</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="69"/>
+        <location filename="../viewers/viewer_menus.py" line="70"/>
         <source>Valves</source>
         <translation>الصمامات</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="70"/>
+        <location filename="../viewers/viewer_menus.py" line="71"/>
         <source>Slide</source>
         <translation>المنزلق</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="71"/>
+        <location filename="../viewers/viewer_menus.py" line="72"/>
         <source>Harmonica</source>
         <translation>هارمونيكا</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="72"/>
+        <location filename="../viewers/viewer_menus.py" line="73"/>
         <source>Bandoneon</source>
         <translation>باندونيون</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="73"/>
+        <location filename="../viewers/viewer_menus.py" line="74"/>
         <source>Button accordion</source>
         <translation>أكورديون بالأزرار</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="74"/>
+        <location filename="../viewers/viewer_menus.py" line="75"/>
         <source>Piano accordion</source>
         <translation>أكورديون البيانو</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="75"/>
+        <location filename="../viewers/viewer_menus.py" line="76"/>
         <source>Drums</source>
         <translation>الطبول</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="76"/>
-        <location filename="../viewers/viewer_menus.py" line="259"/>
+        <location filename="../viewers/viewer_menus.py" line="77"/>
+        <source>Percussion</source>
+        <translation>الإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../viewers/viewer_menus.py" line="78"/>
+        <location filename="../viewers/viewer_menus.py" line="261"/>
         <source>Voice</source>
         <translation>الصوت</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="77"/>
+        <location filename="../viewers/viewer_menus.py" line="79"/>
         <source>Karaoke</source>
         <translation>كاريوكي</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="109"/>
+        <location filename="../viewers/viewer_menus.py" line="111"/>
         <source>this part has no pitches to read here</source>
         <translation>لا توجد في هذا الجزء درجات صوتية تُقرأ هنا</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="110"/>
+        <location filename="../viewers/viewer_menus.py" line="112"/>
         <source>this part has no drum hits to read here</source>
         <translation>لا توجد في هذا الجزء ضربات طبول تُقرأ هنا</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="111"/>
+        <location filename="../viewers/viewer_menus.py" line="113"/>
         <source>already on the stage</source>
         <translation>موجود بالفعل على المسرح</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="119"/>
+        <location filename="../viewers/viewer_menus.py" line="121"/>
         <source>Full mix</source>
         <translation>المزيج الكامل</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="178"/>
+        <location filename="../viewers/viewer_menus.py" line="180"/>
         <source>Transcribing...</source>
         <translation>جارٍ التفريغ...</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="180"/>
+        <location filename="../viewers/viewer_menus.py" line="182"/>
         <source>Has notes</source>
         <translation>فيه نوتات</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="183"/>
+        <location filename="../viewers/viewer_menus.py" line="185"/>
         <source>No notes yet</source>
         <translation>لا نوتات بعد</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="187"/>
+        <location filename="../viewers/viewer_menus.py" line="189"/>
         <source>Video</source>
         <translation>الفيديو</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="188"/>
+        <location filename="../viewers/viewer_menus.py" line="190"/>
         <source>Keyboard</source>
         <translation>لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="189"/>
+        <location filename="../viewers/viewer_menus.py" line="191"/>
         <source>Notes</source>
         <translation>النوتات</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="219"/>
+        <location filename="../viewers/viewer_menus.py" line="221"/>
         <source>Read in another instrument</source>
         <translation>القراءة على آلة أخرى</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="222"/>
+        <location filename="../viewers/viewer_menus.py" line="224"/>
         <source>{viewer} (its own viewer)</source>
         <translation>{viewer} (عارضه الخاص)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="237"/>
+        <location filename="../viewers/viewer_menus.py" line="239"/>
         <source>Parts on the stage</source>
         <translation>الأجزاء على المسرح</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="255"/>
+        <location filename="../viewers/viewer_menus.py" line="257"/>
         <source>Keyboards</source>
         <translation>آلات لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="256"/>
+        <location filename="../viewers/viewer_menus.py" line="258"/>
         <source>Strings</source>
         <translation>الآلات الوترية</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="257"/>
+        <location filename="../viewers/viewer_menus.py" line="259"/>
         <source>Woodwinds</source>
         <translation>آلات النفخ الخشبية</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="258"/>
+        <location filename="../viewers/viewer_menus.py" line="260"/>
         <source>Brass</source>
         <translation>آلات النفخ النحاسية</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="357"/>
+        <location filename="../viewers/viewer_menus.py" line="359"/>
         <source>Transcribe</source>
         <translation>تفريغ</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="359"/>
+        <location filename="../viewers/viewer_menus.py" line="361"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>فرّغ هذا الجزء (يعمل في لوحة المهام)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="397"/>
+        <location filename="../viewers/viewer_menus.py" line="399"/>
         <source>Part</source>
         <translation>الجزء</translation>
     </message>
@@ -14117,112 +14304,112 @@ Click to try again.</source>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="147"/>
+        <location filename="../viewers/song_viewer_options.py" line="148"/>
         <source>Roll</source>
         <translation>الشريط</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="149"/>
         <source>The notes on a pitch grid with the keyboard</source>
         <translation>النوتات على شبكة درجات صوتية مع لوحة المفاتيح</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="150"/>
+        <location filename="../viewers/song_viewer_options.py" line="151"/>
         <source>Karaoke</source>
         <translation>كاريوكي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="151"/>
+        <location filename="../viewers/song_viewer_options.py" line="152"/>
         <source>The lyrics, karaoke style</source>
         <translation>الكلمات، بأسلوب الكاريوكي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="153"/>
+        <location filename="../viewers/song_viewer_options.py" line="154"/>
         <source>Both</source>
         <translation>كلاهما</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="154"/>
+        <location filename="../viewers/song_viewer_options.py" line="155"/>
         <source>The roll with the karaoke beside it</source>
         <translation>الشريط مع الكاريوكي بجانبه</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
         <source>Roll, Karaoke or Both</source>
         <translation>الشريط أو الكاريوكي أو كلاهما</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="160"/>
         <source>Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line by line. Both shows them side by side.</source>
         <translation>الشريط يعرض طبقة الصوت على شبكة لوحة مفاتيح. الكاريوكي يعرض الكلمات سطرًا سطرًا. كلاهما يعرضهما جنبًا إلى جنب.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
         <source>Both with lyrics, Roll without</source>
         <translation>كلاهما مع الكلمات، والشريط بدونها</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="163"/>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="164"/>
+        <location filename="../viewers/song_viewer_options.py" line="168"/>
         <source>Lyrics</source>
         <translation>الكلمات</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="164"/>
+        <location filename="../viewers/song_viewer_options.py" line="165"/>
         <source>Show the lyrics on the bars</source>
         <translation>أظهر الكلمات على القضبان</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="168"/>
+        <location filename="../viewers/song_viewer_options.py" line="169"/>
         <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
         <translation>يكتب الكلمات على أشرطة الشريط لتعرف ماذا تغني عند كل نوتة.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="170"/>
-        <location filename="../viewers/song_viewer_options.py" line="179"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
+        <location filename="../viewers/song_viewer_options.py" line="180"/>
         <source>On</source>
         <translation>مفعّل</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="171"/>
-        <location filename="../viewers/song_viewer_options.py" line="175"/>
+        <location filename="../viewers/song_viewer_options.py" line="172"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
         <source>Original curve</source>
         <translation>المنحنى الأصلي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="172"/>
+        <location filename="../viewers/song_viewer_options.py" line="173"/>
         <source>Show the pitch of the original voice</source>
         <translation>أظهر الدرجة الصوتية للغناء الأصلي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <location filename="../viewers/song_viewer_options.py" line="177"/>
         <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
         <translation>يرسم طبقة صوت المغني الأصلي بدقة فوق الأشرطة. استخدمه لتسمع الانزلاقات والفيبراتو التي تريد تقليدها.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="182"/>
-        <location filename="../viewers/song_viewer_options.py" line="187"/>
+        <location filename="../viewers/song_viewer_options.py" line="183"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
         <source>My voice</source>
         <translation>صوتي</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="188"/>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="189"/>
+        <location filename="../viewers/song_viewer_options.py" line="232"/>
         <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
         <translation>يستمع إلى الميكروفون ويرسم طبقة صوتك فوق الأشرطة. استخدمه للتحقق من دقة غنائك.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="191"/>
+        <location filename="../viewers/song_viewer_options.py" line="192"/>
         <source>Off</source>
         <translation>متوقف</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="227"/>
+        <location filename="../viewers/song_viewer_options.py" line="228"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>يُرسم صوتي فوق القضبان، لا فوق بيانو رول. انقر للعودة إلى القضبان وتشغيله.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="231"/>
         <source>My voice needs the roll: choose Roll or Both.</source>
         <translation>يحتاج صوتي إلى الشريط: اختر «الشريط» أو «كلاهما».</translation>
     </message>
@@ -14339,13 +14526,13 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="398"/>
-        <location filename="../work/work_sources.py" line="473"/>
+        <location filename="../work/work_sources.py" line="474"/>
         <source>Loading notes...</source>
         <translation>جارٍ تحميل النوتات...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="400"/>
-        <location filename="../work/work_sources.py" line="528"/>
+        <location filename="../work/work_sources.py" line="529"/>
         <source>Could not load the notes.</source>
         <translation>تعذّر تحميل النوتات.</translation>
     </message>
@@ -14642,53 +14829,53 @@ Details: {detail}</source>
         <translation>الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="130"/>
-        <location filename="../work/work_sources.py" line="296"/>
+        <location filename="../work/work_sources.py" line="131"/>
+        <location filename="../work/work_sources.py" line="297"/>
         <source>Mix</source>
         <translation>المزيج</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="138"/>
+        <location filename="../work/work_sources.py" line="139"/>
         <source>the instrument of the part</source>
         <translation>آلة الجزء</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="313"/>
+        <location filename="../work/work_sources.py" line="314"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>تعذّر حساب المخطط الطيفي لـ {track}: {error}. يعرض المزيج؛ اختر المسار من جديد لإعادة المحاولة.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="318"/>
+        <location filename="../work/work_sources.py" line="319"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>جارٍ حساب المخطط الطيفي لـ {track}. يعرض المزيج في هذه الأثناء.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="320"/>
+        <location filename="../work/work_sources.py" line="321"/>
         <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
         <translation>طيف {track} ليس جاهزًا بعد. تُعرض الخلطة في الأثناء.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="505"/>
+        <location filename="../work/work_sources.py" line="506"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>لا نوتات بعد: شغّل الخطوات من لوحة المهام.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="521"/>
+        <location filename="../work/work_sources.py" line="522"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>تعذّرت قراءة نوتات {source}: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="722"/>
+        <location filename="../work/work_sources.py" line="724"/>
         <source>No notes yet</source>
         <translation>لا نوتات بعد</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="735"/>
+        <location filename="../work/work_sources.py" line="737"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>إزاحة الأوكتاف {octaves:+d}: بعض النوتات لا تناسب هذه الآلة</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="802"/>
+        <location filename="../work/work_sources.py" line="804"/>
         <source>Notes: {source}</source>
         <translation>النوتات: {source}</translation>
     </message>
@@ -14733,47 +14920,47 @@ Details: {detail}</source>
         <translation>تصدير</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="573"/>
+        <location filename="../work/work_view.py" line="571"/>
         <source>Notes of {track} on the stage</source>
         <translation>نوتات {track} على المسرح</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="813"/>
+        <location filename="../work/work_view.py" line="811"/>
         <source>Could not read the saved view: {error}</source>
         <translation>تعذّرت قراءة العرض المحفوظ: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="892"/>
+        <location filename="../work/work_view.py" line="890"/>
         <source>Could not save the view: {error}</source>
         <translation>تعذّر حفظ العرض: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="947"/>
+        <location filename="../work/work_view.py" line="945"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>صوت هذا العمل مفقود. أعد خطوة الاستيراد للحصول عليه من جديد.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="957"/>
+        <location filename="../work/work_view.py" line="955"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>فيديو هذا العمل مفقود. أعد خطوة الاستيراد للحصول عليه من جديد.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="966"/>
         <source>Redo Import</source>
         <translation>إعادة الاستيراد</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="975"/>
+        <location filename="../work/work_view.py" line="973"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>ليس لهذا العمل صوت مُصيَّر: تظهر النوتات لكن لا يوجد صوت. أعد استيراد الملف لمحاولة إنشائه.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="960"/>
+        <location filename="../work/work_view.py" line="958"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>وسيط التحرير مفقود: يُشغَّل الأصل (لن تكون خطوات الإطارات فورية).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1092"/>
+        <location filename="../work/work_view.py" line="1090"/>
         <source>This work has no video</source>
         <translation>ليس لهذا العمل فيديو</translation>
     </message>
@@ -14791,13 +14978,13 @@ Details: {detail}</source>
 <context>
     <name>ZoomOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="50"/>
+        <location filename="../viewers/song_viewer_options.py" line="51"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>يجعل النوتات أعرض أو أضيق في الزمن. كبّر لقراءة مقطع سريع، وصغّر لرؤية الصورة كاملة.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="52"/>
         <location filename="../viewers/song_viewer_options.py" line="53"/>
+        <location filename="../viewers/song_viewer_options.py" line="54"/>
         <source>Zoom</source>
         <translation>التكبير</translation>
     </message>

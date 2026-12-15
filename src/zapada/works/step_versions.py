@@ -66,8 +66,9 @@ class StepVersion:
 # to improve them.
 STEP_VERSIONS: dict[str, StepVersion] = {
     SEPARATE_STEMS_STAGE: StepVersion(1, "BS-Roformer-SW", "Separates the 6 instruments with the current model."),
-    CURATE_STEMS_STAGE: StepVersion(2, "",
-                                    "Recognizes the programmed drums of electronic and urban songs as a drum kit."),
+    CURATE_STEMS_STAGE: StepVersion(3, "",
+                                    "Recognizes Latin, orchestral and hand percussion besides acoustic and electronic "
+                                    "drum kits."),
     SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
     SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
     SEPARATE_OTHERS_STAGE: StepVersion(1, "MVSep Mega 53", "Separates the other instruments into their own tracks."),

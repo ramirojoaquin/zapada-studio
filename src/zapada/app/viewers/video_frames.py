@@ -35,12 +35,14 @@ from zapada.app.ui.track_visuals import source_color
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
+from zapada.app.viewers.percussion.percussion_viewer import OffscreenPercussion
 from zapada.app.viewers.piano.falling_roll import OffscreenFallingRoll
 from zapada.app.viewers.piano.keyboard import OffscreenKeyboard, visual_palette
 from zapada.app.viewers.piano.piano_roll import OffscreenPianoRoll, RollLayer
 from zapada.app.viewers.score.staff_frame import OffscreenStaff
 from zapada.app.viewers.song_viewers import (
     build_part_drum_hits,
+    build_part_percussion_hits,
     build_part_voice_notes,
     staff_pitch_offset,
     voice_instrument,
@@ -56,6 +58,7 @@ from zapada.app.viewers.strings.tablature import OffscreenTablature
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     KARAOKE_VIEWER,
+    PERCUSSION_VIEWER,
     PIANO_VIEWER,
     ROLL_VIEWER,
     STAFF_VIEWER,
@@ -294,6 +297,15 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     return QuadFrame(scene)
 
 
+def build_percussion_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
+    """The percussion with the hits of the part in their lanes and the measure ruler."""
+    scene = OffscreenPercussion()
+    scene.set_hits(build_part_percussion_hits(notes.part_index(part)))
+    scene.set_measure_times(notes.measure_times())
+    scene.set_note_color(part_notes_color(part))
+    return QuadFrame(scene)
+
+
 def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """The voice of the part (transposed as it sounds), its original curve, the lyrics and its saved options: the roll
     with its keyboard, the karaoke or both side by side, by the chosen mode (or the work's default)."""
@@ -341,6 +353,7 @@ VIEWER_BUILDERS: dict[str, OffscreenViewerBuilder] = {
     ROLL_VIEWER: build_roll_frame,
     TABLATURE_VIEWER: build_tablature_frame,
     DRUM_VIEWER: build_drum_frame,
+    PERCUSSION_VIEWER: build_percussion_frame,
     VOICE_VIEWER: build_voice_frame,
     KARAOKE_VIEWER: build_karaoke_frame,
 }

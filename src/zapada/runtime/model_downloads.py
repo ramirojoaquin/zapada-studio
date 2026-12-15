@@ -77,6 +77,8 @@ class Model:
     license: str
     note: str
     files: tuple[ModelFile, ...]
+    # Downloaded only when a step needs it, never at the first start (a small model that only some works use).
+    is_on_demand: bool = False
 
     @property
     def weights(self) -> ModelFile:
@@ -93,7 +95,7 @@ def load_models() -> dict[str, Model]:
         files = tuple(ModelFile(item["name"], item["sha256"], int(item["size"]), tuple(item["urls"]))
                       for item in entry["files"])
         models[entry["id"]] = Model(entry["id"], entry["name"], entry["role"], entry["author"], entry["origin"],
-                                    entry["license"], entry["note"], files)
+                                    entry["license"], entry["note"], files, bool(entry.get("on_demand", False)))
     return models
 
 

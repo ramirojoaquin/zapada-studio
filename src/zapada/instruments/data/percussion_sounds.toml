@@ -1,0 +1,415 @@
+# Percussion sounds: every sound the percussion transcription can name, its lane (instrument) and its MIDI note.
+# Pure data, own work (GPL-3.0-or-later). Read by zapada.instruments.percussion_sounds.
+#
+# [[lane]]: an instrument, from top to bottom as the percussion viewer draws it (bright and high on top, low at the
+# bottom, like the drum viewer). `kit_lane` is its lane in the drum kit (the 6 DrumSep pieces) if it has one.
+# [[sound]]: one MIDI note. `class` is the class of the sound classifier that names it (the same class can give
+# several notes: `drum` 1 is the highest drum of the lane, 2 the next one, found by pitch); `articulation` is how it
+# is played (open, muted, closed, pedal, short, long, bell) or empty.
+#
+# Notes: General MIDI Level 1 percussion (MIDI Manufacturers Association, public specification; only the numbers are
+# used) where the instrument has one; otherwise the Zapada percussion extension, 88 to 94 (beyond General MIDI 2,
+# which ends at 87), and 96 to 107 for the lanes of sounds no class names ("Percussion 1" to "Percussion 12").
+# `playback_note` is the General MIDI note that plays an extension note in the app (a General MIDI synthesizer has no
+# sound for it).
+#
+# [[family]]: instruments that sound alike, for a lane the transcription is sure is one of them but not which (a
+# whole lane of a cowbell or an agogo from another maker). Its lane (same id) and its note, 108 and up.
+
+[[lane]]
+id = "crash"
+name = "Crash cymbal"
+kit_lane = "crash"
+
+[[lane]]
+id = "ride"
+name = "Ride"
+kit_lane = "ride"
+
+[[lane]]
+id = "hihat"
+name = "Hi-hat"
+kit_lane = "hihat"
+
+[[lane]]
+id = "triangle"
+name = "Triangle"
+
+[[lane]]
+id = "bells"
+name = "Bells"
+
+[[lane]]
+id = "tambourine"
+name = "Tambourine"
+
+[[lane]]
+id = "shaker"
+name = "Shaker"
+
+[[lane]]
+id = "cabasa"
+name = "Cabasa"
+
+[[lane]]
+id = "shakers"
+name = "Shakers or tambourine"
+
+[[lane]]
+id = "guiro"
+name = "Guiro"
+
+[[lane]]
+id = "claves"
+name = "Claves"
+
+[[lane]]
+id = "wood-block"
+name = "Wood block"
+
+[[lane]]
+id = "claves-wood-block"
+name = "Claves or wood block"
+
+[[lane]]
+id = "cowbell"
+name = "Cowbell"
+
+[[lane]]
+id = "agogo"
+name = "Agogo"
+
+[[lane]]
+id = "cowbell-agogo"
+name = "Cowbell or agogo"
+
+[[lane]]
+id = "mallets"
+name = "Mallets"
+
+[[lane]]
+id = "steelpan"
+name = "Steelpan"
+
+[[lane]]
+id = "clap"
+name = "Clap"
+
+[[lane]]
+id = "side-stick"
+name = "Rim"
+kit_lane = "snare"
+
+[[lane]]
+id = "snare"
+name = "Snare"
+kit_lane = "snare"
+
+[[lane]]
+id = "timbales"
+name = "Timbales"
+
+[[lane]]
+id = "bongos"
+name = "Bongos"
+
+[[lane]]
+id = "congas"
+name = "Congas"
+
+[[lane]]
+id = "hand-drum"
+name = "Hand drum"
+
+[[lane]]
+id = "cajon"
+name = "Cajon"
+
+[[lane]]
+id = "hand-drums"
+name = "Hand drums"
+
+[[lane]]
+id = "toms"
+name = "Toms"
+kit_lane = "toms"
+
+[[lane]]
+id = "timpani"
+name = "Timpani"
+
+[[lane]]
+id = "gong"
+name = "Gong"
+
+[[lane]]
+id = "kick"
+name = "Bass drum"
+kit_lane = "kick"
+
+[[lane]]
+id = "kick-low-tom"
+name = "Bass drum or low tom"
+kit_lane = "kick"
+
+[[sound]]
+class = "crash"
+lane = "crash"
+gm_note = 49
+
+[[sound]]
+class = "ride"
+lane = "ride"
+gm_note = 51
+
+[[sound]]
+class = "ride-bell"
+lane = "ride"
+articulation = "bell"
+gm_note = 53
+
+[[sound]]
+class = "hihat-closed"
+lane = "hihat"
+articulation = "closed"
+gm_note = 42
+
+[[sound]]
+class = "hihat-pedal"
+lane = "hihat"
+articulation = "pedal"
+gm_note = 44
+
+[[sound]]
+class = "hihat-open"
+lane = "hihat"
+articulation = "open"
+gm_note = 46
+
+[[sound]]
+class = "triangle-muted"
+lane = "triangle"
+articulation = "muted"
+gm_note = 80
+
+[[sound]]
+class = "triangle-open"
+lane = "triangle"
+articulation = "open"
+gm_note = 81
+
+[[sound]]
+class = "bells"
+lane = "bells"
+gm_note = 93
+playback_note = 81
+
+[[sound]]
+class = "tambourine"
+lane = "tambourine"
+gm_note = 54
+
+[[sound]]
+class = "shaker"
+lane = "shaker"
+gm_note = 70
+
+[[sound]]
+class = "cabasa"
+lane = "cabasa"
+gm_note = 69
+
+[[sound]]
+class = "guiro-short"
+lane = "guiro"
+articulation = "short"
+gm_note = 73
+
+[[sound]]
+class = "guiro-long"
+lane = "guiro"
+articulation = "long"
+gm_note = 74
+
+[[sound]]
+class = "claves"
+lane = "claves"
+gm_note = 75
+
+[[sound]]
+class = "wood-block"
+lane = "wood-block"
+drum = 1
+gm_note = 76
+
+[[sound]]
+class = "wood-block"
+lane = "wood-block"
+drum = 2
+gm_note = 77
+
+[[sound]]
+class = "cowbell"
+lane = "cowbell"
+gm_note = 56
+
+[[sound]]
+class = "agogo"
+lane = "agogo"
+drum = 1
+gm_note = 67
+
+[[sound]]
+class = "agogo"
+lane = "agogo"
+drum = 2
+gm_note = 68
+
+[[sound]]
+class = "mallets"
+lane = "mallets"
+gm_note = 92
+playback_note = 76
+
+[[sound]]
+class = "steelpan"
+lane = "steelpan"
+gm_note = 94
+playback_note = 67
+
+[[sound]]
+class = "clap"
+lane = "clap"
+gm_note = 39
+
+[[sound]]
+class = "side-stick"
+lane = "side-stick"
+gm_note = 37
+
+[[sound]]
+class = "snare"
+lane = "snare"
+gm_note = 38
+
+[[sound]]
+class = "timbale"
+lane = "timbales"
+drum = 1
+gm_note = 65
+
+[[sound]]
+class = "timbale"
+lane = "timbales"
+drum = 2
+gm_note = 66
+
+[[sound]]
+class = "bongo"
+lane = "bongos"
+drum = 1
+gm_note = 60
+
+[[sound]]
+class = "bongo"
+lane = "bongos"
+drum = 2
+gm_note = 61
+
+[[sound]]
+class = "conga-muted"
+lane = "congas"
+articulation = "muted"
+drum = 1
+gm_note = 62
+
+[[sound]]
+class = "conga-open"
+lane = "congas"
+articulation = "open"
+drum = 1
+gm_note = 63
+
+[[sound]]
+class = "conga-open"
+lane = "congas"
+articulation = "open"
+drum = 2
+gm_note = 64
+
+[[sound]]
+class = "hand-drum"
+lane = "hand-drum"
+gm_note = 89
+playback_note = 64
+
+[[sound]]
+class = "cajon"
+lane = "cajon"
+gm_note = 88
+playback_note = 36
+
+[[sound]]
+class = "tom"
+lane = "toms"
+drum = 1
+gm_note = 50
+
+[[sound]]
+class = "tom"
+lane = "toms"
+drum = 2
+gm_note = 47
+
+[[sound]]
+class = "tom"
+lane = "toms"
+drum = 3
+gm_note = 45
+
+[[sound]]
+class = "timpani"
+lane = "timpani"
+gm_note = 90
+playback_note = 41
+
+[[sound]]
+class = "gong"
+lane = "gong"
+gm_note = 91
+playback_note = 52
+
+[[sound]]
+class = "kick"
+lane = "kick"
+gm_note = 36
+
+[[family]]
+id = "shakers"
+classes = ["shaker", "cabasa", "tambourine"]
+gm_note = 108
+playback_note = 70
+
+[[family]]
+id = "claves-wood-block"
+classes = ["claves", "wood-block"]
+gm_note = 109
+playback_note = 75
+
+[[family]]
+id = "cowbell-agogo"
+classes = ["cowbell", "agogo"]
+gm_note = 110
+playback_note = 56
+
+[[family]]
+id = "hand-drums"
+classes = ["bongo", "conga-muted", "conga-open", "hand-drum", "cajon"]
+gm_note = 111
+playback_note = 63
+
+[[family]]
+id = "kick-low-tom"
+classes = ["kick", "tom"]
+gm_note = 112
+playback_note = 36

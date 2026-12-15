@@ -36,7 +36,8 @@ COLLAPSES_LAST_PROPERTY = "collapses_last"
 
 
 class ZoomOptions(QWidget):
-    """Time zoom (out and in) in the bar of the viewers that move with time (roll, tablature, drums and voice)."""
+    """Time zoom (out and in) in the bar of the viewers that move with time (roll, tablature, drums, percussion and
+    voice)."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)

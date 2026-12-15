@@ -27,6 +27,7 @@ from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.strings.string_viewer import FAILED_STATUS, LOADING_STATUS, NO_NOTES_STATUS
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
+    PERCUSSION_VIEWER,
     PIANO_VIEWER,
     ROLL_VIEWER,
     STAFF_VIEWER,
@@ -689,7 +690,8 @@ class WorkSourcesMixin(WorkViewHost):
                               for line in section_line_parts(self.stage_slots.parts, part))
                 audio_file = self._part_audio_file(part) if viewer == WOODWIND_VIEWER else None
                 self.fingering.apply(viewer, index, instrument_id, transpose, color, lines, audio_file)
-        song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, VOICE_VIEWER)}
+        song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, PERCUSSION_VIEWER,
+                                                                                    VOICE_VIEWER)}
         song_indexes = {viewer: self._part_index(part) for viewer, part in song_parts.items()}
         voice_lines = tuple(self._track_index(line)
                             for line in section_line_parts(self.stage_slots.parts, song_parts[VOICE_VIEWER]))

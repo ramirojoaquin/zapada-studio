@@ -53,11 +53,11 @@ def test_each_catalog_instrument_opens_its_native_viewer_and_draws_a_frame(notes
         pixels = image_bytes(image).reshape(HEIGHT, WIDTH, 4)
         assert not (pixels == pixels[0, 0]).all(axis=2).all(), instrument.id
         drawn[instrument.id] = viewer
-    assert len(drawn) == len(instruments) == 83
+    assert len(drawn) == len(instruments) == 84
     # The drums in their viewer, the voices and the choir in the voice one, the mallets on the keyboard and the other
     # unpitched
     # percussion in the roll (its notes are not the pieces of the kit).
-    assert drawn["drum-kit"] == "drum-kit"
+    assert drawn["drum-kit"] == "drum-kit" and drawn["percussion"] == "percussion"
     assert {drawn[name] for name in ("soprano", "tenor", "bass", "choir")} == {"voice"}
     assert {drawn[name] for name in ("marimba", "xylophone", "vibraphone", "glockenspiel", "timpani")} == {"piano"}
     assert {drawn[name] for name in ("congas", "cajon", "bombo-leguero")} == {"roll"}

@@ -11,6 +11,7 @@ an existing family means adding an entry to its family's file, with no code.
 - `src/zapada/instruments/data/fingerings/`: woodwind fingering tables that an entry references in `fingering_table`
   (see below).
 - `src/zapada/instruments/data/percussion_pieces.toml`: drum pieces, one `[[piece]]` per piece: `id`, `name`, `lane`, `gm_note` and `staff_position`.
+- `src/zapada/instruments/data/percussion_sounds.toml`: the lanes of the percussion transcription and viewer (`[[lane]]`: `id`, `kit_lane` if it is a drum kit piece) and every sound the classifier can name (`[[sound]]`: `class`, `lane`, `articulation`, `drum`, `gm_note` and, for the Zapada extension notes, `playback_note`); see docs/formats.md, "Percussion".
 - `src/zapada/instruments/data/layouts/`: layouts that an entry references in `layout` (`bandoneon_142.toml`,
   `harmonica_richter_c.toml`, `harmonica_solo_c12.toml`, `harmonica_solo_c16.toml`).
 - `src/zapada/instruments/catalog.py` loads and validates everything; an error names the file, the entry and the field.

@@ -66,6 +66,9 @@ DRUMS_SCORES = {
     # Programmed drums (808s, drum machine): the acoustic classes stay low, the electronic ones are heard.
     "programmed": {"Drum kit": 0.006, "Snare drum": 0.002, "Bass drum": 0.005, "Hi-hat": 0.003, "Cymbal": 0.002,
                    "Drum machine": 0.018, "Electronic music": 0.076, "Timpani": 0.003, "Silence": 0.18},
+    # Latin percussion (congas, cowbell, shaker): AudioSet has no conga, its wood block and cowbell are heard.
+    "latin": {"Drum kit": 0.01, "Snare drum": 0.01, "Bass drum": 0.01, "Hi-hat": 0.005, "Cymbal": 0.005,
+              "Wood block": 0.3, "Cowbell": 0.08, "Maraca": 0.05, "Timpani": 0.01, "Silence": 0.01},
     "doubtful": {"Drum kit": 0.2, "Snare drum": 0.1, "Bass drum": 0.1, "Hi-hat": 0.05, "Cymbal": 0.05,
                  "Timpani": 0.25, "Silence": 0.01},
 }

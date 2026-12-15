@@ -74,6 +74,8 @@ def _files_download(files: Sequence[model_downloads.ModelFile], directory: Path)
 def model_downloads_pending(environ: Mapping[str, str] | None = None) -> list[PendingDownload]:
     pending = []
     for model_id, model in model_downloads.load_models().items():
+        if model.is_on_demand:
+            continue
         directory = model_downloads.model_directory(model_id, environ)
         missing = model_downloads.missing_model_files(directory, list(model.files))
         if missing:

@@ -33,9 +33,13 @@ CHOICE_USER = "user"
 CHOICE_SUGGESTED = "suggested"
 INSTRUMENT_CHOICES = (CHOICE_USER, CHOICE_SUGGESTED)
 DRUM_KIT = "drum-kit"
+PERCUSSION = "percussion"
 MONOPHONIC = "monophonic"
 POLYPHONIC = "polyphonic"
 DRUM_HITS = "drum-hits"
+# Every sound of a percussion track in its own lane (zapada.transcription.percussion_hits): the `percussion` sheet.
+PERCUSSION_HITS = "percussion-hits"
+HITS_MODES = (DRUM_HITS, PERCUSSION_HITS)
 # Families and sheets that play one note at a time (the rest of those with pitch are transcribed polyphonically).
 MONOPHONIC_FAMILIES = frozenset({"bowed", "woodwind", "brass", "harmonica", "voice"})
 BASS_INSTRUMENTS = frozenset({"bass-4-string", "bass-5-string", "bass-6-string", "fretless-bass"})
@@ -108,10 +112,12 @@ def candidates_file(paths: WorkPaths, track: str, engine: str) -> Path:
 
 
 def transcription_mode(instrument: Instrument) -> str | None:
-    """How a sheet is transcribed: monophonic, polyphonic, drum-hits, or None if there is no way (unpitched percussion
-    that is not the drums)."""
+    """How a sheet is transcribed: monophonic, polyphonic, drum-hits (the drum kit), percussion-hits (every percussion
+    sound), or None if there is no way (a single unpitched instrument: congas, cajon...)."""
     if instrument.id == DRUM_KIT:
         return DRUM_HITS
+    if instrument.id == PERCUSSION:
+        return PERCUSSION_HITS
     if instrument.range_low is None and instrument.family == "percussion":
         return None
     if instrument.id in POLYPHONIC_INSTRUMENTS:
@@ -133,10 +139,10 @@ def transcription_family(instrument: Instrument) -> str:
 
 def transcription_engine(instrument: Instrument) -> str | None:
     """The engine that transcribes a sheet (ENGINE_BY_INSTRUMENT, otherwise ENGINE_BY_FAMILY), `drum-hits` for the
-    drums or None if there is no way.
+    drums, `percussion-hits` for the percussion or None if there is no way.
     SwiftF0 follows a single pitch: on a polyphonic sheet of its family (the choir) Basic Pitch is used."""
     mode = transcription_mode(instrument)
-    if mode is None or mode == DRUM_HITS:
+    if mode is None or mode in HITS_MODES:
         return mode
     engine = ENGINE_BY_INSTRUMENT.get(instrument.id) or ENGINE_BY_FAMILY.get(transcription_family(instrument),
                                                                           DEFAULT_ENGINE)
@@ -162,9 +168,9 @@ def section_mode(mode: str, polyphony: float | None, engine: str) -> str:
 def available_engines(instrument: Instrument) -> list[str]:
     """The engines that can transcribe a sheet (the part viewer's "Engine"): SwiftF0 follows a single pitch, so only on
     the monophonic ones; YourMT3, trained on bowed strings, only on that family; Basic Pitch and Transkun on all those
-    with pitch. The drums and sheets without a mode have none."""
+    with pitch. The drums, the percussion and sheets without a mode have none."""
     mode = transcription_mode(instrument)
-    if mode is None or mode == DRUM_HITS:
+    if mode is None or mode in HITS_MODES:
         return []
     return (([SWIFT_F0] if mode == MONOPHONIC else [])
             + ([YOURMT3] if transcription_family(instrument) == "bowed" else []) + [BASIC_PITCH, TRANSKUN])
@@ -270,8 +276,8 @@ def write_track_notes(path: Path, source: str, notes: list[dict], pitch_curve: d
 
 def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
     """A track's .mid, with the same notes as its notes.json: fixed tempo of 120 quarter notes per minute like any
-    `<source>.mid`, and the drums on General MIDI's percussion channel 10."""
-    write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode == DRUM_HITS else 0)
+    `<source>.mid`, and the drums and the percussion on General MIDI's percussion channel 10."""
+    write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode in HITS_MODES else 0)
 
 
 def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None,

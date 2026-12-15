@@ -1,4 +1,4 @@
-"""The 83 profiles load and meet the format: range, transposition, source and license; and the validator rejects what
+"""The 84 profiles load and meet the format: range, transposition, source and license; and the validator rejects what
 is broken."""
 import shutil
 from pathlib import Path
@@ -14,8 +14,8 @@ from zapada.works.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_
 CATALOG = load_catalog()
 
 
-def test_catalog_has_the_83_profiles_with_their_3_generic_ones():
-    assert len(CATALOG.instruments) == 83
+def test_catalog_has_the_84_profiles_with_their_3_generic_ones():
+    assert len(CATALOG.instruments) == 84
     assert [instrument.id for instrument in CATALOG.by_family("generic")] == ["staff", "tablature", "roll"]
 
 

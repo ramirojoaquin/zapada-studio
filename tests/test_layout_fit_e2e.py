@@ -27,6 +27,7 @@ from test_track_spectrogram_e2e import run_batch
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
+from zapada.app.viewers.viewer_catalog import UNPITCHED_VIEWERS
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
 from zapada.audio.mix_state import MixState, PartMode, YourPart
@@ -38,8 +39,8 @@ pytestmark = pytest.mark.usefixtures("process_pool")
 
 WINDOW_SIZE = QSize(1600, 1000)
 LANGUAGES = ("en", "es")
-# The drum viewer only suits a part without pitches: it opens by choosing the drums in the Part menu.
-PITCHED_VIEWERS = tuple(viewer for viewer in VIEWERS if viewer != "drum-kit")
+# The drum and percussion viewers only suit a part without pitches: they open by choosing the drums in the Part menu.
+PITCHED_VIEWERS = tuple(viewer for viewer in VIEWERS if viewer not in UNPITCHED_VIEWERS)
 HEADER_VIEWER_BUTTON = 1
 HEADER_SPLIT_BUTTON = 2
 

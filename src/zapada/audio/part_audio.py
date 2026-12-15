@@ -43,6 +43,7 @@ from zapada.audio.soundfont import (
 )
 from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
 from zapada.errors import CodedError
+from zapada.instruments.percussion_sounds import playback_note
 from zapada.progress import ProgressReporter
 from zapada.runtime.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
 from zapada.separation import stems
@@ -211,8 +212,11 @@ def current_renders(work_root: Path) -> dict[str, Path]:
 def build_part_midi(notes: list[dict], pedal: list[dict], sound: ResolvedSound) -> mido.MidiFile:
     """MIDI of a part: all its notes on one track, with the sheet's General MIDI program at the start (channel 1) or on
     percussion channel 10. An SFZ ignores the program and receives the notes already fitted to its range, plus the
-    sheet's controllers. Without a tempo map: 120 BPM, the notes' seconds come out exact."""
+    sheet's controllers. A percussion note General MIDI lacks (Zapada's extension and the unnamed lanes, docs/formats.md
+    "Percussion notes") sounds as its stand-in. Without a tempo map: 120 BPM, the notes' seconds come out exact."""
     channel = PERCUSSION_CHANNEL if sound.sound.is_percussion else 0
+    if sound.sound.is_percussion:
+        notes = [{**note, "pitch": playback_note(note["pitch"])} for note in notes]
     if sound.is_sampled:
         notes = [{**note, "pitch": sampled_note(sound.sound, note["pitch"])} for note in notes]
     track = build_note_track(notes, [] if sound.sound.is_percussion else pedal, None, channel)

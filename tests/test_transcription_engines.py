@@ -13,6 +13,7 @@ from zapada.transcription.track_notes import (
     DRUM_HITS,
     ENGINE_BY_FAMILY,
     MONOPHONIC,
+    PERCUSSION_HITS,
     SWIFT_F0,
     TRANSKUN,
     YOURMT3,
@@ -60,6 +61,7 @@ from zapada.works.pipeline import Resource
     ("piano", "keyboard", BASIC_PITCH),
     ("timpani", "percussion", BASIC_PITCH),
     ("drum-kit", "percussion", DRUM_HITS),
+    ("percussion", "percussion", PERCUSSION_HITS),
     ("congas", "percussion", None),
 ])
 def test_each_sheet_gets_the_engine_of_its_family(instrument_id, family, engine):
@@ -72,7 +74,7 @@ def test_every_sheet_that_can_be_transcribed_has_an_engine_and_swift_f0_only_fol
     for instrument in load_catalog().instruments:
         engine = transcription_engine(instrument)
         assert (engine is None) == (transcription_mode(instrument) is None), instrument.id
-        assert engine in (None, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3, DRUM_HITS), instrument.id
+        assert engine in (None, BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3, DRUM_HITS, PERCUSSION_HITS), instrument.id
         if engine == SWIFT_F0:
             assert transcription_mode(instrument) == MONOPHONIC, instrument.id
 

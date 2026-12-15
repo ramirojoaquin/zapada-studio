@@ -12,7 +12,7 @@ from PySide6.QtSvg import QSvgRenderer
 from zapada.app.ui import theme
 from zapada.app.ui.instrument_icons import FAMILY_ICON_DIR, INSTRUMENT_ICON_DIR, instrument_icon, instrument_icon_path
 
-# Catalog ids: 83 instruments, 3 of them generic viewers.
+# Catalog ids: 84 instruments, 3 of them generic viewers.
 INSTRUMENT_IDS = (
     "piano", "organ", "synthesizer", "harpsichord", "melodica", "piano-accordion", "stradella-accordion",
     "button-accordion", "bandoneon", "harp",
@@ -25,7 +25,7 @@ INSTRUMENT_IDS = (
     "bassoon", "contrabassoon", "soprano-sax", "alto-sax", "tenor-sax", "baritone-sax",
     "trumpet-bb", "trumpet-c", "flugelhorn", "french-horn", "trombone-tenor", "bass-trombone", "euphonium", "tuba",
     "diatonic-harmonica", "chromatic-harmonica-12", "chromatic-harmonica-16",
-    "drum-kit", "congas", "bongos", "timbales", "cajon", "bombo-leguero", "guiro-maracas-claves-cowbell",
+    "drum-kit", "percussion", "congas", "bongos", "timbales", "cajon", "bombo-leguero", "guiro-maracas-claves-cowbell",
     "timpani", "xylophone", "marimba", "vibraphone", "glockenspiel",
     "soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass", "choir",
     "staff", "tablature", "roll",
@@ -51,7 +51,7 @@ def _svg_files(directory):
 def test_instrument_files_match_catalog_ids():
     stems = {path.stem for path in _svg_files(INSTRUMENT_ICON_DIR)}
     assert stems == set(INSTRUMENT_IDS)
-    assert len(INSTRUMENT_IDS) == 83
+    assert len(INSTRUMENT_IDS) == 84
 
 
 def test_family_files_match_catalog_families():

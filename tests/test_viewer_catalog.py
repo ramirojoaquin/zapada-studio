@@ -65,8 +65,8 @@ def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
     assert [choice.viewer for choice in sax[1:]] == ["piano", "staff", "roll", "tablature", "guitar", "bass-4-string",
                                                       "ukulele", "violin", "valves", "slide", "harmonica", "bandoneon",
                                                       "button-accordion", "piano-accordion",
-                                                      "drum-kit", "voice", "karaoke"]
-    assert {choice.viewer for choice in sax if not choice.is_available} == {"drum-kit"}
+                                                      "drum-kit", "percussion", "voice", "karaoke"]
+    assert {choice.viewer for choice in sax if not choice.is_available} == {"drum-kit", "percussion"}
     assert {choice.viewer: choice for choice in sax}["drum-kit"].reason == REASON_NEEDS_HITS
     drums = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
     assert drums["drum-kit"].is_native and drums["drum-kit"].is_available
@@ -75,6 +75,17 @@ def test_the_sax_melody_reads_in_tablature_and_the_drums_do_not():
                    "slide", "harmonica", "bandoneon", "piano-accordion", "voice"):
         assert drums[viewer].reason == REASON_NEEDS_PITCHES and not drums[viewer].is_available
     assert viewer_block_reason("roll", "drum-kit") == ""
+
+
+def test_percussion_opens_in_its_lanes_and_a_drum_kit_can_switch_to_them():
+    """The percussion that is not a kit opens in the percussion viewer; the kit keeps the drums one and can be shown
+    in the percussion lanes too; neither reads on the pitched viewers."""
+    percussion = {choice.viewer: choice for choice in viewer_choices("percussion")}
+    assert native_viewer("percussion") == "percussion" and percussion["percussion"].is_native
+    assert percussion["drum-kit"].is_available and percussion["roll"].is_available
+    assert percussion["piano"].reason == REASON_NEEDS_PITCHES
+    kit = {choice.viewer: choice for choice in viewer_choices("drum-kit")}
+    assert native_viewer("drum-kit") == "drum-kit" and kit["percussion"].is_available
 
 
 def test_a_viewer_already_in_the_other_slot_shows_disabled():

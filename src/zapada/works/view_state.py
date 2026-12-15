@@ -34,11 +34,11 @@ DEFAULT_LOOKAHEAD_SECONDS = 4.0
 # "tablature" are the generic viewers (their sheets in the catalog). The string ones (string_viewer) have their
 # sheet's id: guitar, bass, ukulele (and small plucked strings) and bowed strings. The fingering ones
 # (fingering_lines) read the part in a sheet of their family: "woodwind" (keys), "valves" (pistons), "slide" (slide),
-# "harmonica", "bandoneon", "button-accordion" and "piano-accordion". "drum-kit" is the drums, "voice" the voice and
-# "karaoke" the work's lyrics.
+# "harmonica", "bandoneon", "button-accordion" and "piano-accordion". "drum-kit" is the drums, "percussion" the
+# percussion with one lane per instrument, "voice" the voice and "karaoke" the work's lyrics.
 STRING_VIEWERS = ("guitar", "bass-4-string", "ukulele", "violin")
 VIEWERS = ("piano", "staff", "roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica",
-           "bandoneon", "button-accordion", "piano-accordion", "drum-kit", "voice", "karaoke")
+           "bandoneon", "button-accordion", "piano-accordion", "drum-kit", "percussion", "voice", "karaoke")
 MAX_STAGE_SLOTS = 2
 # Ratio between the top and the bottom viewer when the stage is split.
 DEFAULT_SPLIT_SIZES = (1, 1)

@@ -31,7 +31,8 @@ def names(items, kind):
 
 def test_every_registry_model_is_pending_once_and_beats_go_to_the_torch_folder(environ):
     items = first_start_downloads.model_downloads_pending(environ)
-    registry = model_downloads.load_models()
+    registry = {model_id: model for model_id, model in model_downloads.load_models().items()
+                if not model.is_on_demand}
     assert names(items, MODEL) == list(registry)
     assert {"bs-roformer-sw", "mdx23c-drumsep", "yourmt3-moe-multi", "beat-this-final0"} <= set(registry)
     beat_folder = model_downloads.model_directory("beat-this-final0", environ)
@@ -40,8 +41,15 @@ def test_every_registry_model_is_pending_once_and_beats_go_to_the_torch_folder(e
     assert sum(item.size for item in items) == sum(file.size for model in registry.values() for file in model.files)
 
 
+def test_the_percussion_classifier_waits_for_the_first_percussion_transcription(environ):
+    assert model_downloads.load_models()["zapada-percussion-classifier"].is_on_demand
+    items = first_start_downloads.model_downloads_pending(environ)
+    assert "zapada-percussion-classifier" not in names(items, MODEL)
+
+
 def test_what_is_already_downloaded_is_skipped(environ):
-    registry = model_downloads.load_models()
+    registry = {model_id: model for model_id, model in model_downloads.load_models().items()
+                if not model.is_on_demand}
     for file in registry["mdx23c-drumsep"].files:
         target = model_downloads.model_directory("mdx23c-drumsep", environ) / file.name
         target.parent.mkdir(parents=True, exist_ok=True)

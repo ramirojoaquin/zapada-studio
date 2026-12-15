@@ -20,6 +20,7 @@ from zapada.app.viewers.drums.drum_viewer import DrumWidget
 from zapada.app.viewers.note_choice_options import NoteChoiceOptions
 from zapada.app.viewers.notes_modes import NotesModeOptions, NotesModes
 from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, MAIN_PART, PartHandle, PartSplitScene
+from zapada.app.viewers.percussion.percussion_viewer import PercussionWidget
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
@@ -38,6 +39,7 @@ from zapada.app.viewers.strings.tablature import TablatureWidget
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     KARAOKE_VIEWER,
+    PERCUSSION_VIEWER,
     PIANO_VIEWER,
     ROLL_VIEWER,
     STAFF_VIEWER,
@@ -153,6 +155,7 @@ class Stage(QWidget):
         self.generic_roll = PianoRollWidget(clock)
         self.tablature = TablatureWidget(clock)
         self.drums = DrumWidget(clock)
+        self.percussion = PercussionWidget(clock)
         self.voice_panel = VoicePanel(clock)
         self.voice = self.voice_panel.voice
         self.voice_karaoke = self.voice_panel.karaoke
@@ -195,6 +198,7 @@ class Stage(QWidget):
         self.piano_parts_options = PianoPartsOptions()
         self.piano_parts_options.part_clicked.connect(self._on_piano_part_clicked)
         self.roll_options = ZoomOptions()
+        self.percussion_options = ZoomOptions()
         self.tablature_options = TablatureOptions()
         self.drum_options = DrumOptions()
         self.voice_options = VoiceOptions()
@@ -205,7 +209,8 @@ class Stage(QWidget):
         # Concert pitch on the staff).
         self.strings = StringViewers(clock, self)
         self.fingering = FingeringViewers(clock, self)
-        self.song_canvases = {DRUM_VIEWER: self.drums, VOICE_VIEWER: self.voice, KARAOKE_VIEWER: self.karaoke}
+        self.song_canvases = {DRUM_VIEWER: self.drums, PERCUSSION_VIEWER: self.percussion, VOICE_VIEWER: self.voice,
+                              KARAOKE_VIEWER: self.karaoke}
         song_option_widgets = {DRUM_VIEWER: self.drum_options, VOICE_VIEWER: self.voice_options,
                                KARAOKE_VIEWER: self.karaoke_options, STAFF_VIEWER: self.staff_pitch_options}
         bodies = {PIANO_VIEWER: self.piano_splitter, STAFF_VIEWER: self.score_view, ROLL_VIEWER: self.generic_roll,
@@ -213,6 +218,7 @@ class Stage(QWidget):
                   **self.song_canvases, VOICE_VIEWER: self.voice_panel}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
         self.panes[ROLL_VIEWER].bar.add_options(self.roll_options)
+        self.panes[PERCUSSION_VIEWER].bar.add_options(self.percussion_options)
         self.panes[PIANO_VIEWER].bar.add_options(self.piano_parts_options)
         self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
@@ -328,8 +334,9 @@ class Stage(QWidget):
             widget.set_manual_alignment(alignment)
 
     def set_measure_times(self, times) -> None:
-        """The start of each bar of the work: the drum ruler and the bar grid of every roll."""
+        """The start of each bar of the work: the drum and percussion rulers and the bar grid of every roll."""
         self.drums.set_measure_times(times)
+        self.percussion.set_measure_times(times)
         for canvas in self.roll_canvases:
             canvas.set_measure_times(times)
 

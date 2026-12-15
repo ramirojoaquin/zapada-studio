@@ -224,6 +224,7 @@ The macOS mpv is configured with `-Dgpl=false -Drubberband=disabled -Dlibmpv=tru
 | pyannote segmentation (WhisperX voice activity detection) | MIT | model card of `pyannote/segmentation` |
 | Beat This! `final0` | MIT | README of CPJKU/beat_this |
 | Tesseract `eng.traineddata` | Apache-2.0 | GitHub API of tesseract-ocr/tessdata |
+| Zapada Studio percussion sound classifier (`zapada-percussion-classifier-1.npz`, a release asset of this repository downloaded on first use), trained by `scripts/train-percussion-classifier.py` | GPL-3.0-or-later (ours); trained only on CC0, CC-BY-4.0, MIT and GPL-2.0-or-later sounds (below, "Percussion sound classifier") | this repository |
 
 ### Lyrics alignment models (one per language)
 
@@ -288,16 +289,34 @@ The list is `ALIGN_MODELS` in `src/zapada/lyrics/align_models.py`: it is the sam
 | URMP | Unconfirmed | https://labsites.rochester.edu/air/projects/URMP.html | YourMT3 |
 | iKala | Unconfirmed (the page does not answer) | http://mac.citi.sinica.edu.tw/ikala/ | Basic Pitch |
 | pitch-benchmark (pitch corpora gathered by lars76) | CC-BY-NC-SA-4.0 | https://huggingface.co/datasets/lars1234/pitch-benchmark | SwiftF0 |
+| Percussion one-shots of VCSL and VSCO 2 CE; drum kits, percussion, mallets and pitched instruments of FluidR3_GM and MuseScore_General rendered with FluidSynth; Naked Drums rendered with sfizz; Hydrogen kits ElectricEmpireKit, HardElectro1 and VariBreaks (Artemiy Pavlov), ColomboAcousticDrumkit (Marcos Guglielmetti) and Audiophob | CC0-1.0 (VCSL, VSCO 2 CE, Audiophob), MIT (both soundfonts), CC-BY-4.0 (Naked Drums), GPL-2.0-or-later (the Pavlov kits, Colombo with its composition exception) | "Sounds, fonts, icons and instrument data"; Debian `copyright` of `hydrogen-drumkits` | Zapada Studio percussion sound classifier |
+| Groove MIDI Dataset v1.0.0 (Google Magenta; Gillick et al., ICML 2019): the audio and MIDI of its train split | CC-BY-4.0 (`LICENSE` in the zip) | https://magenta.tensorflow.org/datasets/groove | Zapada Studio percussion sound classifier |
+| DrumGizmo kits DRSKit 2.1, CrocellKit 1.1, MuldjordKit 3 and The Aasimonster 2.1 (DrumGizmo.org; recorded for Lars Muldjord, the bands Crocell and DIE), 16 velocity layers of each instrument with every microphone summed | CC-BY-4.0 (each kit's page) | https://drumgizmo.org/wiki/doku.php?id=kits | Zapada Studio percussion sound classifier |
+| BRID, Brazilian Rhythmic Instruments Dataset (Maia et al., ISMIR 2018): the solo tracks of instrumentalists 1 and 2, each onset labeled with the instrument of the track | CC-BY-4.0 | Zenodo API, record 14051323 | Zapada Studio percussion sound classifier |
+| FreePats World Percussion (bongos, cajon, castanets, claves, congas, darbuka, egg shaker, hand clap, maracas, tambourine), Timpani, Tubular Bells and Synthesizer Percussion: every sample of their `samples` folders | CC0-1.0 (`LICENSE.txt` of each repository) | https://github.com/freepats | Zapada Studio percussion sound classifier |
 | LibriSpeech | CC-BY-4.0 | https://www.openslr.org/12/ | wav2vec 2.0 (en) |
 | Common Voice | CC0-1.0 (unconfirmed: the datasets page does not show it without JavaScript) | https://commonvoice.mozilla.org/datasets | wav2vec2 xlsr |
 
 The training data of BS-Roformer-SW, the karaoke model, DrumSep, the Mega 53 and Whisper are not published by
 their authors.
 
+### Percussion sound classifier
+
+Model card of `zapada-percussion-classifier-1.npz` (our own work, GPL-3.0-or-later; method in docs/formats.md, "Percussion"; measurements in docs/app.md, "Percussion transcription").
+
+- **What it does**: for the patch of each onset of a drums or percussion track (64 frames of a 96-band mel spectrum, 2 channels: level and rise), the probability of each of the 33 classes of `percussion_sounds.toml`, whether any percussion starts there, and a 128-number embedding. Convolutions of 24, 48, 96 and 128 channels, the maximum over time, a hidden layer of 128 and 34 outputs: 364,282 weights, 1.46 MB (its size and sha256 in `separation_models.json`), run in NumPy (`percussion_classifier.py`).
+- **Training** (`scripts/train-percussion-classifier.py`, 50,000 steps of 256 patches, 61 min on one RTX 3070): an endless stream of labeled clips (`scripts/percussion_patterns.py`) made from the one-shots of the training sources (`scripts/percussion_sources.py`, the table above, FreePats included) on random grooves of Latin, orchestral, hand, kit and electronic instruments, and from pieces of the Groove MIDI Dataset performances and of BRID's solo tracks (instrumentalists 1 and 2) with up to 3 instruments played over them; pitch shifts of up to 2 semitones, equalization, filters, compression, synthetic reverb, separation artifacts, pitched leakage and noise. 15 % of each source's one-shots and the Groove validation split are kept out to set each class's threshold (93 % precision).
+- **Only sounds whose license allows GPL-3.0-or-later weights train it**: CC0-1.0, CC-BY-4.0, MIT and GPL-2.0-or-later. CC-BY-SA, GPL-2.0-only and sounds with an unclear license only measure it (below).
+- **Attribution** (CC-BY-4.0; FreePats is CC0-1.0 and needs none): Naked Drums by Wilkinson Audio; Groove MIDI Dataset by Google Magenta (Gillick et al., ICML 2019); drum samples provided by DrumGizmo.org (DRSKit, CrocellKit, MuldjordKit, The Aasimonster); BRID by Maia et al. (ISMIR 2018).
+- **Limits**: trained on samples, an electronic kit's performances and solo Brazilian percussion, never on separated tracks of songs. On sound sources it never heard, with the lane rules, 69 % of the hits fall in a named lane and 77 % of the names are right (93 % on its own validation sounds); similar instruments of another maker (cowbell and agogo, claves and wood block, bongos and hand drums, kick and low toms, cabasa and tambourine) are its usual mistakes, which the lane rules turn into a family name, and the ride cymbal of real kits is never named. Rejected for training: Virtual Playing Orchestra (its derived samples are for personal use or free distribution only) and freesound packs (they need an account). Sounds outside the 33 classes (cuica, repique, tamborim, berimbau, effects) stay "Percussion N".
+
 ### Evaluation datasets (not distributed)
 
 | Dataset | License | Source consulted | Use |
 | --- | --- | --- | --- |
+| MDB Drums (Southall et al., ISMIR 2017 late-breaking demo), 23 drum tracks of MedleyDB with every hit annotated | CC-BY-NC-SA-4.0 | `LICENSE` of github.com/CarlSouthall/MDBDrums | `scripts/evaluate-percussion.py --mdb`: F-measure of each named kit lane on real recordings. Used only to measure. |
+| BRID, Brazilian Rhythmic Instruments Dataset (Maia et al., ISMIR 2018), the solo tracks of instrumentalist 3 (never trained on) | CC-BY-4.0 | Zenodo API, record 14051323 | `scripts/evaluate-percussion.py --brid`: how many hits of each real Brazilian instrument get a name and how many of those names suit it. |
+| Held-out sound sources: GeneralUser GS (GeneralUser GS License v2.0), TimGM6mb (GPL-2.0), the AVL drum kit soundfonts (CC-BY-SA-3.0, Glen MacArthur), Hydrogen kits Gimme A Hand, The Black Pearl and Millo MultiLayered 3 (GPL-2.0), circAfrique v4 (CC-BY-SA-3.0) and rumpf kit z01 (CC-BY-3.0 or GPL, unclear) | as listed | Debian `copyright` of `timgm6mb-soundfont`, `avldrums.lv2-soundfont` and `hydrogen-drumkits` | `scripts/evaluate-percussion.py`: clips of sounds the classifier never heard. |
 | GuitarSet (Xi et al., ISMIR 2018) | CC-BY-4.0 | Zenodo API, record 3371780 (`license: cc-by-4.0`, 2026-12-08) | `scripts/evaluate-chords-guitarset.py`: chords from the audio against those from the notes. It is downloaded when the script runs; attribution: Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018. |
 
 ### Sounds, fonts, icons and instrument data

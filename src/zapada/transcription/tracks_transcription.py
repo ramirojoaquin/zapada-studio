@@ -42,6 +42,7 @@ from zapada.separation.stems import PIANO_STEM
 from zapada.transcription.engine_workers import EngineWorkers
 from zapada.transcription.track_notes import (
     DRUM_HITS,
+    HITS_MODES,
     TRANSKUN,
     track_midi_file,
     track_notes_file,
@@ -191,7 +192,8 @@ def job_audio_files(paths: WorkPaths, manifest: stems.StemsManifest | None, job:
         return [paths.stems_dir / job.part.unit.file]
     if manifest is None:
         return []
-    names = stems.STEMS_FROM_DRUMS if job.engine == DRUM_HITS else (job.key,)
+    names = ((*stems.STEMS_FROM_DRUMS, *((job.key,) if job.key == stems.DRUMS_STEM else ()))
+             if job.engine == DRUM_HITS else (job.key,))
     entries = [manifest.entry(name) for name in names]
     return [paths.stems_dir / entry.file for entry in entries if entry is not None]
 
@@ -273,7 +275,7 @@ def expected_midi_files(paths: WorkPaths) -> list[Path]:
 def job_steps(job: TrackJob) -> list[tuple[str, float]]:
     if job.is_piano:
         return list(PIANO_STEPS)
-    return [(step.id, step.weight) for step in build_plan(job.engine == DRUM_HITS)]
+    return [(step.id, step.weight) for step in build_plan(job.engine if job.engine in HITS_MODES else None)]
 
 
 def build_combined_plan(jobs: list[TrackJob]) -> list[PlannedStep]:

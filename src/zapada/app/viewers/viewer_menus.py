@@ -29,6 +29,7 @@ from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     GUITAR_VIEWER,
     KARAOKE_VIEWER,
+    PERCUSSION_VIEWER,
     PIANO_VIEWER,
     REASON_ALREADY_SHOWN,
     REASON_NEEDS_HITS,
@@ -73,6 +74,7 @@ VIEWER_LABELS = {
     BUTTON_ACCORDION_VIEWER: lambda: translate("Viewers", "Button accordion"),
     PIANO_ACCORDION_VIEWER: lambda: translate("Viewers", "Piano accordion"),
     DRUM_VIEWER: lambda: translate("Viewers", "Drums"),
+    PERCUSSION_VIEWER: lambda: translate("Viewers", "Percussion"),
     VOICE_VIEWER: lambda: translate("Viewers", "Voice"),
     KARAOKE_VIEWER: lambda: translate("Viewers", "Karaoke"),
 }
@@ -85,7 +87,7 @@ VIEWER_INSTRUMENTS = {PIANO_VIEWER: ("piano", "keyboard"), STAFF_VIEWER: ("staff
                       BANDONEON_VIEWER: ("bandoneon", "keyboard"),
                       BUTTON_ACCORDION_VIEWER: ("button-accordion", "keyboard"),
                       PIANO_ACCORDION_VIEWER: ("piano-accordion", "keyboard"),
-                      DRUM_VIEWER: ("drum-kit", "percussion"),
+                      DRUM_VIEWER: ("drum-kit", "percussion"), PERCUSSION_VIEWER: ("percussion", "percussion"),
                       VOICE_VIEWER: ("voice", "voice")}
 # Viewers without an instrument sheet: their icon is one of the interface.
 VIEWER_ICON_NAMES = {KARAOKE_VIEWER: "ph.text-aa"}

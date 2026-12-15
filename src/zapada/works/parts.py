@@ -16,8 +16,9 @@ A part is a separated track that can be shown with notes. Rules:
   and without those tracks it cannot be transcribed (`drums-not-separated`).
 - A SW track the curation sent to Discarded is not listed; a silent child track (stems.is_child_stem_audible) is
   listed but not transcribed (`track-silent`).
-- Drums the curation took for orchestral percussion are not split: the part is the whole track, with the timpani as
-  suggested instrument (transcribed with pitch, not as hits).
+- Drums the curation took for percussion (Latin, orchestral or hand percussion, not a drum kit) are not split: the
+  part is the whole track, with the percussion as suggested instrument (every sound in its own lane,
+  zapada.transcription.percussion_hits); the timpani stays available to read it with pitch.
 - The instrument is the one the person chose (`instrument_choice` `user` in tracks.json); if it was the automatic
   suggestion (`suggested`), or the track was not transcribed, it is the current suggestion (by the track name or the
   curation).
@@ -56,7 +57,7 @@ from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
 MIX_PART = "mix"
 PIANO_INSTRUMENT = "piano"
 FALLBACK_INSTRUMENT = "roll"
-PERCUSSION_INSTRUMENT = "timpani"
+PERCUSSION_INSTRUMENT = "percussion"
 SUGGESTED_INSTRUMENTS = {
     "vocals": "tenor",
     "lead_vocals": "tenor",
@@ -136,7 +137,7 @@ def listed_tracks(manifest: stems.StemsManifest, curation: StemCuration | None =
 
 
 def is_percussion_track(curation: StemCuration | None, track: str) -> bool:
-    """The drums track holds orchestral percussion: it is transcribed whole, with pitch."""
+    """The drums track holds percussion that is not a drum kit: it is transcribed whole, every sound in its lane."""
     return track == DRUM_TRACK and curation is not None and curation.is_percussion
 
 

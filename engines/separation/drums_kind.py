@@ -21,8 +21,11 @@ EFFICIENTAT_CHECKPOINT_NAME = load_models()[EFFICIENTAT_MODEL_ID].weights.name
 SAMPLE_RATE = 32000
 WINDOW_SECONDS = 10
 # Index of each class in the 527 outputs (metadata/class_labels_indices.csv of EfficientAT, the AudioSet ontology).
-CLASS_INDICES = {"Drum kit": 162, "Drum machine": 163, "Snare drum": 165, "Bass drum": 168, "Timpani": 169,
-                 "Cymbal": 171, "Hi-hat": 172, "Electronic music": 239, "Silence": 500}
+CLASS_INDICES = {"Cowbell": 92, "Drum kit": 162, "Drum machine": 163, "Snare drum": 165, "Bass drum": 168,
+                 "Timpani": 169, "Tabla": 170, "Cymbal": 171, "Hi-hat": 172, "Wood block": 173, "Tambourine": 174,
+                 "Rattle (instrument)": 175, "Maraca": 176, "Gong": 177, "Tubular bells": 178,
+                 "Mallet percussion": 179, "Marimba, xylophone": 180, "Glockenspiel": 181, "Vibraphone": 182,
+                 "Steelpan": 183, "Electronic music": 239, "Silence": 500}
 
 
 def window_starts(sample_count: int, window: int) -> list[int]:

@@ -40,7 +40,7 @@ SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads")
 PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY = (
     "downloading-model", "loading-model", "waiting-for-memory")
 PHASES = (PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY)
-UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks")
+UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks", "sounds")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
 

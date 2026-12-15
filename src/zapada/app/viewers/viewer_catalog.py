@@ -34,7 +34,7 @@ from zapada.works.view_state import DEFAULT_STAGE_SLOTS, STRING_VIEWERS, VIEWERS
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
 GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER = STRING_VIEWERS
-DRUM_VIEWER, VOICE_VIEWER, KARAOKE_VIEWER = VIEWERS[-3:]
+DRUM_VIEWER, PERCUSSION_VIEWER, VOICE_VIEWER, KARAOKE_VIEWER = VIEWERS[-4:]
 # Groups of the string viewers, by instrument (adding an instrument is adding a sheet): fretted, it is a bass if
 # its lowest string is at E1 or lower, a guitar if it has 6 strings or more and otherwise a ukulele (the viewer of the
 # small plucked strings: mandolin, charango, cuatro, banjo, cavaquinho, bouzouki); bowed, the violin.
@@ -56,13 +56,14 @@ NATIVE_VIEWER_BY_FAMILY = {
 }
 # The Stradella bass is the left hand of the piano accordion: its viewer draws both hands.
 NATIVE_VIEWER_BY_INSTRUMENT = {"staff": STAFF_VIEWER, "tablature": TABLATURE_VIEWER, "roll": ROLL_VIEWER,
-                               "drum-kit": DRUM_VIEWER, "stradella-accordion": PIANO_ACCORDION_VIEWER}
+                               "drum-kit": DRUM_VIEWER, "percussion": PERCUSSION_VIEWER,
+                               "stradella-accordion": PIANO_ACCORDION_VIEWER}
 # Instrument the tablature reads a part with when it is not a fretted string one.
 DEFAULT_TABLATURE_INSTRUMENT = "guitar"
-# Viewers that need pitches: an unpitched part (drums) shows in the roll, which shows it per piece, and in the drums
-# viewer, which only fits those parts.
+# Viewers that need pitches: an unpitched part (drums, percussion) shows in the roll, which shows it per piece, and in
+# the drums and percussion viewers, which only fit those parts.
 PITCHED_VIEWERS = (PIANO_VIEWER, STAFF_VIEWER, TABLATURE_VIEWER, *STRING_VIEWERS, *FINGERING_VIEWERS, VOICE_VIEWER)
-UNPITCHED_VIEWERS = (DRUM_VIEWER,)
+UNPITCHED_VIEWERS = (DRUM_VIEWER, PERCUSSION_VIEWER)
 REASON_NEEDS_PITCHES = "viewer-needs-pitches"
 REASON_NEEDS_HITS = "viewer-needs-hits"
 REASON_ALREADY_SHOWN = "viewer-already-shown"

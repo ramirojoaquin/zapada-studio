@@ -16,8 +16,13 @@ from zapada.formats import CURATION_VERSION
 from zapada.separation import curation, recuration
 from zapada.separation.curated_tracks import read_curated_tracks, record_curation_decision
 from zapada.separation.stem_curation import (
+    ACOUSTIC_KIT,
     DEFAULT_SENSITIVITY,
     DRUM_KIT,
+    ELECTRONIC_KIT,
+    HAND_PERCUSSION,
+    LATIN_PERCUSSION,
+    ORCHESTRAL_PERCUSSION,
     PERCUSSION,
     QUESTION_DRUMS_KIND,
     SENSITIVITIES,
@@ -27,6 +32,8 @@ from zapada.separation.stem_curation import (
     STEM_LEAK_CEILING_DB,
     Thresholds,
     classify_drums,
+    kit_style,
+    percussion_style,
     read_stem_curation,
     split_skip_reason,
     stem_curation_from_payload,
@@ -212,6 +219,45 @@ def test_the_strongest_drum_kit_class_counts_not_only_drum_kit():
     scores = {**KIT, "Drum kit": 0.01, "Snare drum": 0.01, "Bass drum": 0.01, "Hi-hat": 0.01, "Cymbal": 0.5,
               "Timpani": 0.2}
     assert classify_drums(scores, -6.0).kind == DRUM_KIT
+
+
+# Styles, with numbers shaped like the measured synthetic clips (scripts of the percussion measurement, docs/app.md).
+@pytest.mark.parametrize("scores, kind, style, is_doubtful", [
+    ({**NOTHING, "Drum kit": 0.45, "Bass drum": 0.34, "Cowbell": 0.16, "Wood block": 0.04}, DRUM_KIT, ACOUSTIC_KIT,
+     False),
+    ({**NOTHING, "Drum machine": 0.39, "Drum kit": 0.11, "Electronic music": 0.08}, DRUM_KIT, ELECTRONIC_KIT, False),
+    ({**NOTHING, "Drum kit": 0.007, "Drum machine": 0.057, "Timpani": 0.022, "Wood block": 0.011}, DRUM_KIT,
+     ELECTRONIC_KIT, False),
+    ({**NOTHING, "Wood block": 0.37, "Cowbell": 0.07, "Maraca": 0.009, "Drum machine": 0.055, "Drum kit": 0.01},
+     PERCUSSION, LATIN_PERCUSSION, False),
+    ({**NOTHING, "Timpani": 0.48, "Marimba, xylophone": 0.11, "Drum kit": 0.089}, PERCUSSION, ORCHESTRAL_PERCUSSION,
+     False),
+    ({**NOTHING, "Tabla": 0.3, "Drum kit": 0.03}, PERCUSSION, HAND_PERCUSSION, False),
+    ({**NOTHING, "Cowbell": 0.15, "Drum kit": 0.2}, DRUM_KIT, ACOUSTIC_KIT, False),
+    # A real kit (MDB Drums, a country song): its rim clicks nearly reach "Drum kit" as "Wood block".
+    ({**NOTHING, "Drum kit": 0.1789, "Bass drum": 0.1513, "Drum machine": 0.1334, "Wood block": 0.1714,
+      "Timpani": 0.0012}, DRUM_KIT, ACOUSTIC_KIT, False),
+    ({**NOTHING, "Wood block": 0.15, "Drum kit": 0.1}, PERCUSSION, LATIN_PERCUSSION, True),
+], ids=["kit-with-cowbell", "electronic", "electronic-with-false-timpani", "latin", "orchestral", "hand",
+        "kit-beside-cowbell", "kit-with-rim-clicks", "doubtful-percussion"])
+def test_the_drums_rule_names_the_style(scores, kind, style, is_doubtful):
+    verdict = classify_drums(scores, -6.0)
+    assert (verdict.kind, verdict.style, verdict.is_doubtful) == (kind, style, is_doubtful)
+
+
+def test_percussion_without_a_named_class_is_hand_percussion():
+    assert percussion_style(NOTHING) == HAND_PERCUSSION
+    assert kit_style(NOTHING) == ACOUSTIC_KIT
+
+
+def test_the_style_follows_the_answer_to_the_drums_question():
+    levels = {"vocals": -3.0, "drums": -6.0}
+    payload = {"user_decisions": [], **_stem_part(levels, (), "doubtful")}
+    payload["drums"]["scores"] = {**NOTHING, "Cowbell": 0.15, "Drum kit": 0.2}
+    curation = stem_curation_from_payload(payload)
+    assert curation.drums_style == ACOUSTIC_KIT
+    payload["user_decisions"].append({"key": "mix/drums", "action": "answer", "choice": "Percussion"})
+    assert stem_curation_from_payload(payload).drums_style == LATIN_PERCUSSION
 
 
 def test_the_split_of_the_drums_follows_the_verdict_and_the_answer():

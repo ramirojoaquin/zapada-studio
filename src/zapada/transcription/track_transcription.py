@@ -7,7 +7,11 @@ pieces, the curated unit of Other (`--track other/saxophone`, its curation.json 
 instrument (zapada.works.parts.solo_part), the original mix (`audio.wav`), which gives its notes as well or better than
 its separated track (docs/app.md, "Solo instrument"). By instrument:
 
-- Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits).
+- Drum kit (`drum-kit`): hits per piece over the 6 DrumSep tracks, in this process (zapada.transcription.drum_hits),
+  and, for the whole kit, the percussion that plays beside it (a cowbell, congas, a shaker) from the whole drums track
+  (zapada.transcription.percussion_hits.percussion_beside_kit).
+- Percussion (`percussion`): every sound of the whole drums track (or of a curated unit) in its own lane, in this
+  process (zapada.transcription.percussion_hits): Latin, orchestral, hand or electronic percussion.
 - With pitch: the engine of the instrument family (`track_notes.transcription_engine`: SwiftF0 with its segmentation,
   Basic Pitch, Transkun or YourMT3), each in its own subprocess (engines/pitch, engines/transkun or engines/yourmt3)
   whose progress events are forwarded; here the notes outside the instrument range are dropped, monophonic
@@ -37,6 +41,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
+
 from zapada.errors import CodedError, run_cli
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
@@ -46,7 +52,7 @@ from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
-from zapada.transcription import drum_hits, section_split
+from zapada.transcription import drum_hits, percussion_hits, section_split
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
     NoteCandidates,
@@ -67,19 +73,21 @@ from zapada.transcription.note_presence import (
     score_notes,
 )
 from zapada.transcription.notes_io import MAX_PITCH, MIN_PITCH
+from zapada.transcription.percussion_classifier import load_classifier
 from zapada.transcription.pitch_curve import limit_curve
 from zapada.transcription.section_polyphony import is_section
 from zapada.transcription.track_notes import (
     CHOICE_USER,
     DRUM_HITS,
-    DRUM_KIT,
     DRUM_TRACK,
+    HITS_MODES,
     INSTRUMENT_CHOICES,
     MONOPHONIC,
     ORIGIN_CURATED_UNIT,
     ORIGIN_DRUM_PIECES,
     ORIGIN_MIX,
     ORIGIN_STEM,
+    PERCUSSION_HITS,
     SWIFT_F0,
     TRANSKUN,
     YOURMT3,
@@ -105,8 +113,11 @@ from zapada.works.parts import find_solo_part
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE
 from zapada.works.work import WorkPaths, load_work, relative_work_path
 
-# Version of the drum hits rule of zapada.transcription.drum_hits: it changes if what it detects changes.
-DRUM_ENGINE_VERSION = "1"
+# Version of the drum hits rule of zapada.transcription.drum_hits: it changes if what it detects changes (2: the
+# percussion beside the kit).
+DRUM_ENGINE_VERSION = "2"
+# Version of the percussion rule of zapada.transcription.percussion_hits and its classifier.
+PERCUSSION_ENGINE_VERSION = "1"
 MAX_VELOCITY = 127
 PITCH_ENGINE_DIR = engines.ENGINES["pitch"].directory
 TRANSKUN_ENGINE_DIR = engines.ENGINES["transkun"].directory
@@ -226,7 +237,7 @@ def check_track(paths: WorkPaths, track: str, instrument: Instrument) -> tuple[s
     """The transcription mode, the track files to read (name to path) and the origin tracks.json saves; CodedError if
     the track or the sheet are no good. The part of a solo instrument with pitch reads the original mix instead."""
     mode, files, origin = check_separated_track(paths, track, instrument)
-    if mode == DRUM_HITS or not paths.audio_file.is_file():
+    if mode in HITS_MODES or not paths.audio_file.is_file():
         return mode, files, origin
     solo = find_solo_part(paths.root)
     if solo is None or solo.track != track:
@@ -247,19 +258,37 @@ def check_separated_track(paths: WorkPaths, track: str,
     if manifest.entry(track) is None and track != DRUM_TRACK:
         raise CodedError("track-missing", track=track)
     curation = read_stem_curation(paths.curation_file)
-    is_hits_track = is_drum_track(track) and not (track == DRUM_TRACK and curation is not None
-                                                  and curation.is_percussion)
-    if mode is None or (mode == DRUM_HITS) != is_hits_track:
+    if not is_transcribable(track, mode, curation):
         raise CodedError("instrument-not-transcribable", instrument=instrument.id, track=track)
     if not is_track_audible(manifest, curation, track):
         raise CodedError("track-silent", track=track)
+    if mode == PERCUSSION_HITS and manifest.entry(track) is None:
+        raise CodedError("track-missing", track=track)
     if mode != DRUM_HITS:
         files = {track: paths.stems_dir / manifest.entry(track).file}
         return mode, files, origin_of(paths, ORIGIN_STEM, files)
     if any(manifest.entry(piece) is None for piece in stems.STEMS_FROM_DRUMS):
         raise CodedError("drums-not-separated")
     files = {piece: paths.stems_dir / manifest.entry(piece).file for piece in stems.STEMS_FROM_DRUMS}
+    whole = manifest.entry(DRUM_TRACK)
+    if track == DRUM_TRACK and whole is not None:
+        files[DRUM_TRACK] = paths.stems_dir / whole.file
     return mode, files, origin_of(paths, ORIGIN_DRUM_PIECES, files)
+
+
+def is_transcribable(track: str, mode: str | None, curation: StemCuration | None) -> bool:
+    """Whether a separated track can be read with a mode: the drum kit only over the drums (and its pieces) the
+    curation took for a kit; the percussion only over the whole drums track, kit or not; a mode with pitch over any
+    track but the kit drums and its pieces (the timpani reads the percussion with pitch)."""
+    if mode is None:
+        return False
+    is_kit_track = is_drum_track(track) and not (track == DRUM_TRACK and curation is not None
+                                                 and curation.is_percussion)
+    if mode == DRUM_HITS:
+        return is_kit_track
+    if mode == PERCUSSION_HITS:
+        return track == DRUM_TRACK
+    return not is_kit_track
 
 
 def check_curated_unit(paths: WorkPaths, track: str, instrument: Instrument,
@@ -281,8 +310,11 @@ def origin_of(paths: WorkPaths, kind: str, files: dict[str, Path]) -> dict:
     return {"kind": kind, "files": [relative_work_path(paths.root, path) for path in files.values()]}
 
 
-def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: ProgressReporter) -> list[dict]:
-    """Hits of the whole drums or of one piece; the 6 tracks are always read to discard the echo between them."""
+def transcribe_drums(stem_files: dict[str, Path], track: str,
+                     reporter: ProgressReporter) -> tuple[list[dict], dict[str, int] | None]:
+    """Hits of the whole drums or of one piece; the 6 tracks are always read to discard the echo between them. The
+    whole kit adds the percussion beside it from the whole drums track, with how many hits each of its lanes has (None
+    for a piece alone or without the whole track)."""
     pieces = stems.STEMS_FROM_DRUMS
     with reporter.step("read-audio"):
         loaded = {}
@@ -294,7 +326,33 @@ def transcribe_drums(stem_files: dict[str, Path], track: str, reporter: Progress
         results = drum_hits.detect_kit_hits(
             loaded, lambda done, total: reporter.update("detect-hits", done, total, "tracks"))
     wanted = pieces if track == DRUM_TRACK else (track,)
-    return [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
+    notes = [note for piece in wanted for note in drum_hits.hits_to_notes(*results[piece])]
+    if DRUM_TRACK not in stem_files:
+        reporter.skip("find-sounds")
+        return notes, None
+    kit_pieces = {piece: np.array([hit.start for hit in results[piece][0]]) for piece in pieces}
+    percussion, lanes = transcribe_percussion(stem_files[DRUM_TRACK], reporter, kit_pieces)
+    return notes + percussion, lanes
+
+
+def transcribe_percussion(audio: Path, reporter: ProgressReporter,
+                          kit_pieces: dict[str, np.ndarray] | None = None) -> tuple[list[dict], dict[str, int]]:
+    """Every sound of a percussion track in its lane: the notes and how many hits each lane has. With `kit_pieces`
+    (the hit times of each piece of a drum kit), only the percussion beside the kit."""
+    if kit_pieces is None:
+        with reporter.step("read-audio"):
+            samples, sample_rate = drum_hits.read_mono(audio)
+    else:
+        samples, sample_rate = drum_hits.read_mono(audio)
+    reporter.device("find-sounds", CPU_DEVICE)
+    with reporter.step("find-sounds"):
+        classifier = load_classifier()
+        result = percussion_hits.transcribe_percussion(
+            samples, sample_rate, classifier,
+            lambda done, total: reporter.update("find-sounds", done, total, "sounds"))
+        if kit_pieces is not None:
+            result = percussion_hits.percussion_beside_kit(result, kit_pieces)
+    return percussion_hits.hits_to_notes(result.hits), result.lanes
 
 
 def bleed_source(paths: WorkPaths, track: str, audio: Path) -> tuple[Path, float] | None:
@@ -347,10 +405,12 @@ def previous_choices(entry: dict) -> tuple[int, dict]:
     return clamp_sensitivity(entry.get("sensitivity")), dict(records) if isinstance(records, dict) else {}
 
 
-def build_plan(is_drum_kit: bool) -> list[PlannedStep]:
-    """The steps depend only on whether the sheet is the drums, so the plan comes out before checking the track."""
-    if is_drum_kit:
-        steps = (("check-track", 1), ("read-audio", 2), ("detect-hits", 10), ("write-notes", 1))
+def build_plan(mode: str | None) -> list[PlannedStep]:
+    """The steps depend only on the sheet's mode, so the plan comes out before checking the track."""
+    if mode == DRUM_HITS:
+        steps = (("check-track", 1), ("read-audio", 2), ("detect-hits", 10), ("find-sounds", 6), ("write-notes", 1))
+    elif mode == PERCUSSION_HITS:
+        steps = (("check-track", 1), ("read-audio", 1), ("find-sounds", 10), ("write-notes", 1))
     else:
         steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
                  ("check-presence", 1), ("write-notes", 1), (section_split.STEP_ID, 3))
@@ -364,7 +424,7 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
     returns it. `instrument_choice` is `user` if the person chose the instrument or `suggested` if it is the automatic
     suggestion; it stays in the entry so the Part menu knows whether a new suggestion replaces it."""
     started = time.monotonic()
-    reporter.plan(build_plan(instrument_id == DRUM_KIT))
+    reporter.plan(build_plan(planned_mode(instrument_id)))
     with reporter.step("check-track"):
         paths, _ = load_work(work_root)
         instrument = find_instrument(instrument_id)
@@ -374,22 +434,37 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
     entry = {"source": track_source(track), "file": relative_work_path(paths.root, track_notes_file(paths, track)),
              "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode,
              "stems": list(stem_files), "origin": origin}
-    if mode == DRUM_HITS:
-        return transcribe_drum_track(paths, track, stem_files, engine, entry, started, reporter)
+    if mode in HITS_MODES:
+        return transcribe_drum_track(paths, track, mode, stem_files, engine, entry, started, reporter)
     return transcribe_pitched_track(paths, track, instrument, mode, stem_files, requested, engine, previous, entry,
                                     started, reporter, note_engine)
 
 
-def transcribe_drum_track(paths: WorkPaths, track: str, stem_files: dict[str, Path], engine: str, entry: dict,
-                          started: float, reporter: ProgressReporter) -> dict:
-    """The drum kit: hits per piece over the DrumSep tracks, written as they come (no candidates nor sensitivity)."""
-    notes = transcribe_drums(stem_files, track, reporter)
+def planned_mode(instrument_id: str) -> str | None:
+    """The mode of a sheet for the plan, before checking anything (None for an unknown sheet: check-track fails)."""
+    try:
+        return transcription_mode(find_instrument(instrument_id))
+    except CodedError:
+        return None
+
+
+def transcribe_drum_track(paths: WorkPaths, track: str, mode: str, stem_files: dict[str, Path], engine: str,
+                          entry: dict, started: float, reporter: ProgressReporter) -> dict:
+    """The drum kit (hits per piece over the DrumSep tracks) or the percussion (every sound of the whole track in its
+    lane), written as they come (no candidates nor sensitivity)."""
+    if mode == DRUM_HITS:
+        (notes, lanes), version = transcribe_drums(stem_files, track, reporter), DRUM_ENGINE_VERSION
+    else:
+        notes, lanes = transcribe_percussion(stem_files[track], reporter)
+        version = PERCUSSION_ENGINE_VERSION
     with reporter.step("write-notes"):
         write_track_notes(track_notes_file(paths, track), track_source(track), notes, None)
-        write_track_midi(track_midi_file(paths, track), notes, DRUM_HITS)
-        entry |= {"engine": engine, "engine_version": DRUM_ENGINE_VERSION, "notes": len(notes),
+        write_track_midi(track_midi_file(paths, track), notes, mode)
+        entry |= {"engine": engine, "engine_version": version, "notes": len(notes),
                   "dropped_out_of_range": 0, "seconds": round(time.monotonic() - started, 1),
                   "created": datetime.now().replace(microsecond=0).isoformat()}
+        if lanes is not None:
+            entry["lanes"] = lanes
         record_track(paths, track, entry)
     return entry
 

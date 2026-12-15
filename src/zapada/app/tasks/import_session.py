@@ -25,7 +25,7 @@ from zapada.app.tasks.task_session import TaskSession
 from zapada.app.ui.live_text import translate
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.separation.curated_tracks import record_curation_decision
-from zapada.separation.stem_curation import stem_key
+from zapada.separation.stem_curation import read_stem_curation, stem_key
 from zapada.works import pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import CURATE_STEMS_STAGE, FETCH_STAGE
@@ -36,6 +36,17 @@ logger = logging.getLogger(__name__)
 # Steps whose result decides what is queued next: the curation of the separation says which tracks stayed.
 FOLLOW_UP_STAGES = (CURATE_STEMS_STAGE,)
 
+
+
+def read_drums_style(paths: WorkPaths) -> str:
+    """The style of the drums the curation heard; empty without a verdict or if curation.json cannot be read (the row
+    then says it without the style)."""
+    try:
+        curation = read_stem_curation(paths.curation_file)
+    except CodedError as error:
+        logger.warning("Could not read the drums style of %s: %s", paths.root, error)
+        return ""
+    return curation.drums_style if curation is not None and curation.drums is not None else ""
 
 @dataclass(frozen=True)
 class NewWorkRequest:
@@ -115,6 +126,7 @@ class ImportSession(TaskSession):
         follow_up = [stage for stage in pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted)
                      if not self._has_stage(stage)]
         self.held_stages = pipeline.held_after_separation(paths)
+        self.drums_style = read_drums_style(paths)
         self.pending_stages.extend(follow_up)
         self.changed.emit()
         self._enqueue_stages(follow_up)

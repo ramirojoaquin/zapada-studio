@@ -11,7 +11,7 @@ from curated_work import write_stem_curation
 from PySide6.QtCore import QPoint, QRect, QSettings, Qt, QTimer
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QFileDialog, QLabel, QMessageBox
 
 from zapada.app import main_window
 from zapada.app.library.work_dialogs import NewWorkDialog
@@ -231,9 +231,28 @@ def test_answering_percussion_in_the_dialog_leaves_the_drum_split_skipped_with_i
     QTest.mouseClick(answer_button(dialog, "Percussion"), Qt.MouseButton.LeftButton)
     assert "separate-drums" not in queued_stages(window, session)
     row = held_row(session)
-    assert (row.status, row.note, row.answers) == (StepStatus.SKIPPED,
-                                                   "Skipped: the drums are percussion, not a drum kit", ())
+    assert (row.status, row.note, row.answers) == (
+        StepStatus.SKIPPED, "Skipped: the drums are orchestral percussion; each sound gets its own lane", ())
     assert not any(widget.answer_buttons for widget in dialog.step_rows)
+
+
+def test_latin_percussion_shows_the_drum_split_skipped_with_its_style(qtbot, window, monkeypatch):
+    """The curation hears Latin percussion: DrumSep does not run and the row of the import dialog says why, with the
+    style; clicking the row's step opens nothing to answer."""
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="latin")
+    assert "separate-drums" not in queued_stages(window, session)
+    row = held_row(session)
+    assert (row.status, row.note, row.answers) == (
+        StepStatus.SKIPPED, "Skipped: the drums are Latin percussion; each sound gets its own lane", ())
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    widget = next(widget for widget in dialog.step_rows if widget.row.key == "held:separate-drums")
+    QTest.mouseClick(widget, Qt.MouseButton.LeftButton)
+    assert widget.isVisible() and not widget.answer_buttons
+    assert "Latin percussion" in " ".join(label.text() for label in widget.findChildren(QLabel))
 
 
 def test_discarded_drums_show_the_drum_split_as_skipped(qtbot, window, monkeypatch):

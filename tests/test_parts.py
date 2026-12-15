@@ -113,13 +113,13 @@ def test_a_silent_child_track_is_listed_but_not_transcribed(tmp_path):
     assert (found["backing_vocals"].can_transcribe, found["backing_vocals"].reason) == (False, "track-silent")
 
 
-def test_percussion_is_one_part_with_the_timpani_and_needs_no_drum_pieces(tmp_path):
+def test_percussion_is_one_part_with_every_sound_and_needs_no_drum_pieces(tmp_path):
     tracks = {name: level for name, level in BAND.items()
               if name not in ("kick", "snare", "toms", "hi_hat", "ride", "crash")}
     paths = make_work(tmp_path, tracks)
     write_stem_curation(paths, SW_LEVELS, drums_kind="percussion")
     drums = by_track(available_parts(tmp_path))["drums"]
-    assert (drums.suggested_instrument, drums.can_transcribe, drums.reason) == ("timpani", True, "")
+    assert (drums.suggested_instrument, drums.can_transcribe, drums.reason) == ("percussion", True, "")
     write_stem_curation(paths, SW_LEVELS, drums_kind="drum-kit")
     drums = by_track(available_parts(tmp_path))["drums"]
     assert (drums.suggested_instrument, drums.reason) == ("drum-kit", "drums-not-separated")

@@ -12,6 +12,7 @@ import pytest
 import soundfile
 from curated_work import write_curation, write_stem_curation
 from fake_interpreter import write_fake_interpreter
+from fixtures.fake_percussion_classifier import SpectrumClassifier
 from midi_reading import read_midi_file
 from work_factory import create_work
 
@@ -42,6 +43,13 @@ from zapada.transcription.track_transcription import (
 from zapada.works.work import WorkPaths
 
 RATE = 44100
+
+
+@pytest.fixture(autouse=True)
+def percussion_classifier_stand_in(monkeypatch):
+    """The percussion sound classifier is a downloaded model: these tests hear the percussion with a stand-in that
+    groups the sounds by their spectrum and names none."""
+    monkeypatch.setattr(track_transcription, "load_classifier", SpectrumClassifier)
 DRUM_PIECES = ("kick", "snare", "toms", "hi_hat", "ride", "crash")
 
 
@@ -337,18 +345,93 @@ def test_drums_come_from_the_six_pieces_and_a_piece_alone_gives_only_its_notes(t
     document = json.loads(paths.notes_file("track-drums").read_text(encoding="utf-8"))
     assert [(round(entry_["start"], 1), entry_["pitch"]) for entry_ in document["notes"]] == [
         (0.5, 36), (1.0, 38), (1.5, 36), (2.0, 38), (2.5, 36)]
-    assert entry["mode"] == "drum-hits" and entry["engine"] == "drum-hits" and entry["stems"] == list(DRUM_PIECES)
-    assert entry["engine_version"] == "1"
+    assert entry["mode"] == "drum-hits" and entry["engine"] == "drum-hits"
+    assert entry["stems"] == [*DRUM_PIECES, "drums"] and entry["engine_version"] == "2" and entry["lanes"] == {}
     midi = mido.MidiFile(str(paths.midi_file("track-drums")))
     hits = [(message.channel, message.note) for message in midi.tracks[1] if message.type == "note_on"]
     assert hits == [(9, 36), (9, 38), (9, 36), (9, 38), (9, 36)]
     steps = [event["id"] for event in events_of(stream)[0]["steps"]]
-    assert steps == ["check-track", "read-audio", "detect-hits", "write-notes"]
+    assert steps == ["check-track", "read-audio", "detect-hits", "find-sounds", "write-notes"]
     units = {event["unit"] for event in events_of(stream) if event["event"] == "progress"}
     assert units == {"tracks"}
     snare = transcribe_track(paths.root, "snare", "drum-kit", ProgressReporter(io.StringIO()))
     assert snare["notes"] == 2 and snare["source"] == "track-snare"
     assert set(read_tracks_manifest(paths)["tracks"]) == {"drums", "snare"}
+
+
+def two_sound_track(seconds: float) -> np.ndarray:
+    """A low drum every second and a bright click on the off-beats: 2 sounds the percussion keeps apart."""
+    t = np.arange(int(0.25 * RATE)) / RATE
+    drum = np.sin(2 * np.pi * 90 * t) * np.exp(-t / 0.08)
+    click = np.random.default_rng(3).normal(0, 1, len(t)) * np.exp(-t / 0.01)
+    click = np.diff(click, prepend=0.0) * 0.5
+    signal = np.zeros(int(seconds * RATE))
+    for index, start in enumerate(np.arange(0.5, seconds - 0.5, 0.5)):
+        sound = drum if index % 2 == 0 else click
+        first = int(start * RATE)
+        signal[first:first + len(t)] += 0.5 * sound
+    return np.stack([signal, signal], axis=1).astype(np.float32)
+
+
+def test_percussion_gives_each_sound_its_lane_on_the_percussion_channel(tmp_path):
+    paths = make_work(tmp_path / "work", {"drums": -20.0}, seconds=8.0)
+    write_stem_curation(paths, {"drums": 0.0}, drums_kind="percussion")
+    soundfile.write(str(paths.stem_file("drums")), two_sound_track(8.0), RATE)
+    stream = io.StringIO()
+    entry = transcribe_track(paths.root, "drums", "percussion", ProgressReporter(stream))
+    assert entry["mode"] == "percussion-hits" and entry["engine"] == "percussion-hits"
+    assert entry["engine_version"] == track_transcription.PERCUSSION_ENGINE_VERSION
+    assert entry["stems"] == ["drums"] and entry["origin"]["kind"] == "stem"
+    assert sorted(entry["lanes"].values()) == [7, 7] and entry["notes"] == 14
+    midi = mido.MidiFile(str(paths.midi_file("track-drums")))
+    assert {message.channel for message in midi.tracks[1] if message.type == "note_on"} == {9}
+    steps = [event["id"] for event in events_of(stream)[0]["steps"]]
+    assert steps == ["check-track", "read-audio", "find-sounds", "write-notes"]
+    assert {event["unit"] for event in events_of(stream) if event["event"] == "progress"} == {"sounds"}
+
+
+def test_the_kit_keeps_the_percussion_that_plays_beside_it(tmp_path):
+    """A kick on the beats in its piece and, in the whole drums track, the same kick and a bright tone between beats:
+    the tone becomes a percussion lane beside the kit; the kick heard again in the whole track does not."""
+    paths = make_work(tmp_path / "work", {"drums": -20.0, **{piece: -30.0 for piece in DRUM_PIECES}}, seconds=10.0)
+    t = np.arange(int(0.25 * RATE)) / RATE
+    kick = np.sin(2 * np.pi * 60 * t) * np.exp(-t / 0.06)
+    tone = np.sin(2 * np.pi * 2500 * t) * np.exp(-t / 0.03)
+    kick_track, whole = np.zeros(10 * RATE), np.zeros(10 * RATE)
+    for start in np.arange(1.0, 9.0, 1.0):
+        first = int(start * RATE)
+        kick_track[first:first + len(t)] += 0.6 * kick
+        whole[first:first + len(t)] += 0.6 * kick
+        whole[int((start + 0.5) * RATE):int((start + 0.5) * RATE) + len(t)] += 0.3 * tone
+    for name, signal in (("kick", kick_track), ("drums", whole)):
+        soundfile.write(str(paths.stem_file(name)), np.stack([signal, signal], axis=1).astype(np.float32), RATE)
+    entry = transcribe_track(paths.root, "drums", "drum-kit", ProgressReporter(io.StringIO()))
+    assert max(entry["lanes"].values()) == 8
+    document = json.loads(paths.notes_file("track-drums").read_text(encoding="utf-8"))
+    assert len([note for note in document["notes"] if note["pitch"] == 36]) == 8
+    beside = {}
+    for note in document["notes"]:
+        if note["pitch"] != 36:
+            beside.setdefault(note["pitch"], []).append(note["start"])
+    assert any(np.allclose(starts, np.arange(1.5, 9.0, 1.0), atol=0.02) for starts in beside.values())
+    on_kicks = [start for starts in beside.values() for start in starts if abs(start - round(start)) < 0.03]
+    assert not on_kicks
+
+
+@pytest.mark.parametrize(("track", "mode", "kind", "is_allowed"), [
+    ("drums", "percussion-hits", "percussion", True),
+    ("drums", "percussion-hits", "drum-kit", True),
+    ("snare", "percussion-hits", "drum-kit", False),
+    ("guitar", "percussion-hits", "drum-kit", False),
+    ("drums", "drum-hits", "percussion", False),
+    ("drums", "monophonic", "percussion", True),
+    ("drums", "monophonic", "drum-kit", False),
+])
+def test_which_tracks_each_mode_reads(tmp_path, track, mode, kind, is_allowed):
+    paths = make_work(tmp_path / "work", {"drums": -20.0})
+    write_stem_curation(paths, {"drums": 0.0}, drums_kind=kind)
+    curation = track_transcription.read_stem_curation(paths.curation_file)
+    assert track_transcription.is_transcribable(track, mode, curation) is is_allowed
 
 
 # --- The engine subprocess ----------------------------------------------------------------------------------------

@@ -129,7 +129,7 @@ def describe_step(job: Job, step: StepProgress) -> str:
     if step_id == "check-memory":
         return translate("StallReasons", "Checking the free graphics memory.")
     if step_id in ("measure-stems", "classify-drums", "read-audio", "check-track", "find-notes", "check-presence",
-                   "detect-hits"):
+                   "detect-hits", "find-sounds"):
         return translate("StallReasons", "Listening to the tracks on the processor. A long song takes minutes "
                                          "between updates.")
     if step_id in ("load-model", "load-models"):

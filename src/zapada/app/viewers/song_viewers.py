@@ -16,14 +16,17 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
 from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.percussion.percussion_viewer import PercussionHits, build_percussion_hits
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
     KARAOKE_VIEWER,
+    PERCUSSION_VIEWER,
     STAFF_VIEWER,
     VOICE_VIEWER,
     find_instrument,
     is_main_part,
+    is_pitched_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
@@ -95,6 +98,11 @@ def build_part_drum_hits(index: HandNoteIndex | None) -> DrumHits:
     return DrumHits() if index is None else build_drum_hits(index.starts, index.pitches, index.velocities)
 
 
+def build_part_percussion_hits(index: HandNoteIndex | None) -> PercussionHits:
+    """The hits of the percussion viewer from the notes of the part; without notes, none."""
+    return PercussionHits() if index is None else build_percussion_hits(index.starts, index.pitches, index.velocities)
+
+
 class SongViewers(QObject):
     """Data and options of the drums, voice and karaoke viewers and the staff pitch."""
 
@@ -112,6 +120,10 @@ class SongViewers(QObject):
         self._lyrics_key: tuple | None = None
         self._lyrics_paths: WorkPaths | None = None
         self._drum_key: tuple | None = None
+        # The hits of a drum kit or percussion part outside the kit's pieces: the percussion beside the kit (0 for a
+        # part with pitches shown in the drums viewer, whose notes are not drum hits).
+        self.beside_kit_hits = 0
+        self._percussion_key: tuple | None = None
         self._voice_key: tuple | None = None
         self._curve_cache: dict[Path, tuple[int | None, PitchCurve | None]] = {}
         self.voice_notes = VoiceNotes()
@@ -349,6 +361,8 @@ class SongViewers(QObject):
             self.load_lyrics(paths)
         if DRUM_VIEWER in shown:
             self._apply_drums(parts.get(DRUM_VIEWER), indexes.get(DRUM_VIEWER))
+        if PERCUSSION_VIEWER in shown:
+            self._apply_percussion(parts.get(PERCUSSION_VIEWER), indexes.get(PERCUSSION_VIEWER))
         if VOICE_VIEWER in shown:
             self._apply_voice(paths, parts.get(VOICE_VIEWER), indexes.get(VOICE_VIEWER), transpose, line_indexes)
 
@@ -359,7 +373,17 @@ class SongViewers(QObject):
         if key != self._drum_key:
             self._drum_key = key
             self.stage.drums.set_hits(build_part_drum_hits(index))
+        is_unpitched = part is not None and not is_pitched_instrument(part.instrument)
+        self.beside_kit_hits = self.stage.drums.hits.unknown if is_unpitched else 0
         self.stage.drums.set_note_color(part_notes_color(part))
+
+    def _apply_percussion(self, part: Part | None, index: HandNoteIndex | None) -> None:
+        """The hits of the part in their lanes; the work view sets the ruler with the measures."""
+        key = (index,)
+        if key != self._percussion_key:
+            self._percussion_key = key
+            self.stage.percussion.set_hits(build_part_percussion_hits(index))
+        self.stage.percussion.set_note_color(part_notes_color(part))
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:
         """The original voice curve of the part (only transcribed tracks have it), read once per file date."""
@@ -404,6 +428,9 @@ class SongViewers(QObject):
                 octaves=self.voice_notes.octave_shift)
         if is_missing_lyrics:
             return self.tr("No lyrics yet: transcribe them from the Jobs panel")
+        if viewer == DRUM_VIEWER and self.beside_kit_hits:
+            return self.tr("%n hits of percussion beside the kit: see them in the Percussion viewer", "",
+                           self.beside_kit_hits)
         return ""
 
     def repaint(self, is_shown) -> None:

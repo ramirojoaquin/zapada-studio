@@ -237,6 +237,17 @@
     </message>
 </context>
 <context>
+    <name>SongViewers</name>
+    <message numerus="yes">
+        <location filename="../viewers/song_viewers.py" line="427"/>
+        <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
+        <translation>
+            <numerusform>%n hit of percussion beside the kit: see it in the Percussion viewer</numerusform>
+            <numerusform>%n hits of percussion beside the kit: see them in the Percussion viewer</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>SourceStatisticsRow</name>
     <message numerus="yes">
         <location filename="../work/notes_statistics.py" line="174"/>

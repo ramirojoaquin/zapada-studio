@@ -51,7 +51,8 @@ STAGE_LABELS = {
 STEP_IMPROVEMENTS = {
     "separate-stems": QT_TRANSLATE_NOOP("StepImprovements", "Separates the 6 instruments with the current model."),
     "curate-stems": QT_TRANSLATE_NOOP("StepImprovements",
-                                      "Recognizes the programmed drums of electronic and urban songs as a drum kit."),
+                                      "Recognizes Latin, orchestral and hand percussion besides acoustic and "
+                                      "electronic drum kits."),
     "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
     "separate-drums": QT_TRANSLATE_NOOP("StepImprovements", "Splits the drum kit into its 6 pieces."),
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
@@ -150,7 +151,7 @@ STEP_LABELS = {
     "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments in \"other\""),
     "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
     "measure-stems": QT_TRANSLATE_NOOP("Steps", "Measure each track against the mix"),
-    "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from orchestral percussion"),
+    "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from percussion, and its style"),
     "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
     "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),
@@ -160,6 +161,7 @@ STEP_LABELS = {
     "find-notes": QT_TRANSLATE_NOOP("Steps", "Find the notes"),
     "check-presence": QT_TRANSLATE_NOOP("Steps", "Drop ghost notes (silence, bleed and noise)"),
     "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
+    "find-sounds": QT_TRANSLATE_NOOP("Steps", "Find each percussion sound and its hits"),
     "prepare-export": QT_TRANSLATE_NOOP("Steps", "Prepare the viewers and the encoder"),
     "render-audio": QT_TRANSLATE_NOOP("Steps", "Render the audio of the video"),
     "write-audio": QT_TRANSLATE_NOOP("Steps", "Write the audio files"),
@@ -234,6 +236,7 @@ WHOLE_STAGE_GROUPS = frozenset({
 ENGINE_NAMES = {"transkun": "Transkun", "swift-f0": "SwiftF0", "basic-pitch": "Basic Pitch", "yourmt3": "YourMT3",
                 "audiveris": "Audiveris"}
 DRUM_HITS_ENGINE = "drum-hits"
+PERCUSSION_HITS_ENGINE = "percussion-hits"
 
 # Titles of the step groups (they say what the user did): they are stored in English and translated when shown, so they
 # follow the current language.
@@ -368,6 +371,8 @@ def format_downloads(items: list[str]) -> str:
 def engine_name(engine: str) -> str:
     if engine == DRUM_HITS_ENGINE:
         return translate("Jobs", "drum hits")
+    if engine == PERCUSSION_HITS_ENGINE:
+        return translate("Jobs", "percussion hits")
     return ENGINE_NAMES.get(engine, engine)
 
 
@@ -444,6 +449,7 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
         "tiles": (QT_TRANSLATE_NOOP("Jobs", "Tile {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Tile {done}")),
         "sheets": (QT_TRANSLATE_NOOP("Jobs", "Sheet {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sheet {done}")),
         "tracks": (QT_TRANSLATE_NOOP("Jobs", "Track {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Track {done}")),
+        "sounds": (QT_TRANSLATE_NOOP("Jobs", "Sound {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sound {done}")),
     }
     with_total, without_total = templates.get(unit, ("{done} / {total}", "{done}"))
     text = translate("Jobs", with_total if total is not None else without_total).format(done=counted, total=totals)
@@ -479,7 +485,19 @@ HELD_NOTES = {
 }
 
 
-def held_note(reason: str) -> str:
+# The drums that are not split, by the style the curation heard (stem_curation.StemCuration.drums_style).
+PERCUSSION_HELD_NOTES = {
+    "latin": QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums are Latin percussion; each sound gets its own lane"),
+    "orchestral": QT_TRANSLATE_NOOP("TaskProgress",
+                                    "Skipped: the drums are orchestral percussion; each sound gets its own lane"),
+    "hand": QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums are hand percussion; each sound gets its own lane"),
+}
+
+
+def held_note(reason: str, drums_style: str = "") -> str:
+    """What a held step says; the drums not split name their style if the curation heard one."""
+    if reason == pipeline.REASON_DRUMS_NOT_SPLIT and drums_style in PERCUSSION_HELD_NOTES:
+        return QCoreApplication.translate("TaskProgress", PERCUSSION_HELD_NOTES[drums_style])
     return QCoreApplication.translate("TaskProgress", HELD_NOTES[reason]) if reason in HELD_NOTES else ""
 
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
+from zapada.instruments.percussion_sounds import PercussionLane
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
 from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND
@@ -65,6 +66,7 @@ INSTRUMENT_NAMES = {
     "bandoneon": QT_TRANSLATE_NOOP("DataNames", "Bandoneon"),
     "harp": QT_TRANSLATE_NOOP("DataNames", "Harp"),
     "drum-kit": QT_TRANSLATE_NOOP("DataNames", "Drum kit"),
+    "percussion": QT_TRANSLATE_NOOP("DataNames", "Percussion"),
     "congas": QT_TRANSLATE_NOOP("DataNames", "Congas"),
     "bongos": QT_TRANSLATE_NOOP("DataNames", "Bongos"),
     "timbales": QT_TRANSLATE_NOOP("DataNames", "Timbales"),
@@ -205,9 +207,45 @@ EXTRA_CANDIDATE_NAMES = {
 }
 # The question of the drums track when EfficientAT is not sure (stem_curation.QUESTION_DRUMS_KIND).
 DRUMS_DOUBT_LABEL = QT_TRANSLATE_NOOP("DataNames", "Drum kit or percussion (doubtful)")
-DRUMS_QUESTION = QT_TRANSLATE_NOOP("DataNames", "Is the drums track a drum kit or orchestral percussion (timpani, "
-                                                "bass drum, cymbals)? A drum kit is split into its pieces; "
-                                                "percussion stays whole.")
+DRUMS_QUESTION = QT_TRANSLATE_NOOP("DataNames", "Is the drums track a drum kit or percussion (congas, shakers, "
+                                                "timpani, hand drums)? A drum kit is split into its pieces; "
+                                                "percussion stays whole, with every sound in its own lane.")
+# The lanes of the percussion viewer (zapada.instruments.percussion_sounds), and those no class names.
+PERCUSSION_LANE_NAMES = {
+    "crash": QT_TRANSLATE_NOOP("DataNames", "Crash cymbal"),
+    "ride": QT_TRANSLATE_NOOP("DataNames", "Ride"),
+    "hihat": QT_TRANSLATE_NOOP("DataNames", "Hi-hat"),
+    "triangle": QT_TRANSLATE_NOOP("DataNames", "Triangle"),
+    "bells": QT_TRANSLATE_NOOP("DataNames", "Bells"),
+    "tambourine": QT_TRANSLATE_NOOP("DataNames", "Tambourine"),
+    "shaker": QT_TRANSLATE_NOOP("DataNames", "Shaker"),
+    "cabasa": QT_TRANSLATE_NOOP("DataNames", "Cabasa"),
+    "guiro": QT_TRANSLATE_NOOP("DataNames", "Guiro"),
+    "claves": QT_TRANSLATE_NOOP("DataNames", "Claves"),
+    "wood-block": QT_TRANSLATE_NOOP("DataNames", "Wood block"),
+    "cowbell": QT_TRANSLATE_NOOP("DataNames", "Cowbell"),
+    "agogo": QT_TRANSLATE_NOOP("DataNames", "Agogo"),
+    "mallets": QT_TRANSLATE_NOOP("DataNames", "Mallets"),
+    "steelpan": QT_TRANSLATE_NOOP("DataNames", "Steelpan"),
+    "clap": QT_TRANSLATE_NOOP("DataNames", "Clap"),
+    "side-stick": QT_TRANSLATE_NOOP("DataNames", "Rim"),
+    "snare": QT_TRANSLATE_NOOP("DataNames", "Snare"),
+    "timbales": QT_TRANSLATE_NOOP("DataNames", "Timbales"),
+    "bongos": QT_TRANSLATE_NOOP("DataNames", "Bongos"),
+    "congas": QT_TRANSLATE_NOOP("DataNames", "Congas"),
+    "hand-drum": QT_TRANSLATE_NOOP("DataNames", "Hand drum"),
+    "cajon": QT_TRANSLATE_NOOP("DataNames", "Cajon"),
+    "toms": QT_TRANSLATE_NOOP("DataNames", "Toms"),
+    "timpani": QT_TRANSLATE_NOOP("DataNames", "Timpani"),
+    "gong": QT_TRANSLATE_NOOP("DataNames", "Gong"),
+    "kick": QT_TRANSLATE_NOOP("DataNames", "Bass drum"),
+    "shakers": QT_TRANSLATE_NOOP("DataNames", "Shakers or tambourine"),
+    "claves-wood-block": QT_TRANSLATE_NOOP("DataNames", "Claves or wood block"),
+    "cowbell-agogo": QT_TRANSLATE_NOOP("DataNames", "Cowbell or agogo"),
+    "hand-drums": QT_TRANSLATE_NOOP("DataNames", "Hand drums"),
+    "kick-low-tom": QT_TRANSLATE_NOOP("DataNames", "Bass drum or low tom"),
+}
+UNKNOWN_PERCUSSION_LANE = QT_TRANSLATE_NOOP("DataNames", "Percussion {number}")
 
 
 def _translate(source: str) -> str:
@@ -218,6 +256,14 @@ def instrument_name(instrument_id: str, stored_name: str = "") -> str:
     """The name of a catalog sheet in the current language; the stored one (or the id) if the id has no name."""
     source = INSTRUMENT_NAMES.get(instrument_id)
     return _translate(source) if source else stored_name or instrument_id
+
+
+def percussion_lane_name(lane: PercussionLane) -> str:
+    """The name of a lane of the percussion viewer in the current language: "Percussion 3" for an unnamed one."""
+    if lane.is_unknown:
+        return _translate(UNKNOWN_PERCUSSION_LANE).format(number=lane.number)
+    source = PERCUSSION_LANE_NAMES.get(lane.id)
+    return _translate(source) if source else lane.name
 
 
 def head_name(head: str, stored_name: str = "") -> str:
