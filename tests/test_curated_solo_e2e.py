@@ -1,6 +1,5 @@
-"""The children of a curated family (Winds of the sample work, subdivision.explained 0.61) are tracks of their own: M,
-S,
-volume, pan and Play along of the trumpet or the sax take effect from the first touch, and the family arrow only
+"""The children of a curated family (Woodwinds of the sample work, subdivision.explained 0.61) are tracks of their own:
+M, S, volume, pan and Play along of the trumpet or the sax take effect from the first touch, and the family arrow only
 folds or unfolds its rows. Real clicks on the main window on each surface where the child appears: multitrack
 lane, Tracks panel row and Play along."""
 from __future__ import annotations
@@ -18,7 +17,7 @@ from zapada.audio.mix_state import MixState, TrackSettings, part_gains, part_ter
 
 pytestmark = pytest.mark.usefixtures("english")
 
-TRUMPET, SAXOPHONE, WIND = "other/trumpet", "other/saxophone", "other/wind"
+TRUMPET, SAXOPHONE, WIND = "other/trumpet", "other/saxophone", "other/woodwind"
 
 
 @pytest.fixture
@@ -38,7 +37,8 @@ def assert_only_sounds(window, track: str) -> None:
 def open_wind(qtbot, window, root: Path) -> None:
     open_band_work(qtbot, window, root)
     open_tracks_panel(window)
-    click(rows(window)["other"].expand_button)
+    # Other is never a row: Woodwinds stands at the top level and what is left of Other plays as a hidden source.
+    assert "other" not in rows(window)
     assert rows(window)[WIND].is_expanded() and rows(window)[TRUMPET].isVisible()
     assert gains(window)["other"] == 1.0
 
@@ -112,7 +112,6 @@ def test_choosing_a_wind_child_as_my_part_mutes_only_it(qtbot, window, wind_work
     open_wind(qtbot, window, wind_work)
     popover = window.work_view.mix.popover
     click(window.work_view.mix.control.part_button)
-    click(popover.track_carets["other"])
     click(popover.track_carets[WIND])
     click(popover.option(f"track:{TRUMPET}"))
     popover.hide()

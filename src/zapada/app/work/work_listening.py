@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING
 from zapada.app.player.listening import ListeningMode, listening_label
 from zapada.app.player.live_voices import LiveTrack
 from zapada.app.tasks.error_messages import error_text
-from zapada.app.ui.data_names import note_source_name, track_name
+from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.track_visuals import track_label_of
 from zapada.audio.live_voices import PlanTrack, PlaybackPath, plan_midi_playback, read_voice_notes
 from zapada.audio.part_audio import list_note_parts, resolve_part_sound
 from zapada.errors import CodedError, ErrorInfo
@@ -295,7 +296,7 @@ class WorkListeningMixin(WorkViewHost):
         missing = [track for track in self.controller.midi_source_tracks()
                    if track not in self.controller.part_render_tracks()]
         if missing:
-            names = ", ".join(track_name(track) for track in missing)
+            names = ", ".join(track_label_of(self.mix.tree, track) for track in missing)
             self.message_posted.emit(translate(
                 "WorkView", "The MIDI of these tracks could not be rendered and they play their recording for now: "
                             "{names}.").format(names=names))

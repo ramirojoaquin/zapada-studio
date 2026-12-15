@@ -15,6 +15,7 @@ from zapada.score.score_parts import (
     ClefSpec,
     build_score_part,
     clef_for,
+    number_repeated_names,
     order_key,
     score_family,
     select_score_parts,
@@ -29,7 +30,7 @@ def instrument(identifier: str):
     return load_catalog().get(identifier)
 
 
-def write_track(paths: WorkPaths, track: str, instrument_id: str, source: str | None = None) -> None:
+def write_track(paths: WorkPaths, track: str, instrument_id: str | None, source: str | None = None) -> None:
     paths.midi_dir.mkdir(parents=True, exist_ok=True)
     notes = {"version": 1, "notes": [{"pitch": 60, "start": 0.0, "end": 0.5, "velocity": 80}]}
     paths.notes_file(source or f"track-{track}").write_text(json.dumps(notes), encoding="utf-8")
@@ -110,15 +111,23 @@ def test_a_band_gets_one_part_per_transcribed_track_in_score_order(tmp_path):
 def test_silent_and_noteless_tracks_are_left_out(tmp_path):
     paths = make_work(tmp_path, BAND)
     write_track(paths, "bass", "bass-4-string")
-    write_track(paths, "other", "roll")
+    write_track(paths, "other", None)
     assert [part.track for part in select_score_parts(paths)] == ["bass"]
 
 
-def test_two_parts_with_the_same_name_are_numbered(tmp_path):
+def test_two_parts_with_the_same_name_are_numbered():
+    guitar = load_catalog().get("guitar")
+    parts = [build_score_part(track, f"track-{track}", "Guitar", guitar) for track in ("guitar", "other/guitar")]
+    assert [part.name for part in number_repeated_names(parts)] == ["Guitar 1", "Guitar 2"]
+
+
+def test_the_parts_take_the_names_of_the_track_tree_and_an_unknown_instrument_has_no_sheet(tmp_path):
     paths = make_work(tmp_path, {**BAND, "other": -30.0})
     write_track(paths, "guitar", "guitar")
-    write_track(paths, "other", "guitar")
-    assert [part.name for part in select_score_parts(paths)] == ["Guitar 1", "Guitar 2"]
+    write_track(paths, "other", None)
+    parts = {part.track: part for part in select_score_parts(paths)}
+    assert (parts["guitar"].name, parts["other"].name) == ("Guitar", "Unidentified instruments")
+    assert (parts["other"].instrument, parts["other"].family, parts["other"].staff) == ("", "generic", "single")
 
 
 def test_a_work_without_tracks_keeps_a_single_piano_part(tmp_path):

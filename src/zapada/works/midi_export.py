@@ -1,4 +1,5 @@
-"""Export the MIDI of all of a work's parts: a type 1 file with one track per part that has notes, plus the
+"""Export the MIDI of all of a work's parts: a type 1 file with one track per leaf of the track tree that has notes
+(each drum piece and each percussion instrument its own, from the drums' notes), named as the tree names it, plus the
 tempo track and the markers. The tempo follows the detected beats (`analysis/beats.json`, the beat map the metronome
 uses), so every beat of the song falls on a quarter note of the MIDI.
 """
@@ -13,11 +14,19 @@ from pathlib import Path
 
 import mido
 
-from zapada.audio.track_tree import TrackNode, build_track_tree
+from zapada.audio.track_tree import (
+    LEAF_FIELD,
+    TrackNode,
+    is_drum_kit,
+    name_of,
+    read_leaf_notes,
+    read_node_notes,
+    read_work_tracks,
+    walk,
+)
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.score.beat_map import read_work_beat_map
-from zapada.separation.curated_tracks import read_current_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.transcription.notes_io import (
     DEFAULT_BEATS_PER_MINUTE,
@@ -29,9 +38,9 @@ from zapada.transcription.notes_io import (
     read_notes_file,
     seconds_to_ticks,
 )
-from zapada.transcription.track_notes import DRUM_TRACK
+from zapada.transcription.track_notes import DRUM_TRACK, is_derived_track
 from zapada.works.markers import read_markers_file
-from zapada.works.parts import Part, available_parts
+from zapada.works.parts import MIX_PART, Part, available_parts
 from zapada.works.work import WorkPaths
 
 MIN_BEATS_PER_MINUTE = 30.0
@@ -46,47 +55,84 @@ class ExportError(CodedError):
 
 @dataclass(frozen=True)
 class PartNotes:
+    """A MIDI track to write: the part (the drums' for a piece or a percussion instrument), its name, its notes in
+    seconds and its pedal, and whether it goes on the percussion channel."""
+
     part: Part
     name: str
     notes: list[dict]
     pedal: list[dict]
-
-    @property
-    def is_drums(self) -> bool:
-        return self.part.track == DRUM_TRACK
+    is_drums: bool = False
 
     @property
     def channel(self) -> int:
         return PERCUSSION_CHANNEL if self.is_drums else 0
 
 
+def is_chosen(node: TrackNode, tracks: Collection[str] | None) -> bool:
+    """The node goes in the file: every one without a choice, otherwise if it or a group that holds it was chosen."""
+    return tracks is None or node.id in tracks or any(ancestor in tracks for ancestor in node.ancestors)
+
+
+def _read_notes(path: Path) -> tuple[list[dict], list[dict]]:
+    try:
+        return read_notes_file(path)
+    except CodedError as error:
+        raise ExportError("export-notes-unreadable", str(error), path=str(path)) from error
+
+
 def collect_part_notes(work_root: Path, part_names: dict[str, str] | None = None,
                        tracks: Collection[str] | None = None) -> list[PartNotes]:
-    """The work's parts that have notes (only those of `tracks` if given), with their notes in seconds and their name
-    (the one of `part_names`, which the app passes in the person's language; otherwise the curated unit's or the track
-    id). With none, `export-no-notes`."""
+    """The MIDI tracks of the work (only those of `tracks` and their leaves if given), in the tree's order: each leaf
+    with notes, a drum piece or a percussion instrument from the drums' notes of its lane, and for the drums the hits
+    no leaf holds. Each one is named by `part_names` (the app passes them in the person's language) or by the tree's
+    English name. With none, `export-no-notes`."""
     paths = WorkPaths(Path(work_root))
+    names = part_names or {}
+    parts = {part.track: part for part in available_parts(paths.root)}
+    if MIX_PART in parts:
+        return _mix_notes(paths, parts[MIX_PART], names)
+    tree = read_work_tracks(paths.root).tree
+    drums_part = parts.get(DRUM_TRACK)
     collected = []
-    for part in available_parts(paths.root):
-        notes_path = paths.notes_file(part.notes_source)
-        if not part.has_notes or not notes_path.is_file() or (tracks is not None and part.track not in tracks):
+    for node in walk(tree):
+        if not is_chosen(node, tracks):
             continue
-        try:
-            notes, pedal = read_notes_file(notes_path)
-        except CodedError as error:
-            raise ExportError("export-notes-unreadable", str(error), path=str(notes_path)) from error
-        if notes:
-            name = (part_names or {}).get(part.track) or part.name or part.track
-            collected.append(PartNotes(part, name, notes, pedal))
+        name = names.get(node.id) or name_of(node).english
+        if is_derived_track(node.id) and not node.children and drums_part is not None:
+            try:
+                notes = read_leaf_notes(paths, node.id, is_drum_kit(tree))
+            except CodedError as error:
+                raise ExportError("export-notes-unreadable", str(error), path=str(paths.midi_dir)) from error
+            collected.append(PartNotes(drums_part, name, notes, [], True))
+        elif node.id == DRUM_TRACK and node.children and drums_part is not None and drums_part.has_notes:
+            rest = [note for note in read_node_notes(paths, node, tree) if note[LEAF_FIELD] == node.id]
+            collected.append(PartNotes(drums_part, name, rest, [], True))
+        elif not node.children and node.id in parts and parts[node.id].has_notes:
+            part = parts[node.id]
+            notes, pedal = _read_notes(paths.notes_file(part.notes_source))
+            collected.append(PartNotes(part, name, notes, pedal, node.id == DRUM_TRACK))
+    collected = [entry for entry in collected if entry.notes]
     if not collected:
         raise ExportError("export-no-notes", path=str(paths.root))
     return collected
 
 
+def _mix_notes(paths: WorkPaths, part: Part, names: dict[str, str]) -> list[PartNotes]:
+    """The only track of a work without separation: the notes its file brought."""
+    notes_path = paths.notes_file(part.notes_source)
+    if not part.has_notes or not notes_path.is_file():
+        raise ExportError("export-no-notes", path=str(paths.root))
+    notes, pedal = _read_notes(notes_path)
+    if not notes:
+        raise ExportError("export-no-notes", path=str(paths.root))
+    return [PartNotes(part, names.get(part.track) or part.track, notes, pedal)]
+
+
 @dataclass(frozen=True)
 class MidiTracks:
-    """The tracks Export MIDI offers: the work's track tree (the mixer's, each family with its children) and which of
-    them are parts with notes, the only ones that go in the file."""
+    """The tracks Export MIDI offers: the work's track tree (the mixer's, each group with its children) and which of
+    them have notes to write (a group, if any of its leaves does)."""
 
     tree: tuple[TrackNode, ...]
     with_notes: frozenset[str]
@@ -96,14 +142,15 @@ def midi_tracks(work_root: Path) -> MidiTracks:
     """The tree of Export MIDI. A work that was not separated has a single track, the whole recording."""
     paths = WorkPaths(Path(work_root))
     parts = available_parts(paths.root)
+    # A part's notes may live in a source of its own (the piano of the piano-stem transcription), not only in the
+    # track's notes file: the parts say which tracks have notes.
     with_notes = frozenset(part.track for part in parts
                            if part.has_notes and paths.notes_file(part.notes_source).is_file())
-    manifest = read_manifest_or_none(paths.stems_manifest_file)
-    if manifest is None:
+    if read_manifest_or_none(paths.stems_manifest_file) is None:
         return MidiTracks(tuple(TrackNode(part.track, part.track in with_notes) for part in parts), with_notes)
-    lines = {part.track: part.section for part in parts if part.line}
-    tree = build_track_tree(manifest, with_notes, read_current_curated_tracks(paths.curation_file), lines)
-    return MidiTracks(tree, with_notes)
+    tree = read_work_tracks(paths.root, parts_with_notes=with_notes).tree
+    # A group has notes through its leaves; only the leaves are tracks of the file.
+    return MidiTracks(tree, frozenset(node.id for node in walk(tree) if node.has_notes and not node.children))
 
 
 def estimate_tempo(work_root: Path, source: str) -> float:

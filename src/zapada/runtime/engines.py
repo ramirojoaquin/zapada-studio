@@ -34,6 +34,7 @@ ENGINES_DIR = REPOSITORY_DIR / "engines"
 
 ENGINE_INTERPRETER_VARIABLE = "ZAPADA_ENGINE_PYTHON"
 
+EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 EXIT_NOT_EXECUTABLE = 126
 EXIT_NOT_FOUND = 127
@@ -308,6 +309,28 @@ def write_midi(notes_file: Path, midi_file: Path) -> int:
     return 0
 
 
+def recurates_instead(paths: WorkPaths, stage: str) -> bool:
+    """Whether the curation step is done by curating again from its stored measures (CPU, seconds, no model):
+    curation.json of an older format with current measures is written in the current format
+    (`recuration.upgrade_outdated_curation`), which is all curate-stems needed; separate-others also only curates again
+    when its Mega part is current and the step ran with an older version, whose change was the curation, not the
+    separation. An explicit redo of a current separate-others still separates."""
+    # Imported here: the curation loads SciPy and NumPy, and most commands do not need it.
+    from zapada.separation import recuration
+    from zapada.works.step_versions import STEP_VERSIONS, read_step_record
+
+    if recuration.upgrade_outdated_curation(paths.stems_dir) and stage == "curate-stems":
+        return True
+    if stage != "separate-others" or not recuration.has_current_mega_part(paths.stems_dir):
+        return False
+    record = read_step_record(paths, stage)
+    if record is not None and record.version >= STEP_VERSIONS[stage].version:
+        return False
+    payload = recuration.read_curation_payload(paths.curation_file)
+    recuration.recurate_work(paths.stems_dir, payload.get("sensitivity", recuration.DEFAULT_SENSITIVITY))
+    return True
+
+
 def run_separation(stage: str, arguments: Sequence[str]) -> int:
     """separate-stems (the mix), curate-stems (the curation of its 6 tracks), separate-vocals and separate-drums
     (after the curation) and separate-others."""
@@ -322,6 +345,8 @@ def run_separation(stage: str, arguments: Sequence[str]) -> int:
                                                 ["mix", str(paths.audio_file), str(paths.stems_dir)]))
     if not require_file(paths.stems_manifest_file, "separate-stems"):
         return EXIT_FAILURE
+    if stage in ("curate-stems", "separate-others") and recurates_instead(paths, stage):
+        return EXIT_SUCCESS
     if stage == "curate-stems":
         if not require_file(paths.audio_file, "fetch"):
             return EXIT_FAILURE

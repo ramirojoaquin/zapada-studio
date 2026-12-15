@@ -17,23 +17,36 @@ from zapada.app.mixer.mixer_dock import MixerDock
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
+from zapada.app.mixer.tracks_panel import lock_reason
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.live_text import translate
-from zapada.app.ui.track_visuals import node_color, node_icon, node_label
+from zapada.app.ui.track_visuals import node_color, node_icon, track_caption, track_label
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.app.viewers.drums.drum_viewer import DrumHits
-from zapada.app.viewers.note_index import HandNoteIndex
+from zapada.app.viewers.note_index import HandNoteIndex, NoteIndex
 from zapada.app.viewers.note_sources import read_note_source
-from zapada.app.viewers.song_viewers import build_part_drum_hits
-from zapada.app.viewers.viewer_menus import instrument_name, part_color, part_icon, part_name
+from zapada.app.viewers.percussion.percussion_viewer import PercussionHits
+from zapada.app.viewers.song_viewers import build_part_drum_hits, build_part_percussion_hits
+from zapada.app.viewers.viewer_menus import part_color, part_icon
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, read_pitch_curve
 from zapada.app.work.stage_slots import StageSlots
 from zapada.audio.mix_state import MixState, PartMode
 from zapada.audio.track_peaks import TrackPeaks, level_at, load_track_peaks
-from zapada.audio.track_tree import audible_tracks, find_node, part_choice, track_ids, track_settings, walk
+from zapada.audio.track_tree import (
+    AudioKind,
+    TrackNode,
+    audible_tracks,
+    find_node,
+    locked_tracks,
+    part_choice,
+    read_node_notes,
+    track_ids,
+    track_settings,
+    walk,
+)
 from zapada.chords.document import ChordsDocument, chord_spans_on_moments, document_key, restyle_chords
 from zapada.errors import CodedError
 from zapada.lyrics.timeline import read_lyric_lines
@@ -42,21 +55,20 @@ from zapada.separation.stems import LEAD_VOCALS_STEM
 from zapada.structure.document import Section
 from zapada.works.annotations import Annotation
 from zapada.works.multitrack import (
-    DEFAULT_RANGE,
     DRAWING_DRUMS,
-    DRAWING_GUITAR,
+    DRAWING_GROUP,
+    DRAWING_KEYS,
     DRAWING_MELODIC,
+    DRAWING_PERCUSSION,
     DRAWING_VOICE,
     ChordSpan,
     Lane,
     LaneRow,
-    Strums,
     build_lanes,
     chord_moments,
-    find_strums,
+    fitted_range,
     is_multitrack,
     lane_rows,
-    read_chord_spans,
     read_work_chords,
 )
 from zapada.works.stages import CHORDS_STAGE, STRUCTURE_STAGE
@@ -67,22 +79,23 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class LaneNotesData:
-    """What is read from a lane's notes in the background."""
+    """What is read from a row's notes in the background: its notes, the hits of the drums or the percussion, the voice
+    curve and lyrics, and for a group the notes of each of its children."""
 
-    notes: HandNoteIndex | None = None
+    notes: NoteIndex | None = None
     drum_hits: DrumHits | None = None
+    percussion_hits: PercussionHits | None = None
     pitch_curve: PitchCurve | None = None
     syllables: list[LyricSyllable] = field(default_factory=list)
-    strums: Strums | None = None
+    layers: list[tuple[str, NoteIndex]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
 class WorkChords:
-    """The global chord row, its key and the chords of each guitar lane."""
+    """The global chord row and its key."""
 
     chords: list[ChordSpan]
     key: Key | None
-    lane_chords: dict[str, list[ChordSpan]]
 
 
 def audio_stamp(audio_file: Path | None) -> tuple | None:
@@ -116,46 +129,65 @@ def _read_layer(paths: WorkPaths, lane: Lane, layer: str, read, *arguments):
         return None
 
 
-def load_lanes_notes(paths: WorkPaths, lanes: Sequence[Lane]) -> dict[str, LaneNotesData]:
-    """Runs in the background: the notes of each lane that has them (with the drum hits, the voice curve and lyrics and
-    the guitar strums). A lane with a broken file stays without notes and it is logged."""
+def _read_node_index(paths: WorkPaths, node: TrackNode, tree: tuple[TrackNode, ...]) -> NoteIndex | None:
+    """The notes of a tree node (its leaves' for a group, the drums' of its lane for a derived one); a broken file
+    leaves it without notes and it is logged."""
+    try:
+        notes = read_node_notes(paths, node, tree)
+    except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
+        logger.error("Work %s: could not read the notes of %s: %s", paths.root, node.id, error)
+        return None
+    return NoteIndex(notes) if notes else None
+
+
+def _read_lane_index(paths: WorkPaths, lane: Lane) -> tuple[HandNoteIndex | None, Path]:
+    notes_path = paths.notes_file(lane.notes_source)
+    try:
+        source = read_note_source(lane.notes_source, notes_path, paths.tempo_file(lane.notes_source))
+    except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
+        logger.error("Work %s: could not read the notes of lane %s: %s", paths.root, lane.track, error)
+        return None, notes_path
+    return HandNoteIndex.from_arrays(source.arrays), notes_path
+
+
+def load_lanes_notes(paths: WorkPaths, rows: Sequence[LaneRow],
+                     tree: tuple[TrackNode, ...]) -> dict[str, LaneNotesData]:
+    """Runs in the background: the notes of each row that has them, with the drum and percussion hits, the voice curve
+    and lyrics and the notes of each child of a group. A row with a broken file stays without notes and it is
+    logged."""
     loaded: dict[str, LaneNotesData] = {}
-    lyrics_lane = lyrics_track(lanes)
-    for lane in lanes:
+    lyrics_lane = lyrics_track([row.lane for row in rows if row.lane is not None])
+    for row in rows:
+        lane = row.lane
         data = LaneNotesData()
-        if lane.has_notes:
-            notes_path = paths.notes_file(lane.notes_source)
-            try:
-                source = read_note_source(lane.notes_source, notes_path,
-                                          paths.tempo_file(lane.notes_source))
-            except (CodedError, OSError, ValueError, KeyError, TypeError) as error:
-                logger.error("Work %s: could not read the notes of lane %s: %s", paths.root, lane.track, error)
-            else:
-                data.notes = HandNoteIndex.from_arrays(source.arrays)
-                if lane.drawing == DRAWING_DRUMS:
-                    data.drum_hits = build_part_drum_hits(data.notes)
-                elif lane.drawing == DRAWING_VOICE:
-                    data.pitch_curve = _read_layer(paths, lane, "the pitch curve", read_pitch_curve, notes_path)
-                elif lane.drawing == DRAWING_GUITAR:
-                    data.strums = find_strums(data.notes.starts, data.notes.ends, data.notes.pitches)
-        if lane.track == lyrics_lane:
+        notes_path = None
+        if lane is not None and lane.has_notes:
+            data.notes, notes_path = _read_lane_index(paths, lane)
+        elif lane is None and row.drawing != DRAWING_GROUP:
+            data.notes = _read_node_index(paths, row.node, tree)
+        if row.drawing == DRAWING_DRUMS:
+            data.drum_hits = build_part_drum_hits(data.notes)
+        elif row.drawing == DRAWING_PERCUSSION:
+            data.percussion_hits = build_part_percussion_hits(data.notes)
+        elif row.drawing == DRAWING_GROUP:
+            children = ((child, _read_node_index(paths, child, tree)) for child in row.node.children)
+            data.layers = [(child.id, notes) for child, notes in children if notes is not None]
+        elif row.drawing == DRAWING_VOICE and data.notes is not None and notes_path is not None:
+            data.pitch_curve = _read_layer(paths, lane, "the pitch curve", read_pitch_curve, notes_path)
+        if lane is not None and lane.track == lyrics_lane:
             lines = _read_layer(paths, lane, "the lyrics", read_lyric_lines, paths.lyrics_file)
             data.syllables = build_lyric_syllables([syllable for line in lines or [] for syllable in line.syllables])
-        loaded[lane.track] = data
+        loaded[row.track] = data
     return loaded
 
 
-def read_lanes_chords(notes: dict[str, HandNoteIndex], harmonic_tracks: Sequence[str], guitar_tracks: Sequence[str],
-                      measure_times: np.ndarray, duration: float) -> WorkChords:
-    """Runs in the background: the global row with the notes of the harmonic lanes and the chords of each guitar, read
-    with the same key."""
+def read_lanes_chords(notes: dict[str, HandNoteIndex], harmonic_tracks: Sequence[str], measure_times: np.ndarray,
+                      duration: float) -> WorkChords:
+    """Runs in the background: the global row with the notes of the harmonic lanes."""
     note_sets = [(notes[track].starts, notes[track].ends, notes[track].pitches)
                  for track in harmonic_tracks if track in notes]
     chords, key = read_work_chords(note_sets, measure_times, duration)
-    moments = chord_moments(measure_times, duration)
-    lane_chords = {track: read_chord_spans(notes[track].starts, notes[track].ends, notes[track].pitches, moments, key)
-                   for track in guitar_tracks if track in notes}
-    return WorkChords(chords, key, lane_chords)
+    return WorkChords(chords, key)
 
 
 ORIGINAL_LEVELS_INTERVAL_MS = 33
@@ -192,6 +224,7 @@ class MultitrackSection(QObject):
         self.dock.hide()
         self.paths: WorkPaths | None = None
         self.lanes: list[Lane] = []
+        self.rows: list[LaneRow] = []
         self.contents: dict[str, LaneContent] = {}
         self._peaks: dict[str, tuple[object, TrackPeaks]] = {}
         self._notes: dict[str, HandNoteIndex] = {}
@@ -275,24 +308,29 @@ class MultitrackSection(QObject):
             self.lanes = []
             rows = []
         lanes = {lane.track: lane for lane in self.lanes}
-        self.contents = {row.track: self._build_content(lanes[row.track], row) if not row.is_family
-                         else self._build_family_content(row) for row in rows}
-        played = [self.contents[lane.track] for lane in self.lanes]
+        self.rows = rows
+        self.contents = {row.track: self._build_content(row) for row in rows}
+        # Each percussion instrument sounds inside its drums file: it is a row, not a lane, but it has a strip of its
+        # own after its group's (locked while the group plays the original recording, see _on_mix_state_changed).
+        shared: dict[str, list[LaneContent]] = {}
+        for row in rows:
+            if row.lane is None and row.node.audio_kind == AudioKind.SHARED and row.node.parent is not None:
+                shared.setdefault(row.node.parent, []).append(self.contents[row.track])
+        played = [content for lane in self.lanes
+                  for content in (self.contents[lane.track], *shared.get(lane.track, ()))]
         self.view.set_lanes(list(self.contents.values()))
         self.dock.set_lanes(played)
         self.mix.chips.set_lanes(tuple(lanes))
         self._apply_timeline()
         self.refresh_transcriptions()
-        audio_files = {row.track: lanes[row.track].audio_file if not row.is_family else row.audio_file
-                       for row in rows}
-        for track, audio_file in audio_files.items():
+        for track, audio_file in {row.track: row.audio_file for row in rows}.items():
             stamp = audio_stamp(audio_file)
             cached = self._peaks.get(track)
             if cached is not None and cached[0] == stamp:
                 self.contents[track].peaks = cached[1]
             elif audio_file is not None:
                 self.peaks_tasks.submit((track, stamp), load_track_peaks, self.paths, track, audio_file)
-        self.notes_task.start(load_lanes_notes, self.paths, list(self.lanes))
+        self.notes_task.start(load_lanes_notes, self.paths, list(rows), self.mix.tree)
         if self.mix.is_available():
             self._on_mix_state_changed(self.mix.player.mix_state())
 
@@ -302,6 +340,7 @@ class MultitrackSection(QObject):
         self.chords_task.cancel()
         self.paths = None
         self.lanes = []
+        self.rows = []
         self.contents = {}
         self._peaks = {}
         self._notes = {}
@@ -313,25 +352,31 @@ class MultitrackSection(QObject):
         self.view.set_chords([], None)
         self.view.set_sections([])
 
-    def _build_content(self, lane: Lane, row: LaneRow) -> LaneContent:
+    def _build_content(self, row: LaneRow) -> LaneContent:
+        """The lane of a row: a part with its instrument's name, or a group or a derived piece or percussion
+        instrument with the name of its node."""
+        node = row.node
+        lane = row.lane
+        if lane is None:
+            count = len(row.children)
+            subtitle = (lambda: translate("Multitrack", "%n parts", "", count)) if count else (lambda: "")
+            color = node_color(self._color_source(node))
+            return LaneContent(row.track, lambda: track_label(node), subtitle, color, node_icon(node),
+                               row.drawing, row.range_low, row.range_high, can_transcribe=False,
+                               transcription=LaneTranscription(LaneNotes.HAS_NOTES), families=row.families,
+                               is_group=row.is_group, is_family=True)
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
-        instrument = lane.instrument
-        return LaneContent(lane.track, lambda: part_name(part), lambda: instrument_name(instrument), part_color(part),
+        return LaneContent(lane.track, lambda: track_label(part), lambda: track_caption(part), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
                                                            else LaneNotes.MISSING),
-                           families=row.families)
+                           families=row.families, is_group=row.is_group)
 
-    @staticmethod
-    def _build_family_content(row: LaneRow) -> LaneContent:
-        """The lane of a family (Vocals, Other, Winds): its whole track's waveform above its children's lanes."""
-        node = row.node
-        count = len(node.children)
-        return LaneContent(row.track, lambda: node_label(node),
-                           lambda: translate("Multitrack", "%n parts", "", count), node_color(node), node_icon(node),
-                           DRAWING_MELODIC, *DEFAULT_RANGE, can_transcribe=False,
-                           transcription=LaneTranscription(LaneNotes.HAS_NOTES), families=row.families,
-                           is_family=True)
+    def _color_source(self, node: TrackNode) -> TrackNode:
+        """The node whose color a derived percussion instrument takes: its parent's (the drums), as it has no
+        catalog family of its own."""
+        parent = find_node(self.mix.tree, node.parent) if node.parent is not None and node.lane else None
+        return parent or node
 
     # Tiempo ----------------------------------------------------------------------------------------------------
 
@@ -377,36 +422,46 @@ class MultitrackSection(QObject):
 
     def _on_notes_loaded(self, loaded: dict[str, LaneNotesData]) -> None:
         self._notes = {}
+        rows = {row.track: row for row in self.rows}
         for track, data in loaded.items():
             content = self.contents.get(track)
             if content is None:
                 continue
-            content.notes = None if content.drawing == DRAWING_DRUMS else data.notes
+            content.notes = None if content.drawing in (DRAWING_DRUMS, DRAWING_PERCUSSION) else data.notes
             content.drum_hits = data.drum_hits
+            content.percussion_hits = data.percussion_hits
             content.pitch_curve = data.pitch_curve
             content.syllables = data.syllables
-            content.strums = data.strums
-            if data.notes is not None:
+            content.layers = [(node_color(find_node(self.mix.tree, child)), notes) for child, notes in data.layers]
+            self._fit_range(content, rows[track])
+            if isinstance(data.notes, HandNoteIndex):
                 self._notes[track] = data.notes
         self._refresh_lane_views()
         self._start_chords()
 
+    @staticmethod
+    def _fit_range(content: LaneContent, row: LaneRow) -> None:
+        """A roll shows the pitches its notes use: the lane's range clipped to them (zapada.works.multitrack)."""
+        if content.drawing == DRAWING_MELODIC and content.notes is not None:
+            pitches = content.notes.pitches
+        elif content.drawing == DRAWING_GROUP and content.layers:
+            pitches = np.concatenate([notes.pitches for _color, notes in content.layers])
+        else:
+            return
+        content.range_low, content.range_high = fitted_range((row.range_low, row.range_high), pitches)
+
     def _start_chords(self) -> None:
-        """The global row comes from the harmonic lanes (piano, guitar, bass and others with pitch, no vocals or drums);
-        without their notes yet, it waits."""
+        """The global row comes from the harmonic lanes (keyboards and melodic instruments: no vocals, drums, percussion
+        or groups); without their notes yet, it waits."""
         if self._audio_chords is not None:
             self._show_global_chords()
         if self.paths is None or not self._notes:
             return
-        harmonic = [lane.track for lane in self.lanes if lane.drawing not in (DRAWING_VOICE, DRAWING_DRUMS)]
-        guitars = [lane.track for lane in self.lanes if lane.drawing == DRAWING_GUITAR]
-        self.chords_task.start(read_lanes_chords, dict(self._notes), harmonic, guitars, self._measure_times.copy(),
+        harmonic = [lane.track for lane in self.lanes if lane.drawing in (DRAWING_KEYS, DRAWING_MELODIC)]
+        self.chords_task.start(read_lanes_chords, dict(self._notes), harmonic, self._measure_times.copy(),
                                self.controller.clock.duration)
 
     def _on_chords_loaded(self, chords: WorkChords) -> None:
-        for track, spans in chords.lane_chords.items():
-            if track in self.contents:
-                self.contents[track].chords = spans
         self._work_chords = chords
         self._show_global_chords()
         self._refresh_lane_views()
@@ -496,6 +551,8 @@ class MultitrackSection(QObject):
                                header.mine_switch):
                     widget.setEnabled(track in present)
         self.dock.set_available(present)
+        locked = locked_tracks(self.mix.tree, state)
+        self.dock.set_locked_tracks({track: lock_reason(group) for track, group in locked.items()})
         player = self.mix.player
         audible = set(audible_tracks(self.mix.tree, player.current_source_gains(), player.current_meter_gains()))
         self.view.set_audible(audible, mine or "",

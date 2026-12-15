@@ -19,10 +19,9 @@ from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import small_button
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
-from zapada.app.ui.data_names import track_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
-from zapada.app.ui.track_visuals import instrument_icon, track_color, track_icon
+from zapada.app.ui.track_visuals import instrument_icon, track_caption, track_color, track_icon, track_label
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
     BOWED_VIEWER,
@@ -54,8 +53,9 @@ from zapada.app.viewers.winds.fingering_lines import (
     VALVES_VIEWER,
     WOODWIND_VIEWER,
 )
+from zapada.audio.track_tree import TrackNode
 from zapada.errors import ErrorInfo
-from zapada.works.parts import MIX_PART, Part
+from zapada.works.parts import Part
 
 VIEWER_LABELS = {
     PIANO_VIEWER: lambda: translate("Viewers", "Piano"),
@@ -115,22 +115,6 @@ def viewer_reason_text(reason: str) -> str:
     return texts[reason]()
 
 
-def part_label(track: str) -> str:
-    """The name of a part: the one of an unseparated work is "Full mix"; the others, the name of their track."""
-    if track == MIX_PART:
-        return translate("Viewers", "Full mix")
-    return track_name(track)
-
-
-def part_name(part: Part) -> str:
-    """The name of a part in the current language: that of its curated unit (the same as the Tracks panel) or that of
-    its track. A line of a section carries the section name and its number ("Backing vocals 1")."""
-    if part.line:
-        section = unit_name(part.section_unit) if part.section_unit is not None else part_label(part.section)
-        return f"{section} {part.line}"
-    return unit_name(part.unit) if part.unit is not None else part_label(part.track)
-
-
 def instrument_name(instrument_id: str) -> str:
     instrument = find_instrument(instrument_id)
     return translated_instrument_name(instrument_id, instrument.name) if instrument is not None else instrument_id
@@ -172,6 +156,7 @@ class PartTitleState:
 
     track: str
     depth: int = 0
+    node: TrackNode | None = None
 
 
 def part_status_text(state: PartRowState) -> str:
@@ -181,7 +166,7 @@ def part_status_text(state: PartRowState) -> str:
     if part.has_notes:
         return translate("Viewers", "Has notes")
     if part.reason:
-        return error_text(ErrorInfo(part.reason, {"track": part_name(part)}))
+        return error_text(ErrorInfo(part.reason, {"track": track_label(part)}))
     return translate("Viewers", "No notes yet")
 
 
@@ -312,7 +297,7 @@ class PartTitle(QFrame):
         self.icon_label.setPixmap(track_icon(state.track).pixmap(QSize(PART_ICON_SIZE, PART_ICON_SIZE)))
         self.name_label = QLabel()
         self.name_label.setObjectName("Caption")
-        bind_text(self.name_label, lambda: part_label(state.track))
+        bind_text(self.name_label, lambda: track_label(state.node or TrackNode(state.track)))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_2 + PART_INDENT * state.depth, theme.SPACE_1, theme.SPACE_2, 0)
         layout.setSpacing(theme.SPACE_2)
@@ -340,10 +325,11 @@ class PartRow(QFrame):
         self.icon_label = QLabel()
         self.icon_label.setPixmap(part_icon(part).pixmap(QSize(PART_ICON_SIZE, PART_ICON_SIZE)))
         self.name_label = QLabel()
-        bind_text(self.name_label, lambda: part_name(part))
+        bind_text(self.name_label, lambda: track_label(part))
         self.name_label.setObjectName("PartName")
         self.instrument_label = QLabel()
-        bind_text(self.instrument_label, lambda: instrument_name(part.instrument))
+        bind_text(self.instrument_label, lambda: track_caption(part))
+        self.instrument_label.setVisible(bool(track_caption(part)))
         self.instrument_label.setObjectName("Caption")
         names = QVBoxLayout()
         names.setContentsMargins(0, 0, 0, 0)

@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Transcribing the piano</source>
         <translation>رونویسی پیانو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Computing the spectrogram of a track</source>
         <translation>محاسبهٔ طیف‌نگار یک تراک</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Generating the score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Importing the score</source>
         <translation>درون‌ریزی نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Transcribing the lyrics</source>
         <translation>رونویسی متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Optimizing the mix</source>
         <translation>بهینه‌سازی میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Downloading</source>
         <translation>در حال بارگیری</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>General separation</source>
         <translation>جداسازی کلی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Recognizing the instruments</source>
         <translation>در حال شناسایی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>در حال محاسبهٔ طیف‌نگار میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>در حال محاسبهٔ طیف‌نگار تراک‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Working out the chords</source>
         <translation>در حال تحلیل آکوردها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Finding verses and choruses</source>
         <translation>در حال یافتن بندها و ترجیع‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Finding the beat</source>
         <translation>در حال یافتن ضرب</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Fine separation of the vocals</source>
         <translation>جداسازی دقیق آواز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Fine separation of the drums</source>
         <translation>جداسازی دقیق درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Fine separation of the rest</source>
         <translation>جداسازی دقیق بقیه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Transcribing the notes</source>
         <translation>رونویسی نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Exporting the video</source>
         <translation>برون‌بری ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Exporting the audio</source>
         <translation>برون‌بری صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Exporting the work</source>
         <translation>برون‌بری اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Exporting the score</source>
         <translation>در حال برون‌بری نت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Installing the AI engine</source>
         <translation>نصب موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Installing a program</source>
         <translation>نصب یک برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Downloading instrument sounds</source>
         <translation>در حال دانلود صداهای ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Transcribing {part}</source>
         <translation>رونویسی {part}</translation>
     </message>
@@ -1153,27 +1153,37 @@
         <translation>نصب‌کننده macOS</translation>
     </message>
     <message>
+        <location filename="../dialogs/credits.py" line="369"/>
+        <source>Instruments inside the background mix</source>
+        <translation>سازهای درون پس‌زمینهٔ میکس</translation>
+    </message>
+    <message>
         <location filename="../dialogs/credits.py" line="372"/>
         <source>Tells a drum kit from percussion, and its style, on the CPU</source>
         <translation>درام‌کیت را از پرکاشن و سبک آن روی CPU تشخیص می‌دهد</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="439"/>
+        <location filename="../dialogs/credits.py" line="378"/>
+        <source>Suggests what instrument each separated track is</source>
+        <translation>پیشنهاد می‌دهد هر تراک جداشده چه سازی است</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="452"/>
         <source>General MIDI soundfont included with the installers; training of the percussion sound classifier</source>
         <translation>ساندفونت General MIDI همراه نصب‌کننده‌ها; آموزش طبقه‌بند صداهای پرکاشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="442"/>
+        <location filename="../dialogs/credits.py" line="455"/>
         <source>System soundfont, used if GeneralUser GS is not installed; training of the percussion sound classifier</source>
         <translation>ساندفونت سیستم، در صورت نصب نبودن GeneralUser GS استفاده می‌شود; آموزش طبقه‌بند صداهای پرکاشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="445"/>
+        <location filename="../dialogs/credits.py" line="458"/>
         <source>Orchestral instruments; training of the percussion sound classifier</source>
         <translation>سازهای ارکسترال; آموزش طبقه‌بند صداهای پرکاشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="448"/>
+        <location filename="../dialogs/credits.py" line="461"/>
         <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
         <translation>هارپ، هارپسیکورد، ریکوردر، زایلوفون و ویبرافون; آموزش طبقه‌بند صداهای پرکاشن</translation>
     </message>
@@ -1286,87 +1296,82 @@
         <translation>۶ قطعهٔ درام؛ مخزن اصلی دیگر آنلاین نیست</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="369"/>
-        <source>Instruments inside &quot;other&quot;</source>
-        <translation>سازهای داخل «سایر»</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="375"/>
         <source>Names each percussion sound (conga, cowbell, shaker...)</source>
         <translation>هر صدای پرکاشن را نام‌گذاری می‌کند (کونگا، زنگوله، شیکر...)</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="377"/>
+        <location filename="../dialogs/credits.py" line="380"/>
         <source>Lyrics</source>
         <translation>متن ترانه</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="381"/>
+        <location filename="../dialogs/credits.py" line="384"/>
         <source>Voice activity in WhisperX</source>
         <translation>تشخیص فعالیت صدا در WhisperX</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="384"/>
+        <location filename="../dialogs/credits.py" line="387"/>
         <source>Notes of bowed strings</source>
         <translation>نت‌های سازهای زهی آرشه‌ای</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="436"/>
+        <location filename="../dialogs/credits.py" line="449"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>ساندفونت General MIDI برای سازهای بدون نمونهٔ صوتی</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="451"/>
+        <location filename="../dialogs/credits.py" line="464"/>
         <source>Drums and percussion; training of the percussion sound classifier</source>
         <translation>درام و کوبه‌ای; آموزش طبقه‌بند صداهای پرکاشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="454"/>
+        <location filename="../dialogs/credits.py" line="467"/>
         <source>Saxophones</source>
         <translation>ساکسوفون‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="457"/>
+        <location filename="../dialogs/credits.py" line="470"/>
         <source>Electric basses</source>
         <translation>باس‌های الکتریک</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="459"/>
+        <location filename="../dialogs/credits.py" line="472"/>
         <source>Guitars, mandolin and bouzouki</source>
         <translation>گیتارها، ماندولین و بوزوکی</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="461"/>
+        <location filename="../dialogs/credits.py" line="474"/>
         <source>Synthesizer</source>
         <translation>سینت‌سایزر</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="463"/>
+        <location filename="../dialogs/credits.py" line="476"/>
         <source>Double bass</source>
         <translation>کنترباس</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="469"/>
+        <location filename="../dialogs/credits.py" line="484"/>
         <source>Drawn for Zapada Studio</source>
         <translation>طراحی‌شده برای Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="475"/>
+        <location filename="../dialogs/credits.py" line="490"/>
         <source>Consulted to check the bandoneon layout</source>
         <translation>برای بررسی چینش باندونئون مراجعه شده</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
+        <location filename="../dialogs/credits.py" line="492"/>
         <source>Drum note numbers</source>
         <translation>شمارهٔ نت‌های درام</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="480"/>
+        <location filename="../dialogs/credits.py" line="495"/>
         <source>Written for Zapada Studio, to be reviewed by a musician</source>
         <translation>نوشته‌شده برای Zapada Studio، برای بازبینی توسط یک نوازنده</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="483"/>
+        <location filename="../dialogs/credits.py" line="498"/>
         <source>Server code. Lyrics search only when you press Search lyrics on LRCLIB; the lyrics have no declared license and stay their authors&apos;</source>
         <translation>کد سرور. جست‌وجوی متن ترانه فقط وقتی انجام می‌شود که در LRCLIB دکمهٔ جست‌وجوی متن ترانه را بزنید؛ متن‌ها پروانه‌ای اعلام نکرده‌اند و متعلق به صاحبانشان می‌مانند</translation>
     </message>
@@ -1374,47 +1379,47 @@
 <context>
     <name>Curation</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="30"/>
+        <location filename="../mixer/curation_widgets.py" line="31"/>
         <source>Almost silent</source>
         <translation>تقریباً بی‌صدا</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="31"/>
+        <location filename="../mixer/curation_widgets.py" line="32"/>
         <source>Leak from another</source>
         <translation>نشت از دیگری</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="32"/>
+        <location filename="../mixer/curation_widgets.py" line="33"/>
         <source>Same as another</source>
         <translation>مثل دیگری</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="33"/>
+        <location filename="../mixer/curation_widgets.py" line="34"/>
         <source>Too little</source>
         <translation>خیلی کم</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="34"/>
+        <location filename="../mixer/curation_widgets.py" line="35"/>
         <source>You removed it</source>
         <translation>خودتان حذفش کردید</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="40"/>
+        <location filename="../mixer/curation_widgets.py" line="41"/>
         <source>Normal</source>
         <translation>عادی</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="41"/>
+        <location filename="../mixer/curation_widgets.py" line="42"/>
         <source>High</source>
         <translation>زیاد</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="42"/>
+        <location filename="../mixer/curation_widgets.py" line="43"/>
         <source>Very high</source>
         <translation>خیلی زیاد</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="43"/>
+        <location filename="../mixer/curation_widgets.py" line="44"/>
         <source>Highest</source>
         <translation>بیشترین</translation>
     </message>
@@ -1422,27 +1427,27 @@
 <context>
     <name>CurationSection</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="305"/>
+        <location filename="../mixer/curation_widgets.py" line="353"/>
         <source>Sensitivity</source>
         <translation>حساسیت</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="377"/>
+        <location filename="../mixer/curation_widgets.py" line="434"/>
         <source>How faint a separated track or instrument can be and still be kept. Higher keeps more (and more leaks from other instruments); it sorts the tracks again in seconds, without separating again, and keeps what you recovered or removed</source>
         <translation>یک تراک یا ساز جداشده چقدر می‌تواند کم‌صدا باشد و باز هم نگه داشته شود. مقدار بالاتر موارد بیشتری را نگه می‌دارد (و نشت بیشتری از سازهای دیگر)؛ تراک‌ها در چند ثانیه دوباره مرتب می‌شوند، بدون جداسازی دوباره، و آنچه بازیابی یا حذف کرده‌اید حفظ می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="390"/>
+        <location filename="../mixer/curation_widgets.py" line="447"/>
         <source>What the separation found but did not keep as a track (almost silent or a leak), and why</source>
         <translation>آنچه جداسازی پیدا کرد اما به‌عنوان تراک نگه نداشت (تقریباً بی‌صدا یا نشت)، و دلیلش</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="394"/>
+        <location filename="../mixer/curation_widgets.py" line="451"/>
         <source>QUESTIONS ({count})</source>
         <translation>پرسش‌ها ({count})</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="396"/>
+        <location filename="../mixer/curation_widgets.py" line="453"/>
         <source>Discarded ({count})</source>
         <translation>کنار گذاشته‌شده ({count})</translation>
     </message>
@@ -1450,1091 +1455,1151 @@
 <context>
     <name>DataNames</name>
     <message>
-        <location filename="../ui/data_names.py" line="25"/>
-        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="36"/>
+        <location filename="../ui/data_names.py" line="126"/>
         <source>Violin</source>
         <translation>ویولن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="26"/>
-        <location filename="../ui/data_names.py" line="116"/>
+        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="127"/>
         <source>Viola</source>
         <translation>ویولا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="27"/>
-        <location filename="../ui/data_names.py" line="117"/>
+        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="128"/>
         <source>Cello</source>
         <translation>ویولن‌سل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="28"/>
-        <location filename="../ui/data_names.py" line="118"/>
+        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="129"/>
         <source>Double bass</source>
         <translation>کنترباس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="29"/>
+        <location filename="../ui/data_names.py" line="40"/>
         <source>Trumpet in B flat</source>
         <translation>ترومپت سی‌بمل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="30"/>
+        <location filename="../ui/data_names.py" line="41"/>
         <source>Trumpet in C</source>
         <translation>ترومپت دو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="31"/>
+        <location filename="../ui/data_names.py" line="42"/>
         <source>Flugelhorn</source>
         <translation>فلوگل‌هورن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="32"/>
+        <location filename="../ui/data_names.py" line="43"/>
         <source>French horn in F</source>
         <translation>هورن فرانسوی فا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="33"/>
+        <location filename="../ui/data_names.py" line="44"/>
         <source>Tenor trombone</source>
         <translation>ترومبون تنور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="34"/>
+        <location filename="../ui/data_names.py" line="45"/>
         <source>Bass trombone</source>
         <translation>ترومبون باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="35"/>
+        <location filename="../ui/data_names.py" line="46"/>
         <source>Euphonium</source>
         <translation>اوفونیوم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="36"/>
-        <location filename="../ui/data_names.py" line="148"/>
+        <location filename="../ui/data_names.py" line="47"/>
+        <location filename="../ui/data_names.py" line="159"/>
         <source>Tuba</source>
         <translation>توبا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="48"/>
         <source>Guitar</source>
         <translation>گیتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="49"/>
         <source>7-string guitar</source>
         <translation>گیتار ۷ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="50"/>
         <source>12-string guitar</source>
         <translation>گیتار ۱۲ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="40"/>
+        <location filename="../ui/data_names.py" line="51"/>
         <source>4-string bass</source>
         <translation>باس ۴ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="41"/>
+        <location filename="../ui/data_names.py" line="52"/>
         <source>5-string bass</source>
         <translation>باس ۵ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="42"/>
+        <location filename="../ui/data_names.py" line="53"/>
         <source>6-string bass</source>
         <translation>باس ۶ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="43"/>
+        <location filename="../ui/data_names.py" line="54"/>
         <source>Fretless bass</source>
         <translation>باس فرت‌لس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="44"/>
-        <location filename="../ui/data_names.py" line="125"/>
+        <location filename="../ui/data_names.py" line="55"/>
+        <location filename="../ui/data_names.py" line="136"/>
         <source>Ukulele</source>
         <translation>اوکولله</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="45"/>
+        <location filename="../ui/data_names.py" line="56"/>
         <source>Baritone ukulele</source>
         <translation>اوکولله باریتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="46"/>
-        <location filename="../ui/data_names.py" line="123"/>
+        <location filename="../ui/data_names.py" line="57"/>
+        <location filename="../ui/data_names.py" line="134"/>
         <source>Mandolin</source>
         <translation>ماندولین</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="47"/>
+        <location filename="../ui/data_names.py" line="58"/>
         <source>5-string banjo</source>
         <translation>بانجوی ۵ سیم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="59"/>
         <source>Charango</source>
         <translation>چارانگو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="49"/>
+        <location filename="../ui/data_names.py" line="60"/>
         <source>Venezuelan cuatro</source>
         <translation>کواترو ونزوئلایی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="50"/>
+        <location filename="../ui/data_names.py" line="61"/>
         <source>Irish bouzouki</source>
         <translation>بوزوکی ایرلندی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="51"/>
+        <location filename="../ui/data_names.py" line="62"/>
         <source>Cavaquinho</source>
         <translation>کاواکینیو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="52"/>
+        <location filename="../ui/data_names.py" line="63"/>
         <source>Staff</source>
         <translation>حامل نت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="53"/>
+        <location filename="../ui/data_names.py" line="64"/>
         <source>Tablature</source>
         <translation>تبلچر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="54"/>
+        <location filename="../ui/data_names.py" line="65"/>
         <source>Roll</source>
         <translation>رول</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="55"/>
+        <location filename="../ui/data_names.py" line="66"/>
         <source>10-hole diatonic harmonica</source>
         <translation>سازدهنی دیاتونیک ۱۰ سوراخ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="56"/>
+        <location filename="../ui/data_names.py" line="67"/>
         <source>12-hole chromatic harmonica</source>
         <translation>سازدهنی کروماتیک ۱۲ سوراخ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="57"/>
+        <location filename="../ui/data_names.py" line="68"/>
         <source>16-hole chromatic harmonica</source>
         <translation>سازدهنی کروماتیک ۱۶ سوراخ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="58"/>
-        <location filename="../ui/data_names.py" line="130"/>
+        <location filename="../ui/data_names.py" line="69"/>
+        <location filename="../ui/data_names.py" line="141"/>
         <source>Piano</source>
         <translation>پیانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="59"/>
-        <location filename="../ui/data_names.py" line="132"/>
+        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="143"/>
         <source>Organ</source>
         <translation>ارگ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="60"/>
-        <location filename="../ui/data_names.py" line="134"/>
+        <location filename="../ui/data_names.py" line="71"/>
+        <location filename="../ui/data_names.py" line="145"/>
         <source>Synthesizer</source>
         <translation>سینت‌سایزر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="61"/>
-        <location filename="../ui/data_names.py" line="133"/>
+        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="144"/>
         <source>Harpsichord</source>
         <translation>هارپسیکورد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="62"/>
+        <location filename="../ui/data_names.py" line="73"/>
         <source>Melodica</source>
         <translation>ملودیکا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="63"/>
+        <location filename="../ui/data_names.py" line="74"/>
         <source>Accordion, piano side</source>
         <translation>آکاردئون، سمت پیانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="64"/>
+        <location filename="../ui/data_names.py" line="75"/>
         <source>Accordion, Stradella bass</source>
         <translation>آکاردئون، باس استرادلا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="65"/>
+        <location filename="../ui/data_names.py" line="76"/>
         <source>Button accordion</source>
         <translation>آکاردئون دکمه‌ای</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="66"/>
+        <location filename="../ui/data_names.py" line="77"/>
         <source>Bandoneon</source>
         <translation>باندونئون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="67"/>
-        <location filename="../ui/data_names.py" line="127"/>
+        <location filename="../ui/data_names.py" line="78"/>
+        <location filename="../ui/data_names.py" line="138"/>
         <source>Harp</source>
         <translation>هارپ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="68"/>
+        <location filename="../ui/data_names.py" line="79"/>
         <source>Drum kit</source>
         <translation>درام‌کیت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="70"/>
-        <location filename="../ui/data_names.py" line="155"/>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="166"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Congas</source>
         <translation>کونگا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="71"/>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Bongos</source>
         <translation>بونگو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="72"/>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="83"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Timbales</source>
         <translation>تیمبالس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="73"/>
+        <location filename="../ui/data_names.py" line="84"/>
         <source>Peruvian cajon</source>
         <translation>کاخون پروویی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="74"/>
+        <location filename="../ui/data_names.py" line="85"/>
         <source>Bombo legüero</source>
         <translation>بومبو لگوئرو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="75"/>
+        <location filename="../ui/data_names.py" line="86"/>
         <source>Guiro, maracas, claves and cowbell</source>
         <translation>گویرو، ماراکاس، کلاوس و زنگ گاوی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="76"/>
-        <location filename="../ui/data_names.py" line="158"/>
+        <location filename="../ui/data_names.py" line="87"/>
+        <location filename="../ui/data_names.py" line="169"/>
         <source>Orchestral timpani</source>
         <translation>تیمپانی ارکسترال</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="77"/>
+        <location filename="../ui/data_names.py" line="88"/>
         <source>Xylophone</source>
         <translation>زایلوفون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="78"/>
-        <location filename="../ui/data_names.py" line="161"/>
+        <location filename="../ui/data_names.py" line="89"/>
+        <location filename="../ui/data_names.py" line="172"/>
         <source>Marimba</source>
         <translation>ماریمبا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="90"/>
         <source>Vibraphone</source>
         <translation>ویبرافون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="80"/>
-        <location filename="../ui/data_names.py" line="160"/>
+        <location filename="../ui/data_names.py" line="91"/>
+        <location filename="../ui/data_names.py" line="171"/>
         <source>Glockenspiel</source>
         <translation>گلوکن‌اشپیل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="92"/>
         <source>Soprano</source>
         <translation>سوپرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="93"/>
         <source>Mezzo-soprano</source>
         <translation>مزوسوپرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="83"/>
+        <location filename="../ui/data_names.py" line="94"/>
         <source>Contralto</source>
         <translation>کنترآلتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="95"/>
         <source>Tenor</source>
         <translation>تنور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="85"/>
+        <location filename="../ui/data_names.py" line="96"/>
         <source>Baritone</source>
         <translation>باریتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="86"/>
+        <location filename="../ui/data_names.py" line="97"/>
         <source>Bass voice</source>
         <translation>صدای باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="87"/>
+        <location filename="../ui/data_names.py" line="98"/>
         <source>Choir</source>
         <translation>گروه کر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="88"/>
-        <location filename="../ui/data_names.py" line="139"/>
+        <location filename="../ui/data_names.py" line="99"/>
+        <location filename="../ui/data_names.py" line="150"/>
         <source>Flute</source>
         <translation>فلوت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="89"/>
+        <location filename="../ui/data_names.py" line="100"/>
         <source>Piccolo</source>
         <translation>پیکولو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="101"/>
         <source>Soprano recorder</source>
         <translation>ریکوردر سوپرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="91"/>
+        <location filename="../ui/data_names.py" line="102"/>
         <source>Sopranino recorder</source>
         <translation>ریکوردر سوپرانینو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="103"/>
         <source>Alto recorder</source>
         <translation>ریکوردر آلتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="93"/>
+        <location filename="../ui/data_names.py" line="104"/>
         <source>Tenor recorder</source>
         <translation>ریکوردر تنور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="94"/>
+        <location filename="../ui/data_names.py" line="105"/>
         <source>Alto flute</source>
         <translation>فلوت آلتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="95"/>
+        <location filename="../ui/data_names.py" line="106"/>
         <source>Bass flute</source>
         <translation>فلوت باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="96"/>
+        <location filename="../ui/data_names.py" line="107"/>
         <source>Quena</source>
         <translation>کنا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="97"/>
+        <location filename="../ui/data_names.py" line="108"/>
         <source>Clarinet in B flat</source>
         <translation>کلارینت سی‌بمل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="98"/>
+        <location filename="../ui/data_names.py" line="109"/>
         <source>Clarinet in A</source>
         <translation>کلارینت لا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="99"/>
+        <location filename="../ui/data_names.py" line="110"/>
         <source>Clarinet in E flat</source>
         <translation>کلارینت می بمل</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="111"/>
         <source>Bass clarinet</source>
         <translation>کلارینت باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="101"/>
-        <location filename="../ui/data_names.py" line="141"/>
+        <location filename="../ui/data_names.py" line="112"/>
+        <location filename="../ui/data_names.py" line="152"/>
         <source>Oboe</source>
         <translation>ابوا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="102"/>
+        <location filename="../ui/data_names.py" line="113"/>
         <source>English horn</source>
         <translation>هورن انگلیسی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="103"/>
-        <location filename="../ui/data_names.py" line="142"/>
+        <location filename="../ui/data_names.py" line="114"/>
+        <location filename="../ui/data_names.py" line="153"/>
         <source>Bassoon</source>
         <translation>باسون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="104"/>
+        <location filename="../ui/data_names.py" line="115"/>
         <source>Contrabassoon</source>
         <translation>کنترابسون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="105"/>
+        <location filename="../ui/data_names.py" line="116"/>
         <source>Soprano saxophone</source>
         <translation>ساکسوفون سوپرانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="106"/>
+        <location filename="../ui/data_names.py" line="117"/>
         <source>Alto saxophone</source>
         <translation>ساکسوفون آلتو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="107"/>
+        <location filename="../ui/data_names.py" line="118"/>
         <source>Tenor saxophone</source>
         <translation>ساکسوفون تنور</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="108"/>
+        <location filename="../ui/data_names.py" line="119"/>
         <source>Baritone saxophone</source>
         <translation>ساکسوفون باریتون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="124"/>
         <source>Strings</source>
         <translation>سازهای زهی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="114"/>
+        <location filename="../ui/data_names.py" line="125"/>
         <source>Bowed strings</source>
         <translation>زهی آرشه‌ای</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="119"/>
+        <location filename="../ui/data_names.py" line="130"/>
         <source>Guitars</source>
         <translation>گیتارها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="120"/>
+        <location filename="../ui/data_names.py" line="131"/>
         <source>Acoustic guitar</source>
         <translation>گیتار آکوستیک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="121"/>
+        <location filename="../ui/data_names.py" line="132"/>
         <source>Electric guitar</source>
         <translation>گیتار الکتریک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="122"/>
+        <location filename="../ui/data_names.py" line="133"/>
         <source>Dobro</source>
         <translation>دوبرو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="124"/>
+        <location filename="../ui/data_names.py" line="135"/>
         <source>Banjo</source>
         <translation>بانجو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="126"/>
+        <location filename="../ui/data_names.py" line="137"/>
         <source>Sitar</source>
         <translation>سیتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="128"/>
+        <location filename="../ui/data_names.py" line="139"/>
         <source>Bass</source>
         <translation>باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="129"/>
+        <location filename="../ui/data_names.py" line="140"/>
         <source>Keyboards</source>
         <translation>کیبوردها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="131"/>
+        <location filename="../ui/data_names.py" line="142"/>
         <source>Digital piano</source>
         <translation>پیانوی دیجیتال</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="135"/>
+        <location filename="../ui/data_names.py" line="146"/>
         <source>Accordion or bandoneon</source>
         <translation>آکاردئون یا باندونئون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="136"/>
+        <location filename="../ui/data_names.py" line="147"/>
         <source>Harmonica</source>
         <translation>سازدهنی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="137"/>
+        <location filename="../ui/data_names.py" line="148"/>
         <source>Winds</source>
         <translation>سازهای بادی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="138"/>
+        <location filename="../ui/data_names.py" line="149"/>
         <source>Woodwinds</source>
         <translation>بادی چوبی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="140"/>
+        <location filename="../ui/data_names.py" line="151"/>
         <source>Clarinet</source>
         <translation>کلارینت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="143"/>
+        <location filename="../ui/data_names.py" line="154"/>
         <source>Saxophone</source>
         <translation>ساکسوفون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="144"/>
+        <location filename="../ui/data_names.py" line="155"/>
         <source>Brass</source>
         <translation>بادی برنجی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="145"/>
+        <location filename="../ui/data_names.py" line="156"/>
         <source>Trumpet</source>
         <translation>ترومپت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="146"/>
+        <location filename="../ui/data_names.py" line="157"/>
         <source>Trombone</source>
         <translation>ترومبون</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="147"/>
+        <location filename="../ui/data_names.py" line="158"/>
         <source>French horn</source>
         <translation>هورن فرانسوی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="149"/>
+        <location filename="../ui/data_names.py" line="160"/>
         <source>Drums</source>
         <translation>درام</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="150"/>
+        <location filename="../ui/data_names.py" line="161"/>
         <source>Kick</source>
         <translation>کیک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="151"/>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="162"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Snare</source>
         <translation>اسنیر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="152"/>
-        <location filename="../ui/data_names.py" line="217"/>
+        <location filename="../ui/data_names.py" line="163"/>
+        <location filename="../ui/data_names.py" line="228"/>
         <source>Hi-hat</source>
         <translation>های‌هت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="153"/>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="164"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Toms</source>
         <translation>تام‌ها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="210"/>
+        <location filename="../ui/data_names.py" line="221"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>آیا ترک درام یک درام‌کیت است یا پرکاشن (کونگا، شیکر، تیمپانی، طبل دستی)؟ درام‌کیت به قطعاتش جدا می‌شود؛ پرکاشن یکپارچه می‌ماند و هر صدا ردیف خودش را دارد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="215"/>
+        <location filename="../ui/data_names.py" line="226"/>
         <source>Crash cymbal</source>
         <translation>سنج کراش</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="216"/>
+        <location filename="../ui/data_names.py" line="227"/>
         <source>Ride</source>
         <translation>رایید</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Shaker</source>
         <translation>شیکر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="222"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Cabasa</source>
         <translation>کاباسا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="223"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Guiro</source>
         <translation>گوئیرو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="224"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Claves</source>
         <translation>کلاوز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="225"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Wood block</source>
         <translation>وودبلاک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="226"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Cowbell</source>
         <translation>زنگوله</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Agogo</source>
         <translation>آگوگو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Mallets</source>
         <translation>سازهای کوبه‌ای مضرابی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Steelpan</source>
         <translation>استیل‌پن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Clap</source>
         <translation>دست زدن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Rim</source>
         <translation>لبه</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Hand drum</source>
         <translation>طبل دستی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Cajon</source>
         <translation>کاخن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Timpani</source>
         <translation>تیمپانی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Gong</source>
         <translation>گونگ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Bass drum</source>
         <translation>طبل بزرگ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Claves or wood block</source>
         <translation>کلاوز یا وودبلاک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Cowbell or agogo</source>
         <translation>زنگوله یا آگوگو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Hand drums</source>
         <translation>طبل‌های دستی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Bass drum or low tom</source>
         <translation>طبل بزرگ یا تام بم</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="259"/>
         <source>Percussion {number}</source>
         <translation>پرکاشن {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="69"/>
-        <location filename="../ui/data_names.py" line="154"/>
+        <location filename="../ui/data_names.py" line="80"/>
+        <location filename="../ui/data_names.py" line="165"/>
         <source>Percussion</source>
         <translation>پرکاشن</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="156"/>
-        <location filename="../ui/data_names.py" line="220"/>
+        <location filename="../ui/data_names.py" line="167"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Tambourine</source>
         <translation>تنبورین</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="157"/>
-        <location filename="../ui/data_names.py" line="218"/>
+        <location filename="../ui/data_names.py" line="168"/>
+        <location filename="../ui/data_names.py" line="229"/>
         <source>Triangle</source>
         <translation>مثلث</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="159"/>
-        <location filename="../ui/data_names.py" line="219"/>
+        <location filename="../ui/data_names.py" line="170"/>
+        <location filename="../ui/data_names.py" line="230"/>
         <source>Bells</source>
         <translation>زنگ‌ها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="162"/>
+        <location filename="../ui/data_names.py" line="173"/>
         <source>Wind chimes</source>
         <translation>زنگوله‌های بادی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="163"/>
+        <location filename="../ui/data_names.py" line="174"/>
         <source>Vocals</source>
         <translation>آواز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="164"/>
+        <location filename="../ui/data_names.py" line="175"/>
         <source>Lead vocal</source>
         <translation>آواز اصلی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="165"/>
+        <location filename="../ui/data_names.py" line="176"/>
         <source>Backing vocals</source>
         <translation>آواز همخوان</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="170"/>
+        <location filename="../ui/data_names.py" line="181"/>
         <source>Standard</source>
         <translation>استاندارد</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="171"/>
+        <location filename="../ui/data_names.py" line="182"/>
         <source>Drop D</source>
         <translation>دراپ D</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="172"/>
+        <location filename="../ui/data_names.py" line="183"/>
         <source>Linear</source>
         <translation>خطی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="173"/>
+        <location filename="../ui/data_names.py" line="184"/>
         <source>Fifths</source>
         <translation>پنجم‌ها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="174"/>
+        <location filename="../ui/data_names.py" line="185"/>
         <source>Re-entrant</source>
         <translation>بازگشتی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="179"/>
+        <location filename="../ui/data_names.py" line="190"/>
         <source>Accordion or bandoneon (doubtful)</source>
         <translation>آکاردئون یا باندونئون (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="180"/>
+        <location filename="../ui/data_names.py" line="191"/>
         <source>Bass or double bass (doubtful)</source>
         <translation>باس یا کنترباس (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="181"/>
+        <location filename="../ui/data_names.py" line="192"/>
         <source>Harpsichord (doubtful)</source>
         <translation>هارپسیکورد (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="182"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Viola or violin (doubtful)</source>
         <translation>ویولا یا ویولن (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="183"/>
+        <location filename="../ui/data_names.py" line="194"/>
         <source>Oboe or English horn (doubtful)</source>
         <translation>ابوا یا هورن انگلیسی (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="184"/>
+        <location filename="../ui/data_names.py" line="195"/>
         <source>Harmonica or melodica (doubtful)</source>
         <translation>سازدهنی یا ملودیکا (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="187"/>
+        <location filename="../ui/data_names.py" line="198"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
         <translation>باندونئون است، آکاردئون یا کنسرتینا؟ با صدای باندونئون شبیه هم به گوش می‌رسند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="189"/>
+        <location filename="../ui/data_names.py" line="200"/>
         <source>Is it an electric bass or a double bass?</source>
         <translation>باس الکتریک است یا کنترباس؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="190"/>
+        <location filename="../ui/data_names.py" line="201"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
         <translation>هارپسیکورد است یا کیبوردی با صدای زخمه‌ای (پیانو، گیتار یا هارپ)؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="203"/>
         <source>Is it a viola or a violin playing low?</source>
         <translation>ویولا است یا ویولنی که بم می‌نوازد؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="193"/>
+        <location filename="../ui/data_names.py" line="204"/>
         <source>Is it an oboe or an English horn?</source>
         <translation>ابوا است یا هورن انگلیسی؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="194"/>
+        <location filename="../ui/data_names.py" line="205"/>
         <source>Is it a harmonica or a melodica?</source>
         <translation>سازدهنی است یا ملودیکا؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="197"/>
+        <location filename="../ui/data_names.py" line="208"/>
         <source>{name} (doubtful)</source>
         <translation>{name} (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="200"/>
+        <location filename="../ui/data_names.py" line="211"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>مدل نمی‌تواند {name} را از سازهای دیگر تشخیص دهد. کدام است؟</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="202"/>
+        <location filename="../ui/data_names.py" line="213"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>همین صدا توسط بخش‌های خانواده‌های دیگر هم تشخیص داده شد: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="206"/>
+        <location filename="../ui/data_names.py" line="217"/>
         <source>Concertina</source>
         <translation>کنسرتینا</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="209"/>
+        <location filename="../ui/data_names.py" line="220"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>درام‌کیت یا پرکاشن (نامطمئن)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Shakers or tambourine</source>
         <translation>شیکرها یا تنبورین</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="314"/>
+        <location filename="../ui/data_names.py" line="264"/>
+        <source>bell</source>
+        <translation>زنگ</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="265"/>
+        <source>closed</source>
+        <translation>بسته</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="266"/>
+        <source>long</source>
+        <translation>بلند</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="267"/>
+        <source>muted</source>
+        <translation>خفه</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="268"/>
+        <source>open</source>
+        <translation>باز</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="269"/>
+        <source>pedal</source>
+        <translation>پدال</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="270"/>
+        <source>short</source>
+        <translation>کوتاه</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="272"/>
+        <source>{name} {number}</source>
+        <translation>{name} {number}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="273"/>
+        <source>{name}, {articulation}</source>
+        <translation>{name}، {articulation}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="274"/>
+        <source>{name} {number}, {articulation}</source>
+        <translation>{name} {number}، {articulation}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="348"/>
+        <source>the background mix</source>
+        <translation>پس‌زمینهٔ میکس</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="349"/>
+        <source>Unidentified instruments</source>
+        <translation>سازهای ناشناخته</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="371"/>
         <source>Separated piano</source>
         <translation>پیانوی جداشده</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="315"/>
+        <location filename="../ui/data_names.py" line="372"/>
         <source>Score (notation)</source>
         <translation>نت‌نوشته (نت‌نگاری)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="316"/>
+        <location filename="../ui/data_names.py" line="373"/>
         <source>Score (OMR)</source>
         <translation>نت‌نوشته (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="317"/>
+        <location filename="../ui/data_names.py" line="374"/>
         <source>MIDI file</source>
         <translation>فایل MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="394"/>
+        <location filename="../ui/data_names.py" line="484"/>
         <source>E with the right little finger</source>
         <translation>E با انگشت کوچک راست</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="395"/>
+        <location filename="../ui/data_names.py" line="485"/>
         <source>F with the left little finger</source>
         <translation>F با انگشت کوچک چپ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="396"/>
+        <location filename="../ui/data_names.py" line="486"/>
         <source>Forked Eb</source>
         <translation>Eb دوشاخه</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="397"/>
+        <location filename="../ui/data_names.py" line="487"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb گلو با کلیدهای کناری</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="398"/>
+        <location filename="../ui/data_names.py" line="488"/>
         <source>Bb one and one</source>
         <translation>Bb یک و یک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="399"/>
+        <location filename="../ui/data_names.py" line="489"/>
         <source>Lever Bb</source>
         <translation>Bb اهرمی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="400"/>
+        <location filename="../ui/data_names.py" line="490"/>
         <source>Left Eb</source>
         <translation>Eb چپ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="401"/>
+        <location filename="../ui/data_names.py" line="491"/>
         <source>Forked F</source>
         <translation>F دوشاخه</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="402"/>
+        <location filename="../ui/data_names.py" line="492"/>
         <source>Left F</source>
         <translation>F چپ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="403"/>
+        <location filename="../ui/data_names.py" line="493"/>
         <source>Side Bb</source>
         <translation>Bb کناری</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="404"/>
+        <location filename="../ui/data_names.py" line="494"/>
         <source>Side C</source>
         <translation>C کناری</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="405"/>
+        <location filename="../ui/data_names.py" line="495"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>کلید Eb بم بسته به مدل با شست راست یا با انگشت کوچک زده می‌شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="407"/>
+        <location filename="../ui/data_names.py" line="497"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>اینکه کدام کلیدهای بم شست چپ با هم نگه داشته شوند به باسون بستگی دارد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="408"/>
+        <location filename="../ui/data_names.py" line="498"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>اینکه کلید C# با کدام انگشت زده می‌شود هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="409"/>
+        <location filename="../ui/data_names.py" line="499"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>اینکه کلید Eb با کدام انگشت زده می‌شود هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="410"/>
+        <location filename="../ui/data_names.py" line="500"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>کلید و انگشت‌ها هنوز باید تأیید شوند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="411"/>
+        <location filename="../ui/data_names.py" line="501"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>دست چپ باز و دست راست بسته، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="412"/>
+        <location filename="../ui/data_names.py" line="502"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>کلید A زیر در لحظهٔ حمله فشرده می‌شود؛ هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="413"/>
+        <location filename="../ui/data_names.py" line="503"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>اینکه در لحظهٔ حمله کلیدی اضافه می‌شود یا نه هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="414"/>
+        <location filename="../ui/data_names.py" line="504"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>کلید لحظهٔ حمله هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="415"/>
+        <location filename="../ui/data_names.py" line="505"/>
         <source>Still to be confirmed.</source>
         <translation>هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="416"/>
+        <location filename="../ui/data_names.py" line="506"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>همهٔ کلارینت‌های بوهم کلید F/C برای انگشت کوچک چپ ندارند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="417"/>
+        <location filename="../ui/data_names.py" line="507"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>دوشاخه با انگشت میانی راست؛ برخی جدول‌ها یک کلید کناری می‌دهند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="418"/>
+        <location filename="../ui/data_names.py" line="508"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>جای کلید C#/G# بسته به مدل فرق می‌کند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="419"/>
+        <location filename="../ui/data_names.py" line="509"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>اینکه کدام کلیدهای کناری اضافه شوند به مکتب بستگی دارد.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="420"/>
+        <location filename="../ui/data_names.py" line="510"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>برخی جدول‌ها ترکیب دیگری برای دست چپ می‌دهند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="421"/>
+        <location filename="../ui/data_names.py" line="511"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>انگشت کوچک بسته به فلوت روی C بم یا C# می‌رود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="422"/>
+        <location filename="../ui/data_names.py" line="512"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>انگشت‌گذاری در بالاترین بخش گستره، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="423"/>
+        <location filename="../ui/data_names.py" line="513"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F دوشاخه: با کلید طنین F نیازی به Eb راست نیست.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="424"/>
+        <location filename="../ui/data_names.py" line="514"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F چپ: اینکه کدام انگشت‌های دست راست پایین می‌آیند هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="425"/>
+        <location filename="../ui/data_names.py" line="515"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>اینکه با انگشت حلقهٔ راست است یا میانی راست هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="427"/>
+        <location filename="../ui/data_names.py" line="517"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>برخی ابواها کلید Bb جداگانه دارند؛ انگشت‌گذاری معمول هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="428"/>
+        <location filename="../ui/data_names.py" line="518"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>اینکه کدام انگشت‌های دست چپ پایین می‌آیند هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="429"/>
+        <location filename="../ui/data_names.py" line="519"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>هنوز باید تأیید شود؛ چند ابوا کلیدهای طنین اضافه می‌کنند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="430"/>
+        <location filename="../ui/data_names.py" line="520"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 پیکولو: بدون پایهٔ C انگشت کوچک روی Eb می‌ماند؛ انگشت‌گذاری‌های زیر بین مدل‌ها فرق می‌کند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="432"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>به‌صورت دوشاخه هم نواخته می‌شود (شست، انگشت میانی و حلقهٔ چپ).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="433"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>بسیاری از نوازندگان کنا انگشت‌گذاری G4 را به کار می‌برند و محکم‌تر می‌دمند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="434"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>بخش زیر (هارمونیک چهارم G4)، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="435"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>بخش زیر (هارمونیک چهارم G#4)، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="436"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>بخش زیر (هارمونیک چهارم A4)، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="437"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>برخی جدول‌ها برای کوک، انگشت اشاره و میانی راست را اضافه می‌کنند.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="438"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>اینکه انگشت کوچک راست اضافه می‌شود یا نه هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="439"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>انگشت‌گذاری دوشاخهٔ زیر، هنوز باید تأیید شود.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="440"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>برخی مدل‌ها E کناری را هم لازم دارند؛ بسیاری از سوپرانوها کلید F# زیر ندارند.</translation>
     </message>
@@ -2542,34 +2607,39 @@
 <context>
     <name>DiscardedRow</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="225"/>
+        <location filename="../mixer/curation_widgets.py" line="269"/>
         <source>Recover</source>
         <translation>بازیابی</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="246"/>
-        <source>You removed it: it sounds inside Other</source>
-        <translation>شما آن را حذف کردید: در «سایر» شنیده می‌شود</translation>
+        <location filename="../mixer/curation_widgets.py" line="290"/>
+        <source>You removed it: it sounds in {track}</source>
+        <translation>خودتان حذفش کردید: در {track} شنیده می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="247"/>
+        <location filename="../mixer/curation_widgets.py" line="292"/>
+        <source>You removed it: it sounds in the background mix</source>
+        <translation>خودتان حذفش کردید: در پس‌زمینهٔ میکس شنیده می‌شود</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="293"/>
         <source>{kind}, {level} dB</source>
         <translation>{kind}، {level} دسی‌بل</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="252"/>
+        <location filename="../mixer/curation_widgets.py" line="298"/>
         <source>Bring it back as a track of the mixer</source>
         <translation>بازگرداندن به‌عنوان یک تراک میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="254"/>
-        <source>Bring it back as a track of its own inside Other</source>
-        <translation>بازگرداندن به‌عنوان یک تراک مستقل داخل «سایر»</translation>
+        <location filename="../mixer/curation_widgets.py" line="300"/>
+        <source>Bring it back as a track of its own</source>
+        <translation>برگرداندن به‌عنوان تراکی مستقل</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="255"/>
-        <source>Its audio was not kept (more than 30 dB below Other): it cannot be recovered</source>
-        <translation>صدایش نگه داشته نشد (بیش از ۳۰ دسی‌بل پایین‌تر از «سایر»): قابل بازیابی نیست</translation>
+        <location filename="../mixer/curation_widgets.py" line="301"/>
+        <source>Its audio was not kept (more than 30 dB below the background mix): it cannot be recovered</source>
+        <translation>صدای آن نگه داشته نشد (بیش از 30 دسی‌بل زیر پس‌زمینهٔ میکس): قابل بازیابی نیست</translation>
     </message>
 </context>
 <context>
@@ -3410,6 +3480,11 @@
         <translation>ذخیرهٔ صدا در {path} ممکن نشد</translation>
     </message>
     <message>
+        <location filename="../tasks/error_messages.py" line="196"/>
+        <source>Could not read the instruments found in the background mix: showing the separated tracks only</source>
+        <translation>سازهای پیداشده در پس‌زمینهٔ میکس خوانده نشد: فقط تراک‌های جداشده نشان داده می‌شوند</translation>
+    </message>
+    <message>
         <location filename="../tasks/error_messages.py" line="200"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>تمپو باید بین {minimum} و {maximum} ضرب در دقیقه باشد</translation>
@@ -3628,11 +3703,6 @@
         <location filename="../tasks/error_messages.py" line="186"/>
         <source>No {format} video encoder works on this computer, neither on the graphics card nor in software</source>
         <translation>هیچ رمزگذار ویدیوی {format} روی این رایانه کار نمی‌کند، نه روی کارت گرافیک و نه با نرم‌افزار</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
-        <source>Could not read the instruments found in Other: showing the separated tracks only</source>
-        <translation>سازهای یافت‌شده در سایر خوانده نشد: فقط تراک‌های جداشده نمایش داده می‌شوند</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
@@ -4018,342 +4088,342 @@
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="177"/>
+        <location filename="../dialogs/export_dialog.py" line="179"/>
         <source>The part this viewer shows</source>
         <translation>بخشی که این نمایشگر نشان می‌دهد</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="195"/>
+        <location filename="../dialogs/export_dialog.py" line="197"/>
         <source>None</source>
         <translation>هیچ</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="218"/>
         <location filename="../dialogs/export_dialog.py" line="221"/>
+        <location filename="../dialogs/export_dialog.py" line="224"/>
         <source>Export video</source>
         <translation>برون‌بری ویدیو</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="223"/>
-        <location filename="../dialogs/export_dialog.py" line="423"/>
+        <location filename="../dialogs/export_dialog.py" line="226"/>
+        <location filename="../dialogs/export_dialog.py" line="426"/>
         <source>Landscape</source>
         <translation>افقی</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="224"/>
+        <location filename="../dialogs/export_dialog.py" line="227"/>
         <source>1920 x 1080, for screens and video sites</source>
         <translation>۱۹۲۰ × ۱۰۸۰، برای صفحه‌نمایش‌ها و سایت‌های ویدیو</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="226"/>
+        <location filename="../dialogs/export_dialog.py" line="229"/>
         <source>Portrait</source>
         <translation>عمودی</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="227"/>
+        <location filename="../dialogs/export_dialog.py" line="230"/>
         <source>1080 x 1920, for phones</source>
         <translation>۱۰۸۰ × ۱۹۲۰، برای گوشی‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="230"/>
+        <location filename="../dialogs/export_dialog.py" line="233"/>
         <source>{fps} fps</source>
         <translation>{fps} فریم بر ثانیه</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="459"/>
+        <location filename="../dialogs/export_dialog.py" line="462"/>
         <source>This work has no video</source>
         <translation>این اثر ویدیو ندارد</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="295"/>
-        <location filename="../dialogs/export_dialog.py" line="440"/>
+        <location filename="../dialogs/export_dialog.py" line="298"/>
+        <location filename="../dialogs/export_dialog.py" line="443"/>
         <source>Whole work</source>
         <translation>کل اثر</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="232"/>
-        <location filename="../dialogs/export_dialog.py" line="429"/>
+        <location filename="../dialogs/export_dialog.py" line="235"/>
+        <location filename="../dialogs/export_dialog.py" line="432"/>
         <source>Over the video</source>
         <translation>بالای ویدیو</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="233"/>
+        <location filename="../dialogs/export_dialog.py" line="236"/>
         <source>The viewers in a band over the original video</source>
         <translation>نمایشگرها به‌صورت نواری بالای ویدیوی اصلی</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="236"/>
-        <location filename="../dialogs/export_dialog.py" line="430"/>
+        <location filename="../dialogs/export_dialog.py" line="239"/>
+        <location filename="../dialogs/export_dialog.py" line="433"/>
         <source>Viewers only</source>
         <translation>فقط نمایشگرها</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="237"/>
+        <location filename="../dialogs/export_dialog.py" line="240"/>
         <source>The viewers fill the image</source>
         <translation>نمایشگرها کل صفحه را پر می‌کنند</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="238"/>
+        <location filename="../dialogs/export_dialog.py" line="241"/>
         <source>Video only</source>
         <translation>فقط ویدیو</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="239"/>
+        <location filename="../dialogs/export_dialog.py" line="242"/>
         <source>The original video with the sound of the mix</source>
         <translation>ویدیوی اصلی با صدای میکس</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="245"/>
-        <location filename="../dialogs/export_dialog.py" line="432"/>
+        <location filename="../dialogs/export_dialog.py" line="248"/>
+        <location filename="../dialogs/export_dialog.py" line="435"/>
         <source>Bottom</source>
         <translation>پایین</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="246"/>
+        <location filename="../dialogs/export_dialog.py" line="249"/>
         <source>Top</source>
         <translation>بالا</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="247"/>
+        <location filename="../dialogs/export_dialog.py" line="250"/>
         <source>Left</source>
         <translation>چپ</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="248"/>
+        <location filename="../dialogs/export_dialog.py" line="251"/>
         <source>Right</source>
         <translation>راست</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="252"/>
+        <location filename="../dialogs/export_dialog.py" line="255"/>
         <source>Small</source>
         <translation>کوچک</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="253"/>
-        <location filename="../dialogs/export_dialog.py" line="434"/>
+        <location filename="../dialogs/export_dialog.py" line="256"/>
+        <location filename="../dialogs/export_dialog.py" line="437"/>
         <source>Medium</source>
         <translation>متوسط</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="254"/>
+        <location filename="../dialogs/export_dialog.py" line="257"/>
         <source>Large</source>
         <translation>بزرگ</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="256"/>
+        <location filename="../dialogs/export_dialog.py" line="259"/>
         <source>How much of the video the viewers cover</source>
         <translation>نمایشگرها چه مقدار از ویدیو را می‌پوشانند</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="277"/>
+        <location filename="../dialogs/export_dialog.py" line="280"/>
         <source>Viewer</source>
         <translation>نمایشگر</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="277"/>
+        <location filename="../dialogs/export_dialog.py" line="280"/>
         <source>Part</source>
         <translation>بخش</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="285"/>
-        <location filename="../dialogs/export_dialog.py" line="436"/>
+        <location filename="../dialogs/export_dialog.py" line="288"/>
+        <location filename="../dialogs/export_dialog.py" line="439"/>
         <source>Compatible (H.264)</source>
         <translation>سازگار (H.264)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="286"/>
+        <location filename="../dialogs/export_dialog.py" line="289"/>
         <source>Plays on every phone, computer and video site</source>
         <translation>روی هر تلفن، رایانه و سایت ویدیو پخش می‌شود</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="287"/>
+        <location filename="../dialogs/export_dialog.py" line="290"/>
         <source>Light (AV1)</source>
         <translation>سبک (AV1)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="288"/>
+        <location filename="../dialogs/export_dialog.py" line="291"/>
         <source>A smaller file with the same quality; some older phones and editors cannot play it</source>
         <translation>فایل کوچک‌تر با همان کیفیت؛ روی بعضی تلفن‌ها و ویرایشگرهای قدیمی پخش نمی‌شود</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="291"/>
+        <location filename="../dialogs/export_dialog.py" line="294"/>
         <source>Add the Zapada Studio logo in a corner</source>
         <translation>افزودن لوگوی Zapada Studio در گوشه</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="296"/>
+        <location filename="../dialogs/export_dialog.py" line="299"/>
         <source>Mark a loop (L) to export only that part</source>
         <translation>برای برون‌بری فقط آن بخش، یک حلقه علامت بزنید (L)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="305"/>
+        <location filename="../dialogs/export_dialog.py" line="308"/>
         <source>Choose...</source>
         <translation>انتخاب...</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="319"/>
+        <location filename="../dialogs/export_dialog.py" line="322"/>
         <source>Orientation</source>
         <translation>جهت</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="320"/>
+        <location filename="../dialogs/export_dialog.py" line="323"/>
         <source>Frame rate</source>
         <translation>نرخ فریم</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="321"/>
+        <location filename="../dialogs/export_dialog.py" line="324"/>
         <source>Layout</source>
         <translation>چیدمان</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="322"/>
+        <location filename="../dialogs/export_dialog.py" line="325"/>
         <source>Viewers band</source>
         <translation>نوار نمایشگرها</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="324"/>
+        <location filename="../dialogs/export_dialog.py" line="327"/>
         <source>Top viewer</source>
         <translation>نمایشگر بالا</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="325"/>
+        <location filename="../dialogs/export_dialog.py" line="328"/>
         <source>Bottom viewer</source>
         <translation>نمایشگر پایین</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="326"/>
+        <location filename="../dialogs/export_dialog.py" line="329"/>
         <source>Format</source>
         <translation>قالب</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="327"/>
+        <location filename="../dialogs/export_dialog.py" line="330"/>
         <source>Watermark</source>
         <translation>واترمارک</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="438"/>
+        <location filename="../dialogs/export_dialog.py" line="441"/>
         <source>on</source>
         <translation>روشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="448"/>
+        <location filename="../dialogs/export_dialog.py" line="451"/>
         <source>The side of the video where the viewers go</source>
         <translation>سمتی از ویدیو که نمایشگرها در آن قرار می‌گیرند</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="449"/>
+        <location filename="../dialogs/export_dialog.py" line="452"/>
         <source>In portrait a band on the side is too narrow to read: choose Bottom or Top</source>
         <translation>در حالت عمودی نوار کناری برای خواندن خیلی باریک است: پایین یا بالا را انتخاب کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="453"/>
+        <location filename="../dialogs/export_dialog.py" line="456"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Large band.</source>
         <translation>نمایشگرها در نوار کوچک‌تر خوانا نیستند: ویدیو از نوار بزرگ استفاده می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="455"/>
+        <location filename="../dialogs/export_dialog.py" line="458"/>
         <source>The viewers would not be readable in a smaller band: the video uses the Medium band.</source>
         <translation>نمایشگرها در نوار کوچک‌تر خوانا نیستند: ویدیو از نوار متوسط استفاده می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="516"/>
+        <location filename="../dialogs/export_dialog.py" line="519"/>
         <source>Choose at least one viewer</source>
         <translation>دست‌کم یک نمایشگر انتخاب کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="328"/>
+        <location filename="../dialogs/export_dialog.py" line="331"/>
         <source>Range</source>
         <translation>بازه</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="329"/>
+        <location filename="../dialogs/export_dialog.py" line="332"/>
         <source>Save to</source>
         <translation>ذخیره در</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="338"/>
+        <location filename="../dialogs/export_dialog.py" line="341"/>
         <source>Export</source>
         <translation>برون‌بری</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="409"/>
+        <location filename="../dialogs/export_dialog.py" line="412"/>
         <source>The viewers fill the space the video leaves.</source>
         <translation>نمایشگرها فضای باقی‌ماندهٔ ویدیو را پر می‌کنند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="427"/>
+        <location filename="../dialogs/export_dialog.py" line="430"/>
         <source>the viewers on the stage</source>
         <translation>نمایشگرهای روی صحنه</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="463"/>
+        <location filename="../dialogs/export_dialog.py" line="466"/>
         <source>Loop A-B</source>
         <translation>حلقهٔ A-B</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="465"/>
+        <location filename="../dialogs/export_dialog.py" line="468"/>
         <source>Loop {start} to {end}</source>
         <translation>حلقه از {start} تا {end}</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="471"/>
+        <location filename="../dialogs/export_dialog.py" line="474"/>
         <source>Audio: the original recording</source>
         <translation>صدا: ضبط اصلی</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="473"/>
+        <location filename="../dialogs/export_dialog.py" line="476"/>
         <source>Audio: the current track mix (Play along, volumes and mutes)</source>
         <translation>صدا: میکس فعلی تراک‌ها (همراهی، بلندی صدا و بی‌صدا کردن)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="474"/>
+        <location filename="../dialogs/export_dialog.py" line="477"/>
         <source>at {percent}% speed</source>
         <translation>با سرعت {percent}٪</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>{semitones:+d} نیم‌پرده جابه‌جا شده</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="479"/>
+        <location filename="../dialogs/export_dialog.py" line="482"/>
         <source>pitch and tempo coupled</source>
         <translation>گام و تمپو به‌هم‌بسته</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="486"/>
+        <location filename="../dialogs/export_dialog.py" line="489"/>
         <source>Save the video</source>
         <translation>ذخیرهٔ ویدیو</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="487"/>
+        <location filename="../dialogs/export_dialog.py" line="490"/>
         <source>MP4 video (*.mp4)</source>
         <translation>ویدیوی MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="509"/>
+        <location filename="../dialogs/export_dialog.py" line="512"/>
         <source>Choose 2 different viewers</source>
         <translation>۲ نمایشگر متفاوت انتخاب کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="513"/>
+        <location filename="../dialogs/export_dialog.py" line="516"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>نمایشگر {viewer} نمی‌تواند بخش {part} را نشان دهد</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="519"/>
+        <location filename="../dialogs/export_dialog.py" line="522"/>
         <source>Choose where to save the video</source>
         <translation>محل ذخیرهٔ ویدیو را انتخاب کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="521"/>
+        <location filename="../dialogs/export_dialog.py" line="524"/>
         <source>Choose a folder inside your home folder (for example videos), not the home folder itself</source>
         <translation>پوشه‌ای داخل پوشهٔ خانگی خود انتخاب کنید (مثلاً videos)، نه خود پوشهٔ خانگی</translation>
     </message>
     <message>
-        <location filename="../dialogs/export_dialog.py" line="549"/>
+        <location filename="../dialogs/export_dialog.py" line="552"/>
         <source>Export video: {work}</source>
         <translation>برون‌بری ویدیو: {work}</translation>
     </message>
@@ -4978,22 +5048,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Download</source>
         <translation>دانلود</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Read the file</source>
         <translation>خواندن فایل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Read the score</source>
         <translation>خواندن نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Prepare the video</source>
         <translation>در حال آماده‌سازی ویدیو</translation>
     </message>
@@ -5213,133 +5283,133 @@
         <translation>رونویسی بخش: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="326"/>
+        <location filename="../tasks/step_labels.py" line="328"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (گذر {pass_number} از {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="349"/>
+        <location filename="../tasks/step_labels.py" line="351"/>
         <source>Lyrics alignment ({language})</source>
         <translation>هم‌ترازی متن آهنگ ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="373"/>
+        <location filename="../tasks/step_labels.py" line="375"/>
         <source>drum hits</source>
         <translation>ضربه‌های درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="375"/>
+        <location filename="../tasks/step_labels.py" line="377"/>
         <source>percussion hits</source>
         <translation>ضربه‌های پرکاشن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="415"/>
+        <location filename="../tasks/step_labels.py" line="417"/>
         <source>Downloading {amount}</source>
         <translation>در حال بارگیری {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="420"/>
+        <location filename="../tasks/step_labels.py" line="422"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>در حال بارگیری {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Frame {done} of {total}</source>
         <translation>فریم {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Frame {done}</source>
         <translation>فریم {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="448"/>
         <source>Segment {done} of {total}</source>
         <translation>قطعه {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="447"/>
+        <location filename="../tasks/step_labels.py" line="449"/>
         <source>Segment {done}</source>
         <translation>قطعه {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="448"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>Block {done} of {total}</source>
         <translation>بلوک {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="448"/>
+        <location filename="../tasks/step_labels.py" line="450"/>
         <source>Block {done}</source>
         <translation>بلوک {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="449"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Tile {done} of {total}</source>
         <translation>کاشی {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="449"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Tile {done}</source>
         <translation>کاشی {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="452"/>
         <source>Sheet {done} of {total}</source>
         <translation>برگ {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="452"/>
         <source>Sheet {done}</source>
         <translation>برگ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="453"/>
         <source>Track {done} of {total}</source>
         <translation>تراک {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="453"/>
         <source>Track {done}</source>
         <translation>تراک {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="454"/>
         <source>Sound {done} of {total}</source>
         <translation>صدای {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="454"/>
         <source>Sound {done}</source>
         <translation>صدای {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="457"/>
+        <location filename="../tasks/step_labels.py" line="459"/>
         <source>{rate} fps</source>
         <translation>{rate} فریم بر ثانیه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>on GPU</source>
         <translation>روی GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>on CPU (slower)</source>
         <translation>روی CPU (کندتر)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="474"/>
+        <location filename="../tasks/step_labels.py" line="476"/>
         <source>almost done</source>
         <translation>تقریباً تمام شد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="475"/>
+        <location filename="../tasks/step_labels.py" line="477"/>
         <source>{time} left</source>
         <translation>{time} باقی مانده</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
-        <location filename="../tasks/step_labels.py" line="353"/>
+        <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>صدای سازها</translation>
     </message>
@@ -6884,238 +6954,238 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="126"/>
-        <location filename="../main_window.py" line="131"/>
+        <location filename="../main_window.py" line="128"/>
+        <location filename="../main_window.py" line="133"/>
         <source>Jobs</source>
         <translation>کارها</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="129"/>
+        <location filename="../main_window.py" line="131"/>
         <source>Hide jobs</source>
         <translation>پنهان کردن کارها</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="277"/>
+        <location filename="../main_window.py" line="279"/>
         <source>Parallel jobs: manual.</source>
         <translation>کارهای موازی: دستی.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="277"/>
+        <location filename="../main_window.py" line="279"/>
         <source>Parallel jobs: automatic.</source>
         <translation>کارهای موازی: خودکار.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="295"/>
+        <location filename="../main_window.py" line="297"/>
         <source>Colors: standard.</source>
         <translation>رنگ‌ها: استاندارد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="295"/>
+        <location filename="../main_window.py" line="297"/>
         <source>Colors: colorblind palette.</source>
         <translation>رنگ‌ها: پالت مناسب کوررنگی.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="311"/>
+        <location filename="../main_window.py" line="313"/>
         <source>Theme: follow the system.</source>
         <translation>پوسته: پیروی از سیستم.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="311"/>
+        <location filename="../main_window.py" line="313"/>
         <source>Theme: dark.</source>
         <translation>پوسته: تیره.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="312"/>
+        <location filename="../main_window.py" line="314"/>
         <source>Theme: light.</source>
         <translation>پوسته: روشن.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="454"/>
+        <location filename="../main_window.py" line="456"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>پوشهٔ کتابخانه با متغیر ZAPADA_LIBRARY_DIR تنظیم شده است.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="461"/>
+        <location filename="../main_window.py" line="463"/>
         <source>Library folder: {folder}</source>
         <translation>پوشهٔ کتابخانه: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="504"/>
+        <location filename="../main_window.py" line="509"/>
         <source>Settings saved.</source>
         <translation>تنظیمات ذخیره شد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="538"/>
+        <location filename="../main_window.py" line="543"/>
         <source>Open work</source>
         <translation>باز کردن اثر</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="538"/>
+        <location filename="../main_window.py" line="543"/>
         <source>Could not open the work:
 {error}</source>
         <translation>باز کردن اثر ممکن نشد:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="559"/>
+        <location filename="../main_window.py" line="564"/>
         <source>Delete work</source>
         <translation>حذف اثر</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="560"/>
+        <location filename="../main_window.py" line="565"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>تا وقتی «{title}» کارهای در حال اجرا دارد، نمی‌توان آن را حذف کرد. صبر کنید تمام شوند یا ابتدا لغوشان کنید.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="735"/>
+        <location filename="../main_window.py" line="740"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>برای ساخت اثر جدید، یک نشانی بچسبانید یا فایلی انتخاب کنید.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="573"/>
+        <location filename="../main_window.py" line="578"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>انتقال «{title}» به سطل زباله ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="303"/>
+        <location filename="../main_window.py" line="305"/>
         <source>High contrast: on.</source>
         <translation>کنتراست بالا: روشن.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="303"/>
+        <location filename="../main_window.py" line="305"/>
         <source>High contrast: off.</source>
         <translation>کنتراست بالا: خاموش.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="579"/>
+        <location filename="../main_window.py" line="584"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>«{title}» به سطل زباله منتقل شد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="598"/>
+        <location filename="../main_window.py" line="603"/>
         <source>Could not save the changes: {error}</source>
         <translation>ذخیرهٔ تغییرات ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="610"/>
+        <location filename="../main_window.py" line="615"/>
         <source>Recreate work</source>
         <translation>ساخت دوبارهٔ اثر</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="613"/>
+        <location filename="../main_window.py" line="618"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>تا وقتی «{title}» کارهای در حال اجرا دارد، نمی‌توان آن را دوباره ساخت. صبر کنید تمام شوند یا ابتدا لغوشان کنید.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="622"/>
+        <location filename="../main_window.py" line="627"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>منبع اصلی «{title}» در دسترس نیست ({source})، پس نمی‌توان آن را دوباره ساخت. چیزی تغییر نکرد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="623"/>
+        <location filename="../main_window.py" line="628"/>
         <source>no source recorded</source>
         <translation>منبعی ثبت نشده</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="635"/>
         <source>Recreate: {name}</source>
         <translation>ساخت دوباره: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="647"/>
+        <location filename="../main_window.py" line="652"/>
         <source>Open local file</source>
         <translation>باز کردن فایل محلی</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="654"/>
-        <location filename="../main_window.py" line="703"/>
-        <location filename="../main_window.py" line="714"/>
+        <location filename="../main_window.py" line="659"/>
+        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="719"/>
         <source>Import work package</source>
         <translation>درون‌ریزی بستهٔ اثر</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="655"/>
+        <location filename="../main_window.py" line="660"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>بستهٔ اثر Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="684"/>
+        <location filename="../main_window.py" line="689"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>بسته‌ای هم‌اکنون در حال درون‌ریزی است. صبر کنید تمام شود.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="687"/>
+        <location filename="../main_window.py" line="692"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>در حال درون‌ریزی بستهٔ «{name}»...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="706"/>
+        <location filename="../main_window.py" line="711"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>اثر «{title}» از بسته درون‌ریزی شد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="733"/>
+        <location filename="../main_window.py" line="738"/>
         <source>New work</source>
         <translation>اثر جدید</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="761"/>
+        <location filename="../main_window.py" line="766"/>
         <source>Job failed: {label}</source>
         <translation>کار ناموفق بود: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="762"/>
+        <location filename="../main_window.py" line="767"/>
         <source>Show details</source>
         <translation>نمایش جزئیات</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="764"/>
+        <location filename="../main_window.py" line="769"/>
         <source>Job finished: {label}</source>
         <translation>کار تمام شد: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="769"/>
+        <location filename="../main_window.py" line="774"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} برای این مرحله لازم است و نصب نیست. Zapada Studio می‌تواند آن را برایتان نصب کند.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="770"/>
         <location filename="../main_window.py" line="775"/>
+        <location filename="../main_window.py" line="780"/>
         <source>Install {name}</source>
         <translation>نصب {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="782"/>
+        <location filename="../main_window.py" line="787"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio به منوی برنامه‌ها اضافه شد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="863"/>
+        <location filename="../main_window.py" line="868"/>
         <source>Quit</source>
         <translation>خروج</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="863"/>
+        <location filename="../main_window.py" line="868"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>کارهایی در حال اجرا هستند. خروج آن‌ها را لغو می‌کند. با این حال خارج شوید؟</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="800"/>
+        <location filename="../main_window.py" line="805"/>
         <source>Use Fast separation quality</source>
         <translation>استفاده از کیفیت جداسازی سریع</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="739"/>
+        <location filename="../main_window.py" line="744"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>هر بار فقط یک آهنگ را می‌توان درون‌ریزی کرد. پیوند یک آهنگ واحد را بچسبانید، نه پیوند فهرست پخش، آلبوم یا هنرمند.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="802"/>
+        <location filename="../main_window.py" line="807"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>موتورها روی پردازنده اجرا می‌شوند که بسیار کندتر از کارت گرافیک است: جداسازی یک آهنگ ممکن است دقیقه‌های زیادی طول بکشد.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="810"/>
+        <location filename="../main_window.py" line="815"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>کیفیت جداسازی اکنون سریع است. می‌توانید آن را در تنظیمات تغییر دهید.</translation>
     </message>
@@ -7220,42 +7290,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="401"/>
+        <location filename="../mixer/mix_view.py" line="424"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>این اثر فقط یک تراک دارد: برای داشتن میکسر و همراهی، در پانل اثر «جداسازی سازها» را بزنید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="426"/>
+        <location filename="../mixer/mix_view.py" line="449"/>
         <source>Choose your part first.</source>
         <translation>ابتدا بخش خودتان را انتخاب کنید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="477"/>
+        <location filename="../mixer/mix_view.py" line="500"/>
         <source>Mixer change undone</source>
         <translation>تغییر میکسر واگرد شد</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="483"/>
+        <location filename="../mixer/mix_view.py" line="506"/>
         <source>Mixer change redone</source>
         <translation>تغییر میکسر دوباره اعمال شد</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="504"/>
+        <location filename="../mixer/mix_view.py" line="527"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>بهینه‌سازی روی تراک‌های ضبط‌شده کار می‌کند: برای استفاده از آن به «اصلی» بروید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="507"/>
+        <location filename="../mixer/mix_view.py" line="530"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>چیزی برای بهینه‌سازی نیست: ضبط اصلی در حال پخش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="509"/>
+        <location filename="../mixer/mix_view.py" line="532"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>تراک‌ها هنوز در حال بارگذاری‌اند: کمی بعد دوباره بهینه‌سازی را امتحان کنید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="515"/>
+        <location filename="../mixer/mix_view.py" line="538"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>میکس تغییر کرد: فایل بهینه‌شده دیگر مطابقت ندارد.</translation>
     </message>
@@ -7306,138 +7376,138 @@
         <translation>نشانگر سطح، چپ و راست. برای پاک کردن چراغ کلیپ کلیک کنید</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="192"/>
-        <location filename="../mixer/mixer_controls.py" line="515"/>
+        <location filename="../mixer/mixer_controls.py" line="193"/>
+        <location filename="../mixer/mixer_controls.py" line="527"/>
         <source>0 dB</source>
         <translation>۰ دسی‌بل</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="211"/>
+        <location filename="../mixer/mixer_controls.py" line="212"/>
         <source>Master volume</source>
         <translation>بلندی صدای اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="211"/>
+        <location filename="../mixer/mixer_controls.py" line="212"/>
         <source>Volume</source>
         <translation>بلندی صدا</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="214"/>
+        <location filename="../mixer/mixer_controls.py" line="215"/>
         <source>{name}: {db} dB ({percent} %)</source>
         <translation>{name}: {db} دسی‌بل ({percent}٪)</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="297"/>
+        <location filename="../mixer/mixer_controls.py" line="304"/>
         <source>center</source>
         <translation>وسط</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="313"/>
+        <location filename="../mixer/mixer_controls.py" line="320"/>
         <source>Pan: {value}</source>
         <translation>پن: {value}</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="464"/>
+        <location filename="../mixer/mixer_controls.py" line="476"/>
         <source>{name}: {value}</source>
         <translation>{name}: {value}</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="516"/>
+        <location filename="../mixer/mixer_controls.py" line="528"/>
         <source>{db:+.1f} dB</source>
         <translation>{db:+.1f} دسی‌بل</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="522"/>
+        <location filename="../mixer/mixer_controls.py" line="534"/>
         <source>off</source>
         <translation>خاموش</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="524"/>
+        <location filename="../mixer/mixer_controls.py" line="536"/>
         <source>{khz:.1f} kHz</source>
         <translation>{khz:.1f} کیلوهرتز</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_controls.py" line="525"/>
+        <location filename="../mixer/mixer_controls.py" line="537"/>
         <source>{hz:.0f} Hz</source>
         <translation>{hz:.0f} هرتز</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="225"/>
+        <location filename="../mixer/mixer_dock.py" line="227"/>
         <source>flat</source>
         <translation>تخت</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="263"/>
+        <location filename="../mixer/mixer_dock.py" line="265"/>
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="264"/>
+        <location filename="../mixer/mixer_dock.py" line="267"/>
         <source>Equalizer of this track</source>
         <translation>اکولایزر این تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="265"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
         <source>Low</source>
         <translation>بم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="265"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
         <source>Mid</source>
         <translation>میانی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="266"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Mid Hz</source>
         <translation>هرتز میانی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="266"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>High</source>
         <translation>زیر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="267"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>High-pass</source>
         <translation>های‌پس</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="389"/>
+        <location filename="../mixer/mixer_dock.py" line="413"/>
         <source>Master</source>
         <translation>اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="393"/>
+        <location filename="../mixer/mixer_dock.py" line="417"/>
         <source>{db} dB</source>
         <translation>{db} دسی‌بل</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="434"/>
+        <location filename="../mixer/mixer_dock.py" line="458"/>
         <source>Close the mixer</source>
         <translation>بستن میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="451"/>
+        <location filename="../mixer/mixer_dock.py" line="475"/>
         <source>Metronome</source>
         <translation>مترونوم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="481"/>
+        <location filename="../mixer/mixer_dock.py" line="505"/>
         <source>restored</source>
         <translation>بازیابی شد</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="485"/>
+        <location filename="../mixer/mixer_dock.py" line="509"/>
         <source>Mixer</source>
         <translation>میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="491"/>
+        <location filename="../mixer/mixer_dock.py" line="515"/>
         <source>Restore the mixer</source>
         <translation>بازیابی میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="491"/>
+        <location filename="../mixer/mixer_dock.py" line="515"/>
         <source>Maximize the mixer</source>
         <translation>بزرگ کردن میکسر</translation>
     </message>
@@ -7445,106 +7515,106 @@
 <context>
     <name>Multitrack</name>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="173"/>
+        <location filename="../mixer/mixer_dock.py" line="175"/>
         <location filename="../mixer/multitrack_view.py" line="123"/>
         <source>Open</source>
         <translation>باز کردن</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="258"/>
+        <location filename="../mixer/mixer_dock.py" line="260"/>
         <location filename="../mixer/multitrack_view.py" line="215"/>
         <source>I play</source>
         <translation>من می‌نوازم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="259"/>
+        <location filename="../mixer/mixer_dock.py" line="261"/>
         <location filename="../mixer/multitrack_view.py" line="216"/>
         <source>I play this part</source>
         <translation>این بخش را من می‌نوازم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="261"/>
+        <location filename="../mixer/mixer_dock.py" line="263"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>باز کردن در نمایشگرش (روی خط دوبار کلیک کنید)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="453"/>
+        <location filename="../mixer/multitrack_canvas.py" line="464"/>
         <source>Read chords from the audio</source>
         <translation>خواندن آکوردها از صدا</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="462"/>
+        <location filename="../mixer/multitrack_canvas.py" line="473"/>
         <source>Find the sections</source>
         <translation>یافتن بخش‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_canvas.py" line="652"/>
+        <location filename="../mixer/multitrack_canvas.py" line="663"/>
         <source>Add an annotation here</source>
         <translation>افزودن یادداشت در اینجا</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="129"/>
+        <location filename="../mixer/multitrack_lanes.py" line="152"/>
         <source>Queued for transcription</source>
         <translation>در صف رونویسی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="131"/>
+        <location filename="../mixer/multitrack_lanes.py" line="154"/>
         <source>Transcribing... {percent}</source>
         <translation>در حال رونویسی... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="134"/>
+        <location filename="../mixer/multitrack_lanes.py" line="157"/>
         <source>Could not transcribe</source>
         <translation>رونویسی ممکن نشد</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="135"/>
+        <location filename="../mixer/multitrack_lanes.py" line="158"/>
         <source>No notes yet</source>
         <translation>هنوز نتی نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="142"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>Retry</source>
         <translation>تلاش دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="144"/>
+        <location filename="../mixer/multitrack_lanes.py" line="167"/>
         <source>Transcribe</source>
         <translation>رونویسی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="151"/>
+        <location filename="../mixer/multitrack_lanes.py" line="174"/>
         <source>Muted: you play it</source>
         <translation>بی‌صدا: شما می‌نوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="152"/>
+        <location filename="../mixer/multitrack_lanes.py" line="175"/>
         <source>Guide, {percent} %</source>
         <translation>راهنما، {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="168"/>
+        <location filename="../mixer/multitrack_section.py" line="199"/>
         <source>Chords queued</source>
         <translation>آکوردها در صف</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="168"/>
+        <location filename="../mixer/multitrack_section.py" line="199"/>
         <source>Sections queued</source>
         <translation>بخش‌ها در صف</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="169"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Reading chords... {percent}</source>
         <translation>در حال خواندن آکوردها... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_section.py" line="169"/>
+        <location filename="../mixer/multitrack_section.py" line="200"/>
         <source>Finding sections... {percent}</source>
         <translation>در حال یافتن بخش‌ها... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="331"/>
+        <location filename="../mixer/multitrack_section.py" line="354"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n بخش</numerusform>
@@ -7566,172 +7636,172 @@
         <translation>نمایش این بخش به عنوان هر ساز (فلوت، ویولن، ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="373"/>
+        <location filename="../mixer/multitrack_view.py" line="387"/>
         <source>Bars</source>
         <translation>میزان‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="374"/>
+        <location filename="../mixer/multitrack_view.py" line="388"/>
         <source>A-B loop: drag</source>
         <translation>حلقهٔ A-B: بکشید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="375"/>
-        <location filename="../mixer/multitrack_view.py" line="530"/>
+        <location filename="../mixer/multitrack_view.py" line="389"/>
+        <location filename="../mixer/multitrack_view.py" line="548"/>
         <source>Chords</source>
         <translation>آکوردها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="377"/>
-        <location filename="../mixer/multitrack_view.py" line="594"/>
+        <location filename="../mixer/multitrack_view.py" line="391"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>Sections</source>
         <translation>بخش‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="378"/>
+        <location filename="../mixer/multitrack_view.py" line="392"/>
         <source>Click: loop</source>
         <translation>کلیک: حلقه</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="451"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>برای دیدن در نمایشگرش، روی یک خط دوبار کلیک کنید یا «باز کردن» را بزنید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="437"/>
+        <location filename="../mixer/multitrack_view.py" line="455"/>
         <source>Lane height</source>
         <translation>ارتفاع خط</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="443"/>
+        <location filename="../mixer/multitrack_view.py" line="461"/>
         <source>Height of the lanes</source>
         <translation>ارتفاع خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="448"/>
+        <location filename="../mixer/multitrack_view.py" line="466"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>کوچک‌نمایی (Ctrl+چرخ)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="453"/>
+        <location filename="../mixer/multitrack_view.py" line="471"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>بزرگ‌نمایی (Ctrl+چرخ)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="454"/>
+        <location filename="../mixer/multitrack_view.py" line="472"/>
         <source>Follow playhead</source>
         <translation>دنبال کردن نشانگر پخش</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="455"/>
+        <location filename="../mixer/multitrack_view.py" line="473"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>خط‌ها هنگام پخش نشانگر پخش را دنبال می‌کنند</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="458"/>
+        <location filename="../mixer/multitrack_view.py" line="476"/>
         <source>Mixer</source>
         <translation>میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="483"/>
-        <location filename="../mixer/multitrack_view.py" line="485"/>
+        <location filename="../mixer/multitrack_view.py" line="501"/>
+        <location filename="../mixer/multitrack_view.py" line="503"/>
         <source>the whole work</source>
         <translation>کل اثر</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="487"/>
+        <location filename="../mixer/multitrack_view.py" line="505"/>
         <source>closed</source>
         <translation>بسته</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="489"/>
+        <location filename="../mixer/multitrack_view.py" line="507"/>
         <source>on</source>
         <translation>روشن</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="531"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>گزینه‌های آکورد: منبع، نام یا درجه، ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="537"/>
+        <location filename="../mixer/multitrack_view.py" line="555"/>
         <source>Source</source>
         <translation>منبع</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="538"/>
+        <location filename="../mixer/multitrack_view.py" line="556"/>
         <source>Audio</source>
         <translation>صدا</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="539"/>
+        <location filename="../mixer/multitrack_view.py" line="557"/>
         <source>Notes</source>
         <translation>نت‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="541"/>
+        <location filename="../mixer/multitrack_view.py" line="559"/>
         <source>Written as</source>
         <translation>نوشته‌شده به‌صورت</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="542"/>
+        <location filename="../mixer/multitrack_view.py" line="560"/>
         <source>Names</source>
         <translation>نام‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="543"/>
+        <location filename="../mixer/multitrack_view.py" line="561"/>
         <source>Degrees</source>
         <translation>درجه‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="544"/>
+        <location filename="../mixer/multitrack_view.py" line="562"/>
         <source>Both</source>
         <translation>هر دو</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="567"/>
         <source>Simplify</source>
         <translation>ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="551"/>
+        <location filename="../mixer/multitrack_view.py" line="569"/>
         <source>Read again</source>
         <translation>خواندن دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="554"/>
+        <location filename="../mixer/multitrack_view.py" line="572"/>
         <source>Chord sheet</source>
         <translation>برگهٔ آکورد</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="561"/>
+        <location filename="../mixer/multitrack_view.py" line="579"/>
         <source>audio, names, not simplified</source>
         <translation>صدا، نام‌ها، بدون ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="594"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>کلیک: حلقه · دوبار کلیک: تغییر نام · لبه را بکشید تا جابه‌جا شود</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="598"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
         <source>Find again</source>
         <translation>یافتن دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="611"/>
+        <location filename="../mixer/multitrack_view.py" line="629"/>
         <source>All parts</source>
         <translation>همهٔ بخش‌ها</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="630"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n تراک</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="885"/>
+        <location filename="../mixer/multitrack_view.py" line="903"/>
         <source>{seconds} s</source>
         <translation>{seconds} ثانیه</translation>
     </message>
@@ -8200,27 +8270,27 @@
         <translation>نتایج قبلی در {path} کپی شد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Complete missing steps</source>
         <translation>تکمیل مراحل ناقص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="244"/>
+        <location filename="../tasks/step_labels.py" line="245"/>
         <source>Reprocess steps</source>
         <translation>پردازش دوبارهٔ مراحل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="246"/>
         <source>Import work</source>
         <translation>درون‌ریزی اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="246"/>
+        <location filename="../tasks/step_labels.py" line="247"/>
         <source>Separate instruments</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="247"/>
+        <location filename="../tasks/step_labels.py" line="248"/>
         <source>Generate score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
@@ -8645,94 +8715,94 @@
         <translation>بخش اصلی به‌صورت راهنما، آهسته زیر صدای شما شنیده می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="276"/>
+        <location filename="../mixer/play_along.py" line="281"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
         <translation>{instrument} تراک مستقل ندارد: داخل {track} شنیده می‌شود. همراهی کل {track} را بی‌صدا می‌کند (یا به‌صورت راهنمای آهسته نگه می‌دارد).</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="360"/>
+        <location filename="../mixer/play_along.py" line="365"/>
         <source>Tracks of this song</source>
         <translation>تراک‌های این آهنگ</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="361"/>
+        <location filename="../mixer/play_along.py" line="366"/>
         <source>Nothing, I just listen</source>
         <translation>هیچ، فقط گوش می‌دهم</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="362"/>
+        <location filename="../mixer/play_along.py" line="367"/>
         <source>Everything sounds</source>
         <translation>همه شنیده می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="400"/>
+        <location filename="../mixer/play_along.py" line="405"/>
         <source>Show or hide its parts</source>
         <translation>نمایش یا پنهان کردن بخش‌های آن</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="413"/>
+        <location filename="../mixer/play_along.py" line="418"/>
         <source>Any instrument ({count})</source>
         <translation>هر سازی ({count})</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="433"/>
+        <location filename="../mixer/play_along.py" line="438"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n ساز</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="440"/>
+        <location filename="../mixer/play_along.py" line="445"/>
         <source>This song has no track where it sounds</source>
         <translation>این آهنگ تراکی ندارد که در آن شنیده شود</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="442"/>
+        <location filename="../mixer/play_along.py" line="447"/>
         <source>Sounds inside {track}</source>
         <translation>داخل {track} شنیده می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="444"/>
+        <location filename="../mixer/play_along.py" line="449"/>
         <source>Its own track: {track}</source>
         <translation>تراک مستقل: {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="462"/>
+        <location filename="../mixer/play_along.py" line="467"/>
         <source>Notes ready</source>
         <translation>نت‌ها آماده‌اند</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="463"/>
+        <location filename="../mixer/play_along.py" line="468"/>
         <source>No notes yet</source>
         <translation>هنوز نتی نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="490"/>
+        <location filename="../mixer/play_along.py" line="495"/>
         <source>Low guide {percent} %</source>
         <translation>راهنمای آهسته {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="493"/>
+        <location filename="../mixer/play_along.py" line="498"/>
         <source>Play along</source>
         <translation>همراهی</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="494"/>
+        <location filename="../mixer/play_along.py" line="499"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
         <translation>بخش شما ساکت می‌شود تا خودتان آن را بنوازید. کلیدهای ۱ تا ۶ یک تراک را انتخاب می‌کنند، Y آن را روشن یا خاموش می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="496"/>
+        <location filename="../mixer/play_along.py" line="501"/>
         <source>Search instrument</source>
         <translation>جست‌وجوی ساز</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="497"/>
+        <location filename="../mixer/play_along.py" line="502"/>
         <source>MY PART SOUNDS</source>
         <translation>بخش من شنیده می‌شود</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="498"/>
+        <location filename="../mixer/play_along.py" line="503"/>
         <source>Guide level</source>
         <translation>سطح راهنما</translation>
     </message>
@@ -8766,7 +8836,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1001"/>
+        <location filename="../player/mix_control.py" line="1046"/>
         <source>Could not seek: {error}</source>
         <translation>جست‌وجو در زمان ممکن نشد: {error}</translation>
     </message>
@@ -9085,7 +9155,7 @@
 <context>
     <name>QuestionCard</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="131"/>
+        <location filename="../mixer/curation_widgets.py" line="132"/>
         <source>It is {name}</source>
         <translation>این {name} است</translation>
     </message>
@@ -9896,87 +9966,102 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="61"/>
+        <location filename="../dialogs/settings_dialog.py" line="62"/>
         <source>Automatic (GPU if available)</source>
         <translation>خودکار (GPU در صورت وجود)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="62"/>
+        <location filename="../dialogs/settings_dialog.py" line="63"/>
         <source>CPU only</source>
         <translation>فقط CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="65"/>
+        <location filename="../dialogs/settings_dialog.py" line="66"/>
         <source>Fast</source>
         <translation>سریع</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="66"/>
+        <location filename="../dialogs/settings_dialog.py" line="67"/>
         <source>Balanced</source>
         <translation>متعادل</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="67"/>
+        <location filename="../dialogs/settings_dialog.py" line="68"/>
         <source>Maximum</source>
         <translation>بیشینه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="70"/>
+        <location filename="../dialogs/settings_dialog.py" line="71"/>
         <source>Standard</source>
         <translation>استاندارد</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="71"/>
+        <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>مناسب کوررنگی (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="74"/>
+        <location filename="../dialogs/settings_dialog.py" line="75"/>
         <source>Follow the system</source>
         <translation>پیروی از سیستم</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="75"/>
+        <location filename="../dialogs/settings_dialog.py" line="76"/>
         <source>Dark</source>
         <translation>تیره</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="76"/>
+        <location filename="../dialogs/settings_dialog.py" line="77"/>
         <source>Light</source>
         <translation>روشن</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="79"/>
+        <location filename="../dialogs/settings_dialog.py" line="80"/>
         <source>Automatic (based on the machine)</source>
         <translation>خودکار (بر اساس دستگاه)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="80"/>
+        <location filename="../dialogs/settings_dialog.py" line="81"/>
         <source>Manual</source>
         <translation>دستی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="99"/>
+        <location filename="../dialogs/settings_dialog.py" line="84"/>
+        <source>Split automatically</source>
+        <translation>تقسیم خودکار</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="85"/>
+        <source>Ask once per work</source>
+        <translation>برای هر اثر یک بار بپرس</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="86"/>
+        <source>Keep together</source>
+        <translation>کنار هم نگه دار</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="105"/>
         <source>Best available</source>
         <translation>بهترین موجود</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="29"/>
+        <location filename="../settings.py" line="38"/>
         <source>Hidden</source>
         <translation>پنهان</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="30"/>
+        <location filename="../settings.py" line="39"/>
         <source>Over the video keys</source>
         <translation>روی کلیدهای ویدیو</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="31"/>
+        <location filename="../settings.py" line="40"/>
         <source>Floating panel</source>
         <translation>پانل شناور</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="32"/>
+        <location filename="../settings.py" line="41"/>
         <source>Below the video</source>
         <translation>زیر ویدیو</translation>
     </message>
@@ -9984,218 +10069,243 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="114"/>
-        <location filename="../dialogs/settings_dialog.py" line="146"/>
+        <location filename="../dialogs/settings_dialog.py" line="120"/>
+        <location filename="../dialogs/settings_dialog.py" line="153"/>
         <source>Settings</source>
         <translation>تنظیمات</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="120"/>
+        <location filename="../dialogs/settings_dialog.py" line="126"/>
         <source>System</source>
         <translation>سیستم</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="134"/>
+        <location filename="../dialogs/settings_dialog.py" line="140"/>
         <source>Transcription processor</source>
         <translation>پردازندهٔ رونویسی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="150"/>
+        <location filename="../dialogs/settings_dialog.py" line="157"/>
         <source>GENERAL</source>
         <translation>عمومی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="152"/>
+        <location filename="../dialogs/settings_dialog.py" line="159"/>
         <source>Language</source>
         <translation>زبان</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="153"/>
+        <location filename="../dialogs/settings_dialog.py" line="160"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>زبان منوها و پیام‌ها. سیستم از رایانهٔ شما پیروی می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="154"/>
+        <location filename="../dialogs/settings_dialog.py" line="161"/>
         <source>Theme</source>
         <translation>پوسته</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="155"/>
+        <location filename="../dialogs/settings_dialog.py" line="162"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>ظاهر روشن یا تیره. پیروی از سیستم همراه با رایانهٔ شما تغییر می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="156"/>
+        <location filename="../dialogs/settings_dialog.py" line="163"/>
         <source>Colors</source>
         <translation>رنگ‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="157"/>
+        <location filename="../dialogs/settings_dialog.py" line="164"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>رنگ دست‌ها، تراک‌ها و سازها. کوررنگی آن‌ها را به‌آسانی قابل تشخیص نگه می‌دارد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="158"/>
+        <location filename="../dialogs/settings_dialog.py" line="165"/>
         <source>High contrast</source>
         <translation>کنتراست بالا</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>متن، خطوط و کادر تمرکز پررنگ‌تر برای کم‌بینایی. با هر رنگی کار می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="167"/>
         <source>Updates</source>
         <translation>به‌روزرسانی‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="168"/>
         <source>LIBRARY</source>
         <translation>کتابخانه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="170"/>
         <source>Library folder</source>
         <translation>پوشهٔ کتابخانه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>NOTES AND VIEW</source>
         <translation>نت‌ها و نمایش</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>Default notes source</source>
         <translation>منبع پیش‌فرض نت‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
+        <location filename="../dialogs/settings_dialog.py" line="174"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>اینکه وقتی اثری چند نسخه دارد، نمایشگرها کدام نت‌ها را اول نشان می‌دهند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="168"/>
+        <location filename="../dialogs/settings_dialog.py" line="175"/>
         <source>Falling notes lookahead</source>
         <translation>پیش‌نگری نت‌های سقوطی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="169"/>
+        <location filename="../dialogs/settings_dialog.py" line="176"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>اینکه نمای ریزشی نت‌های پیش‌رو را تا چند ثانیه نشان می‌دهد. هر اثر پس از تغییر، مقدار خودش را به یاد می‌سپارد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="171"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
         <source>Keyboard in fullscreen</source>
         <translation>کیبورد در تمام‌صفحه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="172"/>
+        <location filename="../dialogs/settings_dialog.py" line="179"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>اینکه وقتی ویدیو تمام صفحه را پر می‌کند، صفحه‌کلید پیانو کجا می‌رود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="188"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>رونویسی و کارها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="176"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>در صورت وجود از کارت گرافیک استفاده شود، وگرنه همیشه از پردازنده.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>گذرهای بیشتر سازها را تمیزتر جدا می‌کنند اما بیشتر طول می‌کشند: سریع ۱ گذر، متعادل ۲ گذر و بیشینه به‌اندازهٔ هر مدل انجام می‌دهد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="181"/>
-        <source>Without a graphics card, splitting Other into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
-        <translation>بدون کارت گرافیک، طولانی‌ترین مرحله تقسیم سایر به سازهاست. اگر خاموش باشد، هر اثر آن را هر وقت بخواهید در پانل مراحل خودش پیشنهاد می‌دهد.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="184"/>
+        <location filename="../dialogs/settings_dialog.py" line="199"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>بیشترین تعداد رشته‌های پردازنده که موتورها استفاده می‌کنند. همه می‌گذارد هر موتور خودش تصمیم بگیرد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="186"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>خودکار همزمان به‌اندازه‌ای کار اجرا می‌کند که این رایانه تحمل کند. دستی از عددهای زیر استفاده می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="189"/>
+        <location filename="../dialogs/settings_dialog.py" line="204"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>کارهای سنگین (مدل‌های هوش مصنوعی) که می‌توانند همزمان اجرا شوند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="191"/>
+        <location filename="../dialogs/settings_dialog.py" line="206"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>کارهای سبک‌تر (تبدیل و تحلیل) که می‌توانند همزمان اجرا شوند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="208"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>صداهای ساز</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="199"/>
+        <location filename="../dialogs/settings_dialog.py" line="214"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>میکروفونی که تیونر و صدای من به آن گوش می‌دهند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="201"/>
+        <location filename="../dialogs/settings_dialog.py" line="216"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>مدت زمانی که صدا از میکروفون برمی‌گردد، تا آنچه می‌نوازید هم‌راستا بماند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="360"/>
+        <location filename="../dialogs/settings_dialog.py" line="375"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>کنتراست کل رابط را برای کم‌بینایی بالا می‌برد: متن و خطوط دست‌کم ۷:۱ نسبت به پس‌زمینه، کادر تمرکز ضخیم‌تر و نت‌های دارای حاشیه. با پالت کوررنگی ترکیب می‌شود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="446"/>
+        <location filename="../dialogs/settings_dialog.py" line="461"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>همراه با یک کلیک منظم با یک کلید یا میکروفون ضربه بزنید؛ میانهٔ جابه‌جایی به کار می‌رود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="211"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>میکروفون و تأخیر</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="198"/>
+        <location filename="../dialogs/settings_dialog.py" line="180"/>
+        <source>TRACKS</source>
+        <translation>ترک‌ها</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <source>Split a family at</source>
+        <translation>تقسیم خانواده از</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <source>A family (strings, winds, brass...) is shown as its instruments when they explain at least this much of its sound.</source>
+        <translation>هر خانواده (سیمی، چوبی، برنجی...) وقتی سازهایش دست‌کم این سهم از صدای آن را توضیح بدهند، به صورت سازهایش نمایش داده می‌شود.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <source>When a family could be split</source>
+        <translation>چه زمانی می‌توان یک خانواده را تقسیم کرد</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
+        <source>Split them at once, ask once for each work, or always keep the family as one track. Join and Split in the mixer work in every case.</source>
+        <translation>فوراً تقسیم کن، برای هر اثر یک بار بپرس، یا همیشه خانواده را یک ترک نگه دار. «ادغام» و «تقسیم» در میکسر در همهٔ حالت‌ها کار می‌کنند.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <source>Without a graphics card, splitting the background mix into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
+        <translation>بدون کارت گرافیک، طولانی‌ترین مرحله تقسیم پس‌زمینهٔ میکس به سازهاست. اگر خاموش باشد، هر اثر آن را هر وقت بخواهید در پانل مراحل خودش پیشنهاد می‌دهد.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="213"/>
         <source>Microphone (input)</source>
         <translation>میکروفون (ورودی)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="200"/>
+        <location filename="../dialogs/settings_dialog.py" line="215"/>
         <source>Input latency</source>
         <translation>تأخیر ورودی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="332"/>
+        <location filename="../dialogs/settings_dialog.py" line="347"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>رابط روشن یا تیره. «پیروی از سیستم» همراه حالت روشن یا تیرهٔ سیستم‌عامل تغییر می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="345"/>
+        <location filename="../dialogs/settings_dialog.py" line="360"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>رنگ دست‌ها، تراک‌ها و سازها. پالت مناسب کوررنگی (Okabe-Ito) برای پروتانوپی، دوتانوپی و تریتانوپی هم قابل تشخیص می‌ماند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="392"/>
+        <location filename="../dialogs/settings_dialog.py" line="407"/>
         <source>Choose...</source>
         <translation>انتخاب...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="404"/>
+        <location filename="../dialogs/settings_dialog.py" line="419"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>با متغیر محیطی ZAPADA_LIBRARY_DIR تنظیم شده است.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="416"/>
+        <location filename="../dialogs/settings_dialog.py" line="431"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10204,154 +10314,154 @@ Existing works are not moved.</source>
 آثار موجود جابه‌جا نمی‌شوند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="438"/>
+        <location filename="../dialogs/settings_dialog.py" line="453"/>
         <source>Calibrate</source>
         <translation>کالیبره کردن</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="445"/>
+        <location filename="../dialogs/settings_dialog.py" line="460"/>
         <source>Calibrate by tapping...</source>
         <translation>کالیبره کردن با ضربه زدن...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="453"/>
+        <location filename="../dialogs/settings_dialog.py" line="468"/>
         <source>not calibrated</source>
         <translation>کالیبره نشده</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="458"/>
+        <location filename="../dialogs/settings_dialog.py" line="473"/>
         <source>System default</source>
         <translation>پیش‌فرض سیستم</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="469"/>
+        <location filename="../dialogs/settings_dialog.py" line="484"/>
         <source>The microphone the tuner listens to.</source>
         <translation>میکروفونی که تیونر به آن گوش می‌دهد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="470"/>
+        <location filename="../dialogs/settings_dialog.py" line="485"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>چند کلیک از بلندگوها پخش می‌کند و اندازه می‌گیرد چقدر طول می‌کشد تا از میکروفون برگردند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="475"/>
+        <location filename="../dialogs/settings_dialog.py" line="490"/>
         <source>{ms} ms</source>
         <translation>{ms} میلی‌ثانیه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="477"/>
+        <location filename="../dialogs/settings_dialog.py" line="492"/>
         <source>Not calibrated</source>
         <translation>کالیبره نشده</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="490"/>
+        <location filename="../dialogs/settings_dialog.py" line="505"/>
         <source>Measuring...</source>
         <translation>در حال اندازه‌گیری...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="545"/>
+        <location filename="../dialogs/settings_dialog.py" line="560"/>
         <source>Parallel jobs</source>
         <translation>کارهای موازی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="556"/>
+        <location filename="../dialogs/settings_dialog.py" line="571"/>
         <source>AI jobs at once (manual)</source>
         <translation>کارهای هوش مصنوعی هم‌زمان (دستی)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="558"/>
+        <location filename="../dialogs/settings_dialog.py" line="573"/>
         <source>CPU jobs at once (manual)</source>
         <translation>کارهای CPU هم‌زمان (دستی)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="596"/>
-        <source>Split Other at import</source>
-        <translation>تقسیم سایر هنگام درون‌ریزی</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="619"/>
-        <source>With a graphics card every import splits Other into its instruments right away.</source>
-        <translation>با کارت گرافیک، هر درون‌ریزی سایر را فوراً به سازها تقسیم می‌کند.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="620"/>
-        <source>On: every import also splits Other into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
-        <translation>روشن: هر درون‌ریزی سایر را به پیانو، گیتار و بقیه هم تقسیم می‌کند که روی CPU ممکن است بیشتر از همهٔ کارهای دیگر با هم طول بکشد. خاموش: درون‌ریزی آن را رد می‌کند و پانل مراحل هر اثر آن را به‌صورت درخواستی با دکمهٔ اجرا نشان می‌دهد.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="653"/>
+        <location filename="../dialogs/settings_dialog.py" line="685"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>حالت خودکار تا جایی که حافظهٔ آزاد GPU، RAM و هسته‌های این دستگاه اجازه دهد کارهای بیشتری را هم‌زمان شروع می‌کند و آنچه برنامه‌های دیگر استفاده می‌کنند را دست نمی‌زند. حالت دستی از اعداد ثابت زیر استفاده می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="676"/>
+        <location filename="../dialogs/settings_dialog.py" line="708"/>
         <source>Check for updates automatically</source>
         <translation>بررسی خودکار به‌روزرسانی‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="677"/>
+        <location filename="../dialogs/settings_dialog.py" line="709"/>
         <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
-        <translation>هنگام راه‌اندازی برنامه و روزی یک‌بار دنبال نسخه جدید می‌گردد. هرگز خودبه‌خود چیزی دانلود نمی‌کند.</translation>
+        <translation>هنگام شروع برنامه و روزی یک بار نسخهٔ جدید را جست‌وجو می‌کند. هرگز خودش چیزی دانلود نمی‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="679"/>
+        <location filename="../dialogs/settings_dialog.py" line="711"/>
         <source>Install updates automatically</source>
         <translation>نصب خودکار به‌روزرسانی‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="680"/>
+        <location filename="../dialogs/settings_dialog.py" line="712"/>
         <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
-        <translation>نسخه جدید را در پس‌زمینه و با همان بررسی‌ها دانلود و نصب می‌کند. فقط اعلانی برای راه‌اندازی مجدد دریافت می‌کنید.</translation>
+        <translation>نسخهٔ جدید را با همان بررسی‌ها در پس‌زمینه دانلود و نصب می‌کند. فقط یک اعلان برای راه‌اندازی مجدد می‌گیرید.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="704"/>
-        <location filename="../dialogs/settings_dialog.py" line="710"/>
+        <location filename="../dialogs/settings_dialog.py" line="736"/>
+        <location filename="../dialogs/settings_dialog.py" line="742"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>در این نصب با متغیر ZAPADA_NO_UPDATE_CHECK خاموش شده است</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="705"/>
+        <location filename="../dialogs/settings_dialog.py" line="737"/>
         <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
-        <translation>برنامه نصب‌شده هنگام راه‌اندازی و روزی یک‌بار از صفحه GitHub پروژه آخرین نسخه منتشرشده را می‌پرسد. هیچ چیزی درباره شما یا آثارتان ارسال نمی‌شود.</translation>
+        <translation>برنامهٔ نصب‌شده هنگام شروع و روزی یک بار از صفحهٔ GitHub پروژه می‌پرسد آخرین نسخه کدام است. هیچ چیزی دربارهٔ شما یا آثارتان فرستاده نمی‌شود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="711"/>
+        <location filename="../dialogs/settings_dialog.py" line="743"/>
         <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
-        <translation>نسخه جدید با همان بررسی‌های امضا و checksum در پس‌زمینه دانلود و نصب می‌شود و شما انتخاب می‌کنید که کی دوباره راه‌اندازی شود. نسخه‌ای که رد کرده‌اید دست‌نخورده باقی می‌ماند.</translation>
+        <translation>نسخهٔ جدید در پس‌زمینه، با همان بررسی‌های امضا و جمع کنترلی، دانلود و نصب می‌شود و شما انتخاب می‌کنید چه زمانی دوباره راه‌اندازی شود. نسخه‌ای که رد کرده‌اید به حال خود رها می‌شود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="715"/>
+        <location filename="../dialogs/settings_dialog.py" line="747"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>رونویسی، ردیابی ضرب، جداسازی و متن ترانه در صورت وجود GPU (NVIDIA، AMD، Intel یا Apple) از آن استفاده می‌کنند. «فقط CPU» کندتر است اما روی هر رایانه‌ای کار می‌کند.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="569"/>
+        <location filename="../dialogs/settings_dialog.py" line="584"/>
         <source>Separation quality</source>
         <translation>کیفیت جداسازی</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="467"/>
+        <location filename="../dialogs/settings_dialog.py" line="482"/>
         <source>{device} (not connected)</source>
         <translation>{device} (متصل نیست)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="582"/>
-        <location filename="../dialogs/settings_dialog.py" line="588"/>
+        <location filename="../dialogs/settings_dialog.py" line="597"/>
+        <location filename="../dialogs/settings_dialog.py" line="603"/>
         <source>All</source>
         <translation>همه</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="584"/>
+        <location filename="../dialogs/settings_dialog.py" line="599"/>
         <source>CPU threads for the engines</source>
         <translation>رشته‌های پردازنده برای موتورها</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="630"/>
+        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <source>Split the background mix at import</source>
+        <translation>تقسیم پس‌زمینهٔ میکس هنگام درون‌ریزی</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="650"/>
+        <source>With a graphics card every import splits the background mix into its instruments right away.</source>
+        <translation>با کارت گرافیک، هر درون‌ریزی پس‌زمینهٔ میکس را فوراً به سازها تقسیم می‌کند.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="652"/>
+        <source>On: every import also splits the background mix into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
+        <translation>روشن: هر درون‌ریزی پس‌زمینهٔ میکس را به پیانو، گیتار و بقیه هم تقسیم می‌کند که روی CPU ممکن است بیشتر از همهٔ کارهای دیگر با هم طول بکشد. خاموش: درون‌ریزی آن را رد می‌کند و پانل مراحل هر اثر آن را به‌صورت درخواستی با دکمهٔ اجرا نشان می‌دهد.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="662"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>مدل‌های جداسازی چند گذر روی صدا انجام می‌دهند. بیشینه دقیق‌ترین و کندترین است؛ سریع فقط یک گذر انجام می‌دهد که روی رایانه بدون کارت گرافیک چند برابر سریع‌تر است. هر اثر در هر حال کامل جدا می‌شود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="636"/>
+        <location filename="../dialogs/settings_dialog.py" line="668"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>بیشترین تعداد رشته‌های پردازنده که موتورها می‌توانند استفاده کنند تا رایانه هنگام کارشان قابل استفاده بماند. همه به هر موتور اجازه می‌دهد آنچه به این دستگاه می‌خورد را انتخاب کند.</translation>
     </message>
@@ -11120,37 +11230,37 @@ Existing works are not moved.</source>
 <context>
     <name>SongViewers</name>
     <message>
-        <location filename="../viewers/song_viewers.py" line="268"/>
+        <location filename="../viewers/song_viewers.py" line="290"/>
         <source>The microphone could not be opened</source>
         <translation>باز کردن میکروفون ممکن نشد</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="332"/>
+        <location filename="../viewers/song_viewers.py" line="354"/>
         <source>Could not read the lyrics: {error}</source>
         <translation>خواندن متن ترانه ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="349"/>
+        <location filename="../viewers/song_viewers.py" line="371"/>
         <source>Could not save the lyrics: {error}</source>
         <translation>متن ترانه ذخیره نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="401"/>
+        <location filename="../viewers/song_viewers.py" line="424"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>خواندن گام صدای آواز ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="427"/>
+        <location filename="../viewers/song_viewers.py" line="450"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>جابه‌جایی اکتاو {octaves:+d}: بخش با این صدا جور نیست</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="430"/>
+        <location filename="../viewers/song_viewers.py" line="453"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>هنوز متن ترانه‌ای نیست: آن را از پانل کارها رونویسی کنید</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="432"/>
+        <location filename="../viewers/song_viewers.py" line="455"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n ضربهٔ پرکاشن کنار درام‌کیت: آن‌ها را در نمای پرکاشن ببینید</numerusform>
@@ -11306,38 +11416,71 @@ Existing works are not moved.</source>
 <context>
     <name>SplitCard</name>
     <message numerus="yes">
-        <location filename="../mixer/curation_widgets.py" line="91"/>
+        <location filename="../mixer/curation_widgets.py" line="92"/>
         <source>The separation found %n lines of this instrument in it. It sounds as one track.</source>
         <translation>
             <numerusform>جداسازی %n خط از این ساز را در آن پیدا کرد. مثل یک تراک شنیده می‌شود.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/curation_widgets.py" line="93"/>
+        <location filename="../mixer/curation_widgets.py" line="94"/>
         <source>The separation found %n instruments in it. It sounds as one track.</source>
         <translation>
             <numerusform>جداسازی %n ساز را در آن پیدا کرد. مثل یک تراک شنیده می‌شود.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="96"/>
+        <location filename="../mixer/curation_widgets.py" line="97"/>
         <source>Split into lines</source>
         <translation>تقسیم به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="96"/>
+        <location filename="../mixer/curation_widgets.py" line="97"/>
         <source>Split into instruments</source>
         <translation>تقسیم به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="100"/>
+        <location filename="../mixer/curation_widgets.py" line="101"/>
         <source>Each line becomes a track of its own, with its volume and its notes. Its menu joins them again.</source>
         <translation>هر خط تراکی جدا می‌شود، با صدا و نت‌های خودش. منوی آن دوباره آن‌ها را یکی می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="102"/>
+        <location filename="../mixer/curation_widgets.py" line="103"/>
         <source>Each instrument becomes a track of its own, with its volume, its lane and its notes (they are transcribed now). Its menu joins them again.</source>
         <translation>هر ساز تراکی جدا می‌شود، با صدا، خط و نت‌های خودش (اکنون نت‌نویسی می‌شوند). منوی آن دوباره آن‌ها را یکی می‌کند.</translation>
+    </message>
+</context>
+<context>
+    <name>SplitQuestionCard</name>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="151"/>
+        <source>Split the groups into their instruments?</source>
+        <translation>گروه‌ها به سازهایشان تقسیم شوند؟</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="154"/>
+        <source>Groups that sound like several instruments: {names}.</source>
+        <translation>گروه‌هایی که شبیه چند ساز به گوش می‌رسند: {names}.</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="158"/>
+        <source>Yes, split them</source>
+        <translation>بله، تقسیم کن</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="159"/>
+        <source>Each instrument becomes a track of its own and is transcribed now. You can join any group later.</source>
+        <translation>هر ساز یک ترک جداگانه می‌شود و همین حالا نت‌نویسی می‌شود. بعداً می‌توانید هر گروه را ادغام کنید.</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="160"/>
+        <source>No, keep them together</source>
+        <translation>نه، کنار هم نگه دار</translation>
+    </message>
+    <message>
+        <location filename="../mixer/curation_widgets.py" line="161"/>
+        <source>Each group stays one track. You can split any group later.</source>
+        <translation>هر گروه یک ترک می‌ماند. بعداً می‌توانید هر گروه را تقسیم کنید.</translation>
     </message>
 </context>
 <context>
@@ -11396,77 +11539,77 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>The audio and video of the work</source>
         <translation>صدا و ویدیوی اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>So it plays smoothly at any speed</source>
         <translation>برای پخش روان در هر سرعتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>آواز، درام و هر گروه از سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="216"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>What plays in each track</source>
         <translation>آنچه در هر تراک نواخته می‌شود</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>آواز اصلی و کر جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>Each piece of the kit in its own track</source>
         <translation>هر بخش از درام در تراکی جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>سازهای بادی، کیبوردها، آکاردئون و بیشتر، هرکدام در تراکی جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>The frequencies of the whole song</source>
         <translation>بسامدهای کل آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>They appear as each track is separated</source>
         <translation>با جدا شدن هر تراک ظاهر می‌شوند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>تمپو و میزان‌ها، برای مترونوم</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>The chords of the whole song</source>
         <translation>آکوردهای کل آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>The parts of the song</source>
         <translation>بخش‌های آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>What each instrument plays</source>
         <translation>آنچه هر ساز می‌نوازد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Synchronized word by word</source>
         <translation>همگام کلمه به کلمه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Made on demand, when you export or open it</source>
         <translation>هنگام برون‌بری یا باز کردن در صورت نیاز ساخته می‌شوند</translation>
     </message>
@@ -11474,22 +11617,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Prepare</source>
         <translation>آماده‌سازی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Separate</source>
         <translation>جداسازی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Listen</source>
         <translation>شنیدن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Transcribe</source>
         <translation>نت‌نویسی</translation>
     </message>
@@ -11723,46 +11866,46 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="58"/>
-        <source>Separates the other instruments into their own tracks.</source>
-        <translation>بقیهٔ سازها را در تراک‌های خودشان جدا می‌کند.</translation>
+        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
+        <translation>گروه‌های ساز به شکل درخت ساخته می‌شوند و خودشان تقسیم می‌شوند، و طبقه‌بند خودمان پیشنهاد می‌دهد هر تراک جداشده چه سازی است.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>طیف‌نگار هر تراک جداشده را می‌کشد.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>طیف‌نگار را با وضوح فعلی می‌کشد.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>ضرب‌ها و ضرب اول آهنگ را پیدا می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>متن ترانه را با کلمه‌ها و هجاها نت‌نویسی می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>هر تراک را با موتور مناسب نت‌نویسی می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Builds the score draft from the notes.</source>
         <translation>از روی نت‌ها پیش‌نویس نت می‌سازد.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>آکوردهای آهنگ را از صدا می‌خواند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Finds the sections of the song.</source>
         <translation>بخش‌های آهنگ را پیدا می‌کند.</translation>
     </message>
@@ -11770,382 +11913,382 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Read the video information</source>
         <translation>خواندن اطلاعات ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Download the video</source>
         <translation>دانلود ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Download the audio</source>
         <translation>دانلود صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Merge video and audio</source>
         <translation>ادغام ویدیو و صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Read the file</source>
         <translation>خواندن فایل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Copy the file into the work</source>
         <translation>کپی فایل در اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Read the MIDI notes</source>
         <translation>خواندن نت‌های MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Write the work package</source>
         <translation>نوشتن بستهٔ اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Render the MIDI to audio</source>
         <translation>تبدیل MIDI به صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Read the Spotify track</source>
         <translation>خواندن آهنگ Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Find the song on YouTube</source>
         <translation>یافتن آهنگ در YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Copy the video into the work</source>
         <translation>کپی ویدیو در اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Create the playback proxy</source>
         <translation>ساخت پروکسی پخش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Extract the audio</source>
         <translation>استخراج صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Make the thumbnail</source>
         <translation>ساخت تصویر بندانگشتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Save the work file</source>
         <translation>ذخیرهٔ فایل اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Load the model</source>
         <translation>بارگذاری مدل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Read the audio</source>
         <translation>خواندن صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Transcribe the notes</source>
         <translation>رونویسی نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Save the notes</source>
         <translation>ذخیرهٔ نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Save the MIDI</source>
         <translation>ذخیرهٔ MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Save the score</source>
         <translation>ذخیرهٔ نت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Download the AI engine</source>
         <translation>دانلود موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Install the AI engine</source>
         <translation>نصب موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Check the AI engine</source>
         <translation>بررسی موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Download the models and programs</source>
         <translation>دانلود مدل‌ها و برنامه‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Download the program</source>
         <translation>دانلود برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Install the program</source>
         <translation>نصب برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Download instrument sounds</source>
         <translation>دانلود صداهای ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Compute the spectrogram</source>
         <translation>محاسبهٔ طیف‌نگار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Save the spectrogram tiles</source>
         <translation>ذخیرهٔ کاشی‌های طیف‌نگار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Read the notes</source>
         <translation>خواندن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Build the tempo map</source>
         <translation>ساخت نقشهٔ تمپو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Quantize the notes</source>
         <translation>کوانتایز کردن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Build the score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Save the MusicXML</source>
         <translation>ذخیرهٔ MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>حکاکی PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Read the score (Audiveris)</source>
         <translation>خواندن نت‌نوشته (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Extract the MusicXML</source>
         <translation>استخراج MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Repair the MusicXML</source>
         <translation>ترمیم MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Convert the score to MusicXML</source>
         <translation>تبدیل نت‌نوشته به MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Listen to the audio</source>
         <translation>گوش دادن به صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Check the piano in a short excerpt</source>
         <translation>بررسی پیانو در یک گزیدهٔ کوتاه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Decide the kind of work</source>
         <translation>تعیین نوع اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Check the graphics memory</source>
         <translation>بررسی حافظهٔ گرافیکی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Separate the instruments</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Separate the lead and backing vocals</source>
         <translation>جداسازی آواز اصلی و همخوان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Separate the drum kit</source>
         <translation>جداسازی درام‌کیت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Save the stems</source>
         <translation>ذخیرهٔ استم‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Download the model (first time only)</source>
         <translation>دانلود مدل (فقط بار اول)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
-        <source>Separate the instruments in &quot;other&quot;</source>
-        <translation>جداسازی سازهای «سایر»</translation>
+        <location filename="../tasks/step_labels.py" line="152"/>
+        <source>Separate the instruments of the background mix</source>
+        <translation>جداسازی سازهای پس‌زمینهٔ میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Sort and save the found instruments</source>
         <translation>مرتب‌سازی و ذخیرهٔ سازهای یافت‌شده</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Measure each track against the mix</source>
         <translation>اندازه‌گیری هر تراک نسبت به میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>تشخیص درام‌کیت از پرکاشن و سبک آن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Load the lyrics models</source>
         <translation>بارگذاری مدل‌های متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Transcribe the vocals</source>
         <translation>رونویسی آواز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Align the words and syllables</source>
         <translation>هم‌ترازی کلمات و هجاها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Write the lyrics file</source>
         <translation>نوشتن فایل متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Render the mix</source>
         <translation>ساخت میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Check the track and the instrument</source>
         <translation>بررسی تراک و ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Find the notes</source>
         <translation>یافتن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>حذف نت‌های شبح (سکوت، نشت و نویز)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Detect the drum hits</source>
         <translation>تشخیص ضربه‌های درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Find each percussion sound and its hits</source>
         <translation>یافتن هر صدای پرکاشن و ضربه‌هایش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>آماده‌سازی نمایشگرها و رمزگذار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Render the audio of the video</source>
         <translation>ساخت صدای ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Write the audio files</source>
         <translation>نوشتن فایل‌های صوتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Draw and encode the frames</source>
         <translation>رسم و رمزگذاری فریم‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Join the image and the audio</source>
         <translation>ترکیب تصویر و صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>خواندن هارمونی (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Choose the chords</source>
         <translation>انتخاب آکوردها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Measure the sound of each bar</source>
         <translation>اندازه‌گیری صدای هر میزان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Find where the sections change</source>
         <translation>یافتن جاهایی که بخش‌ها عوض می‌شوند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Name the sections by their repetitions</source>
         <translation>نام‌گذاری بخش‌ها بر اساس تکرارشان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Find the beats (Beat This)</source>
         <translation>یافتن ضرب (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Save the beats</source>
         <translation>ذخیرهٔ ضرب</translation>
     </message>
@@ -12612,42 +12755,42 @@ Existing works are not moved.</source>
 <context>
     <name>SuggestionCard</name>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="160"/>
+        <location filename="../mixer/curation_widgets.py" line="202"/>
         <source>Yes</source>
         <translation>بله</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="161"/>
+        <location filename="../mixer/curation_widgets.py" line="203"/>
         <source>No</source>
         <translation>خیر</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="162"/>
+        <location filename="../mixer/curation_widgets.py" line="204"/>
         <source>Choose another</source>
         <translation>انتخاب چیز دیگر</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="178"/>
+        <location filename="../mixer/curation_widgets.py" line="220"/>
         <source>It is {name}</source>
         <translation>این {name} است</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="199"/>
+        <location filename="../mixer/curation_widgets.py" line="241"/>
         <source>It sounds like: {name}. Name this track {name}?</source>
         <translation>شبیه {name} شنیده می‌شود. نام این تراک را {name} بگذاریم؟</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="202"/>
+        <location filename="../mixer/curation_widgets.py" line="244"/>
         <source>Name the track {name}: it gets its sheet and its viewer</source>
         <translation>نام تراک را {name} بگذارید: نت و نمایشگر خودش را خواهد داشت</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="206"/>
-        <source>Keep the name of the family</source>
-        <translation>نگه داشتن نام خانواده</translation>
+        <location filename="../mixer/curation_widgets.py" line="248"/>
+        <source>Keep the current name</source>
+        <translation>نگه‌داشتن نام فعلی</translation>
     </message>
     <message>
-        <location filename="../mixer/curation_widgets.py" line="209"/>
+        <location filename="../mixer/curation_widgets.py" line="251"/>
         <source>Pick the instrument yourself from the family</source>
         <translation>انتخاب ساز در خانواده توسط خودم</translation>
     </message>
@@ -12825,52 +12968,52 @@ Details: {error}</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="387"/>
+        <location filename="../tasks/step_labels.py" line="389"/>
         <source>Redoing: {step}</source>
         <translation>انجام دوباره: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="389"/>
+        <location filename="../tasks/step_labels.py" line="391"/>
         <source>Generating score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="391"/>
+        <location filename="../tasks/step_labels.py" line="393"/>
         <source>Importing score</source>
         <translation>درون‌ریزی نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="394"/>
         <source>Running: {step}</source>
         <translation>در حال اجرا: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="480"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>منتظر پاسخ شما هستیم: ست درام یا سازهای ضربی؟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="484"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>رد شد: ترک درام در کنارگذاشته‌ها است</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Skipped: the drums are percussion, not a drum kit</source>
         <translation>رد شد: درام ساز ضربی است، نه ست درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="490"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Skipped: the drums are Latin percussion; each sound gets its own lane</source>
         <translation>رد شد: درام پرکاشن لاتین است؛ هر صدا ردیف خودش را دارد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="491"/>
+        <location filename="../tasks/step_labels.py" line="493"/>
         <source>Skipped: the drums are orchestral percussion; each sound gets its own lane</source>
         <translation>رد شد: درام پرکاشن ارکستری است؛ هر صدا ردیف خودش را دارد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="493"/>
+        <location filename="../tasks/step_labels.py" line="495"/>
         <source>Skipped: the drums are hand percussion; each sound gets its own lane</source>
         <translation>رد شد: درام پرکاشن دستی است؛ هر صدا ردیف خودش را دارد</translation>
     </message>
@@ -13052,17 +13195,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="338"/>
-        <source>Show or hide the instruments found in Other</source>
-        <translation>نمایش یا پنهان کردن سازهای یافت‌شده در «سایر»</translation>
-    </message>
-    <message>
-        <location filename="../mixer/tracks_panel.py" line="339"/>
+        <location filename="../mixer/tracks_panel.py" line="386"/>
         <source>Show or hide its pieces</source>
         <translation>نمایش یا پنهان کردن قطعاتش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="343"/>
+        <location filename="../mixer/tracks_panel.py" line="391"/>
         <source>I play</source>
         <translation>من می‌نوازم</translation>
     </message>
@@ -13070,7 +13208,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="142"/>
+        <location filename="../mixer/tracks_panel.py" line="164"/>
         <source>Volume: {percent} %</source>
         <translation>بلندی صدا: {percent}٪</translation>
     </message>
@@ -13078,118 +13216,113 @@ Click to try again.</source>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="279"/>
+        <location filename="../ui/data_names.py" line="330"/>
         <source>Vocals</source>
         <translation>آواز</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="280"/>
+        <location filename="../ui/data_names.py" line="331"/>
         <source>Lead vocals</source>
         <translation>آواز اصلی</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="281"/>
+        <location filename="../ui/data_names.py" line="332"/>
         <source>Backing vocals</source>
         <translation>آواز همخوان</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="282"/>
+        <location filename="../ui/data_names.py" line="333"/>
         <source>Drums</source>
         <translation>درام</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="283"/>
+        <location filename="../ui/data_names.py" line="334"/>
         <source>Kick</source>
         <translation>کیک</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="284"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Snare</source>
         <translation>اسنیر</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="285"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Toms</source>
         <translation>تام‌ها</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="286"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Hi-hat</source>
         <translation>های‌هت</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="287"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Ride cymbal</source>
         <translation>سنج رایید</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="288"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Crash cymbal</source>
         <translation>سنج کراش</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="289"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Bass</source>
         <translation>باس</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="290"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Guitar</source>
         <translation>گیتار</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="291"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Piano</source>
         <translation>پیانو</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="292"/>
-        <source>Other</source>
-        <translation>سایر</translation>
-    </message>
-    <message>
-        <location filename="../ui/data_names.py" line="293"/>
-        <location filename="../ui/track_visuals.py" line="24"/>
+        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>پرکاشن</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="18"/>
+        <location filename="../ui/track_visuals.py" line="20"/>
         <source>Keyboards</source>
         <translation>کیبوردها</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="19"/>
+        <location filename="../ui/track_visuals.py" line="21"/>
         <source>Fretted strings</source>
         <translation>زهی‌های فرت‌دار</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="20"/>
+        <location filename="../ui/track_visuals.py" line="22"/>
         <source>Bowed strings</source>
         <translation>زهی آرشه‌ای</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="21"/>
+        <location filename="../ui/track_visuals.py" line="23"/>
         <source>Woodwinds</source>
         <translation>بادی چوبی</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="22"/>
+        <location filename="../ui/track_visuals.py" line="24"/>
         <source>Brass</source>
         <translation>بادی برنجی</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="23"/>
+        <location filename="../ui/track_visuals.py" line="25"/>
         <source>Harmonicas</source>
         <translation>سازدهنی‌ها</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="25"/>
+        <location filename="../ui/track_visuals.py" line="27"/>
         <source>Voices</source>
         <translation>صداها</translation>
     </message>
     <message>
-        <location filename="../ui/track_visuals.py" line="26"/>
+        <location filename="../ui/track_visuals.py" line="28"/>
         <source>For any part</source>
         <translation>برای هر بخش</translation>
     </message>
@@ -13198,347 +13331,372 @@ Click to try again.</source>
     <name>TracksPanel</name>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
-        <location filename="../mixer/mixer_dock.py" line="133"/>
+        <location filename="../mixer/mixer_dock.py" line="135"/>
         <location filename="../mixer/multitrack_view.py" line="131"/>
-        <location filename="../mixer/tracks_panel.py" line="234"/>
+        <location filename="../mixer/tracks_panel.py" line="259"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>ب</translation>
     </message>
     <message>
         <location filename="../mixer/click_strip.py" line="56"/>
-        <location filename="../mixer/mixer_dock.py" line="217"/>
         <location filename="../mixer/mixer_dock.py" line="219"/>
         <location filename="../mixer/mixer_dock.py" line="221"/>
+        <location filename="../mixer/mixer_dock.py" line="223"/>
         <location filename="../mixer/multitrack_view.py" line="194"/>
         <location filename="../mixer/multitrack_view.py" line="196"/>
         <location filename="../mixer/multitrack_view.py" line="198"/>
-        <location filename="../mixer/tracks_panel.py" line="309"/>
-        <location filename="../mixer/tracks_panel.py" line="311"/>
+        <location filename="../mixer/tracks_panel.py" line="358"/>
+        <location filename="../mixer/tracks_panel.py" line="360"/>
         <source>off</source>
         <translation>خاموش</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="134"/>
+        <location filename="../mixer/mixer_dock.py" line="136"/>
+        <location filename="../mixer/mixer_dock.py" line="269"/>
         <location filename="../mixer/multitrack_view.py" line="132"/>
-        <location filename="../mixer/tracks_panel.py" line="235"/>
+        <location filename="../mixer/tracks_panel.py" line="260"/>
+        <location filename="../mixer/tracks_panel.py" line="460"/>
         <source>Mute this track</source>
         <translation>بی‌صدا کردن این تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="135"/>
+        <location filename="../mixer/mixer_dock.py" line="137"/>
         <location filename="../mixer/multitrack_view.py" line="133"/>
-        <location filename="../mixer/tracks_panel.py" line="236"/>
+        <location filename="../mixer/tracks_panel.py" line="262"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>س</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="136"/>
+        <location filename="../mixer/mixer_dock.py" line="138"/>
+        <location filename="../mixer/mixer_dock.py" line="271"/>
         <location filename="../mixer/multitrack_view.py" line="134"/>
-        <location filename="../mixer/tracks_panel.py" line="237"/>
+        <location filename="../mixer/tracks_panel.py" line="263"/>
+        <location filename="../mixer/tracks_panel.py" line="461"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>سولو: فقط تراک‌های سولوشده شنیده می‌شوند</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="223"/>
-        <location filename="../mixer/tracks_panel.py" line="313"/>
+        <location filename="../mixer/mixer_dock.py" line="225"/>
+        <location filename="../mixer/tracks_panel.py" line="362"/>
         <source>Original</source>
         <translation>اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="282"/>
+        <location filename="../mixer/mixer_dock.py" line="289"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>صدای این تراک: {sound}. برای تغییر کلیک کنید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="553"/>
+        <location filename="../mixer/mixer_dock.py" line="577"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="159"/>
+        <location filename="../mixer/tracks_panel.py" line="181"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="160"/>
+        <location filename="../mixer/tracks_panel.py" line="182"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>این تراک را به‌جای ضبطش به‌صورت MIDI پخش کن</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="174"/>
+        <location filename="../mixer/tracks_panel.py" line="196"/>
         <source>Its own sound</source>
         <translation>صدای سفارشی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="241"/>
+        <location filename="../mixer/tracks_panel.py" line="274"/>
         <source>Change the sound of this track</source>
         <translation>تغییر صدای این تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="262"/>
-        <source>What was found in Other</source>
-        <translation>آنچه در «سایر» یافت شد</translation>
-    </message>
-    <message>
-        <location filename="../mixer/tracks_panel.py" line="330"/>
+        <location filename="../mixer/tracks_panel.py" line="379"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>در حال بارگذاری صداهای MIDI: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="334"/>
+        <location filename="../mixer/tracks_panel.py" line="383"/>
         <source>Loading the MIDI sound...</source>
         <translation>در حال بارگذاری صداهای MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="434"/>
-        <location filename="../mixer/tracks_panel.py" line="444"/>
+        <location filename="../mixer/tracks_panel.py" line="545"/>
+        <location filename="../mixer/tracks_panel.py" line="555"/>
         <source>All</source>
         <translation>همه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="435"/>
+        <location filename="../mixer/tracks_panel.py" line="546"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>همه شنیده می‌شود: ضبط اصلی، با همراهی خاموش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="438"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Without my part</source>
         <translation>بدون بخش من</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="440"/>
+        <location filename="../mixer/tracks_panel.py" line="551"/>
         <source>Only my part</source>
         <translation>فقط بخش من</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="463"/>
-        <location filename="../mixer/tracks_panel.py" line="797"/>
+        <location filename="../mixer/tracks_panel.py" line="575"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Optimize</source>
         <translation>بهینه‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="504"/>
+        <location filename="../mixer/tracks_panel.py" line="633"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>همراهی را روشن می‌کند: بخش شما ساکت می‌شود تا خودتان آن را بنوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="505"/>
+        <location filename="../mixer/tracks_panel.py" line="634"/>
         <source>Only your part sounds, to learn it</source>
         <translation>فقط بخش شما شنیده می‌شود، برای یادگرفتنش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="661"/>
-        <location filename="../mixer/tracks_panel.py" line="662"/>
+        <location filename="../mixer/tracks_panel.py" line="808"/>
+        <location filename="../mixer/tracks_panel.py" line="809"/>
         <source>Confirm: it is {name}</source>
         <translation>تأیید: {name} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="665"/>
+        <location filename="../mixer/tracks_panel.py" line="815"/>
+        <source>Remove: leave it in the background mix</source>
+        <translation>حذف: در پس‌زمینهٔ میکس بماند</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="816"/>
+        <source>Remove {name}: leave it in the background mix</source>
+        <translation>حذف {name}: در پس‌زمینهٔ میکس بماند</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="820"/>
         <source>Remove: leave it inside {track}</source>
         <translation>حذف: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="666"/>
+        <location filename="../mixer/tracks_panel.py" line="821"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>حذف {name}: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="670"/>
-        <source>Return {name} to Other</source>
-        <translation>بازگرداندن {name} به «سایر»</translation>
-    </message>
-    <message>
-        <location filename="../mixer/tracks_panel.py" line="673"/>
+        <location filename="../mixer/tracks_panel.py" line="828"/>
         <source>Add {name} back to {track}</source>
         <translation>افزودن دوبارهٔ {name} به {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="681"/>
+        <location filename="../mixer/tracks_panel.py" line="836"/>
         <source>Join its instruments into one track</source>
         <translation>ادغام سازهای آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="682"/>
+        <location filename="../mixer/tracks_panel.py" line="837"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>ادغام سازهای {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="684"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Split into instruments</source>
         <translation>تقسیم به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="685"/>
+        <location filename="../mixer/tracks_panel.py" line="840"/>
         <source>Split {name} into instruments</source>
         <translation>تقسیم {name} به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="687"/>
+        <location filename="../mixer/tracks_panel.py" line="842"/>
         <source>Join its lines into one track</source>
         <translation>ادغام خط‌های آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="688"/>
+        <location filename="../mixer/tracks_panel.py" line="843"/>
         <source>Join the lines of {name} into one track</source>
         <translation>ادغام خط‌های {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="690"/>
+        <location filename="../mixer/tracks_panel.py" line="845"/>
         <source>Split into lines</source>
         <translation>تقسیم به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="691"/>
+        <location filename="../mixer/tracks_panel.py" line="846"/>
         <source>Split {name} into lines</source>
         <translation>تقسیم {name} به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="706"/>
-        <location filename="../mixer/tracks_panel.py" line="713"/>
+        <location filename="../mixer/tracks_panel.py" line="861"/>
+        <location filename="../mixer/tracks_panel.py" line="868"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: {candidate} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="709"/>
+        <location filename="../mixer/tracks_panel.py" line="864"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate} نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="716"/>
+        <location filename="../mixer/tracks_panel.py" line="871"/>
         <source>Recover {name}</source>
         <translation>بازیابی {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="739"/>
+        <location filename="../mixer/tracks_panel.py" line="894"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>میکس، سرعت و گام فعلی را در یک فایل می‌سازد و آن فایل را پخش می‌کند: اگر پخش لکنت دارد از آن استفاده کنید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="745"/>
+        <location filename="../mixer/tracks_panel.py" line="900"/>
         <source>Low guide, {percent} %</source>
         <translation>راهنمای آهسته، {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="747"/>
+        <location filename="../mixer/tracks_panel.py" line="902"/>
         <source>Muted: you play it</source>
         <translation>بی‌صدا: شما می‌نوازید</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="909"/>
+        <source>{gain} dB from the background mix</source>
+        <translation>{gain} دسی‌بل از پس‌زمینهٔ میکس</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="751"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n قطعه</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="753"/>
+        <location filename="../mixer/tracks_panel.py" line="923"/>
         <source>Lead and backing</source>
         <translation>آواز اصلی و همخوان</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="77"/>
+        <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
+        <translation>صدای آن درون {group} است: برای تغییر جداگانه، آن را به‌صورت MIDI بنوازید</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="296"/>
+        <source>What was found in the background mix</source>
+        <translation>آنچه در پس‌زمینهٔ میکس پیدا شد</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="825"/>
+        <source>Return {name} to the background mix</source>
+        <translation>بازگرداندن {name} به پس‌زمینهٔ میکس</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="756"/>
-        <location filename="../mixer/tracks_panel.py" line="777"/>
+        <location filename="../mixer/tracks_panel.py" line="928"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n ساز</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="759"/>
-        <source>{gain} dB from Other</source>
-        <translation>{gain} دسی‌بل از «سایر»</translation>
-    </message>
-    <message>
-        <location filename="../mixer/tracks_panel.py" line="763"/>
+        <location filename="../mixer/tracks_panel.py" line="914"/>
         <source>Notes ready</source>
         <translation>نت‌ها آماده‌اند</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <source>%n lines</source>
+        <translation>
+            <numerusform>%n خط</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="771"/>
+        <location filename="../mixer/tracks_panel.py" line="935"/>
         <source>Doubtful: see below</source>
         <translation>مشکوک: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="773"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Name suggested: see below</source>
         <translation>نام پیشنهادی: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="775"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>Not confirmed</source>
         <translation>تأییدنشده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="779"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>Recovered by you</source>
         <translation>بازیابی‌شده توسط شما</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="781"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>Also in {tracks}</source>
         <translation>همچنین در {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="787"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>هر بخشِ دارای نت، MIDI خود را با صدای سازش پخش می‌کند. M، S و بلندی صدای هر بخش در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="790"/>
+        <location filename="../mixer/tracks_panel.py" line="952"/>
         <source>Playing the original recording</source>
         <translation>در حال پخش ضبط اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="792"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>میکس تراک‌ها پخش می‌شود. M، S و بلندی صدای هر تراک در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="795"/>
+        <location filename="../mixer/tracks_panel.py" line="957"/>
         <source>Playing the mix of the tracks</source>
         <translation>در حال پخش میکس تراک‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="798"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>میکس زنده. اگر پخش لکنت دارد، «بهینه‌سازی» یک فایل ساخته‌شده را پخش می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="799"/>
+        <location filename="../mixer/tracks_panel.py" line="961"/>
         <source>Optimizing...</source>
         <translation>در حال بهینه‌سازی...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="799"/>
+        <location filename="../mixer/tracks_panel.py" line="961"/>
         <source>Rendering the mix to a file.</source>
         <translation>در حال ساخت میکس در یک فایل.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="800"/>
+        <location filename="../mixer/tracks_panel.py" line="962"/>
         <source>Optimized</source>
         <translation>بهینه‌شده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="800"/>
+        <location filename="../mixer/tracks_panel.py" line="962"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>در حال پخش فایل ساخته‌شده: پردازنده استراحت می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="801"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Optimize again</source>
         <translation>بهینه‌سازی دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="801"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Mixing live.</source>
         <translation>میکس زنده.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="806"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>میکس، سرعت یا گام تغییر کرد: فایل بهینه‌شده دیگر مطابقت ندارد و تراک‌ها دوباره زنده میکس می‌شوند.</translation>
     </message>
@@ -13787,7 +13945,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="155"/>
         <source>Looking for a new version of Zapada Studio.</source>
-        <translation>در حال جستجوی نسخه جدید Zapada Studio.</translation>
+        <translation>در حال جست‌وجوی نسخهٔ جدید Zapada Studio.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="158"/>
@@ -13797,7 +13955,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="159"/>
         <source>You have the latest version, {version}.</source>
-        <translation>شما آخرین نسخه، {version}، را دارید.</translation>
+        <translation>آخرین نسخه، {version}، را دارید.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="163"/>
@@ -13822,7 +13980,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="177"/>
         <source>Restart to finish the update: the app closes, installs it and opens again. If you choose Later, it is installed when you quit.</source>
-        <translation>برای تکمیل به‌روزرسانی دوباره راه‌اندازی کنید: برنامه بسته می‌شود، آن را نصب می‌کند و دوباره باز می‌شود. اگر بعداً را انتخاب کنید، هنگام خروج نصب می‌شود.</translation>
+        <translation>برای پایان به‌روزرسانی دوباره راه‌اندازی کنید: برنامه بسته می‌شود، آن را نصب می‌کند و دوباره باز می‌شود. اگر «بعداً» را انتخاب کنید، هنگام خروج نصب می‌شود.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="182"/>
@@ -13832,7 +13990,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="183"/>
         <source>Check your internet connection and try again. Your version keeps working as before.</source>
-        <translation>اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید. نسخه شما مثل قبل به کار خود ادامه می‌دهد.</translation>
+        <translation>اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید. نسخهٔ شما مثل قبل کار می‌کند.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="187"/>
@@ -13852,7 +14010,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="195"/>
         <source>Version {version}. Check whether there is a newer one.</source>
-        <translation>نسخه {version}. بررسی کنید که نسخه جدیدتری وجود دارد یا نه.</translation>
+        <translation>نسخهٔ {version}. ببینید نسخهٔ جدیدتری هست یا نه.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="202"/>
@@ -13872,7 +14030,7 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="205"/>
         <source>Restart now</source>
-        <translation>هم‌اکنون راه‌اندازی مجدد</translation>
+        <translation>اکنون راه‌اندازی مجدد</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="206"/>
@@ -13887,22 +14045,22 @@ Click to try again.</source>
     <message>
         <location filename="../dialogs/update_panel.py" line="221"/>
         <source>Read the full release notes</source>
-        <translation>خواندن کامل یادداشت‌های انتشار</translation>
+        <translation>خواندن یادداشت‌های کامل نسخه</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="228"/>
         <source>Your system&apos;s package manager updates it. You have version {version}.</source>
-        <translation>مدیر بسته سیستم شما آن را به‌روزرسانی می‌کند. نسخه شما {version} است.</translation>
+        <translation>مدیر بستهٔ سیستم شما آن را به‌روز می‌کند. نسخهٔ شما {version} است.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="231"/>
         <source>This installation cannot update itself: download the new version from its page. You have version {version}.</source>
-        <translation>این نصب نمی‌تواند خودش را به‌روزرسانی کند: نسخه جدید را از صفحه‌اش دانلود کنید. نسخه شما {version} است.</translation>
+        <translation>این نصب نمی‌تواند خودش را به‌روز کند: نسخهٔ جدید را از صفحهٔ آن دانلود کنید. نسخهٔ شما {version} است.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="233"/>
         <source>You have version {version}. Nothing is downloaded until you choose Update.</source>
-        <translation>نسخه شما {version} است. تا وقتی به‌روزرسانی را انتخاب نکنید چیزی دانلود نمی‌شود.</translation>
+        <translation>نسخهٔ شما {version} است. تا «به‌روزرسانی» را انتخاب نکنید چیزی دانلود نمی‌شود.</translation>
     </message>
     <message>
         <location filename="../dialogs/update_panel.py" line="238"/>
@@ -14143,7 +14301,7 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="78"/>
-        <location filename="../viewers/viewer_menus.py" line="261"/>
+        <location filename="../viewers/viewer_menus.py" line="246"/>
         <source>Voice</source>
         <translation>آواز</translation>
     </message>
@@ -14168,87 +14326,89 @@ Click to try again.</source>
         <translation>از قبل روی صحنه است</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="121"/>
+        <location filename="../ui/track_visuals.py" line="73"/>
+        <location filename="../ui/track_visuals.py" line="82"/>
         <source>Full mix</source>
         <translation>میکس کامل</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="180"/>
+        <location filename="../viewers/viewer_menus.py" line="165"/>
         <source>Transcribing...</source>
         <translation>در حال رونویسی...</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="182"/>
+        <location filename="../viewers/viewer_menus.py" line="167"/>
         <source>Has notes</source>
         <translation>نت دارد</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="185"/>
+        <location filename="../viewers/viewer_menus.py" line="170"/>
         <source>No notes yet</source>
         <translation>هنوز نتی نیست</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="189"/>
+        <location filename="../viewers/viewer_menus.py" line="174"/>
         <source>Video</source>
         <translation>ویدیو</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="190"/>
+        <location filename="../viewers/viewer_menus.py" line="175"/>
         <source>Keyboard</source>
         <translation>کیبورد</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="191"/>
+        <location filename="../viewers/viewer_menus.py" line="176"/>
+        <location filename="../work/stage_slots.py" line="554"/>
         <source>Notes</source>
         <translation>نت‌ها</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="221"/>
+        <location filename="../viewers/viewer_menus.py" line="206"/>
         <source>Read in another instrument</source>
         <translation>خواندن در ساز دیگر</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="224"/>
+        <location filename="../viewers/viewer_menus.py" line="209"/>
         <source>{viewer} (its own viewer)</source>
         <translation>{viewer} (نمایشگر خودش)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="239"/>
+        <location filename="../viewers/viewer_menus.py" line="224"/>
         <source>Parts on the stage</source>
         <translation>بخش‌های روی صحنه</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="257"/>
+        <location filename="../viewers/viewer_menus.py" line="242"/>
         <source>Keyboards</source>
         <translation>سازهای کلیددار</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="258"/>
+        <location filename="../viewers/viewer_menus.py" line="243"/>
         <source>Strings</source>
         <translation>سازهای زهی</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="259"/>
+        <location filename="../viewers/viewer_menus.py" line="244"/>
         <source>Woodwinds</source>
         <translation>سازهای بادی چوبی</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="260"/>
+        <location filename="../viewers/viewer_menus.py" line="245"/>
         <source>Brass</source>
         <translation>سازهای بادی برنجی</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="359"/>
+        <location filename="../viewers/viewer_menus.py" line="345"/>
         <source>Transcribe</source>
         <translation>رونویسی</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="361"/>
+        <location filename="../viewers/viewer_menus.py" line="347"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>رونویسی این بخش (در پانل کارها اجرا می‌شود)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="399"/>
+        <location filename="../viewers/viewer_menus.py" line="385"/>
         <source>Part</source>
         <translation>بخش</translation>
     </message>
@@ -14450,34 +14610,34 @@ Click to try again.</source>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="155"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n تراک</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="158"/>
+        <location filename="../mixer/mix_view.py" line="163"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>ضبط بدون جداسازی: در پانل اثر «جداسازی سازها» را بزنید</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="160"/>
+        <location filename="../mixer/mix_view.py" line="165"/>
         <source>Notes: {parts}</source>
         <translation>نت‌ها: {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="161"/>
+        <location filename="../mixer/mix_view.py" line="166"/>
         <source>Tracks with transcribed notes</source>
         <translation>تراک‌های دارای نت رونویسی‌شده</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="162"/>
+        <location filename="../mixer/mix_view.py" line="167"/>
         <source>Score</source>
         <translation>نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="163"/>
+        <location filename="../mixer/mix_view.py" line="168"/>
         <source>Show the staff</source>
         <translation>نمایش حامل</translation>
     </message>
@@ -14486,13 +14646,13 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="398"/>
-        <location filename="../work/work_sources.py" line="474"/>
+        <location filename="../work/work_sources.py" line="482"/>
         <source>Loading notes...</source>
         <translation>در حال بارگذاری نت‌ها...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="400"/>
-        <location filename="../work/work_sources.py" line="529"/>
+        <location filename="../work/work_sources.py" line="537"/>
         <source>Could not load the notes.</source>
         <translation>بارگذاری نت‌ها ممکن نشد.</translation>
     </message>
@@ -14717,53 +14877,53 @@ Details: {detail}</source>
         <translation>کیبورد تمام‌صفحه: {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="77"/>
-        <location filename="../work/work_listening.py" line="103"/>
+        <location filename="../work/work_listening.py" line="78"/>
+        <location filename="../work/work_listening.py" line="104"/>
         <source>Playing the original audio.</source>
         <translation>در حال پخش صدای اصلی.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="122"/>
+        <location filename="../work/work_listening.py" line="123"/>
         <source>Listening: {mode}</source>
         <translation>گوش دادن: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="153"/>
+        <location filename="../work/work_listening.py" line="154"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>در حال پخش نت‌های «{source}» با پیانوی زنده.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="163"/>
+        <location filename="../work/work_listening.py" line="164"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>در حال ساخت MIDI «{source}» با FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="171"/>
+        <location filename="../work/work_listening.py" line="172"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI «{source}» آماده است ({file}، در حافظهٔ نهان اثر).</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="190"/>
+        <location filename="../work/work_listening.py" line="191"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>در حال ساخت MIDI هر بخش با صدای سازش...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="240"/>
+        <location filename="../work/work_listening.py" line="241"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>در حال ساخت MIDI هر بخش: {done} از {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="251"/>
+        <location filename="../work/work_listening.py" line="252"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>بخش‌ها در MIDI: {count}. هر کدام در خط میکسر خودش پخش می‌شود.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="264"/>
+        <location filename="../work/work_listening.py" line="265"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>منبع نتی برای گوش دادن نیست: ابتدا یک رونویسی اجرا کنید.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="299"/>
+        <location filename="../work/work_listening.py" line="300"/>
         <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
         <translation>MIDI این تراک‌ها ساخته نشد و فعلاً ضبط خودشان را پخش می‌کنند: {names}.</translation>
     </message>
@@ -14798,53 +14958,53 @@ Details: {detail}</source>
         <translation>متن ترانه: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="131"/>
-        <location filename="../work/work_sources.py" line="297"/>
+        <location filename="../work/work_sources.py" line="133"/>
+        <location filename="../work/work_sources.py" line="301"/>
         <source>Mix</source>
         <translation>میکس</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="139"/>
+        <location filename="../work/work_sources.py" line="141"/>
         <source>the instrument of the part</source>
         <translation>ساز بخش</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="314"/>
+        <location filename="../work/work_sources.py" line="318"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>محاسبهٔ طیف‌نگار {track} ممکن نشد: {error}. میکس را نشان می‌دهد؛ برای تلاش دوباره تراک را دوباره انتخاب کنید.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="319"/>
+        <location filename="../work/work_sources.py" line="323"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>در حال محاسبهٔ طیف‌نگار {track}. تا آن زمان میکس را نشان می‌دهد.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="321"/>
+        <location filename="../work/work_sources.py" line="325"/>
         <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
         <translation>طیف‌نگار {track} هنوز آماده نیست. در این فاصله میکس نشان داده می‌شود.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="506"/>
+        <location filename="../work/work_sources.py" line="514"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>هنوز نتی نیست: مراحل را از پانل کارها اجرا کنید.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="522"/>
+        <location filename="../work/work_sources.py" line="530"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>خواندن نت‌های {source} ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="724"/>
+        <location filename="../work/work_sources.py" line="757"/>
         <source>No notes yet</source>
         <translation>هنوز نتی نیست</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="737"/>
+        <location filename="../work/work_sources.py" line="770"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>جابه‌جایی اکتاو {octaves:+d}: بعضی نت‌ها در این ساز جا نمی‌شوند</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="804"/>
+        <location filename="../work/work_sources.py" line="837"/>
         <source>Notes: {source}</source>
         <translation>نت‌ها: {source}</translation>
     </message>
@@ -14894,52 +15054,52 @@ Details: {detail}</source>
         <translation>نت‌های {track} روی صحنه</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="811"/>
+        <location filename="../work/work_view.py" line="821"/>
         <source>Could not read the saved view: {error}</source>
         <translation>خواندن نمای ذخیره‌شده ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="890"/>
+        <location filename="../work/work_view.py" line="900"/>
         <source>Could not save the view: {error}</source>
         <translation>ذخیرهٔ نما ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="945"/>
+        <location filename="../work/work_view.py" line="955"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>صدای این اثر وجود ندارد. برای دریافت دوبارهٔ آن، مرحلهٔ درون‌ریزی را ازنو انجام دهید.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="965"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>ویدیوی این اثر وجود ندارد. برای دریافت دوبارهٔ آن، مرحلهٔ درون‌ریزی را ازنو انجام دهید.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="966"/>
+        <location filename="../work/work_view.py" line="976"/>
         <source>Redo Import</source>
         <translation>ازنو درون‌ریزی</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="973"/>
+        <location filename="../work/work_view.py" line="983"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>این اثر صدای پردازش‌شده ندارد: نت‌ها نشان داده می‌شوند اما صدایی نیست. فایل را دوباره درون‌ریزی کنید تا ساخته شود.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="958"/>
+        <location filename="../work/work_view.py" line="968"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>پروکسی ویرایش پیدا نشد: نسخهٔ اصلی پخش می‌شود (رفتن فریم‌به‌فریم فوری نخواهد بود).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1090"/>
+        <location filename="../work/work_view.py" line="1100"/>
         <source>This work has no video</source>
         <translation>این اثر ویدیو ندارد</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1162"/>
+        <location filename="../work/work_view.py" line="1172"/>
         <source>Keyboard: full width</source>
         <translation>کیبورد: تمام عرض</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1163"/>
+        <location filename="../work/work_view.py" line="1173"/>
         <source>Keyboard: manual alignment</source>
         <translation>کیبورد: هم‌ترازی دستی</translation>
     </message>

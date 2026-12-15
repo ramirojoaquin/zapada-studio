@@ -1,15 +1,16 @@
 """Splitting a family into its instruments (and a section into its lines) is the user's choice, per work and per
-family: Winds stays as one track until the user splits it, and joining it goes back. The choice lives in
+family: Woodwinds stays as one track until the user splits it, and joining it goes back. The choice lives in
 curation.json (`split` and `join` in user_decisions)."""
 from __future__ import annotations
 
 import json
 from types import SimpleNamespace
 
-from curated_work import curation_payload, stem_curation_part, write_curation
+from curated_work import as_leaf, curation_payload, stem_curation_part, write_curation
 from test_engine_devices import load_engine_module
 from test_multitrack_model import make_work
 
+from zapada.separation import grouping
 from zapada.separation.curated_tracks import (
     build_curated_tracks,
     read_curated_tracks,
@@ -20,7 +21,7 @@ from zapada.transcription.track_transcription import has_curated_children
 from zapada.works.multitrack import build_lanes, lane_rows
 from zapada.works.parts import available_parts
 
-WINDS = "other/wind"
+WINDS = "other/woodwind"
 MEMBERS = ("other/trumpet", "other/saxophone")
 
 
@@ -68,7 +69,21 @@ def test_a_joined_family_is_one_part_and_one_lane_and_split_its_instruments_are(
     assert not any(row.is_family for row in lane_rows(paths.root, build_lanes(paths.root)) if row.track == WINDS)
     record_curation_decision(paths.curation_file, WINDS, "split")
     tracks = [part.track for part in available_parts(paths.root)]
-    assert tracks[tracks.index(WINDS) + 1:tracks.index(WINDS) + 3] == list(MEMBERS)
+    assert WINDS not in tracks and tracks[2:4] == list(MEMBERS)
+    assert [lane.track for lane in build_lanes(paths.root)] == ["bass", "piano", *MEMBERS, "other/organ"]
+
+
+def test_a_family_the_grouping_settings_join_is_one_lane(tmp_path, monkeypatch):
+    """Without a decision the person's grouping settings decide, for the lanes as for the parts: asked once and not
+    answered yet, the family is one track and one lane."""
+    paths = joined_band(tmp_path)
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload["user_decisions"] = []
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setenv(grouping.SPLIT_THRESHOLD_ENV, "70")
+    monkeypatch.setenv(grouping.SPLIT_MODE_ENV, grouping.ASK_ONCE)
+    assert [lane.track for lane in build_lanes(paths.root)] == ["bass", "piano", WINDS, "other/organ"]
+    monkeypatch.setenv(grouping.SPLIT_MODE_ENV, grouping.SPLIT_AUTOMATICALLY)
     assert [lane.track for lane in build_lanes(paths.root)] == ["bass", "piano", *MEMBERS, "other/organ"]
 
 
@@ -104,12 +119,11 @@ def test_a_family_with_instruments_is_offered_the_split_never_a_name():
     """The name suggestion is only for a family heard as a single instrument: one where the separation found 2 or
     more is offered the split, joined or split, and the 2 questions never land on the same track."""
     payload = curation_payload(is_winds_split=False)
-    payload["units"][0]["track"]["suggestion"] = {"head": "saxophone", "confidence": 0.91}
+    payload["units"][0]["suggestion"] = {"head": "saxophone", "confidence": 0.91}
     winds = build_curated_tracks(payload).unit(WINDS)
     assert winds.members and winds.suggestion is None
     assert WINDS not in [unit.key for unit in build_curated_tracks(payload).questions()]
     alone = curation_payload(is_winds_split=False)
-    alone["units"][0] = {"kind": "track", "track": {**alone["units"][0]["track"],
-                                                    "suggestion": {"head": "saxophone", "confidence": 0.91}}}
+    alone["units"][0] = {**as_leaf(alone["units"][0]), "suggestion": {"head": "saxophone", "confidence": 0.91}}
     curated = build_curated_tracks(alone)
     assert curated.unit(WINDS).suggestion.head == "saxophone" and not curated.unit(WINDS).members

@@ -56,7 +56,7 @@
 <context>
     <name>ExportDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/export_dialog.py" line="476"/>
+        <location filename="../dialogs/export_dialog.py" line="479"/>
         <source>transposed {semitones:+d} semitones</source>
         <translation>
             <numerusform>transposed {semitones:+d} semitone</numerusform>
@@ -187,7 +187,7 @@
 <context>
     <name>Multitrack</name>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="630"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
@@ -195,7 +195,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="331"/>
+        <location filename="../mixer/multitrack_section.py" line="354"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n part</numerusform>
@@ -206,7 +206,7 @@
 <context>
     <name>PlayAlongPopover</name>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="433"/>
+        <location filename="../mixer/play_along.py" line="438"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -239,7 +239,7 @@
 <context>
     <name>SongViewers</name>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="432"/>
+        <location filename="../viewers/song_viewers.py" line="455"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n hit of percussion beside the kit: see it in the Percussion viewer</numerusform>
@@ -261,7 +261,7 @@
 <context>
     <name>SplitCard</name>
     <message numerus="yes">
-        <location filename="../mixer/curation_widgets.py" line="91"/>
+        <location filename="../mixer/curation_widgets.py" line="92"/>
         <source>The separation found %n lines of this instrument in it. It sounds as one track.</source>
         <translation>
             <numerusform>The separation found %n line of this instrument in it. It sounds as one track.</numerusform>
@@ -269,7 +269,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/curation_widgets.py" line="93"/>
+        <location filename="../mixer/curation_widgets.py" line="94"/>
         <source>The separation found %n instruments in it. It sounds as one track.</source>
         <translation>
             <numerusform>The separation found %n instrument in it. It sounds as one track.</numerusform>
@@ -329,7 +329,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="751"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -337,8 +337,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="756"/>
-        <location filename="../mixer/tracks_panel.py" line="777"/>
+        <location filename="../mixer/tracks_panel.py" line="927"/>
+        <source>%n lines</source>
+        <translation>
+            <numerusform>%n line</numerusform>
+            <numerusform>%n lines</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../mixer/tracks_panel.py" line="928"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -349,7 +356,7 @@
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="155"/>
+        <location filename="../mixer/mix_view.py" line="160"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>

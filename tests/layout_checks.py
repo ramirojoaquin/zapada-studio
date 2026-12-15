@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zapada.app.mixer.multitrack_view import WholeTextLabel
 from zapada.app.ui.controls import ElidedLabel, ShrinkableComboBox
 
 
@@ -90,8 +91,9 @@ def find_cut_texts(top: QWidget) -> list[CutText]:
     for widget in top.findChildren(QWidget):
         if not widget.isVisibleTo(top) or not widget.isVisible() or widget.width() <= 0:
             continue
-        if isinstance(widget, ElidedLabel | ShrinkableComboBox):
-            continue  # they elide their text with an ellipsis by design, to never widen the window
+        if isinstance(widget, ElidedLabel | ShrinkableComboBox | WholeTextLabel):
+            # they elide their text with an ellipsis, or show it whole or not at all, by design: never widen the window
+            continue
         if isinstance(widget, QLabel):
             cut = label_cut(widget)
         elif isinstance(widget, QComboBox):

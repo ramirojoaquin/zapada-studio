@@ -232,8 +232,8 @@ def test_the_piano_is_rendered_from_its_own_file_because_its_samples_do_not_fit_
 SPLIT_TRACKS = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride",
                 "crash", "bass", "piano", "other")
 STRINGS = CuratedMix(parents={"other/bowed_strings": "other", "other/violin": "other/bowed_strings",
-                              "other/wind": "other"})
-PARTS = ("lead_vocals", "drums", "bass", "piano", "other/violin", "other/wind")
+                              "other/woodwind": "other"})
+PARTS = ("lead_vocals", "drums", "bass", "piano", "other/violin", "other/woodwind")
 
 
 def sounding(state: MixState) -> set[str]:
@@ -254,9 +254,9 @@ def test_part_gains_follow_mute_solo_volume_and_your_part_of_each_lane():
     state.tracks["vocals"] = TrackSettings(volume_percent=50)
     state.tracks["lead_vocals"] = TrackSettings(volume_percent=50)
     state.tracks["other/bowed_strings"] = TrackSettings(volume_percent=50)
-    state.tracks["other/wind"] = TrackSettings(is_muted=True)
+    state.tracks["other/woodwind"] = TrackSettings(is_muted=True)
     gains = part_gains(state, SPLIT_TRACKS, PARTS, STRINGS)
-    assert (gains["lead_vocals"], gains["other/violin"], gains["other/wind"]) == (0.25, 0.5, 0.0)
+    assert (gains["lead_vocals"], gains["other/violin"], gains["other/woodwind"]) == (0.25, 0.5, 0.0)
     state.tracks["other/violin"] = TrackSettings(is_soloed=True)
     assert sounding(state) == {"other/violin"}
     state = MixState(is_your_part_enabled=True, your_part=YourPart(track="piano", mode=PartMode.MUTED))

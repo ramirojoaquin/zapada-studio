@@ -41,10 +41,13 @@ def test_every_registry_model_is_pending_once_and_beats_go_to_the_torch_folder(e
     assert sum(item.size for item in items) == sum(file.size for model in registry.values() for file in model.files)
 
 
-def test_the_percussion_classifier_waits_for_the_first_percussion_transcription(environ):
-    assert model_downloads.load_models()["zapada-percussion-classifier"].is_on_demand
+def test_our_classifiers_wait_for_their_first_use(environ):
+    """The percussion classifier for the first percussion transcription, the track classifier for the first
+    separation of the other instruments: never the first start."""
     items = first_start_downloads.model_downloads_pending(environ)
-    assert "zapada-percussion-classifier" not in names(items, MODEL)
+    for model_id in ("zapada-percussion-classifier", "zapada-track-classifier"):
+        assert model_downloads.load_models()[model_id].is_on_demand
+        assert model_id not in names(items, MODEL)
 
 
 def test_what_is_already_downloaded_is_skipped(environ):

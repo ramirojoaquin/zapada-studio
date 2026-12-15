@@ -21,11 +21,10 @@ from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_proxy import add_mix_options, mix_arguments, mix_source_paths, write_mix_range
 from zapada.audio.track_mix import open_sources
-from zapada.audio.track_tree import TrackNode, build_track_tree
+from zapada.audio.track_tree import TrackNode, build_track_tree, read_work_tracks
 from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
-from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.audio_plan import AudioPlan, AudioRequest, plan_audio
 from zapada.works.stages import EXPORT_AUDIO_STAGE
@@ -101,18 +100,18 @@ class ExportableTracks:
 
 
 def exportable_tracks(paths: WorkPaths) -> ExportableTracks:
-    """The work's tracks for Export audio; empty if it was not separated. A broken curation.json leaves only the
-    tracks of stems.json (logged)."""
+    """The work's tracks for Export audio, as the track tree has them; empty if it was not separated. A broken
+    curation.json leaves only the tracks of stems.json (logged)."""
     manifest = read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return ExportableTracks()
-    curated: CuratedTracks | None = None
     try:
-        curated = read_current_curated_tracks(paths.curation_file)
+        work_tracks = read_work_tracks(paths.root)
     except CodedError as error:
         logger.warning("Export audio lists the tracks of %s without its curation: %s", paths.root, error)
-    files = mix_source_paths(paths, manifest, curated)
-    return ExportableTracks(build_track_tree(manifest, curated=curated), frozenset(files))
+        return ExportableTracks(build_track_tree(manifest), frozenset(mix_source_paths(paths, manifest, None)))
+    files = mix_source_paths(paths, manifest, work_tracks.curated)
+    return ExportableTracks(work_tracks.tree, frozenset(files))
 
 
 def output_path(request: AudioExportRequest, track: str | None = None) -> Path:

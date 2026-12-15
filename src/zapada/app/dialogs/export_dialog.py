@@ -57,11 +57,11 @@ from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
-from zapada.app.ui.track_visuals import indented_label
+from zapada.app.ui.track_visuals import indented_label, track_label
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
-from zapada.app.viewers.viewer_menus import part_label, part_name, viewer_label, viewer_reason_text
+from zapada.app.viewers.viewer_menus import viewer_label, viewer_reason_text
 from zapada.audio.equalizer import EqChain
-from zapada.audio.track_tree import TreeRow
+from zapada.audio.track_tree import TrackNode, TreeRow, read_work_tracks, walk
 from zapada.errors import CodedError
 from zapada.runtime.video_encoders import AV1_FORMAT, H264_FORMAT
 from zapada.works.parts import Part, part_tree_rows
@@ -158,8 +158,10 @@ class ViewerRow(QWidget):
             self.viewer_combo.addItem("", viewer)
         # The parts in the tree of the Tracks panel; a family that is not a part (Vocals, split) is a title that
         # cannot be chosen.
+        self.nodes: dict[str, TrackNode] = {}
         try:
             self.rows = part_tree_rows(context.work_root, list(context.parts))
+            self.nodes = {node.id: node for node in walk(read_work_tracks(context.work_root).tree)}
         except CodedError as error:
             logger.warning("Cannot read the track tree of %s: %s", context.work_root, error)
             self.rows = tuple(TreeRow(part.track, 0) for part in context.parts)
@@ -199,9 +201,10 @@ class ViewerRow(QWidget):
         for index, row in enumerate(self.rows):
             part = self.context.part(row.track)
             if part is None:
-                self.part_combo.setItemText(index, indented_label(part_label(row.track), row.depth))
+                title = track_label(self.nodes.get(row.track) or TrackNode(row.track))
+                self.part_combo.setItemText(index, indented_label(title, row.depth))
                 continue
-            self.part_combo.setItemText(index, indented_label(part_name(part), row.depth))
+            self.part_combo.setItemText(index, indented_label(track_label(part), row.depth))
             reason = viewer_block_reason(viewer, part.instrument) if viewer != NO_VIEWER else ""
             set_item_enabled(self.part_combo, index, not reason, viewer_reason_text(reason) if reason else "")
 
@@ -511,7 +514,7 @@ class ExportDialog(ValidatedDialog):
             part = self.context.part(track)
             if part is None or viewer_block_reason(viewer, part.instrument):
                 return translate("ExportDialog", "The {viewer} viewer cannot show the part {part}").format(
-                    viewer=viewer_label(viewer), part=part_name(part) if part is not None else track)
+                    viewer=viewer_label(viewer), part=track_label(part) if part is not None else track)
         if not viewers and layout == VIEWERS_LAYOUT:
             return translate("ExportDialog", "Choose at least one viewer")
         output = self.output_path()

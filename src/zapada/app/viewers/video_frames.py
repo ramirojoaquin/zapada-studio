@@ -31,8 +31,9 @@ from PySide6.QtWidgets import QApplication
 from zapada.app.i18n import install_language
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
-from zapada.app.ui.track_visuals import source_color
+from zapada.app.ui.track_visuals import node_color, source_color, track_label
 from zapada.app.viewers.drums.drum_viewer import OffscreenDrums
+from zapada.app.viewers.node_notes import NodeNotes, is_node_part, read_node_notes
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.note_sources import NoteSourceData, read_note_source
 from zapada.app.viewers.percussion.percussion_viewer import OffscreenPercussion
@@ -44,6 +45,7 @@ from zapada.app.viewers.song_viewers import (
     build_part_drum_hits,
     build_part_percussion_hits,
     build_part_voice_notes,
+    percussion_mode,
     staff_pitch_offset,
     voice_instrument,
 )
@@ -68,9 +70,10 @@ from zapada.app.viewers.viewer_catalog import (
     is_main_part,
     string_viewer_instrument,
     tablature_instrument,
+    viewer_instrument,
 )
 from zapada.app.viewers.viewer_engine import QuadFrame, SplitFrame, ViewerFrame, new_frame_image
-from zapada.app.viewers.viewer_menus import part_color, part_name, part_notes_color
+from zapada.app.viewers.viewer_menus import part_color, part_notes_color
 from zapada.app.viewers.voice.karaoke import OffscreenKaraoke
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle, style_with
 from zapada.app.viewers.voice.voice_panel import VOICE_KARAOKE, VOICE_ROLL
@@ -111,7 +114,7 @@ class WorkNotes:
     def __init__(self, plan: FramePlan) -> None:
         self.plan = plan
         self.paths = WorkPaths(Path(plan.work_root))
-        self.parts = {part.track: part for part in available_parts(self.paths.root)}
+        self.parts = {part.track: part for part in available_parts(self.paths.root, with_groups=True)}
         self._sources: dict[str, tuple[NoteSourceData, HandNoteIndex] | None] = {}
 
     def part(self, track: str) -> Part:
@@ -141,8 +144,14 @@ class WorkNotes:
         if is_main_part(part):
             sources = self.main_sources()
             return sources[0][2] if sources else None
+        if is_node_part(part):
+            return self.node_notes(part).whole
         source = self.source(part.notes_source) if part.has_notes else None
         return None if source is None else source[1]
+
+    def node_notes(self, part: Part) -> NodeNotes:
+        """The notes of a group or of a leaf derived from the drums, from the sources of the work."""
+        return read_node_notes(part, lambda name: None if self.source(name) is None else self.source(name)[1])
 
     def part_audio_file(self, part: Part) -> Path | None:
         """The audio file of the track of the part (None for the main part or a track without audio); the export stops
@@ -172,8 +181,11 @@ class WorkNotes:
             return [RollLayer(note_source_name(name), index, source_color(name, is_second=position == 1),
                               is_hand_colored=position == 0)
                     for position, (name, _data, index) in enumerate(self.main_sources())]
+        if is_node_part(part) and part.node.children:
+            return [RollLayer(track_label(leaf), index, node_color(leaf), is_hand_colored=False)
+                    for leaf, index in self.node_notes(part).leaves if index is not None]
         index = self.part_index(part)
-        return [] if index is None else [RollLayer(part_name(part), index, part_color(part),
+        return [] if index is None else [RollLayer(track_label(part), index, part_color(part),
                                                    is_hand_colored=False)]
 
 
@@ -228,7 +240,7 @@ def build_roll_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """The tablature of the part with the chosen instrument (or the part's), transposed as it sounds."""
     index = notes.part_index(part)
-    instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(part.instrument)
+    instrument = find_instrument(notes.plan.tablature_instrument) or tablature_instrument(viewer_instrument(part))
     tab = TabNotes() if index is None else build_tab_notes(index.starts, index.ends, index.pitches, instrument,
                                                            notes.plan.transpose)
     scene = OffscreenTablature()
@@ -241,7 +253,7 @@ def build_tablature_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
     """A strings viewer with the saved instrument and options; the bass reads the chord of the main source."""
     settings = string_viewer_settings(viewer, notes.plan.viewer_options.get(viewer, {}))
-    instrument = string_viewer_instrument(viewer, part.instrument, settings.instrument)
+    instrument = string_viewer_instrument(viewer, viewer_instrument(part), settings.instrument)
     sources = notes.main_sources()
     harmony = sources[0][2] if sources else None
     scene = OffscreenStringViewer(STRING_VIEWER_KINDS[viewer])
@@ -255,8 +267,9 @@ def build_string_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame
 def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFrame:
     """A fingering viewer with the saved instrument and options."""
     audio_file = notes.part_audio_file(part) if viewer == WOODWIND_VIEWER else None
-    built = build_fingering(viewer, notes.part_index(part), part.instrument, notes.plan.viewer_options.get(viewer, {}),
-                            notes.plan.transpose, part_notes_color(part), audio_file)
+    built = build_fingering(viewer, notes.part_index(part), viewer_instrument(part),
+                            notes.plan.viewer_options.get(viewer, {}), notes.plan.transpose, part_notes_color(part),
+                            audio_file)
     scene = OffscreenFingering(viewer)
     scene.set_line(built.line, built.context, built.show_rings, built.show_harmonics)
     show_notes_mode(scene, viewer, notes)
@@ -300,7 +313,7 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 def build_percussion_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     """The percussion with the hits of the part in their lanes and the measure ruler."""
     scene = OffscreenPercussion()
-    scene.set_hits(build_part_percussion_hits(notes.part_index(part)))
+    scene.set_hits(build_part_percussion_hits(notes.part_index(part), percussion_mode(part)))
     scene.set_measure_times(notes.measure_times())
     scene.set_note_color(part_notes_color(part))
     return QuadFrame(scene)
@@ -311,10 +324,11 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     with its keyboard, the karaoke or both side by side, by the chosen mode (or the work's default)."""
     plan = notes.plan
     curve = None
-    if not is_main_part(part) and part.has_notes:
+    if not is_main_part(part) and part.has_notes and part.notes_source:
         curve = read_pitch_curve(notes.paths.notes_file(part.notes_source))
     scene = OffscreenVoice()
-    scene.set_voice(build_part_voice_notes(notes.part_index(part), voice_instrument(part), plan.transpose), curve)
+    scene.set_voice(build_part_voice_notes(notes.part_index(part), voice_instrument(part), plan.transpose,
+                                           voice_line_indexes(notes, part)), curve)
     lines = notes.lyric_lines()
     scene.set_lyrics(lines)
     scene.set_lyrics_visible(song_viewer_option(plan.viewer_options, VOICE_VIEWER, "lyrics"))
@@ -328,6 +342,13 @@ def build_voice_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     if mode == VOICE_KARAOKE:
         return karaoke
     return SplitFrame([QuadFrame(scene), karaoke], list(VOICE_BOTH_WEIGHTS), is_vertical=False)
+
+
+def voice_line_indexes(notes: WorkNotes, part: Part) -> tuple[HandNoteIndex | None, ...]:
+    """The notes of each voice of a voices group (the lead and the backing), each its own line of the viewer."""
+    if is_node_part(part) and part.node.children:
+        return tuple(index for _, index in notes.node_notes(part).leaves)
+    return ()
 
 
 def build_karaoke_scene(notes: WorkNotes, lines: list[LyricLine]) -> OffscreenKaraoke:

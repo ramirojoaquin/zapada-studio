@@ -54,13 +54,15 @@ from zapada.audio.mix_state import (
 )
 from zapada.audio.part_audio import current_renders, list_note_parts
 from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
+from zapada.audio.track_tree import WorkTracks, build_track_tree, drum_lanes, shown_lines
 from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.curated_tracks import (
     CuratedTracks,
     read_current_curated_tracks,
     record_curation_decision,
-    split_sections,
+    record_curation_decisions,
 )
+from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.recuration import recurate_work
 from zapada.separation.stem_curation import SENSITIVITIES
 from zapada.separation.stems import present_children, read_manifest_or_none
@@ -108,6 +110,7 @@ class MixControlMixin:
         self._recuration.failed.connect(self._on_recuration_failed)
         self._line_files: dict[str, str] = {}
         self._splittable_sections: dict[str, int] = {}
+        self._percussion_lanes: dict[str, int] = {}
         self._manifest_stamp = 0
         self._mix_state = MixState()
         self._mix_history = MixHistory()
@@ -401,7 +404,8 @@ class MixControlMixin:
         self._curated, self._curated_mix = None, NO_CURATION
         if self._stem_names:
             try:
-                self._curated = read_current_curated_tracks(self._mix_paths.curation_file)
+                self._curated = read_current_curated_tracks(self._mix_paths.curation_file,
+                                                            read_grouping_settings())
             except CodedError as error:
                 logger.error("Could not read the curation of %s: %s", self._mix_paths.root, error.info)
                 self._report_error(error.info)
@@ -418,10 +422,12 @@ class MixControlMixin:
             state.your_part.track, state.your_part.instrument = None, None
 
     def _read_section_lines(self) -> None:
-        """The lines of each section of tracks.json (Choir 1, Trumpet 2) whose section is in the mixer: those of the
-        sections the user split are tracks; the others only count for the offer to split them
-        (`splittable_sections`). An unreadable tracks.json is reported and the mixer goes on without lines."""
-        found, dirty, files = {}, frozenset(), {}
+        """The lines of each section of tracks.json (Choir 1, Trumpet 2) whose section is in the mixer: those the
+        grouping shows (the person split the section, or its lines are all clean) are tracks; the others only count
+        for the offer to split them (`splittable_sections`). The percussion instruments of the drums transcription
+        are tracks that sound inside the drums (`CuratedMix.shared`). An unreadable tracks.json is reported and the
+        mixer goes on without lines."""
+        found, files, shown, dirty, shared, percussion = {}, {}, {}, frozenset(), {}, {}
         present = {*self._stem_names, *self._curated_mix.parents}
         if self._mix_paths is not None and self._stem_names:
             try:
@@ -430,20 +436,37 @@ class MixControlMixin:
                 logger.error("Could not read the lines of %s: %s", self._mix_paths.root, error.info)
                 self._report_error(error.info)
             else:
-                found, dirty = section_lines_of(manifest, present)
+                found, _ = section_lines_of(manifest, present)
                 files = line_files(manifest, present)
-        found = {line: section for line, section in found.items()
-                 if resolve_work_path(self._mix_paths.root, files[line]).is_file()}
-        split = split_sections(self._curated)
-        lines = {line: section for line, section in found.items() if section in split}
-        counts = Counter(section for section in found.values() if section not in split)
+                found = {line: section for line, section in found.items()
+                         if resolve_work_path(self._mix_paths.root, files[line]).is_file()}
+                grouping = read_grouping_settings()
+                shown, dirty = shown_lines(self._curated, manifest, grouping)
+                shown = {line: section for line, section in shown.items() if line in found}
+                percussion = drum_lanes(manifest)
+                shared = self._shared_tracks(percussion, shown)
+        counts = Counter(section for line, section in found.items() if line not in shown)
         self._splittable_sections = {section: count for section, count in counts.items() if count >= 2}
-        self._line_files = {line: files[line] for line in lines}
-        self._curated_mix = replace(self._curated_mix, lines=lines, dirty_lines=dirty & lines.keys())
+        self._percussion_lanes = percussion
+        self._line_files = {line: files[line] for line in shown}
+        self._curated_mix = replace(self._curated_mix, lines=shown, dirty_lines=dirty & shown.keys(), shared=shared)
+
+    def _shared_tracks(self, percussion_lanes: dict[str, int], lines: dict[str, str]) -> dict[str, str]:
+        """The tracks whose sound is inside their group's file (the percussion instruments), each with its group."""
+        stems = read_manifest_or_none(self._mix_paths.stems_manifest_file)
+        if stems is None:
+            return {}
+        tree = build_track_tree(stems, frozenset(), self._curated, lines, percussion_lanes)
+        return WorkTracks(tree, self._curated, lines).curated_mix().shared
 
     def section_lines(self) -> dict[str, str]:
         """The lines of the sections of the open work the user split into lines, each with its section."""
         return dict(self._curated_mix.lines)
+
+    def percussion_lanes(self) -> dict[str, int]:
+        """The hits of each percussion instrument the drums transcription of the open work found (none before it):
+        the tree makes a track of each one that has enough."""
+        return dict(self._percussion_lanes)
 
     def splittable_sections(self) -> dict[str, int]:
         """The sections of the mixer with 2 or more lines that are still one track, with their number of lines."""
@@ -458,10 +481,11 @@ class MixControlMixin:
         if paths.stems_manifest_file.stat().st_mtime_ns != self._manifest_stamp:
             self.open_mix(paths, self._work_id)
             return
-        before = (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files, self._splittable_sections)
+        before = (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files, self._splittable_sections,
+                  self._curated_mix.shared)
         self._read_section_lines()
-        if (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files,
-                self._splittable_sections) == before:
+        if (self._curated_mix.lines, self._curated_mix.dirty_lines, self._line_files, self._splittable_sections,
+                self._curated_mix.shared) == before:
             return
         self._prune_missing_tracks(self._mix_state)
         if self._is_mix_loaded:
@@ -490,6 +514,7 @@ class MixControlMixin:
         self._mix_paths, self._work_id, self._stem_names = None, "", ()
         self._curated, self._curated_mix = None, NO_CURATION
         self._splittable_sections = {}
+        self._percussion_lanes = {}
         self._recuration.cancel()
         self._mix_state = MixState()
         self._mix_history.clear()
@@ -504,8 +529,10 @@ class MixControlMixin:
         return self._stem_names
 
     def mix_track_ids(self) -> tuple[str, ...]:
-        """The mixer tracks: the separated ones, the curated units of Other and the lines of each section."""
-        return (*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines)
+        """The mixer tracks: the separated ones, the curated units of the background mix, the lines of each section
+        and the percussion instruments that sound inside the drums."""
+        return tuple(dict.fromkeys((*self._stem_names, *self._curated_mix.parents, *self._curated_mix.lines,
+                                    *self._curated_mix.shared)))
 
     def curated_tracks(self) -> CuratedTracks | None:
         """The Other curation of the open work, with the user's decisions; None if it has none."""
@@ -604,6 +631,18 @@ class MixControlMixin:
             return
         self._reload_curation()
 
+    def record_curation_decisions(self, decisions: list[tuple[str, str]]) -> None:
+        """Several decisions at once (`split` or `join`), as the answer to the split question of the mode ask-once."""
+        if self._mix_paths is None or self._curated is None:
+            raise ValueError("The open work has no curation")
+        try:
+            record_curation_decisions(self._mix_paths.curation_file, decisions)
+        except CodedError as error:
+            logger.error("Could not save the decisions %s: %s", decisions, error.info)
+            self._report_error(error.info)
+            return
+        self._reload_curation()
+
     def is_recurating(self) -> bool:
         """A change of sensitivity is curating the work again in the background."""
         return self._recuration.is_running
@@ -631,6 +670,12 @@ class MixControlMixin:
     def _on_recuration_failed(self, message: str) -> None:
         """An unexpected error (not a CodedError) while curating again: the work keeps its curation as it was."""
         logger.error("Curating the separated tracks again failed: %s", message)
+        if self._mix_paths is not None:
+            self._reload_curation()
+
+    def reload_curation(self) -> None:
+        """Reads the curation again with the grouping settings now in the environment (the person changed them): the
+        tree of tracks is derived anew from the same files, without separating again."""
         if self._mix_paths is not None:
             self._reload_curation()
 

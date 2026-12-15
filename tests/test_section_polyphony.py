@@ -75,7 +75,7 @@ def test_the_section_rule_sits_between_the_measured_solos_and_sections():
 @pytest.mark.parametrize("track, instrument, expected", [
     ("other/violin", "violin", True),
     ("other/cello", "cello", True),
-    ("other/wind", "alto-sax", True),
+    ("other/woodwind", "alto-sax", True),
     ("other/trumpet", "trumpet-bb", True),
     ("other/strings", "roll", False),
     ("lead_vocals", "tenor", False),

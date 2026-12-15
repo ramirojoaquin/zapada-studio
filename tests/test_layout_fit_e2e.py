@@ -71,8 +71,8 @@ def window(qtbot, tmp_path, monkeypatch, dark_theme):
 
 @pytest.fixture
 def band_work(tmp_path):
-    """A band work: Others curated (Winds, Organ, the doubtful and discarded ones), some of Others folded into Guitar,
-    the bass transcribed and the piano as my part muted (the longest subtitles of the rows)."""
+    """A band work: Others curated (Woodwinds, Organ, the doubtful and discarded ones), some of Others folded into
+    Guitar, the bass transcribed and the piano as my part muted (the longest subtitles of the rows)."""
     mix = MixState(is_your_part_enabled=True, your_part=YourPart("piano", PartMode.MUTED))
     root = make_band_work(tmp_path / "band", mix=mix)
     paths = WorkPaths(root)
@@ -133,8 +133,6 @@ def test_no_viewer_or_panel_widens_the_window_or_cuts_texts(qtbot, window, band_
     view = window.work_view
     open_tracks(window)
     panel = view.mix.panel
-    if not panel.rows["other"].is_expanded():
-        click(panel.rows["other"].expand_button)
     for track in ("vocals", "drums"):
         if not panel.rows[track].is_expanded():
             click(panel.rows[track].expand_button)

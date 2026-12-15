@@ -75,8 +75,8 @@ def test_valves_stacks_the_section_lines_and_reads_a_single_one_from_the_part_me
     view, stage = window.work_view, window.work_view.stage
     menu = open_part_menu(qtbot, window, "piano")
     assert {"other~1", "other~2"} <= set(menu.rows)
+    # A split section is a group of the tree: it opens in the viewer of its instrument by itself.
     click_in_popup(menu.rows[SECTION])
-    choose_viewer(qtbot, window, "piano", "valves")
     assert stage.slots == (StageSlot("valves", SECTION),)
     canvas = view.fingering.canvases["valves"]
     # The rows appear before their fingering lines (those are computed separately): both things are awaited.
@@ -101,7 +101,7 @@ def test_the_voice_viewer_paints_each_line_of_the_section(qtbot, window, tmp_pat
     open_work_in_part(qtbot, window, root)
     menu = open_part_menu(qtbot, window, "piano")
     click_in_popup(menu.rows[SECTION])
-    choose_viewer(qtbot, window, "piano", "voice")
+    choose_viewer(qtbot, window, "valves", "voice")
     songs = window.work_view.song_viewers
     qtbot.waitUntil(lambda: set(songs.voice_notes.lines.tolist()) == {1, 2}, timeout=15000)
     high = songs.voice_notes.pitches[songs.voice_notes.lines == 1]

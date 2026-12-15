@@ -62,6 +62,7 @@ class FakeMixPlayer(QObject):
         self.names: tuple[str, ...] = ()
         self.curation: CuratedTracks | None = None
         self.lines: dict[str, str] = {}
+        self.shared: dict[str, str] = {}
         self.calls: list[tuple] = []
         self.optimize_count = 0
         self.is_optimize_possible = True
@@ -92,7 +93,7 @@ class FakeMixPlayer(QObject):
 
     def _curated_mix(self):
         curated = NO_CURATION if self.curation is None else self.curation.mix()
-        return replace(curated, lines=dict(self.lines))
+        return replace(curated, lines=dict(self.lines), shared=dict(self.shared))
 
     def section_lines(self) -> dict[str, str]:
         return dict(self.lines)
@@ -100,8 +101,11 @@ class FakeMixPlayer(QObject):
     def splittable_sections(self) -> dict[str, int]:
         return {}
 
+    def percussion_lanes(self) -> dict[str, int]:
+        return {}
+
     def mix_track_ids(self) -> tuple[str, ...]:
-        return (*self.names, *self._curated_mix().parents, *self.lines)
+        return (*dict.fromkeys((*self.names, *self._curated_mix().parents, *self.lines, *self.shared)),)
 
     def current_source_gains(self) -> dict[str, float]:
         return source_gains(self.state, self.names, self._curated_mix())

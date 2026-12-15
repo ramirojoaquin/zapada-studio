@@ -11,6 +11,12 @@ orders them and the unnamed ones ("Percussion 1, 2...") at the bottom.
 
 It is a GPU scene like the drums: one batch per frame, in its QRhi widget and offscreen with the viewer engine. A drum
 kit part also shows here, each piece in its lane; its own viewer is the drums one.
+
+It has 3 modes (`PercussionHits.mode`): the lanes of a whole percussion part (above), the set (the percussion-set group
+of the track tree: on the left a drawing of the set made of the detected instruments, arranged as a setup and lit
+when each sounds with the strength of the hit, like the pieces of the drum kit) and the strokes (a single
+instrument of the set or a kit piece: one row per distinct stroke,
+by its sound, articulation and drum).
 """
 from __future__ import annotations
 
@@ -19,12 +25,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetricsF
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import percussion_lane_name
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.viewers.drums.drum_viewer import (
     BEAT_LINE,
     LANE_STRIPE,
@@ -36,12 +42,13 @@ from zapada.app.viewers.drums.drum_viewer import (
     hit_alpha,
     hit_scale,
 )
+from zapada.app.viewers.percussion.percussion_icons import icon_key, lane_levels, paint_icon, set_layout
 from zapada.app.viewers.roll_lane import next_positions
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_window import BEATS_PER_MEASURE, count_marks
 from zapada.app.viewers.viewer_engine import OffscreenSurface
 from zapada.audio.playback_clock import PlaybackClock
-from zapada.instruments.percussion_sounds import PercussionLane, lane_of_note, lane_order, sound_of_note
+from zapada.instruments.percussion_sounds import PercussionLane, lane_of_note, lane_order, sound_of_note, stroke_of_note
 
 DEFAULT_PERCUSSION_WINDOW_SECONDS = 4.0
 # Wide enough for the longest English lane name ("Shakers or tambourine") at 12 px with its margins.
@@ -52,6 +59,15 @@ MAX_HIT_SIZE = 40.0
 MIN_HIT_SIZE = 6.0
 HOLLOW_ARTICULATIONS = frozenset({"muted", "closed", "pedal"})
 NEXT_RING = 2.0
+LANES_MODE = "lanes"
+SET_MODE = "set"
+STROKES_MODE = "strokes"
+# The set mode draws the detected instruments as a percussion setup on the left, like the kit of the drums viewer: its
+# width follows the height (up to a share of the width) so that the drawings stay large.
+SET_PANEL_MIN_WIDTH = 200.0
+SET_PANEL_MAX_SHARE = 0.4
+SET_PANEL_ASPECT = 1.3
+SET_PANEL_MARGIN = 10.0
 
 
 @dataclass(frozen=True)
@@ -67,6 +83,7 @@ class PercussionHits:
     is_hollow: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=bool))
     lane_list: tuple[PercussionLane, ...] = ()
     unknown: int = 0
+    mode: str = LANES_MODE
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -76,11 +93,15 @@ class PercussionHits:
         return tuple(lane.id for lane in self.lane_list)
 
 
-def build_percussion_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray) -> PercussionHits:
-    """Puts each note in its lane (zapada.instruments.percussion_sounds): only the lanes the part has."""
+def build_percussion_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray,
+                          mode: str = LANES_MODE) -> PercussionHits:
+    """Puts each note in its lane (zapada.instruments.percussion_sounds): only the lanes the part has. In the strokes
+    mode the rows are the distinct strokes (`PercussionStroke`) instead of the lanes."""
     starts = np.asarray(starts, dtype=np.float64)
     pitches = np.asarray(pitches, dtype=np.int32)
     velocities = np.asarray(velocities, dtype=np.int32)
+    if mode == STROKES_MODE:
+        return _build_stroke_hits(starts, pitches, velocities)
     lanes = [lane_of_note(int(pitch)) for pitch in pitches]
     kept = np.array([lane is not None for lane in lanes], dtype=bool)
     present = sorted({lane.id: lane for lane in lanes if lane is not None}.values(), key=lane_order)
@@ -96,6 +117,31 @@ def build_percussion_hits(starts: np.ndarray, pitches: np.ndarray, velocities: n
                            dtype=bool),
         lane_list=tuple(present),
         unknown=int(np.count_nonzero(~kept)),
+        mode=mode,
+    )
+
+
+def _build_stroke_hits(starts: np.ndarray, pitches: np.ndarray, velocities: np.ndarray) -> PercussionHits:
+    """The hits with one row per distinct stroke, top to bottom as the lanes are ordered and, within an instrument,
+    by drum and then by name of the stroke."""
+    strokes = [stroke_of_note(int(pitch)) for pitch in pitches]
+    kept = np.array([stroke is not None for stroke in strokes], dtype=bool)
+    present = {stroke.id: stroke for stroke in strokes if stroke is not None}
+    lane_by_id = {lane.id: lane for lane in (lane_of_note(int(pitch)) for pitch in pitches) if lane is not None}
+    rows = sorted(present.values(), key=lambda stroke: (lane_order(lane_by_id[stroke.lane_id]), stroke.drum,
+                                                         stroke.articulation, stroke.id))
+    position_of = {stroke.id: position for position, stroke in enumerate(rows)}
+    order = np.flatnonzero(kept)[np.argsort(starts[kept], kind="stable")]
+    return PercussionHits(
+        starts=starts[order],
+        velocities=velocities[order].astype(np.int16),
+        lanes=np.array([position_of[strokes[position].id] for position in order], dtype=np.int16),
+        drums=np.zeros(len(order), dtype=np.int8),
+        is_hollow=np.array([strokes[position].articulation in HOLLOW_ARTICULATIONS for position in order],
+                           dtype=bool),
+        lane_list=tuple(rows),
+        unknown=int(np.count_nonzero(~kept)),
+        mode=STROKES_MODE,
     )
 
 
@@ -104,7 +150,25 @@ class PercussionScene(ScrollingScene):
 
     min_window_seconds = 1.5
     max_window_seconds = 16.0
-    label_column_width = LABEL_COLUMN_WIDTH
+
+    @property
+    def label_column_width(self) -> float:
+        """The names of the lanes and, in the set mode, the drawing of the set on their left."""
+        return LABEL_COLUMN_WIDTH + self.set_panel_width()
+
+    def set_panel_width(self) -> float:
+        """The width of the set drawing (0 outside the set mode)."""
+        if self.hits.mode != SET_MODE or not self.hits.lane_list:
+            return 0.0
+        wanted = max(SET_PANEL_MIN_WIDTH, self.height() * SET_PANEL_ASPECT)
+        return float(min(wanted, self.width() * SET_PANEL_MAX_SHARE))
+
+    def set_instrument_rects(self) -> dict[str, QRectF]:
+        """Where each detected instrument is drawn in the set panel, arranged as a percussion setup."""
+        lane_ids = self.hits.lane_ids if self.hits.mode == SET_MODE else ()
+        area = QRectF(SET_PANEL_MARGIN, SET_PANEL_MARGIN, self.set_panel_width() - 2 * SET_PANEL_MARGIN,
+                      self.height() - 2 * SET_PANEL_MARGIN)
+        return dict(zip(lane_ids, set_layout(len(lane_ids), area), strict=True))
 
     def _init_percussion(self, clock: PlaybackClock) -> None:
         self._init_scrolling(clock, DEFAULT_PERCUSSION_WINDOW_SECONDS)
@@ -119,6 +183,8 @@ class PercussionScene(ScrollingScene):
         number_font.setPixelSize(11)
         number_font.setBold(True)
         self._numbers = TextAtlas(number_font, "percussion.numbers")
+        self._icon_keys: dict[str, tuple] = {}
+        self._icon_images: dict[str, object] = {}
 
     def set_hits(self, hits: PercussionHits) -> None:
         self.hits = hits
@@ -171,7 +237,8 @@ class PercussionScene(ScrollingScene):
         # The label column goes on top: the hits already passed hide under it.
         batch.add_rect(0.0, 0.0, plot.left(), height, theme.SURFACE)
         batch.add_rect(plot.left() - 0.5, 0.0, 1.0, height, theme.BORDER)
-        self._add_lane_labels(batch, now, ratio)
+        self._add_set_panel(batch, renderer, now, ratio)
+        self._add_lane_labels(batch, renderer, now, ratio)
         batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
@@ -197,18 +264,51 @@ class PercussionScene(ScrollingScene):
 
     def lane_label(self, lane: PercussionLane) -> str:
         """The lane's name as it fits in the label column (a long one is cut; hovering it shows it whole)."""
-        return self._label_metrics.elidedText(percussion_lane_name(lane), Qt.TextElideMode.ElideRight,
-                                              self.label_column_width - 2 * theme.SPACE_3)
+        text_width = LABEL_COLUMN_WIDTH - 2 * theme.SPACE_3
+        return self._label_metrics.elidedText(percussion_lane_name(lane), Qt.TextElideMode.ElideRight, text_width)
 
-    def _add_lane_labels(self, batch: QuadBatch, now: float, ratio: float) -> None:
+    def lane_levels_at(self, now: float) -> dict[str, float]:
+        """The light of each lane's drawing at `now` (0 to 1; the lanes that are off are missing): set mode only."""
+        hits = self.hits
+        if hits.mode != SET_MODE:
+            return {}
+        return lane_levels(hits.starts, hits.velocities, hits.lanes, hits.lane_ids, now)
+
+    def _add_lane_labels(self, batch: QuadBatch, renderer: ImageSink, now: float, ratio: float) -> None:
         struck = self.struck_lanes(now)
+        panel = self.set_panel_width()
         for lane in self.hits.lane_list:
             rect = self.lane_rect(lane.id)
             is_struck = lane.id in struck
             if is_struck:
-                batch.add_rect(0.0, rect.top(), 3.0, rect.height(), self.note_color)
-            self._labels.add_text(batch, self.lane_label(lane), theme.SPACE_3, rect.center().y() + 4.0,
+                batch.add_rect(panel, rect.top(), 3.0, rect.height(), self.note_color)
+            self._labels.add_text(batch, self.lane_label(lane), panel + theme.SPACE_3, rect.center().y() + 4.0,
                                   theme.TEXT if is_struck else theme.TEXT_MUTED, ratio)
+
+    def _add_set_panel(self, batch: QuadBatch, renderer: ImageSink, now: float, ratio: float) -> None:
+        """The drawing of the set: each detected instrument lit at the strength of its last hit."""
+        panel = self.set_panel_width()
+        if not panel:
+            return
+        levels = self.lane_levels_at(now)
+        for lane, area in self.set_instrument_rects().items():
+            self._add_icon(batch, renderer, lane, levels.get(lane, 0.0), area, ratio)
+        batch.add_rect(panel - 0.5, 0.0, 1.0, self.height(), theme.BORDER)
+
+    def _add_icon(self, batch: QuadBatch, renderer: ImageSink, lane: str, level: float, area: QRectF,
+                  ratio: float) -> None:
+        """The drawing of an instrument lit at `level`, painted into an image only redone when something changes
+        (the quantized light, the color or the size)."""
+        key = icon_key(lane, level, self.note_color, area.width(), area.height(), ratio)
+        name = f"percussion.icon.{lane}"
+        if self._icon_keys.get(name) != key:
+            image = new_layer(area.width(), area.height(), ratio)
+            painter = QPainter(image)
+            paint_icon(painter, area.width(), area.height(), lane, level, self.note_color)
+            painter.end()
+            self._icon_images[name], self._icon_keys[name] = image, key
+        renderer.set_image(name, self._icon_images[name], key)
+        batch.add_image(name, area.left(), area.top(), area.width(), area.height())
 
     def _add_ruler(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,
                    ratio: float) -> None:

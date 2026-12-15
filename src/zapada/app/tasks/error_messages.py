@@ -194,7 +194,7 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "audio-export-format-unsupported": lambda: translate("Errors", "The audio format {format} is not supported"),
     "audio-export-write-failed": lambda: translate("Errors", "Could not save the audio in {path}"),
     "curation-unreadable": lambda: translate(
-        "Errors", "Could not read the instruments found in Other: showing the separated tracks only"),
+        "Errors", "Could not read the instruments found in the background mix: showing the separated tracks only"),
     "outdated-format": lambda: translate(
         "Errors", "Part of this work was made by an older version of the app: reprocess the work to update it"),
     "tempo-out-of-range": lambda: translate("Errors",

@@ -7,14 +7,14 @@ from zapada.works.midi_export import ExportError, export_work_midi
 from zapada.works.work import WorkPaths
 
 
-def test_the_midi_has_one_track_per_part_with_notes_and_the_markers(tmp_path):
+def test_the_midi_has_one_track_per_leaf_with_notes_named_as_the_tree_and_the_markers(tmp_path):
     paths = make_sample_work(tmp_path / "work")
     destination = tmp_path / "out" / "work.mid"
     assert export_work_midi(paths.root, destination) == 2
     midi = mido.MidiFile(str(destination))
     assert midi.type == 1 and len(midi.tracks) == 3
     names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
-    assert names == ["drums", "bass"]
+    assert names == ["Drums", "Bass"]
     markers = [message.text for message in midi.tracks[0] if message.type == "marker"]
     assert markers == ["Intro", "Chorus"]
     drums, bass = midi.tracks[1], midi.tracks[2]
@@ -32,7 +32,7 @@ def test_the_midi_tracks_take_the_names_the_app_passes(tmp_path):
     assert export_job.main(arguments) == 0
     midi = mido.MidiFile(str(destination))
     names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
-    assert names == ["drums", "Bajo"]
+    assert names == ["Drums", "Bajo"]
 
 
 def test_the_midi_opens_in_music21_with_one_part_per_track(tmp_path):
@@ -96,7 +96,7 @@ def test_only_the_chosen_tracks_go_in_the_midi(tmp_path):
     assert export_job.main(arguments) == 0
     midi = mido.MidiFile(str(destination))
     names = [next(message.name for message in track if message.type == "track_name") for track in midi.tracks[1:]]
-    assert names == ["bass"]
+    assert names == ["Bass"]
 
 
 def test_choosing_tracks_without_notes_is_a_coded_error(tmp_path):

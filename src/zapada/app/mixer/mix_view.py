@@ -19,10 +19,10 @@ from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover, play
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.ui import theme
-from zapada.app.ui.data_names import instrument_name, track_name
+from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
-from zapada.app.ui.track_visuals import load_catalog, node_icon, part_label
+from zapada.app.ui.track_visuals import load_catalog, node_icon, track_label_of
 from zapada.audio.click import ClickSettings
 from zapada.audio.mix_state import MixPreset, MixState, PartMode
 from zapada.audio.track_tree import (
@@ -81,6 +81,7 @@ class MixPlayer(Protocol):
     def curated_tracks(self) -> CuratedTracks | None: ...
     def section_lines(self) -> dict[str, str]: ...
     def splittable_sections(self) -> dict[str, int]: ...
+    def percussion_lanes(self) -> dict[str, int]: ...
     def record_curation(self, key: str, action: str, choice: str | None = None,
                         instrument: str | None = None) -> None: ...
     def set_sensitivity(self, sensitivity: str) -> None: ...
@@ -125,6 +126,7 @@ class WorkChips(QWidget):
         self.score_chip.clicked.connect(self.score_clicked)
         self._tracks: tuple[str, ...] = ()
         self._parts_with_notes: tuple[str, ...] = ()
+        self._tree: tuple[TrackNode, ...] = ()
         bind_call(self, self._retranslate)
 
     @staticmethod
@@ -138,7 +140,10 @@ class WorkChips(QWidget):
         chip.setIconSize(QSize(14, 14))
         return chip
 
-    def set_work(self, parts_with_notes: tuple[str, ...], has_score: bool) -> None:
+    def set_work(self, tree: tuple[TrackNode, ...], parts_with_notes: tuple[str, ...], has_score: bool) -> None:
+        """The track tree names the tracks and the parts with notes (a percussion instrument, the drums by their
+        verdict)."""
+        self._tree = tree
         self._parts_with_notes = parts_with_notes
         self.notes_chip.setVisible(bool(parts_with_notes))
         self.score_chip.setVisible(has_score)
@@ -154,9 +159,9 @@ class WorkChips(QWidget):
         count = max(1, len(self._tracks))
         self.tracks_chip.setText(self.tr("%n tracks", None, count))
         self.tracks_chip.setToolTip(
-            ", ".join(track_name(track) for track in self._tracks) if self._tracks
+            ", ".join(track_label_of(self._tree, track) for track in self._tracks) if self._tracks
             else self.tr("Recording without separating: Separate instruments in the Work panel"))
-        names = ", ".join(track_name(part).lower() for part in self._parts_with_notes)
+        names = ", ".join(track_label_of(self._tree, part) for part in self._parts_with_notes)
         self.notes_chip.setText(self.tr("Notes: {parts}").format(parts=names))
         self.notes_chip.setToolTip(self.tr("Tracks with transcribed notes"))
         self.score_chip.setText(self.tr("Score"))
@@ -172,8 +177,8 @@ def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: s
     node = find_node(tree, track)
     if instrument is not None and instrument != track and (node is None or node.unit is None):
         return next((instrument_name(item.id, item.name) for item in load_catalog() if item.id == instrument),
-                    track_name(track))
-    return part_label(tree, track)
+                    track_label_of(tree, track))
+    return track_label_of(tree, track)
 
 
 class MixSection(QObject):
@@ -233,6 +238,7 @@ class MixSection(QObject):
         panel.set_sound_choices(player.track_sound_choices, player.track_sound)
         player.midi_loading_changed.connect(self._show_midi_loading)
         panel.curation_requested.connect(self.decide_curation)
+        panel.split_question_answered.connect(self.answer_split_question)
         panel.sensitivity_requested.connect(player.set_sensitivity)
         self.click_strip.enabled_requested.connect(player.set_click_enabled)
         self.click_strip.mute_requested.connect(player.set_click_muted)
@@ -292,12 +298,12 @@ class MixSection(QObject):
             manifest = dataclasses.replace(manifest, stems=[stem for stem in manifest.stems if stem.name in loaded])
         self._parts_with_notes, self._has_score = parts_with_notes, has_score
         self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks(),
-                                     self.player.section_lines())
+                                     self.player.section_lines(), self.player.percussion_lanes())
         # The vocals and the drums are transcribed in their children (lead vocals, pieces): the chip names the parent
         # track.
         notes = tuple(part for part in TOP_LEVEL_ORDER
                       if part in parts_with_notes or not parts_with_notes.isdisjoint(CHILDREN_OF.get(part, ())))
-        self.chips.set_work(notes, has_score)
+        self.chips.set_work(self.tree, notes, has_score)
         self._set_available(has_mixer(self.tree, self.player.curated_tracks()))
         self.paths = paths
         if not self.is_available():
@@ -376,6 +382,23 @@ class MixSection(QObject):
         for member in unit.members:
             if member.key not in self._parts_with_notes:
                 self.transcribe_requested.emit(member.key)
+
+    def answer_split_question(self, is_split: bool) -> None:
+        """The answer to the one question per work of the "Ask once" mode: it splits (and queues the transcription of
+        the instruments with no notes yet) or joins every group the rule would have split."""
+        curated = self.player.curated_tracks()
+        if curated is None:
+            return
+        units = curated.split_question()
+        self.player.record_curation_decisions([(unit.key, "split" if is_split else "join") for unit in units])
+        if not is_split:
+            return
+        curated = self.player.curated_tracks()
+        for unit in units:
+            current = curated.unit(unit.key) if curated is not None else None
+            for member in (current.shown()[1:] if current is not None else ()):
+                if not member.children and member.key not in self._parts_with_notes:
+                    self.transcribe_requested.emit(member.key)
 
     def palette_commands(self) -> list[PaletteCommand]:
         """The curation decisions that can be taken now, for the command palette: the same as the menu of each row, the

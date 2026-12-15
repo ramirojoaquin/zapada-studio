@@ -115,6 +115,8 @@ class ChannelStrip(QFrame):
         self.track = lane.track
         self._is_muted = False
         self._is_available = True
+        # Why the strip cannot be changed alone (its sound is inside its group's), or empty while it can.
+        self._lock_reason = ""
         self.setObjectName("ChannelStrip")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setFixedWidth(STRIP_WIDTH)
@@ -261,7 +263,12 @@ class ChannelStrip(QFrame):
         self.open_button.setToolTip(translate("Multitrack", "Open in its viewer (double-click the lane)"))
         self.pan_label.setText(pan_text(self.pan.value()))
         self.eq_button.setText(translate("Mixer", "EQ"))
-        set_tooltip_keeping_reset_hint(self.eq_button, translate("Mixer", "Equalizer of this track"))
+        set_tooltip_keeping_reset_hint(self.eq_button, self._lock_reason
+                                       or translate("Mixer", "Equalizer of this track"))
+        set_tooltip_keeping_reset_hint(self.mute_button,
+                                       self._lock_reason or translate("TracksPanel", "Mute this track"))
+        set_tooltip_keeping_reset_hint(
+            self.solo_button, self._lock_reason or translate("TracksPanel", "Solo: hear only the soloed tracks"))
         labels = {"low": translate("Mixer", "Low"), "mid": translate("Mixer", "Mid"),
                   "mid_hz": translate("Mixer", "Mid Hz"), "high": translate("Mixer", "High"),
                   "high_pass": translate("Mixer", "High-pass")}
@@ -296,7 +303,7 @@ class ChannelStrip(QFrame):
         self.refresh_sound()
         self.fader.set_value(volume_percent)
         self._is_muted = is_muted
-        self.fader.setEnabled(self._is_available and not is_muted)
+        self.fader.setEnabled(self._is_available and not is_muted and not self._lock_reason)
         self.pan.set_value(pan_percent)
         self.pan_label.setText(pan_text(pan_percent))
         for band, value in (("low", eq.low_db), ("mid", eq.mid_db), ("mid_hz", eq.mid_hz), ("high", eq.high_db),
@@ -312,10 +319,27 @@ class ChannelStrip(QFrame):
 
     def set_available(self, is_available: bool) -> None:
         self._is_available = is_available
-        for widget in (self.mute_button, self.solo_button, self.source_button, self.sound_button, self.pan,
-                       self.mine_button, self.eq_button):
-            widget.setEnabled(is_available)
-        self.fader.setEnabled(is_available and not self._is_muted)
+        self.mine_button.setEnabled(is_available)
+        self.source_button.setEnabled(is_available)
+        self.sound_button.setEnabled(is_available)
+        self._refresh_lock()
+
+    def set_locked(self, reason: str) -> None:
+        """A track whose sound is inside its group's file (a percussion instrument) cannot be muted, soloed, leveled,
+        panned or equalized alone while the group plays its recording: `reason` says why in their tooltips and its
+        source button is hidden (the group's decides). Empty `reason` gives the controls back."""
+        self._lock_reason = reason
+        self.source_button.setVisible(not reason)
+        self.pan.set_lock_reason(reason)
+        self.fader.set_lock_reason(reason)
+        self._refresh_lock()
+        self.refresh_texts()
+
+    def _refresh_lock(self) -> None:
+        is_free = self._is_available and not self._lock_reason
+        for widget in (self.mute_button, self.solo_button, self.pan, self.eq_button):
+            widget.setEnabled(is_free)
+        self.fader.setEnabled(is_free and not self._is_muted)
 
 
 class ToolColumn(QFrame):
@@ -577,6 +601,11 @@ class MixerDock(QFrame):
         strip = self.strips.get(track)
         if strip is not None:
             strip.apply(is_muted, is_soloed, volume_percent, pan_percent, is_mine, eq, source)
+
+    def set_locked_tracks(self, reasons: dict[str, str]) -> None:
+        """The strips whose sound is inside their group's file, each with the reason it cannot be changed alone."""
+        for track, strip in self.strips.items():
+            strip.set_locked(reasons.get(track, ""))
 
     def set_available(self, present: set[str]) -> None:
         for track, strip in self.strips.items():

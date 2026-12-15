@@ -27,10 +27,12 @@ from zapada.audio.limiter import PeakLimiter
 from zapada.audio.mix_pipeline import MixPipeline
 from zapada.audio.mix_state import PART_TERM_SUFFIX, part_term
 from zapada.audio.track_mix import open_sources
+from zapada.audio.track_tree import shown_sections
 from zapada.errors import CodedError, ErrorInfo
 from zapada.files import atomic_destination
 from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
-from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks, split_sections
+from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
+from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
 from zapada.transcription.track_notes import read_tracks_manifest
@@ -170,9 +172,10 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
 
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
-    curated = read_current_curated_tracks(paths.curation_file)
-    files = mix_source_paths(paths, manifest, curated,
-                             line_files(read_tracks_manifest(paths), split_sections(curated)))
+    curated = read_current_curated_tracks(paths.curation_file, read_grouping_settings())
+    tracks_manifest = read_tracks_manifest(paths)
+    files = mix_source_paths(paths, manifest, curated, line_files(tracks_manifest,
+                                                                  shown_sections(curated, tracks_manifest)))
     sources = open_sources(add_part_sources(files, paths, gains), manifest.sample_rate)
     total = max((source.frames for source in sources.values()), default=0)
     pipeline = MixPipeline(sources, manifest.sample_rate, total, speed, pitch_semitones, is_coupled, gains,

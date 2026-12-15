@@ -17,7 +17,7 @@ from zapada.audio.mix_state import (
 
 STEMS = ("vocals", "drums", "bass", "guitar", "piano", "other")
 BAND = CuratedMix(
-    parents={"other/wind": "other", "other/trumpet": "other/wind", "other/saxophone": "other/wind",
+    parents={"other/woodwind": "other", "other/trumpet": "other/woodwind", "other/saxophone": "other/woodwind",
              "other/organ": "other"},
     folds={"other/electric-guitar": "guitar"})
 
@@ -40,7 +40,7 @@ def test_by_default_the_units_are_not_read_and_other_sounds_whole():
 def test_muting_the_sax_subtracts_only_the_sax_from_other():
     result = gains(state_with(other__saxophone=TrackSettings(is_muted=True)))
     assert result["other"] == 1.0 and result["other/saxophone"] == -1.0
-    assert result["other/wind"] == 0.0 and result["other/trumpet"] == 0.0 and result["other/organ"] == 0.0
+    assert result["other/woodwind"] == 0.0 and result["other/trumpet"] == 0.0 and result["other/organ"] == 0.0
 
 
 def test_soloing_a_unit_leaves_only_its_file():
@@ -62,10 +62,10 @@ def test_soloing_other_keeps_its_units_inside():
 
 
 def test_a_unit_volume_multiplies_its_mothers():
-    state = state_with(other=TrackSettings(50), other__wind=TrackSettings(60), other__saxophone=TrackSettings(25))
+    state = state_with(other=TrackSettings(50), other__woodwind=TrackSettings(60), other__saxophone=TrackSettings(25))
     result = gains(state)
     assert result["other"] == 0.5
-    assert result["other/wind"] == pytest.approx(0.3 - 0.5)
+    assert result["other/woodwind"] == pytest.approx(0.3 - 0.5)
     assert result["other/saxophone"] == pytest.approx(0.25 * 0.3 - 0.3)
     assert result["other/trumpet"] == 0.0
     assert meter_gains(state, STEMS, BAND)["other/saxophone"] == pytest.approx(0.075)
@@ -76,13 +76,13 @@ def test_a_family_is_a_mother_like_any_other_and_its_children_always_count():
     """Muted Sax subtracts only the sax; M of the family silences its children; S of the family lets all of them
     sound."""
     result = gains(state_with(other__saxophone=TrackSettings(is_muted=True)))
-    assert result["other/saxophone"] == -1.0 and result["other/wind"] == 0.0 and result["other"] == 1.0
-    muted = gains(state_with(other__wind=TrackSettings(is_muted=True)))
-    assert muted["other/wind"] == -1.0 and muted["other/trumpet"] == 0.0 and muted["other/saxophone"] == 0.0
-    soloed = gains(state_with(other__wind=TrackSettings(is_soloed=True)))
-    assert soloed["other"] == 0.0 and soloed["other/wind"] == 1.0 and soloed["other/trumpet"] == 0.0
+    assert result["other/saxophone"] == -1.0 and result["other/woodwind"] == 0.0 and result["other"] == 1.0
+    muted = gains(state_with(other__woodwind=TrackSettings(is_muted=True)))
+    assert muted["other/woodwind"] == -1.0 and muted["other/trumpet"] == 0.0 and muted["other/saxophone"] == 0.0
+    soloed = gains(state_with(other__woodwind=TrackSettings(is_soloed=True)))
+    assert soloed["other"] == 0.0 and soloed["other/woodwind"] == 1.0 and soloed["other/trumpet"] == 0.0
     assert soloed["guitar"] == 0.0 and soloed["other/organ"] == 0.0
-    assert meter_gains(state_with(other__wind=TrackSettings(is_soloed=True)), STEMS, BAND)["other/trumpet"] == 1.0
+    assert meter_gains(state_with(other__woodwind=TrackSettings(is_soloed=True)), STEMS, BAND)["other/trumpet"] == 1.0
 
 
 def test_soloing_one_child_of_a_family_plays_only_that_child():

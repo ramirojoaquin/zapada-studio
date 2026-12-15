@@ -61,8 +61,8 @@ def write_doubts(paths: WorkPaths, accordion_question, saxophone_question) -> No
 
     questions = []
     for unit in payload["units"]:
-        if unit["track"]["head"] == "accordion":
-            questions.append(make_doubtful(unit["track"], accordion_question, "Accordion or bandoneon (doubtful)",
+        if unit["head"] == "accordion":
+            questions.append(make_doubtful(unit, accordion_question, "Accordion or bandoneon (doubtful)",
                                            [*AMBIGUOUS["accordion"]["candidates"], "Organ", "Harpsichord"]))
         questions.extend(make_doubtful(child, saxophone_question, "Saxophone (doubtful)", ["Saxophone", "Organ"])
                          for child in unit.get("children", ()) if child["head"] == "saxophone")

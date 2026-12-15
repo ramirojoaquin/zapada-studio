@@ -20,7 +20,8 @@ from zapada.audio.mix_state import (
     recorded_state,
 )
 from zapada.errors import CodedError
-from zapada.separation.curated_tracks import read_current_curated_tracks
+from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
+from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stems import OTHERS_STEM, read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -61,11 +62,19 @@ class AudioPlan:
     equalizers: dict[str, EqChain] = field(default_factory=dict)
 
 
+def read_shown_curation(paths: WorkPaths, stem_names: tuple[str, ...]) -> CuratedTracks | None:
+    """The curated tracks as the mixer shows them, with the person's grouping settings (a joined family is one
+    source); None without an Other track."""
+    if OTHERS_STEM not in stem_names:
+        return None
+    return read_current_curated_tracks(paths.curation_file, read_grouping_settings())
+
+
 def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float],
                                                                      dict[str, EqChain]] | None:
     """The gains, pans and equalizers of the mixer state saved in work.json (as the player builds them); None if the
     original sounds."""
-    curated = read_current_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+    curated = read_shown_curation(paths, stem_names)
     curated_mix = curated.mix() if curated is not None else NO_CURATION
     state = load_mix_state(paths)
     names = stem_names
@@ -106,7 +115,7 @@ def plan_audio(request: AudioRequest, paths: WorkPaths) -> AudioPlan:
         mix = saved_mix(paths, stem_names)
     if mix is not None:
         gains, pans, eqs = mix
-        curated = read_current_curated_tracks(paths.curation_file) if OTHERS_STEM in stem_names else None
+        curated = read_shown_curation(paths, stem_names)
         source_paths = add_part_sources(mix_source_paths(paths, manifest, curated), paths, gains)
         sample_rate = manifest.sample_rate
         total_frames = max((soundfile.info(path).frames for path in source_paths.values()), default=0)

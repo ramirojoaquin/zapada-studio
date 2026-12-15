@@ -48,9 +48,9 @@ from percussion_sources import (
     load_bank,
 )
 
+from zapada.audio.sound_network import SoundClassifier
 from zapada.instruments import percussion_sounds
 from zapada.transcription import percussion_hits
-from zapada.transcription.percussion_classifier import SoundClassifier
 
 MATCH_SECONDS = 0.03
 SEED = 2026
@@ -112,7 +112,7 @@ def f_measure(right: int, found: int, truth: int) -> float:
 def set_globals(classifier_path: Path, library: Library | None, clip_seconds: float = CLIP_SECONDS) -> None:
     global CLASSIFIER, LIBRARY, CLIP_LENGTH
     CLIP_LENGTH = clip_seconds
-    CLASSIFIER = SoundClassifier.from_file(classifier_path)
+    CLASSIFIER = SoundClassifier.from_file(classifier_path, percussion_sounds.sound_classes())
     LIBRARY = library
 
 

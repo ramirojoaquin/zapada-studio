@@ -24,8 +24,8 @@ from zapada.app.ui.bar_help import explain
 from zapada.app.ui.controls import ChipButton, FittedComboBox
 from zapada.app.ui.live_text import bind_text, bind_tooltip, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.track_visuals import track_label
 from zapada.app.viewers.viewer_catalog import find_instrument, is_main_part
-from zapada.app.viewers.viewer_menus import part_name
 from zapada.errors import CodedError
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
@@ -378,10 +378,10 @@ class NoteChoiceController(QObject):
             self._apply(state.track, engine, state.sensitivity)
             return
         part = self.part_of(viewer)
-        self.engine_transcription_requested.emit(state.track, part.instrument, part_name(part), engine,
+        self.engine_transcription_requested.emit(state.track, part.instrument, track_label(part), engine,
                                                  part.instrument_choice)
         self.message_posted.emit(self.tr("Transcribing {part} with {engine}: follow it in the Jobs panel").format(
-            part=part_name(part), engine=ENGINE_NAMES.get(engine, engine)))
+            part=track_label(part), engine=ENGINE_NAMES.get(engine, engine)))
         self.refresh()
 
     def retranscribe(self, viewer: str) -> None:

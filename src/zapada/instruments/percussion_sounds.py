@@ -43,6 +43,17 @@ class PercussionLane:
 
 
 @dataclass(frozen=True)
+class PercussionStroke(PercussionLane):
+    """A row of the percussion viewer in instrument mode: one distinct stroke of an instrument (its sound with its
+    articulation and its drum). `id` is the sound's class (or the lane's id for a note of a family or of an unnamed
+    lane) and `name` the English name of its lane; `lane_id` is the instrument's lane."""
+
+    lane_id: str = ""
+    articulation: str = ""
+    drum: int = 0
+
+
+@dataclass(frozen=True)
 class PercussionSound:
     """A sound: the classifier class that names it, its lane, how it is played, which drum of the lane it is (1 the
     highest; 0 if the lane has a single one) and its MIDI note, with the General MIDI note that plays it in the app."""
@@ -156,6 +167,17 @@ def lane_of_note(note: int) -> PercussionLane | None:
         return None
     lane_id = family.id if family is not None else sound.lane
     return next(lane for lane in load_lanes() if lane.id == lane_id)
+
+
+def stroke_of_note(note: int) -> PercussionStroke | None:
+    """The stroke a note plays (its own row in instrument mode); None if the note is no percussion of the table."""
+    lane = lane_of_note(note)
+    if lane is None:
+        return None
+    sound = sound_of_note(note)
+    if sound is None or lane.id != sound.lane:
+        return PercussionStroke(lane.id, lane.name, lane.kit_lane, lane.id)
+    return PercussionStroke(sound.class_name, lane.name, lane.kit_lane, lane.id, sound.articulation, sound.drum)
 
 
 def playback_note(note: int) -> int:

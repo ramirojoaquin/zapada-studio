@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QVBoxLayout, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.expand_caret import CARET_SIZE, ExpandCaret
 from zapada.app.ui.live_text import bind_text, translate
-from zapada.app.ui.track_visuals import node_label
+from zapada.app.ui.track_visuals import track_label
 from zapada.audio.track_tree import TrackNode, walk
 from zapada.works.midi_export import MidiTracks
 
@@ -59,7 +59,7 @@ class TrackChecklist(QWidget):
         check = FamilyCheckBox() if node.children else QCheckBox()
         if node.children:
             check.setTristate(True)
-        bind_text(check, lambda node=node: node_label(node))
+        bind_text(check, lambda node=node: track_label(node))
         check.setEnabled(any(track in self.tracks.with_notes for track in node.ids()))
         check.clicked.connect(lambda _checked=False, node=node: self._on_clicked(node))
         self.track_checks[node.id] = check

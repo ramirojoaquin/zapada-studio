@@ -1,7 +1,7 @@
 """What the curation adds to the Tracks panel, below the rows: the offers to split a track the separation found several
-instruments (a family, like Winds) or lines (Trumpet 1, 2) in, the questions (the doubtful units of Other, and
-whether the drums are a drum kit or percussion) and, folded at the end, the discarded ones (SW tracks and heads of
-Other) with their reason and the button to recover them, next to the sensitivity of the curation.
+instruments (a group the user joined) or lines (Trumpet 1, 2) in, the questions (the doubtful units of the background
+mix, and whether the drums are a drum kit or percussion) and, folded at the end, the discarded ones (SW tracks and heads
+of the background mix) with their reason and the button to recover them, next to the sensitivity of the curation.
 
 The questions, candidates, names and reasons are curation data (curation.json, in English, like the names of the
 instrument catalog); the interface's own texts go through tr().
@@ -19,7 +19,8 @@ from zapada.app.ui.data_names import candidate_name, head_name, unit_name, unit_
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, bind_tooltip
 from zapada.app.ui.panel_widgets import make_button
-from zapada.app.ui.track_visuals import discarded_label
+from zapada.app.ui.track_visuals import discarded_label, track_label
+from zapada.audio.track_tree import TrackNode, holding_track
 from zapada.separation.curated_tracks import REMOVED_KIND, CuratedTracks, CuratedUnit, DiscardedHead
 from zapada.separation.curation import TAXONOMY
 from zapada.separation.stem_curation import DEFAULT_SENSITIVITY, stem_of_key
@@ -135,9 +136,50 @@ class QuestionCard(QFrame):
             self.buttons[candidate] = button
 
 
+class SplitQuestionCard(QFrame):
+    """The one question per work of the "Ask once" mode: the groups the rule would split into their instruments.
+    Yes splits all of them, No keeps them together; either way each stays open to Join and Split."""
+
+    answered = Signal(bool)
+
+    def __init__(self, units: tuple[CuratedUnit, ...], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.units = units
+        self.setObjectName("QuestionCard")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.title_label = QLabel()
+        bind_text(self.title_label, lambda: self.tr("Split the groups into their instruments?"))
+        self.title_label.setObjectName("TrackName")
+        self.question_label = QLabel()
+        bind_text(self.question_label, lambda: self.tr("Groups that sound like several instruments: {names}.").format(
+            names=", ".join(unit_name(unit) for unit in units)))
+        self.question_label.setObjectName("TrackDetail")
+        self.question_label.setWordWrap(True)
+        self.yes_button = make_button(lambda: self.tr("Yes, split them"), lambda: self.tr(
+            "Each instrument becomes a track of its own and is transcribed now. You can join any group later."))
+        self.no_button = make_button(lambda: self.tr("No, keep them together"), lambda: self.tr(
+            "Each group stays one track. You can split any group later."))
+        answers = QHBoxLayout()
+        answers.setContentsMargins(0, 0, 0, 0)
+        answers.setSpacing(theme.SPACE_1)
+        for button in (self.yes_button, self.no_button):
+            button.setProperty("size", "small")
+            answers.addWidget(button)
+        answers.addStretch(1)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_2, theme.SPACE_2, theme.SPACE_2)
+        layout.setSpacing(theme.SPACE_1)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.question_label)
+        layout.addLayout(answers)
+        self.yes_button.clicked.connect(lambda: self.answered.emit(True))
+        self.no_button.clicked.connect(lambda: self.answered.emit(False))
+
+
 class SuggestionCard(QFrame):
-    """A family track (Winds, Strings, Brass) that sounds like an instrument: Yes names it so, No keeps the family name
-    and Choose another lists the instruments of the family. Nothing is renamed without the answer."""
+    """A track that sounds like another instrument than its name says (Winds that sound like a saxophone, a Clarinet
+    that sounds like a saxophone): Yes names it so, No keeps its name and Choose another lists the instruments of the
+    family that holds both. Nothing is renamed without the answer."""
 
     answered = Signal(str, str)
     declined = Signal(str)
@@ -173,7 +215,7 @@ class SuggestionCard(QFrame):
         other_layout.setContentsMargins(0, 0, 0, 0)
         other_layout.setSpacing(theme.SPACE_1)
         self.other_buttons: dict[str, QPushButton] = {}
-        for head in family_candidates(unit.head):
+        for head in family_candidates(unit.head, unit.suggestion.head):
             button = make_button(lambda head=head: head_name(head),
                                  lambda head=head: self.tr("It is {name}").format(name=head_name(head)))
             button.setProperty("size", "small")
@@ -203,7 +245,7 @@ class SuggestionCard(QFrame):
             name=head_name(self.suggested_head))
 
     def _no_tooltip(self) -> str:
-        return self.tr("Keep the name of the family")
+        return self.tr("Keep the current name")
 
     def _other_tooltip(self) -> str:
         return self.tr("Pick the instrument yourself from the family")
@@ -214,9 +256,11 @@ class DiscardedRow(QFrame):
 
     recover_requested = Signal(str)
 
-    def __init__(self, head: DiscardedHead, parent: QWidget | None = None) -> None:
+    def __init__(self, head: DiscardedHead, holder: TrackNode | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.head = head
+        # The track whose sound holds a removed unit (`track_tree.holding_track`); None for the background mix.
+        self.holder = holder
         self.setObjectName("DiscardedRow")
         self.name_label = ElidedLabel(discarded_label(head))
         self.name_label.setObjectName("TrackName")
@@ -242,8 +286,10 @@ class DiscardedRow(QFrame):
     def _detail(self) -> str:
         """The translated kind and its level; the curation reason (in the language it was written in) goes to the
         tooltip."""
+        if self.head.kind == REMOVED_KIND and self.holder is not None:
+            return self.tr("You removed it: it sounds in {track}").format(track=track_label(self.holder))
         if self.head.kind == REMOVED_KIND:
-            return self.tr("You removed it: it sounds inside Other")
+            return self.tr("You removed it: it sounds in the background mix")
         return self.tr("{kind}, {level} dB").format(kind=discard_kind_label(self.head.kind),
                                                     level=f"{self.head.level_db:.1f}")
 
@@ -251,8 +297,8 @@ class DiscardedRow(QFrame):
         if stem_of_key(self.head.key) is not None:
             return self.tr("Bring it back as a track of the mixer")
         if self.head.is_recoverable:
-            return self.tr("Bring it back as a track of its own inside Other")
-        return self.tr("Its audio was not kept (more than 30 dB below Other): it cannot be recovered")
+            return self.tr("Bring it back as a track of its own")
+        return self.tr("Its audio was not kept (more than 30 dB below the background mix): it cannot be recovered")
 
     def _retranslate(self) -> None:
         detail = self._detail()
@@ -271,12 +317,14 @@ class CurationSection(QWidget):
     answer_requested = Signal(str, str)
     decline_requested = Signal(str)
     split_requested = Signal(str)
+    split_question_answered = Signal(bool)
     recover_requested = Signal(str)
     sensitivity_requested = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.cards: dict[str, QuestionCard | SuggestionCard] = {}
+        self.split_question_card: SplitQuestionCard | None = None
         self.split_cards: dict[str, SplitCard] = {}
         self.discarded_rows: dict[str, DiscardedRow] = {}
         self.split_widget = QWidget()
@@ -330,13 +378,28 @@ class CurationSection(QWidget):
         bind_call(self, self._retranslate)
         self.set_curation(None)
 
-    def set_curation(self, curation: CuratedTracks | None, offers: tuple[SplitOffer, ...] = ()) -> None:
+    def question_keys(self) -> frozenset[str]:
+        """What is asked now: the units with a question card, and the split question (by its families)."""
+        split = self.split_question_card
+        families = frozenset(unit.key for unit in split.units) if split is not None else frozenset()
+        return frozenset(self.cards) | families
+
+    def first_question_card(self) -> QWidget | None:
+        """The card on top of the questions: the split question, or else the first unit asked."""
+        if self.split_question_card is not None:
+            return self.split_question_card
+        return next(iter(self.cards.values()), None)
+
+    def set_curation(self, curation: CuratedTracks | None, offers: tuple[SplitOffer, ...] = (),
+                     tree: tuple[TrackNode, ...] = ()) -> None:
         """The curation of the open work and the tracks that can be split (`offers`, only with a curation, which keeps
-        the decision)."""
-        for widget in (*self.cards.values(), *self.split_cards.values(), *self.discarded_rows.values()):
+        the decision). `tree` names the track a removed unit still sounds in."""
+        old_cards = (*self.cards.values(), *self.split_cards.values(), *self.discarded_rows.values())
+        for widget in (*old_cards, *([self.split_question_card] if self.split_question_card is not None else [])):
             widget.setParent(None)
             widget.deleteLater()
         self.cards, self.split_cards, self.discarded_rows = {}, {}, {}
+        self.split_question_card = None
         for offer in offers if curation is not None else ():
             split_card = SplitCard(offer)
             split_card.split_requested.connect(self.split_requested)
@@ -344,6 +407,11 @@ class CurationSection(QWidget):
             self.split_cards[offer.key] = split_card
         self.split_widget.setVisible(bool(self.split_cards))
         questions = curation.questions() if curation is not None else ()
+        split_question = curation.split_question() if curation is not None else ()
+        if split_question:
+            self.split_question_card = SplitQuestionCard(split_question)
+            self.split_question_card.answered.connect(self.split_question_answered)
+            self.questions_layout.addWidget(self.split_question_card)
         for unit in questions:
             if unit.suggestion is not None:
                 card = SuggestionCard(unit)
@@ -355,12 +423,13 @@ class CurationSection(QWidget):
             self.cards[unit.key] = card
         discarded = curation.discarded if curation is not None else ()
         for head in sorted(discarded, key=lambda item: (not item.is_recoverable, -item.level_db)):
-            row = DiscardedRow(head)
+            row = DiscardedRow(head, holding_track(tree, head))
             row.recover_requested.connect(self.recover_requested)
             self.discarded_layout.addWidget(row)
             self.discarded_rows[head.key] = row
-        self.questions_title.setVisible(bool(questions))
-        self.questions_widget.setVisible(bool(questions))
+        has_questions = bool(questions) or bool(split_question)
+        self.questions_title.setVisible(has_questions)
+        self.questions_widget.setVisible(has_questions)
         self.discarded_toggle.setVisible(bool(discarded))
         has_sensitivity = curation is not None
         self.sensitivity_control.set_current(curation.sensitivity if has_sensitivity else DEFAULT_SENSITIVITY)
@@ -390,7 +459,7 @@ class CurationSection(QWidget):
         return self.tr("What the separation found but did not keep as a track (almost silent or a leak), and why")
 
     def _retranslate(self) -> None:
-        count = len(self.cards)
+        count = len(self.cards) + (self.split_question_card is not None)
         self.questions_title.setText(self.tr("QUESTIONS ({count})").format(count=count))
         discarded = len(self.discarded_rows)
         self.discarded_toggle.setText(self.tr("Discarded ({count})").format(count=discarded))

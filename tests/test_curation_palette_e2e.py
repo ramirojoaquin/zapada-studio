@@ -122,7 +122,7 @@ def test_curation_decisions_from_the_palette(qtbot, window, curated_root):
     assert rows(window)["other/organ"].detail_label.text() == "Not confirmed"
 
     shown = run_from_palette(window, "organ", "Confirm: it is Organ")
-    assert "Remove Organ: leave it inside Other" in shown
+    assert "Remove Organ: leave it in the background mix" in shown
     assert last_decision(curated_root) == ("other/organ", "confirm", None)
     assert rows(window)["other/organ"].detail_label.text() == ""
 
@@ -134,10 +134,10 @@ def test_curation_decisions_from_the_palette(qtbot, window, curated_root):
     assert last_decision(curated_root) == ("other/accordion", "answer", "Bandoneon")
     assert rows(window)["other/accordion"].name_label.text() == "Bandoneon"
 
-    run_from_palette(window, "return", "Return Electric guitar to Other")
+    run_from_palette(window, "return", "Return Electric guitar to the background mix")
     assert last_decision(curated_root) == ("other/electric-guitar", "unfold", None)
 
-    run_from_palette(window, "remove", "Remove Organ: leave it inside Other")
+    run_from_palette(window, "remove", "Remove Organ: leave it in the background mix")
     assert last_decision(curated_root) == ("other/organ", "remove", None)
     assert "other/organ" not in rows(window)
 

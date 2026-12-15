@@ -174,7 +174,8 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         self.roll_lane.set_notes(build_roll_lane_notes(
             join([index.starts for index in indexes], np.float64), join([index.ends for index in indexes], np.float64),
             join([index.pitches for index in indexes], np.int16), join(lines, np.int32),
-            tuple(layer.color for layer in self.layers), join([index.velocities for index in indexes], np.int16)))
+            tuple(layer.color for layer in self.layers), join([index.velocities for index in indexes], np.int16),
+            titles=tuple(layer.name for layer in self.layers) if len(self.layers) > 1 else ()))
 
     def roll_rect(self) -> QRectF:
         return QRectF(0.0, 0.0, float(self.width()), float(self.height()))

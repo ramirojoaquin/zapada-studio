@@ -8,6 +8,7 @@ from PySide6.QtCore import QSettings
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, LaunchSizes
 from zapada.runtime import device, engine_options
+from zapada.separation.grouping import grouping_environment
 
 
 @pytest.fixture(autouse=True)
@@ -120,10 +121,12 @@ def test_the_settings_build_the_engine_environment(tmp_path, monkeypatch):
     monkeypatch.setattr(device, "has_gpu_driver", lambda version=None: True)
     monkeypatch.setattr(device, "available_cpus", lambda: [0, 1, 2, 3])
     settings = make_settings(tmp_path)
-    assert settings.engine_environment == {engine_options.QUALITY_ENV: "maximum"}
+    grouping = grouping_environment(settings.grouping)
+    assert settings.engine_environment == {engine_options.QUALITY_ENV: "maximum", **grouping}
     settings.separation_quality = "balanced"
     settings.cpu_thread_limit = 2
-    assert settings.engine_environment == {engine_options.QUALITY_ENV: "balanced", engine_options.CPU_THREADS_ENV: "2"}
+    assert settings.engine_environment == {engine_options.QUALITY_ENV: "balanced", engine_options.CPU_THREADS_ENV: "2",
+                                           **grouping}
 
 
 class RecordingProcess:

@@ -2,17 +2,18 @@
 in curation.json, with the user's decisions applied. No Qt. Contract in docs/formats.md
 ("Curation").
 
-`read_curated_tracks` builds the units (children of Others, and those of a family as children of their family), the
-folds into the SW tracks, the discarded ones (SW tracks and heads) and the drums question, without curating again. A
-family stays as one track until the user splits it into its instruments (the `split` decision), and a section stays as
-one track until the user splits it into its lines.
+`read_curated_tracks` builds the units as a tree (a family with its instruments, nested by the taxonomy: Winds > Brass
+> Trumpet), the folds into the SW tracks, the discarded ones (SW tracks and heads) and the drums question, without
+curating again. Whether a family shows as its instruments follows the person's grouping settings and decisions
+(`zapada.separation.grouping`); the units hang from the residue of "other" for the mixer (they sound by difference
+with it), never from a track called Other.
 `record_curation_decision` saves what the user decides from the Tracks panel in `user_decisions`, without touching
 the rest of the file."""
 from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import cache
 from pathlib import Path
@@ -21,7 +22,23 @@ from zapada.audio.mix_state import CuratedMix
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
 from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
-from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, TAXONOMY, DoubtQuestion, parse_question
+from zapada.separation.curation import (
+    AMBIGUOUS,
+    QUESTION_AMBIGUOUS,
+    SPLIT_FAMILY_HEADS,
+    TAXONOMY,
+    DoubtQuestion,
+    parse_question,
+)
+from zapada.separation.grouping import (
+    ASK_ONCE,
+    DEFAULT_GROUPING,
+    JOIN_DECISION,
+    SPLIT_DECISION,
+    GroupingSettings,
+    is_family_split,
+    is_split_by_rule,
+)
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
     DRUMS_CANDIDATES,
@@ -44,6 +61,8 @@ DECISION_PAIRS = {"recover": "membership", "remove": "membership", "unfold": "fo
 MEGA_REQUIRED_FIELDS = ("heads", "units", "discarded", "folds")
 # Kind of a discarded track the user removed (the others come from the curation: empty, leak, redundant, minor).
 REMOVED_KIND = "removed"
+# Winds and the families it stands for or that stand for it (`_read_top_units`): shown as redundant, never recovered.
+REPLACED_KIND = "redundant"
 # Root of the winds taxonomy: its family heads, alone, take the entry of their strongest head.
 WIND_GROUP = "wind"
 # Catalog entries a head without its own entry (or with variants) can be: the first is the suggested one.
@@ -62,12 +81,16 @@ HEAD_INSTRUMENTS = {
 
 @dataclass(frozen=True)
 class CuratedUnit:
-    """A new track of Other: its key (the head, "other/saxophone"), visible name, suggested catalog entry and the ones
-    it may be, file (relative to the tracks folder), parent (Other or its family) and the state of its questions. A
-    family keeps its instruments in `members`; they are its `children` (tracks of their own) only when the user split
-    it, otherwise the family is one track with their sum. `suggestion` is the instrument a family track heard as a
-    single instrument sounds like, pending the user's answer (track_naming.py); a family with members never has one,
-    it is offered the split instead."""
+    """A track found in "other": its key (the head, "other/saxophone"), visible name (stored English), suggested
+    catalog entry and the ones it may be (none when the instrument is unknown), file (relative to the tracks folder),
+    parent for the mixer (the residue `other` for a top-level unit, otherwise the family that contains it) and the
+    state of its questions. A family keeps its instruments in `members` (each with its own members, nested by the
+    taxonomy); they are its `children` (tracks of their own) only while it is split (`is_split`), otherwise the family
+    is one track with their sum. `explained` is how much of the family its members explain (None without members);
+    `is_split_by_rule` whether the threshold alone would split it and `split_decision` the person's `split` or
+    `join`, if any. `suggestion` is the instrument (or narrower family) a whole track sounds like when the classifier
+    hears more than or other than its name says, pending the person's answer (track_naming.py); a family with members
+    never has one, it is offered the split instead."""
 
     key: str
     name: str
@@ -87,6 +110,11 @@ class CuratedUnit:
     also_in: tuple[str, ...] = ()
     members: tuple[CuratedUnit, ...] = ()
     is_split: bool = False
+    explained: float | None = None
+    is_split_by_rule: bool = False
+    split_decision: str | None = None
+    answer: str | None = None
+    answer_instrument: str | None = None
 
     @property
     def is_family(self) -> bool:
@@ -96,6 +124,16 @@ class CuratedUnit:
     def children(self) -> tuple[CuratedUnit, ...]:
         """The instruments of a family that are tracks of their own: its members once split, none while joined."""
         return self.members if self.is_split else ()
+
+    def shown(self) -> tuple[CuratedUnit, ...]:
+        """The unit and every unit under it that is a track or a group of the tree (the children of split families),
+        each one before its children."""
+        return (self, *(unit for child in self.children for unit in child.shown()))
+
+    def family_units(self) -> tuple[CuratedUnit, ...]:
+        """The unit and every family among its members at any depth, split or not."""
+        nested = tuple(unit for member in self.members for unit in member.family_units())
+        return ((self,) if self.is_family else ()) + nested
 
 
 @dataclass(frozen=True)
@@ -120,8 +158,9 @@ class CuratedFold:
 @dataclass(frozen=True)
 class DiscardedHead:
     """A head that is not a track: the curation's kind and reason text (or the `removed` kind, without a reason, when
-    the user took it out: its sound stays inside Other) and whether it can be recovered (only the ones that kept
-    audio)."""
+    the user took it out) and whether it can be recovered (only the ones that kept audio). A removed unit keeps the
+    keys of the stored units that held it (`containers`, nearest first, ending in the residue "other"): its sound
+    stays inside the nearest one that is still a track (`track_tree.holding_track`)."""
 
     key: str
     name: str
@@ -129,14 +168,17 @@ class DiscardedHead:
     reason: str
     level_db: float
     is_recoverable: bool
+    containers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class CuratedTracks:
-    """The Others units, the folds, the discarded tracks (heads and SW tracks, the latter with key "mix/<track>"), the
-    curation of the SW tracks (`stems`, None until curate-stems has run), the drums question (`drums_question`,
-    if EfficientAT doubted and the user did not answer), the sensitivity it was curated with and the sections the
-    user split into their lines (`split_sections`, the track of each one: "vocals", "other/trumpet")."""
+    """The units found in "other" as a tree, the folds, the discarded tracks (heads and SW tracks, the latter with key
+    "mix/<track>"), the curation of the SW tracks (`stems`, None until curate-stems has run), the drums question
+    (`drums_question`, if EfficientAT doubted and the user did not answer), the sensitivity it was curated with, the
+    sections the user split into their lines (`split_sections`, the track of each one: "vocals", "other/trumpet") or
+    joined again (`joined_sections`), the grouping settings it was read with and whether separate-others ran
+    (`is_others_curated`)."""
 
     units: tuple[CuratedUnit, ...] = ()
     folds: tuple[CuratedFold, ...] = ()
@@ -145,6 +187,9 @@ class CuratedTracks:
     drums_question: CuratedUnit | None = None
     sensitivity: str = DEFAULT_SENSITIVITY
     split_sections: frozenset[str] = frozenset()
+    joined_sections: frozenset[str] = frozenset()
+    grouping: GroupingSettings = DEFAULT_GROUPING
+    is_others_curated: bool = False
 
     def is_stem_kept(self, stem: str) -> bool:
         """The SW track is a mixer row (without SW curation, all of them are)."""
@@ -155,19 +200,34 @@ class CuratedTracks:
         return self.stems is not None and self.stems.is_percussion
 
     def all_units(self) -> tuple[CuratedUnit, ...]:
-        """All units, each family followed by its children."""
-        return tuple(unit for top in self.units for unit in (top, *top.children))
+        """All the units that are nodes of the tree, each family followed by its shown children, at any depth."""
+        return tuple(unit for top in self.units for unit in top.shown())
 
     def unit(self, key: str) -> CuratedUnit | None:
         return next((unit for unit in self.all_units() if unit.key == key), None)
 
     def families(self) -> tuple[CuratedUnit, ...]:
-        """The families with their instruments, split or joined."""
-        return tuple(unit for unit in self.units if unit.is_family)
+        """The families with their instruments, split or joined, that are nodes of the tree."""
+        return tuple(unit for unit in self.all_units() if unit.is_family)
+
+    def split_question(self) -> tuple[CuratedUnit, ...]:
+        """The families the threshold would split and the person has not decided on, while the mode is `ask-once`:
+        the one question per work ("Split the groups into their instruments?"). Answering records a `split` or a
+        `join` for each of them (`record_curation_decisions`). Empty in the other modes or once answered."""
+        if self.grouping.split_mode != ASK_ONCE:
+            return ()
+        return tuple(unit for top in self.units for unit in top.family_units()
+                     if unit.is_split_by_rule and unit.split_decision is None)
 
     def is_section_split(self, section: str) -> bool:
         """Whether the user split that section into its lines (a section stays as one track until then)."""
         return section in self.split_sections
+
+    def section_decision(self, section: str) -> str | None:
+        """The person's `split` or `join` on a section's lines, if any."""
+        if section in self.split_sections:
+            return SPLIT_DECISION
+        return JOIN_DECISION if section in self.joined_sections else None
 
     def questions(self) -> tuple[CuratedUnit, ...]:
         """The questions the user has not answered yet: the drums one, the doubtful units and the family tracks with a
@@ -179,10 +239,13 @@ class CuratedTracks:
         return next((fold for fold in self.folds if fold.target == target), None)
 
     def mix(self) -> CuratedMix:
-        """What the mixer needs: parent of each unit, SW track of each folded head."""
+        """What the mixer needs: parent of each unit (the residue for a top-level one), SW track of each folded head
+        and the residue itself when "other" holds units."""
+        units = self.all_units()
         return CuratedMix(
-            parents={unit.key: unit.parent for unit in self.all_units()},
-            folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded})
+            parents={unit.key: unit.parent for unit in units},
+            folds={head.key: fold.target for fold in self.folds for head in fold.heads if head.is_folded},
+            residue=OTHERS_STEM if units else None)
 
     def source_files(self) -> dict[str, str]:
         """The file of each curated source of the mixer (units and folded heads), relative to the tracks folder."""
@@ -261,7 +324,10 @@ class _Decisions:
     split: dict[str, str] = field(default_factory=dict)
 
     def split_keys(self) -> frozenset[str]:
-        return frozenset(key for key, action in self.split.items() if action == "split")
+        return frozenset(key for key, action in self.split.items() if action == SPLIT_DECISION)
+
+    def join_keys(self) -> frozenset[str]:
+        return frozenset(key for key, action in self.split.items() if action == JOIN_DECISION)
 
 
 def _read_decisions(raw: list) -> _Decisions:
@@ -287,8 +353,8 @@ def _read_decisions(raw: list) -> _Decisions:
     return decisions
 
 
-def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_recovered: bool = False,
-               members: tuple[CuratedUnit, ...] = (),
+def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, grouping: GroupingSettings,
+               is_recovered: bool = False, members: tuple[CuratedUnit, ...] = (),
                head_levels: dict[str, float] | None = None) -> CuratedUnit:
     """A unit with its entries. `head_levels` (the level of each head) only in a unit that sounds alone: a winds family
     head takes there the entries of its strongest specific head (`_lead_instruments`)."""
@@ -302,6 +368,9 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
     if answer is not None:
         name = str(answer["choice"])
         instruments = tuple(dict.fromkeys(filter(None, (answer.get("instrument"), *instruments))))
+    raw_explained = (track.get("subdivision") or {}).get("explained") if track.get("children") else None
+    explained = None if raw_explained is None else float(raw_explained)
+    decision = decisions.split.get(key)
     return CuratedUnit(
         key=key, name=name, head=head, family=str(track["family"]), file=file, parent=parent,
         level_db=float(track["level_db"]), instrument=instruments[0] if instruments else None, instruments=instruments,
@@ -310,7 +379,76 @@ def _make_unit(track: dict, file: str, parent: str, decisions: _Decisions, is_re
         candidates=tuple(track.get("candidates") or ()) if is_doubtful else (),
         is_confirmed=key in decisions.confirmed or (is_recovered and not is_doubtful), is_recovered=is_recovered,
         also_in=tuple(track.get("also_in") or ()), members=members,
-        is_split=bool(members) and decisions.split.get(key) == "split")
+        is_split=is_family_split(decision, explained, len(members), grouping), explained=explained,
+        is_split_by_rule=is_split_by_rule(explained, len(members), grouping), split_decision=decision,
+        answer=None if answer is None else str(answer["choice"]),
+        answer_instrument=None if answer is None or not answer.get("instrument") else str(answer["instrument"]))
+
+
+def _promoted(unit: CuratedUnit) -> CuratedUnit:
+    """R2: a split family left with a single member (the other ones removed) shows as that member, in its place."""
+    if unit.is_split and len(unit.members) == 1:
+        return _promoted(replace(unit.members[0], parent=unit.parent))
+    return unit
+
+
+def _read_unit(raw: dict, parent: str, files: dict[str, str], decisions: _Decisions, grouping: GroupingSettings,
+               head_levels: dict[str, float], removed: list[dict]) -> CuratedUnit | None:
+    """A unit of the stored tree with its members, or None if the person removed it (it and every unit under it go
+    to `removed`)."""
+    key = str(raw["key"])
+    if decisions.membership.get(key) == "remove":
+        removed.extend(_subtree(raw))
+        return None
+    members = tuple(unit for child in raw.get("children", [])
+                    if (unit := _read_unit(child, key, files, decisions, grouping, head_levels, removed)) is not None)
+    return _promoted(_make_unit(raw, _unit_file(files, key), parent, decisions, grouping, members=members,
+                                head_levels=None if raw.get("children") else head_levels))
+
+
+def _read_top_units(raw: dict, files: dict[str, str], decisions: _Decisions, grouping: GroupingSettings,
+                    head_levels: dict[str, float], removed: list[dict],
+                    replaced: list[DiscardedHead]) -> list[CuratedUnit]:
+    """The units a top-level node of the stored tree stands as. A family of SPLIT_FAMILY_HEADS (Winds) is never a
+    group: when its children tell it apart clearly (they explain it at least as much as the split threshold) they
+    replace it, each a family of its own (Brass, Woodwinds), and its head goes to `replaced`; otherwise it is one
+    track, with its children inside it (in `replaced`). A split or join on it does not apply."""
+    children = raw.get("children") or []
+    if str(raw["head"]) not in SPLIT_FAMILY_HEADS or not children:
+        unit = _read_unit(raw, OTHERS_STEM, files, decisions, grouping, head_levels, removed)
+        return [] if unit is None else [unit]
+    explained = float((raw.get("subdivision") or {}).get("explained") or 0.0)
+    if explained >= grouping.split_threshold:
+        names = " and ".join(str(child["name"]) for child in children)
+        replaced.append(_replaced_head(raw, f"split into {names}"))
+        return [unit for child in children
+                if (unit := _read_unit(child, OTHERS_STEM, files, decisions, grouping, head_levels, removed))
+                is not None]
+    replaced.extend(_replaced_head(node, f"inside {raw['name']}") for child in children for node in _subtree(child))
+    whole = {name: value for name, value in raw.items() if name not in ("children", "subdivision")}
+    unit = _read_unit({**whole, "children": []}, OTHERS_STEM, files, decisions, grouping, head_levels, removed)
+    return [] if unit is None else [unit]
+
+
+def _replaced_head(node: dict, reason: str) -> DiscardedHead:
+    """A head that is not a track because Winds stands for it or it stands for Winds: never recovered."""
+    return DiscardedHead(str(node["key"]), str(node["name"]), REPLACED_KIND, reason, float(node["level_db"]), False)
+
+
+def _container_keys(units: list[dict]) -> dict[str, tuple[str, ...]]:
+    """The keys of the stored units that hold each unit of the stored tree, nearest first, ending in the residue."""
+    chains: dict[str, tuple[str, ...]] = {}
+    pending = [(raw, (OTHERS_STEM,)) for raw in units]
+    while pending:
+        raw, chain = pending.pop()
+        key = str(raw["key"])
+        chains[key] = chain
+        pending.extend((child, (key, *chain)) for child in raw.get("children", []))
+    return chains
+
+
+def _subtree(raw: dict) -> list[dict]:
+    return [raw, *(node for child in raw.get("children", []) for node in _subtree(child))]
 
 
 def _recovered_track(discarded: dict) -> dict:
@@ -351,56 +489,49 @@ def _drums_question(stems: StemCuration | None) -> CuratedUnit | None:
                        candidates=tuple(DRUMS_CANDIDATES))
 
 
-def build_curated_tracks(payload: dict) -> CuratedTracks:
-    """Units, folds and discarded tracks of an already read curation.json, with the user's decisions applied."""
+def build_curated_tracks(payload: dict, grouping: GroupingSettings = DEFAULT_GROUPING) -> CuratedTracks:
+    """Units, folds and discarded tracks of an already read curation.json, with the user's decisions and the grouping
+    settings applied."""
     stems = stem_curation_from_payload(payload)
     sensitivity = str(payload.get("sensitivity", DEFAULT_SENSITIVITY))
     decisions = _read_decisions(payload.get("user_decisions", []))
     if "heads" not in payload:
         return CuratedTracks(discarded=tuple(_stem_discards(stems)), stems=stems, drums_question=_drums_question(stems),
-                             sensitivity=sensitivity, split_sections=decisions.split_keys())
+                             sensitivity=sensitivity, split_sections=decisions.split_keys(),
+                             joined_sections=decisions.join_keys(), grouping=grouping)
     files = {str(head["key"]): str(head["file"]) for head in payload["heads"]}
     head_levels = {str(head["head"]): float(head["level_db"]) for head in payload["heads"]
                    if str(head["head"]) in TAXONOMY}
-    units: list[CuratedUnit] = []
     removed: list[dict] = []
-    for raw_unit in payload["units"]:
-        track = raw_unit["track"]
-        is_family = raw_unit.get("kind") == "family" and bool(raw_unit.get("children"))
-        is_family_removed = decisions.membership.get(track["key"]) == "remove"
-        children = []
-        for child in raw_unit.get("children", []) if is_family else []:
-            if decisions.membership.get(child["key"]) == "remove" or is_family_removed:
-                removed.append(child)
-                continue
-            children.append(_make_unit(child, _unit_file(files, child["key"]), track["key"], decisions))
-        if is_family_removed:
-            removed.append(track)
-            continue
-        units.append(_make_unit(track, _unit_file(files, track["key"]), OTHERS_STEM, decisions,
-                                members=tuple(children),
-                                head_levels=None if is_family else head_levels))
+    replaced: list[DiscardedHead] = []
+    containers = _container_keys(payload["units"])
+    units = [unit for raw in payload["units"]
+             for unit in _read_top_units(raw, files, decisions, grouping, head_levels, removed, replaced)]
     discarded: list[DiscardedHead] = [
-        DiscardedHead(str(track["key"]), str(track["name"]), REMOVED_KIND, "", float(track["level_db"]),
-                      track["key"] in files)
-        for track in removed]
+        *replaced,
+        *(DiscardedHead(str(track["key"]), str(track["name"]), REMOVED_KIND, "", float(track["level_db"]),
+                        track["key"] in files, containers.get(str(track["key"]), (OTHERS_STEM,)))
+          for track in removed)]
     for item in payload["discarded"]:
         key = str(item["key"])
-        if decisions.membership.get(key) == "recover" and key in files:
-            units.append(_make_unit(_recovered_track(item), files[key], OTHERS_STEM, decisions, is_recovered=True,
-                                    head_levels=head_levels))
+        # Winds is never a track (decision of docs/formats.md, "Track tree"): its head is not recovered.
+        is_recoverable = key in files and str(item["head"]) not in SPLIT_FAMILY_HEADS
+        if decisions.membership.get(key) == "recover" and is_recoverable:
+            units.append(_make_unit(_recovered_track(item), files[key], OTHERS_STEM, decisions, grouping,
+                                    is_recovered=True, head_levels=head_levels))
             continue
         discarded.append(DiscardedHead(key, _head_name(str(item["head"])), str(item["kind"]), str(item["reason"]),
-                                       float(item["level_db"]), key in files))
+                                       float(item["level_db"]), is_recoverable))
     folds = tuple(
         CuratedFold(str(fold["target"]), float(fold["delta_db"]), tuple(
             FoldedHead(str(key), _head_name(str(key).split("/", 1)[-1]), _unit_file(files, str(key)),
                        decisions.fold.get(str(key)) != "unfold")
             for key in fold["heads"]))
         for fold in payload["folds"])
-    family_keys = {unit.key for unit in units if unit.is_family}
+    family_keys = {family.key for unit in units for family in unit.family_units()}
     return CuratedTracks(tuple(units), folds, tuple(_stem_discards(stems) + discarded), stems, _drums_question(stems),
-                         sensitivity, decisions.split_keys() - family_keys)
+                         sensitivity, decisions.split_keys() - family_keys, decisions.join_keys() - family_keys,
+                         grouping, True)
 
 
 def split_sections(curated: CuratedTracks | None) -> frozenset[str]:
@@ -408,9 +539,10 @@ def split_sections(curated: CuratedTracks | None) -> frozenset[str]:
     return frozenset() if curated is None else curated.split_sections
 
 
-def read_curated_tracks(path: Path) -> CuratedTracks | None:
-    """The curated tracks of a work; None if it has no curation.json (stages not run). A broken file or one missing a
-    field is CodedError("curation-unreadable"), one of another version `outdated-format`."""
+def read_curated_tracks(path: Path, grouping: GroupingSettings = DEFAULT_GROUPING) -> CuratedTracks | None:
+    """The curated tracks of a work, read with the person's grouping settings; None if it has no curation.json
+    (stages not run). A broken file or one missing a field is CodedError("curation-unreadable"), one of another
+    version `outdated-format`."""
     if not path.is_file():
         return None
     try:
@@ -423,18 +555,18 @@ def read_curated_tracks(path: Path) -> CuratedTracks | None:
         missing = [name for name in required if name not in payload]
         if missing:
             raise KeyError(f"missing {', '.join(missing)}")
-        return build_curated_tracks(payload)
+        return build_curated_tracks(payload, grouping)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise CodedError("curation-unreadable", str(error), path=str(path)) from error
 
 
-def read_current_curated_tracks(path: Path) -> CuratedTracks | None:
+def read_current_curated_tracks(path: Path, grouping: GroupingSettings = DEFAULT_GROUPING) -> CuratedTracks | None:
     """The curated tracks the work shows (its parts and its multitrack lanes): like `read_curated_tracks`, but a
     curation.json of another format counts as none. The Steps panel reports it as made by an older version and
     Reprocess writes it again; until then the work shows its separated tracks as stems.json lists them, as the mixer
     does. A broken file still raises."""
     try:
-        return read_curated_tracks(path)
+        return read_curated_tracks(path, grouping)
     except CodedError as error:
         if not is_outdated_format(error):
             raise
@@ -449,11 +581,25 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
     saved audio and to SW tracks ("mix/<track>", which always have audio); `answer` needs `choice`; `split` and `join`
     take a family (its instruments) or a section track (its lines); anything else is a programming error
     (ValueError)."""
-    pair = DECISION_PAIRS.get(action)
-    if pair is None:
-        raise ValueError(f"unknown action {action!r}")
     if action == "answer" and not choice:
         raise ValueError("an answer needs the chosen candidate")
+    _record_decisions(path, [(key, action)], at, choice, instrument)
+
+
+def record_curation_decisions(path: Path, decisions: list[tuple[str, str]], at: datetime | None = None) -> None:
+    """Saves several decisions (key, action) at once, under one lock: the answer to the split question of the mode
+    `ask-once` (a `split` or a `join` for each family of `CuratedTracks.split_question`). `answer` is not accepted
+    here (it needs its choice)."""
+    if any(action == "answer" for _, action in decisions):
+        raise ValueError("an answer needs the chosen candidate: use record_curation_decision")
+    _record_decisions(path, decisions, at)
+
+
+def _record_decisions(path: Path, changes: list[tuple[str, str]], at: datetime | None, choice: str | None = None,
+                      instrument: str | None = None) -> None:
+    for _, action in changes:
+        if action not in DECISION_PAIRS:
+            raise ValueError(f"unknown action {action!r}")
     with file_lock(path):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -462,12 +608,18 @@ def record_curation_decision(path: Path, key: str, action: str, choice: str | No
             files = {str(head["key"]) for head in payload.get("heads", [])}
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise CodedError("curation-unreadable", str(error), path=str(path)) from error
-        if action == "recover" and key not in files and stem_of_key(key) is None:
-            raise ValueError(f"the head {key} kept no audio: it cannot be recovered")
-        decision = {"key": key, "action": action, "at": (at or datetime.now()).isoformat(timespec="seconds")}
-        if action == "answer":
-            decision.update(choice=choice, instrument=instrument)
-        payload["user_decisions"] = [
-            previous for previous in decisions
-            if not (previous.get("key") == key and DECISION_PAIRS.get(previous.get("action")) == pair)] + [decision]
+        stamp = (at or datetime.now()).isoformat(timespec="seconds")
+        for key, action in changes:
+            if action == "recover" and key not in files and stem_of_key(key) is None:
+                raise ValueError(f"the head {key} kept no audio: it cannot be recovered")
+            if action == "recover" and key.rsplit("/", 1)[-1] in SPLIT_FAMILY_HEADS:
+                raise ValueError(f"the head {key} stands as its families: it cannot be recovered")
+            pair = DECISION_PAIRS[action]
+            decision = {"key": key, "action": action, "at": stamp}
+            if action == "answer":
+                decision.update(choice=choice, instrument=instrument)
+            decisions = [previous for previous in decisions
+                         if not (previous.get("key") == key and DECISION_PAIRS.get(previous.get("action")) == pair)]
+            decisions.append(decision)
+        payload["user_decisions"] = decisions
         write_json_atomically(path, payload)

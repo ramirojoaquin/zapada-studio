@@ -24,9 +24,9 @@ import librosa
 import numpy as np
 from scipy.cluster import hierarchy
 
+from zapada.audio.sound_network import SoundClassifier, SoundJudgement
 from zapada.instruments import percussion_sounds
 from zapada.transcription import drum_hits
-from zapada.transcription.percussion_classifier import SoundClassifier, SoundJudgement
 
 SAMPLE_RATE = 44100
 HOP_LENGTH = 256

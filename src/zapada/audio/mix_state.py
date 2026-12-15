@@ -1,6 +1,7 @@
 """Mixer state of a work (the `mix` key of work.json): volumes, M, S, expanded families, Play along with its mode and
 guide level. Contract in docs/formats.md. The rule of what sounds lives here too: the gain of each track file (the
-separated tracks and the curated units of Other), the presets and when the original audio is valid. No Qt.
+separated tracks and the curated units found in "other", which play by difference with its residue), the presets and
+when the original audio is valid. No Qt.
 
 A value out of range, an unknown mode or a block of the wrong shape is an explicit error: it is never silently fixed
 (the app reports it and starts from the default mix)."""
@@ -329,22 +330,34 @@ def apply_preset(state: MixState, preset: MixPreset) -> MixState:
 
 @dataclass(frozen=True)
 class CuratedMix:
-    """What the mixer needs from the curation of Other (zapada.separation.curated_tracks): the parent of each unit
-    (`other` or the curated family that contains it) and the SW track of each folded head. Units sound by difference
-    with their parent (docs/formats.md)."""
+    """What the mixer needs from the track tree (zapada.audio.track_tree): the parent of each curated unit (the residue
+    `other` for a top-level unit, or the family that contains it) and the SW track of each folded head. Units sound by
+    difference with their parent (docs/formats.md). `residue` is the stem whose remainder plays with no strip (the
+    `other` stem once it holds units): its settings in work.json are ignored, it sounds at the master gain and is
+    silent while any track is on S. `shared` maps each node whose sound is inside its parent's file (a percussion
+    instrument) to that parent: it has no file of its own and only its MIDI render follows its settings."""
 
     parents: dict[str, str] = field(default_factory=dict)
     folds: dict[str, str] = field(default_factory=dict)
     # The lines of a section (Choir 1, Trumpet 2) with their section, and those that are not clean (docs/formats.md).
     lines: dict[str, str] = field(default_factory=dict)
     dirty_lines: frozenset[str] = frozenset()
+    residue: str | None = None
+    shared: dict[str, str] = field(default_factory=dict)
 
     def chain(self, unit: str) -> list[str]:
-        """The unit and its parents up to Other included."""
+        """The unit and its parents up to the residue included."""
         chain = [unit]
         while chain[-1] in self.parents:
             chain.append(self.parents[chain[-1]])
         return chain
+
+    def owner(self, node: str) -> str:
+        """The track whose file holds a shared node's sound (the drums for a percussion instrument); the node itself
+        when it is not shared."""
+        while node in self.shared:
+            node = self.shared[node]
+        return node
 
 
 NO_CURATION = CuratedMix()
@@ -355,7 +368,7 @@ def _part_factor(state: MixState, name: str, curated: CuratedMix = NO_CURATION) 
     cannot be taken out alone: Play along applies to its whole section (and the line adds nothing of its own)."""
     if not state.is_your_part_enabled or state.your_part.track is None:
         return 1.0
-    track = state.your_part.track
+    track = curated.owner(state.your_part.track)
     if track in curated.dirty_lines:
         track = curated.lines.get(track, track)
     if track != name:
@@ -403,10 +416,22 @@ class _MixRules:
         self.units = tuple(unit for unit in curated.parents if OTHERS_STEM in self.stem_names)
         self.lines = tuple(line for line, section in curated.lines.items()
                            if section in self.stem_names or section in self.units)
-        self.any_solo = any(self.settings(name).is_soloed for name in (*self.stem_names, *self.units, *self.lines))
+        self.shared = tuple(node for node in curated.shared if curated.owner(node) in self.stem_names)
+        self.any_solo = any(self.settings(name).is_soloed
+                            for name in (*self.stem_names, *self.units, *self.lines, *self.shared))
 
     def settings(self, name: str) -> TrackSettings:
+        """The settings of a track; the residue has none of its own (an old entry for it is ignored)."""
+        if name == self.curated.residue:
+            return TrackSettings()
         return self.state.settings(name)
+
+    def is_part_inside(self, name: str) -> bool:
+        """The Play along part is a shared node whose sound is inside `name`, a parent with children of its own (a
+        percussion instrument beside a drum kit): its file is silent and its children sound in its place."""
+        part = self.state.your_part.track
+        return (self.state.is_your_part_enabled and part is not None and part != name
+                and bool(self.children_of.get(name)) and self.curated.owner(part) == name)
 
     def level(self, name: str) -> float:
         return self.settings(name).volume_percent / 100.0 * _part_factor(self.state, name, self.curated)
@@ -415,6 +440,8 @@ class _MixRules:
         """The track and those that contain it: a line, its section and the section's parents."""
         if name in self.curated.lines:
             return [name, *self.chain(self.curated.lines[name])]
+        if name in self.curated.shared:
+            return [name, *self.chain(self.curated.shared[name])]
         if name in self.curated.parents:
             return self.curated.chain(name)
         if name in self.parent_of:
@@ -450,11 +477,14 @@ class _MixRules:
             if name in self.parent_of:
                 continue
             children = self.children_of.get(name, [])
-            uses_children = any(not self.settings(child).is_sound_default()
-                                or _part_factor(self.state, child, self.curated) != 1.0 for child in children)
+            is_part_inside = self.is_part_inside(name)
+            uses_children = is_part_inside or any(not self.settings(child).is_sound_default()
+                                                  or _part_factor(self.state, child, self.curated) != 1.0
+                                                  for child in children)
+            parent_level = self.settings(name).volume_percent / 100.0 if is_part_inside else self.level(name)
             gains[name] = 0.0 if uses_children or not self.is_audible(name) else self.level(name)
             for child in children:
-                gains[child] = (self.level(name) * self.level(child)
+                gains[child] = (parent_level * self.level(child)
                                 if uses_children and self.is_audible(child, name) else 0.0)
         return gains
 
@@ -561,6 +591,8 @@ class _MixRules:
             return 0.0
         if track in self.curated.lines:
             return self.heard_gain(track) if track in self.lines else 0.0
+        if track in self.curated.shared:
+            return self.heard_gain(track) if track in self.shared else 0.0
         if track in self.curated.parents:
             return self.heard_gain(track) if OTHERS_STEM in self.stem_names else 0.0
         if track in self.parent_of:
@@ -617,7 +649,7 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
     """The gain each curated unit is heard with (its volume times its parents'), for its meter: its file sounds with
     the difference to its parent (`source_gains`), which does not say how much is heard."""
     rules = _MixRules(state, stem_names, curated)
-    return {name: rules.heard_gain(name) for name in (*rules.units, *rules.lines)}
+    return {name: rules.heard_gain(name) for name in (*rules.units, *rules.lines, *rules.shared)}
 
 
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
@@ -699,16 +731,27 @@ def playback_mix(state: MixState, stem_names: list[str] | tuple[str, ...], rende
 
 def line_fallback_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
                         curated: CuratedMix = NO_CURATION) -> dict[str, float]:
-    """Gain of the MIDI audio (`part_term`) of the sibling lines when Play along picks a line that is not clean: the
-    whole section is muted (or kept as a guide) and the other lines sound with their MIDI, with what the guide lacks
-    to reach its level. Empty in any other case."""
+    """Gain of the MIDI audio (`part_term`) of the siblings when Play along picks a track that cannot be taken out
+    alone: a line that is not clean (the whole section is muted, or kept as a guide) or a shared node such as a
+    percussion instrument (the file that holds it is muted). The siblings (the other lines of the section, the other
+    shared leaves of the same file) sound with their MIDI, with what the guide lacks to reach its level; beside a drum
+    kit its pieces keep sounding from their own files, so the siblings get their whole level. Empty in any other
+    case."""
     track = state.your_part.track
-    if not state.is_your_part_enabled or track not in curated.dirty_lines:
+    if not state.is_your_part_enabled or track is None:
         return {}
-    section = curated.lines[track]
-    factor = _part_factor(state, section, curated)
     plain = state.copy()
     plain.is_your_part_enabled = False
     rules = _MixRules(plain, stem_names, curated)
-    return {line: rules.heard_gain(line) * (1.0 - factor)
-            for line in rules.lines if curated.lines[line] == section and line != track}
+    if track in curated.dirty_lines:
+        section = curated.lines[track]
+        factor = _part_factor(state, section, curated)
+        return {line: rules.heard_gain(line) * (1.0 - factor)
+                for line in rules.lines if curated.lines[line] == section and line != track}
+    if track not in curated.shared:
+        return {}
+    owner = curated.owner(track)
+    groups = set(curated.shared.values())
+    factor = 0.0 if rules.children_of.get(owner) else _part_factor(state, owner, curated)
+    return {node: rules.heard_gain(node) * (1.0 - factor) for node in rules.shared
+            if node != track and node not in groups and curated.owner(node) == owner}

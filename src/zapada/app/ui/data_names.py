@@ -11,7 +11,18 @@ from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
-from zapada.instruments.percussion_sounds import PercussionLane
+from zapada.audio.track_tree import (
+    DRUM_KIT_NAME_KEY,
+    DRUM_PIECE_NAMES,
+    DRUMS_DOUBTFUL_NAME_KEY,
+    GROUP_KIND_NAMES,
+    PERCUSSION_NAME_KEY,
+    STEM_NAMES,
+    NameKind,
+    NodeName,
+)
+from zapada.audio.track_tree import unit_name as tree_unit_name
+from zapada.instruments.percussion_sounds import UNKNOWN_LANE_PREFIX, PercussionLane, PercussionStroke
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
 from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND
@@ -248,6 +259,21 @@ PERCUSSION_LANE_NAMES = {
 UNKNOWN_PERCUSSION_LANE = QT_TRANSLATE_NOOP("DataNames", "Percussion {number}")
 
 
+# The rows of the percussion viewer in instrument mode: a stroke of an instrument. "{name}" is the instrument's name.
+PERCUSSION_ARTICULATIONS = {
+    "bell": QT_TRANSLATE_NOOP("DataNames", "bell"),
+    "closed": QT_TRANSLATE_NOOP("DataNames", "closed"),
+    "long": QT_TRANSLATE_NOOP("DataNames", "long"),
+    "muted": QT_TRANSLATE_NOOP("DataNames", "muted"),
+    "open": QT_TRANSLATE_NOOP("DataNames", "open"),
+    "pedal": QT_TRANSLATE_NOOP("DataNames", "pedal"),
+    "short": QT_TRANSLATE_NOOP("DataNames", "short"),
+}
+STROKE_WITH_DRUM = QT_TRANSLATE_NOOP("DataNames", "{name} {number}")
+STROKE_WITH_ARTICULATION = QT_TRANSLATE_NOOP("DataNames", "{name}, {articulation}")
+STROKE_WITH_DRUM_AND_ARTICULATION = QT_TRANSLATE_NOOP("DataNames", "{name} {number}, {articulation}")
+
+
 def _translate(source: str) -> str:
     return QCoreApplication.translate(CONTEXT, source)
 
@@ -258,12 +284,34 @@ def instrument_name(instrument_id: str, stored_name: str = "") -> str:
     return _translate(source) if source else stored_name or instrument_id
 
 
-def percussion_lane_name(lane: PercussionLane) -> str:
-    """The name of a lane of the percussion viewer in the current language: "Percussion 3" for an unnamed one."""
-    if lane.is_unknown:
-        return _translate(UNKNOWN_PERCUSSION_LANE).format(number=lane.number)
-    source = PERCUSSION_LANE_NAMES.get(lane.id)
-    return _translate(source) if source else lane.name
+def percussion_lane_text(lane_id: str, stored_name: str, number: int) -> str:
+    """The name of a percussion instrument in the current language: "Percussion 3" for an unnamed one (`number`)."""
+    if lane_id.startswith(UNKNOWN_LANE_PREFIX):
+        return _translate(UNKNOWN_PERCUSSION_LANE).format(number=number)
+    source = PERCUSSION_LANE_NAMES.get(lane_id)
+    return _translate(source) if source else stored_name
+
+
+def percussion_lane_name(lane: PercussionLane | PercussionStroke) -> str:
+    """The name of a lane of the percussion viewer in the current language: "Percussion 3" for an unnamed one, and,
+    for a stroke (instrument mode), the instrument with its drum and articulation: "Congas 1, muted"."""
+    if isinstance(lane, PercussionStroke):
+        return percussion_stroke_name(lane)
+    return percussion_lane_text(lane.id, lane.name, lane.number)
+
+
+def percussion_stroke_name(stroke: PercussionStroke) -> str:
+    """The row of a stroke in the current language."""
+    name = percussion_lane_name(PercussionLane(stroke.lane_id, stroke.name, stroke.kit_lane))
+    articulation = PERCUSSION_ARTICULATIONS.get(stroke.articulation)
+    if stroke.drum and articulation:
+        return _translate(STROKE_WITH_DRUM_AND_ARTICULATION).format(
+            name=name, number=stroke.drum, articulation=_translate(articulation))
+    if stroke.drum:
+        return _translate(STROKE_WITH_DRUM).format(name=name, number=stroke.drum)
+    if articulation:
+        return _translate(STROKE_WITH_ARTICULATION).format(name=name, articulation=_translate(articulation))
+    return name
 
 
 def head_name(head: str, stored_name: str = "") -> str:
@@ -275,23 +323,30 @@ def head_name(head: str, stored_name: str = "") -> str:
 # Separated track (stems.json) -> English name, context "Tracks": the single table of the tracks' names, used by every
 # selector (mixer, Play along, Part menu, multitrack, Export audio and MIDI, job labels).
 TRACK_CONTEXT = "Tracks"
-TRACK_NAMES = {
-    "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
-    "lead_vocals": QT_TRANSLATE_NOOP("Tracks", "Lead vocals"),
-    "backing_vocals": QT_TRANSLATE_NOOP("Tracks", "Backing vocals"),
-    "drums": QT_TRANSLATE_NOOP("Tracks", "Drums"),
-    "kick": QT_TRANSLATE_NOOP("Tracks", "Kick"),
-    "snare": QT_TRANSLATE_NOOP("Tracks", "Snare"),
-    "toms": QT_TRANSLATE_NOOP("Tracks", "Toms"),
-    "hi_hat": QT_TRANSLATE_NOOP("Tracks", "Hi-hat"),
-    "ride": QT_TRANSLATE_NOOP("Tracks", "Ride cymbal"),
-    "crash": QT_TRANSLATE_NOOP("Tracks", "Crash cymbal"),
-    "bass": QT_TRANSLATE_NOOP("Tracks", "Bass"),
-    "guitar": QT_TRANSLATE_NOOP("Tracks", "Guitar"),
-    "piano": QT_TRANSLATE_NOOP("Tracks", "Piano"),
-    "other": QT_TRANSLATE_NOOP("Tracks", "Other"),
-    "percussion": QT_TRANSLATE_NOOP("Tracks", "Percussion"),
-}
+# The English names of the tracks come from the track tree (`STEM_NAMES`, `DRUM_PIECE_NAMES`, and the percussion
+# verdict's name). These markers exist only so that update-translations extracts them: test_track_names checks they
+# are exactly the tree's names.
+TRACK_NAME_STRINGS = (
+    QT_TRANSLATE_NOOP("Tracks", "Vocals"),
+    QT_TRANSLATE_NOOP("Tracks", "Lead vocals"),
+    QT_TRANSLATE_NOOP("Tracks", "Backing vocals"),
+    QT_TRANSLATE_NOOP("Tracks", "Drums"),
+    QT_TRANSLATE_NOOP("Tracks", "Kick"),
+    QT_TRANSLATE_NOOP("Tracks", "Snare"),
+    QT_TRANSLATE_NOOP("Tracks", "Toms"),
+    QT_TRANSLATE_NOOP("Tracks", "Hi-hat"),
+    QT_TRANSLATE_NOOP("Tracks", "Ride cymbal"),
+    QT_TRANSLATE_NOOP("Tracks", "Crash cymbal"),
+    QT_TRANSLATE_NOOP("Tracks", "Bass"),
+    QT_TRANSLATE_NOOP("Tracks", "Guitar"),
+    QT_TRANSLATE_NOOP("Tracks", "Piano"),
+    QT_TRANSLATE_NOOP("Tracks", "Percussion"),
+)
+TRACK_NAMES = {**STEM_NAMES, **DRUM_PIECE_NAMES, PERCUSSION_NAME_KEY: GROUP_KIND_NAMES[PERCUSSION_NAME_KEY]}
+# What the separation's `other` stem holds beyond the instruments named from it: not a track, so it only appears in
+# sentences ("Sounds inside the background mix"), and when it holds no instrument at all it is one track of this name.
+BACKGROUND_MIX_NAME = QT_TRANSLATE_NOOP("DataNames", "the background mix")
+UNIDENTIFIED_NAME = QT_TRANSLATE_NOOP("DataNames", "Unidentified instruments")
 
 
 def track_name(track: str) -> str:
@@ -300,6 +355,8 @@ def track_name(track: str) -> str:
     known name, the id with spaces and the first letter capitalized."""
     if track in TRACK_NAMES:
         return QCoreApplication.translate(TRACK_CONTEXT, TRACK_NAMES[track])
+    if track == OTHERS_STEM:
+        return _translate(BACKGROUND_MIX_NAME)
     stem, separator, head = track.partition(UNIT_SEPARATOR)
     if separator and stem == OTHERS_STEM:
         return track_name(head)
@@ -344,9 +401,9 @@ def candidate_name(stored_name: str) -> str:
 
 
 def unit_name(unit: CuratedUnit) -> str:
-    """The name of a curated track in the current language: that of its head, of the doubt or of the sheet the user
-    picked when answering the question. Whatever it does not recognize stays as it was stored."""
-    return stored_unit_name(unit.head, unit.name)
+    """The name of a curated track in the current language: that of its head, of the doubt or of the answer the person
+    gave (a catalog sheet or a name of their own), the same `track_label` gives its node (`track_tree.unit_name`)."""
+    return name_text(tree_unit_name(unit))
 
 
 def stored_unit_name(head: str, name: str) -> str:
@@ -362,6 +419,39 @@ def stored_unit_name(head: str, name: str) -> str:
     if entry is not None and name == f"{entry.name} (doubtful)":
         return _translate(DOUBTFUL_NAME).format(name=head_name(head))
     return candidate_name(name)
+
+
+def name_text(name: NodeName) -> str:
+    """A node's name (`track_tree.name_of`) in the current language: the one place that turns the tree's names into
+    text. `track_visuals.track_label` is its entry for the interface."""
+    kind = name.kind
+    if kind == NameKind.STEM or kind == NameKind.DRUM_PIECE:
+        return track_name(name.key)
+    if kind == NameKind.HEAD:
+        return stored_unit_name(name.key, name.text)
+    if kind == NameKind.CATALOG:
+        return instrument_name(name.key, name.text)
+    if kind == NameKind.ANSWER:
+        return candidate_name(name.text)
+    if kind == NameKind.LINE:
+        section = name_text(name.section) if name.section is not None else name.text
+        return f"{section} {name.number}"
+    if kind == NameKind.PERCUSSION_LANE:
+        return percussion_lane_text(name.key, name.text, name.number)
+    if kind == NameKind.GROUP_KIND:
+        return group_kind_text(name.key)
+    return _translate(UNIDENTIFIED_NAME)
+
+
+def group_kind_text(key: str) -> str:
+    """The name the drums verdict gives its node: drum kit, percussion, or the doubtful one."""
+    if key == DRUM_KIT_NAME_KEY:
+        return instrument_name("drum-kit")
+    if key == PERCUSSION_NAME_KEY:
+        return head_name("percussion")
+    if key == DRUMS_DOUBTFUL_NAME_KEY:
+        return _translate(DRUMS_DOUBT_LABEL)
+    raise ValueError(f"unknown group kind name {key!r}")
 
 
 def unit_question(unit: CuratedUnit) -> str:

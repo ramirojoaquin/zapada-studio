@@ -14,10 +14,11 @@ from pathlib import Path
 
 from zapada.audio.mix_proxy import mix_source_paths
 from zapada.audio.track_peaks import source_stamp
-from zapada.audio.track_tree import TrackNode, build_track_tree, walk
-from zapada.separation.curated_tracks import read_current_curated_tracks, split_sections
+from zapada.audio.track_tree import TrackNode, read_work_tracks, shown_sections, walk
+from zapada.separation.curated_tracks import read_current_curated_tracks
+from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stems import read_manifest_or_none
-from zapada.transcription.section_split import line_files, section_lines_of
+from zapada.transcription.section_split import line_files
 from zapada.transcription.track_notes import UNIT_SEPARATOR, read_tracks_manifest
 from zapada.works.work import WorkPaths
 
@@ -46,9 +47,10 @@ def track_audio_files(paths: WorkPaths) -> dict[str, Path]:
     manifest = read_manifest_or_none(paths.stems_manifest_file)
     if manifest is None:
         return {}
-    curated = read_current_curated_tracks(paths.curation_file)
+    curated = read_current_curated_tracks(paths.curation_file, read_grouping_settings())
     sources = mix_source_paths(paths, manifest, curated,
-                               line_files(read_tracks_manifest(paths), split_sections(curated)))
+                               line_files(tracks_manifest := read_tracks_manifest(paths),
+                                          shown_sections(curated, tracks_manifest)))
     return {track: Path(file) for track, file in sources.items()}
 
 
@@ -58,10 +60,7 @@ def spectrogram_tracks(paths: WorkPaths) -> tuple[TrackNode, ...]:
     files = track_audio_files(paths)
     if not files:
         return ()
-    manifest = read_manifest_or_none(paths.stems_manifest_file)
-    curated = read_current_curated_tracks(paths.curation_file)
-    lines, _dirty = section_lines_of(read_tracks_manifest(paths), split_sections(curated))
-    tree = build_track_tree(manifest, curated=curated, lines=lines)
+    tree = read_work_tracks(paths.root).tree
     return tuple(node for node in walk(tree) if node.id in files)
 
 

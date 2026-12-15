@@ -48,7 +48,7 @@ from zapada.transcription.track_notes import (
     track_notes_file,
     transcription_engine,
 )
-from zapada.transcription.track_transcription import NoteEngine, build_plan, find_instrument, transcribe_track
+from zapada.transcription.track_transcription import NoteEngine, build_plan, transcribe_track, transcription_profile
 from zapada.works.parts import MIX_PART, Part, available_parts, mix_stem_of, sounding_parts
 from zapada.works.pipeline import pending_separation_stages
 from zapada.works.stages import (
@@ -127,7 +127,7 @@ def part_engine(part: Part) -> str | None:
     if part.track == PIANO_STEM:
         return TRANSKUN
     try:
-        return transcription_engine(find_instrument(part.instrument))
+        return transcription_engine(transcription_profile(part.instrument))
     except CodedError as error:
         logger.warning("The part %s is not transcribed: %s", part.track, error)
         return None
@@ -343,7 +343,7 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
     pending = []
     for job in jobs:
         unit = job.part.unit
-        reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument],
+        reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument or ""],
                          engine=job.engine, unit={"head": unit.head, "name": unit.name} if unit is not None else None)
         if not is_redo and job_notes_file(paths, job).is_file() and not is_part_outdated(paths, manifest, job):
             for step, _ in job_steps(job):

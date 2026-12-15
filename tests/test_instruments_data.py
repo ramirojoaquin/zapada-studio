@@ -9,7 +9,7 @@ from zapada.instruments.catalog import DATA_DIRECTORY, load_catalog
 from zapada.instruments.model import FAMILIES, TRANSPOSITION_VALUES, InstrumentDataError
 from zapada.instruments.notes import parse_note
 from zapada.transcription.track_transcription import filter_range
-from zapada.works.multitrack import DRAWING_GUITAR, DRAWING_MELODIC, instrument_drawing
+from zapada.works.multitrack import DRAWING_MELODIC, instrument_drawing
 
 CATALOG = load_catalog()
 
@@ -130,7 +130,7 @@ def test_the_double_horn_has_its_trigger_in_the_profile():
 
 
 @pytest.mark.parametrize(("instrument_id", "lowest", "standard_lowest", "drawing"), [
-    ("guitar", "D2", "E2", DRAWING_GUITAR), ("guitar-12-string", "D2", "E2", DRAWING_GUITAR),
+    ("guitar", "D2", "E2", DRAWING_MELODIC), ("guitar-12-string", "D2", "E2", DRAWING_MELODIC),
     ("guitar-7-string", "A1", "B1", DRAWING_MELODIC), ("bass-4-string", "D1", "E1", DRAWING_MELODIC),
     ("fretless-bass", "D1", "E1", DRAWING_MELODIC), ("bass-5-string", "A0", "B0", DRAWING_MELODIC),
     ("bass-6-string", "A0", "B0", DRAWING_MELODIC),
@@ -139,7 +139,7 @@ def test_the_low_strings_allow_a_tone_down_without_changing_the_standard_tuning(
         instrument_id, lowest, standard_lowest, drawing):
     """A guitar in Drop D or a bass with the low D plays a tone below its standard lowest string: the range
     allows it (the transcription does not discard those notes), the first tuning (the one the viewers show) is still
-    the standard one and the guitar lane is still drawn as a guitar."""
+    the standard one and the guitar lane is a roll like any melodic one."""
     instrument = CATALOG.get(instrument_id)
     assert instrument.range_low == parse_note(lowest)
     assert instrument.tunings[0].name == "Standard" and min(instrument.strings) == parse_note(standard_lowest)

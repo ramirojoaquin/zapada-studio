@@ -40,13 +40,13 @@ def test_track_name_uses_the_catalog_name_and_never_the_raw_id():
 
 
 def test_every_separated_track_name_is_translated():
-    """The stems (Vocals, Lead vocal, Backing vocals, Other, the drum pieces) and the curated units of Other go through
-    the single table of track names: none falls back to its raw id."""
+    """The stems (Vocals, Lead vocal, Backing vocals, the background mix, the drum pieces) and the curated units go
+    through the single table of track names: none falls back to its raw id."""
     install_language("es")
     try:
         names = {track: track_name(track) for track in (
             "vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "hi_hat", "other", "bass")}
-        assert names["vocals"] == "Voces" and names["other"] == "Otros"
+        assert names["vocals"] == "Voces" and names["other"] == "el fondo de la mezcla"
         assert all(name != track.replace("_", " ").capitalize() for track, name in names.items()), names
         assert track_name("other/saxophone") == track_name("saxophone")
     finally:

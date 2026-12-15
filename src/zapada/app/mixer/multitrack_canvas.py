@@ -184,8 +184,14 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
     def row_height(self) -> int:
         return STRIP_LANE_HEIGHT if self.is_strip else self.lane_height
 
+    def height_of(self, position: int) -> int:
+        """Height of a lane: the shared one, or what its drawing needs when that is taller (the strip has no such)."""
+        if self.is_strip:
+            return STRIP_LANE_HEIGHT
+        return max(self.lane_height, self.lanes[position].minimum_height())
+
     def lanes_height(self) -> int:
-        return len(self.lanes) * self.row_height()
+        return sum(self.height_of(position) for position in range(len(self.lanes)))
 
     def max_scroll(self) -> float:
         return float(max(0, self.lanes_height() - (self.height() - self.ruler_height())))
@@ -198,14 +204,18 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
             self.update()
 
     def lane_top(self, position: int) -> float:
-        return self.ruler_height() + position * self.row_height() - self.scroll_y
+        return self.ruler_height() + sum(self.height_of(before) for before in range(position)) - self.scroll_y
 
     def lane_at(self, y: float) -> int:
         """Position of the lane under `y`, or -1 on the ruler or below the last one."""
         if y < self.ruler_height():
             return -1
-        position = int((y - self.ruler_height() + self.scroll_y) // self.row_height())
-        return position if 0 <= position < len(self.lanes) else -1
+        offset = y - self.ruler_height() + self.scroll_y
+        for position in range(len(self.lanes)):
+            offset -= self.height_of(position)
+            if offset < 0:
+                return position
+        return -1
 
     def x_of(self, time: float) -> float:
         return self.time_view.x_of(time, self.width())
@@ -243,11 +253,12 @@ class MultitrackCanvas(LanePaintingMixin, RhiCanvas):
         self._texts = []
         self._buttons = []
         lanes_batch = QuadBatch()
+        top = self.lane_top(0)
         for position, lane in enumerate(self.lanes):
-            top = self.lane_top(position)
-            if top + self.row_height() <= self.ruler_height() or top >= height:
-                continue
-            self._add_lane(lanes_batch, lane, position, QRectF(0.0, top, width, self.row_height() - 1), now)
+            lane_height = self.height_of(position)
+            if top + lane_height > self.ruler_height() and top < height:
+                self._add_lane(lanes_batch, lane, position, QRectF(0.0, top, width, lane_height - 1), now)
+            top += lane_height
         lane_texts = self._texts
         self._texts = []
         overlay = QuadBatch()

@@ -56,7 +56,7 @@ def test_sections_are_voices_and_winds_never_drums_or_lines():
     catalog = load_catalog()
     assert is_section_instrument(catalog.get("trumpet-bb"), SECTION)
     assert is_section_instrument(catalog.get("choir"), "backing_vocals")
-    assert not is_section_instrument(catalog.get("trumpet-bb"), "other/wind", has_children=True)
+    assert not is_section_instrument(catalog.get("trumpet-bb"), "other/woodwind", has_children=True)
     assert not is_section_instrument(catalog.get("trumpet-bb"), "other/trumpet~1")
     assert not is_curated_unit("other/trumpet~1") and is_line_track("other/trumpet~1")
 

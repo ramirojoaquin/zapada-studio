@@ -164,8 +164,7 @@ def drop_extra_source_units(result: dict, extra_stems: list[str]) -> None:
     """The extra sources (development only) are a reference: they cover heads, receive folds and their discards are
     measured the same way, but they do not show up as tracks of their own."""
     extra_prefixes = tuple(f"{stem}/" for stem in extra_stems)
-    result["units"] = [unit for unit in result["units"]
-                       if not str((unit.get("track") or unit).get("key", "")).startswith(extra_prefixes)]
+    result["units"] = [unit for unit in result["units"] if not str(unit["key"]).startswith(extra_prefixes)]
 
 
 # ---------------------------------------------------------------- the whole curation
@@ -205,8 +204,10 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
         {"key": head.key, "head": head.head, "stem": head.stem, "kind": "empty", "level_db": head.level_db,
          "reason": curation.empty_reason(head, th)}
         for head in heads.values() if head.band is None and head.key not in discarded_keys]
+    questions = [{name: value for name, value in node.items() if name != "children"}
+                 for node in curation.iterate_tracks(result["units"]) if node["doubtful"]]
     payload.update(units=result["units"], discarded=discarded, folds=sum_folds(manifest, stems_dir, result["folds"]),
-                   questions=[track for track in curation.iterate_tracks(result["units"]) if track["doubtful"]])
+                   questions=questions)
     return payload
 
 
@@ -289,6 +290,64 @@ def write_stem_curation(stems_dir: Path, manifest: StemsManifest, mix_part: dict
                                    stem_features, read_head_features(stems_dir, payload))
         write_json_atomically(path, updated, default=float)
     return updated
+
+
+# ---------------------------------------------------------------- a curation of an older format
+
+# The previous format, whose measures (`measured`, the envelopes) are those of the current one: older ones lack them
+# and their steps run again.
+UPGRADABLE_CURATION_VERSION = 4
+
+def is_stem_part_current(stems_dir: Path, payload: dict, manifest: StemsManifest) -> bool:
+    """The SW part of curation.json was measured on the current SW tracks: `features.npz` exists and is not older than
+    any of them (curate-stems' own done rule)."""
+    marker = stem_features_file(stems_dir)
+    if not payload.get("mix") or not marker.is_file():
+        return False
+    measured = marker.stat().st_mtime
+    entries = [manifest.entry(name) for name in STEMS_FROM_MIX]
+    return all((stems_dir / entry.file).stat().st_mtime <= measured for entry in entries
+               if entry is not None and (stems_dir / entry.file).is_file())
+
+
+def upgrade_outdated_curation(stems_dir: Path) -> bool:
+    """A curation.json of an older format whose measures are still current is written again in the current format
+    from them (`recurate_payload` at its sensitivity, CPU, seconds, no audio or model) instead of running its steps
+    again: the Mega part survives only if it was measured on the current `other` (`is_mega_current`). Returns whether
+    it wrote the file; False if it is missing, already current, or its SW measures are stale (curate-stems has to
+    run) or of a version older than UPGRADABLE_CURATION_VERSION. The user's decisions are kept: their keys are the
+    same heads and tracks."""
+    path = stems_dir / curation.CURATION_FILE_NAME
+    if not path.is_file():
+        return False
+    with file_lock(path):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise CodedError("curation-unreadable", str(error), path=str(path)) from error
+        if not isinstance(payload, dict) or payload.get("version") != UPGRADABLE_CURATION_VERSION:
+            return False
+        manifest = read_manifest(stems_dir / "stems.json")
+        if not is_stem_part_current(stems_dir, payload, manifest):
+            return False
+        if not is_mega_current(stems_dir, payload, manifest):
+            payload = {name: value for name, value in payload.items() if name not in MEGA_FIELDS}
+        LOGGER.info("Writing %s in format %s from its measures (it was %s)", path, CURATION_VERSION,
+                    payload.get("version"))
+        updated = recurate_payload(payload, stems_dir, manifest, payload.get("sensitivity", DEFAULT_SENSITIVITY),
+                                   read_stem_features(stems_dir, payload), read_head_features(stems_dir, payload))
+        write_json_atomically(path, updated, default=float)
+    return True
+
+
+def has_current_mega_part(stems_dir: Path) -> bool:
+    """curation.json is of the current format and its Mega part was measured on the current `other`: separate-others
+    only needs to curate again, not to separate."""
+    path = stems_dir / curation.CURATION_FILE_NAME
+    if not path.is_file():
+        return False
+    payload = read_curation_payload(path)
+    return is_mega_current(stems_dir, payload, read_manifest(stems_dir / "stems.json"))
 
 
 def read_curation_payload(path: Path) -> dict:

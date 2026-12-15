@@ -111,7 +111,8 @@ def test_a_discarded_sw_track_is_recovered_from_the_tracks_panel(qtbot, window, 
     open_band_work(qtbot, window, root)
     open_tracks_panel(window)
     section = panel(window).curation_section
-    assert "piano" not in rows(window) and {"vocals", "drums", "bass", "guitar", "other"} <= set(rows(window))
+    assert "piano" not in rows(window) and {"vocals", "drums", "bass", "guitar", "other/woodwind"} <= set(rows(window))
+    assert "other" not in rows(window)
     click(section.discarded_toggle)
     row = section.discarded_rows["mix/piano"]
     assert row.name_label.text() == "Piano" and row.recover_button.toolTip() == "Bring it back as a track of the mixer"
@@ -160,14 +161,15 @@ def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, dou
     assert set(card.buttons) == {"Drum kit", "Percussion"}
     assert (card.buttons["Drum kit"].text(), card.buttons["Percussion"].text()) == ("Drum kit", "Percussion")
     # While nobody answers, the closest match applies (here, by a small margin, percussion): a single row, without
-    # pieces.
-    assert rows(window)["drums"].name_label.text() == "Percussion" and rows(window)["drums"].expand_button is None
+    # pieces, named by the doubtful verdict.
+    assert rows(window)["drums"].name_label.text() == "Drum kit or percussion (doubtful)"
+    assert rows(window)["drums"].expand_button is None
     click(card.buttons["Drum kit"])
     qtbot.waitUntil(lambda: "mix/drums" not in section.cards, timeout=5000)
     assert [(item["key"], item["action"], item["choice"]) for item in read_decisions(root)] == [
         ("mix/drums", "answer", "Drum kit")]
     drums = rows(window)["drums"]
-    assert drums.name_label.text() == "Drums" and drums.expand_button is not None
+    assert drums.name_label.text() == "Drum kit" and drums.expand_button is not None
 
 
 @pytest.fixture

@@ -88,7 +88,8 @@ def test_the_mixer_opens_by_button_palette_and_shortcut_and_has_a_strip_per_lane
     # A family lane (Vocals split into its children) has no strip: the dock keeps one strip per child.
     assert lanes.mixer_chip.isChecked()
     assert list(dock(window).strips) == [lane.track for lane in lanes.canvas.lanes if not lane.is_family]
-    assert [lane.track for lane in lanes.canvas.lanes if lane.is_family] == ["vocals"]
+    assert [lane.track for lane in lanes.canvas.lanes if lane.is_family] == [
+        "vocals", "kick", "snare", "toms", "hi_hat", "ride", "crash"]
     click(lanes.mixer_chip)
     assert not dock(window).isVisible()
     run_from_palette(window, "mixer", "Show or hide the mixer")

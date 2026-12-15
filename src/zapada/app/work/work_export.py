@@ -18,7 +18,7 @@ from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.viewer_menus import part_name
+from zapada.app.ui.track_visuals import track_label
 from zapada.works import library
 from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.audio_export import exportable_tracks
@@ -240,5 +240,5 @@ def midi_part_name_arguments(work_root: Path) -> list[str]:
     tracks are named like in the app."""
     arguments = []
     for part in available_parts(work_root):
-        arguments += ["--part-name", f"{part.track}={part_name(part)}"]
+        arguments += ["--part-name", f"{part.track}={track_label(part)}"]
     return arguments

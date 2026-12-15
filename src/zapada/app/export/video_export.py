@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 from zapada.app.ui import color_palettes
-from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason
+from zapada.app.viewers.viewer_catalog import user_track, viewer_block_reason, viewer_instrument
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS
 from zapada.audio.equalizer import EqChain
 from zapada.audio.mix_pipeline import MixPipeline, mix_speed
@@ -500,7 +500,7 @@ def resolve_slots(request: ExportRequest, parts: list[Part], view_slots: list[tu
         part = tracks.get(track)
         if part is None:
             raise CodedError("export-part-missing", part=track)
-        if viewer_block_reason(viewer, part.instrument):
+        if viewer_block_reason(viewer, viewer_instrument(part)):
             raise CodedError("export-viewer-unsuitable", viewer=viewer, part=track)
         slots.append(ExportSlot(viewer, track))
     return tuple(slots)
@@ -517,7 +517,7 @@ def build_plan(request: ExportRequest) -> ExportPlan:
     start_seconds = audio.start_frame / audio.sample_rate
     duration = (audio.end_frame - audio.start_frame) / audio.sample_rate / speed
     width, height = ORIENTATIONS[request.orientation]
-    parts = available_parts(paths.root)
+    parts = available_parts(paths.root, with_groups=True)
     play_along_track = request.play_along_track or load_mix_state(paths).your_part.track
     slots = resolve_slots(request, parts, [(slot.viewer, slot.part) for slot in view.stage_slots], play_along_track)
     layout = request.layout

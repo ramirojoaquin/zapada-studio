@@ -164,9 +164,9 @@ class LaneHeader(QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, theme.SPACE_2, 0)
         layout.setSpacing(theme.SPACE_2)
-        # A family lane carries its caret; its children go indented under it, like the mixer's rows.
+        # A group lane carries its caret; its children go indented under it, like the mixer's rows.
         self.caret: ExpandCaret | None = None
-        if lane.is_family:
+        if lane.is_group:
             self.caret = ExpandCaret(lambda: translate("Multitrack", "Show or hide its parts"), True)
             self.caret.toggled.connect(lambda is_open: self.family_toggled.emit(self.track, is_open))
         if lane.families:
@@ -317,6 +317,20 @@ class _HeaderColumn(QWidget):
 DEFAULT_CHORD_OPTIONS = (DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE, False)
 
 
+class WholeTextLabel(QLabel):
+    """A hint that takes the free width of a bar: it shows its whole text or nothing, never a clipped or elided one (its
+    text stays reachable as the tooltip of the bar's title)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumWidth(0)
+
+    def paintEvent(self, event) -> None:
+        if self.fontMetrics().horizontalAdvance(self.text()) <= self.width():
+            super().paintEvent(event)
+
+
 class MultitrackBar(CompactBar):
     """Top bar of the multitrack: when it does not fit, first the lane height control goes away and then the track
     count, so the bar never widens the window. The lanes keep the height they had."""
@@ -430,10 +444,14 @@ class MultitrackView(QWidget):
         self.title_label = QLabel()
         self.title_label.setObjectName("TrackName")
         self.count_label = make_caption("")
-        self.hint_label = ElidedLabel()
+        self.hint_label = WholeTextLabel()
         self.hint_label.setObjectName("Muted")
-        bind_text(self.hint_label, lambda: translate(
-            "Multitrack", 'Double-click a lane or "Open" to see it in its viewer'))
+
+        def hint() -> str:
+            return translate("Multitrack", 'Double-click a lane or "Open" to see it in its viewer')
+
+        bind_text(self.hint_label, hint)
+        bind_tooltip(self.title_label, hint)
         self.height_caption = make_caption(lambda: translate("Multitrack", "Lane height"))
         self.height_slider = QSlider(Qt.Orientation.Horizontal)
         self.height_slider.setRange(MIN_LANE_HEIGHT, MAX_LANE_HEIGHT)
@@ -618,7 +636,7 @@ class MultitrackView(QWidget):
         """With the same lanes (each `refresh_work`) the headers are reused and the chosen height is kept; with another
         set they are rebuilt and, if the height was still shared automatically, it is shared again."""
         self.all_lanes = list(lanes)
-        self.closed_families &= {lane.track for lane in lanes if lane.is_family}
+        self.closed_families &= {lane.track for lane in lanes if lane.is_group}
         self.canvas.lanes = self._open_lanes()
         self._refresh_corner()
         if [lane.track for lane in lanes] == list(self.headers):
@@ -654,7 +672,7 @@ class MultitrackView(QWidget):
         return [lane for lane in self.all_lanes if not self.closed_families.intersection(lane.families)]
 
     def set_family_open(self, track: str, is_open: bool) -> None:
-        """Opens or closes a family lane: closed, its children's lanes leave the canvas and their headers hide."""
+        """Opens or closes a group lane: closed, its children's lanes leave the canvas and their headers hide."""
         if is_open:
             self.closed_families.discard(track)
         else:
@@ -668,7 +686,7 @@ class MultitrackView(QWidget):
         self.updateGeometry()
 
     def _open_lane(self, track: str) -> None:
-        """A double click on a lane opens its part; a family lane has no part of its own."""
+        """A double click on a lane opens its part; a lane without a part of its own (a family) opens nothing."""
         lane = next((lane for lane in self.all_lanes if lane.track == track), None)
         if lane is not None and not lane.is_family:
             self.open_requested.emit(track)
@@ -768,7 +786,7 @@ class MultitrackView(QWidget):
         self.canvas.clear_render_error()
         for header in self.headers.values():
             header.refresh_texts()
-        self.canvas.update()
+        self._relayout()
 
     # Vista -----------------------------------------------------------------------------------------------------
 
@@ -846,9 +864,8 @@ class MultitrackView(QWidget):
     def _relayout(self) -> None:
         if self._is_height_fitted and not self.canvas.is_strip:
             self._fit_lane_height()
-        height = self.canvas.row_height()
-        for header in self.headers.values():
-            header.set_layout_mode(height, self.canvas.is_strip)
+        for position, lane in enumerate(self.canvas.lanes):
+            self.headers[lane.track].set_layout_mode(self.canvas.height_of(position), self.canvas.is_strip)
         self.canvas.set_scroll(self.canvas.scroll_y)
         self._on_view_changed()
         self.canvas.update()
@@ -869,15 +886,16 @@ class MultitrackView(QWidget):
         self.scroll_bar.setVisible(maximum > 0)
 
     def place_headers(self) -> None:
-        height = self.canvas.row_height()
         shown = {lane.track for lane in self.canvas.lanes}
         for track, header in self.headers.items():
             header.setVisible(track in shown)
+        top = -self.canvas.scroll_y
         for position, lane in enumerate(self.canvas.lanes):
+            height = self.canvas.height_of(position)
             header = self.headers.get(lane.track)
             if header is not None:
-                header.setGeometry(0, int(position * height - self.canvas.scroll_y), self.header_column.width(),
-                                   height)
+                header.setGeometry(0, int(top), self.header_column.width(), height)
+            top += height
         self._refresh_highlights()
 
     def _refresh_labels(self) -> None:

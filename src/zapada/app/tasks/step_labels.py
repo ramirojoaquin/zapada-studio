@@ -7,14 +7,14 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app import i18n
-from zapada.app.ui.data_names import head_name, instrument_name, stored_unit_name, track_name
+from zapada.app.ui.data_names import head_name, instrument_name, name_text, track_name
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
+from zapada.audio.track_tree import NameKind, NodeName
 from zapada.runtime import addons, first_start_downloads, model_downloads
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
 from zapada.works import pipeline
-from zapada.works.parts import FALLBACK_INSTRUMENT
 from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
 
 STAGE_LABELS = {
@@ -56,7 +56,8 @@ STEP_IMPROVEMENTS = {
     "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
     "separate-drums": QT_TRANSLATE_NOOP("StepImprovements", "Splits the drum kit into its 6 pieces."),
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
-                                         "Separates the other instruments into their own tracks."),
+                                         "Groups of instruments are built as a tree and split by themselves, and our "
+                                         "own classifier suggests what instrument each separated track is."),
     "analyze-tracks": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram of each separated track."),
     "analyze": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram with the current resolution."),
     "beats": QT_TRANSLATE_NOOP("StepImprovements", "Detects the beats and downbeats of the song."),
@@ -148,7 +149,7 @@ STEP_LABELS = {
     "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
     "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
     "download-model": QT_TRANSLATE_NOOP("Steps", "Download the model (first time only)"),
-    "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments in \"other\""),
+    "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments of the background mix"),
     "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
     "measure-stems": QT_TRANSLATE_NOOP("Steps", "Measure each track against the mix"),
     "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from percussion, and its style"),
@@ -283,7 +284,8 @@ def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
     if stage == TRACK_TRANSCRIPTION_STAGE:
         track = track_argument(arguments)
         if track:
-            return QCoreApplication.translate("ActiveJobs", "Transcribing {part}").format(part=part_label(track, {}))
+            return QCoreApplication.translate("ActiveJobs", "Transcribing {part}").format(
+                part=job_track_label(track, {}))
     if stage in ACTIVE_STAGE_LABELS:
         return QCoreApplication.translate("ActiveJobs", ACTIVE_STAGE_LABELS[stage])
     return fallback
@@ -293,23 +295,23 @@ def group_label(group: str, subject: dict | None = None) -> str:
     """Row of a group of steps; a step without a group (it is its own group) carries its step label, and the group of a
     part of transcribe-tracks, the name of the part (with `subject`, the event that says which instrument it reads)."""
     if group.startswith(GROUP_PREFIX):
-        return part_label(group.removeprefix(GROUP_PREFIX), subject or {})
+        return job_track_label(group.removeprefix(GROUP_PREFIX), subject or {})
     if group in STEP_GROUP_LABELS:
         return QCoreApplication.translate("Groups", STEP_GROUP_LABELS[group])
     return stage_label(group) if group in WHOLE_STAGE_GROUPS else step_label(group)
 
 
-def part_label(key: str, subject: dict) -> str:
+def job_track_label(key: str, subject: dict) -> str:
     """A track of stems.json by its name ("Bass"); a curated unit ("other/saxophone"), by the instrument it reads
-    according to its subject, or by its head if that has not arrived yet."""
+    according to its subject, or by its head if that has not arrived yet. The name is the tree's (`name_text`)."""
     if not is_curated_unit(key):
-        return track_name(key)
+        return name_text(NodeName(NameKind.STEM, key, key))
     items = subject.get("items") or []
-    if subject.get("kind") == "instrument" and items and items[0] != FALLBACK_INSTRUMENT:
-        return instrument_name(items[0])
+    if subject.get("kind") == "instrument" and items and items[0]:
+        return name_text(NodeName(NameKind.CATALOG, items[0], items[0]))
     unit = subject.get("unit")
     if unit:
-        return stored_unit_name(unit["head"], unit["name"])
+        return name_text(NodeName(NameKind.HEAD, unit["head"], unit["name"]))
     return head_name(key.rsplit(UNIT_SEPARATOR, 1)[1])
 
 
@@ -327,8 +329,8 @@ def format_subject(subject: dict) -> str:
             names=names, pass_number=subject["pass"], passes=subject["passes"])
     if kind == "instrument" and items:
         engine = engine_name(subject.get("engine", ""))
-        # The roll is how a track with no instrument yet is shown, not an instrument: it names nothing.
-        instrument = instrument_name(items[0]) if items[0] != FALLBACK_INSTRUMENT else ""
+        # A track whose instrument is unknown carries none: it names nothing.
+        instrument = instrument_name(items[0]) if items[0] else ""
         return "  ·  ".join(part for part in (instrument, engine) if part)
     if kind == "downloads":
         return format_downloads(items)

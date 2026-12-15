@@ -10,16 +10,19 @@ notes are stored at their real pitch and the clef carries the octave (8vb); othe
 the part is written in its own key, with `<transpose>` in the MusicXML and the key signature shifted."""
 from __future__ import annotations
 
-import sys
+import logging
 from dataclasses import dataclass, replace
 from statistics import median
 
+from zapada.audio.track_tree import name_of
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.transcription.track_notes import DRUM_KIT, transcription_family
 from zapada.works.parts import MIX_PART, REASON_SILENT, available_parts
 from zapada.works.pipeline import default_score_source
 from zapada.works.work import WorkPaths
+
+LOGGER = logging.getLogger(__name__)
 
 SCORE_FAMILY_ORDER = ("woodwind", "brass", "percussion", "voice", "keyboard", "plucked", "bass", "bowed", "generic")
 FAMILY_GROUP = {"harmonica": "woodwind", "fretted": "plucked"}
@@ -33,7 +36,7 @@ ALTO_INSTRUMENTS = frozenset({"viola"})
 OCTAVE = 12
 LYRICS_TRACKS = ("lead_vocals", "vocals")
 PIANO_TRACK = "piano"
-FALLBACK_INSTRUMENT = "roll"
+GENERIC_FAMILY = "generic"
 
 
 @dataclass(frozen=True)
@@ -140,20 +143,29 @@ def number_repeated_names(parts: list[ScorePart]) -> list[ScorePart]:
     return result
 
 
-def known_instrument(instrument_id: str) -> Instrument:
-    """An instrument's sheet; if it no longer exists in the catalog, the generic one (with a warning)."""
-    catalog = load_catalog()
+def known_instrument(instrument_id: str | None) -> Instrument | None:
+    """An instrument's sheet; None if it is unknown or no longer exists in the catalog (logged)."""
+    if instrument_id is None:
+        return None
     try:
-        return catalog.get(instrument_id)
+        return load_catalog().get(instrument_id)
     except InstrumentNotFoundError:
-        print(f"Warning: no instrument entry {instrument_id!r}; the part is written as {FALLBACK_INSTRUMENT}",
-              file=sys.stderr)
-        return catalog.get(FALLBACK_INSTRUMENT)
+        LOGGER.warning("No instrument entry %r: the part is written with no instrument", instrument_id)
+        return None
+
+
+def unknown_instrument_part(track: str, source: str, name: str, pitches: list[int] | None = None) -> ScorePart:
+    """The part of a track whose instrument is unknown: one staff, no transposition, the clef by its notes."""
+    middle = median(pitches) if pitches else None
+    sign = "G" if middle is None or middle >= CLEF_SPLIT_PITCH else "F"
+    return ScorePart(track=track, source=source, name=name, instrument="", family=GENERIC_FAMILY, staff=STAFF_SINGLE,
+                     clef=ClefSpec(sign, 2 if sign == "G" else 4))
 
 
 def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
-    """The parts of a work's score, in score order. A track is included if it has notes and is not muted. Without
-    transcribed tracks (a solo piano, a MIDI) a single part remains, the piano, with the notes of the main source."""
+    """The parts of a work's score, in score order, each named as the track tree names it. A track is included if it
+    has notes and is not muted. Without transcribed tracks (a solo piano, a MIDI) a single part remains, the piano,
+    with the notes of the main source."""
     catalog = load_catalog()
     candidates = [part for part in available_parts(paths.root)
                   if part.track != MIX_PART and part.has_notes and part.reason != REASON_SILENT and not part.line]
@@ -164,7 +176,12 @@ def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
     ranked = []
     for part in candidates:
         instrument = known_instrument(part.instrument)
-        score_part = build_score_part(part.track, part.notes_source, part.name or instrument.name, instrument,
+        name = name_of(part.node).english if part.node is not None else part.name or part.track
+        if instrument is None:
+            ranked.append(((len(SCORE_FAMILY_ORDER), False, 0, part.track),
+                           unknown_instrument_part(part.track, part.notes_source, name)))
+            continue
+        score_part = build_score_part(part.track, part.notes_source, name, instrument,
                                       has_lyrics=part.track == lyric_track)
         ranked.append((order_key(instrument, part.track), score_part))
     return number_repeated_names([part for _, part in sorted(ranked, key=lambda pair: pair[0])])

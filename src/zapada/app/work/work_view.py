@@ -33,6 +33,7 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.ui.resize_handle import ThemedSplitter
+from zapada.app.ui.track_visuals import track_label
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.app.viewers.note_choice_options import NoteChoiceController
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
@@ -46,7 +47,6 @@ from zapada.app.viewers.viewer_catalog import (
     TABLATURE_VIEWER,
     find_instrument,
 )
-from zapada.app.viewers.viewer_menus import part_name
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS, OPTION_INSTRUMENT
 from zapada.app.work.annotations_panel import AnnotationsPanel
 from zapada.app.work.export_panel import ExportPanel
@@ -74,7 +74,7 @@ from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
 from zapada.works import library
 from zapada.works.media import MediaKind, work_kind
-from zapada.works.parts import MIX_PART
+from zapada.works.parts import MIX_PART, leaves_to_transcribe
 from zapada.works.stages import FETCH_STAGE
 from zapada.works.view_state import (
     DEFAULT_PARTS_VISIBLE,
@@ -568,7 +568,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             return
         if self.stage.slots[0].viewer == PIANO_VIEWER and not self.stage.visible_parts["roll"]:
             self.toggle_part("roll")
-        self.message_posted.emit(self.tr("Notes of {track} on the stage").format(track=part_name(part)))
+        self.message_posted.emit(self.tr("Notes of {track} on the stage").format(track=track_label(part)))
 
     def escape(self) -> None:
         """Esc clears the note selection; without a selection it goes back to every part from an open part and,
@@ -770,6 +770,16 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._apply_work_layout()
         if not self.mix.player.is_recurating():
             self.request_track_spectrograms()
+
+    def apply_grouping(self) -> None:
+        """The grouping settings changed (Settings): the open work's tree of tracks is derived again from the same
+        files, without separating, and the instruments that became leaves are queued for transcription, as a manual
+        Split does."""
+        if self.paths is None or not self.mix.is_available():
+            return
+        self.mix.player.reload_curation()
+        for track in leaves_to_transcribe(self.paths.root):
+            self.stage_slots.transcribe(track)
 
     def refresh_palette(self) -> None:
         """The data palette changed (Settings or the command palette): the viewers, the statistics bar and the mixer

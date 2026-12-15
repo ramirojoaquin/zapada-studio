@@ -47,6 +47,7 @@ from percussion_sources import (
     groove_recordings,
     load_bank,
 )
+from sound_network_training import build_network, fold, loader, predict, thresholds_for
 
 from zapada.transcription import percussion_hits
 
@@ -77,36 +78,6 @@ def fixed_examples(library: Library, count: int, seed: int, workers: int):
             np.concatenate([row[2] for row in rows]))
 
 
-def build_network(class_count: int):
-    import torch
-    from torch import nn
-
-    class Network(nn.Module):
-        def __init__(self):
-            super().__init__()
-            layers, previous = [], 2
-            for index, channels in enumerate(CHANNELS):
-                layers += [nn.Conv2d(previous, channels, 3, padding=1, bias=False), nn.BatchNorm2d(channels),
-                           nn.ReLU()]
-                if index < len(CHANNELS) - 1:
-                    layers.append(nn.MaxPool2d(2))
-                previous = channels
-            self.features = nn.Sequential(*layers)
-            bands = percussion_hits.MEL_BANDS // 2 ** (len(CHANNELS) - 1)
-            self.hidden = nn.Linear(previous * bands, HIDDEN)
-            self.dropout = nn.Dropout(0.3)
-            self.output = nn.Linear(HIDDEN, class_count + 1)
-
-        def embed(self, patches):
-            features = self.features(patches).amax(dim=3)  # max over time, the bands stay
-            return torch.relu(self.hidden(features.flatten(1)))
-
-        def forward(self, patches):
-            return self.output(self.dropout(self.embed(patches)))
-
-    return Network()
-
-
 def stream(library: Library):
     """An endless shuffled stream of (patch, targets, present) for a DataLoader worker."""
     import torch
@@ -124,34 +95,6 @@ def stream(library: Library):
             buffer = [buffer[index] for index in order[len(buffer) // 2:]]
 
 
-def thresholds_for(probabilities: np.ndarray, targets: np.ndarray) -> np.ndarray:
-    """Per class, the lowest threshold whose precision reaches TARGET_PRECISION (2.0, never, if none does)."""
-    thresholds = np.full(probabilities.shape[1], 2.0, dtype=np.float32)
-    for index in range(probabilities.shape[1]):
-        scores, truth = probabilities[:, index], targets[:, index].astype(bool)
-        if truth.sum() < 20:
-            continue
-        order = np.argsort(-scores)
-        hits = np.cumsum(truth[order])
-        precision = hits / np.arange(1, len(order) + 1)
-        reaching = np.flatnonzero((precision >= TARGET_PRECISION) & (scores[order] >= 0.3))
-        if reaching.size:
-            thresholds[index] = float(scores[order][reaching[-1]])
-    return thresholds
-
-
-def predict(network, patches: np.ndarray, device) -> np.ndarray:
-    import torch
-
-    outputs = []
-    network.eval()
-    with torch.no_grad():
-        for start in range(0, len(patches), 1024):
-            batch = torch.from_numpy(patches[start:start + 1024].astype(np.float32)).to(device)
-            outputs.append(torch.sigmoid(network(batch)).cpu().numpy())
-    return np.concatenate(outputs)
-
-
 def report(name: str, probabilities: np.ndarray, targets: np.ndarray, present: np.ndarray, thresholds: np.ndarray):
     named = probabilities[:, :-1] >= thresholds
     has_class = targets.any(axis=1)
@@ -160,39 +103,6 @@ def report(name: str, probabilities: np.ndarray, targets: np.ndarray, present: n
     print(f"{name}: {len(targets)} onsets, named {named_rows[has_class].mean():.1%} of those with a class, "
           f"precision {right / max(1, named.sum()):.1%}, present accuracy "
           f"{((probabilities[:, -1] >= 0.5) == present.astype(bool)).mean():.1%}", flush=True)
-
-
-def fold(network) -> dict[str, np.ndarray]:
-    """The weights in numpy, with each batch normalization folded into its convolution."""
-    from torch import nn
-
-    weights, index = {}, 0
-    modules = list(network.features)
-    for position, module in enumerate(modules):
-        if isinstance(module, nn.Conv2d):
-            norm = modules[position + 1]
-            scale = (norm.weight / (norm.running_var + norm.eps).sqrt()).detach().cpu().numpy()
-            weights[f"conv{index}_weight"] = (module.weight.detach().cpu().numpy() * scale[:, None, None, None])
-            weights[f"conv{index}_bias"] = (norm.bias.detach().cpu().numpy()
-                                            - norm.running_mean.detach().cpu().numpy() * scale)
-            index += 1
-    weights["hidden_weight"] = network.hidden.weight.detach().cpu().numpy().T
-    weights["hidden_bias"] = network.hidden.bias.detach().cpu().numpy()
-    weights["output_weight"] = network.output.weight.detach().cpu().numpy().T
-    weights["output_bias"] = network.output.bias.detach().cpu().numpy()
-    return {name: value.astype(np.float32) for name, value in weights.items()}
-
-
-def loader(library: Library, workers: int):
-    """The training stream as a torch DataLoader (torch loads only when training)."""
-    import torch
-
-    class TrainingStream(torch.utils.data.IterableDataset):
-        def __iter__(self):
-            return stream(library)
-
-    return torch.utils.data.DataLoader(TrainingStream(), batch_size=BATCH, num_workers=workers,
-                                       persistent_workers=True, prefetch_factor=8)
 
 
 def main() -> None:
@@ -223,14 +133,15 @@ def main() -> None:
 
     torch.manual_seed(SEED)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    network = build_network(len(CLASSES)).to(device)
+    network = build_network(len(CLASSES), percussion_hits.MEL_BANDS, CHANNELS, HIDDEN).to(device)
     optimizer = torch.optim.AdamW(network.parameters(), lr=2e-3, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=3e-3, total_steps=arguments.steps,
                                                     pct_start=0.05)
     loss_function = torch.nn.BCEWithLogitsLoss()
     training_started = time.time()
     network.train()
-    for step, (patches, targets, present) in enumerate(loader(library, arguments.workers), start=1):
+    for step, (patches, targets, present) in enumerate(loader(lambda: stream(library), BATCH, arguments.workers),
+                                                       start=1):
         inputs = patches.to(device, non_blocking=True).float()
         labels = torch.cat([targets.float(), present.float()[:, None]], dim=1).to(device)
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
@@ -250,7 +161,7 @@ def main() -> None:
         if step >= arguments.steps:
             break
     probabilities = predict(network, validation_set[0], device)
-    thresholds = thresholds_for(probabilities[:, :-1], validation_set[1])
+    thresholds = thresholds_for(probabilities[:, :-1], validation_set[1], TARGET_PRECISION)
     report("validation", probabilities, *validation_set[1:], thresholds)
     report("held-out", predict(network, held_out_set[0], device), *held_out_set[1:], thresholds)
     arguments.output.parent.mkdir(parents=True, exist_ok=True)

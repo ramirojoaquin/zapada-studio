@@ -198,16 +198,17 @@ def play_instruments(library: Library, rng: np.random.Generator, chosen: list[st
             events.append((float(time), label))
 
 
-def augment(audio: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Equalization, filters, compression, reverb, separation artifacts, noise and level, each at random."""
+def augment(audio: np.ndarray, rng: np.random.Generator, rate: int = SAMPLE_RATE) -> np.ndarray:
+    """Equalization, filters, compression, reverb, separation artifacts, noise and level, each at random (`rate`: the
+    audio's sample rate; scripts/track_examples.py uses it at the track classifier's)."""
     spectrum = np.fft.rfft(audio)
-    frequencies = np.maximum(np.fft.rfftfreq(audio.size, 1 / SAMPLE_RATE), 20.0)
+    frequencies = np.maximum(np.fft.rfftfreq(audio.size, 1 / rate), 20.0)
     gain_db = rng.uniform(-6, 6) * np.log10(frequencies / 1000)
     for _ in range(int(rng.integers(0, 3))):
         center, width = np.exp(rng.uniform(np.log(80), np.log(12000))), rng.uniform(0.3, 1.5)
         gain_db += rng.uniform(-9, 9) * np.exp(-0.5 * (np.log2(frequencies / center) / width) ** 2)
     if rng.random() < 0.3:
-        gain_db -= 24 * np.clip(np.log2(frequencies / rng.uniform(4000, 16000)), 0, None)
+        gain_db -= 24 * np.clip(np.log2(frequencies / rng.uniform(4000, min(16000, rate / 2))), 0, None)
     if rng.random() < 0.2:
         gain_db -= 24 * np.clip(np.log2(rng.uniform(40, 200) / frequencies), 0, None)
     audio = np.fft.irfft(spectrum * 10 ** (gain_db / 20), n=audio.size).astype(np.float32)
@@ -218,7 +219,7 @@ def augment(audio: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         audio = audio * np.minimum(1.0, (envelope / threshold) ** (1 / ratio - 1)).astype(np.float32)
     if rng.random() < 0.5:
         rt60 = rng.uniform(0.15, 1.2)
-        tail = np.arange(int(rt60 * SAMPLE_RATE)) / SAMPLE_RATE
+        tail = np.arange(int(rt60 * rate)) / rate
         response = rng.normal(0, 1, tail.size) * np.exp(-6.9 * tail / rt60)
         response = response / np.sqrt(np.sum(response ** 2))
         wet = signal.fftconvolve(audio, response)[:audio.size]

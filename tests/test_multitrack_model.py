@@ -17,15 +17,16 @@ from zapada.separation.stems import StemEntry, StemsManifest, write_manifest
 from zapada.works.multitrack import (
     DEFAULT_RANGE,
     DRAWING_DRUMS,
-    DRAWING_GUITAR,
+    DRAWING_GROUP,
     DRAWING_KEYS,
     DRAWING_MELODIC,
+    DRAWING_PERCUSSION,
     DRAWING_VOICE,
     MIN_VIEW_SECONDS,
     TimeView,
     build_lanes,
     chord_moments,
-    find_strums,
+    fitted_range,
     instrument_drawing,
     is_multitrack,
     lane_rows,
@@ -65,7 +66,7 @@ def test_a_band_has_one_lane_per_audible_instrument_in_the_part_menu_order(tmp_p
     assert [lane.track for lane in lanes] == ["lead_vocals", "backing_vocals", "drums", "bass", "guitar", "other"]
     drawings = {lane.track: lane.drawing for lane in lanes}
     assert drawings == {"lead_vocals": DRAWING_VOICE, "backing_vocals": DRAWING_VOICE, "drums": DRAWING_DRUMS,
-                        "bass": DRAWING_MELODIC, "guitar": DRAWING_GUITAR, "other": DRAWING_MELODIC}
+                        "bass": DRAWING_MELODIC, "guitar": DRAWING_MELODIC, "other": DRAWING_MELODIC}
     found = {lane.track: lane for lane in lanes}
     assert (found["bass"].range_low, found["bass"].range_high) == (26, 63)
     assert (found["backing_vocals"].range_low, found["backing_vocals"].range_high) == DEFAULT_RANGE
@@ -88,7 +89,8 @@ def test_lane_rows_put_each_family_above_its_children_once(tmp_path):
     rows = lane_rows(tmp_path, build_lanes(tmp_path))
     assert [(row.track, row.depth, row.is_family) for row in rows] == [
         ("vocals", 0, True), ("lead_vocals", 1, False), ("backing_vocals", 1, False), ("drums", 0, False),
-        ("bass", 0, False), ("guitar", 0, False), ("other", 0, False)]
+        ("kick", 1, True), ("snare", 1, True), ("toms", 1, True), ("hi_hat", 1, True), ("ride", 1, True),
+        ("crash", 1, True), ("bass", 0, False), ("guitar", 0, False), ("other", 0, False)]
     assert rows[0].audio_file == WorkPaths(tmp_path).stems_dir / "vocals.flac"
 
 
@@ -105,14 +107,14 @@ def test_a_curation_of_an_older_format_shows_the_tracks_of_stems_json_as_lanes(t
     assert [row.track for row in lane_rows(tmp_path, lanes)][:3] == ["vocals", "lead_vocals", "backing_vocals"]
 
 
-def test_lane_rows_nest_the_curated_families_of_other(tmp_path):
+def test_lane_rows_nest_the_curated_families(tmp_path):
     paths = make_work(tmp_path, {"bass": -16.0, "piano": -30.0, "other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)
     rows = lane_rows(tmp_path, build_lanes(tmp_path))
     assert [(row.track, row.families, row.is_family) for row in rows] == [
-        ("bass", (), False), ("piano", (), False), ("other", (), True), ("other/wind", ("other",), True),
-        ("other/trumpet", ("other/wind", "other"), False), ("other/saxophone", ("other/wind", "other"), False),
-        ("other/organ", ("other",), False)]
+        ("bass", (), False), ("piano", (), False), ("other/woodwind", (), True),
+        ("other/trumpet", ("other/woodwind",), False), ("other/saxophone", ("other/woodwind",), False),
+        ("other/organ", (), False)]
     assert len({row.track for row in rows}) == len(rows)
 
 
@@ -239,15 +241,34 @@ def test_a_retry_of_the_part_wins_over_the_older_failed_import():
     assert read_lane_transcription(make_part(), retry, failed).state == LaneNotes.FAILED
 
 
-def test_strums_are_3_or_more_notes_starting_together():
-    starts = np.array([0.0, 0.01, 0.02, 1.0, 1.5, 1.52, 1.53, 1.54])
-    ends = np.array([0.5, 0.6, 0.5, 1.2, 2.0, 2.0, 2.1, 2.0])
-    pitches = np.array([52, 59, 64, 40, 45, 52, 57, 61])
-    strums = find_strums(starts, ends, pitches)
-    assert strums.starts.tolist() == [0.0, 1.5]
-    assert strums.ends.tolist() == [0.6, 2.1]
-    assert (strums.lows.tolist(), strums.highs.tolist()) == ([52, 45], [64, 61])
-    assert len(find_strums(starts[:2], ends[:2], pitches[:2])) == 0
+def test_a_melodic_range_is_the_instrument_range_clipped_to_the_notes_present(tmp_path):
+    assert fitted_range((26, 63), np.array([40, 52, 47])) == (38, 54)
+    assert fitted_range((26, 63), np.array([30, 30])) == (24, 36)
+    assert fitted_range((40, 60), np.array([20, 21])) == (15, 27)
+    assert fitted_range((26, 63), np.array([])) == (26, 63)
+
+
+def test_a_range_never_spans_fewer_than_12_semitones_nor_leaves_the_scale():
+    low, high = fitted_range((0, 127), np.array([60]))
+    assert high - low == 12 and low < 60 < high
+    assert fitted_range((0, 127), np.array([1])) == (0, 12)
+    assert fitted_range((0, 127), np.array([127])) == (115, 127)
+
+
+def test_the_guitar_is_a_roll_like_the_other_instruments(tmp_path):
+    make_work(tmp_path, {"guitar": -20.0, "bass": -18.0})
+    assert {lane.track: lane.drawing for lane in build_lanes(tmp_path)} == {"guitar": DRAWING_MELODIC,
+                                                                            "bass": DRAWING_MELODIC}
+
+
+def test_the_vocals_group_is_drawn_with_its_children_and_each_lane_has_its_row(tmp_path):
+    make_work(tmp_path, {**BAND, "piano": -70.0})
+    rows = {row.track: row for row in lane_rows(tmp_path, build_lanes(tmp_path))}
+    assert rows["vocals"].drawing == DRAWING_GROUP and rows["vocals"].children == ("lead_vocals", "backing_vocals")
+    assert rows["vocals"].is_group and rows["vocals"].is_family
+    assert rows["lead_vocals"].drawing == DRAWING_VOICE and not rows["lead_vocals"].is_group
+    assert rows["guitar"].lane is not None and rows["guitar"].lane.drawing == DRAWING_MELODIC
+    assert rows["kick"].drawing == DRAWING_PERCUSSION and rows["kick"].lane is None
 
 
 def test_the_time_view_zooms_around_the_mouse_and_follows_the_playhead():
@@ -289,7 +310,8 @@ def test_a_broken_curve_or_lyrics_file_only_costs_that_lane_its_layer(tmp_path, 
     paths.lyrics_file.write_text("[1, 2]", encoding="utf-8")
     lanes = [lane for lane in build_lanes(tmp_path) if lane.track in ("lead_vocals", "backing_vocals", "bass")]
     with caplog.at_level("ERROR"):
-        loaded = load_lanes_notes(paths, lanes)
+        rows = [row for row in lane_rows(tmp_path, build_lanes(tmp_path)) if row.lane in lanes]
+    loaded = load_lanes_notes(paths, rows, ())
     assert set(loaded) == {"lead_vocals", "backing_vocals", "bass"}
     assert loaded["lead_vocals"].notes is not None and loaded["lead_vocals"].pitch_curve is None
     assert loaded["backing_vocals"].notes is not None and loaded["bass"].notes is not None

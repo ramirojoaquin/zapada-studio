@@ -182,7 +182,7 @@ def test_the_parts_follow_the_part_menu_with_the_engine_of_their_family(tmp_path
     paths = make_separated_work(tmp_path / "work", BAND_TRACKS)
     jobs = tracks_transcription.select_jobs(paths.root)
     assert [(job.key, job.engine) for job in jobs] == [
-        ("drums", "drum-hits"), ("lead_vocals", "swift-f0"), ("bass", "swift-f0"), ("guitar", "basic-pitch"),
+        ("lead_vocals", "swift-f0"), ("drums", "drum-hits"), ("bass", "swift-f0"), ("guitar", "basic-pitch"),
         ("piano", "transkun"), ("other", "basic-pitch")]
     assert [job.is_gpu for job in jobs] == [False, False, False, False, True, False]
 

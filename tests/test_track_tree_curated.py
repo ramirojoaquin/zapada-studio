@@ -1,5 +1,6 @@
-"""Track tree with the curated Others units and Play along on a
-unit: the units hang from Others with the same parent and children logic as Voices and Drums."""
+"""Track tree with the curated units of "other" and Play along on a unit: the units are top-level tracks (R7), a split
+family holds its instruments with the same parent and children logic as Voices and Drums, and "other" is no track
+(its residue is a hidden source, R8)."""
 from __future__ import annotations
 
 from curated_work import curation_payload, stem_curation_part
@@ -33,23 +34,23 @@ def band_tree(*decisions: dict):
     return build_track_tree(MANIFEST, frozenset(), decided(*decisions))
 
 
-def test_curated_units_hang_from_other_and_the_family_from_its_children():
+def test_curated_units_are_top_level_tracks_and_the_family_holds_its_children():
     tree = band_tree()
-    other = find_node(tree, "other")
-    assert [child.id for child in other.children] == ["other/wind", "other/organ", "other/accordion"]
-    wind = find_node(tree, "other/wind")
+    assert find_node(tree, "other") is None
+    assert [node.id for node in tree][-3:] == ["other/woodwind", "other/organ", "other/accordion"]
+    wind = find_node(tree, "other/woodwind")
     assert [child.id for child in wind.children] == ["other/trumpet", "other/saxophone"]
     saxophone = find_node(tree, "other/saxophone")
-    assert saxophone.parent == "other/wind" and saxophone.ancestors == ("other/wind", "other")
-    assert saxophone.depth() == 2 and saxophone.unit.name == "Saxophone"
-    assert other.ids() == ("other", "other/wind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
-    assert [node.id for node in walk(tree)][-6:] == list(other.ids())
+    assert saxophone.parent == "other/woodwind" and saxophone.ancestors == ("other/woodwind",)
+    assert saxophone.depth() == 1 and saxophone.unit.name == "Saxophone"
+    assert [node.id for node in walk(tree)][-5:] == [
+        "other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"]
 
 
 def test_without_curation_other_has_no_children():
     tree = build_track_tree(MANIFEST)
     assert find_node(tree, "other").children == ()
-    assert "other/wind" not in track_ids(tree)
+    assert "other/woodwind" not in track_ids(tree)
 
 
 def test_discarded_heads_are_not_tracks_until_recovered():
@@ -57,39 +58,41 @@ def test_discarded_heads_are_not_tracks_until_recovered():
     assert "other/viola" not in track_ids(tree)
     tree = band_tree({"key": "other/viola", "action": "recover", "at": "2026-12-03T10:00:00"})
     viola = find_node(tree, "other/viola")
-    assert viola is not None and viola.parent == "other" and viola.unit.is_recovered and viola.unit.is_doubtful
+    assert viola is not None and viola.parent is None and viola.unit.is_recovered and viola.unit.is_doubtful
 
 
-def test_a_removed_unit_leaves_the_tree_and_its_sound_stays_in_its_mother():
+def test_a_removed_unit_leaves_the_tree_and_a_family_left_with_one_instrument_is_that_instrument():
     tree = band_tree({"key": "other/saxophone", "action": "remove", "at": "2026-12-03T10:00:00"})
-    assert find_node(tree, "other/saxophone") is None
-    assert [child.id for child in find_node(tree, "other/wind").children] == ["other/trumpet"]
+    assert find_node(tree, "other/saxophone") is None and find_node(tree, "other/woodwind") is None
+    assert find_node(tree, "other/trumpet").parent is None
 
 
-def test_muting_other_or_the_family_mutes_the_grandchildren():
+def test_muting_the_family_mutes_its_instruments_and_an_old_other_entry_mutes_nothing():
     tree = band_tree()
     saxophone = find_node(tree, "other/saxophone")
-    assert is_inherited_mute(MixState(tracks={"other": TrackSettings(is_muted=True)}), saxophone)
-    assert is_inherited_mute(MixState(tracks={"other/wind": TrackSettings(is_muted=True)}), saxophone)
+    assert not is_inherited_mute(MixState(tracks={"other": TrackSettings(is_muted=True)}), saxophone)
+    assert is_inherited_mute(MixState(tracks={"other/woodwind": TrackSettings(is_muted=True)}), saxophone)
     assert not is_inherited_mute(MixState(tracks={"other/organ": TrackSettings(is_muted=True)}), saxophone)
 
 
-def test_units_can_be_my_part_after_other_and_suggest_their_instrument():
+def test_units_can_be_my_part_and_suggest_their_instrument():
     tree = band_tree()
     parts = selectable_parts(tree)
-    assert parts[-6:] == ("other", "other/wind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
+    assert parts[-5:] == ("other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
     choice = part_choice(find_node(tree, "other/trumpet"))
     assert choice.track == "other/trumpet" and choice.instrument == "trumpet-bb" and choice.sounds_inside is None
     assert part_choice(find_node(tree, "bass")).instrument is None
 
 
-def test_choosing_an_instrument_uses_its_curated_unit_and_otherwise_sounds_inside_other():
-    """the sax of a band work has a unit; a violin does not, it sounds inside Others with the notice."""
+def test_choosing_an_instrument_uses_its_curated_unit_and_otherwise_sounds_inside_the_background_mix():
+    """The sax of a band work has a unit; a violin does not: it sounds inside the residue of "other" (the background
+    mix), which has no track to turn off."""
     tree = band_tree()
-    tenor = choose_instrument(CatalogInstrument("tenor-sax", "Tenor saxophone", "woodwind"), tree)
+    residue = decided().mix().residue
+    tenor = choose_instrument(CatalogInstrument("tenor-sax", "Tenor saxophone", "woodwind"), tree, residue)
     assert tenor.track == "other/saxophone" and tenor.instrument == "tenor-sax" and tenor.sounds_inside is None
-    violin = choose_instrument(CatalogInstrument("violin", "Violin", "bowed"), tree)
-    assert violin.track == "other" and violin.sounds_inside == "other"
+    violin = choose_instrument(CatalogInstrument("violin", "Violin", "bowed"), tree, residue)
+    assert (violin.track, violin.sounds_inside) == (None, "other")
 
 
 def test_an_answered_doubt_makes_its_answer_the_suggested_instrument():
@@ -110,12 +113,12 @@ def test_audible_curated_units_follow_the_mix_gains():
         mix = curated.mix()
         return audible_tracks(tree, source_gains(state, names, mix), meter_gains(state, names, mix))
 
-    units = {"other/wind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"}
+    units = {"other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"}
     assert units <= audible(MixState())
     saxophone_muted = audible(MixState(tracks={"other/saxophone": TrackSettings(is_muted=True)}))
-    assert "other/saxophone" not in saxophone_muted and {"other/trumpet", "other/wind"} <= saxophone_muted
-    wind_muted = audible(MixState(tracks={"other/wind": TrackSettings(is_muted=True)}))
-    assert not {"other/wind", "other/trumpet", "other/saxophone"} & wind_muted and "other/organ" in wind_muted
+    assert "other/saxophone" not in saxophone_muted and {"other/trumpet", "other/woodwind"} <= saxophone_muted
+    wind_muted = audible(MixState(tracks={"other/woodwind": TrackSettings(is_muted=True)}))
+    assert not {"other/woodwind", "other/trumpet", "other/saxophone"} & wind_muted and "other/organ" in wind_muted
     organ_at_0 = audible(MixState(tracks={"other/organ": TrackSettings(volume_percent=0)}))
     assert "other/organ" not in organ_at_0 and "other/accordion" in organ_at_0
 

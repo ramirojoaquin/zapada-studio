@@ -26,10 +26,11 @@ from zapada.app.viewers.winds.fingering_lines import (
     WOODWIND_VIEWER,
     fingering_viewer_for,
 )
+from zapada.audio.track_tree import GroupKind
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation.stems import PIANO_STEM
-from zapada.works.parts import MIX_PART, Part
+from zapada.works.parts import MIX_PART, REASON_DERIVED, REASON_GROUP, Part
 from zapada.works.view_state import DEFAULT_STAGE_SLOTS, STRING_VIEWERS, VIEWERS, StageSlot
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
@@ -139,6 +140,39 @@ def family_viewer_of(instrument: Instrument) -> str:
     return string_viewer_of(instrument) or fingering_viewer_for(instrument) or ""
 
 
+# The instrument a viewer decision is taken with for a part: the group kinds with their own viewer stand for it (the
+# voices open the voice viewer, a drum kit the drums, a percussion set the percussion); a piece of the kit or an
+# instrument of the percussion is read by the percussion viewer, in instrument mode; and a part without an instrument
+# (a family, a leaf of unknown instrument) reads in the roll, which names it "Notes".
+VIEWER_INSTRUMENT_BY_GROUP_KIND = {GroupKind.VOICES: "choir", GroupKind.DRUM_KIT: "drum-kit",
+                                   GroupKind.PERCUSSION_SET: "percussion"}
+NOTES_INSTRUMENT = "roll"
+
+
+def viewer_instrument(part: Part | None) -> str:
+    """The instrument the viewers decide with for a part: the one its group kind stands for, a derived leaf's
+    percussion, its own or the generic one that reads in the roll (`NOTES_INSTRUMENT`)."""
+    if part is None:
+        return NOTES_INSTRUMENT
+    kind = part.node.group_kind if part.node is not None else None
+    # A drums track that is itself transcribed keeps the instrument the work chose for it (a drum kit or percussion).
+    is_chosen_track = kind == GroupKind.DRUM_KIT and bool(part.notes_source) and bool(part.instrument)
+    if kind in VIEWER_INSTRUMENT_BY_GROUP_KIND and not is_chosen_track:
+        return VIEWER_INSTRUMENT_BY_GROUP_KIND[kind]
+    if part.reason == REASON_DERIVED:
+        return "percussion"
+    return part.instrument or NOTES_INSTRUMENT
+
+
+def opens_in_own_viewer(part: Part) -> bool:
+    """Whether choosing the part moves the stage slot to the viewer made for it, even when the viewer it is in could
+    read it: a group (voices, kit, set, family), a leaf derived from a drums track and a track of no known
+    instrument."""
+    node = part.node
+    is_in_tree = node is not None and (node.group_kind is not None or bool(node.ancestors))
+    return is_in_tree or part.reason in (REASON_GROUP, REASON_DERIVED) or part.instrument is None
+
+
 def native_viewer(instrument_id: str) -> str:
     if instrument_id in NATIVE_VIEWER_BY_INSTRUMENT:
         return NATIVE_VIEWER_BY_INSTRUMENT[instrument_id]
@@ -245,7 +279,7 @@ def default_slots(parts: list[Part]) -> tuple[StageSlot, ...]:
     solo = next((part for part in parts if part.is_solo), None)
     if solo is None or solo.track == PIANO_STEM:
         return DEFAULT_STAGE_SLOTS
-    return (StageSlot(native_viewer(solo.instrument), solo.track),)
+    return (StageSlot(native_viewer(viewer_instrument(solo)), solo.track),)
 
 
 def is_main_part(part: Part | None) -> bool:

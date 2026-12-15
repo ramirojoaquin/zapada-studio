@@ -51,6 +51,7 @@ from zapada.runtime import engine_environment, engines
 from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
 from zapada.separation.curated_tracks import read_curated_tracks
+from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription import drum_hits, percussion_hits, section_split
 from zapada.transcription.note_choices import (
@@ -90,6 +91,7 @@ from zapada.transcription.track_notes import (
     PERCUSSION_HITS,
     SWIFT_F0,
     TRANSKUN,
+    UNKNOWN_INSTRUMENT_PROFILE,
     YOURMT3,
     available_engines,
     can_be_section,
@@ -216,6 +218,11 @@ def run_note_engine(request: EngineRequest, reporter: ProgressReporter) -> dict:
     return json.loads(request.output.read_text(encoding="utf-8"))
 
 
+def transcription_profile(instrument_id: str | None) -> Instrument:
+    """The sheet a track is transcribed with: its instrument's, or the generic profile when it is unknown."""
+    return find_instrument(instrument_id if instrument_id is not None else UNKNOWN_INSTRUMENT_PROFILE)
+
+
 def find_instrument(instrument_id: str) -> Instrument:
     try:
         return load_catalog().get(instrument_id)
@@ -295,7 +302,7 @@ def check_curated_unit(paths: WorkPaths, track: str, instrument: Instrument,
                        mode: str | None) -> tuple[str, dict[str, Path], dict]:
     """A curated unit of Others (a head or a family, like Winds) is transcribed from its curation.json file, as the
     curation left it (without curating again). The drums have no heads in Others."""
-    curated = read_curated_tracks(paths.curation_file)
+    curated = read_curated_tracks(paths.curation_file, read_grouping_settings())
     unit = curated.unit(track) if curated is not None else None
     if unit is None or not (paths.stems_dir / unit.file).is_file():
         raise CodedError("track-missing", track=track)
@@ -391,10 +398,11 @@ def choose_engine(instrument: Instrument, engine: str | None) -> str:
     return engine
 
 
-def previous_entry(paths: WorkPaths, track: str, instrument: Instrument) -> dict:
-    """The entry the track already had in tracks.json with this sheet; empty with another sheet or without an entry."""
+def previous_entry(paths: WorkPaths, track: str, instrument_id: str | None) -> dict:
+    """The entry the track already had in tracks.json with this instrument; empty with another one or without an
+    entry."""
     entry = read_current_tracks_manifest(paths)["tracks"].get(track)
-    return entry if isinstance(entry, dict) and entry.get("instrument") == instrument.id else {}
+    return entry if isinstance(entry, dict) and entry.get("instrument") == instrument_id else {}
 
 
 def previous_choices(entry: dict) -> tuple[int, dict]:
@@ -417,22 +425,23 @@ def build_plan(mode: str | None) -> list[PlannedStep]:
     return [PlannedStep(step, weight, TRACK_TRANSCRIPTION_STAGE) for step, weight in steps]
 
 
-def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: ProgressReporter,
+def transcribe_track(work_root: Path, track: str, instrument_id: str | None, reporter: ProgressReporter,
                      note_engine: NoteEngine = run_note_engine, engine: str | None = None,
                      instrument_choice: str = CHOICE_USER) -> dict:
     """Transcribes the track with the requested engine (or the recommended one), writes its tracks.json entry and
-    returns it. `instrument_choice` is `user` if the person chose the instrument or `suggested` if it is the automatic
-    suggestion; it stays in the entry so the Part menu knows whether a new suggestion replaces it."""
+    returns it. `instrument_id` None is an unknown instrument (`UNKNOWN_INSTRUMENT_PROFILE`). `instrument_choice` is
+    `user` if the person chose the instrument or `suggested` if it is the automatic suggestion; it stays in the entry
+    so the Part menu knows whether a new suggestion replaces it."""
     started = time.monotonic()
     reporter.plan(build_plan(planned_mode(instrument_id)))
     with reporter.step("check-track"):
         paths, _ = load_work(work_root)
-        instrument = find_instrument(instrument_id)
+        instrument = transcription_profile(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
         requested, engine = engine, choose_engine(instrument, engine)
-        previous = previous_entry(paths, track, instrument)
+        previous = previous_entry(paths, track, instrument_id)
     entry = {"source": track_source(track), "file": relative_work_path(paths.root, track_notes_file(paths, track)),
-             "instrument": instrument.id, "instrument_choice": instrument_choice, "mode": mode,
+             "instrument": instrument_id, "instrument_choice": instrument_choice, "mode": mode,
              "stems": list(stem_files), "origin": origin}
     if mode in HITS_MODES:
         return transcribe_drum_track(paths, track, mode, stem_files, engine, entry, started, reporter)
@@ -440,10 +449,11 @@ def transcribe_track(work_root: Path, track: str, instrument_id: str, reporter: 
                                     started, reporter, note_engine)
 
 
-def planned_mode(instrument_id: str) -> str | None:
-    """The mode of a sheet for the plan, before checking anything (None for an unknown sheet: check-track fails)."""
+def planned_mode(instrument_id: str | None) -> str | None:
+    """The mode of a sheet for the plan, before checking anything (None for a sheet missing from the catalog:
+    check-track fails)."""
     try:
-        return transcription_mode(find_instrument(instrument_id))
+        return transcription_mode(transcription_profile(instrument_id))
     except CodedError:
         return None
 
@@ -552,7 +562,8 @@ def main(arguments: list[str]) -> int:
     parser.add_argument("--track", required=True,
                         help="track of stems.json (bass, lead_vocals, snare...), drums or a curated unit "
                              "(other/saxophone)")
-    parser.add_argument("--instrument", required=True, help="id of the instrument entry")
+    parser.add_argument("--instrument", default=None,
+                        help="id of the instrument entry (without it, the instrument is unknown)")
     parser.add_argument("--engine",
                         help="an engine other than the one the entry recommends (swift-f0, basic-pitch, transkun, "
                              "yourmt3)")

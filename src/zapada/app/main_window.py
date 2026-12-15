@@ -60,6 +60,7 @@ from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
 from zapada.errors import CodedError
 from zapada.runtime import addons, bundle, engine_options, engine_setup, installers, locations, resource_budget
 from zapada.runtime.processes import kill_children_with_app
+from zapada.separation.grouping import read_grouping_settings
 from zapada.works import library, pipeline
 from zapada.works.media import UrlKind, classify_url, has_media_suffix, work_kind
 from zapada.works.package import ImportedPackage, import_package
@@ -87,6 +88,7 @@ class MainWindow(QMainWindow):
         enter_phase = progress.enter if progress is not None else (lambda _phase: None)
         enter_phase(StartupPhase.BUILDING_WINDOW)
         self.settings = settings or AppSettings()
+        self.settings.publish_grouping()
         self.audio_input = audio_input or AudioInput(SoundDeviceBackend(), self.settings.input_device)
         self.tuner_dialog: TunerDialog | None = None
         self.setWindowTitle("Zapada Studio")
@@ -493,6 +495,9 @@ class MainWindow(QMainWindow):
     def apply_settings(self, has_language_changed: bool) -> None:
         """Put the saved settings into effect: queue, actions, language, keyboard and audio input."""
         self.queue.reschedule()
+        if self.settings.grouping != read_grouping_settings():
+            self.settings.publish_grouping()
+            self.work_view.apply_grouping()
         self.sync_checked_actions()
         if has_language_changed:
             install_language(self.settings.language)

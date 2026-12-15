@@ -277,3 +277,55 @@ def test_the_ruler_draws_one_line_per_bar_and_one_cell_per_chord(view):
     cells = sum(count(color, RULER_BARS_HEIGHT, RULER_BARS_HEIGHT + RULER_CHORDS_HEIGHT)
                 for color in (theme.CHORD_CELL, theme.CHORD_CELL_ODD, theme.CHORD_CELL_CURRENT))
     assert cells == 30
+
+
+FRAME_BUDGET_MS = 1000.0 / 60.0
+
+
+def test_the_frame_batch_of_every_kind_of_lane_fits_in_a_60_fps_frame(qtbot):
+    """A group of 3 children, a percussion set of 6 instruments, a guitar, brass and woodwind rolls and a drum kit,
+    all dense, are batched in under 16.7 ms (median of 40 frames, after a warm-up that fills the text atlas)."""
+    import time
+
+    from zapada.app.viewers.percussion.percussion_viewer import PercussionHits
+    from zapada.instruments.percussion_sounds import load_lanes
+
+    generator = np.random.default_rng(7)
+    starts = np.sort(generator.uniform(0.0, DURATION, 900))
+
+    def dense(low: int, high: int) -> NoteIndex:
+        return NoteIndex([{"start": float(start), "end": float(start) + 0.15,
+                           "pitch": int(generator.integers(low, high)), "velocity": 80} for start in starts])
+
+    clock = PlaybackClock(DURATION)
+    widget = MultitrackView(clock)
+    qtbot.addWidget(widget)
+    widget.resize(1366, 768)
+    lanes = [make_lane(track, "melodic") for track in ("guitar", "trumpet", "oboe", "bass")]
+    for lane in lanes:
+        lane.notes = dense(48, 76)
+    group = make_lane("vocals", "group")
+    group.notes, group.is_group, group.is_family = None, True, True
+    group.layers = [(QColor(theme.ACCENT), dense(55, 70)), (QColor("#56b4e9"), dense(50, 62)),
+                    (QColor("#fa9b1d"), dense(60, 72))]
+    percussion = make_lane("drums", "percussion")
+    percussion.notes = None
+    percussion.percussion_hits = PercussionHits(
+        starts=starts, velocities=generator.integers(30, 120, len(starts)).astype(np.int16),
+        lanes=(np.arange(len(starts)) % 6).astype(np.int16), drums=np.zeros(len(starts), dtype=np.int8),
+        is_hollow=np.zeros(len(starts), dtype=bool), lane_list=tuple(load_lanes()[:6]))
+    kit = make_lane("kit", "drums")
+    kit.drum_hits = DrumHits(starts=starts, velocities=np.full(len(starts), 90), lanes=np.arange(len(starts)) % 6)
+    widget.set_lanes([group, percussion, kit, *lanes])
+    widget.set_timeline(DURATION, np.arange(0.0, 60.0, 2.0), np.arange(1, 31))
+    widget.show()
+    QTest.qWaitForWindowExposed(widget)
+    widget.canvas.time_view.start = 0.0
+    for _ in range(3):
+        paint(widget)
+    durations = []
+    for _ in range(40):
+        began = time.perf_counter()
+        widget.canvas.paint_scene(QuadBatch(), OffscreenImages())
+        durations.append((time.perf_counter() - began) * 1000.0)
+    assert float(np.median(durations)) < FRAME_BUDGET_MS

@@ -3,6 +3,7 @@ size of the parts of the view."""
 from __future__ import annotations
 
 import hashlib
+import os
 from collections.abc import Collection
 from pathlib import Path
 
@@ -15,6 +16,14 @@ from zapada.app.ui import color_palettes, theme
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE
 from zapada.runtime import device, engine_options, resource_budget
+from zapada.separation.grouping import (
+    DEFAULT_GROUPING,
+    MAX_SPLIT_THRESHOLD_PERCENT,
+    MIN_SPLIT_THRESHOLD_PERCENT,
+    SPLIT_MODES,
+    GroupingSettings,
+    grouping_environment,
+)
 from zapada.works import library
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, STAGE_SIZE_COUNT, clamp_lookahead
 
@@ -207,9 +216,41 @@ class AppSettings:
         self.store.setValue("processing/cpu_thread_limit", int(value))
 
     @property
+    def split_threshold_percent(self) -> int:
+        """How much of a family's sound its instruments must explain for the family to be split into them."""
+        try:
+            percent = int(self.store.value("tracks/split_threshold_percent", DEFAULT_GROUPING.split_threshold_percent))
+        except (TypeError, ValueError):
+            return DEFAULT_GROUPING.split_threshold_percent
+        return max(MIN_SPLIT_THRESHOLD_PERCENT, min(MAX_SPLIT_THRESHOLD_PERCENT, percent))
+
+    @split_threshold_percent.setter
+    def split_threshold_percent(self, value: int) -> None:
+        self.store.setValue("tracks/split_threshold_percent", int(value))
+
+    @property
+    def split_mode(self) -> str:
+        """What the app does when the rule would split a family: split it, ask once per work or keep it together."""
+        return self._text("tracks/split_mode", DEFAULT_GROUPING.split_mode, SPLIT_MODES)
+
+    @split_mode.setter
+    def split_mode(self, value: str) -> None:
+        self.store.setValue("tracks/split_mode", value)
+
+    @property
+    def grouping(self) -> GroupingSettings:
+        return GroupingSettings(self.split_threshold_percent, self.split_mode)
+
+    def publish_grouping(self) -> None:
+        """Puts the grouping settings in this process's environment, where the readers of the track tree that are not
+        given them look for them (`grouping.read_grouping_settings`), as the engine processes do."""
+        os.environ.update(grouping_environment(self.grouping))
+
+    @property
     def engine_environment(self) -> dict[str, str]:
-        """What the engine processes receive for the quality and resource options (`engine_options`)."""
-        return engine_options.build_environment(self.separation_quality, self.cpu_thread_limit or None)
+        """What the engine processes receive for the quality, resource and grouping options."""
+        return {**engine_options.build_environment(self.separation_quality, self.cpu_thread_limit or None),
+                **grouping_environment(self.grouping)}
 
     @property
     def is_no_gpu_notice_seen(self) -> bool:

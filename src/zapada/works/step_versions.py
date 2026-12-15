@@ -71,7 +71,9 @@ STEP_VERSIONS: dict[str, StepVersion] = {
                                     "drum kits."),
     SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
     SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
-    SEPARATE_OTHERS_STAGE: StepVersion(1, "MVSep Mega 53", "Separates the other instruments into their own tracks."),
+    SEPARATE_OTHERS_STAGE: StepVersion(2, "MVSep Mega 53",
+                                       "Groups of instruments are built as a tree and split by themselves, and our "
+                                       "own classifier suggests what instrument each separated track is."),
     TRACKS_ANALYSIS_STAGE: StepVersion(1, "", "Draws the spectrogram of each separated track."),
     ANALYZE_STAGE: StepVersion(1, "", "Draws the spectrogram with the current resolution."),
     BEATS_STAGE: StepVersion(1, "Beat This!", "Detects the beats and downbeats of the song."),

@@ -155,8 +155,9 @@ def open_tracks_panel(window) -> None:
 
 
 def mixer_controls(window, track: str):
-    """M, S and volume of a track: in its multitrack lane if it has one, otherwise in its row of the Tracks panel."""
-    if track in panel(window).lane_tracks:
+    """M, S and volume of a track: in its multitrack lane if it is a single track with one, otherwise in its row of
+    the Tracks panel."""
+    if panel(window).is_mixed_in_lane(track):
         return window.work_view.multitrack.view.headers[track]
     return panel(window).rows[track]
 
@@ -184,7 +185,7 @@ def test_band_work_shows_its_chips_rail_section_and_play_along(qtbot, window, tm
     chips = mix(window).chips
     assert chips.tracks_chip.isVisible() and chips.tracks_chip.text() == "7 tracks"
     assert "Lead vocals" in chips.tracks_chip.toolTip() and "Drums" in chips.tracks_chip.toolTip()
-    assert chips.notes_chip.isVisible() and chips.notes_chip.text() == "Notes: piano"
+    assert chips.notes_chip.isVisible() and chips.notes_chip.text() == "Notes: Piano"
     assert chips.score_chip.isVisible() and chips.score_chip.text() == "Score"
     assert window.work_view.sidebar._buttons["tracks"].isVisible()
     control = mix(window).control
@@ -202,7 +203,7 @@ def test_the_notes_chip_names_vocals_when_the_lead_vocals_have_notes(qtbot, wind
     write_track_notes(track_notes_file(paths, "lead_vocals"), "track-lead_vocals", NOTES, None)
     record_track(paths, "lead_vocals", {"instrument": "tenor", "notes": len(NOTES)})
     open_work(qtbot, window, root)
-    assert mix(window).chips.notes_chip.text() == "Notes: vocals, piano"
+    assert mix(window).chips.notes_chip.text() == "Notes: Vocals, Piano"
 
 
 def test_chips_open_the_tracks_panel_the_roll_and_the_score(qtbot, window, tmp_path):
@@ -225,7 +226,7 @@ def test_piano_solo_work_has_no_mixer_and_no_play_along(qtbot, window, tmp_path)
     view = window.work_view
     chips = mix(window).chips
     assert chips.tracks_chip.text() == "1 track" and "Separate instruments" in chips.tracks_chip.toolTip()
-    assert chips.notes_chip.text() == "Notes: piano" and not chips.score_chip.isVisible()
+    assert chips.notes_chip.text() == "Notes: Piano" and not chips.score_chip.isVisible()
     assert not mix(window).control.isVisible()
     assert not view.sidebar._buttons["tracks"].isVisible()
     assert view.sidebar.current_page() != "tracks"
@@ -282,9 +283,12 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
         panel(window).scroll.ensureWidgetVisible(row)
         controls = mixer_controls(window, track)
         row_controls = (row.mute_button, row.solo_button, row.volume)
-        if track in lane_tracks:
+        # A group keeps them in its row too (its children fold there), even with a lane of its own: the drums.
+        if track in lane_tracks and track != "drums":
             assert all(control.isHidden() for control in row_controls)
             row_controls = ()
+        else:
+            assert not any(control.isHidden() for control in row_controls)
         # All the row controls fit in the sidebar width (nothing is clipped).
         for control in (*row_controls, row.notes_button):
             assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
@@ -645,10 +649,11 @@ def test_families_search_and_an_instrument_inside_other(qtbot, window, tmp_path)
     popover.search.clear()
     QTest.keyClicks(popover.search, "saxo")
     sax = popover.option("instrument:alto-sax")
-    assert "Sounds inside Other" in sax.text()
+    # This work's `other` holds no named instrument, so it is a track of its own and the sax sounds inside it.
+    assert "Sounds inside Unidentified instruments" in sax.text()
     click(sax)
     assert player(window).state.your_part.track == "other"
-    assert popover.notice.isVisible() and "it sounds inside Other" in popover.notice.text()
+    assert popover.notice.isVisible() and "it sounds inside Unidentified instruments" in popover.notice.text()
     assert mix(window).control.part_button.text() == "Alto saxophone: muted"
     popover.search.clear()
     qtbot.waitUntil(lambda: saved_mix(root).your_part.instrument == "alto-sax", timeout=3000)
@@ -695,7 +700,7 @@ def test_spanish_texts(qtbot, window, tmp_path):
     open_work(qtbot, window, make_band_work(tmp_path / "band"))
     install_language("es")
     assert mix(window).chips.tracks_chip.text() == "7 pistas"
-    assert mix(window).chips.notes_chip.text() == "Notas: piano"
+    assert mix(window).chips.notes_chip.text() == "Notas: Piano"
     assert mix(window).chips.score_chip.text() == "Partitura"
     assert mix(window).control.label.text() == "Yo toco"
     assert mix(window).control.part_button.text() == "Elegir mi parte"

@@ -180,16 +180,15 @@ def test_the_exportable_tracks_are_the_mixer_tree_with_the_files_on_disk(tmp_pat
     assert tracks.with_audio == frozenset(tones) - {"snare"}
 
 
-def test_the_curated_units_of_other_are_exportable_children(tmp_path):
+def test_the_curated_units_of_other_are_exportable_tracks_in_its_place(tmp_path):
     from curated_work import write_curation
 
     paths = make_work(tmp_path, {"bass": 110.0, "other": 330.0})
     write_curation(paths, SECONDS)
     tracks = exportable_tracks(paths)
-    other = tracks.tree[-1]
-    assert other.id == "other"
-    assert [child.id for child in other.children] == ["other/wind", "other/organ", "other/accordion"]
-    assert {"other", "other/wind", "other/trumpet", "other/saxophone"} <= tracks.with_audio
+    assert [node.id for node in tracks.tree] == ["bass", "other/woodwind", "other/organ", "other/accordion"]
+    assert [child.id for child in tracks.tree[1].children] == ["other/trumpet", "other/saxophone"]
+    assert {"other/woodwind", "other/trumpet", "other/saxophone"} <= tracks.with_audio
 
 
 def test_a_work_without_separation_has_no_exportable_tracks(tmp_path):

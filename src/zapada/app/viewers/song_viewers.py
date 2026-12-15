@@ -16,7 +16,13 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
 from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
 from zapada.app.viewers.note_index import HandNoteIndex
-from zapada.app.viewers.percussion.percussion_viewer import PercussionHits, build_percussion_hits
+from zapada.app.viewers.percussion.percussion_viewer import (
+    LANES_MODE,
+    SET_MODE,
+    STROKES_MODE,
+    PercussionHits,
+    build_percussion_hits,
+)
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
@@ -27,17 +33,19 @@ from zapada.app.viewers.viewer_catalog import (
     find_instrument,
     is_main_part,
     is_pitched_instrument,
+    viewer_instrument,
 )
 from zapada.app.viewers.viewer_menus import part_notes_color
 from zapada.app.viewers.voice.karaoke_style import KaraokeStyle
 from zapada.app.viewers.voice.voice_panel import VOICE_ROLL
 from zapada.app.viewers.voice.voice_viewer import PitchCurve, VoiceNotes, build_voice_notes, read_pitch_curve
 from zapada.audio.playback_clock import PlaybackClock
+from zapada.audio.track_tree import GroupKind
 from zapada.errors import CodedError
 from zapada.instruments.model import Instrument
 from zapada.lyrics.editing import save_line_text
 from zapada.lyrics.timeline import LyricLine, read_lyric_lines
-from zapada.works.parts import Part
+from zapada.works.parts import REASON_DERIVED, Part
 from zapada.works.view_state import (
     NOTES_OPTION,
     NOTES_OWN,
@@ -74,7 +82,7 @@ def staff_pitch_offset(part: Part | None, pitch: str) -> int:
 def voice_instrument(part: Part | None) -> Instrument | None:
     """The instrument of the part if it is a voice (it gives the range of the voice viewer); read as something else
     (a bass, the piano), None: the grid comes from the notes and is not shifted by octaves."""
-    instrument = None if part is None else find_instrument(part.instrument)
+    instrument = find_instrument(viewer_instrument(part))
     return instrument if instrument is not None and instrument.family == VOICE_FAMILY else None
 
 
@@ -98,9 +106,23 @@ def build_part_drum_hits(index: HandNoteIndex | None) -> DrumHits:
     return DrumHits() if index is None else build_drum_hits(index.starts, index.pitches, index.velocities)
 
 
-def build_part_percussion_hits(index: HandNoteIndex | None) -> PercussionHits:
+def percussion_mode(part: Part | None) -> str:
+    """How the percussion viewer shows a part: the percussion-set group with the drawing of each instrument, a single
+    instrument or kit piece (a derived leaf) with a row per stroke, any other part (a whole percussion track) by
+    lane."""
+    node = None if part is None else part.node
+    if node is not None and node.group_kind == GroupKind.PERCUSSION_SET:
+        return SET_MODE
+    if part is not None and part.reason == REASON_DERIVED:
+        return STROKES_MODE
+    return LANES_MODE
+
+
+def build_part_percussion_hits(index: HandNoteIndex | None, mode: str = LANES_MODE) -> PercussionHits:
     """The hits of the percussion viewer from the notes of the part; without notes, none."""
-    return PercussionHits() if index is None else build_percussion_hits(index.starts, index.pitches, index.velocities)
+    if index is None:
+        return PercussionHits(mode=mode)
+    return build_percussion_hits(index.starts, index.pitches, index.velocities, mode)
 
 
 class SongViewers(QObject):
@@ -373,16 +395,17 @@ class SongViewers(QObject):
         if key != self._drum_key:
             self._drum_key = key
             self.stage.drums.set_hits(build_part_drum_hits(index))
-        is_unpitched = part is not None and not is_pitched_instrument(part.instrument)
+        is_unpitched = part is not None and not is_pitched_instrument(viewer_instrument(part))
         self.beside_kit_hits = self.stage.drums.hits.unknown if is_unpitched else 0
         self.stage.drums.set_note_color(part_notes_color(part))
 
     def _apply_percussion(self, part: Part | None, index: HandNoteIndex | None) -> None:
         """The hits of the part in their lanes; the work view sets the ruler with the measures."""
-        key = (index,)
+        mode = percussion_mode(part)
+        key = (index, mode)
         if key != self._percussion_key:
             self._percussion_key = key
-            self.stage.percussion.set_hits(build_part_percussion_hits(index))
+            self.stage.percussion.set_hits(build_part_percussion_hits(index, mode))
         self.stage.percussion.set_note_color(part_notes_color(part))
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:

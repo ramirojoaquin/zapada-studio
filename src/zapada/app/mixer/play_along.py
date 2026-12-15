@@ -37,9 +37,9 @@ from zapada.app.ui.track_visuals import (
     instrument_icon,
     node_color,
     node_icon,
-    node_label,
-    part_label,
     track_icon,
+    track_label,
+    track_label_of,
 )
 from zapada.audio.mix_state import DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode
 from zapada.audio.track_tree import (
@@ -267,6 +267,11 @@ class PlayAlongPopover(QFrame):
         self._refresh_guide_texts()
         self._refresh_checked()
 
+    def _inside_name(self, track: str) -> str:
+        """Where an instrument with no track of its own sounds: a track of the tree (the drums, named by the verdict)
+        or the background mix, which is no track."""
+        return track_label_of(self.tree, track) if find_node(self.tree, track) is not None else track_name(track)
+
     def show_notice(self, choice: PartChoice) -> None:
         """the chosen instrument has no track of its own and sounds inside another."""
         if choice.sounds_inside is None or choice.instrument is None:
@@ -275,7 +280,7 @@ class PlayAlongPopover(QFrame):
         name = self._instrument_name(choice.instrument)
         self.notice.setText(self.tr("{instrument} has no track of its own: it sounds inside {track}. Play along "
                                     "mutes all of {track} (or leaves it as a low guide).").format(
-            instrument=name, track=track_name(choice.sounds_inside)))
+            instrument=name, track=self._inside_name(choice.sounds_inside)))
         self.notice.show()
 
     def popup_below(self, anchor: QWidget) -> None:
@@ -362,7 +367,7 @@ class PlayAlongPopover(QFrame):
                          self.tr("Everything sounds"), PartChoice(None))
         has_families = any(node.children for node in self.tree)
         for number, node in enumerate(visible_nodes(self.tree, self.open_tracks), start=1):
-            text = node_label(node)
+            text = track_label(node)
             if number <= NUMBERED_PART_KEYS:
                 text = f"{text}    {number}"
             button = self._add_option(f"track:{node.id}", text, node_icon(node), self._track_tooltip(node.id),
@@ -427,8 +432,8 @@ class PlayAlongPopover(QFrame):
                                            for item in self.catalog),
                                      query)
         nodes = [find_node(self.tree, track) for track in selectable_parts(self.tree)]
-        for node in (node for node in nodes if query.casefold() in node_label(node).casefold()):
-            self._add_option(f"track:{node.id}", node_label(node), node_icon(node), self._track_tooltip(node.id),
+        for node in (node for node in nodes if query.casefold() in track_label(node).casefold()):
+            self._add_option(f"track:{node.id}", track_label(node), node_icon(node), self._track_tooltip(node.id),
                              part_choice(node))
         self.list_layout.addWidget(make_group_label(self.tr("%n instruments", None, len(results))))
         for instrument in results:
@@ -439,9 +444,9 @@ class PlayAlongPopover(QFrame):
         if choice.track is None:
             where = self.tr("This song has no track where it sounds")
         elif choice.sounds_inside is not None:
-            where = self.tr("Sounds inside {track}").format(track=track_name(choice.sounds_inside))
+            where = self.tr("Sounds inside {track}").format(track=self._inside_name(choice.sounds_inside))
         else:
-            where = self.tr("Its own track: {track}").format(track=part_label(self.tree, choice.track))
+            where = self.tr("Its own track: {track}").format(track=track_label_of(self.tree, choice.track))
         node = find_node(self.tree, choice.track) if choice.track else None
         color = node_color(node) if node is not None else theme.TEXT_FAINT
         button = self._add_option(f"instrument:{instrument.id}",

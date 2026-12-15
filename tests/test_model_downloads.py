@@ -228,7 +228,7 @@ def test_the_manifest_lists_every_model_the_engines_download():
     models = model_downloads.load_models()
     assert set(models) == {"bs-roformer-sw", "bs-roformer-karaoke", "mdx23c-drumsep", "mvsep-mega-53",
                            "efficientat-mn10-as", "yourmt3-moe-multi", "beat-this-final0",
-                           "zapada-percussion-classifier"}
+                           "zapada-percussion-classifier", "zapada-track-classifier"}
     for model in models.values():
         assert model.license and model.origin.startswith("https://")
         assert len(model.files) == (1 if model.role in ("transcription", "tagging", "beats") else 2)

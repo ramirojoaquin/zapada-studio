@@ -225,7 +225,6 @@ def test_the_voice_marks_the_current_syllable_over_its_bar(qtbot, window, tmp_pa
     open_work_in_part(qtbot, window, root)
     view, stage = window.work_view, window.work_view.stage
     choose_part(qtbot, window, "piano", "lead_vocals")
-    choose_viewer(qtbot, window, "piano", "voice")
     assert stage.shown_viewers() == ("voice",)
     assert bar(window, "voice").viewer_button.text() == "Voice"
     voice = stage.voice
@@ -246,7 +245,6 @@ def test_the_voice_marks_the_current_syllable_over_its_bar(qtbot, window, tmp_pa
 def open_voice(qtbot, window, root: Path) -> None:
     open_work_in_part(qtbot, window, root)
     choose_part(qtbot, window, "piano", "lead_vocals")
-    choose_viewer(qtbot, window, "piano", "voice")
     voice = window.work_view.stage.voice
     qtbot.waitUntil(lambda: len(voice.voice_notes) == len(VOCAL_NOTES), timeout=15000)
 
@@ -442,7 +440,8 @@ def test_the_alto_sax_reads_at_written_or_concert_pitch(qtbot, window, tmp_path)
     view, stage = window.work_view, window.work_view.stage
     choose_viewer(qtbot, window, "piano", "staff")
     choose_part(qtbot, window, "staff", "other")
-    assert bar(window, "staff").part_button.text() == "Other"
+    # The work's `other` holds no named instrument: it is one track with that name.
+    assert bar(window, "staff").part_button.text() == "Unidentified instruments"
     options = stage.staff_pitch_options
     qtbot.waitUntil(lambda: options.pitch_control.button("written").isEnabled(), timeout=15000)
     assert options.pitch_control.current() == "written"

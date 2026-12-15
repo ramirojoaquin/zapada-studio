@@ -59,8 +59,9 @@ class Enqueued:
 
 
 def make_work(root: Path) -> WorkPaths:
-    """Band work with Whisper lyrics of 3 lines of 5 words, separated by long pauses."""
-    paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0, "bass": 110.0})
+    """Work with only the lead vocals separated (one track: it opens on the stage, not in the multitrack) and Whisper
+    lyrics of 3 lines of 5 words, separated by long pauses."""
+    paths = make_mix_work(root, seconds=SECONDS, tones={"lead_vocals": 220.0})
     write_tone(paths.audio_file, 220.0, SECONDS)
     words = []
     for text, start in zip(VERSE_TEXTS, VERSE_STARTS, strict=True):

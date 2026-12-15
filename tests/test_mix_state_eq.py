@@ -21,7 +21,7 @@ from zapada.audio.mix_state import (
 from zapada.errors import CodedError
 
 STEMS = ("vocals", "lead_vocals", "backing_vocals", "drums", "bass", "other")
-CURATED = CuratedMix(parents={"other/wind": "other"})
+CURATED = CuratedMix(parents={"other/woodwind": "other"})
 BRIGHT = EqSettings(high_db=6.0)
 WARM = EqSettings(low_db=4.0, high_pass_hz=60.0)
 
@@ -58,20 +58,20 @@ def test_a_child_sounds_with_the_chain_of_its_parent_then_its_own():
 
 
 def test_a_unit_with_its_own_eq_sounds_apart_from_its_base():
-    state = MixState(tracks={"other/wind": TrackSettings(eq=BRIGHT)})
+    state = MixState(tracks={"other/woodwind": TrackSettings(eq=BRIGHT)})
     eqs = source_eqs(state, STEMS, CURATED)
     gains = source_gains(state, STEMS, CURATED)
-    assert eqs["other/wind"] == (BRIGHT,)
-    assert base_term("other/wind") not in eqs
-    assert gains["other/wind"] == 1.0
-    assert gains[base_term("other/wind")] == -1.0
+    assert eqs["other/woodwind"] == (BRIGHT,)
+    assert base_term("other/woodwind") not in eqs
+    assert gains["other/woodwind"] == 1.0
+    assert gains[base_term("other/woodwind")] == -1.0
 
 
 def test_a_unit_inherits_the_eq_of_its_base_without_splitting():
     state = MixState(tracks={"other": TrackSettings(eq=BRIGHT)})
     eqs = source_eqs(state, STEMS, CURATED)
-    assert eqs["other"] == eqs["other/wind"] == (BRIGHT,)
-    assert source_gains(state, STEMS, CURATED).get(base_term("other/wind")) is None
+    assert eqs["other"] == eqs["other/woodwind"] == (BRIGHT,)
+    assert source_gains(state, STEMS, CURATED).get(base_term("other/woodwind")) is None
 
 
 def test_part_eqs_follow_the_track():

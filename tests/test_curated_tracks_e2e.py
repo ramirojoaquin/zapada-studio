@@ -2,11 +2,10 @@
 mixer in its process with the null output (conftest.py), over a band work with a curation.json like the one of
 a band work (tests/curated_work.py).
 
-With real clicks: expand Others, M, S and volume of a unit, fold and unfold Winds, recover the discarded
-viola and listen to it in the mixer, answer the question of the doubtful one, confirm what was
-found, return to Others what was folded into Guitar, choose a unit as my part, and check that
-everything
-stays saved in work.json and in curation.json when the work is reopened."""
+With real clicks: the units of Others at the top level, M, S and volume of a unit, fold and unfold Woodwinds,
+recover the discarded viola and listen to it in the mixer, answer the question of the doubtful one, confirm what was
+found, return to Others what was folded into Guitar, choose a unit as my part, and check that everything stays saved
+in work.json and in curation.json when the work is reopened."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -31,7 +30,7 @@ pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 WORK_ID = "band-curated"
 SECONDS = 20.0
-UNITS = ("other/wind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
+UNITS = ("other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
 
 
 @pytest.fixture
@@ -94,16 +93,12 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     open_band_work(qtbot, window, root)
     open_tracks_panel(window)
     assert set(UNITS) <= set(rows(window))
-    assert rows(window)["other"].detail_label.text() == "4 instruments"
-    assert rows(window)["guitar"].detail_label.text() == "+1.1 dB from Other"
-    assert not rows(window)["other/saxophone"].isVisible()
-
-    # Others opens on its units; Winds comes unfolded.
-    click(rows(window)["other"].expand_button)
+    # Other is never a row: its units stand at the top level and Woodwinds comes unfolded.
+    assert "other" not in rows(window)
+    assert rows(window)["guitar"].detail_label.text() == "+1.1 dB from the background mix"
     assert all(rows(window)[unit].isVisible() for unit in UNITS)
     assert rows(window)["other/organ"].name_label.text() == "Organ"
     assert rows(window)["other/organ"].detail_label.text() == "Not confirmed"
-    assert controller(window).mix_state().expanded == ["other"]
     play(qtbot, window)
 
     # M of a unit: Others sounds minus the sax.
@@ -112,11 +107,11 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     assert gains(window)["other"] == 1.0 and gains(window)["other/saxophone"] == -1.0
     qtbot.waitUntil(lambda: controller(window).is_mix_sounding, timeout=5000)
 
-    # S of a unit: only it sounds and its meter (and the one of its parents) moves.
+    # S of a unit: only it sounds and its meter (and the one of its family) moves.
     click(lane(window, "other/trumpet").solo_button)
     assert gains(window)["other/trumpet"] == 1.0 and gains(window)["other"] == 0.0
     wait_for_level(qtbot, window, "other/trumpet")
-    wait_for_level(qtbot, window, "other")
+    wait_for_level(qtbot, window, "other/woodwind")
     right_click(lane(window, "other/trumpet").solo_button)
     assert not controller(window).mix_state().tracks.get("other/trumpet", MixState().settings("x")).is_soloed
 
@@ -125,12 +120,12 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     volume = controller(window).mix_state().tracks["other/organ"].volume_percent
     assert abs(volume - 40) <= 2 and gains(window)["other/organ"] == pytest.approx(volume / 100 - 1.0)
 
-    # The Winds arrow only folds or unfolds its rows: the sound and the saved state do not change.
+    # The Woodwinds arrow only folds or unfolds its rows: the sound and the saved state do not change.
     before = controller(window).mix_state()
-    click(rows(window)["other/wind"].expand_button)
+    click(rows(window)["other/woodwind"].expand_button)
     assert not rows(window)["other/saxophone"].isVisible() and gains(window)["other/saxophone"] == -1.0
     assert controller(window).mix_state() == before
-    click(rows(window)["other/wind"].expand_button)
+    click(rows(window)["other/woodwind"].expand_button)
     assert rows(window)["other/saxophone"].isVisible() and gains(window)["other/saxophone"] == -1.0
     state = assert_saved(qtbot, window, root)
     assert state == before
@@ -161,15 +156,14 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     assert rows(window)["other/organ"].detail_label.text() == ""
 
     # Return to Others the electric guitar folded into Guitar.
-    choose_menu_action(qtbot, window, "guitar", "Return Electric guitar to Other")
+    choose_menu_action(qtbot, window, "guitar", "Return Electric guitar to the background mix")
     assert rows(window)["guitar"].detail_label.text() == ""
     assert "other/electric-guitar" not in gains(window)
 
     # Play along on a unit, with the instrument it suggests.
     popover = window.work_view.mix.popover
     click(window.work_view.mix.control.part_button)
-    click(popover.track_carets["other"])
-    click(popover.track_carets["other/wind"])
+    click(popover.track_carets["other/woodwind"])
     click(popover.option("track:other/trumpet"))
     popover.hide()
     click(window.work_view.mix.control.switch)
@@ -178,7 +172,7 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     assert state.is_your_part_enabled and state.your_part.mode == PartMode.MUTED
     assert window.work_view.mix.control.part_button.text() == "Trumpet: muted"
     assert rows(window)["other/trumpet"].detail_label.text() == "Muted: you play it"
-    assert gains(window)["other/trumpet"] == -1.0 and gains(window)["other/wind"] == 0.0
+    assert gains(window)["other/trumpet"] == -1.0 and gains(window)["other/woodwind"] == 0.0
     state = assert_saved(qtbot, window, root)
 
     # On reopening, the mixer state and the decisions on the curation are still there.
@@ -195,21 +189,26 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     assert WorkPaths(root).curation_file.is_file()
 
 
-def test_removing_a_unit_moves_it_to_discarded_and_keeps_its_sound_in_other(qtbot, window, curated_work):
+def test_removing_a_unit_moves_it_to_discarded_and_names_where_its_sound_stays(qtbot, window, curated_work):
     open_band_work(qtbot, window, curated_work)
     open_tracks_panel(window)
-    click(rows(window)["other"].expand_button)
     click(lane(window, "other/saxophone").mute_button)
-    choose_menu_action(qtbot, window, "other/saxophone", "Remove: leave it inside Winds")
+    # The person split Woodwinds into its 2 instruments: without the saxophone it gives way to the trumpet (R2), so
+    # the saxophone's sound stays in the background mix, and the menu says so before the click.
+    choose_menu_action(qtbot, window, "other/saxophone", "Remove: leave it in the background mix")
     assert "other/saxophone" not in rows(window)
     assert "other/saxophone" not in controller(window).mix_state().tracks
     assert "other/saxophone" not in gains(window) and controller(window).is_original_active()
     row = panel(window).curation_section.discarded_rows["other/saxophone"]
-    assert row.detail_label.text() == "You removed it: it sounds inside Other"
+    assert row.detail_label.text() == "You removed it: it sounds in the background mix"
     click(panel(window).curation_section.discarded_toggle)
     click(row.recover_button)
     assert rows(window)["other/saxophone"].isVisible()
     assert [(item["key"], item["action"]) for item in read_decisions(curated_work)] == [("other/saxophone", "recover")]
+    # A top-level unit stays in the background mix too, which is no track.
+    choose_menu_action(qtbot, window, "other/organ", "Remove: leave it in the background mix")
+    organ = panel(window).curation_section.discarded_rows["other/organ"]
+    assert organ.detail_label.text() == "You removed it: it sounds in the background mix"
 
 
 def test_the_lanes_of_the_units_recovered_from_others_use_unit_name_and_follow_the_language(
@@ -221,7 +220,9 @@ def test_the_lanes_of_the_units_recovered_from_others_use_unit_name_and_follow_t
     qtbot.waitUntil(lambda: any(track.startswith("other/") for track in view.multitrack.view.headers), timeout=15000)
     curated = controller(window).curated_tracks()
     tracks = [track for track in view.multitrack.view.headers if track.startswith("other/")]
-    assert tracks
+    # A family (Woodwinds) has a lane and is a group part (it opens in its family roll), with its instruments.
+    parts = {part.track for part in view.stage_slots.parts}
+    assert tracks and {"other/woodwind", "other/trumpet", "other/saxophone"} <= parts
     menu = view.stage_slots.part_menu
 
     def assert_names() -> set[str]:
@@ -230,7 +231,8 @@ def test_the_lanes_of_the_units_recovered_from_others_use_unit_name_and_follow_t
         for track in tracks:
             expected = unit_name(curated.unit(track))
             assert lane(window, track).name_label.text() == expected, track
-            assert menu.rows[track].name_label.text() == expected, track
+            if track in parts:
+                assert menu.rows[track].name_label.text() == expected, track
             names.add(expected)
         return names
 

@@ -134,7 +134,7 @@ def test_related_heads_do_not_make_a_cluster_doubtful():
     assert cs.assess_doubt(list(bass), "other/double-bass", bass)["mixed_with"] == ["bass"]
 
 
-def test_explained_ratio_and_subdivision_decision():
+def test_explained_ratio_and_subdivision_measures():
     violin, cello = random_band(6, 20, 40), random_band(7, 0, 20)
     parent = violin + cello
     assert cs.explained_ratio(parent, [violin, cello]) > 0.99
@@ -142,11 +142,13 @@ def test_explained_ratio_and_subdivision_decision():
     th = cs.Thresholds()
     family = make_head("other/strings", parent)
     split = cs.propose_subdivision(family, parent, [("v", violin), ("c", cello)], th)
-    assert split["suggested"] == "children"
+    assert split["explained"] > 0.99 and split["significant"] == ["v", "c"]
     single = cs.propose_subdivision(family, parent, [("v", violin)], th)
-    assert single["suggested"] == "family"
+    assert single["explained"] < 0.6
     tiny = cs.propose_subdivision(family, parent, [("v", violin), ("c", cello * 0.01)], th)
-    assert tiny["minor"] == ["c"] and tiny["suggested"] == "family"
+    assert tiny["minor"] == ["c"] and tiny["significant"] == ["v"]
+    # The split is not decided here: it is read later with the person's threshold (zapada.separation.grouping).
+    assert "suggested" not in split
 
 
 def test_curate_splits_strings_and_merges_redundant_heads():
@@ -160,17 +162,71 @@ def test_curate_splits_strings_and_merges_redundant_heads():
     result = cs.curate(heads)
     assert [d["key"] for d in result["discarded"]] == ["other/flute"]
     unit = result["units"][0]
-    assert unit["kind"] == "family" and unit["suggested"] == "children"
-    assert unit["track"]["name"] == "Strings"
+    assert (unit["kind"], unit["group_kind"], unit["name"]) == ("group", "family", "Strings")
+    assert unit["subdivision"]["explained"] > 0.99
     assert sorted(child["name"] for child in unit["children"]) == ["Cello", "Violin"]
+    assert all(child["kind"] == "track" and child["children"] == [] for child in unit["children"])
+
+
+def winds_heads(**levels: float) -> dict:
+    """Winds with Brass (trumpet and trombone) and Woodwinds (saxophone and flute), each in its own bands."""
+    trumpet, trombone = random_band(30, 0, 10), random_band(31, 10, 20)
+    saxophone, flute = random_band(32, 20, 30), random_band(33, 30, 40)
+    bands = {"wind": trumpet + trombone + saxophone + flute, "brass": trumpet + trombone,
+             "woodwind": saxophone + flute, "trumpet": trumpet, "trombone": trombone, "saxophone": saxophone,
+             "flute": flute}
+    defaults = {"wind": -3.0, "brass": -4.0, "woodwind": -4.5, "trumpet": -6.0, "trombone": -6.5, "saxophone": -7.0,
+                "flute": -7.5}
+    return {f"other/{head}": make_head(f"other/{head}", band, levels.get(head, defaults[head]))
+            for head, band in bands.items()}
+
+
+def shape(node):
+    return node["name"], [shape(child) for child in node["children"]]
+
+
+def test_winds_keeps_brass_and_woodwinds_as_its_children_each_with_its_members_nested():
+    """R3: Trumpet is under Brass, never beside it. Winds is written with its 2 families and how much they explain of
+    it: the reading replaces it by them or keeps it as one track (decision 6, tests/test_track_groups.py)."""
+    result = cs.curate(winds_heads())
+    assert [shape(unit) for unit in result["units"]] == [
+        ("Winds", [("Brass", [("Trumpet", []), ("Trombone", [])]), ("Woodwinds", [("Saxophone", []), ("Flute", [])])])]
+    keys = [node["key"] for node in cs.iterate_tracks(result["units"])]
+    assert len(keys) == len(set(keys)) == 7 and not result["discarded"]
+    winds = result["units"][0]
+    assert winds["subdivision"]["explained"] > 0.99
+    assert set(winds["subdivision"]["shares"]) == {"other/brass", "other/woodwind"}
+
+
+def test_a_winds_head_with_one_empty_family_keeps_the_other_one_as_its_only_child():
+    heads = winds_heads(woodwind=-40.0, saxophone=-40.0, flute=-40.0)
+    result = cs.curate(heads)
+    assert [shape(unit) for unit in result["units"]] == [("Winds", [("Brass", [("Trumpet", []), ("Trombone", [])])])]
+    gone = {item["key"]: item["kind"] for item in result["discarded"]}
+    assert gone["other/woodwind"] == "empty" and "other/wind" not in gone
+
+
+def test_a_family_nests_its_sub_families_and_their_members_under_them():
+    """R3: Strings holds Bowed strings and Harp, and Violin is under Bowed strings, never beside it."""
+    violin, cello, harp = random_band(34, 0, 12), random_band(35, 12, 24), random_band(36, 24, 40)
+    bands = {"strings": violin + cello + harp, "bowed_strings": violin + cello, "violin": violin, "cello": cello,
+             "harp": harp}
+    levels = {"strings": -3.0, "bowed_strings": -4.0, "violin": -6.0, "cello": -6.5, "harp": -7.0}
+    heads = {f"other/{head}": make_head(f"other/{head}", band, levels[head]) for head, band in bands.items()}
+    result = cs.curate(heads)
+    assert [shape(unit) for unit in result["units"]] == [
+        ("Strings", [("Bowed strings", [("Violin", []), ("Cello", [])]), ("Harp", [])])]
+    strings = result["units"][0]
+    assert set(strings["subdivision"]["shares"]) == {"other/bowed_strings", "other/harp"}
+    assert not result["discarded"]
 
 
 def test_curate_single_child_shows_specific_name_with_family_alternative():
     band = random_band(11, 0, 40)
     heads = {k: make_head(k, band * g, lv) for k, g, lv in [("other/strings", 1.0, -4.0), ("other/violin", 0.9, -4.5)]}
     unit = cs.curate(heads)["units"][0]
-    assert unit["kind"] == "track" and unit["track"]["name"] == "Violin"
-    assert unit["track"]["alternative_family"] == "Strings"
+    assert unit["kind"] == "track" and unit["name"] == "Violin" and unit["children"] == []
+    assert unit["alternative_family"] == "Strings"
 
 
 def test_containment_is_asymmetric():
@@ -187,7 +243,7 @@ def test_shadow_across_families_is_dropped_but_the_stronger_head_survives():
         "other/accordion": make_head("other/accordion", organ * 0.3, -9.0),
     }
     result = cs.curate(heads)
-    assert [u["track"]["head"] for u in result["units"]] == ["organ"]
+    assert [u["head"] for u in result["units"]] == ["organ"]
     leak = result["discarded"][0]
     assert leak["kind"] == "leak" and leak["of"] == "other/organ" and leak["containment"] > 0.9
 

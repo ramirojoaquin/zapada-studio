@@ -8,8 +8,8 @@ from collections.abc import Callable
 
 import numpy as np
 
+from zapada.audio.sound_network import SoundJudgement
 from zapada.instruments.percussion_sounds import sound_classes
-from zapada.transcription.percussion_classifier import SoundJudgement
 from zapada.transcription.percussion_hits import PATCH_BEFORE
 
 

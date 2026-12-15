@@ -183,6 +183,7 @@ class ChannelFader(QWidget):
         self.default_percent = default_percent
         self._percent = default_percent
         self._is_master = is_master
+        self.lock_reason = ""
         self.setFixedWidth(self.WIDTH)
         self.setMinimumHeight(80)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -213,7 +214,12 @@ class ChannelFader(QWidget):
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "{name}: {db} dB ({percent} %)").format(
             name=self._label_text(), db=format_db(self._percent, self.exponent), percent=f"{self._percent:.4g}")
-        set_tooltip_keeping_reset_hint(self, tooltip)
+        set_tooltip_keeping_reset_hint(self, self.lock_reason or tooltip)
+
+    def set_lock_reason(self, reason: str) -> None:
+        """Why the fader is off (its tooltip says so), or empty while it works."""
+        self.lock_reason = reason
+        self._refresh_tooltip()
 
     def _track_bounds(self) -> tuple[int, int]:
         half = self.HANDLE_HEIGHT // 2
@@ -290,6 +296,7 @@ class PanControl(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._percent = 0
+        self.lock_reason = ""
         self.setFixedHeight(14)
         self.setMinimumWidth(36)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -311,7 +318,12 @@ class PanControl(QWidget):
 
     def _refresh_tooltip(self) -> None:
         tooltip = translate("Mixer", "Pan: {value}").format(value=pan_text(self._percent))
-        set_tooltip_keeping_reset_hint(self, tooltip)
+        set_tooltip_keeping_reset_hint(self, self.lock_reason or tooltip)
+
+    def set_lock_reason(self, reason: str) -> None:
+        """Why the pan is off (its tooltip says so), or empty while it works."""
+        self.lock_reason = reason
+        self._refresh_tooltip()
 
     def _x_of(self, percent: int) -> float:
         span = self.width() - 2 * self.MARGIN

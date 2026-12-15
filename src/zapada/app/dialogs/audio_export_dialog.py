@@ -36,7 +36,7 @@ from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.expand_caret import CARET_SIZE, ExpandCaret
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.ui.track_visuals import node_label
+from zapada.app.ui.track_visuals import track_label
 from zapada.audio.equalizer import EqChain
 from zapada.audio.track_tree import TrackNode, walk
 from zapada.works.audio_export import AUDIO_FORMATS, DEFAULT_FORMAT, AudioExportRequest
@@ -177,7 +177,7 @@ class AudioExportDialog(ValidatedDialog):
         elif has_families:
             layout.addSpacing(CARET_SIZE + theme.SPACE_1)
         check = QCheckBox()
-        bind_text(check, lambda node=node: node_label(node))
+        bind_text(check, lambda node=node: track_label(node))
         with_audio = self.context.with_audio
         check.setEnabled(with_audio is None or node.id in with_audio)
         check.toggled.connect(self.validate)

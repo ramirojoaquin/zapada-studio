@@ -6,9 +6,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from test_mix_ui_e2e import click
+from test_mix_ui_e2e import click, open_tracks_panel, panel
 from test_mixer_e2e import dock, open_mixer, strip
-from test_multitrack_e2e import band_work, english, open_band_work, window  # noqa: F401
+from test_multitrack_e2e import band_work, english, open_band_work, percussion_work, window  # noqa: F401
 from test_part_midi_e2e import choose_listening
 
 from zapada.app.player.listening import ListeningMode
@@ -144,3 +144,37 @@ def test_a_failed_render_keeps_the_chosen_sources_and_names_the_tracks(qtbot, wi
     assert any("could not be rendered" in text and "Bass" in text for text in messages)
     qtbot.waitUntil(lambda: load_mix_state(WorkPaths(band_work)).settings("bass").source == TrackSource.MIDI,
                     timeout=SAVE_TIMEOUT_MS)
+
+
+def test_a_percussion_instrument_strip_is_locked_until_its_group_plays_as_midi(qtbot, window, percussion_work):
+    """The congas sound inside the drums file: on Original their strip cannot change them alone and says why; with the
+    drums on MIDI each instrument sounds apart and the strip gives its controls back."""
+    open_band_work(qtbot, window, percussion_work)
+    open_mixer(qtbot, window)
+    congas = strip(window, "drums/congas")
+    controls = (congas.mute_button, congas.solo_button, congas.pan, congas.fader, congas.eq_button)
+    reason = "Its sound is inside Percussion: play it as MIDI to change it alone"
+    assert all(not widget.isEnabled() and widget.toolTip().startswith(reason) for widget in controls)
+    assert congas.source_button.isHidden()
+    click(strip(window, "drums").source_button)
+    assert midi_tracks(window) == {"drums"}
+    assert all(widget.isEnabled() for widget in controls)
+    click(congas.mute_button)
+    assert controller(window).mix_state().tracks["drums/congas"].is_muted
+    click(strip(window, "drums").source_button)
+    assert midi_tracks(window) == set()
+    assert not congas.mute_button.isEnabled()
+
+
+def test_the_percussion_group_keeps_its_own_controls_in_the_tracks_panel(qtbot, window, percussion_work):
+    """The drums play their own file: with the multitrack open, their row keeps M, S and volume like every group (its
+    instruments fold there), while a single track with a lane (the bass) is mixed from its lane."""
+    open_band_work(qtbot, window, percussion_work)
+    open_tracks_panel(window)
+    rows = panel(window).rows
+    assert "drums" in panel(window).lane_tracks and rows["drums"].node.children
+    for track, is_in_row in (("drums", True), ("vocals", True), ("bass", False), ("guitar", False)):
+        controls = (rows[track].mute_button, rows[track].solo_button, rows[track].volume)
+        assert all(control.isVisible() == is_in_row for control in controls), track
+    click(rows["drums"].mute_button)
+    assert controller(window).mix_state().tracks["drums"].is_muted

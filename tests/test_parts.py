@@ -66,7 +66,7 @@ def test_a_band_lists_its_parts_with_suggested_instruments(tmp_path):
     found = by_track(parts)
     assert {track: part.suggested_instrument for track, part in found.items()} == {
         "lead_vocals": "tenor", "backing_vocals": "choir", "drums": "drum-kit", "bass": "bass-4-string",
-        "guitar": "guitar", "piano": "piano", "other": "roll"}
+        "guitar": "guitar", "piano": "piano", "other": None}
     assert found["drums"].can_transcribe and found["drums"].notes_source == "track-drums"
     assert (found["piano"].stage, found["piano"].notes_source) == ("transcribe-piano-stem", "piano-stem")
     assert {part.stage for track, part in found.items() if track != "piano"} == {"transcribe-track"}
@@ -207,25 +207,36 @@ def test_without_split_stems_vocals_is_one_part_and_drums_cannot_be_transcribed(
     assert found["vocals"].can_transcribe and found["vocals"].suggested_instrument == "tenor"
 
 
-def test_unknown_track_names_suggest_the_piano_roll(tmp_path):
+def test_an_unknown_track_has_no_instrument_and_can_still_be_transcribed(tmp_path):
     make_work(tmp_path, {"bass": -18.0, "synth_pad": -25.0})
-    assert by_track(available_parts(tmp_path))["synth_pad"].suggested_instrument == "roll"
+    part = by_track(available_parts(tmp_path))["synth_pad"]
+    assert (part.suggested_instrument, part.instrument, part.can_transcribe) == (None, None, True)
 
 
-def test_curated_units_of_other_are_parts_after_other_with_their_name_and_sheet(tmp_path):
+def test_curated_units_of_other_replace_it_as_parts_with_their_name_and_sheet(tmp_path):
     paths = make_work(tmp_path, {"bass": -16.0, "other": -20.0, "guitar": -29.0})
     write_curation(paths, seconds=0.2, with_question=False)
     parts = available_parts(tmp_path)
-    assert [part.track for part in parts] == ["bass", "guitar", "other", "other/wind", "other/trumpet",
-                                              "other/saxophone", "other/organ"]
+    assert [part.track for part in parts] == ["bass", "guitar", "other/trumpet", "other/saxophone", "other/organ"]
     units = by_track(parts)
     saxophone = units["other/saxophone"]
     assert (saxophone.name, saxophone.family, saxophone.instrument) == ("Saxophone", "woodwind", "alto-sax")
     assert saxophone.notes_source == "track-other-saxophone" and saxophone.stage == "transcribe-track"
     assert saxophone.can_transcribe and not saxophone.has_notes
     assert units["other/trumpet"].instrument == "trumpet-bb" and units["other/organ"].instrument == "organ"
-    # The family has no profile of its own: it is transcribed with the generic one.
-    assert units["other/wind"].instrument == "roll" and units["other/wind"].name == "Winds"
+    # The split family is a group: listed only with the groups, never transcribed, with no instrument.
+    with_groups = by_track(available_parts(tmp_path, with_groups=True))
+    winds = with_groups["other/woodwind"]
+    assert list(with_groups) == ["bass", "guitar", "other/woodwind", "other/trumpet", "other/saxophone", "other/organ"]
+    assert (winds.is_group, winds.can_transcribe, winds.instrument, winds.name) == (True, False, None, "Woodwinds")
+
+
+def test_a_joined_family_is_one_part_with_no_instrument_when_its_head_names_no_sheet(tmp_path):
+    paths = make_work(tmp_path, {"other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False, is_winds_split=False)
+    units = by_track(available_parts(tmp_path))
+    assert list(units) == ["other/woodwind", "other/organ"]
+    assert (units["other/woodwind"].instrument, units["other/woodwind"].can_transcribe) == (None, True)
 
 
 def test_a_transcribed_unit_has_notes_and_one_without_its_file_cannot_be_transcribed(tmp_path):
@@ -276,16 +287,15 @@ def test_a_track_part_resolves_the_instrument_the_same_way(tmp_path):
     assert (found["lead_vocals"].instrument, found["lead_vocals"].instrument_choice) == ("tenor", "suggested")
 
 
-def test_the_part_tree_puts_the_units_under_other_and_the_split_voices_under_a_vocals_title(tmp_path):
+def test_the_part_tree_puts_the_units_at_the_top_and_the_split_groups_as_titles(tmp_path):
     paths = make_work(tmp_path, {**BAND, "other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)
     parts = available_parts(tmp_path)
     rows = part_tree_rows(tmp_path, parts)
     assert [(row.track, row.depth, row.is_title) for row in rows] == [
         ("vocals", 0, True), ("lead_vocals", 1, False), ("backing_vocals", 1, False), ("drums", 0, False),
-        ("bass", 0, False), ("guitar", 0, False), ("piano", 0, False), ("other", 0, False),
-        ("other/wind", 1, False), ("other/trumpet", 2, False), ("other/saxophone", 2, False),
-        ("other/organ", 1, False)]
+        ("bass", 0, False), ("guitar", 0, False), ("piano", 0, False), ("other/woodwind", 0, True),
+        ("other/trumpet", 1, False), ("other/saxophone", 1, False), ("other/organ", 0, False)]
     assert {row.track for row in rows if not row.is_title} == {part.track for part in parts}
 
 

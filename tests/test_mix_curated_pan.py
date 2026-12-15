@@ -38,7 +38,7 @@ def make_sources(tmp_path: Path, channels: int) -> tuple[dict[str, StemSource], 
     soundfile.write(str(tmp_path / "other.wav"),
                     np.stack([tones["sax"] + tones["rest"] + tones["guitar"]] * channels, axis=1),
                     SAMPLE_RATE, subtype="FLOAT")
-    files = {"other": "other.wav", "other/wind": "sax.wav", "other/saxophone": "sax.wav", "guitar": "guitar.wav",
+    files = {"other": "other.wav", "other/woodwind": "sax.wav", "other/saxophone": "sax.wav", "guitar": "guitar.wav",
              "other/electric-guitar": "guitar.wav"}
     return {name: StemSource(name, tmp_path / file, SAMPLE_RATE) for name, file in files.items()}, tones
 
@@ -52,9 +52,9 @@ def mixed(sources, state: MixState, curated: CuratedMix, stems: tuple[str, ...])
 
 @pytest.mark.parametrize("channels", [1, 2])
 def test_muting_a_sub_unit_of_a_panned_family_leaves_no_residue(tmp_path, channels):
-    curated = CuratedMix(parents={"other/wind": "other", "other/saxophone": "other/wind"})
+    curated = CuratedMix(parents={"other/woodwind": "other", "other/saxophone": "other/woodwind"})
     sources, tones = make_sources(tmp_path, channels)
-    state = MixState(tracks={"other/wind": TrackSettings(pan_percent=-100),
+    state = MixState(tracks={"other/woodwind": TrackSettings(pan_percent=-100),
                              "other/saxophone": TrackSettings(is_muted=True)})
     result = mixed(sources, state, curated, OTHER_ONLY)
     assert np.max(np.abs(result - (tones["rest"] + tones["guitar"]))) < 1e-5

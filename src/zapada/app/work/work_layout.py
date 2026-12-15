@@ -367,8 +367,8 @@ class WorkLayoutMixin(WorkViewHost):
         self._apply_work_widgets_visibility()
         self._divide_work_area(is_capped=is_strip_capped, was_capped=was_capped,
                                was_stage_hidden=was_stage_hidden)
-        # Only the lanes of a single track take its M, S and volume off its row: a family (Vocals, Other) keeps them
-        # in the Tracks panel, where its children fold, besides its own lane.
+        # Only the lanes of a single track take its M, S and volume off its row: a group (Vocals, a family, the drums
+        # with their pieces) keeps them in the Tracks panel, where its children fold (TracksPanel.is_mixed_in_lane).
         self.mix.panel.set_lane_tracks(frozenset(lane.track for lane in section.lanes) if is_multitrack
                                        else frozenset())
         self._apply_mixer_layout()

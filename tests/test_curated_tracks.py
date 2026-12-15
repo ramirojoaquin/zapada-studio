@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 
 import pytest
-from curated_work import WINDS_SPLIT, curation_payload, read_decisions, write_curation
+from curated_work import WINDS_SPLIT, as_leaf, curation_payload, read_decisions, write_curation
 
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import (
@@ -30,14 +30,14 @@ def paths(tmp_path) -> WorkPaths:
 
 def test_band_units_hang_from_other_and_the_wind_family_holds_its_children(paths):
     tracks = read_curated_tracks(paths.curation_file)
-    assert [unit.key for unit in tracks.units] == ["other/wind", "other/organ", "other/accordion"]
-    wind = tracks.unit("other/wind")
+    assert [unit.key for unit in tracks.units] == ["other/woodwind", "other/organ", "other/accordion"]
+    wind = tracks.unit("other/woodwind")
     assert [child.key for child in wind.children] == ["other/trumpet", "other/saxophone"]
-    assert all(child.parent == "other/wind" for child in wind.children)
+    assert all(child.parent == "other/woodwind" for child in wind.children)
     assert wind.parent == "other"
     mix = tracks.mix()
-    assert mix.parents == {"other/wind": "other", "other/trumpet": "other/wind", "other/saxophone": "other/wind",
-                           "other/organ": "other", "other/accordion": "other"}
+    assert mix.parents == {"other/woodwind": "other", "other/trumpet": "other/woodwind",
+                           "other/saxophone": "other/woodwind", "other/organ": "other", "other/accordion": "other"}
     assert mix.folds == {"other/electric-guitar": "guitar"}
     assert tracks.source_files()["other/saxophone"] == "heads/other/saxophone.flac"
 
@@ -57,8 +57,7 @@ def lone_wind_payload(head: str = "wind", levels: dict[str, float] | None = None
     payload = curation_payload(with_question=False)
     levels = {"saxophone": -15.08, "oboe": -17.85, "bassoon": -25.69, "trumpet": -65.88, "brass": -51.01,
               "harmonica": -17.93} if levels is None else levels
-    payload["units"] = [{"kind": "track", "track": {**payload["units"][0]["track"], "key": f"other/{head}",
-                                                     "head": head, "level_db": -13.25}}]
+    payload["units"] = [{**as_leaf(payload["units"][0]), "key": f"other/{head}", "head": head, "level_db": -13.25}]
     payload["folds"] = []
     payload["heads"] = [{"key": f"other/{other}", "head": other, "stem": "other", "level_db": level, "input_db": -31.24,
                          "file": f"heads/other/{other}.flac"} for other, level in {head: -13.25, **levels}.items()]
@@ -78,11 +77,11 @@ def test_a_lone_wind_family_takes_the_sheets_of_its_loudest_specific_head():
 
 
 def test_a_wind_section_with_children_and_a_wind_without_measured_heads_stay_without_sheet():
-    """The Winds of a band work are a family with children (trumpet and sax): a section, still without a profile (the
-    roll). Without measured specific heads there is nothing to take a profile from either. Strings are not in the
-    rule."""
-    assert build_curated_tracks(curation_payload()).unit("other/wind").instrument is None
-    assert build_curated_tracks(lone_wind_payload(levels={"harmonica": -14.0})).unit("other/wind").instrument is None
+    """The family of the band work has children (trumpet and sax): a section, still without a profile. Without
+    measured specific heads there is nothing to take a profile from either. Strings are not in the rule."""
+    assert build_curated_tracks(curation_payload()).unit("other/woodwind").instrument is None
+    lone = lone_wind_payload(levels={"harmonica": -14.0})
+    assert build_curated_tracks(lone).unit("other/wind").instrument is None
     strings = lone_wind_payload("bowed_strings", {"violin": -16.0, "cello": -20.0})
     assert build_curated_tracks(strings).unit("other/bowed_strings").instrument is None
 
@@ -93,8 +92,8 @@ def test_every_processed_head_is_in_a_list(paths):
     shown = {unit.key for unit in tracks.all_units()} | {head.key for fold in tracks.folds for head in fold.heads}
     shown |= {item.key for item in tracks.discarded}
     payload = curation_payload()
-    expected = {unit["track"]["key"] for unit in payload["units"]}
-    expected |= {child["key"] for unit in payload["units"] for child in unit.get("children", [])}
+    expected = {unit["key"] for unit in payload["units"]}
+    expected |= {child["key"] for unit in payload["units"] for child in unit["children"]}
     expected |= {item["key"] for item in payload["discarded"]} | {"other/electric-guitar"}
     assert shown == expected
 
@@ -133,21 +132,22 @@ def test_a_recovered_head_that_is_not_ambiguous_comes_back_confirmed(paths):
 def test_removing_a_unit_sends_it_to_discarded_and_recovering_it_undoes_that(paths):
     record_curation_decision(paths.curation_file, "other/saxophone", "remove")
     tracks = read_curated_tracks(paths.curation_file)
-    assert [child.key for child in tracks.unit("other/wind").children] == ["other/trumpet"]
+    # R2: Woodwinds left with one instrument is that instrument.
+    assert tracks.unit("other/woodwind") is None and tracks.unit("other/trumpet").parent == "other"
     removed = next(item for item in tracks.discarded if item.key == "other/saxophone")
     assert removed.kind == REMOVED_KIND and removed.is_recoverable
     assert "other/saxophone" not in tracks.mix().parents
     record_curation_decision(paths.curation_file, "other/saxophone", "recover")
-    assert read_curated_tracks(paths.curation_file).unit("other/saxophone").parent == "other/wind"
+    assert read_curated_tracks(paths.curation_file).unit("other/saxophone").parent == "other/woodwind"
     assert read_decisions(paths.root) == [read_decisions(paths.root)[0]]
     assert read_decisions(paths.root)[0]["action"] == "recover"
 
 
 def test_removing_a_family_removes_its_children_too(paths):
-    record_curation_decision(paths.curation_file, "other/wind", "remove")
+    record_curation_decision(paths.curation_file, "other/woodwind", "remove")
     tracks = read_curated_tracks(paths.curation_file)
-    assert tracks.unit("other/wind") is None and tracks.unit("other/trumpet") is None
-    assert {"other/wind", "other/trumpet", "other/saxophone"} <= {item.key for item in tracks.discarded}
+    assert tracks.unit("other/woodwind") is None and tracks.unit("other/trumpet") is None
+    assert {"other/woodwind", "other/trumpet", "other/saxophone"} <= {item.key for item in tracks.discarded}
 
 
 def test_answering_a_doubtful_unit_names_it_and_confirms_it(paths):

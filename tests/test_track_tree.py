@@ -84,9 +84,10 @@ def test_tracks_follow_the_panel_order_with_drum_pieces_and_voices_as_children()
 
 
 def test_only_the_stems_in_the_manifest_become_tracks_and_notes_mark_the_part():
+    """A separated piece makes its drums a track (R1), a group only with 2 pieces or more (R2)."""
     tree = build_track_tree(manifest("vocals", "piano", "kick"), frozenset({"piano"}))
-    assert [node.id for node in tree] == ["vocals", "piano"]
-    assert find_node(tree, "vocals").children == ()
+    assert [node.id for node in tree] == ["vocals", "drums", "piano"]
+    assert find_node(tree, "vocals").children == () and find_node(tree, "drums").children == ()
     assert find_node(tree, "piano").has_notes and not find_node(tree, "vocals").has_notes
     assert find_node(tree, "kick") is None
 
@@ -106,13 +107,13 @@ def test_the_visible_tracks_are_the_top_level_ones_and_the_children_of_open_fami
     assert [node.id for node in visible_nodes(tree, {"drums"})] == [
         "vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash", "bass", "guitar", "piano", "other"]
     # A grandchild shows only with all its families open.
-    trumpet = TrackNode("other/trumpet", parent="other/wind", ancestors=("other/wind", "other"))
-    wind = TrackNode("other/wind", children=(trumpet,), parent="other")
+    trumpet = TrackNode("other/trumpet", parent="other/woodwind", ancestors=("other/woodwind", "other"))
+    wind = TrackNode("other/woodwind", children=(trumpet,), parent="other")
     nested = (TrackNode("other", children=(wind,)),)
-    assert [node.id for node in visible_nodes(nested, {"other/wind"})] == ["other"]
-    assert [node.id for node in visible_nodes(nested, {"other"})] == ["other", "other/wind"]
-    assert [node.id for node in visible_nodes(nested, {"other", "other/wind"})] == [
-        "other", "other/wind", "other/trumpet"]
+    assert [node.id for node in visible_nodes(nested, {"other/woodwind"})] == ["other"]
+    assert [node.id for node in visible_nodes(nested, {"other"})] == ["other", "other/woodwind"]
+    assert [node.id for node in visible_nodes(nested, {"other", "other/woodwind"})] == [
+        "other", "other/woodwind", "other/trumpet"]
 
 
 def test_an_instrument_without_its_own_track_sounds_inside_other():
@@ -224,6 +225,54 @@ def test_tree_rows_nest_curated_families_and_keep_unknown_tracks_last():
     from curated_work import curation_payload
     tree = build_track_tree(manifest("bass", "other"), curated=build_curated_tracks(curation_payload(False)))
     rows = tree_rows(tree, ["other/trumpet", "bass", "other/organ", "lost"])
-    assert rows == (TreeRow("bass", 0), TreeRow("other", 0, True), TreeRow("other/wind", 1, True),
-                    TreeRow("other/trumpet", 2), TreeRow("other/organ", 1), TreeRow("lost", 0))
+    assert rows == (TreeRow("bass", 0), TreeRow("other/woodwind", 0, True), TreeRow("other/trumpet", 1),
+                    TreeRow("other/organ", 0), TreeRow("lost", 0))
     assert tree_rows((), ["piano"]) == (TreeRow("piano", 0),)
+
+
+def test_a_shared_track_is_locked_by_its_group_until_one_of_them_plays_as_midi():
+    from band_tree import band_tree
+
+    from zapada.audio.mix_state import MixState, TrackSettings, TrackSource
+    from zapada.audio.track_tree import locked_tracks, locking_group, walk
+    tree = band_tree()
+    shakers = find_node(tree, "drums/shakers")
+    assert shakers is not None and shakers.is_shared
+    locked = locked_tracks(tree, MixState())
+    assert set(locked) == {node.id for node in walk(tree) if node.is_shared}
+    assert locking_group(tree, shakers, MixState()).id == "drums"
+    assert locking_group(tree, find_node(tree, "bass"), MixState()) is None
+    for track in ("drums", "drums/shakers"):
+        state = MixState(tracks={track: TrackSettings(source=TrackSource.MIDI)})
+        assert locking_group(tree, shakers, state) is None
+
+
+def test_a_removed_unit_sounds_in_the_nearest_unit_that_held_it_and_is_still_a_track():
+    from band_tree import band_curated, band_tree
+
+    from zapada.audio.track_tree import holding_track
+    removal = ({"key": "other/trumpet", "action": "remove"}, {"key": "other/woodwind", "action": "remove"})
+    curated = band_curated("percussion", *removal)
+    tree = band_tree("percussion", *removal)
+    removed = {head.key: head for head in curated.discarded if head.kind == "removed"}
+    # Brass, left with one member, is one track again and still holds the trumpet's sound.
+    trumpet = removed["other/trumpet"]
+    assert trumpet.containers == ("other/brass", "other")
+    holder = holding_track(tree, trumpet)
+    assert holder is not None and holder.id == find_node(tree, "other/brass").id
+    # A top-level family and the members removed with it stay in the background mix: no track holds them.
+    assert holding_track(tree, removed["other/woodwind"]) is None
+    assert holding_track(tree, removed["other/saxophone"]) is None
+
+
+def test_the_menu_names_where_a_removed_member_will_sound():
+    """A family split by the rule is one track again without the member, and keeps its sound; one the person split
+    gives way to its other member (R2), so the sound goes to the background mix."""
+    from band_tree import band_tree
+
+    from zapada.audio.track_tree import removal_holder
+    by_rule = band_tree()
+    assert removal_holder(by_rule, find_node(by_rule, "other/trumpet")).id == "other/brass"
+    by_person = band_tree("percussion", {"key": "other/brass", "action": "split"})
+    assert removal_holder(by_person, find_node(by_person, "other/trumpet")) is None
+    assert removal_holder(by_rule, find_node(by_rule, "other/brass")) is None

@@ -1,6 +1,6 @@
 """The drawing of each lane of the multitrack view by its instrument family: the waveform, the notes (voice with its
-curve and syllables, the 2 hands, melodic roll, guitar strums, drum rows), the state of a lane without notes with its
-button, the Play along lane and the strip of an open part."""
+curve and syllables, the 2 hands, melodic roll, a group's children each in its color, drum rows, one row per percussion
+instrument), the state of a lane without notes with its button, the Play along lane and the strip of an open part."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -12,18 +12,20 @@ from PySide6.QtGui import QColor, QIcon
 
 from zapada.app.mixer.lane_transcription import LaneNotes, LaneTranscription
 from zapada.app.ui import theme
+from zapada.app.ui.data_names import percussion_lane_name
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
 from zapada.app.viewers.note_index import HAND_LEFT, NoteIndex
+from zapada.app.viewers.percussion.percussion_viewer import PercussionHits
 from zapada.app.viewers.voice.voice_viewer import PitchCurve
 from zapada.audio.track_peaks import TrackPeaks
-from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GUITAR, DRAWING_KEYS, DRAWING_VOICE, ChordSpan, Strums
+from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GROUP, DRAWING_KEYS, DRAWING_PERCUSSION, DRAWING_VOICE
 
 # A lane taller than this draws large (bigger margins, syllables and dots).
 BIG_LANE_HEIGHT = 120
-# Syllables and guitar chords appear from this lane height on.
+# Syllables appear from this lane height on.
 MIN_TEXT_LANE_HEIGHT = 46
 WAVE_COLUMN = 2.0
 WAVE_ALPHA = 0.11
@@ -41,23 +43,31 @@ STATE_TEXT_LEFT = 14.0
 BUTTON_HEIGHT = 22.0
 BUTTON_PADDING = 10.0
 PITCH_CURVE_ALPHA = 0.75
-STRUM_FILL_ALPHA = 0.16
-STRUM_EDGE_ALPHA = 0.85
+# A percussion hit is drawn with at least this share of its brightness, the rest follows its velocity.
+PERCUSSION_MIN_BRIGHTNESS = 0.4
+# A percussion lane with several instruments grows so each row has a line for its label.
+PERCUSSION_ROW_HEIGHT = 16
+PERCUSSION_ROWS_PADDING = 20
+PERCUSSION_FULL_VELOCITY = 110
 DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
                    "kick": "kick"}
 
 
-def labeled_drum_rows(rows: int, row_height: float) -> list[int]:
-    """The drum rows that carry their label, in row order: all of them when a text line fits in a row; closer rows
-    keep the most useful drums first (kick, snare, hi-hat, ...) as long as a label stays one text line away from the
-    labels already kept, so no label covers another."""
-    priority = [row for row in DRUM_LABEL_PRIORITY if row < rows] + [row for row in range(rows)
-                                                                   if row not in DRUM_LABEL_PRIORITY]
+def labeled_rows(rows: int, row_height: float, priority: Sequence[int] = ()) -> list[int]:
+    """The rows that carry their label, in row order: all of them when a text line fits in a row; closer rows keep the
+    `priority` ones first (then the others, from the top) as long as a label stays one text line away from the labels
+    already kept, so no label covers another."""
+    order = [row for row in priority if row < rows] + [row for row in range(rows) if row not in priority]
     kept: list[int] = []
-    for row in priority:
+    for row in order:
         if all(abs(row - other) * row_height >= DRUM_LABEL_LINE_HEIGHT for other in kept):
             kept.append(row)
     return sorted(kept)
+
+
+def labeled_drum_rows(rows: int, row_height: float) -> list[int]:
+    """The drum rows that carry their label: the most useful drums first (kick, snare, hi-hat, ...)."""
+    return labeled_rows(rows, row_height, DRUM_LABEL_PRIORITY)
 
 
 @dataclass(frozen=True)
@@ -73,7 +83,7 @@ class LyricSyllable:
 class LaneContent:
     """What a lane draws: the track, its names for the header (functions that build them in the current language, so
     they change when the language changes), color, drawing and range, and the data as it arrives (waveform, notes,
-    hits, curve, lyrics, guitar chords and strums, transcription state)."""
+    hits, curve, lyrics, the notes of each child of a group, transcription state)."""
 
     track: str
     title: Callable[[], str]
@@ -87,20 +97,33 @@ class LaneContent:
     peaks: TrackPeaks | None = None
     notes: NoteIndex | None = None
     drum_hits: DrumHits | None = None
+    percussion_hits: PercussionHits | None = None
+    layers: list[tuple[QColor, NoteIndex]] = field(default_factory=list)
     pitch_curve: PitchCurve | None = None
     syllables: list[LyricSyllable] = field(default_factory=list)
-    chords: list[ChordSpan] = field(default_factory=list)
-    strums: Strums | None = None
     transcription: LaneTranscription = field(default_factory=lambda: LaneTranscription(LaneNotes.MISSING))
-    # The family lanes it sits under (nearest first) and whether it is itself a family lane (its whole track's
-    # waveform above its children, without notes of its own).
+    # The group lanes it sits under (nearest first), whether it is itself a group (its caret folds its children's
+    # lanes) and whether it has no part of its own (a family, or a drum piece or percussion instrument: not played
+    # alone nor transcribed from its lane).
     families: tuple[str, ...] = ()
+    is_group: bool = False
     is_family: bool = False
+
+    def minimum_height(self) -> int:
+        """The height it needs to stay readable: a percussion lane with several instruments needs a row for each."""
+        if self.drawing == DRAWING_PERCUSSION and self.percussion_hits is not None and len(self.percussion_hits):
+            rows = len(self.percussion_hits.lane_list)
+            return rows * PERCUSSION_ROW_HEIGHT + PERCUSSION_ROWS_PADDING if rows > 1 else 0
+        return 0
 
     def has_drawing(self) -> bool:
         """It has something to draw on top of the waveform."""
         if self.drawing == DRAWING_DRUMS:
             return self.drum_hits is not None and len(self.drum_hits) > 0
+        if self.drawing == DRAWING_PERCUSSION:
+            return self.percussion_hits is not None and len(self.percussion_hits) > 0
+        if self.drawing == DRAWING_GROUP:
+            return any(len(notes) for _color, notes in self.layers)
         return self.notes is not None and len(self.notes) > 0
 
 
@@ -244,24 +267,21 @@ class LanePaintingMixin:
         elif lane.drawing == DRAWING_KEYS:
             roll = rect.adjusted(0.0, pad, 0.0, -pad)
             self._add_hand_notes(batch, lane, roll, now, opacity)
-        elif lane.drawing == DRAWING_GUITAR:
-            chord_height = (26.0 if is_big else 13.0) if rect.height() >= MIN_TEXT_LANE_HEIGHT and lane.chords else 0.0
-            roll = QRectF(rect.x(), rect.y() + chord_height + pad, rect.width(),
-                          rect.height() - chord_height - pad * 2)
-            if chord_height:
-                self._add_lane_chords(lane, QRectF(rect.x(), rect.y() + 1.0, rect.width(), chord_height), now)
-            self._add_strums(batch, lane, roll, now, opacity)
-            self._add_melodic_notes(batch, lane, roll, now, opacity)
+        elif lane.drawing == DRAWING_GROUP:
+            self._add_group_notes(batch, lane, rect.adjusted(0.0, pad, 0.0, -pad), now, opacity)
         elif lane.drawing == DRAWING_DRUMS:
             self._add_drum_rows(batch, lane, rect, now, is_big, opacity)
+        elif lane.drawing == DRAWING_PERCUSSION:
+            self._add_percussion_rows(batch, lane, rect, now, is_big, opacity)
         else:
             roll = rect.adjusted(0.0, pad, 0.0, -pad)
             self._add_melodic_notes(batch, lane, roll, now, opacity)
 
-    def _visible_notes(self, lane: LaneContent):
+    def _visible_notes(self, lane: LaneContent, notes: NoteIndex | None = None):
         start, end = self._visible_window()
-        positions = lane.notes.visible_positions(start, end)
-        return positions, lane.notes.take(positions)
+        notes = lane.notes if notes is None else notes
+        positions = notes.visible_positions(start, end)
+        return positions, notes.take(positions)
 
     def _note_rects(self, lane: LaneContent, roll: QRectF, starts, ends, pitches) -> np.ndarray:
         span = lane.range_high - lane.range_low + 1
@@ -348,56 +368,56 @@ class LanePaintingMixin:
                                    len(visible.starts), opacity)
         self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
-    def _add_strums(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
-        strums = lane.strums
-        if strums is None or not len(strums):
-            return
-        start, end = self._visible_window()
-        visible = (strums.ends > start) & (strums.starts < end)
-        if not visible.any():
-            return
-        starts, ends = strums.starts[visible], strums.ends[visible]
-        span = lane.range_high - lane.range_low + 1
-        row = roll.height() / span
-        seconds = self.time_view.shown_seconds()
-        x0 = (starts - self.time_view.start) / seconds * roll.width()
-        x1 = (ends - self.time_view.start) / seconds * roll.width()
-        y0 = roll.y() + (lane.range_high - np.clip(strums.highs[visible], lane.range_low, lane.range_high)) * row
-        y1 = roll.y() + (lane.range_high - np.clip(strums.lows[visible], lane.range_low, lane.range_high) + 1) * row
-        blocks = np.column_stack([x0, y0, np.maximum(2.0, x1 - x0 - 1.0), y1 - y0])
-        batch.add_shapes(blocks, with_opacity(tinted(lane.color, STRUM_FILL_ALPHA), opacity), radius=2.0)
-        sounding = (starts <= now) & (ends > now)
-        edges = np.column_stack([x0, y0, np.full(len(x0), 2.0), y1 - y0])
-        colors = self._pick_colors([(sounding, theme.mix_colors(theme.NOTE_GLOW, lane.color, 0.7))],
-                                   tinted(lane.color, STRUM_EDGE_ALPHA), len(x0), opacity)
-        batch.add_shapes(edges, colors)
-
-    def _add_lane_chords(self, lane: LaneContent, rect: QRectF, now: float) -> None:
-        self._add_chord_names(lane.chords, rect, now, self._small_bold, has_cells=False, batch=None)
+    def _add_group_notes(self, batch: QuadBatch, lane: LaneContent, roll: QRectF, now: float, opacity: float) -> None:
+        """The notes of every child of the group in one roll, each child in its own color."""
+        for color, notes in lane.layers:
+            _positions, visible = self._visible_notes(lane, notes)
+            sounding = (visible.starts <= now) & (visible.ends > now)
+            colors = self._pick_colors([(sounding, theme.mix_colors(theme.NOTE_GLOW, color, 0.7))], color,
+                                       len(visible.starts), opacity)
+            self._add_notes(batch, self._note_rects(lane, roll, visible.starts, visible.ends, visible.pitches), colors)
 
     def _add_drum_rows(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, is_big: bool,
                        opacity: float) -> None:
-        rows = len(DRUM_LANES)
-        pad = 10.0 if is_big else 3.0
-        row_height = (rect.height() - pad * 2) / rows
-        separators = np.array([[rect.x(), rect.y() + pad + row * row_height, rect.width(), 1.0]
-                               for row in range(1, rows)])
-        batch.add_shapes(separators, premultiplied(theme.GRID_FAINT))
         hits = lane.drum_hits
+        row_colors = np.array([with_opacity(theme.TRACK_COLORS[DRUM_ROW_TRACKS[name]], opacity) for name in DRUM_LANES],
+                              dtype=np.float32)
+        self._add_hit_rows(batch, rect, now, is_big, hits.starts, hits.lanes, hits.velocities, row_colors,
+                           [lane_label(name) for name in DRUM_LANES], DRUM_LABEL_PRIORITY, opacity, False)
+
+    def _add_percussion_rows(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, is_big: bool,
+                             opacity: float) -> None:
+        """One row per percussion instrument the part has, every hit on its row, brighter the harder it was hit."""
+        hits = lane.percussion_hits
+        row_colors = np.tile(np.array(with_opacity(lane.color, opacity), dtype=np.float32), (len(hits.lane_list), 1))
+        self._add_hit_rows(batch, rect, now, is_big, hits.starts, hits.lanes, hits.velocities, row_colors,
+                           [percussion_lane_name(known) for known in hits.lane_list], (), opacity, True)
+
+    def _add_hit_rows(self, batch: QuadBatch, rect: QRectF, now: float, is_big: bool, starts: np.ndarray,
+                      rows: np.ndarray, velocities: np.ndarray, row_colors: np.ndarray, labels: Sequence[str],
+                      label_priority: Sequence[int], opacity: float, is_bright_by_velocity: bool) -> None:
+        """Rows of hits (drums, percussion): a dot per hit on its row, larger with its velocity, lit as it strikes."""
+        count = len(labels)
+        pad = 10.0 if is_big else 3.0
+        row_height = (rect.height() - pad * 2) / count
+        separators = np.array([[rect.x(), rect.y() + pad + row * row_height, rect.width(), 1.0]
+                               for row in range(1, count)]).reshape(-1, 4)
+        batch.add_shapes(separators, premultiplied(theme.GRID_FAINT))
         start, end = self._visible_window(margin=0.1)
-        first = int(np.searchsorted(hits.starts, start, side="left"))
-        last = int(np.searchsorted(hits.starts, end, side="right"))
-        times = hits.starts[first:last]
-        rows_of_hits = hits.lanes[first:last].astype(np.int64)
-        velocities = hits.velocities[first:last].astype(np.float64)
+        first = int(np.searchsorted(starts, start, side="left"))
+        last = int(np.searchsorted(starts, end, side="right"))
+        times = starts[first:last]
+        rows_of_hits = rows[first:last].astype(np.int64)
+        strengths = np.minimum(1.0, velocities[first:last].astype(np.float64) / DRUM_FULL_VELOCITY)
         largest = min(row_height * 0.48, 9.0 if is_big else 4.0)
-        radii = np.maximum(1.0, largest * (0.35 + 0.65 * np.minimum(1.0, velocities / DRUM_FULL_VELOCITY)))
+        radii = np.maximum(1.0, largest * (0.35 + 0.65 * strengths))
         xs = (times - self.time_view.start) / self.time_view.shown_seconds() * rect.width()
         ys = rect.y() + pad + rows_of_hits * row_height + row_height / 2
         dots = np.column_stack([xs - radii, ys - radii, radii * 2, radii * 2])
-        row_colors = np.array([with_opacity(theme.TRACK_COLORS[DRUM_ROW_TRACKS[name]], opacity) for name in DRUM_LANES],
-                              dtype=np.float32)
         colors = row_colors[rows_of_hits] if len(rows_of_hits) else np.zeros((0, 4), dtype=np.float32)
+        if is_bright_by_velocity:
+            colors = colors * (PERCUSSION_MIN_BRIGHTNESS + (1.0 - PERCUSSION_MIN_BRIGHTNESS) * strengths)[:, None] \
+                .astype(np.float32)
         is_lit = (now - times >= 0) & (now - times < STRIKE_SECONDS)
         colors[is_lit] = with_opacity(theme.NOTE_GLOW, opacity)
         if len(dots):
@@ -405,13 +425,11 @@ class LanePaintingMixin:
         if row_height < 7:
             return
         label_height = min(row_height, 14.0)
-        for row in labeled_drum_rows(len(DRUM_LANES), row_height):
-            name = DRUM_LANES[row]
+        for row in labeled_rows(count, row_height, label_priority):
             middle = rect.y() + pad + row * row_height + row_height / 2
-            label = lane_label(name)
-            batch.add_rect(rect.x(), middle - label_height / 2, self._text_width(self._small, label) + 12.0,
+            batch.add_rect(rect.x(), middle - label_height / 2, self._text_width(self._small, labels[row]) + 12.0,
                            label_height, theme.DRUM_LABEL_BACKGROUND)
-            self._text(self._small, label, rect.x() + 5.0, self._centered_baseline(self._small, middle + 0.5),
+            self._text(self._small, labels[row], rect.x() + 5.0, self._centered_baseline(self._small, middle + 0.5),
                        theme.TEXT_FAINT)
 
     def _add_lane_state(self, batch: QuadBatch, lane: LaneContent, rect: QRectF) -> None:
@@ -450,22 +468,36 @@ class LanePaintingMixin:
 
     def _add_strip_lane(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, opacity: float) -> None:
         self._add_waveform(batch, lane, rect, WAVE_ALPHA_STRIP, opacity)
-        seconds = self.time_view.shown_seconds()
         color = theme.ACCENT if lane.drawing == DRAWING_KEYS else lane.color
         if lane.drawing == DRAWING_DRUMS and lane.drum_hits is not None and len(lane.drum_hits):
-            start, end = self._visible_window(margin=0.1)
-            hits = lane.drum_hits
-            first = int(np.searchsorted(hits.starts, start, side="left"))
-            last = int(np.searchsorted(hits.starts, end, side="right"))
-            xs = (hits.starts[first:last] - self.time_view.start) / seconds * rect.width()
-            ys = rect.y() + 2 + (len(DRUM_LANES) - 1 - hits.lanes[first:last]) / len(DRUM_LANES) * (rect.height() - 4)
-            batch.add_shapes(np.column_stack([xs, ys, np.full(len(xs), 1.5), np.full(len(xs), 1.5)]),
-                             with_opacity(color, opacity))
+            self._add_strip_hits(batch, rect, lane.drum_hits.starts, lane.drum_hits.lanes, len(DRUM_LANES), color,
+                                 opacity)
+        elif lane.drawing == DRAWING_PERCUSSION and lane.percussion_hits is not None and len(lane.percussion_hits):
+            hits = lane.percussion_hits
+            self._add_strip_hits(batch, rect, hits.starts, hits.lanes, len(hits.lane_list), color, opacity)
+        elif lane.drawing == DRAWING_GROUP:
+            for layer_color, notes in lane.layers:
+                self._add_strip_notes(batch, lane, rect, notes, layer_color, opacity)
         elif lane.notes is not None and len(lane.notes):
-            _positions, visible = self._visible_notes(lane)
-            span = lane.range_high - lane.range_low + 1
-            xs = (visible.starts - self.time_view.start) / seconds * rect.width()
-            ys = rect.y() + 2 + (lane.range_high - np.clip(visible.pitches, lane.range_low, lane.range_high)) / span \
-                * (rect.height() - 4)
-            widths = np.maximum(1.0, (visible.ends - visible.starts) / seconds * rect.width())
-            batch.add_shapes(np.column_stack([xs, ys, widths, np.full(len(xs), 1.5)]), with_opacity(color, opacity))
+            self._add_strip_notes(batch, lane, rect, lane.notes, color, opacity)
+
+    def _add_strip_hits(self, batch: QuadBatch, rect: QRectF, starts: np.ndarray, rows: np.ndarray, count: int,
+                        color: QColor, opacity: float) -> None:
+        start, end = self._visible_window(margin=0.1)
+        first = int(np.searchsorted(starts, start, side="left"))
+        last = int(np.searchsorted(starts, end, side="right"))
+        xs = (starts[first:last] - self.time_view.start) / self.time_view.shown_seconds() * rect.width()
+        ys = rect.y() + 2 + (count - 1 - rows[first:last]) / count * (rect.height() - 4)
+        batch.add_shapes(np.column_stack([xs, ys, np.full(len(xs), 1.5), np.full(len(xs), 1.5)]),
+                         with_opacity(color, opacity))
+
+    def _add_strip_notes(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, notes: NoteIndex, color: QColor,
+                         opacity: float) -> None:
+        seconds = self.time_view.shown_seconds()
+        _positions, visible = self._visible_notes(lane, notes)
+        span = lane.range_high - lane.range_low + 1
+        xs = (visible.starts - self.time_view.start) / seconds * rect.width()
+        ys = rect.y() + 2 + (lane.range_high - np.clip(visible.pitches, lane.range_low, lane.range_high)) / span \
+            * (rect.height() - 4)
+        widths = np.maximum(1.0, (visible.ends - visible.starts) / seconds * rect.width())
+        batch.add_shapes(np.column_stack([xs, ys, widths, np.full(len(xs), 1.5)]), with_opacity(color, opacity))

@@ -16,8 +16,9 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.ui.track_visuals import indented_label, node_label, source_color
+from zapada.app.ui.track_visuals import indented_label, node_color, source_color, track_label
 from zapada.app.ui.workers import LatestTask
+from zapada.app.viewers.node_notes import NodeNotes, is_node_part, node_sources, read_node_notes
 from zapada.app.viewers.note_index import HandNoteIndex, build_note_arrays
 from zapada.app.viewers.note_sources import assign_hands
 from zapada.app.viewers.piano.piano_roll import RollLayer
@@ -36,11 +37,11 @@ from zapada.app.viewers.viewer_catalog import (
     find_instrument,
     is_main_part,
     tablature_instrument,
+    viewer_instrument,
 )
-from zapada.app.viewers.viewer_menus import part_color, part_name
+from zapada.app.viewers.viewer_menus import part_color
 from zapada.app.viewers.winds.fingering_lines import FINGERING_VIEWERS, WOODWIND_VIEWER
 from zapada.app.work.notes_statistics import compute_statistics
-from zapada.app.work.stage_slots import FALLBACK_INSTRUMENT
 from zapada.app.work.work_loader import WorkSources, load_work_sources
 from zapada.audio.analyze_tracks import prune_track_spectrograms
 from zapada.audio.live_piano import PianoEvents, build_piano_events
@@ -95,6 +96,7 @@ class WorkSourcesMixin(WorkViewHost):
         # strings).
         self.tablature_instrument_id = ""
         self._note_cache: dict[str, LoadedSource] = {}
+        self._node_cache: dict[str, tuple[tuple, NodeNotes]] = {}
         self._failed_sources: dict[str, int] = {}
         self._beat_bars_inputs: tuple | None = None
         self._beat_bars: list[float] = []
@@ -142,6 +144,7 @@ class WorkSourcesMixin(WorkViewHost):
     def _reset_sources(self) -> None:
         """A new work starts with nothing read: every source is read again from its files."""
         self._note_cache.clear()
+        self._node_cache.clear()
         self._failed_sources.clear()
         self._is_sources_load_failed = False
         self._signature = ()
@@ -202,7 +205,8 @@ class WorkSourcesMixin(WorkViewHost):
         if self._spectrogram_track:
             files.append(track_spectrogram_dir(self.paths, self._spectrogram_track) / SPECTROGRAM_FILE_NAME)
         files += [self.paths.notes_file(name) for name in library.NOTE_SOURCES]
-        files += [self.paths.notes_file(part.notes_source) for part in self._shown_track_parts()]
+        files += [self.paths.notes_file(name) for part in self._shown_track_parts()
+                  for name in (node_sources(part) if is_node_part(part) else (part.notes_source,))]
         state = []
         for path in files:
             try:
@@ -295,7 +299,7 @@ class WorkSourcesMixin(WorkViewHost):
         node = self._spectrogram_nodes.get(track)
         if node is None:
             return translate("WorkView", "Mix")
-        return indented_label(node_label(node), self._spectrogram_depths.get(track, 0))
+        return indented_label(track_label(node), self._spectrogram_depths.get(track, 0))
 
     def _shown_spectrogram_dir(self) -> Path:
         """Where the tiles to draw are: the chosen track's when they are ready; otherwise the mix's, with a notice
@@ -395,8 +399,12 @@ class WorkSourcesMixin(WorkViewHost):
 
     def _wanted_sources(self) -> list[str]:
         names = self._shown_sources()
-        names += [part.notes_source for part in self._shown_track_parts()
-                  if part.has_notes and part.notes_source not in names]
+        for part in self._shown_track_parts():
+            if is_node_part(part):
+                wanted = [name for name in node_sources(part) if self.paths.notes_file(name).is_file()]
+            else:
+                wanted = [part.notes_source] if part.has_notes else []
+            names += [name for name in wanted if name not in names]
         return names
 
     def _is_source_current(self, name: str) -> bool:
@@ -455,7 +463,7 @@ class WorkSourcesMixin(WorkViewHost):
         for combo in (self.source_combo, self.compare_combo):
             combo.blockSignals(True)
             combo.clear()
-            combo.addItem(part_name(part))
+            combo.addItem(track_label(part))
             combo.blockSignals(False)
             combo.setEnabled(False)
         self.compare_check.setEnabled(False)
@@ -491,7 +499,7 @@ class WorkSourcesMixin(WorkViewHost):
             shown = [(name, note_source_name(name), source_color(name, is_second=position == 1))
                      for position, name in enumerate(self._shown_sources())]
         else:
-            shown = [(piano_part.notes_source, part_name(piano_part), part_color(piano_part))]
+            shown = [(piano_part.notes_source, track_label(piano_part), part_color(piano_part))]
         for name, display_name, color in shown:
             loaded = self._note_cache.get(name)
             if loaded is None:
@@ -602,8 +610,23 @@ class WorkSourcesMixin(WorkViewHost):
         self._update_measures()
 
     def _track_index(self, part: Part) -> HandNoteIndex | None:
+        if is_node_part(part):
+            return self._node_notes(part).whole
         loaded = self._note_cache.get(part.notes_source) if part.has_notes else None
         return None if loaded is None else loaded.index
+
+    def _node_notes(self, part: Part) -> NodeNotes:
+        """The notes of a group or of a leaf derived from the drums, from the sources already loaded; built again only
+        when one of those sources changes."""
+        stamps = tuple(None if self._note_cache.get(name) is None else self._note_cache[name].modified_ns
+                       for name in node_sources(part))
+        cached = self._node_cache.get(part.track)
+        if cached is not None and cached[0] == stamps:
+            return cached[1]
+        notes = read_node_notes(part, lambda name: None if self._note_cache.get(name) is None
+                                else self._note_cache[name].index)
+        self._node_cache[part.track] = (stamps, notes)
+        return notes
 
     def _part_index(self, part: Part | None) -> HandNoteIndex | None:
         """The notes a viewer draws for its part: the first source of the work for the piano or the mix, the
@@ -626,10 +649,16 @@ class WorkSourcesMixin(WorkViewHost):
         return theme.RIGHT_HAND if is_main_part(part) else part_color(part)
 
     def _track_layers(self, part: Part) -> list[RollLayer]:
+        """The layers of a part in the roll: its own; a group's, one per leaf under it in the color of that child (the
+        legend of the roll names them)."""
+        if is_node_part(part) and part.node.children:
+            leaves = self._node_notes(part).leaves
+            return [RollLayer(track_label(leaf), index, node_color(leaf), is_hand_colored=False)
+                    for leaf, index in leaves if index is not None]
         index = self._track_index(part)
         if index is None:
             return []
-        return [RollLayer(part_name(part), index, part_color(part), is_hand_colored=False)]
+        return [RollLayer(track_label(part), index, part_color(part), is_hand_colored=False)]
 
     def set_tablature_instrument(self, instrument_id: str) -> None:
         """The instrument the tablature reads with (guitar, ukulele, bass...); empty, the one of the part."""
@@ -647,7 +676,7 @@ class WorkSourcesMixin(WorkViewHost):
         part = self.stage_slots.part_of(TABLATURE_VIEWER)
         index = self._part_index(part)
         instrument = find_instrument(self.tablature_instrument_id) or tablature_instrument(
-            part.instrument if part is not None else FALLBACK_INSTRUMENT)
+            viewer_instrument(part))
         transpose = self.controller.transpose_semitones
         key = (id(index), None if index is None else len(index.starts), instrument.id, transpose)
         if key != self._tab_key:
@@ -681,20 +710,24 @@ class WorkSourcesMixin(WorkViewHost):
             part = self.stage_slots.part_of(viewer)
             index = self._part_index(part)
             color = self._part_color(part)
-            instrument_id = part.instrument if part is not None else FALLBACK_INSTRUMENT
+            instrument_id = viewer_instrument(part)
             if viewer in STRING_VIEWERS:
                 self.strings.apply(viewer, index, instrument_id, transpose, color, self._first_index)
                 self.strings.set_status(viewer, self._notes_status(part, index))
             else:
-                lines = tuple((part_name(line), self._track_index(line))
+                lines = tuple((track_label(line), self._track_index(line))
                               for line in section_line_parts(self.stage_slots.parts, part))
                 audio_file = self._part_audio_file(part) if viewer == WOODWIND_VIEWER else None
                 self.fingering.apply(viewer, index, instrument_id, transpose, color, lines, audio_file)
         song_parts = {viewer: self.stage_slots.part_of(viewer) for viewer in (DRUM_VIEWER, PERCUSSION_VIEWER,
                                                                                     VOICE_VIEWER)}
         song_indexes = {viewer: self._part_index(part) for viewer, part in song_parts.items()}
-        voice_lines = tuple(self._track_index(line)
-                            for line in section_line_parts(self.stage_slots.parts, song_parts[VOICE_VIEWER]))
+        voice_part = song_parts[VOICE_VIEWER]
+        if is_node_part(voice_part) and voice_part.node.children:
+            voice_lines = tuple(index for _, index in self._node_notes(voice_part).leaves)
+        else:
+            voice_lines = tuple(self._track_index(line)
+                                for line in section_line_parts(self.stage_slots.parts, voice_part))
         self.song_viewers.apply(self.paths, song_parts, song_indexes, transpose, voice_lines)
         self._update_notices()
 

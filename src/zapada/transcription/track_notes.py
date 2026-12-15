@@ -16,6 +16,8 @@ from zapada.files import file_lock, write_text_atomically
 from zapada.formats import NOTES_VERSION, TRACKS_MANIFEST_VERSION, check_format, is_outdated_format
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
+from zapada.instruments.percussion import piece_for_gm_note
+from zapada.instruments.percussion_sounds import lane_of_note
 from zapada.separation import stems
 from zapada.transcription.notes_io import PERCUSSION_CHANNEL, note_entry, sort_notes, write_midi_file
 from zapada.transcription.section_polyphony import is_section
@@ -85,10 +87,60 @@ ORIGIN_CURATED_UNIT = "curated-unit"
 UNIT_SEPARATOR = "/"
 
 
+# A percussion instrument of the drums track is a node named `drums/<lane>` ("drums/congas"); the percussion beside a
+# drum kit, grouped, is `drums/percussion`. Neither has a file of its own: their notes are the drums' notes of their
+# lane (`derived_notes`).
+PERCUSSION_PREFIX = f"{DRUM_TRACK}{UNIT_SEPARATOR}"
+# A track whose instrument is unknown (the `other` track with no units, a unit whose head names no sheet) is
+# transcribed with the profile of the generic sheet (no range, no family engine) and records no instrument
+# (`instrument: null` in tracks.json, docs/formats.md).
+UNKNOWN_INSTRUMENT_PROFILE = "roll"
+PERCUSSION_SET_TRACK = f"{PERCUSSION_PREFIX}percussion"
+# The lane of percussion_pieces.toml each DrumSep piece holds.
+PIECE_LANES = {"kick": "kick", "snare": "snare", "toms": "toms", "hi_hat": "hihat", "ride": "ride", "crash": "crash"}
+
+
+def percussion_child(lane: str) -> str:
+    """The node of a percussion instrument of the drums: "drums/congas"."""
+    return f"{PERCUSSION_PREFIX}{lane}"
+
+
+def is_percussion_child(track: str) -> bool:
+    return track.startswith(PERCUSSION_PREFIX)
+
+
+def is_derived_track(track: str) -> bool:
+    """A node whose notes come from the drums' notes, never from a transcription of its own: a DrumSep piece, a
+    percussion instrument or the percussion beside a kit."""
+    return track in PIECE_LANES or is_percussion_child(track)
+
+
 def is_curated_unit(track: str) -> bool:
-    """A curated unit of Others is named by its key ("other/saxophone"); stems.json tracks carry no slash and a
-    section line (`other/trumpet~1`, zapada.transcription.section_split) is not a unit."""
-    return UNIT_SEPARATOR in track and "~" not in track
+    """A curated unit of "other" is named by its key ("other/saxophone"); stems.json tracks carry no slash, a section
+    line (`other/trumpet~1`, zapada.transcription.section_split) is not a unit and neither is a percussion instrument
+    of the drums ("drums/congas")."""
+    return UNIT_SEPARATOR in track and "~" not in track and not is_percussion_child(track)
+
+
+def derived_notes(drum_notes: list[dict], track: str, beside_kit: bool = False) -> list[dict]:
+    """The notes of a node derived from the drums' notes: a DrumSep piece keeps the hits of its kit lane; a percussion
+    instrument (`drums/<lane>`), the notes of its lane (`percussion_sounds.lane_of_note`), and beside a drum kit only
+    those that are no kit piece; `drums/percussion` (the percussion beside a kit), every note that is no kit piece.
+    Raises ValueError for a track that is not derived."""
+    def is_kit(note: dict) -> bool:
+        return piece_for_gm_note(int(note["pitch"])) is not None
+
+    if track in PIECE_LANES:
+        lane = PIECE_LANES[track]
+        return [note for note in drum_notes
+                if (piece := piece_for_gm_note(int(note["pitch"]))) is not None and piece.lane == lane]
+    if track == PERCUSSION_SET_TRACK:
+        return [note for note in drum_notes if not is_kit(note)]
+    if is_percussion_child(track):
+        lane_id = track.removeprefix(PERCUSSION_PREFIX)
+        return [note for note in drum_notes if (not beside_kit or not is_kit(note))
+                and (lane := lane_of_note(int(note["pitch"]))) is not None and lane.id == lane_id]
+    raise ValueError(f"the notes of {track!r} are not derived from the drums")
 
 
 def track_source(track: str) -> str:
@@ -200,10 +252,10 @@ def requested_engine(arguments: list[str]) -> str | None:
         return engine
     instrument_id = instrument_argument(arguments)
     try:
-        instrument = load_catalog().get(instrument_id) if instrument_id is not None else None
+        instrument = load_catalog().get(instrument_id or UNKNOWN_INSTRUMENT_PROFILE)
     except InstrumentNotFoundError:
         return None
-    return transcription_engine(instrument) if instrument is not None else None
+    return transcription_engine(instrument)
 
 
 def transcription_resource(arguments: list[str]) -> Resource:
@@ -280,13 +332,14 @@ def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
     write_midi_file(path, sort_notes(notes), [], channel=PERCUSSION_CHANNEL if mode in HITS_MODES else 0)
 
 
-def build_arguments(work_root: Path, track: str, instrument_id: str, engine: str | None = None,
+def build_arguments(work_root: Path, track: str, instrument_id: str | None, engine: str | None = None,
                     instrument_choice: str = CHOICE_USER) -> list[str]:
-    """CLI arguments to enqueue the stage (the app's job queue uses them); without an engine, the recommended one.
-    `instrument_choice` says whether the sheet was chosen by the person or is the suggested one (it stays in
-    tracks.json)."""
-    return ([TRACK_TRANSCRIPTION_STAGE, str(work_root), "--track", track, "--instrument", instrument_id,
-             "--instrument-choice", instrument_choice]
+    """CLI arguments to enqueue the stage (the app's job queue uses them); without an engine, the recommended one;
+    without an instrument (None), an unknown one. `instrument_choice` says whether the sheet was chosen by the person or
+    is the suggested one (it stays in tracks.json)."""
+    return ([TRACK_TRANSCRIPTION_STAGE, str(work_root), "--track", track]
+            + (["--instrument", instrument_id] if instrument_id is not None else [])
+            + ["--instrument-choice", instrument_choice]
             + (["--engine", engine] if engine is not None else []))
 
 

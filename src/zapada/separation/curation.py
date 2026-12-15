@@ -278,6 +278,16 @@ def name_cluster(members: list[str], heads: dict[str, Head], matrix: SimilarityM
     return max(members, key=lambda key: (depth(heads[key].head), heads[key].level_db))
 
 
+# Kind of a unit of curation.json: one track, or a group of 2 or more children (a family: Winds, Brass, Strings).
+UNIT_TRACK = "track"
+UNIT_GROUP = "group"
+GROUP_FAMILY = "family"
+# Families whose sub-families are distinct families and never one group (decision 6): Winds is written with every
+# child that is not empty (Brass, Woodwinds, or an instrument without its family head), and on reading it is
+# replaced by them when they are told apart clearly (they explain it at least as much as the split threshold) or it
+# is one track otherwise (curated_tracks), never a group.
+SPLIT_FAMILY_HEADS = frozenset({"wind"})
+
 QUESTION_AMBIGUOUS = "ambiguous-head"
 QUESTION_INDISTINGUISHABLE = "indistinguishable-head"
 QUESTION_TEXT = "text"
@@ -434,18 +444,18 @@ class Cluster:
 
 def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[tuple[str, np.ndarray]],
                         thresholds: Thresholds) -> dict:
-    """Decides whether a family is shown as one track or subdivided.
+    """Measures how a family divides into its children.
 
-    `candidates` are (key, band) of the child groups, distinct from each other. Those that carry at least
-    child_min_share of the family's energy count; it is subdivided with 2 or more that explain at least explained_min.
+    `candidates` are (key, band) of the child groups, disjoint from each other. Those that carry at least
+    child_min_share of the family's energy are significant; the rest are minor. `explained` is the share of the family
+    the significant ones cover together. Whether the family shows as a group of them is decided when the curation is
+    read (`zapada.separation.grouping`), against the threshold the person chose, so this only measures.
     """
     shares = {key: energy_share(family_band, band) for key, band in candidates}
     significant = [(key, band) for key, band in candidates if shares[key] >= thresholds.child_min_share]
     minor = [key for key, _ in candidates if shares[key] < thresholds.child_min_share]
     explained = explained_ratio(family_band, [band for _, band in significant]) if significant else 0.0
-    suggested = "children" if len(significant) >= 2 and explained >= thresholds.explained_min else "family"
     return {
-        "suggested": suggested,
         "significant": [key for key, _ in significant],
         "minor": minor,
         "shares": shares,
@@ -485,9 +495,10 @@ def build_aliases(members: list[str], name_key: str, heads: dict[str, Head], mat
 
 
 def iterate_tracks(units: list[dict]) -> Iterator[dict]:
+    """Every node of the unit tree, each one before its children."""
     for unit in units:
-        yield unit["track"]
-        yield from unit.get("children", [])
+        yield unit
+        yield from iterate_tracks(unit.get("children", []))
 
 
 def fold_dict(members: list[str], twins: list[str], pool: dict[str, Head], matrix: SimilarityMatrix,
@@ -514,8 +525,8 @@ def discarded_head(key: str, head: Head, kind: str, reason: str, **details: obje
 
 def curate(heads: dict[str, Head], thresholds: Thresholds = Thresholds(),
            covered: dict[str, dict] | None = None) -> dict:
-    """The list of units (a track, or a family with its children), the discarded heads with their reason and the
-    content to fold into the SW stems.
+    """The tree of units (a track, or a family with its children, nested by the taxonomy: Strings > Bowed strings >
+    Violin), the discarded heads with their reason and the content to fold into the SW stems.
 
     `covered` are the heads that an audible SW stem already covers. The ones of "other" that are not empty are not
     shown as a new track: they are folded into that stem (folds), once per group of aliases.
@@ -530,8 +541,21 @@ def curate(heads: dict[str, Head], thresholds: Thresholds = Thresholds(),
     units = build_units(clusters, kept, matrix, discarded, thresholds)
     discard_redundant_aliases(units, discarded)
     mark_same_instrument(units)
-    units.sort(key=lambda unit: -unit["track"]["level_db"])
-    return {"units": units, "discarded": discarded, "folds": folds, "thresholds": thresholds.__dict__}
+    units.sort(key=lambda unit: -unit["level_db"])
+    return {"units": units, "discarded": first_of_each_key(discarded), "folds": folds,
+            "thresholds": thresholds.__dict__}
+
+
+def first_of_each_key(discarded: list[dict]) -> list[dict]:
+    """The discarded heads with each key once, with the first reason given (a head minor inside its family and also an
+    alias of it is listed as minor)."""
+    seen: set[str] = set()
+    unique = []
+    for entry in discarded:
+        if entry["key"] not in seen:
+            seen.add(entry["key"])
+            unique.append(entry)
+    return unique
 
 
 def split_empty_heads(heads: dict[str, Head], covered: dict[str, dict], thresholds: Thresholds,
@@ -584,6 +608,8 @@ def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], 
             continue
         name_key = name_cluster(members, kept, matrix)
         families = [key for key in members if TAXONOMY[kept[key].head].is_family]
+        # Winds sounding the same as Brass (or Woodwinds) is that family: it never stands for both.
+        families = [key for key in families if kept[key].head not in SPLIT_FAMILY_HEADS] or families
         family_key = max(families, key=lambda key: kept[key].level_db) if families else None
         clusters.append(Cluster(members, name_key, family_key, build_aliases(members, name_key, kept, matrix)))
     return clusters, folds
@@ -591,7 +617,8 @@ def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], 
 
 def build_units(clusters: list[Cluster], kept: dict[str, Head], matrix: SimilarityMatrix, discarded: list[dict],
                 thresholds: Thresholds) -> list[dict]:
-    """One unit per cluster, the broadest families first: a family may absorb the clusters of its descendants."""
+    """One unit per cluster, the broadest families first: a family takes the clusters of its descendants as its
+    children, nested by the taxonomy (`family_unit`)."""
     units: list[dict] = []
     absorbed: set[int] = set()
     unrooted_depth = 99
@@ -599,11 +626,11 @@ def build_units(clusters: list[Cluster], kept: dict[str, Head], matrix: Similari
                           else unrooted_depth):
         if id(cluster) in absorbed:
             continue
-        track = track_dict(cluster, kept, assess_doubt(cluster.members, cluster.name_key, kept))
+        absorbed.add(id(cluster))
         if cluster.family_key is None:
-            units.append({"kind": "track", "track": track})
+            units.append(leaf_unit(track_dict(cluster, kept, assess_doubt(cluster.members, cluster.name_key, kept))))
         else:
-            units.append(family_unit(cluster, clusters, absorbed, kept, matrix, track, discarded, thresholds))
+            units.append(family_unit(cluster, clusters, absorbed, kept, matrix, discarded, thresholds))
     return units
 
 
@@ -630,44 +657,79 @@ def mark_same_instrument(units: list[dict]) -> None:
                                    if other["head"] == track["head"] and other["stem"] != track["stem"]})
 
 
-def family_unit(cluster: Cluster, clusters: list[Cluster], absorbed: set[int], kept: dict[str, Head],
-                matrix: SimilarityMatrix, specific_track: dict, discarded: list[dict], thresholds: Thresholds) -> dict:
-    """The unit of a cluster with a family head: the family as one track, subdivided into the clusters of its
-    descendants that carry enough of its energy, or the specific track alone with the family as its alternative."""
+def leaf_unit(track: dict) -> dict:
+    """A unit that is one track: no children."""
+    return {**track, "kind": UNIT_TRACK, "group_kind": None, "children": []}
+
+
+def taxonomy_position(cluster: Cluster, kept: dict[str, Head]) -> str:
+    """The head that places a cluster in the taxonomy: its family head if it has one, otherwise its name."""
+    return kept[cluster.family_key or cluster.name_key].head
+
+
+def direct_descendants(family_head: str, candidates: list[Cluster], kept: dict[str, Head]) -> list[Cluster]:
+    """The candidates that hang right under `family_head`: no other candidate family lies between them and it (Brass
+    lies between Winds and Trumpet, so Trumpet goes under Brass, not beside it)."""
+    positions = {id(cluster): taxonomy_position(cluster, kept) for cluster in candidates}
+    families = {positions[id(cluster)] for cluster in candidates if cluster.family_key is not None}
+    return [cluster for cluster in candidates
+            if not any(is_descendant(positions[id(cluster)], other) and other != positions[id(cluster)]
+                       and is_descendant(other, family_head) for other in families)]
+
+
+def family_unit(cluster: Cluster, pool: list[Cluster], absorbed: set[int], kept: dict[str, Head],
+                matrix: SimilarityMatrix, discarded: list[dict], thresholds: Thresholds) -> dict:
+    """The unit of a cluster with a family head, nested and disjoint (docs/formats.md, "Curation"): its children are
+    the clusters of its descendants in `pool` that hang right under it, each built the same way one level down
+    (Strings > Bowed strings > Violin), plus the cluster's own specific head when it has one. Children carrying too
+    little of the family's energy go to Discarded as `minor` and stay inside it. With 2 or more significant children
+    the unit is a group (`kind` "group") with the measure of how much of the family they explain; with a single one,
+    that child takes the family's place (the family head goes to Discarded as redundant, or is its
+    `alternative_family` when the child is the cluster's own specific head); with none, the family is one track. A
+    family of SPLIT_FAMILY_HEADS (Winds) keeps every child, however few and however little of it they carry, as a
+    group even with one child: the reading replaces it by them or keeps it as one track (`curated_tracks`)."""
     family = kept[cluster.family_key]
     family_name = TAXONOMY[family.head].name
     is_self_specific = not TAXONOMY[kept[cluster.name_key].head].is_family
     family_cluster = Cluster(cluster.members, cluster.family_key, cluster.family_key,
                              build_aliases(cluster.members, cluster.family_key, kept, matrix))
     family_track = track_dict(family_cluster, kept, assess_doubt(cluster.members, cluster.family_key, kept))
-    descendants = [other for other in clusters if other is not cluster and id(other) not in absorbed
+    own_specific = Cluster(cluster.members, cluster.name_key, None, cluster.aliases) if is_self_specific else None
+    local_pool = [*pool, *((own_specific,) if own_specific is not None else ())]
+    descendants = [other for other in local_pool if other is not cluster and id(other) not in absorbed
                    and kept[other.name_key].stem == family.stem
-                   and is_descendant(kept[other.name_key].head, family.head)]
-    candidates = (([(cluster.name_key, kept[cluster.name_key].band)] if is_self_specific else [])
-                  + [(other.name_key, kept[other.name_key].band) for other in descendants])
-    if not candidates:
-        return {"kind": "track", "track": family_track}
-    verdict = propose_subdivision(family, family.band, candidates, thresholds)
-    by_name = {cluster.name_key: cluster, **{other.name_key: other for other in descendants}}
-    for key in verdict["minor"]:
-        if key != cluster.name_key:
-            absorbed.add(id(by_name[key]))
-            reason = f"contributes only {verdict['shares'][key] * 100:.1f}% of the energy of {family_name}"
-            discarded.append(discarded_head(key, kept[key], "minor", reason))
-    children = []
-    for key in verdict["significant"]:
-        child = by_name[key]
+                   and is_descendant(taxonomy_position(other, kept), family.head)]
+    direct = direct_descendants(family.head, descendants, kept)
+    if not direct:
+        return leaf_unit(family_track)
+    for child in direct:
         absorbed.add(id(child))
-        children.append(specific_track if key == cluster.name_key
-                        else track_dict(child, kept, assess_doubt(child.members, child.name_key, kept)))
+    nodes = []
+    for child in direct:
+        if child.family_key is not None:
+            nodes.append(family_unit(child, local_pool, absorbed, kept, matrix, discarded, thresholds))
+        else:
+            nodes.append(leaf_unit(track_dict(child, kept, assess_doubt(child.members, child.name_key, kept))))
+    by_key = {node["key"]: node for node in nodes}
+    verdict = propose_subdivision(family, family.band, [(key, kept[key].band) for key in by_key], thresholds)
+    is_split_family = family.head in SPLIT_FAMILY_HEADS
+    for key in () if is_split_family else verdict["minor"]:
+        reason = f"contributes only {verdict['shares'][key] * 100:.1f}% of the energy of {family_name}"
+        discarded.append(discarded_head(key, kept[key], "minor", reason))
+    # A family of SPLIT_FAMILY_HEADS keeps every child that is not empty, however few: the reading decides.
+    children = nodes if is_split_family else [by_key[key] for key in verdict["significant"]]
     subdivision = {"family": family_name, "explained": verdict["explained"], "shares": verdict["shares"]}
-    if len(children) == 1 and is_self_specific and verdict["significant"][0] == cluster.name_key:
-        specific_track["alternative_family"] = family_name
-        return {"kind": "track", "track": specific_track, "subdivision": subdivision}
     if not children:
-        return {"kind": "track", "track": family_track}
-    return {"kind": "family", "track": family_track, "children": children, "suggested": verdict["suggested"],
-            "subdivision": subdivision}
+        return leaf_unit(family_track)
+    if len(children) > 1 or is_split_family:
+        return {**family_track, "kind": UNIT_GROUP, "group_kind": GROUP_FAMILY, "children": children,
+                "subdivision": subdivision}
+    (only,) = children
+    if own_specific is not None and only["key"] == cluster.name_key:
+        return {**only, "alternative_family": family_name, "subdivision": subdivision}
+    discarded.extend(discarded_head(key, kept[key], "redundant", f"holds only {only['name']}", into=only["key"])
+                     for key in [cluster.family_key, *(alias["key"] for alias in family_track["aliases"])])
+    return only
 
 
 def signal_level_db(signal: np.ndarray) -> float:

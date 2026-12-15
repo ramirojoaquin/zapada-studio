@@ -49,6 +49,7 @@ from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
 from zapada.errors import CodedError
 from zapada.runtime import device, engine_options, locations, resource_budget, updates
+from zapada.separation import grouping
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS
 
 if TYPE_CHECKING:
@@ -78,6 +79,11 @@ THEME_LABELS = {
 PARALLEL_LABELS = {
     resource_budget.AUTOMATIC: QT_TRANSLATE_NOOP("Settings", "Automatic (based on the machine)"),
     resource_budget.MANUAL: QT_TRANSLATE_NOOP("Settings", "Manual"),
+}
+SPLIT_MODE_LABELS = {
+    grouping.SPLIT_AUTOMATICALLY: QT_TRANSLATE_NOOP("Settings", "Split automatically"),
+    grouping.ASK_ONCE: QT_TRANSLATE_NOOP("Settings", "Ask once per work"),
+    grouping.KEEP_TOGETHER: QT_TRANSLATE_NOOP("Settings", "Keep together"),
 }
 AUTOMATIC_SOURCE = "auto"
 LOOKAHEAD_STEPS_PER_SECOND = 10
@@ -135,6 +141,7 @@ class SettingsDialog(QDialog):
         bind_tooltip(device_label, self._device_tooltip)
         bind_tooltip(self.device_choice, self._device_tooltip)
         self._build_parallel_controls()
+        self._build_grouping_controls()
         self._build_engine_controls()
         self._build_others_separation_controls()
         self._build_library_controls()
@@ -170,6 +177,14 @@ class SettingsDialog(QDialog):
                 "Each work remembers its own once you change it."))),
             (self.tr("Keyboard in fullscreen"), self._field(self.fullscreen_choice, lambda: self.tr(
                 "Where the piano keyboard goes when the video fills the screen."))))))
+        groups.addWidget(self._section_title(self.tr("TRACKS")))
+        groups.addLayout(self._form_of((
+            (self.tr("Split a family at"), self._field(self.split_threshold_row, lambda: self.tr(
+                "A family (strings, winds, brass...) is shown as its instruments when they explain at least this "
+                "much of its sound."))),
+            (self.tr("When a family could be split"), self._field(self.split_mode_choice, lambda: self.tr(
+                "Split them at once, ask once for each work, or always keep the family as one track. "
+                "Join and Split in the mixer work in every case."))))))
         groups.addWidget(self._section_title(self.tr("TRANSCRIPTION AND JOBS")))
         groups.addLayout(self._form_of((
             (device_label, self._field(self.device_choice, lambda: self.tr(
@@ -178,7 +193,7 @@ class SettingsDialog(QDialog):
                 "More passes separate the instruments more cleanly but take longer: "
                 "Fast makes 1, Balanced 2 and Maximum as many as each model does."))),
             (self.others_label, self._field(self.others_switch, lambda: self.tr(
-                "Without a graphics card, splitting Other into its instruments is the longest step. "
+                "Without a graphics card, splitting the background mix into its instruments is the longest step. "
                 "Off, each work offers it in its Steps panel when you want it."))),
             (self.threads_label, self._field(self.threads_row, lambda: self.tr(
                 "The most processor threads the engines use. All lets each one decide."))),
@@ -587,13 +602,29 @@ class SettingsDialog(QDialog):
         enable_reset_on_right_click(self.threads_row, lambda: self.threads_slider.setValue(self._all_threads_step),
                                     lambda: self.tr("All"))
 
+    def _build_grouping_controls(self) -> None:
+        """When a family of instruments is split into them: how much of its sound they must explain, and what to do
+        when the rule says to split."""
+        self.split_threshold_slider = QSlider(Qt.Orientation.Horizontal)
+        self.split_threshold_slider.setRange(grouping.MIN_SPLIT_THRESHOLD_PERCENT,
+                                             grouping.MAX_SPLIT_THRESHOLD_PERCENT)
+        self.split_threshold_slider.setValue(self.settings.split_threshold_percent)
+        self.split_threshold_row = self._slider_row(
+            self.split_threshold_slider, lambda percent: f"{percent} %")
+        enable_reset_on_right_click(
+            self.split_threshold_row,
+            lambda: self.split_threshold_slider.setValue(grouping.DEFAULT_SPLIT_THRESHOLD_PERCENT),
+            lambda: f"{grouping.DEFAULT_SPLIT_THRESHOLD_PERCENT} %")
+        self.split_mode_choice = self._segmented(
+            grouping.SPLIT_MODES, translated_by(SPLIT_MODE_LABELS), self.settings.split_mode)
+
     def _build_others_separation_controls(self) -> None:
         """Whether an import on the processor splits "other" into its instruments at once or leaves it on demand. With
         a GPU it always does, so the switch is on and disabled; it follows the processor chosen above."""
         self._others_choice_on_cpu = self.settings.is_others_separation_on_cpu
         self.others_switch = ToggleSwitch()
         self.others_label = QLabel()
-        bind_text(self.others_label, lambda: self.tr("Split Other at import"))
+        bind_text(self.others_label, lambda: self.tr("Split the background mix at import"))
         for widget in (self.others_label, self.others_switch):
             bind_tooltip(widget, self._others_tooltip)
         self.others_switch.toggled.connect(self._remember_others_choice)
@@ -616,10 +647,11 @@ class SettingsDialog(QDialog):
 
     def _others_tooltip(self) -> str:
         if not self._is_device_choice_on_cpu():
-            return self.tr("With a graphics card every import splits Other into its instruments right away.")
-        return self.tr("On: every import also splits Other into piano, guitar and the rest, which on the processor "
-                       "can take longer than everything else together. Off: the import skips it and the Steps panel "
-                       "of each work shows it as On demand, with a Do button.")
+            return self.tr("With a graphics card every import splits the background mix into its instruments right "
+                           "away.")
+        return self.tr("On: every import also splits the background mix into piano, guitar and the rest, which on the "
+                       "processor can take longer than everything else together. Off: the import skips it and the "
+                       "Steps panel of each work shows it as On demand, with a Do button.")
 
     def _threads_step(self, thread_limit: int) -> int:
         """The slider step of a saved limit: 1 to the number of cores, and the last step (at the right) is All, which
@@ -731,6 +763,8 @@ class SettingsDialog(QDialog):
         self.settings.is_others_separation_on_cpu = self._others_choice_on_cpu
         self.settings.cpu_thread_limit = (
             0 if self.threads_slider.value() == self._all_threads_step else self.threads_slider.value())
+        self.settings.split_threshold_percent = self.split_threshold_slider.value()
+        self.settings.split_mode = self.split_mode_choice.current()
         self.settings.parallel_mode = self.parallel_choice.current()
         self.settings.manual_gpu_jobs = self.manual_gpu_slider.value()
         self.settings.manual_cpu_jobs = self.manual_cpu_slider.value()

@@ -20,16 +20,18 @@ from zapada.app.mixer.notes_button import NotesStatus, TrackTranscription
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.ui import theme
-from zapada.app.ui.live_text import on_language_change
-from zapada.app.ui.track_visuals import instrument_icon
+from zapada.app.ui.live_text import on_language_change, translate
+from zapada.app.ui.track_visuals import instrument_icon, track_label
 from zapada.app.viewers.viewer_catalog import (
     PIANO_VIEWER,
+    ROLL_VIEWER,
     default_slots,
     find_instrument,
     is_main_part,
     is_pitched_instrument,
     is_read_as_instrument,
     native_viewer,
+    opens_in_own_viewer,
     read_as_groups,
     read_as_viewer,
     resolve_part,
@@ -37,6 +39,7 @@ from zapada.app.viewers.viewer_catalog import (
     user_track,
     viewer_block_reason,
     viewer_choices,
+    viewer_instrument,
 )
 from zapada.app.viewers.viewer_menus import (
     PartMenu,
@@ -47,24 +50,19 @@ from zapada.app.viewers.viewer_menus import (
     ViewerMenu,
     instrument_name,
     part_icon,
-    part_name,
     viewer_icon,
     viewer_label,
 )
 from zapada.app.work.stage import PIANO_PARTS, Stage
 from zapada.audio.instrument_sounds import missing_sound_pack
-from zapada.audio.track_tree import TreeRow, tree_rows
+from zapada.audio.track_tree import TrackNode, TreeRow, read_work_tracks, tree_rows, walk
 from zapada.errors import CodedError, ErrorInfo
-from zapada.works.parts import Part, available_parts, mix_part, part_tree_rows
+from zapada.works.parts import REASON_DERIVED, REASON_GROUP, Part, available_parts, mix_part, part_tree_rows
 from zapada.works.pipeline import TRACK_TRANSCRIPTION_STAGE, TRACKS_TRANSCRIPTION_STAGE
 from zapada.works.view_state import DEFAULT_STAGE_SLOTS, MAX_STAGE_SLOTS, StageSlot
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
-
-
-# The instrument of a viewer whose slot has no part (an empty work).
-FALLBACK_INSTRUMENT = "piano"
 
 
 def weak_callable[**P, T](function: Callable[P, T], default: T) -> Callable[P, T]:
@@ -113,6 +111,7 @@ class StageSlots(QObject):
         self.parts: list[Part] = []
         # The parts in the tree of the Tracks panel, as the Part menu lists them (read with the parts).
         self.part_tree: tuple[TreeRow, ...] = ()
+        self.part_nodes: dict[str, TrackNode] = {}
         # The part opened from the multitrack: the top viewer carries the breadcrumb "All parts › Part".
         self.open_part_track = ""
         # True while the app (not the person) changes the viewers: it must not bring the stage up.
@@ -170,8 +169,9 @@ class StageSlots(QObject):
             self.parts = []
         else:
             try:
-                self.parts = available_parts(self.work_root)
+                self.parts = available_parts(self.work_root, with_groups=True)
                 self.part_tree = part_tree_rows(self.work_root, self.parts)
+                self.part_nodes = {node.id: node for node in walk(read_work_tracks(self.work_root).tree)}
             except CodedError as error:
                 logger.error("Could not read the parts of %s: %s", self.work_root, error)
                 self.message_posted.emit(self.tr("Could not read the parts of this work: {error}").format(
@@ -205,7 +205,7 @@ class StageSlots(QObject):
         for slot in self.slots:
             part = self.part_of(slot.viewer)
             pack = None if part is None else missing_sound_pack(
-                self.read_as.get(part.track, part.instrument), part.family)
+                self.read_as.get(part.track, viewer_instrument(part)), part.family)
             if pack is not None and pack.id not in packs:
                 packs.append(pack.id)
         return packs
@@ -240,7 +240,7 @@ class StageSlots(QObject):
 
     def viewer_of_part(self, part: Part) -> str:
         """The viewer a part opens in: the one of the instrument it is read as (View as) or its own."""
-        return read_as_viewer(self.read_as.get(part.track, part.instrument))
+        return read_as_viewer(self.read_as.get(part.track, viewer_instrument(part)))
 
     def _apply_read_as(self, track: str) -> None:
         """Tells the work view to set the instrument option of the viewer the track is read as."""
@@ -252,8 +252,8 @@ class StageSlots(QObject):
         """The instrument the part of a viewer is read as: the chosen one or that of the part."""
         part = self.part_of(viewer) if viewer else None
         if part is None:
-            return FALLBACK_INSTRUMENT
-        return self.read_as.get(part.track, part.instrument)
+            return viewer_instrument(None)
+        return self.read_as.get(part.track, viewer_instrument(part))
 
     def choose_read_as(self, viewer: str | None, instrument_id: str) -> None:
         """"View as" of a viewer bar: the part of that slot is read as `instrument_id`, in the own viewer of that
@@ -261,7 +261,7 @@ class StageSlots(QObject):
         part = self.part_of(viewer) if viewer else None
         if part is None or not is_read_as_instrument(instrument_id):
             return
-        if instrument_id == part.instrument:
+        if instrument_id == viewer_instrument(part):
             self.read_as.pop(part.track, None)
         else:
             self.read_as[part.track] = instrument_id
@@ -291,7 +291,7 @@ class StageSlots(QObject):
         part = self.find_part(track)
         if part is None or not is_read_as_instrument(instrument_id):
             return
-        if instrument_id == part.instrument:
+        if instrument_id == viewer_instrument(part):
             self.read_as.pop(track, None)
         else:
             self.read_as[track] = instrument_id
@@ -304,7 +304,7 @@ class StageSlots(QObject):
         if part is None:
             return
         self._menu_track = track
-        self.read_as_menu.set_groups(read_as_groups(), self.read_as.get(track, part.instrument))
+        self.read_as_menu.set_groups(read_as_groups(), self.read_as.get(track, viewer_instrument(part)))
         self.read_as_menu.popup(point)
 
     def show_read_as_menu(self, viewer: str | None = None, anchor: QWidget | None = None) -> None:
@@ -330,8 +330,8 @@ class StageSlots(QObject):
             # A part read as another instrument opens in the viewer of that instrument.
             target = self.viewer_of_part(part)
             self._apply_read_as(track)
-        elif viewer_block_reason(target, part.instrument):
-            native = native_viewer(part.instrument)
+        elif opens_in_own_viewer(part) or viewer_block_reason(target, viewer_instrument(part)):
+            native = native_viewer(viewer_instrument(part))
             if native not in [slot.viewer for index, slot in enumerate(slots) if index != position]:
                 target = native
         slots[position] = StageSlot(target, stored)
@@ -352,7 +352,7 @@ class StageSlots(QObject):
             self.set_slots(slots[:1])
         elif slots:
             part = self.part_of(slots[0].viewer)
-            instrument = part.instrument if part is not None else FALLBACK_INSTRUMENT
+            instrument = viewer_instrument(part)
             self.set_slots([*slots, StageSlot(split_viewer(self.slots, instrument), slots[0].part)])
         else:
             self.set_slots([StageSlot(split_viewer(()))])
@@ -388,7 +388,7 @@ class StageSlots(QObject):
         self._apply_read_as(track)
         slots = [StageSlot(self.viewer_of_part(part), track)]
         if len(self.slots) > 1:
-            slots.append(StageSlot(split_viewer(tuple(slots), self.read_as.get(track, part.instrument)), track))
+            slots.append(StageSlot(split_viewer(tuple(slots), self.read_as.get(track, viewer_instrument(part))), track))
         self.open_part_track = track
         self.set_slots(slots)
         self.refresh_bars()
@@ -426,7 +426,7 @@ class StageSlots(QObject):
         part = self.part_of(self._menu_viewer) if self._menu_viewer else resolve_part(
             self.parts, StageSlot(""), self.play_along_track())
         others = tuple(slot.viewer for slot in self.slots if slot.viewer != self._menu_viewer)
-        self.viewer_menu.set_choices(viewer_choices(part.instrument if part else FALLBACK_INSTRUMENT, others),
+        self.viewer_menu.set_choices(viewer_choices(viewer_instrument(part), others),
                                      self._menu_viewer,
                                     self._stage_part_choices())
         self.viewer_menu.popup(self._anchor_point(anchor, self._menu_viewer))
@@ -445,7 +445,7 @@ class StageSlots(QObject):
         tree = self.part_tree
         if {row.track for row in tree if not row.is_title} != set(by_track):
             tree = tree_rows((), list(by_track))
-        return [PartTitleState(row.track, row.depth) if row.is_title else
+        return [PartTitleState(row.track, row.depth, self.part_nodes.get(row.track)) if row.is_title else
                 PartRowState(by_track[row.track], current is not None and row.track == current.track,
                              self._is_transcribing(by_track[row.track]), row.depth) for row in tree]
 
@@ -483,9 +483,13 @@ class StageSlots(QObject):
                                                         if job.status == JobStatus.RUNNING else None)
             elif part.has_notes:
                 states[part.track] = TrackTranscription(NotesStatus.HAS_NOTES)
+            elif part.reason in (REASON_GROUP, REASON_DERIVED):
+                # A group (or a part read from another track) has the notes of its tracks, never a job of its own: it
+                # stays "No notes yet" until they have them.
+                continue
             elif not part.can_transcribe:
                 states[part.track] = TrackTranscription(NotesStatus.BLOCKED, error=ErrorInfo(
-                    part.reason, {"track": part_name(part)}))
+                    part.reason, {"track": track_label(part)}))
             elif job is not None and job.status == JobStatus.FAILED:
                 states[part.track] = TrackTranscription(NotesStatus.FAILED, error=job.error)
             else:
@@ -511,15 +515,15 @@ class StageSlots(QObject):
             return
         if self._is_transcribing(part):
             self.message_posted.emit(self.tr("{part} is already being transcribed: follow it in the Jobs panel").format(
-                part=part_name(part)))
+                part=track_label(part)))
             return
         if part.stage == TRACK_TRANSCRIPTION_STAGE:
-            self.queue.enqueue_track_transcription(self.work_root, track, part.instrument, part_name(part),
+            self.queue.enqueue_track_transcription(self.work_root, track, part.instrument, track_label(part),
                                                    self.work_title(), instrument_choice=part.instrument_choice)
         else:
             self.stage_task_requested.emit(part.stage)
         self.message_posted.emit(self.tr("Transcribing {part}: follow it in the Jobs panel").format(
-            part=part_name(part)))
+            part=track_label(part)))
 
     def _transcribe_viewer_part(self, viewer: str) -> None:
         part = self.part_of(viewer)
@@ -546,6 +550,14 @@ class StageSlots(QObject):
             else:
                 card.show_state(self.tr("No notes yet for this part"), part.can_transcribe)
 
+    @staticmethod
+    def _viewer_name(viewer: str, part: Part | None) -> str:
+        """The roll that reads a track of no known instrument is named "Notes": it is not a roll of a family but the
+        notes of that track, which "View as" can read as any sheet."""
+        if viewer == ROLL_VIEWER and part is not None and not part.is_group and part.instrument is None:
+            return translate("Viewers", "Notes")
+        return viewer_label(viewer)
+
     def refresh_bars(self) -> None:
         """Part, viewer and "Back to my part" in the bar of each viewer; then it tells (`bars_refreshed`) so the view
         rebuilds what depends on the part of each viewer (Sensitivity and Engine)."""
@@ -553,12 +565,12 @@ class StageSlots(QObject):
             bar = self.stage.panes[slot.viewer].bar
             part = resolve_part(self.parts, slot, self.play_along_track())
             if part is not None:
-                bar.set_part(part_name(part), part_icon(part))
-            bar.set_viewer(viewer_label(slot.viewer), viewer_icon(slot.viewer))
+                bar.set_part(track_label(part), part_icon(part))
+            bar.set_viewer(self._viewer_name(slot.viewer, part), viewer_icon(slot.viewer))
             read_as = self.read_as_instrument(slot.viewer)
             read_as_family = find_instrument(read_as).family if find_instrument(read_as) else "generic"
             bar.set_read_as(instrument_name(read_as), instrument_icon(read_as, read_as_family, theme.TEXT))
-            bar.read_as_button.setVisible(part is not None and is_pitched_instrument(part.instrument))
+            bar.read_as_button.setVisible(part is not None and is_pitched_instrument(viewer_instrument(part)))
             is_crumbs = bool(self.open_part_track) and index == 0
             bar.set_crumbs(is_crumbs)
             bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())

@@ -167,6 +167,24 @@
           "urls": ["https://github.com/ramirojoaquin/zapada-studio/releases/download/v0.3.5/zapada-percussion-classifier-1.npz"]
         }
       ]
+    },
+    {
+      "id": "zapada-track-classifier",
+      "name": "Zapada Studio track instrument classifier",
+      "role": "tagging",
+      "author": "Zapada Studio",
+      "origin": "https://github.com/ramirojoaquin/zapada-studio",
+      "license": "GPL-3.0-or-later",
+      "on_demand": true,
+      "note": "Trained by scripts/train-track-classifier.py (model card: docs/licenses.md, \"Track instrument classifier\"), published as an asset of the v0.3.6 release of this repository and downloaded by the first separation of the other instruments (on_demand).",
+      "files": [
+        {
+          "name": "zapada-track-classifier-1.npz",
+          "sha256": "70bdb2e0af33bc649c4f10b92eb7716caa1a959124865b25fdc9b3fcde559892",
+          "size": 3057270,
+          "urls": ["https://github.com/ramirojoaquin/zapada-studio/releases/download/v0.3.6/zapada-track-classifier-1.npz"]
+        }
+      ]
     }
   ]
 }

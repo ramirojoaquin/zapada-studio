@@ -27,11 +27,11 @@ from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.mixer.lane_transcription import LaneNotes
 from zapada.app.mixer.multitrack_canvas import DEFAULT_LANE_HEIGHT, RULER_BARS_HEIGHT, STRIP_LANE_HEIGHT
-from zapada.app.mixer.multitrack_lanes import lane_state_text, mine_badge_text
+from zapada.app.mixer.multitrack_lanes import PERCUSSION_ROW_HEIGHT, lane_state_text, mine_badge_text
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
-from zapada.app.ui.gpu import QuadBatch
+from zapada.app.ui.gpu import COLOR0, CORNER_RADIUS, QuadBatch, premultiplied
 from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.mix_state import PartMode
@@ -402,12 +402,13 @@ def test_the_lane_and_part_names_follow_the_language(qtbot, window, band_work):
     assert header(window, "drums").name_label.text() == "Drums"
     install_language("es")
     QApplication.processEvents()
+    # The instrument shows only when it says more than the name (no "Guitar" under "Guitar").
     expected = {
         "lead_vocals": ("Voz principal", "Tenor"),
-        "backing_vocals": ("Coros", "Coros"),
-        "drums": ("Batería", "Batería"),
+        "backing_vocals": ("Coros", ""),
+        "drums": ("Batería", ""),
         "bass": ("Bajo", "Bajo de 4"),
-        "guitar": ("Guitarra", "Guitarra"),
+        "guitar": ("Guitarra", ""),
     }
     lanes = {track: (header(window, track).name_label.text(), header(window, track).instrument_label.text())
              for track in lane_names}
@@ -828,13 +829,140 @@ def test_the_part_menu_lists_the_tree_and_a_click_on_a_child_shows_it(qtbot, win
     click(part_button)
     menu = view.stage_slots.part_menu
     qtbot.waitUntil(menu.isVisible, timeout=3000)
-    # Vocals is not a part when it is split: it is the title of its lead and backing, which go indented under it.
-    assert list(menu.family_titles) == ["vocals"]
+    # Vocals is a group part (it opens in the voice viewer with both voices); its lead and backing go indented under it.
+    assert list(menu.family_titles) == []
     order = [menu.rows_layout.itemAt(index).widget().track for index in range(menu.rows_layout.count())]
     assert order[:3] == ["vocals", "lead_vocals", "backing_vocals"]
     lead, drums = menu.rows["lead_vocals"], menu.rows["drums"]
     assert lead.icon_label.mapTo(menu, QPoint()).x() > drums.icon_label.mapTo(menu, QPoint()).x()
-    assert menu.family_titles["vocals"].name_label.text() == "Vocals"
+    assert menu.rows["vocals"].name_label.text() == "Vocals"
     click_in_popup(lead)
     qtbot.waitUntil(lambda: view.stage_slots.slots[0].part == "lead_vocals", timeout=3000)
     assert not menu.isVisible()
+
+
+# ---------------------------------------------------------------- groups, percussion set and guitar roll
+
+PERCUSSION_PITCHES = {"tambourine": 54, "cowbell": 56, "bongos": 60, "congas": 62, "timbales": 65, "claves": 75}
+HITS_PER_PERCUSSION_LANE = 10
+GUITAR_NOTES = [{"pitch": 55 + index % 5, "start": 0.4 * index, "end": 0.4 * index + 0.3, "velocity": 80}
+                for index in range(24)]
+LEAD_NOTES = [{"pitch": 64 + index % 3, "start": 1.0 * index, "end": 1.0 * index + 0.8, "velocity": 85}
+              for index in range(12)]
+BACKING_NOTES = [{"pitch": 52 + index % 3, "start": 1.0 * index + 0.5, "end": 1.0 * index + 1.2, "velocity": 70}
+                 for index in range(10)]
+
+
+@pytest.fixture
+def percussion_work(band_work) -> Path:
+    """The band with percussion in its drums (6 instruments, 10 hits each), a guitar, and a lead and a backing voice."""
+    from curated_work import write_stem_curation
+
+    from zapada.transcription.track_notes import record_track, track_notes_file
+
+    paths = WorkPaths(band_work)
+    write_stem_curation(paths, {"drums": -6.0, "bass": -8.0, "vocals": -7.0, "other": -9.0}, drums_kind="percussion")
+    hits = [{"pitch": pitch, "start": 0.25 + 0.4 * index + 0.05 * row, "end": 0.3 + 0.4 * index + 0.05 * row,
+             "velocity": 40 + 8 * index, "lane": lane}
+            for row, (lane, pitch) in enumerate(PERCUSSION_PITCHES.items())
+            for index in range(HITS_PER_PERCUSSION_LANE)]
+    for track, notes in (("drums", hits), ("guitar", GUITAR_NOTES), ("lead_vocals", LEAD_NOTES),
+                         ("backing_vocals", BACKING_NOTES)):
+        write_notes_file(track_notes_file(paths, track), f"track-{track}", notes, [])
+    record_track(paths, "drums", {"instrument": "percussion", "lanes": {lane: HITS_PER_PERCUSSION_LANE
+                                                                        for lane in PERCUSSION_PITCHES}})
+    return band_work
+
+
+def lane_of(window, track: str):
+    return next(lane for lane in multitrack(window).canvas.lanes if lane.track == track)
+
+
+def open_percussion_work(qtbot, window, root: Path) -> None:
+    open_band_work(qtbot, window, root)
+    qtbot.waitUntil(lambda: lane_of(window, "guitar").has_drawing() and lane_of(window, "drums").has_drawing(),
+                    timeout=15000)
+    qtbot.waitUntil(lambda: len(lane_of(window, "vocals").layers) == 2, timeout=15000)
+    QApplication.processEvents()
+
+
+def test_a_group_lane_draws_its_children_in_their_colors_and_its_caret_opens_and_closes_them(
+        qtbot, window, percussion_work):
+    open_percussion_work(qtbot, window, percussion_work)
+    lanes = multitrack(window)
+    group = lane_of(window, "vocals")
+    assert group.is_group and group.is_family
+    # One layer per child, each in its child's own color, so the voices can be told apart on the group lane.
+    (lead_color, lead), (backing_color, backing) = group.layers
+    assert (len(lead), len(backing)) == (len(LEAD_NOTES), len(BACKING_NOTES))
+    assert lead_color != backing_color
+    assert lead_color == lane_of(window, "lead_vocals").color
+    assert backing_color == lane_of(window, "backing_vocals").color
+    batch = QuadBatch()
+    lanes.canvas.paint_scene(batch, OffscreenImages())
+    colors = batch.instances()[:, COLOR0]
+    for color in (lead_color, backing_color):
+        assert np.any(np.all(np.isclose(colors[:, :3], premultiplied(color)[:3], atol=0.02), axis=1))
+
+    tracks = [lane.track for lane in lanes.canvas.lanes]
+    caret = header(window, "vocals").caret
+    click(caret)
+    assert [lane.track for lane in lanes.canvas.lanes] == [track for track in tracks
+                                                          if track not in ("lead_vocals", "backing_vocals")]
+    assert lane_of(window, "vocals").has_drawing()
+    click(caret)
+    assert [lane.track for lane in lanes.canvas.lanes] == tracks
+
+
+def test_a_percussion_set_lane_has_a_row_per_instrument_and_draws_every_hit(qtbot, window, percussion_work):
+    open_percussion_work(qtbot, window, percussion_work)
+    canvas = multitrack(window).canvas
+    drums = lane_of(window, "drums")
+    assert drums.drawing == "percussion" and drums.is_group
+    hits = drums.percussion_hits
+    assert len(hits.lane_list) == len(PERCUSSION_PITCHES) == 6
+    assert len(hits) == 6 * HITS_PER_PERCUSSION_LANE
+    # Every instrument of the set has its own lane under the group, and no hit is left out of the rows.
+    tracks = [lane.track for lane in canvas.lanes]
+    assert {track for track in tracks if track.startswith("drums/")} == {f"drums/{lane}" for lane in PERCUSSION_PITCHES}
+
+    canvas.time_view.start = 0.0
+    batch = QuadBatch()
+    canvas.paint_scene(batch, OffscreenImages())
+    rows = batch.instances()
+    top = canvas.lane_top(tracks.index("drums"))
+    position = tracks.index("drums")
+    inside = (rows[:, 1] >= top) & (rows[:, 1] < top + canvas.height_of(position))
+    is_dot = inside & (rows[:, CORNER_RADIUS] > 0) & (rows[:, 2] == rows[:, 3])
+    assert int(np.sum(is_dot)) == len(hits)
+    # The lane is as tall as its 6 rows need (a line of label each), its header follows it and the next lane starts
+    # right below, so the rows never squeeze into the shared height.
+    assert canvas.height_of(position) >= 6 * PERCUSSION_ROW_HEIGHT
+    assert canvas.height_of(position + 1) == canvas.lane_height
+    header = multitrack(window).headers["drums"]
+    assert header.height() == canvas.height_of(position)
+    assert canvas.lane_at(top + canvas.height_of(position) + 1) == position + 1
+    # Harder hits are drawn brighter (the velocity grows along each row).
+    brightness = rows[is_dot][:, COLOR0].sum(axis=1)
+    assert brightness.max() > brightness.min()
+
+
+def test_the_guitar_lane_is_a_roll_fitted_to_its_notes_without_strums_or_chords(qtbot, window, percussion_work):
+    open_percussion_work(qtbot, window, percussion_work)
+    canvas = multitrack(window).canvas
+    guitar = lane_of(window, "guitar")
+    assert guitar.drawing == "melodic"
+    pitches = [note["pitch"] for note in GUITAR_NOTES]
+    assert guitar.range_low <= min(pitches) and guitar.range_high >= max(pitches)
+    assert guitar.range_high - guitar.range_low <= (max(pitches) - min(pitches)) + 2 * 2 + 12
+    assert not hasattr(guitar, "chords") and not hasattr(guitar, "strums")
+    tracks = [lane.track for lane in canvas.lanes]
+    canvas.time_view.start = 0.0
+    batch = QuadBatch()
+    canvas.paint_scene(batch, OffscreenImages())
+    rows = batch.instances()
+    top = canvas.lane_top(tracks.index("guitar"))
+    inside = (rows[:, 1] >= top) & (rows[:, 1] < top + canvas.row_height())
+    bars = inside & np.all(np.isclose(rows[:, COLOR0][:, :3], premultiplied(guitar.color)[:3], atol=0.02), axis=1)
+    # Every note is a bar in the guitar's color, except the one under the playhead, which is lit.
+    assert int(np.sum(bars)) >= len(GUITAR_NOTES) - 1

@@ -78,7 +78,7 @@ def test_the_tracks_are_a_tree_of_families_each_listed_once(qtbot, window, band_
     shown = [track for track, check in dialog.track_checks.items() if check.isVisibleTo(dialog)]
     assert shown == ["vocals", "drums", "bass", "guitar", "piano", "other"]
     names = [dialog.track_checks[track].text() for track in shown]
-    assert names == ["Vocals", "Drums", "Bass", "Guitar", "Piano", "Other"]
+    assert names == ["Vocals", "Drums", "Bass", "Guitar", "Piano", "Unidentified instruments"]
     click(dialog.track_carets["vocals"])
     assert dialog.track_checks["lead_vocals"].isVisibleTo(dialog)
     assert dialog.track_checks["backing_vocals"].text() == "Backing vocals"
