@@ -12,6 +12,7 @@ single array and divides in place.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -107,9 +108,21 @@ class MegaModel:
         self.active_names = []
         zapada_device.empty_cache(torch, self.device)
 
-    def separate(self, mix: np.ndarray) -> dict[str, np.ndarray]:
+    @staticmethod
+    def count_blocks(length: int, chunk_size: int, overlaps: int) -> int:
+        """How many blocks `separate` runs for `length` samples (the same arithmetic as the loop in `separate`)."""
+        step = chunk_size // overlaps
+        border = chunk_size - step
+        padded_length = length + 2 * border if length > 2 * border else length
+        return len(range(0, padded_length, step))
+
+    def block_count(self, length: int) -> int:
+        return self.count_blocks(length, int(self.inference["chunk_size"]),
+                                 limit_passes(int(self.inference["num_overlap"])))
+
+    def separate(self, mix: np.ndarray, on_block: Callable[[int, int], None] | None = None) -> dict[str, np.ndarray]:
         """Separates `mix` (channels, samples) into the active heads, with overlapping blocks and fades (generic
-        inference)."""
+        inference). `on_block(done, total)` is called after each block: on the CPU one block takes a minute."""
         chunk_size = int(self.inference["chunk_size"])
         overlaps = limit_passes(int(self.inference["num_overlap"]))
         fade_size = chunk_size // FADE_RATIO
@@ -122,9 +135,11 @@ class MegaModel:
         # The window weight is the same for all heads and channels: one vector per sample is enough.
         counter = torch.zeros(padded.shape[-1], dtype=torch.float32)
         starts = list(range(0, padded.shape[-1], step))
+        if on_block is not None:
+            on_block(0, len(starts))
         autocast = torch.autocast(self.device, dtype=torch.float16, enabled=self.is_half)
         with torch.inference_mode(), autocast:
-            for position in starts:
+            for index, position in enumerate(starts, start=1):
                 part = torch.from_numpy(padded[:, position:position + chunk_size]).float()
                 chunk_length = part.shape[-1]
                 part = nn.functional.pad(part, (0, chunk_size - chunk_length))
@@ -137,6 +152,8 @@ class MegaModel:
                 faded = output[..., :chunk_length] * current[..., :chunk_length]
                 result[..., position:position + chunk_length] += faded
                 counter[position:position + chunk_length] += current[:chunk_length]
+                if on_block is not None:
+                    on_block(index, len(starts))
         result /= counter.clamp_min_(1e-8)
         result.nan_to_num_(nan=0.0)
         sources = result.numpy()

@@ -64,6 +64,14 @@ MEGA_STAGE = "separate-others"
 MEGA_MIN_PASS_SIZE = 1
 MEGA_BASE_PASS_SIZE = 8
 MEGA_MAX_PASS_SIZE = 27
+# On the CPU there is no VRAM to run out of and every pass repeats the whole trunk, which is almost all of the time
+# (20 s of audio, 8 heads 55.5 s and 27 heads 63.0 s), so the pass takes as many heads as the RAM leaves: the 53
+# heads in one pass instead of 7 passes of 8. Each head holds its channels of the audio as float32 until the pass
+# ends, and the writing and measuring of the heads copies it once more.
+MEGA_HEAD_COUNT = 53
+MEGA_CPU_MAX_PASS_SIZE = MEGA_HEAD_COUNT
+MEGA_CPU_HEAD_RAM_FACTOR = 1.5
+MEGA_CPU_RAM_MARGIN_MB = 1000
 MEGA_SLOT_VRAM_MB = 170
 MEGA_LOW_SLOT_VRAM_MB = 75
 # The least VRAM the Mega can ask for (the trunk with a single head: the 8 heads of the table minus 7 slots is 1675 MB),
@@ -372,6 +380,17 @@ def pick_mega_pass_size(available_vram_mb: int | None, observed: Mapping[str, Ob
     if available_vram_mb is None:
         return MEGA_BASE_PASS_SIZE if fixed is None else fixed
     fitting = fit_mega_pass_size(available_vram_mb, observed)
+    return fitting if fixed is None else min(fixed, fitting)
+
+
+def pick_cpu_mega_pass_size(available_ram_mb: int, audio_samples: int, channels: int = 2) -> int:
+    """Heads per Mega pass on the CPU: as many as the RAM left after the step's own RAM (CPU_AI_STEP_RAM_MB) and a
+    margin holds for an audio of `audio_samples` per channel, between 1 and MEGA_CPU_MAX_PASS_SIZE.
+    ZAPADA_MEGA_PASS_SIZE is a ceiling, as on the GPU."""
+    head_mb = max(1.0, audio_samples * channels * 4 * MEGA_CPU_HEAD_RAM_FACTOR / BYTES_PER_MB)
+    room_mb = available_ram_mb - CPU_AI_STEP_RAM_MB[MEGA_STAGE] - MEGA_CPU_RAM_MARGIN_MB
+    fitting = max(MEGA_MIN_PASS_SIZE, min(MEGA_CPU_MAX_PASS_SIZE, int(room_mb // head_mb)))
+    fixed = _fixed_mega_pass_size()
     return fitting if fixed is None else min(fixed, fitting)
 
 

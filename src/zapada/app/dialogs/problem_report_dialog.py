@@ -66,9 +66,12 @@ def error_message(kind: str) -> str:
 
 
 class ProblemReportDialog(QDialog):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, job_context: dict[str, Any] | None = None) -> None:
+        """`job_context`: the step that failed or stalled (`problem_report.build_job_context`), added to the diagnostics
+        the person sees before sending."""
         super().__init__(parent)
         self.setObjectName("ProblemReportDialog")
+        self.job_context = job_context
         bind_call(self, lambda: self.setWindowTitle(translated(SHORTCUTS_BY_ID["report_problem"].label)))
         self.setMinimumWidth(560)
         self._diagnostics: dict[str, Any] | None = None
@@ -164,6 +167,8 @@ class ProblemReportDialog(QDialog):
         """What would be sent: built once and reused, so what is shown is exactly what goes out."""
         if self._diagnostics is None:
             self._diagnostics = problem_report.collect_diagnostics()
+            if self.job_context is not None:
+                self._diagnostics = {**self._diagnostics, "job": self.job_context}
         return self._diagnostics
 
     def _toggle_diagnostics(self, is_shown: bool) -> None:

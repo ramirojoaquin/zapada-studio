@@ -46,6 +46,15 @@ TRANSKUN_SOURCES: dict[str, tuple[Callable[[WorkPaths], Path], str]] = {
 }
 SEPARATION_SCRIPT = "separate.py"
 SEPARATION_STAGES = ("separate-stems", "curate-stems", "separate-vocals", "separate-drums", "separate-others")
+# The engine each step runs in (the steps that run in the app's own process are not here). Only for diagnostics.
+STAGE_ENGINES: dict[str, str] = {
+    **dict.fromkeys(SEPARATION_STAGES, "separation"),
+    "lyrics": "lyrics",
+    "transcribe-audio": "transkun",
+    "transcribe-piano-stem": "transkun",
+    "import-score": "omr",
+    "beats": "omr",
+}
 WRITE_MIDI_STEP = "write-midi"
 WRITE_MIDI_FAILED = "write-midi-failed"
 OMR_STATE_FOLDERS = ("config", "data", "cache", "prefs", "javacpp", "documents")

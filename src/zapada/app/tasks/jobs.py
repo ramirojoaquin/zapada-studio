@@ -59,6 +59,10 @@ logger = logging.getLogger(__name__)
 RUN_COMMAND = list(engines.CLI_PROGRAM)
 LOG_LIMIT_CHARACTERS = 200_000
 THROUGHPUT_WINDOW_SECONDS = 30.0
+# A running step that sends nothing (no progress event and no output) for this long is "still working, no news": the
+# slowest block of the Mega measured on a CPU (20 s of audio on 4 threads) took 90 s, so 120 s does not flag a slow
+# but healthy step and still tells the person within two minutes that nothing arrived.
+STALL_THRESHOLD_SECONDS = 120.0
 MIN_THROUGHPUT_SPAN_SECONDS = 3.0
 # How often the memory of each running AI step is measured (to learn its real peak on this machine).
 USAGE_SAMPLE_MILLISECONDS = 1500
@@ -210,6 +214,8 @@ class Job:
     peak_ram_mb: int = 0
     # The user cancelled it while it ran: it stays RUNNING (holding its resources) until its process really ends.
     is_cancel_requested: bool = False
+    # When the process last sent anything (a progress event or an output line); None until it starts.
+    last_news_at: float | None = None
 
     @property
     def is_active(self) -> bool:
@@ -238,6 +244,18 @@ class Job:
             return None
         done_weight = sum(step.weight * (step.fraction or 0.0) for step in self.steps)
         return done_weight / total_weight
+
+    def seconds_without_news(self, now: float) -> float | None:
+        """For a running job, how long its process has sent nothing; None if it is not running."""
+        if self.status != JobStatus.RUNNING:
+            return None
+        since = self.last_news_at if self.last_news_at is not None else self.started_at
+        return None if since is None else max(0.0, now - since)
+
+    def is_stalled(self, now: float) -> bool:
+        """It is running and has sent nothing for STALL_THRESHOLD_SECONDS (it may be a slow step, not a stuck one)."""
+        silent = self.seconds_without_news(now)
+        return silent is not None and silent >= STALL_THRESHOLD_SECONDS and not self.is_cancel_requested
 
     def elapsed(self, now: float) -> float | None:
         if self.started_at is None:
@@ -788,8 +806,8 @@ class JobQueue(QObject):
                                 resource_budget.TRACK_PARTS_ENV: str(resource_budget.MANUAL_TRACK_PARTS)}, pass_size)
         if job.stage == resource_budget.MEGA_STAGE:
             if self._is_cpu_transcription(job, self.device_preference()):
-                pass_size = resource_budget.MEGA_BASE_PASS_SIZE
-            elif job.is_exclusive:
+                return self._cpu_mega_sizes(job)
+            if job.is_exclusive:
                 pass_size = resource_budget.pick_mega_pass_size(reading.read().free_vram_mb, reading.observed_peaks())
             else:
                 pass_size = resource_budget.mega_pass_size_for_queue(reading.read(), steps)
@@ -801,6 +819,15 @@ class JobQueue(QObject):
             parts = resource_budget.pick_track_parts(reading.read(), base_ram_mb)
             return LaunchSizes({resource_budget.TRACK_PARTS_ENV: str(parts)})
         return LaunchSizes({})
+
+    @staticmethod
+    def _cpu_mega_sizes(job: Job) -> LaunchSizes:
+        """On the CPU there is no VRAM to share, so the engine picks the heads per pass from the free RAM (a pass
+        repeats the whole model: fewer passes is faster); the queue only passes the ceiling a failed attempt left."""
+        if job.mega_pass_limit is None:
+            return LaunchSizes({}, resource_budget.MEGA_BASE_PASS_SIZE)
+        return LaunchSizes({resource_budget.MEGA_PASS_SIZE_ENV: str(job.mega_pass_limit)},
+                           min(resource_budget.MEGA_BASE_PASS_SIZE, job.mega_pass_limit))
 
     @staticmethod
     def _limited_pass_size(job: Job, pass_size: int) -> int:
@@ -818,7 +845,7 @@ class JobQueue(QObject):
 
     def _start(self, job: Job, sizes: LaunchSizes) -> None:
         job.status = JobStatus.RUNNING
-        job.started_at = self.clock()
+        job.started_at = job.last_news_at = self.clock()
         if job.before_start is not None:
             try:
                 job.before_start(job)
@@ -941,6 +968,8 @@ class JobQueue(QObject):
         now = self.clock()
         has_events = False
         milestones_before = len(job.milestones)
+        if any(line.strip() for line in lines):
+            job.last_news_at = now
         for line in lines:
             try:
                 event = parse_line(line)

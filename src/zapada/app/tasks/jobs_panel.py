@@ -108,6 +108,7 @@ class JobsPanel(QWidget):
 
     task_requested = Signal(object)
     import_requested = Signal(object)
+    report_requested = Signal(object)
 
     def __init__(self, queue: JobQueue, runner: PipelineRunner, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -118,6 +119,7 @@ class JobsPanel(QWidget):
         self.other_works = OtherWorksStrip(queue)
         self.pipeline_view.task_requested.connect(self.task_requested)
         self.pipeline_view.import_requested.connect(self.import_requested)
+        self.pipeline_view.report_requested.connect(self.report_requested)
         self.other_works.work_requested.connect(self.set_work)
         # Tight top and bottom margins: open with the split stage, the panel fits in a 1000 px tall window without
         # enlarging it (the steps scroll inside their list).
