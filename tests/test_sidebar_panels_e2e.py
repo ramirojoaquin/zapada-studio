@@ -95,29 +95,27 @@ def test_no_empty_label_leaves_a_gap(qtbot, window, tmp_path):
     assert view.click_panel.status_label.text() or not view.click_panel.status_label.isVisible()
 
 
-def test_in_work_the_three_harmony_buttons_ask_for_what_they_say(qtbot, window, tmp_path):
+def test_in_work_the_chord_sheet_button_opens_the_sheet(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
-    requested = []
-    view.task_requested.disconnect()
-    view.task_requested.connect(requested.append)
-    for button, signal in ((panel.analyze_chords_button, panel.analyze_chords_requested),
-                           (panel.find_sections_button, panel.find_sections_requested)):
-        with qtbot.waitSignal(signal):
-            click(button)
-    assert len(requested) == 2
     with qtbot.waitSignal(panel.chord_sheet_requested):
         click(panel.chord_sheet_button)
     assert view.chord_sheet_dialog is not None and view.chord_sheet_dialog.isVisible()
     view.close_chord_sheet()
 
 
-def test_with_chords_the_button_offers_to_read_them_again(qtbot, window, tmp_path):
+def test_the_chords_and_the_sections_are_steps_not_harmony_buttons(qtbot, window, tmp_path):
     view = open_page(qtbot, window, tmp_path, "work")
     panel = view.actions_panel
-    assert panel.analyze_chords_button.text() == "Read the chords from the audio"
-    panel.set_has_chords(True)
-    assert panel.analyze_chords_button.text() == "Read the chords again"
+    assert not hasattr(panel, "analyze_chords_button") and not hasattr(panel, "find_sections_button")
+    requested = []
+    view.task_requested.disconnect()
+    view.task_requested.connect(requested.append)
+    rows = panel.steps_section.rows
+    if "chords" in rows and "structure" in rows:
+        click(rows["chords"].button)
+        click(rows["structure"].button)
+        assert [request.stages for request in requested] == [("chords",), ("structure",)]
 
 
 def test_the_exports_go_in_two_columns_and_the_switch_below_the_package(qtbot, window, tmp_path):

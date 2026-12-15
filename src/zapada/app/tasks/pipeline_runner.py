@@ -15,6 +15,7 @@ from zapada.app.tasks.jobs import Job, JobGroup, JobQueue, JobRequest
 from zapada.app.tasks.step_labels import (
     IMPORT_WORK_LABEL,
     REMAINING_STEPS_LABEL,
+    REPROCESS_LABEL,
     SEPARATE_STEMS_LABEL,
     stage_label,
     task_heading,
@@ -139,6 +140,14 @@ class PipelineRunner(QObject):
         is_lyrics_wanted = pipeline.is_lyrics_wanted(pipeline.read_work_document(WorkPaths(root)))
         return TaskRequest(root, title, lambda: translate("TaskProgress", "Separating instruments"), enqueue,
                            stages=tuple(pipeline.separation_steps(is_lyrics_wanted)))
+
+    def reprocess_task(self, root: Path, title: str, stages: list[str]) -> TaskRequest:
+        """Redoes these steps, in pipeline order, in one group (the ones the Reprocess notice offered)."""
+        def enqueue() -> list[Job]:
+            return self.run_full_pipeline(root, stages, title, REPROCESS_LABEL).jobs
+
+        return TaskRequest(root, title, lambda: translate("PipelineRunner", REPROCESS_LABEL), enqueue,
+                           stages=tuple(stages))
 
     def run_remaining(self, root: Path) -> JobGroup | None:
         plan = self.remaining_plan(root)

@@ -155,6 +155,7 @@ Each work with a project lives in `<projects>/<Name of the work>/` (example: `<p
     analysis/thumb.jpg          Library thumbnail (app cache, below)
     analysis/peaks/<track>.npz  Waveform peaks of each track for the multitrack view (app cache, below)
     analysis/tracks/<track>/    Spectrogram of a separated track, on request: cqt.json and tiles (below)
+    steps/<step>.json           Version and engine of the step that made each output (below)
     backups/<date>-<step>/      Copies of what a step redone from the app replaced (below)
     .<file>.lock                Inter-process lock of work.json and midi/tracks.json (below, "Writes")
 ```
@@ -1063,6 +1064,22 @@ A numpy `.npz` file (without pickle) with 2 arrays:
 - `peaks_per_second`: stretches per second of audio; stretch `i` covers from `i / peaks_per_second` to `(i + 1) / peaks_per_second`.
 - `peak_level`: the peak of the track on a linear scale (1 is the digital maximum), so that the app can compare tracks with each other.
 - `source`, `source_size` and `source_mtime_ns`: the audio file they came from (relative to `Transcription/`), its size in bytes and its modification date in nanoseconds. If the file changed (another size or another date, for example when the separation is redone) or the version is not the current one, the peaks are not valid and are recomputed.
+
+## Step versions (`Transcription/steps/<step>.json`)
+
+Every processing step has a version, `zapada.works.step_versions.STEP_VERSIONS`: `version` (an integer raised whenever the processing of the step changes in a way that improves its result), `engine` (the name of the third-party model or software the Work panel shows, empty for the app's own processing) and `improvement` (one line in English on what that version does better; the app translates it, `app/tasks/step_labels.STEP_IMPROVEMENTS`, and a test keeps both texts equal). The versioned steps are the ones that make an output of the work: `separate-stems`, `curate-stems`, `separate-vocals`, `separate-drums`, `separate-others`, `transcribe-audio`, `analyze`, `beats`, `lyrics`, `transcribe-tracks`, `score`, `chords` and `structure`. `fetch`, `import-score` and `transcribe-piano-stem` are not versioned.
+
+The record is one small file per step, written by the command dispatcher (`zapada.cli.run_command`) when the step ends with code 0 and wrote at least one of its outputs since it started (a step that found everything done and skipped does not claim the new version):
+
+```json
+{"version": 3, "engine": "Transkun", "finished_at": "2026-12-14T10:21:07"}
+```
+
+- `version`: the version of the step that made the output.
+- `engine`: the engine of that run, shown as "Done ... with Transkun"; empty (and nothing shown) for the app's own steps.
+- `finished_at`: local time when the step ended.
+
+One file per step (and not a field inside each output) because not every output is a JSON, and because steps that run side by side never write the same file. A step whose output exists but has no record, an unreadable record or a record with a version lower than the current one counts as **outdated** (`outdated_reason` `step-version-changed`); there is no migration of works made before the records existed, they are simply offered for reprocessing. A step whose output is missing is "missing", not outdated, and a step that cannot run in the work (a MIDI has nothing to separate) is not listed. The `.zapada` package carries the records with the outputs they describe. Redoing a step copies its outputs to `backups/` as always; its record is not copied, because the new run overwrites it.
 
 ## Transcription/backups/
 

@@ -13,11 +13,13 @@ from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.viewer_menus import instrument_name
+from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
+from zapada.works.step_versions import outdated_by_version, report_steps
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -86,6 +88,28 @@ class WorkActionsMixin(WorkViewHost):
         self.actions_panel.set_solo_instrument(
             (lambda: instrument_name(solo.instrument)) if solo is not None else None)
 
+    def offer_reprocess(self) -> None:
+        """A work that opens with steps made by older versions: a notice offers to reprocess them (the ones already in
+        the queue are left out)."""
+        if self.paths is None:
+            return
+        reports = outdated_by_version(report_steps(self.paths, self.work_kind),
+                                      self.queue.active_stages(self.paths.root))
+        if not reports:
+            return
+        stages = [report.stage for report in reports]
+        text = self.tr("%n step(s) made by an older version", None, len(stages))
+        self.notice_posted.emit(text, "info", [(self.tr("Reprocess"), lambda: self.reprocess(stages))])
+
+    def reprocess(self, stages: list[str]) -> None:
+        """Asks which of the outdated steps to reprocess and queues the chosen ones."""
+        if self.paths is None:
+            return
+        dialog = ReprocessDialog(stages, self)
+        if dialog.exec() != ReprocessDialog.DialogCode.Accepted or not dialog.chosen_stages():
+            return
+        self.task_requested.emit(self.runner.reprocess_task(self.paths.root, self.work_title(), dialog.chosen_stages()))
+
     def _schedule_missing_steps(self, job: Job) -> None:
         """A job of the open work was queued: refresh once the burst of jobs added with it is over."""
         if self.paths is not None and job.work_root == self.paths.root:
@@ -98,7 +122,9 @@ class WorkActionsMixin(WorkViewHost):
         if self.paths is None:
             return
         states = self.runner.states(self.paths.root)
-        plan = pipeline.plan_remaining(states, self.queue.active_stages(self.paths.root))
+        active_stages = self.queue.active_stages(self.paths.root)
+        self.actions_panel.set_steps(report_steps(self.paths, self.work_kind), active_stages)
+        plan = pipeline.plan_remaining(states, active_stages)
         self.actions_panel.set_missing_steps(plan,
                                              not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
 

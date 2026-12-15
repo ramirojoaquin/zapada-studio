@@ -10,9 +10,11 @@ import argparse
 import os
 import runpy
 import sys
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 
 from zapada.runtime import (
     addons,
@@ -225,4 +227,17 @@ def main(arguments: Sequence[str] | None = None) -> int:
     engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")
-    return COMMANDS[received[0]].run(received[1:])
+    return run_command(received[0], received[1:])
+
+
+def run_command(name: str, arguments: Sequence[str]) -> int:
+    """Runs a command and, if it was a versioned step of a work that finished well, records the version it ran
+    (zapada.works.step_versions)."""
+    started_at = time.time()
+    exit_code = COMMANDS[name].run(arguments)
+    if exit_code == 0 and arguments:
+        # Imported here: the steps' graph loads the separation modules, and most commands do not need it.
+        from zapada.works.step_versions import STEP_VERSIONS, record_step_run
+        if name in STEP_VERSIONS:
+            record_step_run(Path(arguments[0]), name, started_at)
+    return exit_code

@@ -632,6 +632,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.actions_panel.set_is_quick(self.is_quick)
         self.actions_panel.set_is_score(kind == MediaKind.SCORE)
         self._refresh_separate_action()
+        self.offer_reprocess()
         self.controller.has_recording = kind not in (MediaKind.MIDI, MediaKind.SCORE)
         self.has_video = kind == MediaKind.VIDEO
         self.stage.video_frame.set_has_video(self.has_video)

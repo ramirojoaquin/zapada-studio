@@ -44,6 +44,27 @@ STAGE_LABELS = {
     "install-sounds": QT_TRANSLATE_NOOP("Pipeline", "Download instrument sounds"),
 }
 
+# What each step's current version does better, one line (the text of zapada.works.step_versions.STEP_VERSIONS, which a
+# test keeps equal to this one): the Reprocess notice shows it next to each outdated step.
+STEP_IMPROVEMENTS = {
+    "separate-stems": QT_TRANSLATE_NOOP("StepImprovements", "Separates the 6 instruments with the current model."),
+    "curate-stems": QT_TRANSLATE_NOOP("StepImprovements",
+                                      "Sorts the separated tracks and tells a drum kit from percussion."),
+    "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
+    "separate-drums": QT_TRANSLATE_NOOP("StepImprovements", "Splits the drum kit into its 6 pieces."),
+    "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
+                                         "Separates the other instruments into their own tracks."),
+    "transcribe-audio": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the piano of the whole mix."),
+    "analyze": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram with the current resolution."),
+    "beats": QT_TRANSLATE_NOOP("StepImprovements", "Detects the beats and downbeats of the song."),
+    "lyrics": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the lyrics with their words and syllables."),
+    "transcribe-tracks": QT_TRANSLATE_NOOP("StepImprovements",
+                                           "Transcribes each track with the engine that suits it."),
+    "score": QT_TRANSLATE_NOOP("StepImprovements", "Builds the score draft from the notes."),
+    "chords": QT_TRANSLATE_NOOP("StepImprovements", "Reads the chords of the song from the audio."),
+    "structure": QT_TRANSLATE_NOOP("StepImprovements", "Finds the sections of the song."),
+}
+
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
 ACTIVE_STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("ActiveJobs", "Importing"),
@@ -169,6 +190,7 @@ DRUM_HITS_ENGINE = "drum-hits"
 # Titles of the step groups (they say what the user did): they are stored in English and translated when shown, so they
 # follow the current language.
 REMAINING_STEPS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Complete missing steps")
+REPROCESS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Reprocess steps")
 IMPORT_WORK_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Import work")
 SEPARATE_STEMS_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Separate instruments")
 GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
@@ -178,6 +200,12 @@ BYTE_UNITS = ((1 << 30, "GB"), (1 << 20, "MB"), (1 << 10, "KB"))
 
 def stage_label(stage: str) -> str:
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
+
+
+def step_improvement(stage: str) -> str:
+    """The line that says what the current version of a step does better, in the interface language."""
+    return QCoreApplication.translate("StepImprovements", STEP_IMPROVEMENTS[stage]) if stage in STEP_IMPROVEMENTS \
+        else ""
 
 
 def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
