@@ -121,7 +121,7 @@ $ProductCode = [guid]::NewGuid().ToString().ToUpper()
 $CabinetCache = Join-Path $Work "cabinet-cache"
 function Write-FreeSpace([string]$Label) {
     $free = [math]::Round((Get-PSDrive -Name ($Work.Substring(0, 1))).Free / 1GB, 1)
-    "Free disk space $Label: $free GB"
+    "Free disk space ${Label}: $free GB"
 }
 function Build-Msi([string]$Culture, [int]$Lcid, [string]$Output) {
     $intermediate = Join-Path $Work "wix-intermediate-$Culture"
