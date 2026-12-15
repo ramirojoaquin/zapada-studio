@@ -168,6 +168,8 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     # Play along on a unit, with the instrument it suggests.
     popover = window.work_view.mix.popover
     click(window.work_view.mix.control.part_button)
+    click(popover.track_carets["other"])
+    click(popover.track_carets["other/wind"])
     click(popover.option("track:other/trumpet"))
     popover.hide()
     click(window.work_view.mix.control.switch)

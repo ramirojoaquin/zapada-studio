@@ -112,6 +112,8 @@ def test_choosing_a_wind_child_as_my_part_mutes_only_it(qtbot, window, wind_work
     open_wind(qtbot, window, wind_work)
     popover = window.work_view.mix.popover
     click(window.work_view.mix.control.part_button)
+    click(popover.track_carets["other"])
+    click(popover.track_carets[WIND])
     click(popover.option(f"track:{TRUMPET}"))
     popover.hide()
     click(window.work_view.mix.control.switch)

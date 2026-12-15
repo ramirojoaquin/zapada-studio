@@ -5,6 +5,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from zapada.app.tasks.error_messages import error_text
+from zapada.app.viewers.viewer_menus import part_name
 from zapada.app.work.annotations_store import AnnotationsDocument
 from zapada.errors import CodedError, ErrorInfo
 from zapada.works.parts import available_parts
@@ -46,7 +47,7 @@ class WorkAnnotationsMixin(WorkViewHost):
 
     def _annotation_parts(self) -> list[tuple[str, str]]:
         try:
-            return [(part.track, part.name or part.track) for part in available_parts(self.paths.root)]
+            return [(part.track, part_name(part)) for part in available_parts(self.paths.root)]
         except CodedError as error:
             logger.error("Parts for the annotations of %s: %s", self.paths.root, error)
             return []

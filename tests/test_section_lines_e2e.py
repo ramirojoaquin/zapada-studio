@@ -148,6 +148,7 @@ def test_each_line_has_its_row_in_tracks_and_is_chosen_in_i_play(qtbot, mix_wind
     control, popover = view.mix.control, view.mix.popover
     click(control.switch)
     assert popover.isVisible()
+    click(popover.track_carets["other"])
     click(popover.option("track:other~2"))
     assert player.state.your_part.track == "other~2" and popover.option("track:other~2").isChecked()
     popover.hide()

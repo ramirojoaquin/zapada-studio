@@ -26,7 +26,8 @@ from PySide6.QtWidgets import (
 
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl, ToggleSwitch
-from zapada.app.ui.data_names import instrument_name
+from zapada.app.ui.data_names import instrument_name, track_name
+from zapada.app.ui.expand_caret import CARET_SIZE, ExpandCaret
 from zapada.app.ui.icons import icon, solid_icon
 from zapada.app.ui.live_text import bind_call
 from zapada.app.ui.reset_default import enable_reset_on_right_click
@@ -39,7 +40,6 @@ from zapada.app.ui.track_visuals import (
     node_label,
     part_label,
     track_icon,
-    track_label,
 )
 from zapada.audio.mix_state import DEFAULT_GUIDE_PERCENT, MAX_GUIDE_PERCENT, MIN_GUIDE_PERCENT, MixState, PartMode
 from zapada.audio.track_tree import (
@@ -53,6 +53,7 @@ from zapada.audio.track_tree import (
     part_choice,
     search_instruments,
     selectable_parts,
+    visible_nodes,
 )
 
 POPOVER_WIDTH = 340
@@ -177,6 +178,10 @@ class PlayAlongPopover(QFrame):
         self.catalog: tuple[CatalogInstrument, ...] = ()
         self.state = MixState()
         self.open_families: set[str] = set()
+        # Families of the song's tracks that show their children (Vocals, Drums, Other, a curated family).
+        self.open_tracks: set[str] = set()
+        self.track_carets: dict[str, ExpandCaret] = {}
+        self.revealed_part: str | None = None
         self.options: dict[str, QPushButton] = {}
         self.title = QLabel()
         self.title.setObjectName("Title")
@@ -246,12 +251,15 @@ class PlayAlongPopover(QFrame):
         self.tree = tree
         self.catalog = catalog
         self.open_families.clear()
+        self.open_tracks.clear()
+        self.revealed_part = None
         self.search.clear()
         self.notice.hide()
         self._rebuild_list()
 
     def apply(self, state: MixState) -> None:
         self.state = state
+        self._reveal_part(state.your_part.track)
         self.mode.set_current(state.your_part.mode)
         self.guide_slider.blockSignals(True)
         self.guide_slider.setValue(state.your_part.guide_percent)
@@ -267,7 +275,7 @@ class PlayAlongPopover(QFrame):
         name = self._instrument_name(choice.instrument)
         self.notice.setText(self.tr("{instrument} has no track of its own: it sounds inside {track}. Play along "
                                     "mutes all of {track} (or leaves it as a low guide).").format(
-            instrument=name, track=track_label(choice.sounds_inside)))
+            instrument=name, track=track_name(choice.sounds_inside)))
         self.notice.show()
 
     def popup_below(self, anchor: QWidget) -> None:
@@ -309,9 +317,9 @@ class PlayAlongPopover(QFrame):
         super().keyPressEvent(event)
 
     def choose_numbered(self, number: int) -> None:
-        parts = selectable_parts(self.tree)
-        if 1 <= number <= min(NUMBERED_PART_KEYS, len(parts)):
-            self._choose(part_choice(find_node(self.tree, parts[number - 1])))
+        nodes = visible_nodes(self.tree, self.open_tracks)
+        if 1 <= number <= min(NUMBERED_PART_KEYS, len(nodes)):
+            self._choose(part_choice(nodes[number - 1]))
 
     def option(self, key: str) -> QPushButton:
         """The button of an option: "none", "track:<id>", "family:<id>" or "instrument:<id>"."""
@@ -325,8 +333,10 @@ class PlayAlongPopover(QFrame):
         while self.list_layout.count():
             item = self.list_layout.takeAt(0)
             if item.widget() is not None:
+                item.widget().hide()
                 item.widget().deleteLater()
         self.options = {}
+        self.track_carets = {}
         query = self.search.text().strip()
         if query:
             self._add_search_results(query)
@@ -336,11 +346,13 @@ class PlayAlongPopover(QFrame):
         self.list_layout.addStretch(1)
         self._refresh_checked()
 
-    def _add_option(self, key: str, text: str, option_icon, tooltip: str, choice: PartChoice | None) -> QPushButton:
+    def _add_option(self, key: str, text: str, option_icon, tooltip: str, choice: PartChoice | None,
+                    is_listed: bool = True) -> QPushButton:
         button = make_option(text, option_icon, tooltip)
         if choice is not None:
             button.clicked.connect(lambda _checked=False, value=choice: self._choose(value))
-        self.list_layout.addWidget(button)
+        if is_listed:
+            self.list_layout.addWidget(button)
         self.options[key] = button
         return button
 
@@ -348,15 +360,51 @@ class PlayAlongPopover(QFrame):
         self.list_layout.addWidget(make_group_label(self.tr("Tracks of this song")))
         self._add_option("none", self.tr("Nothing, I just listen"), solid_icon("ph.headphones", theme.TEXT_FAINT),
                          self.tr("Everything sounds"), PartChoice(None))
-        for number, track in enumerate(selectable_parts(self.tree), start=1):
-            node = find_node(self.tree, track)
+        has_families = any(node.children for node in self.tree)
+        for number, node in enumerate(visible_nodes(self.tree, self.open_tracks), start=1):
             text = node_label(node)
             if number <= NUMBERED_PART_KEYS:
                 text = f"{text}    {number}"
-            button = self._add_option(f"track:{track}", text, node_icon(node), self._track_tooltip(track),
-                                      part_choice(node))
-            if node.unit is not None:
-                button.setStyleSheet(f"padding-left: {theme.SPACE_3 * node.depth()}px;")
+            button = self._add_option(f"track:{node.id}", text, node_icon(node), self._track_tooltip(node.id),
+                                      part_choice(node), is_listed=False)
+            self.list_layout.addWidget(self._track_row(node, button, has_families))
+
+    def _track_row(self, node: TrackNode, button: QPushButton, has_families: bool) -> QWidget:
+        """A track of the song: its caret if it is a family (open, it shows its children right below, indented), and
+        the option. Choosing a family is choosing its whole track; a child, that child alone."""
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(theme.SPACE_3 * node.depth(), 0, 0, 0)
+        layout.setSpacing(theme.SPACE_1)
+        if node.children:
+            caret = ExpandCaret(self._expand_tooltip, node.id in self.open_tracks)
+            caret.toggled.connect(lambda is_open, track=node.id: self._toggle_track(track, is_open))
+            self.track_carets[node.id] = caret
+            layout.addWidget(caret)
+        elif has_families:
+            layout.addSpacing(CARET_SIZE + theme.SPACE_1)
+        layout.addWidget(button, 1)
+        return row
+
+    def _reveal_part(self, track: str | None) -> None:
+        """When the part changes to a child, its families open so it shows (once: closing them later is kept)."""
+        if track == self.revealed_part:
+            return
+        self.revealed_part = track
+        part = find_node(self.tree, track) if track is not None else None
+        if part is not None and not self.open_tracks.issuperset(part.ancestors):
+            self.open_tracks.update(part.ancestors)
+            self._rebuild_list()
+
+    def _expand_tooltip(self) -> str:
+        return self.tr("Show or hide its parts")
+
+    def _toggle_track(self, track: str, is_open: bool) -> None:
+        if is_open:
+            self.open_tracks.add(track)
+        else:
+            self.open_tracks.discard(track)
+        self._rebuild_list()
 
     def _add_families(self) -> None:
         if not self.catalog:
@@ -391,7 +439,7 @@ class PlayAlongPopover(QFrame):
         if choice.track is None:
             where = self.tr("This song has no track where it sounds")
         elif choice.sounds_inside is not None:
-            where = self.tr("Sounds inside {track}").format(track=track_label(choice.sounds_inside))
+            where = self.tr("Sounds inside {track}").format(track=track_name(choice.sounds_inside))
         else:
             where = self.tr("Its own track: {track}").format(track=part_label(self.tree, choice.track))
         node = find_node(self.tree, choice.track) if choice.track else None

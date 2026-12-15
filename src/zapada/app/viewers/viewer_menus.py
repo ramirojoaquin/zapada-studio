@@ -7,6 +7,7 @@ and it can, "Transcribe"; it is a floating panel like the I play one.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPoint, QSize, Qt, Signal
@@ -18,10 +19,10 @@ from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import small_button
 from zapada.app.ui.data_names import instrument_name as translated_instrument_name
-from zapada.app.ui.data_names import unit_name
+from zapada.app.ui.data_names import track_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_text, bind_tooltip, translate
-from zapada.app.ui.track_visuals import instrument_icon, track_color, track_label
+from zapada.app.ui.track_visuals import instrument_icon, track_color, track_icon
 from zapada.app.viewers.viewer_catalog import (
     BASS_VIEWER,
     BOWED_VIEWER,
@@ -113,7 +114,7 @@ def part_label(track: str) -> str:
     """The name of a part: the one of an unseparated work is "Full mix"; the others, the name of their track."""
     if track == MIX_PART:
         return translate("Viewers", "Full mix")
-    return track_label(track)
+    return track_name(track)
 
 
 def part_name(part: Part) -> str:
@@ -156,6 +157,16 @@ class PartRowState:
     part: Part
     is_current: bool
     is_transcribing: bool
+    depth: int = 0  # how many of its families it goes in under (Lead vocal under Vocals)
+
+
+@dataclass(frozen=True)
+class PartTitleState:
+    """A family the Part menu shows only as the title of its children, because it is not a part itself (Vocals when
+    it is split into lead and backing)."""
+
+    track: str
+    depth: int = 0
 
 
 def part_status_text(state: PartRowState) -> str:
@@ -281,6 +292,32 @@ class ReadAsMenu(QMenu):
         return None if action is None else action.menu()
 
 
+# How far a part goes in under its family in the Part menu.
+PART_INDENT = 18
+
+
+class PartTitle(QFrame):
+    """The title of a family in the Part menu: its icon and name, not clickable."""
+
+    def __init__(self, state: PartTitleState, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("PartTitle")
+        self.track = state.track
+        self.icon_label = QLabel()
+        self.icon_label.setPixmap(track_icon(state.track).pixmap(QSize(PART_ICON_SIZE, PART_ICON_SIZE)))
+        self.name_label = QLabel()
+        self.name_label.setObjectName("Caption")
+        bind_text(self.name_label, lambda: part_label(state.track))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_2 + PART_INDENT * state.depth, theme.SPACE_1, theme.SPACE_2, 0)
+        layout.setSpacing(theme.SPACE_2)
+        # The width of the check column of the rows plus its gap (a layout adds no spacing next to a spacer), so the
+        # icon of the title lines up with the icons of the rows.
+        layout.addSpacing(18 + theme.SPACE_2)
+        layout.addWidget(self.icon_label)
+        layout.addWidget(self.name_label, 1)
+
+
 class PartRow(QFrame):
     """A part in the Part menu: click to see it; "Transcribe" queues its transcription."""
 
@@ -321,7 +358,8 @@ class PartRow(QFrame):
         self.transcribe_button.setVisible(not part.has_notes and part.can_transcribe and not state.is_transcribing)
         self.transcribe_button.clicked.connect(lambda: self.transcribe_requested.emit(self.track))
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
+        layout.setContentsMargins(theme.SPACE_2 + PART_INDENT * state.depth, theme.SPACE_1, theme.SPACE_2,
+                                  theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.check_label)
         layout.addWidget(self.icon_label)
@@ -338,7 +376,8 @@ class PartRow(QFrame):
 
 class PartMenu(QFrame):
     """Part menu of a stage slot: a floating panel like the I play one (rows with their own button, which a QMenu
-    does not keep open), with the title and one row per part."""
+    does not keep open), with the title and one row per part, in the tree of the Tracks panel: each child indented
+    under its family, and a family that is not a part as a title."""
 
     part_chosen = Signal(str)
     transcribe_requested = Signal(str)
@@ -349,6 +388,7 @@ class PartMenu(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setMinimumWidth(PART_MENU_WIDTH)
         self.rows: dict[str, PartRow] = {}
+        self.family_titles: dict[str, PartTitle] = {}
         self.title = QLabel()
         self.title.setObjectName("SectionTitle")
         bind_text(self.title, lambda: translate("Viewers", "Part"))
@@ -361,12 +401,19 @@ class PartMenu(QFrame):
         layout.addWidget(self.title)
         layout.addLayout(self.rows_layout)
 
-    def set_rows(self, states: list[PartRowState]) -> None:
-        for row in self.rows.values():
+    def set_rows(self, states: Sequence[PartRowState | PartTitleState]) -> None:
+        for row in [*self.rows.values(), *self.family_titles.values()]:
             self.rows_layout.removeWidget(row)
+            row.hide()
             row.deleteLater()
         self.rows = {}
+        self.family_titles = {}
         for state in states:
+            if isinstance(state, PartTitleState):
+                title = PartTitle(state, self)
+                self.rows_layout.addWidget(title)
+                self.family_titles[state.track] = title
+                continue
             row = PartRow(state, self)
             row.chosen.connect(self._on_chosen)
             row.transcribe_requested.connect(self._on_transcribe)

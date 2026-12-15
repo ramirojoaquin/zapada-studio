@@ -7,9 +7,19 @@ from pathlib import Path
 import pytest
 from curated_work import write_curation, write_stem_curation
 
+from zapada.audio.track_tree import TreeRow
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
 from zapada.transcription.track_notes import record_track
-from zapada.works.parts import MIX_PART, Part, available_parts, find_solo_part, mix_stem_of, solo_part, sounding_parts
+from zapada.works.parts import (
+    MIX_PART,
+    Part,
+    available_parts,
+    find_solo_part,
+    mix_stem_of,
+    part_tree_rows,
+    solo_part,
+    sounding_parts,
+)
 from zapada.works.work import WorkPaths
 
 BAND = {"vocals": -20.0, "lead_vocals": -22.0, "backing_vocals": -26.0, "drums": -20.0, "kick": -21.0,
@@ -244,3 +254,21 @@ def test_a_track_part_resolves_the_instrument_the_same_way(tmp_path):
     found = by_track(available_parts(tmp_path))
     assert (found["bass"].instrument, found["bass"].instrument_choice) == ("bass-5-string", "user")
     assert (found["lead_vocals"].instrument, found["lead_vocals"].instrument_choice) == ("tenor", "suggested")
+
+
+def test_the_part_tree_puts_the_units_under_other_and_the_split_voices_under_a_vocals_title(tmp_path):
+    paths = make_work(tmp_path, {**BAND, "other": -20.0})
+    write_curation(paths, seconds=0.2, with_question=False)
+    parts = available_parts(tmp_path)
+    rows = part_tree_rows(tmp_path, parts)
+    assert [(row.track, row.depth, row.is_title) for row in rows] == [
+        ("vocals", 0, True), ("lead_vocals", 1, False), ("backing_vocals", 1, False), ("drums", 0, False),
+        ("bass", 0, False), ("guitar", 0, False), ("piano", 0, False), ("other", 0, False),
+        ("other/wind", 1, False), ("other/trumpet", 2, False), ("other/saxophone", 2, False),
+        ("other/organ", 1, False)]
+    assert {row.track for row in rows if not row.is_title} == {part.track for part in parts}
+
+
+def test_the_part_tree_of_a_work_without_stems_is_its_mix_part(tmp_path):
+    WorkPaths(tmp_path).transcription_dir.mkdir(parents=True)
+    assert part_tree_rows(tmp_path, available_parts(tmp_path)) == (TreeRow(MIX_PART, 0),)

@@ -9,6 +9,7 @@ reason. Karaoke comes out with the look from the app settings. On accept, `reque
 job request (zapada.app.export.video_export)."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,11 +42,16 @@ from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.controls import SegmentedControl
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.track_visuals import indented_label
 from zapada.app.viewers.viewer_catalog import native_viewer, viewer_block_reason
-from zapada.app.viewers.viewer_menus import part_name, viewer_label, viewer_reason_text
+from zapada.app.viewers.viewer_menus import part_label, part_name, viewer_label, viewer_reason_text
 from zapada.audio.equalizer import EqChain
-from zapada.works.parts import Part
+from zapada.audio.track_tree import TreeRow
+from zapada.errors import CodedError
+from zapada.works.parts import Part, part_tree_rows
 from zapada.works.view_state import VIEWERS, StageSlot
+
+logger = logging.getLogger(__name__)
 
 MINIMUM_WIDTH = 680
 NO_VIEWER = ""
@@ -132,8 +138,18 @@ class ViewerRow(QWidget):
         self.viewers = ([NO_VIEWER] if is_optional else []) + list(VIEWERS)
         for viewer in self.viewers:
             self.viewer_combo.addItem("", viewer)
-        for part in context.parts:
-            self.part_combo.addItem(part_name(part), part.track)
+        # The parts in the tree of the Tracks panel; a family that is not a part (Vocals, split) is a title that
+        # cannot be chosen.
+        try:
+            self.rows = part_tree_rows(context.work_root, list(context.parts))
+        except CodedError as error:
+            logger.warning("Cannot read the track tree of %s: %s", context.work_root, error)
+            self.rows = tuple(TreeRow(part.track, 0) for part in context.parts)
+        for row in self.rows:
+            self.part_combo.addItem("", "" if row.is_title else row.track)
+            if row.is_title:
+                set_item_enabled(self.part_combo, self.part_combo.count() - 1, False, "")
+        self.part_combo.setCurrentIndex(next((index for index, row in enumerate(self.rows) if not row.is_title), 0))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
@@ -162,8 +178,12 @@ class ViewerRow(QWidget):
                                           else viewer_label(viewer))
         viewer = self.viewer()
         self.part_combo.setEnabled(viewer != NO_VIEWER)
-        for index, part in enumerate(self.context.parts):
-            self.part_combo.setItemText(index, part_name(part))
+        for index, row in enumerate(self.rows):
+            part = self.context.part(row.track)
+            if part is None:
+                self.part_combo.setItemText(index, indented_label(part_label(row.track), row.depth))
+                continue
+            self.part_combo.setItemText(index, indented_label(part_name(part), row.depth))
             reason = viewer_block_reason(viewer, part.instrument) if viewer != NO_VIEWER else ""
             set_item_enabled(self.part_combo, index, not reason, viewer_reason_text(reason) if reason else "")
 

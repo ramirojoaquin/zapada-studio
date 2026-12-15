@@ -76,6 +76,10 @@ class LaneContent:
     chords: list[ChordSpan] = field(default_factory=list)
     strums: Strums | None = None
     transcription: LaneTranscription = field(default_factory=lambda: LaneTranscription(LaneNotes.MISSING))
+    # The family lanes it sits under (nearest first) and whether it is itself a family lane (its whole track's
+    # waveform above its children, without notes of its own).
+    families: tuple[str, ...] = ()
+    is_family: bool = False
 
     def has_drawing(self) -> bool:
         """It has something to draw on top of the waveform."""
@@ -208,7 +212,7 @@ class LanePaintingMixin:
         wave_alpha = (WAVE_ALPHA_BIG if is_big else WAVE_ALPHA) if has_drawing else WAVE_ALPHA_WITHOUT_NOTES
         self._add_waveform(batch, lane, rect, wave_alpha, opacity)
         if not has_drawing:
-            if lane.transcription.state != LaneNotes.HAS_NOTES:
+            if not lane.is_family and lane.transcription.state != LaneNotes.HAS_NOTES:
                 self._add_lane_state(batch, lane, rect)
             return
         pad = 14.0 if is_big else 4.0

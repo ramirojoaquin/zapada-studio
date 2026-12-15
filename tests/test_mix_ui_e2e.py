@@ -556,19 +556,26 @@ def test_mode_and_guide_level_with_real_clicks_and_right_click_defaults(qtbot, w
 
 
 def test_keys_1_to_6_choose_a_track_and_y_toggles_inside_the_panel(qtbot, window, tmp_path):
+    """The keys number the rows in sight: the families closed, then Vocals open with its 2 voices."""
     open_work(qtbot, window, make_band_work(tmp_path / "band"))
     popover = mix(window).popover
     click(mix(window).control.part_button)
-    numbered = ("lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano")
+    numbered = ("vocals", "drums", "bass", "guitar", "piano", "other")
     for number, track in enumerate(numbered, start=1):
         assert popover.option(f"track:{track}").text().endswith(str(number))
         press_key(popover, Qt.Key(Qt.Key.Key_0 + number))
         assert player(window).state.your_part.track == track
         assert popover.option(f"track:{track}").isChecked()
-    assert not popover.option("track:other").text().endswith("7")
     press_key(popover, Qt.Key.Key_7)
-    assert player(window).state.your_part.track == "piano"
+    assert player(window).state.your_part.track == "other"
+    click(popover.track_carets["vocals"])
+    numbered = ("vocals", "lead_vocals", "backing_vocals", "drums", "bass", "guitar")
+    for number, track in enumerate(numbered, start=1):
+        assert popover.option(f"track:{track}").text().endswith(str(number))
+    assert not popover.option("track:piano").text().endswith("7")
     press_key(popover, Qt.Key.Key_3)
+    assert player(window).state.your_part.track == "backing_vocals"
+    press_key(popover, Qt.Key.Key_4)
     press_key(popover, Qt.Key.Key_Y)
     assert player(window).state.is_your_part_enabled and mix(window).control.switch.isChecked()
     press_key(popover, Qt.Key.Key_Y)
@@ -577,6 +584,29 @@ def test_keys_1_to_6_choose_a_track_and_y_toggles_inside_the_panel(qtbot, window
     popover.search.setFocus()
     press_key(popover.search, Qt.Key.Key_2)
     assert popover.search.text() == "2" and player(window).state.your_part.track == "drums"
+
+
+def test_play_along_lists_each_family_once_and_its_caret_opens_the_children(qtbot, window, tmp_path):
+    """Vocals and Drums appear once, closed; the caret shows the drum pieces indented under Drums. Drums is the whole
+    kit and Snare only the snare."""
+    open_work(qtbot, window, make_band_work(tmp_path / "band"))
+    popover = mix(window).popover
+    click(mix(window).control.part_button)
+    assert "track:snare" not in popover.options and "track:lead_vocals" not in popover.options
+    click(popover.option("track:drums"))
+    assert player(window).state.your_part.track == "drums"
+    click(popover.track_carets["drums"])
+    assert popover.track_carets["drums"].isChecked()
+    snare = popover.option("track:snare")
+    assert snare.text().startswith("Snare") and snare.parentWidget().layout().contentsMargins().left() > 0
+    click(snare)
+    assert player(window).state.your_part.track == "snare" and popover.option("track:snare").isChecked()
+    assert not popover.option("track:drums").isChecked()
+    texts = [button.text().split("    ")[0] for button in popover.options.values()]
+    assert texts.count("Vocals") == 1 and texts.count("Drums") == 1
+    click(popover.track_carets["drums"])
+    assert "track:snare" not in popover.options
+    assert player(window).state.your_part.track == "snare"
 
 
 def test_y_toggles_play_along_from_the_window(qtbot, window, tmp_path):

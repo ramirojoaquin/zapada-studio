@@ -150,11 +150,12 @@ COMMANDS: dict[str, Command] = {
         "draws thicker outlines (docs/formats.md)", "zapada.app.export.video_export"),
     "export-audio": module_command(
         "export-audio <work-folder> --output-dir <folder> --name <name> [--format wav|flac|mp3] [--mix] "
-        f"[--track <track> ...] [--start S] [--end S] {EXPORT_MIX_OPTIONS}",
+        f"[--track <track> ...] [--track-name <track>=<name> ...] [--start S] [--end S] {EXPORT_MIX_OPTIONS}",
         "Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (docs/formats.md)",
         "zapada.works.audio_export"),
     "export-work": module_command(
-        "export-work <work-folder> --format midi|package --output <file> [--no-audio]",
+        "export-work <work-folder> --format midi|package --output <file> [--no-audio] "
+        "[--part-name <track>=<name> ...]",
         "MIDI of every part or .zapada package of the work",
         "zapada.works.export_job"),
     "render-parts": module_command("render-parts <work-folder> [--part <track>]",

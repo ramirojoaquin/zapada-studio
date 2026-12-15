@@ -7,10 +7,9 @@ import math
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from zapada.app import i18n
-from zapada.app.ui.data_names import head_name, instrument_name
+from zapada.app.ui.data_names import head_name, instrument_name, track_name
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
-from zapada.app.ui.track_visuals import track_label
 from zapada.runtime import addons, first_start_downloads, model_downloads
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
@@ -236,7 +235,7 @@ def part_label(key: str, subject: dict) -> str:
     """A track of stems.json by its name ("Bass"); a curated unit ("other/saxophone"), by the instrument it reads
     according to its subject, or by its head if that has not arrived yet."""
     if not is_curated_unit(key):
-        return track_label(key)
+        return track_name(key)
     items = subject.get("items") or []
     if subject.get("kind") == "instrument" and items:
         return instrument_name(items[0])
@@ -248,7 +247,7 @@ def format_subject(subject: dict) -> str:
     pass ("Organ, Violin (pass 2 of 7)") or the instrument and the engine that reads it ("4-string bass · SwiftF0")."""
     kind, items = subject.get("kind"), subject.get("items") or []
     if kind == "tracks":
-        return ", ".join(track_label(item) for item in items)
+        return ", ".join(track_name(item) for item in items)
     if kind == "heads":
         names = ", ".join(head_name(item) for item in items)
         if subject.get("pass") is None or subject.get("passes") is None:

@@ -14,6 +14,8 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
 from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
 from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND
+from zapada.separation.stems import OTHERS_STEM
+from zapada.transcription.track_notes import UNIT_SEPARATOR
 
 CONTEXT = "DataNames"
 
@@ -224,9 +226,37 @@ def head_name(head: str, stored_name: str = "") -> str:
     return _translate(source) if source else stored_name or head
 
 
+# Separated track (stems.json) -> English name, context "Tracks": the single table of the tracks' names, used by every
+# selector (mixer, Play along, Part menu, multitrack, Export audio and MIDI, job labels).
+TRACK_CONTEXT = "Tracks"
+TRACK_NAMES = {
+    "vocals": QT_TRANSLATE_NOOP("Tracks", "Vocals"),
+    "lead_vocals": QT_TRANSLATE_NOOP("Tracks", "Lead vocals"),
+    "backing_vocals": QT_TRANSLATE_NOOP("Tracks", "Backing vocals"),
+    "drums": QT_TRANSLATE_NOOP("Tracks", "Drums"),
+    "kick": QT_TRANSLATE_NOOP("Tracks", "Kick"),
+    "snare": QT_TRANSLATE_NOOP("Tracks", "Snare"),
+    "toms": QT_TRANSLATE_NOOP("Tracks", "Toms"),
+    "hi_hat": QT_TRANSLATE_NOOP("Tracks", "Hi-hat"),
+    "ride": QT_TRANSLATE_NOOP("Tracks", "Ride cymbal"),
+    "crash": QT_TRANSLATE_NOOP("Tracks", "Crash cymbal"),
+    "bass": QT_TRANSLATE_NOOP("Tracks", "Bass"),
+    "guitar": QT_TRANSLATE_NOOP("Tracks", "Guitar"),
+    "piano": QT_TRANSLATE_NOOP("Tracks", "Piano"),
+    "other": QT_TRANSLATE_NOOP("Tracks", "Other"),
+    "percussion": QT_TRANSLATE_NOOP("Tracks", "Percussion"),
+}
+
+
 def track_name(track: str) -> str:
-    """The name of a separated track (a model head or a catalog sheet) in the current language; never the raw
-    identifier: with no known name, the id with spaces and the first letter capitalized."""
+    """The name of a track in the current language: a separated track of stems.json, a curated unit of Other by its
+    key ("other/saxophone", the name of its head), a model head or a catalog sheet. Never the raw identifier: with no
+    known name, the id with spaces and the first letter capitalized."""
+    if track in TRACK_NAMES:
+        return QCoreApplication.translate(TRACK_CONTEXT, TRACK_NAMES[track])
+    stem, separator, head = track.partition(UNIT_SEPARATOR)
+    if separator and stem == OTHERS_STEM:
+        return track_name(head)
     if track in HEAD_NAMES:
         return head_name(track)
     if track in INSTRUMENT_NAMES:

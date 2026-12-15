@@ -16,7 +16,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import Text, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.ui.track_visuals import node_label, source_color
+from zapada.app.ui.track_visuals import indented_label, node_label, source_color
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.note_index import HandNoteIndex, build_note_arrays
 from zapada.app.viewers.note_sources import assign_hands
@@ -98,6 +98,7 @@ class WorkSourcesMixin(WorkViewHost):
         # The track whose spectrogram the piano notes show ("" is the mix) and the tracks it can show, by id.
         self._spectrogram_track = ""
         self._spectrogram_nodes: dict[str, TrackNode] = {}
+        self._spectrogram_depths: dict[str, int] = {}
         self._spectrogram_notice = ""
         # Source and Compare as chosen while the piano viewer shows another part (its name fills the combos).
         self._saved_source_choice: tuple[str, str] | None = None
@@ -141,6 +142,7 @@ class WorkSourcesMixin(WorkViewHost):
         self._spectrogram_key = None
         self._spectrogram_track = ""
         self._spectrogram_nodes = {}
+        self._spectrogram_depths = {}
         self._spectrogram_notice = ""
         self._saved_source_choice = None
         self._live_events = None
@@ -250,6 +252,8 @@ class WorkSourcesMixin(WorkViewHost):
         combo = self.stage.roll_toolbar.spectrogram_track_combo
         tracks = ["", *(node.id for node in nodes)]
         self._spectrogram_nodes = {node.id: node for node in nodes}
+        listed = set(self._spectrogram_nodes)
+        self._spectrogram_depths = {node.id: sum(ancestor in listed for ancestor in node.ancestors) for node in nodes}
         if self._spectrogram_track not in tracks:
             self._spectrogram_track = ""
         if [combo.itemData(index) for index in range(combo.count())] != tracks:
@@ -265,7 +269,7 @@ class WorkSourcesMixin(WorkViewHost):
         node = self._spectrogram_nodes.get(track)
         if node is None:
             return translate("WorkView", "Mix")
-        return node_label(node)
+        return indented_label(node_label(node), self._spectrogram_depths.get(track, 0))
 
     def _shown_spectrogram_dir(self) -> Path:
         """Where the tiles to draw are: the chosen track's when they are ready; otherwise the mix's, with a notice

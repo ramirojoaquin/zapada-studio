@@ -6,6 +6,10 @@ Lane rules (docs/app.md, "Multitrack view"):
 - The mix of an unseparated work and silent tracks are not lanes.
 - With curation of Others, Others is not a lane (its sound is in its units) and neither is a family with child units
   (Winds with Trumpet and Sax): the lanes are the leaves.
+- The lanes are grouped as the mixer's tree (`lane_rows`): a family whose children are lanes (Vocals with lead and
+  backing vocals, Other with its curated units, Winds with Trumpet and Sax) gets a family lane above them, with its
+  whole track's waveform and no notes of its own, and its children go indented under it. A family lane is not a lane
+  of `build_lanes` (it does not count to open in multitrack).
 - A work with more than 1 lane opens in multitrack; with 1 (or none), or with a solo instrument (parts.solo_part:
   the other lanes only carry what leaked from it), it opens directly in its instrument's viewer.
 """
@@ -18,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.track_tree import TrackNode, build_track_tree, walk
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.score.harmony import Key, estimate_key, read_chord
 from zapada.separation import stems
@@ -140,6 +145,48 @@ def build_lanes(work_root: Path, parts: Sequence[Part] | None = None) -> list[La
         lanes.append(Lane(part.track, part.name, part.instrument, drawing, low, high, audio_file, part.notes_source,
                           part.has_notes, part.can_transcribe, part.is_solo))
     return lanes
+
+
+@dataclass(frozen=True)
+class LaneRow:
+    """A row of the multitrack in the tree's order: a lane (`node` None) or a family lane above its children (`node`
+    is the family, `audio_file` its whole track). `families` are the family lanes it sits under, nearest first."""
+
+    track: str
+    families: tuple[str, ...]
+    node: TrackNode | None = None
+    audio_file: Path | None = None
+
+    @property
+    def is_family(self) -> bool:
+        return self.node is not None
+
+    @property
+    def depth(self) -> int:
+        return len(self.families)
+
+
+def lane_rows(work_root: Path, lanes: Sequence[Lane]) -> list[LaneRow]:
+    """The lanes grouped by family, as the mixer's tree (audio.track_tree): each family with at least 1 lane among its
+    descendants that is not a lane itself comes first, and its lanes follow indented. A lane outside the tree (an
+    unknown track) goes last, at the top level. Raises CodedError if stems.json or curation.json are broken."""
+    paths = WorkPaths(Path(work_root))
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    curated = read_curated_tracks(paths.curation_file)
+    tree = build_track_tree(manifest, frozenset(), curated)
+    lane_tracks = {lane.track for lane in lanes}
+    families = {node.id for node in walk(tree) if node.id not in lane_tracks and node.children
+                and any(track in lane_tracks for track in node.ids()[1:])}
+    rows = []
+    for node in walk(tree):
+        above = tuple(ancestor for ancestor in node.ancestors if ancestor in families)
+        if node.id in families:
+            rows.append(LaneRow(node.id, above, node, lane_audio_file(paths, manifest, curated, node.id)))
+        elif node.id in lane_tracks:
+            rows.append(LaneRow(node.id, above))
+    listed = {row.track for row in rows}
+    rows += [LaneRow(lane.track, ()) for lane in lanes if lane.track not in listed]
+    return rows
 
 
 def is_multitrack(lanes: Sequence[Lane]) -> bool:

@@ -32,6 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from zapada.audio.track_tree import TreeRow, build_track_tree, tree_rows
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
 from zapada.separation.curated_tracks import CuratedUnit, read_curated_tracks
@@ -292,3 +293,14 @@ def with_lines(paths: WorkPaths, parts: list[Part], transcribed: dict) -> list[P
         listed.append(part)
         listed.extend(line_parts(paths, part, transcribed))
     return listed
+
+
+def part_tree_rows(work_root: Path, parts: list[Part]) -> tuple[TreeRow, ...]:
+    """The parts as the rows of a selector, in the order and with the nesting of the Tracks panel (see
+    `track_tree.tree_rows`): Vocals as the title of its lead and backing, the curated units under Other and its
+    families, the lines under their section. Raises CodedError if curation.json is broken."""
+    paths = WorkPaths(Path(work_root))
+    lines = {part.track: part.section for part in parts if part.line}
+    tree = build_track_tree(stems.read_manifest_or_none(paths.stems_manifest_file),
+                            curated=read_curated_tracks(paths.curation_file), lines=lines)
+    return tree_rows(tree, [part.track for part in parts])

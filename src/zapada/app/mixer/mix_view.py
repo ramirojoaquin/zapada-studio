@@ -19,10 +19,10 @@ from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover, play
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
 from zapada.app.ui import theme
-from zapada.app.ui.data_names import instrument_name
+from zapada.app.ui.data_names import instrument_name, track_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call
-from zapada.app.ui.track_visuals import load_catalog, node_icon, part_label, track_label
+from zapada.app.ui.track_visuals import load_catalog, node_icon, part_label
 from zapada.audio.click import ClickSettings
 from zapada.audio.mix_state import MixPreset, MixState, PartMode
 from zapada.audio.track_tree import (
@@ -153,9 +153,9 @@ class WorkChips(QWidget):
         count = max(1, len(self._tracks))
         self.tracks_chip.setText(self.tr("%n tracks", None, count))
         self.tracks_chip.setToolTip(
-            ", ".join(track_label(track) for track in self._tracks) if self._tracks
+            ", ".join(track_name(track) for track in self._tracks) if self._tracks
             else self.tr("Recording without separating: Separate instruments in the Work panel"))
-        names = ", ".join(track_label(part).lower() for part in self._parts_with_notes)
+        names = ", ".join(track_name(part).lower() for part in self._parts_with_notes)
         self.notes_chip.setText(self.tr("Notes: {parts}").format(parts=names))
         self.notes_chip.setToolTip(self.tr("Tracks with transcribed notes"))
         self.score_chip.setText(self.tr("Score"))
@@ -171,7 +171,7 @@ def your_part_name(tree: tuple[TrackNode, ...], track: str | None, instrument: s
     node = find_node(tree, track)
     if instrument is not None and instrument != track and (node is None or node.unit is None):
         return next((instrument_name(item.id, item.name) for item in load_catalog() if item.id == instrument),
-                    track_label(track))
+                    track_name(track))
     return part_label(tree, track)
 
 

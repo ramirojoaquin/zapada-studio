@@ -7,6 +7,7 @@ from zapada.audio.track_tree import (
     CatalogInstrument,
     PartChoice,
     TrackNode,
+    TreeRow,
     active_preset,
     audible_tracks,
     build_track_tree,
@@ -20,6 +21,8 @@ from zapada.audio.track_tree import (
     search_instruments,
     selectable_parts,
     track_ids,
+    tree_rows,
+    visible_nodes,
 )
 from zapada.separation.curated_tracks import build_curated_tracks
 from zapada.separation.stems import ALL_STEMS, STEMS_FROM_MIX, StemEntry, StemsManifest
@@ -88,10 +91,28 @@ def test_only_the_stems_in_the_manifest_become_tracks_and_notes_mark_the_part():
     assert find_node(tree, "kick") is None
 
 
-def test_numbered_parts_choose_lead_and_backing_instead_of_vocals():
+def test_every_family_and_each_child_can_be_my_part_in_the_tree_order():
+    """A family means its whole track, a child that child alone: both are listed, each once."""
     tree = full_tree()
-    assert selectable_parts(tree) == ("lead_vocals", "backing_vocals", "drums", "bass", "guitar", "piano", "other")
+    assert selectable_parts(tree) == ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "snare", "toms",
+                                      "hi_hat", "ride", "crash", "bass", "guitar", "piano", "other")
     assert selectable_parts(build_track_tree(manifest("vocals", "bass"))) == ("vocals", "bass")
+
+
+def test_the_visible_tracks_are_the_top_level_ones_and_the_children_of_open_families():
+    tree = full_tree()
+    closed = ("vocals", "drums", "bass", "guitar", "piano", "other")
+    assert [node.id for node in visible_nodes(tree, ())] == list(closed)
+    assert [node.id for node in visible_nodes(tree, {"drums"})] == [
+        "vocals", "drums", "kick", "snare", "toms", "hi_hat", "ride", "crash", "bass", "guitar", "piano", "other"]
+    # A grandchild shows only with all its families open.
+    trumpet = TrackNode("other/trumpet", parent="other/wind", ancestors=("other/wind", "other"))
+    wind = TrackNode("other/wind", children=(trumpet,), parent="other")
+    nested = (TrackNode("other", children=(wind,)),)
+    assert [node.id for node in visible_nodes(nested, {"other/wind"})] == ["other"]
+    assert [node.id for node in visible_nodes(nested, {"other"})] == ["other", "other/wind"]
+    assert [node.id for node in visible_nodes(nested, {"other", "other/wind"})] == [
+        "other", "other/wind", "other/trumpet"]
 
 
 def test_an_instrument_without_its_own_track_sounds_inside_other():
@@ -190,3 +211,19 @@ def test_top_level_order_and_children_come_from_the_stems_module():
     assert track_tree.TOP_LEVEL_ORDER == ("vocals", "drums", "bass", "guitar", "piano", "other")
     assert set(track_tree.TOP_LEVEL_ORDER) == set(stems.STEMS_FROM_MIX)
     assert track_tree.CHILDREN_OF is stems.STEM_CHILDREN
+
+
+def test_tree_rows_indent_each_child_and_title_a_family_that_is_not_offered():
+    tree = build_track_tree(manifest(*ALL_STEMS))
+    rows = tree_rows(tree, ["bass", "lead_vocals", "backing_vocals", "drums", "piano"])
+    assert rows == (TreeRow("vocals", 0, True), TreeRow("lead_vocals", 1), TreeRow("backing_vocals", 1),
+                    TreeRow("drums", 0), TreeRow("bass", 0), TreeRow("piano", 0))
+
+
+def test_tree_rows_nest_curated_families_and_keep_unknown_tracks_last():
+    from curated_work import curation_payload
+    tree = build_track_tree(manifest("bass", "other"), curated=build_curated_tracks(curation_payload(False)))
+    rows = tree_rows(tree, ["other/trumpet", "bass", "other/organ", "lost"])
+    assert rows == (TreeRow("bass", 0), TreeRow("other", 0, True), TreeRow("other/wind", 1, True),
+                    TreeRow("other/trumpet", 2), TreeRow("other/organ", 1), TreeRow("lost", 0))
+    assert tree_rows((), ["piano"]) == (TreeRow("piano", 0),)

@@ -29,12 +29,12 @@ from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
-from zapada.app.ui.data_names import candidate_name, unit_name
+from zapada.app.ui.data_names import candidate_name, track_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
-from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label, track_label
+from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, node_label, part_label
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, TrackSource
 from zapada.audio.track_tree import TrackNode, active_preset, is_inherited_mute, track_settings, walk
@@ -638,7 +638,7 @@ class TracksPanel(QWidget):
             return lambda: translate("TracksPanel", "Recovered by you")
         if unit.also_in:
             return lambda: translate("TracksPanel", "Also in {tracks}").format(
-                tracks=", ".join(track_label(track) for track in unit.also_in))
+                tracks=", ".join(track_name(track) for track in unit.also_in))
         return ""
 
     def _retranslate(self) -> None:

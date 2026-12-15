@@ -4,6 +4,7 @@ job of the queue."""
 from __future__ import annotations
 
 from dataclasses import asdict
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExportDialog, audio_job_label
@@ -12,12 +13,14 @@ from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_fo
 from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.viewer_menus import part_name
 from zapada.app.work.score_actions import ScoreFormat
 from zapada.works import library
-from zapada.works.audio_export import available_tracks
 from zapada.works.audio_export import build_arguments as audio_export_arguments
+from zapada.works.audio_export import exportable_tracks
 from zapada.works.export_job import FORMAT_MIDI, FORMAT_PACKAGE
 from zapada.works.package import PACKAGE_EXTENSION
+from zapada.works.parts import available_parts
 from zapada.works.pipeline import EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, EXPORT_WORK_STAGE
 
 if TYPE_CHECKING:
@@ -90,8 +93,9 @@ class WorkExportMixin(WorkViewHost):
         controller = self.controller
         has_loop = controller.loop_start is not None and controller.loop_end is not None
         mix = None if controller.is_original_playback() else controller.current_playback_mix()
+        tracks = exportable_tracks(self.paths)
         context = AudioExportContext(
-            work_root=self.paths.root, title=self.work_title(), tracks=available_tracks(self.paths),
+            work_root=self.paths.root, title=self.work_title(), tracks=tracks.tree, with_audio=tracks.with_audio,
             loop=(controller.loop_start, controller.loop_end) if has_loop else None,
             speed_percent=controller.independent_speed_percent, transpose=controller.transpose_semitones,
             fine_semitones=controller.pitch_shift_semitones - controller.transpose_semitones,
@@ -138,6 +142,17 @@ class WorkExportMixin(WorkViewHost):
         arguments = ["export-work", str(self.paths.root), "--format", export_format, "--output", str(destination)]
         if not is_audio_included:
             arguments.append("--no-audio")
+        if export_format == FORMAT_MIDI:
+            arguments += midi_part_name_arguments(self.paths.root)
         self.queue.enqueue(title, arguments, self.paths.root, EXPORT_WORK_STAGE, work_title=self.work_title())
         self.message_posted.emit(translate("WorkView", "Exporting to {path}: follow it in the Jobs panel").format(
             path=destination))
+
+
+def midi_part_name_arguments(work_root: Path) -> list[str]:
+    """`--part-name track=name` of each part, with the name the Part menu shows in the person's language, so the MIDI
+    tracks are named like in the app."""
+    arguments = []
+    for part in available_parts(work_root):
+        arguments += ["--part-name", f"{part.track}={part_name(part)}"]
+    return arguments
