@@ -1222,11 +1222,6 @@
         <translation>Orkesterinstrumenter; træning af klassifikatoren for slagtøjslyde</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Harpe, cembalo, blokfløjte, xylofon og vibrafon; træning af klassifikatoren for slagtøjslyde</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1383,6 +1378,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI-soundfont til instrumenter uden samples</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Harpe, cembalo, blokfløjte, xylofon og vibrafon; latinamerikansk slagtøj, håndslagtøj og orkesterslagtøj; træning af klassifikatoren for slagtøjslyde</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

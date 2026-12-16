@@ -1227,11 +1227,6 @@
         <translation>Instrumenty orkiestrowe; trening klasyfikatora dźwięków perkusyjnych</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Harfa, klawesyn, flet prosty, ksylofon i wibrafon; trening klasyfikatora dźwięków perkusyjnych</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1388,6 +1383,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI dla instrumentów bez sampli</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Harfa, klawesyn, flet prosty, ksylofon i wibrafon; perkusja latynoska, ręczna i orkiestrowa; trening klasyfikatora dźwięków perkusyjnych</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

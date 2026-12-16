@@ -1217,11 +1217,6 @@
         <translation>เครื่องดนตรีออร์เคสตรา; การฝึกตัวจำแนกเสียงเครื่องกระทบ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>พิณฮาร์ป ฮาร์ปซิคอร์ด ขลุ่ยรีคอร์เดอร์ ไซโลโฟน และไวบราโฟน; การฝึกตัวจำแนกเสียงเครื่องกระทบ</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>ซาวด์ฟอนต์ General MIDI สำหรับเครื่องดนตรีที่ไม่มีตัวอย่างเสียง</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>พิณฮาร์ป ฮาร์ปซิคอร์ด ขลุ่ยรีคอร์เดอร์ ไซโลโฟน และไวบราโฟน; เครื่องกระทบละติน เครื่องกระทบมือ และเครื่องกระทบวงออร์เคสตรา; การฝึกตัวจำแนกเสียงเครื่องกระทบ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

@@ -1217,11 +1217,6 @@
         <translation>Nhạc cụ dàn nhạc; huấn luyện bộ phân loại âm thanh bộ gõ</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Đàn hạc, harpsichord, sáo recorder, xylophone và vibraphone; huấn luyện bộ phân loại âm thanh bộ gõ</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI cho các nhạc cụ không có mẫu âm thanh</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Đàn hạc, harpsichord, sáo recorder, xylophone và vibraphone; bộ gõ Latin, bộ gõ tay và bộ gõ dàn nhạc; huấn luyện bộ phân loại âm thanh bộ gõ</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

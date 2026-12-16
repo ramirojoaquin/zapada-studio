@@ -5,7 +5,9 @@ Each sheet (or, if the sheet is generic, its part's family) has a sound: a sampl
 sfizz, and as an always available fallback a General MIDI program, rendered with FluidSynth and the system soundfont.
 The SFZ is searched under the sounds folder (the `sounds` location of zapada.runtime.locations), in
 `<family>/<library>/<file>.sfz`: the app downloads each library there (`runtime/sound_downloads`), and a new one is
-added by touching only gm()'s second argument in INSTRUMENT_SOUNDS (or FAMILY_SOUNDS). Without Qt."""
+added by touching only gm()'s second argument in INSTRUMENT_SOUNDS (or FAMILY_SOUNDS). The unpitched percussion sounds
+are kits (zapada.audio.percussion_kits): each note played by a stroke of its own instrument, from Naked Drums and VCSL.
+Without Qt."""
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +18,17 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from zapada.audio.percussion_kits import (
+    KIT_SAMPLES_DIR,
+    KitError,
+    KitPiece,
+    PercussionKit,
+    kit_sfz_text,
+    link_kit_samples,
+    percussion_kit,
+)
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.instruments.percussion_sounds import playback_note
 from zapada.runtime import locations, sound_downloads
 from zapada.runtime.sound_downloads import SoundPack
 
@@ -33,7 +45,8 @@ class InstrumentSound:
       bass written an octave up, a xylophone an octave down). It was measured with sfizz, not assumed.
     - `sampled_range`: the notes that sound with the SFZ, without the offset; a note outside is brought in by octaves
     (or, if it does not fit, to the nearest edge) so it is never silent.
-    - `note_map`: (note, SFZ note) pairs for a percussion whose map lacks some General MIDI note.
+    - `kit`: the pieces of an unpitched percussion, note by note (zapada.audio.percussion_kits); its SFZ is generated
+      from them, and `sampled` is the file that says it is installed (the base of the kit, or one of its pieces).
     - `controllers`: (controller, value) pairs sent when the part starts (the microphone mix, for example).
     - `samples_dir`: samples folder (relative to the sounds one) of the Karoryfer libraries, whose SFZ expect it in the
       `$sample_dir` variable that Sforzando provides.
@@ -46,7 +59,7 @@ class InstrumentSound:
     sampled: str = ""
     note_offset: int = 0
     sampled_range: tuple[int, int] | None = None
-    note_map: tuple[tuple[int, int], ...] = ()
+    kit: PercussionKit | None = None
     controllers: tuple[tuple[int, int], ...] = ()
     samples_dir: str = ""
     polyphony: int = 0
@@ -67,7 +80,7 @@ class ResolvedSound:
     def describe(self) -> str:
         """Stable identity of the sound, for the render cache key."""
         if self.sfz is not None:
-            options = (self.sound.note_offset, self.sound.sampled_range, self.sound.note_map, self.sound.controllers,
+            options = (self.sound.note_offset, self.sound.sampled_range, self.sound.kit, self.sound.controllers,
                        self.sound.samples_dir, self.sound.polyphony, self.sound.resampling_quality)
             return f"sfz:{self.sfz}" + (f":{options}" if any(options) else "")
         return f"gm:{'percussion' if self.sound.is_percussion else self.sound.gm_program}"
@@ -87,9 +100,83 @@ SHINYGUITAR = "guitar/shinyguitar/Programs/main.sfz"
 MTG_SAX = "winds/mtg-solosax/MTG Solo Saxophones/MTG {} Sax.sfz"
 HARMONICA = VCSL + "Aerophones/Free Aerophones/Harmonica-Hohner-{}.sfz"
 STRUCK_IDIOPHONES = VCSL + "Idiophones/Struck Idiophones/"
-# Naked Drums does not have General MIDI's note 50 (high tom): the tom of note 48 sounds.
-PERCUSSION = InstrumentSound(0, is_percussion=True, sampled=NAKED_DRUMS, note_map=((50, 48),),
-                         polyphony=64, resampling_quality=1)
+STRUCK_MEMBRANOPHONES = VCSL + "Membranophones/Struck Membranophones/"
+# The strokes of VCSL each percussion note plays (the key of each one in its SFZ). VCSL calls the open stroke of a
+# conga HitN and the muted one HitFM; it has no timbales, so they are snare drums with the snares off (the closest
+# drums: a shell without snares, struck with sticks), nor a bombo leguero, which is its concert bass drum.
+CONGA = STRUCK_MEMBRANOPHONES + "Conga.sfz"
+CONGA_MUTED = KitPiece(CONGA, 60)
+CONGA_OPEN = KitPiece(CONGA, 61)
+TUMBA_OPEN = KitPiece(CONGA, 65)
+BONGO_HIGH = KitPiece(STRUCK_MEMBRANOPHONES + "Bongos.sfz", 60)
+BONGO_LOW = KitPiece(STRUCK_MEMBRANOPHONES + "Bongos.sfz", 63)
+TIMBALE_HIGH = KitPiece(STRUCK_MEMBRANOPHONES + "Snare Drum, Modern 1.sfz", 60)
+TIMBALE_LOW = KitPiece(STRUCK_MEMBRANOPHONES + "Snare Drum, Modern 2.sfz", 60)
+HAND_DRUM = KitPiece(STRUCK_MEMBRANOPHONES + "Frame Drum.sfz", 61)
+BOMBO_HEAD = KitPiece(STRUCK_MEMBRANOPHONES + "Bass Drum 1.sfz", 60)
+TIMPANI_HIT = KitPiece(STRUCK_MEMBRANOPHONES + "Timpani 1 - Hit.sfz", 49)
+CAJON_BASS = KitPiece(STRUCK_IDIOPHONES + "Cajon.sfz", 61)
+CAJON_SLAP = KitPiece(STRUCK_IDIOPHONES + "Cajon.sfz", 60)
+CLAP = KitPiece(STRUCK_IDIOPHONES + "Claps.sfz", 60)
+TAMBOURINE = KitPiece(STRUCK_IDIOPHONES + "Tambourine 1.sfz", 60)
+COWBELL = KitPiece(STRUCK_IDIOPHONES + "Cowbells.sfz", 60)
+VIBRASLAP = KitPiece(STRUCK_IDIOPHONES + "Vibraslap.sfz", 60)
+AGOGO_HIGH = KitPiece(STRUCK_IDIOPHONES + "Agogo Bells.sfz", 60)
+AGOGO_LOW = KitPiece(STRUCK_IDIOPHONES + "Agogo Bells.sfz", 61)
+CABASA = KitPiece(STRUCK_IDIOPHONES + "Cabasa.sfz", 60)
+SHAKER = KitPiece(STRUCK_IDIOPHONES + "Shaker, Small.sfz", 62)
+GUIRO_SHORT = KitPiece(STRUCK_IDIOPHONES + "Guiro.sfz", 61)
+GUIRO_LONG = KitPiece(STRUCK_IDIOPHONES + "Guiro.sfz", 62)
+CLAVES = KitPiece(STRUCK_IDIOPHONES + "Claves.sfz", 60)
+# VCSL has one wood block: the low one is its other stroke a fourth down.
+WOOD_BLOCK_HIGH = KitPiece(STRUCK_IDIOPHONES + "Woodblock.sfz", 60)
+WOOD_BLOCK_LOW = KitPiece(STRUCK_IDIOPHONES + "Woodblock.sfz", 62, -5)
+TRIANGLE_MUTED = KitPiece(STRUCK_IDIOPHONES + "Triangles.sfz", 61)
+TRIANGLE_OPEN = KitPiece(STRUCK_IDIOPHONES + "Triangles.sfz", 60)
+GONG = KitPiece(STRUCK_IDIOPHONES + "Gong 1.sfz", 61)
+BELLS = KitPiece(STRUCK_IDIOPHONES + "Sleigh Bells.sfz", 60)
+
+# The General MIDI notes Naked Drums plays at its own key: kick, snares, toms, hi-hat and cymbals.
+NAKED_DRUMS_NOTES = (36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53, 55, 57)
+# The keys of Naked Drums that General MIDI gives to other instruments, moved out of the way: its closed and half-open
+# hi-hat (54 and 56, the tambourine and the cowbell), the bell of its first crash (58, the vibraslap) and its cymbal
+# chokes (60 to 65, the bongos, congas and timbales).
+NAKED_DRUMS_MOVED_KEYS = ("$KEY_HH_CLS", "$KEY_HH_HLF", "$KEY_CRS1_BEL", "$CHK_RD", "$CHK_CRS1", "$CHK_CRS2",
+                          "$CHK_SPL1", "$CHK_CHN1")
+# General MIDI notes the kit plays with another piece: the acoustic bass drum, the high tom (Naked Drums has no 50) and
+# the second ride; and the shaker, jingle bell, bell tree and castanets of General MIDI 2.
+KIT_ALIASES = {35: 36, 50: 48, 59: 51, 82: 70, 83: 93, 84: 93, 85: 75}
+# Every percussion note the transcription writes (docs/formats.md, "Percussion notes") with its own instrument: the
+# kit from Naked Drums, the Latin, hand and orchestral percussion from VCSL. The Zapada notes without a piece (mallets
+# 92, steelpan 94, the unnamed lanes and the families) sound as their General MIDI stand-in.
+LATIN_AND_HAND_STROKES = {
+    39: CLAP, 54: TAMBOURINE, 56: COWBELL, 58: VIBRASLAP, 60: BONGO_HIGH, 61: BONGO_LOW, 62: CONGA_MUTED,
+    63: CONGA_OPEN, 64: TUMBA_OPEN, 65: TIMBALE_HIGH, 66: TIMBALE_LOW, 67: AGOGO_HIGH, 68: AGOGO_LOW, 69: CABASA,
+    70: SHAKER, 73: GUIRO_SHORT, 74: GUIRO_LONG, 75: CLAVES, 76: WOOD_BLOCK_HIGH, 77: WOOD_BLOCK_LOW,
+    80: TRIANGLE_MUTED, 81: TRIANGLE_OPEN, 88: CAJON_BASS, 89: HAND_DRUM, 90: TIMPANI_HIT, 91: GONG, 93: BELLS,
+}
+
+
+def percussion_sound(anchor: str, pieces: dict[int, KitPiece], aliases: dict[int, int] | None = None,
+                     moved_defines: tuple[str, ...] = ()) -> InstrumentSound:
+    """An unpitched percussion: channel 10 in General MIDI, its kit in SFZ. The kits sound the same with 64 voices and
+    resampling quality 1 as with the piano's 256 and 3 (measured on Naked Drums, docs/app.md, "Resources")."""
+    return InstrumentSound(0, is_percussion=True, sampled=anchor, kit=percussion_kit(pieces, aliases, moved_defines),
+                           polyphony=64, resampling_quality=1)
+
+
+# The drum kit and every percussion together (the drums track, a percussion track and its lanes).
+PERCUSSION = percussion_sound(NAKED_DRUMS, {**{note: KitPiece("", note) for note in NAKED_DRUMS_NOTES},
+                                            **LATIN_AND_HAND_STROKES}, KIT_ALIASES, NAKED_DRUMS_MOVED_KEYS)
+CONGAS = percussion_sound(CONGA, {62: CONGA_MUTED, 63: CONGA_OPEN, 64: TUMBA_OPEN})
+BONGOS = percussion_sound(BONGO_HIGH.sfz, {60: BONGO_HIGH, 61: BONGO_LOW})
+TIMBALES = percussion_sound(TIMBALE_HIGH.sfz, {65: TIMBALE_HIGH, 66: TIMBALE_LOW})
+# The cajon lane writes one note (88): its bass. A kick and a snare note sound as its bass and its slap.
+CAJON = percussion_sound(CAJON_BASS.sfz, {38: CAJON_SLAP, 88: CAJON_BASS}, {36: 88})
+# The head and, for a rim note, the low wood block (the stick on the wooden hoop).
+BOMBO_LEGUERO = percussion_sound(BOMBO_HEAD.sfz, {36: BOMBO_HEAD, 37: WOOD_BLOCK_LOW})
+GUIRO_MARACAS_CLAVES_COWBELL = percussion_sound(GUIRO_SHORT.sfz, {56: COWBELL, 70: SHAKER, 73: GUIRO_SHORT,
+                                                                  74: GUIRO_LONG, 75: CLAVES})
 
 BASS_PLUCKED = gm(34, "bass/black-and-blue-basses/Programs/06-darkblack_pluck_warm.sfz", note_offset=12,
                   sampled_range=(23, 64))
@@ -171,12 +258,12 @@ INSTRUMENT_SOUNDS: dict[str, InstrumentSound] = {
     "chromatic-harmonica-16": gm(23, HARMONICA.format("Super64 - Normal"), sampled_range=(48, 97)),
     "drum-kit": PERCUSSION,
     "percussion": PERCUSSION,
-    "congas": PERCUSSION,
-    "bongos": PERCUSSION,
-    "timbales": PERCUSSION,
-    "cajon": PERCUSSION,
-    "bombo-leguero": PERCUSSION,
-    "guiro-maracas-claves-cowbell": PERCUSSION,
+    "congas": CONGAS,
+    "bongos": BONGOS,
+    "timbales": TIMBALES,
+    "cajon": CAJON,
+    "bombo-leguero": BOMBO_LEGUERO,
+    "guiro-maracas-claves-cowbell": GUIRO_MARACAS_CLAVES_COWBELL,
     "timpani": gm(48, VSCO + "Timpani.sfz", note_offset=12, sampled_range=(38, 48)),
     "xylophone": gm(14, STRUCK_IDIOPHONES + "Xylophone - Medium Mallets.sfz", note_offset=-12, sampled_range=(67, 108)),
     "marimba": gm(13, VSCO + "Marimba.sfz", sampled_range=(41, 90)),
@@ -207,9 +294,12 @@ DEFAULT_SOUND = INSTRUMENT_SOUNDS["piano"]
 
 
 def sampled_note(sound: InstrumentSound, pitch: int) -> int:
-    """The note sent to the SFZ for a part's note: within the sampled range (by octaves and, if the range does not
-    reach an octave, to the nearest edge), then the percussion map and the library's offset."""
-    mapped = dict(sound.note_map).get(pitch, pitch)
+    """The note sent to the SFZ for a part's note: a percussion's kit note (its own, its alias, its stand-in or the
+    closest; without a kit, its General MIDI stand-in); otherwise within the sampled range (by octaves and, if the
+    range does not reach an octave, to the nearest edge) plus the library's offset."""
+    if sound.is_percussion:
+        return sound.kit.sampled_note(pitch) if sound.kit is not None else playback_note(pitch)
+    mapped = pitch
     if sound.sampled_range is not None:
         low, high = sound.sampled_range
         while mapped < low:
@@ -259,6 +349,8 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
       depend on the clock.
     - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
       `samples_dir`.
+    - A percussion kit is written from its pieces (zapada.audio.percussion_kits), in place of its anchor SFZ, with the
+      sample folders of its pieces linked in `kit-samples`; only a kit built on a base SFZ links that one's folders.
 
     The live synthesizer asks for `is_ram_based=False`: it plays in real time, so it keeps sfizz's streaming (only the
     start of each sample in memory) instead of paying the whole library's RAM and loading time up front.
@@ -278,7 +370,7 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
     try:
         _build_staged_sfz(sound, building, is_ram_based, environ)
         building.rename(staged_root)
-    except OSError:
+    except (OSError, KitError):
         shutil.rmtree(building)
         if not root.is_file():
             raise
@@ -290,19 +382,27 @@ def _build_staged_sfz(sound: ResolvedSound, staged_root: Path, is_ram_based: boo
     staged = staged_root / sound.sfz.parent.name
     root = staged / sound.sfz.name
     staged.mkdir()
-    for neighbor in sound.sfz.parent.parent.iterdir():
-        if neighbor != sound.sfz.parent:
-            link_path(neighbor, staged_root / neighbor.name)
-    for sibling in sound.sfz.parent.iterdir():
-        if sibling != sound.sfz:
-            link_path(sibling, staged / sibling.name)
+    kit = sound.sound.kit
+    if kit is None or kit.has_base:
+        for neighbor in sound.sfz.parent.parent.iterdir():
+            if neighbor != sound.sfz.parent:
+                link_path(neighbor, staged_root / neighbor.name)
+        for sibling in sound.sfz.parent.iterdir():
+            if sibling != sound.sfz:
+                link_path(sibling, staged / sibling.name)
     preamble = RAM_PRELOAD_HINT if is_ram_based else ""
     if sound.sound.samples_dir:
         samples = sounds_dir(environ) / sound.sound.samples_dir
         if not (staged_root / samples.name).exists():
             link_path(samples, staged_root / samples.name)
         preamble = f"#define $sample_dir {samples}\n" + preamble
-    root.write_text(preamble + sound.sfz.read_text(encoding="utf-8"), encoding="utf-8")
+    if kit is None:
+        text = sound.sfz.read_text(encoding="utf-8")
+    else:
+        sounds = sounds_dir(environ)
+        link_kit_samples(kit, sounds, staged_root / KIT_SAMPLES_DIR, link_path)
+        text = kit_sfz_text(kit, sounds, sound.sfz if kit.has_base else None)
+    root.write_text(preamble + text, encoding="utf-8")
 
 
 def sounds_dir(environ: dict[str, str] | None = None) -> Path:
@@ -328,16 +428,25 @@ def resolve_sound_for(sound: InstrumentSound, has_sfizz: bool = True,
     if not sound.sampled or not has_sfizz:
         return ResolvedSound(sound, None)
     sfz = sounds_dir(environ) / sound.sampled
-    return ResolvedSound(sound, sfz if sfz.is_file() else None)
+    return ResolvedSound(sound, sfz if is_installed(sound, environ) else None)
+
+
+def is_installed(sound: InstrumentSound, environ: dict[str, str] | None = None) -> bool:
+    """Whether the sound's SFZ is in the sounds folder: its file and, for a kit, the SFZ of every piece (a pack that
+    brings an SFZ brings its samples)."""
+    sounds = sounds_dir(environ)
+    if not (sounds / sound.sampled).is_file():
+        return False
+    return sound.kit is None or all((sounds / piece.sfz).is_file() for _, piece in sound.kit.flat_pieces())
 
 
 def missing_sound_pack(instrument_id: str, family: str = "", environ: dict[str, str] | None = None) -> SoundPack | None:
     """The sound pack to download so the sheet sounds as itself: None if it already does, if its sound is General MIDI,
     or if its library is one the app does not download."""
-    sampled = instrument_sound(instrument_id, family).sampled
-    if not sampled or (sounds_dir(environ) / sampled).is_file():
+    sound = instrument_sound(instrument_id, family)
+    if not sound.sampled or is_installed(sound, environ):
         return None
-    return sound_downloads.pack_providing(sampled)
+    return sound_downloads.pack_providing(sound.sampled)
 
 
 GENERIC_FAMILY = "generic"

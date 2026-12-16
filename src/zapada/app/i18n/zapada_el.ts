@@ -1222,11 +1222,6 @@
         <translation>Συμφωνικά όργανα· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Άρπα, τσέμπαλο, φλογέρα, ξυλόφωνο και βιμπράφωνο· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1383,6 +1378,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI για τα όργανα χωρίς δείγματα ήχου</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Άρπα, τσέμπαλο, φλογέρα, ξυλόφωνο και βιμπράφωνο· λάτιν κρουστά, κρουστά χεριού και ορχηστρικά κρουστά· εκπαίδευση του ταξινομητή ήχων κρουστών</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

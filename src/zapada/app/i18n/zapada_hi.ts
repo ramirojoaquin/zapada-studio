@@ -1222,11 +1222,6 @@
         <translation>ऑर्केस्ट्रा के वाद्य; परकशन ध्वनि वर्गीकारक का प्रशिक्षण</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>हार्प, हार्प्सीकॉर्ड, रिकॉर्डर, ज़ाइलोफ़ोन और वाइब्राफ़ोन; परकशन ध्वनि वर्गीकारक का प्रशिक्षण</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1383,6 +1378,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>बिना सैंपल वाले वाद्यों के लिए General MIDI साउंडफ़ॉन्ट</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>हार्प, हार्प्सीकॉर्ड, रिकॉर्डर, ज़ाइलोफ़ोन और वाइब्राफ़ोन; लैटिन, हाथ से बजने वाले और ऑर्केस्ट्रा के परकशन; परकशन ध्वनि वर्गीकारक का प्रशिक्षण</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

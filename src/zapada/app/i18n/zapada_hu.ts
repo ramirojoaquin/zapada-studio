@@ -1217,11 +1217,6 @@
         <translation>Zenekari hangszerek; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Hárfa, csembaló, furulya, xilofon és vibrafon; az ütőhangszerhang-osztályozó tanítása</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI hangbank a minták nélküli hangszerekhez</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Hárfa, csembaló, furulya, xilofon és vibrafon; latin, kézi és zenekari ütőhangszerek; az ütőhangszerhang-osztályozó tanítása</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

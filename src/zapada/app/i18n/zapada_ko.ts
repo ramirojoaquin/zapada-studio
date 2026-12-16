@@ -1217,11 +1217,6 @@
         <translation>오케스트라 악기; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>하프, 하프시코드, 리코더, 실로폰, 비브라폰; 타악기 소리 분류기 학습</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>샘플이 없는 악기를 위한 General MIDI 사운드폰트</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>하프, 하프시코드, 리코더, 실로폰, 비브라폰; 라틴, 핸드, 오케스트라 타악기; 타악기 소리 분류기 학습</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

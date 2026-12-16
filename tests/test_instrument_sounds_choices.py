@@ -39,3 +39,10 @@ def test_staging_for_live_playback_does_not_ask_sfizz_to_keep_the_samples_in_mem
     assert streamed != in_memory
     assert "hint_ram_based" not in streamed.read_text(encoding="utf-8")
     assert "hint_ram_based=1" in in_memory.read_text(encoding="utf-8")
+
+
+def test_a_percussion_track_can_change_to_each_latin_instrument_and_keeps_the_kit_first():
+    ids = [choice.id for choice in sound_choices("percussion")]
+    assert ids[0] == "drum-kit" and "percussion" not in ids
+    assert {"congas", "bongos", "timbales", "cajon", "bombo-leguero", "guiro-maracas-claves-cowbell"} <= set(ids)
+    assert sound_choices("congas")[0].id == "congas"

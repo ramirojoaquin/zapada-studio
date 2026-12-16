@@ -1242,11 +1242,6 @@
         <translation>آلات الأوركسترا; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>الهارب والهاربسيكورد والريكوردر والزيلوفون والفيبرافون; تدريب مصنّف أصوات الإيقاع</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1403,6 +1398,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>بنك أصوات General MIDI للآلات التي بلا عينات</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>الهارب والهاربسيكورد والريكوردر والزيلوفون والفيبرافون; الإيقاع اللاتيني والإيقاع اليدوي وإيقاع الأوركسترا; تدريب مصنّف أصوات الإيقاع</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

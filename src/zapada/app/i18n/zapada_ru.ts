@@ -1227,11 +1227,6 @@
         <translation>Оркестровые инструменты; обучение классификатора звуков перкуссии</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Арфа, клавесин, блокфлейта, ксилофон и вибрафон; обучение классификатора звуков перкуссии</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1388,6 +1383,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Звуковой банк General MIDI для инструментов без сэмплов</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Арфа, клавесин, блокфлейта, ксилофон и вибрафон; латиноамериканская, ручная и оркестровая перкуссия; обучение классификатора звуков перкуссии</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

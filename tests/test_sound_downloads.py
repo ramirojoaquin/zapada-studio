@@ -19,6 +19,8 @@ PACK_OF_FAMILY = {"woodwind": "woodwinds", "harmonica": "woodwinds", "brass": "b
                   "keyboard": "keys-and-mallets", "percussion": "keys-and-mallets"}
 PACK_OF_LIBRARY = {"naked-drums": "drums", "shinyguitar": "guitar", "black-and-blue-basses": "bass",
                    "dsmolken-double-bass": "double-bass", "caveman-cosmonaut": "synth"}
+# Every percussion kit, whatever library its pieces come from, is in the drums pack.
+KITS_PACK = "drums"
 
 
 def manifest_libraries():
@@ -50,8 +52,12 @@ def test_each_mapped_sfz_of_a_downloadable_library_is_in_the_pack_of_its_family(
         if not sound.sampled or not any(sound.sampled.startswith(folder) for folder in folders):
             continue
         library = next(library["id"] for library in manifest_libraries() if sound.sampled.startswith(library["folder"]))
-        pack = packs[PACK_OF_LIBRARY.get(library) or PACK_OF_FAMILY[families[instrument_id]]]
-        assert sound.sampled in {model_file.name for model_file in pack.files}, instrument_id
+        pack_id = KITS_PACK if sound.kit is not None else PACK_OF_LIBRARY.get(library) or PACK_OF_FAMILY[
+            families[instrument_id]]
+        names = {model_file.name for model_file in packs[pack_id].files}
+        assert sound.sampled in names, instrument_id
+        if sound.kit is not None:
+            assert {piece.sfz for _, piece in sound.kit.flat_pieces()} <= names, instrument_id
 
 
 def test_the_first_start_lists_only_the_packs_that_were_chosen_until_they_are_installed(environ):
@@ -113,7 +119,8 @@ def test_every_library_the_instruments_map_is_downloadable_with_its_license_file
     assert set(PACK_OF_LIBRARY) <= set(libraries)
     for library_id, pack_id in PACK_OF_LIBRARY.items():
         library = libraries[library_id]
-        assert packs[pack_id].libraries == (library_id,)
+        # The drums pack also brings the VCSL strokes of the percussion kits.
+        assert set(packs[pack_id].libraries) - {library_id} == ({"vcsl"} if pack_id == KITS_PACK else set())
         licenses = {model_file.name.lower() for model_file in packs[pack_id].files}
         assert f"{library['folder']}/license" in licenses
         assert library["license"] in {"CC0-1.0", "CC-BY-4.0"} and library["repository"].startswith("sfzinstruments/")

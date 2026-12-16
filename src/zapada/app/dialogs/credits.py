@@ -474,8 +474,8 @@ CREDITS: tuple[Credit, ...] = (
            SECTION_SOUNDS, note=QT_TRANSLATE_NOOP("Credits", "Orchestral instruments; training of the percussion sound "
                                                              "classifier")),
     Credit("Versilian Community Sample Library", "https://github.com/sgossner/VCSL", "CC0-1.0", SECTION_SOUNDS,
-           note=QT_TRANSLATE_NOOP("Credits", "Harp, harpsichord, recorder, xylophone and vibraphone; training of "
-                                             "the percussion sound classifier")),
+           note=QT_TRANSLATE_NOOP("Credits", "Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand "
+                                             "and orchestral percussion; training of the percussion sound classifier")),
     Credit("Naked Drums (Wilkinson Audio)", "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums", "CC-BY-4.0",
            SECTION_SOUNDS, note=QT_TRANSLATE_NOOP("Credits", "Drums and percussion; training of the percussion sound "
                                                              "classifier")),

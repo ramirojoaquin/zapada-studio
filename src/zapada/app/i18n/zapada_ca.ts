@@ -1222,11 +1222,6 @@
         <translation>Instruments orquestrals; entrenament del classificador de sons de percussió</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Arpa, clavicèmbal, flauta de bec, xilòfon i vibràfon; entrenament del classificador de sons de percussió</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1383,6 +1378,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Banc de sons General MIDI per als instruments sense mostres</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Arpa, clavicèmbal, flauta de bec, xilòfon i vibràfon; percussió llatina, de mà i orquestral; entrenament del classificador de sons de percussió</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

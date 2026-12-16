@@ -1217,11 +1217,6 @@
         <translation>オーケストラ楽器; パーカッション音分類器の学習</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>ハープ、ハープシコード、リコーダー、シロフォン、ビブラフォン; パーカッション音分類器の学習</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>サウンドフォントのない楽器用のGeneral MIDIサウンドフォント</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>ハープ、ハープシコード、リコーダー、シロフォン、ビブラフォン; ラテン、ハンド、オーケストラのパーカッション; パーカッション音分類器の学習</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

@@ -358,7 +358,7 @@ Model card of `zapada-track-classifier-1.npz` (our own work, GPL-3.0-or-later; h
 | FluidR3_GM (Frank Wen), the system soundfont if GeneralUser GS is missing | MIT | `copyright` of the `fluid-soundfont-gm` package |
 | MuseScore_General 0.2 (S. Christian Collins, derived from FluidR3Mono and FluidR3), the GM soundfont the installers bring | MIT | `MuseScore_General_License.md` at ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General (copied next to the `.sf3` in `share/soundfonts`) |
 | VSCO 2 Community Edition (Versilian Studios) | CC0-1.0 | `LICENSE` of sgossner/VSCO-2-CE |
-| Versilian Community Sample Library (VCSL) | CC0-1.0 | `LICENSE` of sgossner/VCSL |
+| Versilian Community Sample Library (VCSL): harp, harpsichord, recorders, xylophone and vibraphone, and the Latin, hand and orchestral percussion strokes of the percussion kits | CC0-1.0 | `LICENSE` of sgossner/VCSL |
 | Naked Drums (Wilkinson Audio) | CC-BY-4.0 | `LICENSE` of sfzinstruments/WilkinsonAudio.NakedDrums |
 | MTG SoloSax (Music Technology Group, UPF) | CC-BY-4.0 | `LICENSE` of sfzinstruments/MTG.SoloSax |
 | Black and Blue Basses, Shinyguitar, Caveman Cosmonaut (Karoryfer Samples) | CC0-1.0 | `LICENSE` of each sfzinstruments/karoryfer.* repository |

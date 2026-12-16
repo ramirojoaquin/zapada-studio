@@ -1217,11 +1217,6 @@
         <translation>管弦樂器; 訓練打擊樂聲音分類器</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>豎琴、大鍵琴、直笛、木琴和顫音琴; 訓練打擊樂聲音分類器</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>適用於沒有取樣的樂器的 General MIDI 音色庫</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>豎琴、大鍵琴、直笛、木琴和顫音琴; 拉丁、手鼓類和管弦樂打擊樂; 訓練打擊樂聲音分類器</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

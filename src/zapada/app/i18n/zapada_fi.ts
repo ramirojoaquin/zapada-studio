@@ -1222,11 +1222,6 @@
         <translation>Orkesterisoittimet; lyömäsoitinäänten luokittimen koulutus</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Harppu, cembalo, nokkahuilu, ksylofoni ja vibrafoni; lyömäsoitinäänten luokittimen koulutus</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1383,6 +1378,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>General MIDI -äänipankki soittimille, joilla ei ole näytteitä</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Harppu, cembalo, nokkahuilu, ksylofoni ja vibrafoni; latinalaisamerikkalaiset, käsin soitettavat ja orkesterin lyömäsoittimet; lyömäsoitinäänten luokittimen koulutus</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

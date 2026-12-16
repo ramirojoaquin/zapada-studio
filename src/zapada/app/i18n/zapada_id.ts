@@ -1217,11 +1217,6 @@
         <translation>Instrumen orkestra; pelatihan pengklasifikasi suara perkusi</translation>
     </message>
     <message>
-        <location filename="../dialogs/credits.py" line="477"/>
-        <source>Harp, harpsichord, recorder, xylophone and vibraphone; training of the percussion sound classifier</source>
-        <translation>Harpa, harpsikord, rekorder, xilofon, dan vibrafon; pelatihan pengklasifikasi suara perkusi</translation>
-    </message>
-    <message>
         <location filename="../dialogs/credits.py" line="171"/>
         <location filename="../dialogs/credits.py" line="218"/>
         <location filename="../dialogs/credits.py" line="242"/>
@@ -1378,6 +1373,11 @@
         <location filename="../dialogs/credits.py" line="465"/>
         <source>General MIDI soundfont for the instruments without samples</source>
         <translation>Soundfont General MIDI untuk instrumen tanpa sampel</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/credits.py" line="477"/>
+        <source>Harp, harpsichord, recorder, xylophone and vibraphone; Latin, hand and orchestral percussion; training of the percussion sound classifier</source>
+        <translation>Harpa, harpsikord, rekorder, xilofon, dan vibrafon; perkusi Latin, perkusi tangan, dan perkusi orkestra; pelatihan pengklasifikasi suara perkusi</translation>
     </message>
     <message>
         <location filename="../dialogs/credits.py" line="480"/>

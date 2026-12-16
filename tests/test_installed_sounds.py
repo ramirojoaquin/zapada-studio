@@ -2,6 +2,7 @@
 range through the same path as the app (the part's MIDI, prepared SFZ, sfizz) and it is checked that no sample
 is missing, that each note has audio and that the pitch is the note's (within 50 cents). It is skipped if the
 sound library or sfizz are not on this machine. Nothing goes to an audio device: sfizz writes a WAV."""
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,12 +16,13 @@ from zapada.audio import instrument_sounds, part_audio
 from zapada.audio.instrument_sounds import (
     FAMILY_SOUNDS,
     INSTRUMENT_SOUNDS,
+    PERCUSSION,
     InstrumentSound,
     ResolvedSound,
     sampled_note,
 )
 from zapada.audio.soundfont import find_sfizz_render
-from zapada.instruments import percussion
+from zapada.instruments import percussion, percussion_sounds
 from zapada.instruments.catalog import load_catalog
 
 RATE = 44100
@@ -150,13 +152,22 @@ def test_pitched_sound_grows_with_velocity(sound: InstrumentSound, tmp_path: Pat
     assert levels[1] >= levels[0], levels
 
 
-def test_every_drum_note_the_app_uses_sounds(tmp_path: Path) -> None:
-    sound = INSTRUMENT_SOUNDS["drum-kit"]
+KITS = {sound: names for sound, names in SOUND_USERS.items() if sound.kit is not None}
+# The sample that tells each articulation or drum of a lane apart, in the kit of the drums and the percussion.
+STROKE_SAMPLES = {62: "Conga_HitFM", 63: "Conga_HitN", 64: "Tumba_HitN", 60: "BongoH_Hit1", 61: "BongoL_Hit1",
+                  65: "Snare2_HitNS", 66: "Snare3M_HitNS", 67: "Agogo_High", 68: "Agogo_Low", 73: "Guiro_Hit",
+                  74: "Guiro_Med", 80: "Triangle1_HitFM", 81: "Triangle1_Hit_", 88: "Cajon_hit2", 89: "HDrumL_Hit_"}
+
+
+@pytest.mark.parametrize("sound", list(KITS), ids=lambda sound: "+".join(KITS[sound]))
+def test_every_note_of_a_percussion_kit_sounds(sound: InstrumentSound, tmp_path: Path) -> None:
+    """Each piece of the kit and each lane note (the drum pieces, the percussion of docs/formats.md and the unnamed
+    lanes) sound, through the same MIDI, staged SFZ and sfizz as the app, with no sample missing."""
     resolved = instrument_sounds.resolve_sound_for(sound)
-    if resolved.sfz is None:
-        pytest.skip("Naked Drums is not installed")
-    pieces = percussion.load_pieces()
-    pitches = [piece.gm_note for piece in pieces]
+    assert resolved.sfz is not None, f"{sound.sampled} is not installed"
+    pitches = sorted({*sound.kit.notes, *(piece.gm_note for piece in percussion.load_pieces()),
+                      *(item.gm_note for item in percussion_sounds.load_sounds()),
+                      *range(percussion_sounds.UNKNOWN_FIRST_NOTE, 113)})
     notes = [{"pitch": pitch, "start": 0.3 + index * NOTE_SPACING, "end": 0.4 + index * NOTE_SPACING, "velocity": 100}
              for index, pitch in enumerate(pitches)]
     midi_path, wav_path = tmp_path / "drums.mid", tmp_path / "drums.wav"
@@ -167,11 +178,29 @@ def test_every_drum_note_the_app_uses_sounds(tmp_path: Path) -> None:
     assert completed.returncode == 0 and "missing" not in (completed.stdout + completed.stderr).lower()
     samples, _ = soundfile.read(wav_path, dtype="float32", always_2d=True)
     silent = []
-    for piece, index in zip(pieces, range(len(pieces)), strict=True):
+    for index, pitch in enumerate(pitches):
         start = int((0.3 + index * NOTE_SPACING) * RATE)
         if float(numpy.sqrt(numpy.mean(samples[start:start + int(1.0 * RATE)] ** 2))) < MINIMUM_RMS:
-            silent.append(piece.id)
-    assert not silent, f"muted pieces: {silent}"
+            silent.append(pitch)
+    assert not silent, f"silent notes: {silent}"
+
+
+def test_each_articulation_and_drum_of_the_percussion_plays_its_own_samples(tmp_path: Path) -> None:
+    resolved = instrument_sounds.resolve_sound_for(PERCUSSION)
+    text = instrument_sounds.stage_sfz(resolved, tmp_path).read_text(encoding="utf-8")
+    for note, sample in STROKE_SAMPLES.items():
+        regions = [region for region in text.split("<region>") if f"lokey={note}\n" in region]
+        assert regions and all(sample in region for region in regions), note
+
+
+def test_no_key_naked_drums_keeps_is_a_note_of_another_piece() -> None:
+    """The keys of Naked Drums that stay where they are never collide with a VCSL stroke of the kit."""
+    keymap = instrument_sounds.resolve_sound_for(PERCUSSION).sfz.with_name("Naked Drums GM keymap.txt")
+    defines = dict(re.findall(r"#define (\$\w+) (\d+)", keymap.read_text(encoding="utf-8")))
+    flat_notes = {note for note, _ in PERCUSSION.kit.flat_pieces()}
+    kept = {name: int(key) for name, key in defines.items() if name not in instrument_sounds.NAKED_DRUMS_MOVED_KEYS}
+    assert not {name for name, key in kept.items() if key in flat_notes}
+    assert {note for note, piece in PERCUSSION.kit.pieces if piece.is_base} <= set(kept.values())
 
 
 def test_resolved_sound_is_reported_when_installed() -> None:

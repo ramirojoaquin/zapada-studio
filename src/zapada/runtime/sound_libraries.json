@@ -11052,9 +11052,10 @@
   },
   {
    "id": "drums",
-   "name": "Drums and percussion kit",
+   "name": "Drums and percussion",
    "libraries": [
-    "naked-drums"
+    "naked-drums",
+    "vcsl"
    ],
    "files": [
     {
@@ -23055,6 +23056,1158 @@
      "size": 1450,
      "urls": [
       "https://raw.githubusercontent.com/sfzinstruments/WilkinsonAudio.NakedDrums/407732a548606ac715ad8f3fbac63d9f4df77c0d/Wilkinson%20Audio/Naked%20Drums/User/Naked%20Drums%20GM.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells.sfz",
+     "sha256": "0bf398b9d3f767035d233736335d9f9da2dae9921a4ed6cbadb3d3613d1730a3",
+     "size": 804,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v1_rr1_Mid.wav",
+     "sha256": "a319d68b2e38304d063531b2a152194871623bbce0dc55a870c0ab45570cbbdf",
+     "size": 196284,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_High_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v2_rr1_Mid.wav",
+     "sha256": "f74a3100634a4372f2e2f81adf2f6a7839861ec4dcf13291001a3268e37806de",
+     "size": 200936,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_High_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v3_rr1_Mid.wav",
+     "sha256": "c7f0d2b70c6cee34beea62d7566227da2687ca5c87d72d1245f444fbe2c76b43",
+     "size": 197312,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_High_v3_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v1_rr1_Mid.wav",
+     "sha256": "7f113910f75c61825c56ee464b30cc582f915c795668e71058ede66cd842834c",
+     "size": 349748,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_Low_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Agogo Bells/Agogo_Low_v2_rr1_Mid.wav",
+     "sha256": "36fb0e28c0ba39336082902d299a5b2d20b9f5f0cb448cb64e4b13837b896eea",
+     "size": 431804,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_Low_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cabasa.sfz",
+     "sha256": "338d32a0b389da1408841295e50e550934d9611a01303ba1b7a2b8cff7f31f92",
+     "size": 1034,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cabasa.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav",
+     "sha256": "0290fec6f2e39d3757c6d69562ef50d47c4ec7da2e2947110e7738896b4f378d",
+     "size": 143312,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr2_Mid.wav",
+     "sha256": "3ad7d3e63b235755cef86be29b4c188d2935dd621e96b48658d0aa6adb78b4d1",
+     "size": 156688,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cabasa/Cabasa1_Hit_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon.sfz",
+     "sha256": "bdc522d0142a5ff1cc1f893f81e24b4b0061db84cbe515230bbf74ccb63f58af",
+     "size": 2704,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav",
+     "sha256": "18241c7c9f73dc9edfe6402371fefba5584ed5f9bc6fe827d3bba945841301d6",
+     "size": 222546,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_f_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr2.wav",
+     "sha256": "62ddc0aca63f93c6dd30d4dca7bb7debfc65ce6f576e5d5c201423bb81fb03d2",
+     "size": 242438,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_f_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_fff_rr1.wav",
+     "sha256": "d8e232031e14e0f15ac3d1d92ca5e7c18ebe9a1120c0055a661da6d89729cc31",
+     "size": 225658,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_fff_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_fff_rr2.wav",
+     "sha256": "9d1fbab75425b34800a78ba87cff2cf56e1d5cb54c8d79070c064d4a4adce087",
+     "size": 230786,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_fff_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_mp_rr1.wav",
+     "sha256": "4103c4a847a8cc8860b9449ef26619b56825e972f1bfa0427bdd3f5e36ca81aa",
+     "size": 238690,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_mp_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit1_mp_rr2.wav",
+     "sha256": "f28fcadf95557619fe9f8a1b8ad1af511fbccba67608960c7b2a78040f03f01e",
+     "size": 184350,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_mp_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr1.wav",
+     "sha256": "ad85e345189439370fb54676813affba0e46f5d9f502aa63e995a2ea7a831960",
+     "size": 210966,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_f_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr2.wav",
+     "sha256": "263ecb8dd1789dd67ad00e1383d04b052c3177af6d6e98fc32c34c896e55a868",
+     "size": 218502,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_f_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+     "sha256": "aa8836ba7ff3f79a4e6ce82b8a42e0c17321fd44300403a05a47012a5173bfc9",
+     "size": 304858,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_mp_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_mp_rr2.wav",
+     "sha256": "802697b43b68b32c37e717367871164c22508d0baa7310582abbd44ed168756c",
+     "size": 231330,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_mp_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr1.wav",
+     "sha256": "07d7567ca9d48b5017655fdccda35e85e833f6c70987ceb73f9ed80bd4a84d07",
+     "size": 231674,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_pp_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cajon/Cajon_hit2_pp_rr2.wav",
+     "sha256": "0b9dc27d44e880c0cadcaa969aec7970349bc17c90a067043c41122e982ca649",
+     "size": 223474,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_pp_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps.sfz",
+     "sha256": "d06bed8168a4960d5482a0a14eafa6814c1cb695908ed7859ebea6aeb031cc67",
+     "size": 1289,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr1.wav",
+     "sha256": "4c9f3fe4a34733b9be6ed9ce5e5aad48b19c1029ae9c6dd1b96294a847539e3f",
+     "size": 141974,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+     "sha256": "5ae64e838b76d0658cc541f07c3c7dcfd4b08815a915f32843a8279bf2c33b9a",
+     "size": 136950,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr3.wav",
+     "sha256": "e8c13dc41f31b479f8e3ec49e9dfc49c17d299cce36eedb657fe170f0e6fcb44",
+     "size": 132222,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr3.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr4.wav",
+     "sha256": "3415613351d0af8de674ebc3e8200784c2ffc691da60698cb81ba03704ad748a",
+     "size": 147686,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr4.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr5.wav",
+     "sha256": "7117311949d6640fb0d016bfe780fe3351924c49f48e876433893f4287f692ba",
+     "size": 126446,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr5.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claps/Clap_rr6.wav",
+     "sha256": "b48d77c53e31f251b4304cf68daec2a85260becd1a93b81010b93adb7cdcfb46",
+     "size": 89770,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claps/Clap_rr6.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claves.sfz",
+     "sha256": "fb4487a8bd71f9fea599b1696dc37fb874d2fccd66e3ba193bcada13da3abddd",
+     "size": 921,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claves.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claves/Claves1_Hit_v1_rr1_Mid.wav",
+     "sha256": "19379cc794b9e50d4dc55200238e27091bedab63b7370eb625490c7a96631b34",
+     "size": 199848,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav",
+     "sha256": "bcabe27330761309eb4b4f6207e6e3b4be59815df86449ac05bfb9b81f19efc9",
+     "size": 191812,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav",
+     "sha256": "12285f65ed125f4140d1e8a86b2d6a08bf3283b7bf30c10d68290b8e8230a927",
+     "size": 228764,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cowbells.sfz",
+     "sha256": "ec0033776608ddeeeaaa678e4782609c5f5b34104dc387285ebfe3185ca58702",
+     "size": 1916,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cowbells.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v2_rr1_Mid.wav",
+     "sha256": "6820d8f2abebe1d3e4dba262ad628d833ab04ade72dd2711b0cf4d2a58fa780d",
+     "size": 199568,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cowbells/Cowbell1_Hit_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav",
+     "sha256": "36e9243e18b299bde0ebbb108c65846ddb5d46b35a61655fa18a0327e3390e87",
+     "size": 204528,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v4_rr1_Mid.wav",
+     "sha256": "e32a7a646bddfbc63595de9f64e3e435999c932ebadf0fe98759e754096002a0",
+     "size": 195080,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Cowbells/Cowbell1_Hit_v4_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Gong 1.sfz",
+     "sha256": "fa917b3389bfd2bbcfaec7ecbc5882f5db9b56e33b954f849622b02c58568e52",
+     "size": 914,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Gong%201.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Gong 1/gong_2_f.wav",
+     "sha256": "0f7538cccc7673f953fc66db0e4449d4902f2ff2ef01dc4962c748b011813942",
+     "size": 4133438,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Gong%201/gong_2_f.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Gong 1/gong_2_mp.wav",
+     "sha256": "8539b652ff19860549b705535ef7535e8255a675abf2f5a2429fc9eea59fb96e",
+     "size": 3436622,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Gong%201/gong_2_mp.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Guiro.sfz",
+     "sha256": "cfa34ee498aec3da0085529c89a663cb7ca04bacd0479a9c842373ea9bbb882c",
+     "size": 724,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Guiro.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Guiro/Guiro_Hit_rr1_Mid.wav",
+     "sha256": "e7d4bf1c28521e3410d710688a576f2fe5f6c5339e754417ae3c1a46a386cf42",
+     "size": 226344,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Guiro/Guiro_Hit_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Guiro/Guiro_Hit_rr2_Mid.wav",
+     "sha256": "499ccec0034748c4c7995133be0c9960787ec8f604c8aa98cd4edd28515af7d8",
+     "size": 240040,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Guiro/Guiro_Hit_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Guiro/Guiro_Med_rr1_Mid.wav",
+     "sha256": "b32a7fd5b8a9971ebe85313df3e7be72134c2c1eaf243d21a28dc48b77deb44c",
+     "size": 331892,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Guiro/Guiro_Med_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Shaker, Small.sfz",
+     "sha256": "c28b6db49b2747dbe3f0a53d16a22383b213b26a25b0518ed3a333ad91ed33a8",
+     "size": 2442,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Shaker%2C%20Small.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerDouble_Down_rr1.wav",
+     "sha256": "0df7c271e1dba4de7304f7df81886390dd9ae698bfdd6df570026af4f2223574",
+     "size": 46844,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerDouble_Down_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerDouble_Down_rr2.wav",
+     "sha256": "1bf11b6a055ace8b6fbe2c158f7bea449c91e4d72f97b9464b4856184aaf186d",
+     "size": 46652,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Shaker%2C%20Small/Mid_ShakerDouble_Down_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Sleigh Bells.sfz",
+     "sha256": "36e8c48f96f06a2e6b8c5f8e08f916fe165779c7a31c1eb02af4f1d564c71a98",
+     "size": 835,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Sleigh%20Bells.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav",
+     "sha256": "cc424c298ac98a783ebf37ce6f2152a19b227ff89c5c20bc2462ddc8261fefc5",
+     "size": 441104,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Sleigh%20Bells/Sleighbells_Hit_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr2_Mid.wav",
+     "sha256": "e28bd0095861e6ff3ddf353bb06228eccabd7feae6eebc3a9b52acd36c146617",
+     "size": 434528,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Sleigh%20Bells/Sleighbells_Hit_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Tambourine 1.sfz",
+     "sha256": "88b4ffd83e6533850e6ced123515cc46fe928f8ffc7de1740608f240a4170ce0",
+     "size": 1152,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tambourine%201.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v1_rr1_Mid.wav",
+     "sha256": "6fd5af9ec2d94c3b66fa871aecbc2e2844eea155a668fd0f15f07d59ae67dd40",
+     "size": 338496,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Hit_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav",
+     "sha256": "885ebf1d70f8e888f576682e4e4112b92b69649162f392c83b3379c91a09cf41",
+     "size": 293256,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tambourine%201/Tamb1_Hit_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles.sfz",
+     "sha256": "5a4ae070403e6778505aa5ea73a109a8fd72caccde18f5fd8ca0b3a33cc2574c",
+     "size": 6131,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_HitFM_v1_rr1_Mid.wav",
+     "sha256": "729e96f5034a23c218960ae215a4127ff532adf601506814ca14344fa7c952fb",
+     "size": 201488,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_HitFM_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_HitFM_v1_rr2_Mid.wav",
+     "sha256": "ca7e0b8afd2154db23605df3ff4cd4547fb72d8be9e5326ab222f4e46caed92d",
+     "size": 198008,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_HitFM_v1_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v1_rr1_Mid.wav",
+     "sha256": "0397199e59671937bde1e5d29fc2e74946e6c56889cc196e5053f33644f17ff7",
+     "size": 770316,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_Hit_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v1_rr2_Mid.wav",
+     "sha256": "2a926f7a0619fad3f0deb2082f09a68379e9a331160225573a6dca0045a15bfc",
+     "size": 722212,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_Hit_v1_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v2_rr1_Mid.wav",
+     "sha256": "bec62db48c6a052bff1b54f88c11fc6cb6131b9633da2afb35636291754971af",
+     "size": 1059424,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_Hit_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v2_rr2_Mid.wav",
+     "sha256": "d4882b06475b34e4a7b248e1ca52169d74209a4226ae4ddac5a41aaaf455cbf2",
+     "size": 1000876,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Triangles/Triangle1_Hit_v2_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Vibraslap.sfz",
+     "sha256": "3e72504b1ecff7e29dc75701db8f7c764950cceb81602528cfce9346322839ea",
+     "size": 674,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Vibraslap.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr1.wav",
+     "sha256": "e7d6c27383fd7b4ea732f1dea53c0beef709ec26e714d838f2dd04bf2f390a67",
+     "size": 761098,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Vibraslap/Legacy/vibraslap_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr2.wav",
+     "sha256": "f4cfae6d1fc453177b892ecef235978bd997f3b8e85854b92f5c0dcfc5ae0d69",
+     "size": 928690,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Vibraslap/Legacy/vibraslap_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr3.wav",
+     "sha256": "a9fd8f10cc988cc3c367149b650809e2e443d7f6d63b5521e262b7ce03be7ff1",
+     "size": 758344,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Vibraslap/Legacy/vibraslap_rr3.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr4.wav",
+     "sha256": "b7af7027593afcfc7d6895611f08f22bca084e986ede25e09b7614b7f283e5f5",
+     "size": 623722,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Vibraslap/Legacy/vibraslap_rr4.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock.sfz",
+     "sha256": "711d637a3c1fd20ed5653b0a95f5529ed1c40d1997cf33d31d9501df5bd5b2f8",
+     "size": 1538,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click3_vl1.wav",
+     "sha256": "b38a06f037de70bb2cf98fd89f06af8d104d4123773d2e625691189a67495be5",
+     "size": 186874,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click3_vl1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click3_vl2.wav",
+     "sha256": "eb93ee3fa02d66588a48b34d8b686638dd4e90433c8c75f2397a3dbc35c61d10",
+     "size": 244570,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click3_vl2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr1.wav",
+     "sha256": "86b690a393ad62d65dc6832948adb0cc164fe22f544a8065809f000c65d615fc",
+     "size": 497338,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr2.wav",
+     "sha256": "661e25cc1233a9d3d85bde188762d23fbbd69ac6af68af5c8db8fdd36fe25608",
+     "size": 516568,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_f_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_ff.wav",
+     "sha256": "9a911c66212d50a09494821bf9af8ce6e007612e232b5905f838348cb1d63b75",
+     "size": 200608,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_ff.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_mp.wav",
+     "sha256": "00b76f9fe96c118f29dfc69866c12ec11f2e1264f6cb9c0b36912c2210b015fe",
+     "size": 134674,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_mp.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav",
+     "sha256": "2c21a5de6f3ddd51ce851325ba6caa4a187422c51299da7b2fdc4f51ae5e9ee1",
+     "size": 107200,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr1.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr2.wav",
+     "sha256": "94db112d562381852c6f7356a85090db25980ec6c9f1dbda0615bafac0fad7db",
+     "size": 107200,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr2.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr3.wav",
+     "sha256": "ecd77e89be7f5ba0b875825ee61902f54736014e3892248299af6b70fff5feb1",
+     "size": 82468,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Woodblock/wood_click_pp_rr3.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1.sfz",
+     "sha256": "b612aa0afef74ce35ba390042a581c583a78f9328fba90c19ab64fbdb9c4802f",
+     "size": 1372,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr1_Sum.wav",
+     "sha256": "56827fe9b55f282a0db851e242bc24660d339a0e358b182966aea047240c1136",
+     "size": 281616,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v2_rr2_Sum.wav",
+     "sha256": "f1f8979de26f8efe278fe778da7bdce2a39fbfb9f2cbf345e38ce8c66f171b59",
+     "size": 302396,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav",
+     "sha256": "a2d8829e8b2b59e8afb12fa396b01758827059339c2a84ad066d17b36c82d1ff",
+     "size": 367124,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v3_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr2_Sum.wav",
+     "sha256": "036c6c5fcfbcca845d92dbcdcef075ee6e0ae01636374a2f7dd1a696a7ba33f8",
+     "size": 354580,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v3_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav",
+     "sha256": "642aaf3375eaff1307973f7de3ccbf74d18e71fb3cf9412e021b08fc3bf1981c",
+     "size": 588092,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v5_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr2_Sum.wav",
+     "sha256": "a83943f8125ae39469ef5dab1d0be2fe3145c6842c0621b27be5d86aa44b325d",
+     "size": 614388,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v5_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav",
+     "sha256": "7024054e68261d2cca0ee58fdf9d6f23b54370792d04aa2c1ccf41acc090bd2b",
+     "size": 1105152,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v7_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr2_Sum.wav",
+     "sha256": "fa4374b9ffdc3b9a3c85331ce96c447cf13e46d956cce9cfd9ba02801f71276f",
+     "size": 993988,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bass%20Drum%201/BDrumNew_hit_v7_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos.sfz",
+     "sha256": "2727f3eef5f57e79745316590292b8618ef9335c616bdde072b5a4a8fffb2e29",
+     "size": 4674,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr1_Mid.wav",
+     "sha256": "7ebcd2149e8a75189446afba67c96b58f42757bf7aa355364f2e11cee705f33f",
+     "size": 146696,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v1_rr2_Mid.wav",
+     "sha256": "4905c0cee5db34c8edfc49aa51d93f4a7d2a823190eaa12d2500515639a42cf3",
+     "size": 199484,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v1_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav",
+     "sha256": "dd9b6239a151702966a995937f74ac022c9bb950c967277fbd16beaced0c9e1a",
+     "size": 209356,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v2_rr2_Mid.wav",
+     "sha256": "03d4653d70e2180643872da4ebb94845f4da81b8d8f9ba2c7df3a611bd9d65ac",
+     "size": 177716,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v2_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav",
+     "sha256": "e93ed5c0fbafc3f122ced7c56c3f08021d8616e96c81c42aa62c5f368111d001",
+     "size": 205208,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr2_Mid.wav",
+     "sha256": "e0c143a2d32aca5430ffe2254c699b772ecfeaf6eef9d4c414365b538f693916",
+     "size": 186744,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v3_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr1_Mid.wav",
+     "sha256": "746f5c4d37cf956c083f0c98b74dd7b6f7daeda6405d7b1534bbc56f1b741e4a",
+     "size": 186436,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v1_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v1_rr2_Mid.wav",
+     "sha256": "30c83a15eb158a8114ada571c196027691cf205d9fd55423d4405a65b94dc231",
+     "size": 172984,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v1_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav",
+     "sha256": "0ee22ac30a27a1e91fbba58e0c4b36b28ea6c508dad5f11b10bdb9db07f2b443",
+     "size": 168720,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v2_rr2_Mid.wav",
+     "sha256": "0933627d939145e57ff95e93ce3618b0c35f8de6ed6f0f4bfad42f8dd66f8fa5",
+     "size": 209296,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v2_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav",
+     "sha256": "07986a1bc54b31dafd9c7dc250e42a613977b320b33b2e4652d21332064de4eb",
+     "size": 209224,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v3_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr2_Mid.wav",
+     "sha256": "da93f8eba020d57ec57c27505f4132c346900aee6a5f76e9754d01c93658a226",
+     "size": 205936,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Bongos/BongoL_Hit1_v3_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga.sfz",
+     "sha256": "57b2084d40e10964bbe2eee886f9dda56da57bb0f7ee477671d34fd452f8f3cc",
+     "size": 5220,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitFM_v1_rr1_Sum.wav",
+     "sha256": "5b18eeab0a84fededac9f5749b4d6502ad1725df37538d1b572f2068c6ec5f53",
+     "size": 119016,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v1_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitFM_v1_rr2_Sum.wav",
+     "sha256": "813e9e4dad92d6908c663fed63a321af2d5efd01cf953696afb4b6871c43c65c",
+     "size": 146608,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v1_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitFM_v2_rr1_Sum.wav",
+     "sha256": "1a24a11a7dae6fdc05405a706768a5b6d96ad534c95bee5d451aa49eedd84855",
+     "size": 159004,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitFM_v2_rr2_Sum.wav",
+     "sha256": "f1d21c33c0cf8a5f22c18376c4bae481345b12177a243fc5571591ef7d29b51b",
+     "size": 143076,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav",
+     "sha256": "74bb1f4feb3ae739e229f47f54b66def0cd12adc0033e998091e6456a15eadd0",
+     "size": 185024,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav",
+     "sha256": "08c13ec3aecfeca05762d696e67ec592f018898ed3969270c31fda6d249391f6",
+     "size": 116928,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav",
+     "sha256": "13d322c0e7a830cdbcbdc5a6e05566dfe3f5a073b7b82a3262d3f6fc10f96764",
+     "size": 140012,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v2_rr2_Sum.wav",
+     "sha256": "4f52f6619fd12d1d0e1e942e67cdf77fcad06fef6de44eba8bab6df99ade4acd",
+     "size": 131952,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v3_rr1_Sum.wav",
+     "sha256": "664365ac735d819c69cabbbae8a78d225fa73059e698ad8ca292c46cc03c6961",
+     "size": 231124,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v3_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Conga_HitN_v3_rr2_Sum.wav",
+     "sha256": "d968cd98a8cf8238f244515a302b77adec88dae365bc9de9146ae8938225d142",
+     "size": 178648,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v3_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v1_rr1_Sum.wav",
+     "sha256": "f02d803de1a48ecc3714bcd8b929683b2608f5756a451c9ae2f83a0f86c9b6a9",
+     "size": 124652,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v1_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v1_rr2_Sum.wav",
+     "sha256": "324e0f92de8766d584a56355d2b679718927e195a059199883fec8756bc81e9a",
+     "size": 123428,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v1_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav",
+     "sha256": "c61f662c8af0dc95fcfca81d8a319b71bafd6e4c59a168dceec799fbb7963a47",
+     "size": 149288,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v2_rr2_Sum.wav",
+     "sha256": "9092f501109e11c07a62503d1e69c53efb6fb9060376d491c57cf3c037199519",
+     "size": 126616,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v3_rr1_Sum.wav",
+     "sha256": "ac94b311b5e0f5cfbb27bda691cde3ef5bb8afb1b7c7bf5b7c736e6a1714f411",
+     "size": 129160,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v3_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v3_rr2_Sum.wav",
+     "sha256": "30d5a78e91a6b18eb4ebd317db3006673abc82e6f9f86d813dee0f7d48a61af2",
+     "size": 120668,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v3_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v4_rr1_Sum.wav",
+     "sha256": "5504101dba1a22e133efb77147084e96565a7ff64535f94f2f3d8934f2b2895b",
+     "size": 161200,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v4_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Conga/Tumba_HitN_v4_rr2_Sum.wav",
+     "sha256": "0f47c8791caf3a056c046ea58fee8c6845dbb0e5a7af26a466f1558072325b55",
+     "size": 200148,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Conga/Tumba_HitN_v4_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Frame Drum.sfz",
+     "sha256": "13173bcc33785f17a11d743286376d701aed1beaa2b0cd8a2f5fd629de0b6e0f",
+     "size": 2844,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Frame%20Drum.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+     "sha256": "ebef530c488aa67df18dc2449eaa0311fa4ebec170a1182e35737fc84a70e7b6",
+     "size": 659856,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav",
+     "sha256": "24155a8b4cbfb69f6d7b1bfef9b331b09c0695a033e8e8e1b518eb18fbdead55",
+     "size": 607780,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+     "sha256": "e0fa5a60d459df12fa2e79080fc2db514e58a70a47d3300c5363d6ad113dfd0c",
+     "size": 637712,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v3_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr2_Sum.wav",
+     "sha256": "908e4e5bb6bc83dc1ae8dac86a869974eb6398578d131e278eb3d025cf736ca2",
+     "size": 575896,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v3_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1.sfz",
+     "sha256": "e731950940683b944bbae86307b3c1ad6693724818b8ea862ff83c032dc4316f",
+     "size": 5097,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr1_Mid.wav",
+     "sha256": "445dfee4836b775d990f0aca47519b1c0bae8427a9eb9776866dc232fdb37aa2",
+     "size": 155408,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v2_rr2_Mid.wav",
+     "sha256": "32254a0e10111bda114e1c1e6e0f68d8703b2366a18b491ab1f97f15955f404d",
+     "size": 127576,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v2_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr1_Mid.wav",
+     "sha256": "6814a1ed6aa68319356e174d1c46f0c67e20560e55c28d94a8361344608c6515",
+     "size": 166260,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v4_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr2_Mid.wav",
+     "sha256": "4918cea2a1d7b2bcff9d38ef76c8c76a2a993f86916da5589a5c6b6f5c9ffbe5",
+     "size": 165192,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v4_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v5_rr1_Mid.wav",
+     "sha256": "422855e723dea59d316bd71346397833340a20c538c648c1b4369e9a3617b61b",
+     "size": 168240,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v5_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v5_rr2_Mid.wav",
+     "sha256": "988da5852703d415f7f89d5aff99e169333df35db767b3aa4f4894939a48b1a1",
+     "size": 148416,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v5_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v6_rr1_Mid.wav",
+     "sha256": "1231d6e59ea7a16c58defe6d001c0dd346e2d56a4a94000111399bb5e6652714",
+     "size": 196508,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v6_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v6_rr2_Mid.wav",
+     "sha256": "22974ad3e03d6f67c5524985c0fe468b04ddada97b6cd996f76242d1d1391f9d",
+     "size": 212804,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%201/Snare2_HitNS_v6_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2.sfz",
+     "sha256": "b9d89899863471558a8e702ebbc177b9375765835b54e3c935aa3340c591031f",
+     "size": 4248,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v2_rr1_Mid.wav",
+     "sha256": "bd594998a7c178f5dab11c8c0ae49086be270ee5425f828f59ba64d4bdfa11c0",
+     "size": 140736,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v2_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v2_rr2_Mid.wav",
+     "sha256": "04a423e8cce6863c282bcc8645f72517478386ac12c2cfac31a46f4e8918f235",
+     "size": 131436,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v2_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v4_rr1_Mid.wav",
+     "sha256": "f32c6d7257b6bec1540a529e9cb4f2f13662d0b0619e6e2b611e9212611edf6d",
+     "size": 180284,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v4_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v4_rr2_Mid.wav",
+     "sha256": "6742f14694af40e5901b3a47e4fe03fa804fbb810b07944135047ccf00ccfacd",
+     "size": 151656,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v4_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v5_rr1_Mid.wav",
+     "sha256": "b6a3430dd0686fa088f3922a2cd35147a17f794f080776fa6222d7f1b637b536",
+     "size": 206624,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v5_rr1_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitNS_v5_rr2_Mid.wav",
+     "sha256": "c25d642cfcaaf8c55f37ddf1fb74dfff82e3a305ded9cef40ea99dfb4afc773e",
+     "size": 193144,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Snare%20Drum%2C%20Modern%202/Snare3M_HitNS_v5_rr2_Mid.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1 - Hit.sfz",
+     "sha256": "3db28a9c43fee25c4f6927112f631feb30c26cc017b951fe3d5a6e06af4b8f6d",
+     "size": 5150,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201%20-%20Hit.sfz"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v2_rr1_Sum.wav",
+     "sha256": "1bb344850cf9d3e3aea46743adeb6a7a2ab5dd7c5e34d3ac068c761cfcdb67e2",
+     "size": 616268,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v2_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v2_rr2_Sum.wav",
+     "sha256": "c345c49ffaea9130ccdd4f161f0031f33a352a24a077b778bbcafd8d575a9a19",
+     "size": 1537448,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v2_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr1_Sum.wav",
+     "sha256": "46cd2ba3798f9e3a6be515b13dbc37d2ef65c82afb0d0e9e34121e4524bfcd3a",
+     "size": 1608252,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr2_Sum.wav",
+     "sha256": "8eb961265ed1e07249dd2fc164f20b82f3e544c3e19ab3c9efef43a51e1c9575",
+     "size": 1474164,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v3_rr2_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v4_rr1_Sum.wav",
+     "sha256": "59a58eb828dc109e3cc7b7744a0f84e47182cadf2cf548a0c0b94ae5581cdc60",
+     "size": 1813928,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v4_rr1_Sum.wav"
+     ]
+    },
+    {
+     "name": "orchestra/vcsl/Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v4_rr2_Sum.wav",
+     "sha256": "cd85951fa4e74ce9128bc10c58365538b041d71dd28de21ac21048ab7a8f37dd",
+     "size": 1844480,
+     "urls": [
+      "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Membranophones/Struck%20Membranophones/Timpani%201/Hit/Timpani3_Hit_v4_rr2_Sum.wav"
      ]
     }
    ]

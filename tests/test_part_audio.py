@@ -35,6 +35,7 @@ from zapada.audio.mix_state import (
     part_pans,
     save_mix_state,
 )
+from zapada.audio.percussion_kits import KitPiece, percussion_kit
 from zapada.audio.soundfont import PEAK_TARGET, find_sfizz_render, find_soundfont_file
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.model import FAMILIES
@@ -285,8 +286,9 @@ def test_a_sampled_sound_fits_each_note_to_its_library():
     assert instrument_sounds.sampled_note(sound, 75) == 63
     narrow = instrument_sounds.InstrumentSound(0, sampled="x.sfz", sampled_range=(38, 48))
     assert instrument_sounds.sampled_note(narrow, 60) == 48
-    drums = instrument_sounds.InstrumentSound(0, is_percussion=True, sampled="x.sfz", note_map=((50, 48),))
-    assert (instrument_sounds.sampled_note(drums, 50), instrument_sounds.sampled_note(drums, 36)) == (48, 36)
+    kit = percussion_kit({36: KitPiece("", 36), 48: KitPiece("", 48), 88: KitPiece("c.sfz", 60)}, {50: 48})
+    drums = instrument_sounds.InstrumentSound(0, is_percussion=True, sampled="x.sfz", kit=kit)
+    assert [instrument_sounds.sampled_note(drums, pitch) for pitch in (50, 36, 88, 112)] == [48, 36, 88, 36]
 
 
 def test_the_sampled_midi_has_the_adjusted_notes_and_controllers_and_the_fallback_does_not(tmp_path):

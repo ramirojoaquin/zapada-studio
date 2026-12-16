@@ -4,7 +4,8 @@ It reads a local copy of the libraries (the sounds folder, `ZAPADA_SOUNDS_DIR` o
 `INSTRUMENT_SOUNDS` maps (its `#include`s, `#define`s and `sample=` lines) and writes, per pack, each file with its
 sha256, its size and its URL at the pinned commit of the library's repository. Every library the app maps is listed;
 the `$sample_dir` variable of the Karoryfer libraries is resolved with the `samples_dir` of the instrument that maps
-them, and each library's license file travels with its pack.
+them, and each library's license file travels with its pack. A percussion kit (zapada.audio.percussion_kits) brings
+its base SFZ whole and, of each other piece, its SFZ and the samples of its key; every kit goes to the drums pack.
 
     python scripts/build_sound_manifest.py [sounds-folder]
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from zapada.audio.instrument_sounds import INSTRUMENT_SOUNDS
+from zapada.audio.percussion_kits import kit_files
 from zapada.instruments.catalog import load_catalog
 from zapada.runtime import locations
 
@@ -60,7 +62,7 @@ PACKS = (
     {"id": "strings", "name": "Orchestral strings", "families": ("bowed",)},
     {"id": "keys-and-mallets", "name": "Harpsichord, harp, mallets and timpani",
      "families": ("keyboard", "percussion")},
-    {"id": "drums", "name": "Drums and percussion kit", "libraries": ("naked-drums",)},
+    {"id": "drums", "name": "Drums and percussion", "libraries": ("naked-drums",), "percussion_kits": True},
     {"id": "guitar", "name": "Guitar", "libraries": ("shinyguitar",)},
     {"id": "bass", "name": "Electric bass", "libraries": ("black-and-blue-basses",)},
     {"id": "double-bass", "name": "Double bass", "libraries": ("dsmolken-double-bass",)},
@@ -122,19 +124,24 @@ def build(sounds: Path) -> dict:
     library_of = {library["folder"]: library for library in LIBRARIES}
     pack_of = {family: pack for pack in PACKS for family in pack.get("families", ())}
     pack_of_library = {name: pack for pack in PACKS for name in pack.get("libraries", ())}
+    kits_pack = next(pack for pack in PACKS if pack.get("percussion_kits"))
     files_by_pack: dict[str, dict[str, Path]] = defaultdict(dict)
     for instrument_id, sound in INSTRUMENT_SOUNDS.items():
         folder = next((folder for folder in library_of if sound.sampled and sound.sampled.startswith(folder)), None)
         if folder is None:
             continue
         library = library_of[folder]
-        pack = pack_of_library.get(library["id"]) or pack_of.get(families.get(instrument_id, ""))
+        pack = (kits_pack if sound.kit is not None else
+                pack_of_library.get(library["id"]) or pack_of.get(families.get(instrument_id, "")))
         if pack is None:
             continue
         sfz = sounds / sound.sampled
         root = sfz.parent
         variables = {"$sample_dir": str(sounds / sound.samples_dir)} if sound.samples_dir else None
-        references = read_references(sfz, root, variables)
+        has_root = sound.kit is None or sound.kit.has_base
+        references = read_references(sfz, root, variables) if has_root else set()
+        if sound.kit is not None:
+            references |= kit_files(sound.kit, sounds)
         if library.get("license_file"):
             references.add(sounds / folder / library["license_file"])
         for path in references:
