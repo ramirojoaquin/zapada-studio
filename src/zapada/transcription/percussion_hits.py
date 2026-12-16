@@ -21,7 +21,7 @@ Measured on clips of held-out sound sources and on real recordings (docs/app.md,
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import librosa
 import numpy as np
@@ -204,10 +204,12 @@ def drum_numbers(samples: np.ndarray, starts: np.ndarray, count: int) -> np.ndar
 
 @dataclass(frozen=True)
 class PercussionLanes:
-    """The result: the hits (sorted) and, per lane id, how many hits it has."""
+    """The result: the hits (sorted), per lane id how many hits it has and, per lane of a family (`[[family]]`), how
+    many of its hits each instrument of the family is the most likely one of (the instrument's lane id)."""
 
     hits: list[PercussionHit]
     lanes: dict[str, int]
+    family_instruments: dict[str, dict[str, int]] = field(default_factory=dict)
 
 
 def ignore_count(done: int, total: int) -> None:
@@ -232,10 +234,13 @@ def transcribe_percussion(samples: np.ndarray, sample_rate: int, classifier: Sou
     probabilities = judgement.probabilities
     named_probabilities = np.concatenate(
         [probabilities, np.minimum(probabilities @ family_members(classifier.classes), 1.0)], axis=1)
+    family_instruments: dict[str, dict[str, int]] = {}
     for index in np.flatnonzero(named.any(axis=0)):
         rows = np.flatnonzero(named[:, index])
         if index >= len(classifier.classes):
-            notes = [families[index - len(classifier.classes)].gm_note] * len(rows)
+            family = families[index - len(classifier.classes)]
+            notes = [family.gm_note] * len(rows)
+            family_instruments[family.id] = instrument_votes(classifier.classes, probabilities[rows], family)
         else:
             class_name = classifier.classes[index]
             drums = drum_numbers(samples, times[rows], percussion_sounds.drum_count(class_name))
@@ -252,7 +257,22 @@ def transcribe_percussion(samples: np.ndarray, sample_rate: int, classifier: Sou
     for hit in merged:
         lane = percussion_sounds.lane_of_note(hit.note)
         lanes[lane.id] = lanes.get(lane.id, 0) + 1
-    return PercussionLanes(merged, lanes)
+    return PercussionLanes(merged, lanes, family_instruments)
+
+
+def instrument_votes(classes: tuple[str, ...], probabilities: np.ndarray,
+                     family: percussion_sounds.PercussionFamily) -> dict[str, int]:
+    """For the onsets of a family's lane (their class probabilities), how many each instrument of the family is the
+    most likely one of: an onset votes for the lane of its most likely class among the family's."""
+    members = [classes.index(name) for name in family.classes if name in classes]
+    if not members or not len(probabilities):
+        return {}
+    winners = np.asarray(members)[np.argmax(probabilities[:, members], axis=1)]
+    votes: dict[str, int] = {}
+    for index in winners:
+        lane = percussion_sounds.sound_for(classes[int(index)]).lane
+        votes[lane] = votes.get(lane, 0) + 1
+    return votes
 
 
 def name_onsets(classifier: SoundClassifier, judgement: SoundJudgement,

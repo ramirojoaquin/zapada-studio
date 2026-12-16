@@ -163,3 +163,36 @@ def test_progress_is_reported_per_track():
     drum_hits.detect_kit_hits({"kick": (silence(), RATE), "snare": (silence(), RATE)},
                               lambda done, total: calls.append((done, total)))
     assert calls == [(1, 2), (2, 2)]
+
+
+def test_the_attack_starts_where_the_hit_rises_not_where_its_flux_peaks():
+    """The flux peak of a hit lags its start; `attack_starts` brings each hit back to its rise, over a quiet bed."""
+    signal = 1e-5 * noise_hit(decay=10.0, seconds=SECONDS, seed=3)
+    starts = [0.5, 1.13, 1.76, 2.41, 3.05]
+    for start in starts:
+        add_hit(signal, start, tone_hit(180, decay=0.05, seconds=0.6))
+    peaks = drum_hits.detect_onsets(signal, RATE)
+    assert len(peaks) == len(starts)
+    assert np.mean(peaks - starts) > 0.004
+    attacks = drum_hits.attack_starts(signal, RATE, peaks)
+    assert np.all(np.abs(attacks - starts) <= 0.002)
+
+
+def test_the_attack_of_a_hit_is_never_before_the_previous_one_and_no_hit_gives_none():
+    signal = silence()
+    add_hit(signal, 1.0, tone_hit(300, decay=0.2))
+    add_hit(signal, 1.04, tone_hit(300, decay=0.2), gain=3.0)
+    attacks = drum_hits.attack_starts(signal, RATE, np.array([1.012, 1.052]))
+    assert attacks[0] == pytest.approx(1.0, abs=0.002) and attacks[1] == pytest.approx(1.04, abs=0.002)
+    assert drum_hits.attack_starts(signal, RATE, np.zeros(0)).size == 0
+
+
+def test_a_hit_rises_over_what_sounded_before_it_and_a_waver_in_a_held_sound_does_not():
+    """A hit over silence rises by its level; a 2 dB swell in a held noise barely rises."""
+    signal = silence()
+    add_hit(signal, 0.5, tone_hit(300), gain=0.5)
+    held = 0.1 * noise_hit(decay=100.0, seconds=SECONDS, seed=4)
+    held[int(2.5 * RATE):int(2.6 * RATE)] *= 10 ** (2 / 20)
+    signal[int(1.5 * RATE):] += held[:len(signal) - int(1.5 * RATE)]
+    rises = drum_hits.attack_rises(signal, RATE, np.array([0.5, 2.5]))
+    assert rises[0] > 60 and rises[1] < 4

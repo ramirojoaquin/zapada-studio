@@ -128,8 +128,9 @@ from zapada.works.work import WorkPaths, load_work, relative_work_path
 # percussion beside the kit).
 DRUM_ENGINE_VERSION = "2"
 # Version of the percussion rule of zapada.transcription.percussion_hits and its classifier (2: the tracks of
-# percussion split by DrumSep, each on its own, and the floor of the onsets).
-PERCUSSION_ENGINE_VERSION = "2"
+# percussion split by DrumSep, each on its own, and the floor of the onsets; 3: in those tracks, each hit on its
+# attack, the hits without a rise of their own dropped and the open and muted congas told apart).
+PERCUSSION_ENGINE_VERSION = "3"
 MAX_VELOCITY = 127
 PITCH_ENGINE_DIR = engines.ENGINES["pitch"].directory
 TRANSKUN_ENGINE_DIR = engines.ENGINES["transkun"].directory
@@ -394,7 +395,7 @@ def transcribe_percussion_tracks(paths: WorkPaths, stem_files: dict[str, Path],
     has."""
     lanes = held_lanes(read_percussion_tracks(paths.percussion_tracks_file))
     tracks = [track for track in stem_files if track != DRUM_TRACK]
-    classifier = load_classifier() if any(len(lanes[track]) > 1 for track in tracks) else None
+    classifier = load_classifier()
     with reporter.step("read-audio"):
         loaded = {}
         for track in tracks:

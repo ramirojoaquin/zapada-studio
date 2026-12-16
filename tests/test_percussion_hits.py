@@ -185,6 +185,17 @@ def test_a_group_unsure_of_its_instrument_but_sure_of_its_family_is_named_by_the
     assert unnamed == []
 
 
+def test_each_onset_of_a_family_lane_votes_for_the_instrument_it_most_likely_is():
+    classes = ("conga-open", "conga-muted", "bongo", "cajon", "snare")
+    family = next(family for family in percussion_sounds.load_families() if family.id == "hand-drums")
+    probabilities = np.array([[0.4, 0.1, 0.2, 0.0, 0.9],   # the snare is no member of the family: a conga
+                              [0.1, 0.3, 0.2, 0.1, 0.0],   # a muted conga is a conga as well
+                              [0.1, 0.1, 0.3, 0.2, 0.0],
+                              [0.0, 0.0, 0.1, 0.4, 0.0]], np.float32)
+    assert percussion_hits.instrument_votes(classes, probabilities, family) == {"congas": 2, "bongos": 1, "cajon": 1}
+    assert percussion_hits.instrument_votes(classes, np.zeros((0, 5), np.float32), family) == {}
+
+
 def test_a_lane_of_a_class_joins_its_family_lane_only_when_they_sound_alike():
     classes = ("shaker", "cabasa", "tambourine", "snare")
     members = percussion_hits.family_members(classes)

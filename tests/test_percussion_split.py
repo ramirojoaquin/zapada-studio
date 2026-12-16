@@ -17,6 +17,7 @@ from curated_work import stem_curation_part, write_stem_curation
 from fixtures.fake_percussion_classifier import SpectrumClassifier
 from work_factory import create_work
 
+from zapada.audio.sound_network import SoundJudgement
 from zapada.audio.track_tree import AudioKind, GroupKind, build_track_tree, find_node, read_leaf_notes, read_work_tracks
 from zapada.errors import CodedError
 from zapada.formats import CURATION_VERSION, OUTDATED_FORMAT, PERCUSSION_TRACKS_VERSION
@@ -40,12 +41,17 @@ from zapada.transcription import (
     track_transcription,
 )
 from zapada.transcription.percussion_outputs import (
+    INSTRUMENT_SHARE,
     NAME_FLOOR,
     NEAR_EMPTY_BELOW_DB,
+    STROKE_MARGIN,
     assign_lanes,
+    heard_classes,
+    heard_lanes,
     kept_outputs,
     lane_hits,
     lane_shares,
+    name_instruments,
 )
 from zapada.transcription.track_notes import ORIGIN_PERCUSSION_TRACKS, read_tracks_manifest
 from zapada.transcription.track_transcription import transcribe_track
@@ -107,6 +113,65 @@ def test_the_real_latin_work_names_its_snare_after_2_lanes_and_its_cymbals_after
     names = [child.name.english for child in find_node(tree, "drums").children]
     assert names == ["Shakers or tambourine", "Cowbell or agogo and Snare", "Hand drums",
                      "Unidentified percussion 1", "Unidentified percussion 2"]
+
+
+def test_a_family_lane_takes_the_name_of_the_instrument_most_of_its_hits_are_unless_another_track_has_it():
+    lanes = {"toms": ("hand-drums",), "snare": ("cowbell-agogo", "snare"), "hi_hat": ("shakers",), "ride": ()}
+    share = int(INSTRUMENT_SHARE * 100)
+    instruments = {"toms": {"hand-drums": {"congas": share, "bongos": 100 - share}},
+                   "snare": {"cowbell-agogo": {"cowbell": 99, "agogo": 1}},
+                   "hi_hat": {"shakers": {"shaker": share - 1, "tambourine": 30, "cabasa": 100 - share + 1 - 30}}}
+    assert name_instruments(lanes, instruments) == {"toms": ("congas",), "snare": ("cowbell", "snare"),
+                                                    "hi_hat": ("shakers",), "ride": ()}
+    taken = {"toms": ("hand-drums",), "kick": ("congas",)}
+    assert name_instruments(taken, {"toms": {"hand-drums": {"congas": 80}}}) == taken
+
+
+def test_a_hit_heard_as_a_family_goes_to_the_lane_of_its_instrument_and_the_other_way_round():
+    """A track named "Snare and Claves" whose claves the classifier heard only as "Claves or wood block", and one named
+    after the family whose hits were heard as claves."""
+    claves_family = next(family for family in percussion_sounds.load_families() if family.id == "claves-wood-block")
+    claves = percussion_sounds.sound_for("claves").gm_note
+    snare = percussion_sounds.lane_notes("snare")[0]
+    heard = [percussion_hits.PercussionHit(start, note, 100)
+             for start, note in ((0.5, snare), (1.0, claves_family.gm_note), (1.5, claves))]
+    onsets = np.array([0.51, 1.01, 1.49, 2.0])
+    assert heard_lanes(onsets, ("snare", "claves"), heard) == ["snare", "claves", "claves", "snare"]
+    assert heard_lanes(onsets, ("snare", "claves-wood-block"), heard) == ["snare", "claves-wood-block",
+                                                                         "claves-wood-block", "snare"]
+
+
+def test_the_strokes_of_a_conga_lane_are_the_class_heard_in_the_whole_drums_and_the_open_ones_go_by_drum():
+    """An open stroke on the high and on the low conga and a muted one, as the classifier hears each in the whole
+    drums: the open ones take the note of their drum by pitch, the muted one its own."""
+    classifier = SpectrumClassifier()
+    columns = {name: classifier.classes.index(name) for name in ("conga-open", "conga-muted", "shaker")}
+    strokes = [("open", "high"), ("muted", "high"), ("open", "low"), ("muted", "low")] * 3
+    probabilities = np.zeros((len(strokes), len(classifier.classes)), np.float32)
+    for row, (stroke, _drum) in enumerate(strokes):
+        probabilities[row, columns["conga-open"]] = 0.8 if stroke == "open" else 0.3
+        probabilities[row, columns["conga-muted"]] = 0.2 if stroke == "open" else 0.4
+    probabilities[:, columns["shaker"]] = 0.95
+    judgement = SoundJudgement(probabilities, np.ones(len(strokes), np.float32),
+                               np.zeros((len(strokes), 4), np.float32))
+    classes = heard_classes(judgement, classifier, "congas")
+    assert classes == [f"conga-{stroke}" for stroke, _drum in strokes]
+    assert heard_classes(judgement, classifier, "shaker") is None
+    close = probabilities[:1].copy()
+    close[0, columns["conga-open"]] = close[0, columns["conga-muted"]] + STROKE_MARGIN / 2
+    assert heard_classes(SoundJudgement(close, np.ones(1, np.float32), np.zeros((1, 4), np.float32)), classifier,
+                         "congas") == ["conga-muted"]
+
+    starts = [0.5 + 0.4 * index for index in range(len(strokes))]
+    sounds = {"high": decaying(330, 0.3), "low": decaying(180, 0.3)}
+    signal = place({index: (sounds[name], [start for start, (_stroke, drum) in zip(starts, strokes, strict=True)
+                                           if drum == name]) for index, name in enumerate(sounds)}, 6.0)
+    hits = lane_hits(signal, RATE, "congas", np.array(starts), np.full(len(starts), -12.0), classes)
+    notes = {("muted", "high"): percussion_sounds.sound_for("conga-muted").gm_note,
+             ("muted", "low"): percussion_sounds.sound_for("conga-muted").gm_note,
+             ("open", "high"): percussion_sounds.sound_for("conga-open", 1).gm_note,
+             ("open", "low"): percussion_sounds.sound_for("conga-open", 2).gm_note}
+    assert [hit.gm_note for hit in hits] == [notes[stroke] for stroke in strokes]
 
 
 def test_a_single_unidentified_track_carries_no_number_and_its_notes_go_to_an_unnamed_lane():
@@ -287,6 +352,55 @@ def test_the_drums_of_one_kept_track_take_its_name(latin_work):
     drums_node = find_node(read_work_tracks(paths.root).tree, "drums")
     assert drums_node.children == () and drums_node.lanes == ("congas",)
     assert drums_node.name.english == "Congas"
+
+
+@pytest.mark.parametrize("tempo", [90, 120, 180])
+def test_a_latin_set_at_any_tempo_with_noise_and_echo_keeps_its_hits_on_their_attacks(tempo):
+    """A regression floor on synthetic Latin tracks as DrumSep gives them: a tumbao with ghost notes on the congas, a
+    shaker in sixteenths, a son clave and a cowbell, each track with the others' echo 28 dB down and noise 58 dB down
+    over a quiet bed. Every track keeps F >= 0.9 at 30 ms, and the hits of the sharp sounds start within 5 ms of their
+    attacks on average (the flux peaks lag them by about 12 ms; the shaker swells for 10 ms before its attack)."""
+    beat = 60.0 / tempo
+    bars = int((SECONDS - 1.5) / (4 * beat))
+    def times(steps):
+        return [0.5 + (bar * 16 + step) * beat / 4 for bar in range(bars) for step in steps]
+    truth = {"conga": times([0, 3, 6, 8, 10, 11, 14]), "shaker": times(range(16)),
+             "claves": times([0, 3, 6, 10, 12]), "cowbell": times([0, 4, 8, 12])}
+    gains = {"conga": [1.0, 0.5, 0.9, 0.4, 1.0, 0.6, 0.9] * bars, "shaker": [0.3, 0.15, 0.2, 0.15] * 4 * bars,
+             "claves": [0.35] * len(truth["claves"]), "cowbell": [0.5, 0.4, 0.45, 0.4] * bars}
+    rng = np.random.default_rng(tempo)
+    sources = {}
+    for name, starts in truth.items():
+        signal = np.zeros(int(SECONDS * RATE), np.float32)
+        for start, gain in zip(starts, gains[name], strict=True):
+            sound = one_shot(name)
+            first = int(start * RATE)
+            signal[first:first + len(sound)] += gain * sound[:len(signal) - first]
+        sources[name] = signal
+    echo, noise = 10 ** (-28 / 20), 10 ** (-58 / 20)
+    def track(*names):
+        own = sum(sources[name] for name in names)
+        others = sum(sources[name] for name in sources if name not in names)
+        return (own + echo * others + noise * rng.standard_normal(len(own))).astype(np.float32)
+    outputs = {"toms": (track("conga"), RATE), "hi_hat": (track("shaker"), RATE),
+               "snare": (track("claves", "cowbell"), RATE)}
+    lanes = {"toms": ("congas",), "hi_hat": ("shaker",), "snare": ("claves", "cowbell")}
+    drums = sum(sources.values())
+    notes, _counts = percussion_outputs.transcribe_outputs(outputs, lanes, (drums, RATE),
+                                                          SpectrumClassifier(names_by_band))
+    found = {lane: [note["start"] for note in notes if percussion_sounds.lane_of_note(note["pitch"]).id == lane]
+             for lane in ("congas", "shaker", "claves", "cowbell")}
+    # A clave and a cowbell hit at once are one onset of the snare track, in one of the 2 lanes: the track is scored
+    # as a whole, and each lane by its precision.
+    for hits, true in ((found["congas"], truth["conga"]), (found["shaker"], truth["shaker"]),
+                       (found["claves"] + found["cowbell"], sorted(set(truth["claves"]) | set(truth["cowbell"])))):
+        hit_precision, hit_recall = precision(hits, true), recall(hits, true)
+        assert 2 * hit_precision * hit_recall / (hit_precision + hit_recall) >= 0.9
+    assert precision(found["claves"], truth["claves"]) >= 0.9 and precision(found["cowbell"], truth["cowbell"]) >= 0.9
+    for lane, name in (("congas", "conga"), ("claves", "claves"), ("cowbell", "cowbell")):
+        errors = [start - min(truth[name], key=lambda true: abs(true - start)) for start in found[lane]]
+        matched = [error for error in errors if abs(error) <= TOLERANCE]
+        assert abs(float(np.mean(matched))) <= 0.005, lane
 
 
 def has_classifier_weights() -> bool:

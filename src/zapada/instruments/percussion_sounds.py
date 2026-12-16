@@ -168,6 +168,12 @@ def lane_notes(lane_id: str) -> tuple[int, ...]:
     return tuple(sound_for(widest, drum).gm_note for drum in range(1, drum_count(widest) + 1))
 
 
+def lane_classes(lane_id: str) -> tuple[str, ...]:
+    """The classes of a lane's sounds, in the order of the table (the congas: muted and open); none for the lane of a
+    family or an unnamed one."""
+    return tuple(dict.fromkeys(sound.class_name for sound in load_sounds() if sound.lane == lane_id))
+
+
 def sound_of_note(note: int) -> PercussionSound | None:
     """The sound of a note (the first of the table with that note); None for an unnamed lane or a foreign note."""
     return next((sound for sound in load_sounds() if sound.gm_note == note), None)

@@ -109,6 +109,15 @@ HAT_OPEN_MAX_DROP_DB = 10.0
 HAT_CLOSED_NOTE = 42
 HAT_OPEN_NOTE = 46
 SILENCE_DBFS = -120.0
+# Attack: the flux peak of a hit lags its start (the 2048-point frames reach the rise late): measured on synthetic
+# Latin percussion split by DrumSep, 12 ms late on average. The start is where the level, in 1 ms frames smoothed over
+# 3, rises most, from 30 ms before the flux peak to 5 ms after it (3 ms late on average, 11 ms mean error).
+ATTACK_FRAME_SECONDS = 0.001
+ATTACK_BEFORE_SECONDS = 0.03
+ATTACK_AFTER_SECONDS = 0.005
+ATTACK_SMOOTH_FRAMES = 3
+# The rise of a hit is measured over this long after its start and before it.
+ATTACK_RISE_SECONDS = 0.03
 
 
 @dataclass(frozen=True)
@@ -270,6 +279,53 @@ def parent_floor(samples: np.ndarray, sample_rate: int) -> float:
     if not levels.size:
         return FLOOR_DBFS
     return max(FLOOR_DBFS, float(np.percentile(levels, REFERENCE_PERCENTILE)) - GATE_DB)
+
+
+def attack_levels(samples: np.ndarray, sample_rate: int) -> tuple[np.ndarray, float]:
+    """The level of a track in dB per ATTACK_FRAME_SECONDS frame, and the frames per second."""
+    hop = max(1, round(ATTACK_FRAME_SECONDS * sample_rate))
+    count = len(samples) // hop
+    power = np.square(samples[:count * hop].reshape(count, hop), dtype=np.float64).mean(axis=1)
+    return 10 * np.log10(power + 1e-12), sample_rate / hop
+
+
+def attack_starts(samples: np.ndarray, sample_rate: int, onsets: np.ndarray) -> np.ndarray:
+    """Where each hit (its flux peak in `onsets`, seconds, sorted) starts: the frame of `attack_levels` where the
+    level, smoothed over ATTACK_SMOOTH_FRAMES, rises most, from ATTACK_BEFORE_SECONDS before the peak to
+    ATTACK_AFTER_SECONDS after it, always after the previous hit's."""
+    onsets = np.asarray(onsets, dtype=float)
+    level, frames_per_second = attack_levels(samples, sample_rate)
+    if len(level) < ATTACK_SMOOTH_FRAMES or not onsets.size:
+        return onsets
+    level = np.convolve(level, np.ones(ATTACK_SMOOTH_FRAMES) / ATTACK_SMOOTH_FRAMES, mode="same")
+    rise = np.diff(level, prepend=level[0])
+    starts = onsets.copy()
+    earliest = 1
+    for index, onset in enumerate(onsets):
+        first = max(earliest, int((onset - ATTACK_BEFORE_SECONDS) * frames_per_second))
+        last = min(len(level) - 1, int((onset + ATTACK_AFTER_SECONDS) * frames_per_second))
+        if last <= first:
+            continue
+        frame = first + int(np.argmax(rise[first:last + 1]))
+        starts[index] = frame / frames_per_second
+        # The smoothing spreads a rise over its neighbors: the next hit's rise is looked for past them.
+        earliest = frame + ATTACK_SMOOTH_FRAMES
+    return starts
+
+
+def attack_rises(samples: np.ndarray, sample_rate: int, starts: np.ndarray) -> np.ndarray:
+    """How many dB each hit (its start, `attack_starts`) rises: the loudest frame of its first ATTACK_RISE_SECONDS
+    against the level just before it (the 20th percentile of the ATTACK_RISE_SECONDS before, so a dip does not count
+    as the floor)."""
+    level, frames_per_second = attack_levels(samples, sample_rate)
+    span = max(1, round(ATTACK_RISE_SECONDS * frames_per_second))
+    rises = np.zeros(len(starts))
+    for index, start in enumerate(starts):
+        frame = int(start * frames_per_second)
+        before, after = level[max(0, frame - span):frame], level[frame:frame + span]
+        if before.size and after.size:
+            rises[index] = float(after.max() - np.percentile(before, 20))
+    return rises
 
 
 def velocity_for(level_dbfs: float, reference_dbfs: float) -> int:

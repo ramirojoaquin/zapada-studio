@@ -993,9 +993,9 @@ Percussion goes through DrumSep like a drum kit, and each of its tracks becomes 
 
 | Recording | Track | Level | Hits | Vote | Kept as |
 | --- | --- | --- | --- | --- | --- |
-| Latin | `toms` | -2.5 dB | 1189 | Hand drums 49 % | Hand drums |
-| Latin | `hi_hat` | -12.0 dB | 1416 | Shakers or tambourine 50 % | Shakers or tambourine |
-| Latin | `snare` | -6.7 dB | 791 | Cowbell or agogo 17 %, Snare 14 %, Claves or wood block 12 % | Cowbell or agogo and Snare |
+| Latin | `toms` | -2.5 dB | 1189 | Hand drums 49 % (71 % of them congas) | Congas |
+| Latin | `hi_hat` | -12.0 dB | 1416 | Shakers or tambourine 50 % (99 % of them shaker) | Shaker |
+| Latin | `snare` | -6.7 dB | 791 | Cowbell or agogo 17 % (99 % cowbell), Snare 14 %, Claves or wood block 12 % | Cowbell and Snare |
 | Latin | `crash`, `ride` | -19.2, -21.1 dB | 166, 261 | Shakers or tambourine 27 % (named by `hi_hat`) | Unidentified percussion 1 and 2 |
 | Latin | `kick` | -31.9 dB | | | near empty, dropped |
 | Synthetic | 8 kept tracks | -3 to -14 dB | | right lane on 7 of 8 | |
@@ -1004,6 +1004,21 @@ Percussion goes through DrumSep like a drum kit, and each of its tracks becomes 
 The near-empty threshold (24 dB below the drums) sits between the quietest track that held an instrument (-21.1 dB) and the loudest empty one (-26.0 dB).
 
 **Congas in their lane.** Before, the whole drums track was transcribed at once and 27 % of the 1161 conga hits landed in a conga lane. Now the `toms` track is transcribed alone and 95.3 % (1107) of them land in Hand drums, with 1189 hits in that lane. The reference was built from the DrumSep `toms` track itself, so this figure flatters the new path: it says the congas reach their lane, not that every hit in it is a conga.
+
+**Timing, strokes and names (0.3.7).** Measured against an onset reference built per DrumSep track of the Latin recording without listening (a spectral flux at 3 ms, an adaptive threshold, each onset checked against the level of the track, those that another track carries 10 dB louder taken as its echo and those 6 to 10 dB louder left out of the score), and on 6 synthetic Latin mixes (90 to 180 BPM, congas with open and muted strokes on 2 drums, plus claves, cowbell, shaker, guiro, bongos, agogo or wood block, with room, echo and noise) built from VCSL one-shots and passed through DrumSep. F at 30 ms, before and now:
+
+| Track | Before | Now |
+| --- | --- | --- |
+| Latin `toms` (congas) | 0.884, hits 12.8 ms late | 0.890, 0.3 ms early; open and muted strokes told apart |
+| Latin `snare` (cowbell and snare) | 0.909, 10.7 ms late | 0.928, 0.6 ms late |
+| Latin `hi_hat` (shaker) | 0.872, 12.0 ms late | 0.881, 0.3 ms late |
+| Latin `ride` (unidentified) | 0.708 | 0.701 |
+| Latin `crash` | 0.312 (precision 0.19) | 0.419 (precision 0.30) |
+| Synthetic congas, lane named after them | 0.723, 14.1 ms late | 0.743, 1.9 ms late |
+
+The flux peak of a hit lags its attack by about 12 ms; each hit now starts at its steepest rise. The crash track of the Latin recording held a cymbal wash with the shaker wavering under it: a hit must now rise 6 dB over what sounded before it. The ride track stays "Unidentified percussion": it is 21 dB below the drums, a held tone near 900 Hz with faint shaker and bell attacks under it, and the lanes its hits vote for (Shakers 24 %, Cowbell or agogo 13 %) already name the louder `hi_hat` and `snare` tracks.
+
+The strokes are judged in the whole drums and not in the `toms` track, because DrumSep sends the crack of a stroke and its body to different tracks: on the synthetic conga hits the classifier tells them apart 0.79 of the time in the `toms` track and 0.94 in the whole drums. Every conga hit used to be written as the family note (one sound for every stroke); now an open stroke is 63 or 64 by drum and a muted one 62. On the 4 synthetic mixes whose congas track is named Congas, 0.94 of the strokes and 0.84 of the drums are right. On the Latin recording, against a reference labelled from the spectrum (tonal body against the crack of the first 20 ms in the whole drums, right on 0.98 of the synthetic hits it decides, 78 % of them, and on 0.74 of isolated VCSL congas; a slap counts as closed), 0.76 of the strokes and 0.88 of the open strokes' drums agree. A family track whose hits are 60 % or more one instrument takes its name: the Latin `toms` becomes Congas (71 %); 2 synthetic tracks stay Hand drums (51 % with bongos, 56 % congas alone).
 
 **Hits that are not there.** A near-empty track used to get hits anyway, because the onset threshold was relative to its own loudest hits: on an echo 34 dB down, it found a hit for most of the real ones. Each track's hits now must reach the floor of the whole drums (their loud hits, 90th percentile, less 30 dB) and never below -60 dBFS.
 
