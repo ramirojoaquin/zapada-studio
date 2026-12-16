@@ -5,8 +5,9 @@ orders them and the unnamed ones ("Percussion 1, 2...") at the bottom.
 - Each hit is a block whose size and opacity follow its strength; a muted or closed stroke (a muted conga, a closed
   triangle) is hollow, and the drums of a lane with several (congas, bongos, timbales, toms) carry their number (1 the
   highest).
-- The hit that sounds is lit (full opacity with a mark at the playhead) and so is its lane name; the next hit of each
-  lane carries the glow ring of the notes about to sound, like the roll.
+- The hit that sounds (`struck_positions`, for STRIKE_SECONDS from its start) is lit: full opacity, the glow of what
+  sounds (`theme.NOTE_GLOW`) and a mark at the playhead, and so is its lane name; the next hit of each lane carries a
+  thin frame in the part color, never the glow, like the roll.
 - "1 and 2 and" ruler on top with the beats and measures of the work, like the drums viewer.
 
 It is a GPU scene like the drums: one batch per frame, in its QRhi widget and offscreen with the viewer engine. A drum
@@ -30,7 +31,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import percussion_lane_name
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
+from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, frame_rects, new_layer, premultiplied
 from zapada.app.viewers.drums.drum_viewer import (
     BEAT_LINE,
     LANE_STRIPE,
@@ -58,7 +59,8 @@ HIT_FILL = 0.66
 MAX_HIT_SIZE = 40.0
 MIN_HIT_SIZE = 6.0
 HOLLOW_ARTICULATIONS = frozenset({"muted", "closed", "pedal"})
-NEXT_RING = 2.0
+GLOW_SPREAD = 4.0
+NEXT_FRAME_GAP, NEXT_FRAME_WIDTH = 2.0, 1.5
 LANES_MODE = "lanes"
 SET_MODE = "set"
 STROKES_MODE = "strokes"
@@ -210,12 +212,17 @@ class PercussionScene(ScrollingScene):
         height = max(1.0, (self.height() - top - LANE_MARGIN) / len(lanes))
         return QRectF(0.0, top + lanes.index(lane) * height, float(self.width()), height)
 
-    def struck_lanes(self, now: float) -> frozenset[str]:
-        """The lanes with a hit sounding at `now` (lit)."""
+    def struck_positions(self, now: float) -> np.ndarray:
+        """The hits sounding at `now`: struck less than STRIKE_SECONDS ago, start <= now < start + STRIKE_SECONDS."""
         hits = self.hits
         first = int(np.searchsorted(hits.starts, now - STRIKE_SECONDS, side="right"))
         last = int(np.searchsorted(hits.starts, now, side="right"))
-        return frozenset(hits.lane_ids[int(lane)] for lane in hits.lanes[first:last])
+        return np.arange(first, last)
+
+    def struck_lanes(self, now: float) -> frozenset[str]:
+        """The lanes with a hit sounding at `now` (lit)."""
+        hits = self.hits
+        return frozenset(hits.lane_ids[int(lane)] for lane in hits.lanes[self.struck_positions(now)])
 
     def next_hits(self, now: float) -> np.ndarray:
         """The position of the next hit of each lane (the first one after `now`)."""
@@ -346,6 +353,7 @@ class PercussionScene(ScrollingScene):
         scales = hit_scale(hits.velocities[first:last])
         alphas = hit_alpha(hits.velocities[first:last])
         coming = set(self.next_hits(now).tolist())
+        struck = set(self.struck_positions(now).tolist())
         lane_ids = hits.lane_ids
         for offset, position in enumerate(range(first, last)):
             rect = self.lane_rect(lane_ids[int(hits.lanes[position])])
@@ -354,10 +362,10 @@ class PercussionScene(ScrollingScene):
             x = plot.left() + (hit_start - start) * seconds_to_x
             size = max(MIN_HIT_SIZE, full_size * float(scales[offset]))
             color = QColor(self.note_color)
-            is_struck = hit_start <= now < hit_start + STRIKE_SECONDS
+            is_struck = position in struck
             color.setAlphaF(1.0 if is_struck else float(alphas[offset]))
-            if position in coming:
-                glow = size + 2 * (NEXT_RING + 2.0)
+            if is_struck:
+                glow = size + 2 * GLOW_SPREAD
                 batch.add_shapes(np.array([[x - glow / 2, center_y - glow / 2, glow, glow]]),
                                  premultiplied(theme.NOTE_GLOW), radius=min(8.0, glow / 3))
             if bool(hits.is_hollow[position]):
@@ -372,6 +380,10 @@ class PercussionScene(ScrollingScene):
                     self._numbers.add_text(batch, label, x - label_width / 2, center_y + 4.0, theme.ON_ACCENT, ratio)
             if is_struck:
                 batch.add_rect(x - 1.0, center_y - size / 2 - 3.0, 2.0, size + 6.0, theme.PLAYHEAD)
+            elif position in coming:
+                frame = frame_rects(np.array([[x - size / 2, center_y - size / 2, size, size]]), NEXT_FRAME_GAP,
+                                    NEXT_FRAME_WIDTH)
+                batch.add_shapes(frame, premultiplied(self.note_color))
 
     @staticmethod
     def _add_ring(batch: QuadBatch, x: float, y: float, size: float, color: QColor, thickness: float) -> None:

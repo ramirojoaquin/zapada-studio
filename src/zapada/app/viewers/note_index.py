@@ -17,6 +17,12 @@ NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 BLACK_KEY_SHARE = 0.62
 
 
+def sounding_mask(starts, ends, seconds: float) -> np.ndarray:
+    """Which notes sound at `seconds`: those that started and have not ended, start <= seconds < end. The single rule
+    of "what sounds now" of every viewer (lit keys, blocks, chips, frets, the glow of the roll)."""
+    return (np.asarray(starts) <= seconds) & (seconds < np.asarray(ends))
+
+
 def overlapping_positions(starts: np.ndarray, ends: np.ndarray, longest: float, window_start: float,
                           window_end: float, is_inclusive: bool = False) -> np.ndarray:
     """Positions of the notes (sorted by start) that overlap [window_start, window_end]: a binary search bounded by
@@ -121,8 +127,7 @@ class NoteIndex:
 
     def sounding_pitches(self, at_seconds: float) -> set[int]:
         found = self.visible(at_seconds, at_seconds)
-        mask = (found.starts <= at_seconds) & (found.ends > at_seconds)
-        return {int(pitch) for pitch in found.pitches[mask]}
+        return {int(pitch) for pitch in found.pitches[sounding_mask(found.starts, found.ends, at_seconds)]}
 
 
 class HandNoteIndex(NoteIndex):

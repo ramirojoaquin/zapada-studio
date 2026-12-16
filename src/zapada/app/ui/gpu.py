@@ -101,6 +101,21 @@ def outline_rects(rects: np.ndarray) -> np.ndarray | None:
     return rects + np.array([-width, -width, 2 * width, 2 * width])
 
 
+def frame_rects(rects: np.ndarray, gap: float, thickness: float) -> np.ndarray:
+    """The 4 sides (top, bottom, left, right) of a thin frame `gap` px outside each rectangle, `thickness` px wide:
+    an outline that leaves the inside of the rectangle untouched."""
+    rects = np.asarray(rects, dtype=np.float64).reshape(-1, 4)
+    left = rects[:, 0] - gap - thickness
+    top = rects[:, 1] - gap - thickness
+    width = rects[:, 2] + 2 * (gap + thickness)
+    height = rects[:, 3] + 2 * (gap + thickness)
+    sides = (np.stack([left, top, width, np.full(len(rects), thickness)], axis=1),
+             np.stack([left, top + height - thickness, width, np.full(len(rects), thickness)], axis=1),
+             np.stack([left, top, np.full(len(rects), thickness), height], axis=1),
+             np.stack([left + width - thickness, top, np.full(len(rects), thickness), height], axis=1))
+    return np.concatenate(sides)
+
+
 def add_note_outlines(batch: QuadBatch, rects: np.ndarray, radius: float = 0.0) -> None:
     """Draws, behind the notes `rects`, the outline of the high contrast variant (nothing without it)."""
     grown = outline_rects(rects)

@@ -11,8 +11,10 @@ color, not N rolls, with the name of each line in a legend.
 In Scroll each note is a block as long as it lasts, at the height of its pitch, with its fingering written inside
 (valves, slide position, hole, button, fret) and its name beside it; rests are empty space. Behind the notes, the bars
 and beats of the work and the lines of the treble and bass staves; the playhead is marked "Now", what was played is
-dimmed and the next note of each line is outlined. The layout is pure functions (`pitch_top`, `time_x`, `block_rects`,
-`label_x`, `name_x`, `edge_label_pitches`, `next_positions`, `note_at`) so it can be tested without drawing.
+dimmed, what sounds carries the glow (`theme.NOTE_GLOW`, the same light of what sounds as in the other viewers) and the
+next note of each line a thin frame in its own tone, never the glow: a note is lit only while it sounds. The layout
+is pure functions (`pitch_top`, `time_x`, `block_rects`, `label_x`, `name_x`, `edge_label_pitches`, `next_positions`,
+`note_at`, `time_alphas`) so it can be tested without drawing.
 """
 from __future__ import annotations
 
@@ -25,7 +27,16 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.color_palettes import relative_luminance
-from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, clip_rects, outline_rects, premultiplied, snap_rects
+from zapada.app.ui.gpu import (
+    ImageSink,
+    QuadBatch,
+    TextAtlas,
+    clip_rects,
+    frame_rects,
+    outline_rects,
+    premultiplied,
+    snap_rects,
+)
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
@@ -34,6 +45,7 @@ from zapada.app.viewers.note_index import (
     VisibleNotes,
     overlapping_positions,
     pitch_name,
+    sounding_mask,
 )
 from zapada.app.viewers.time_window import count_marks, falling_lookahead, window_bounds
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
@@ -63,6 +75,9 @@ LIGHT_TONE_LUMINANCE = 0.3
 MIN_SCROLL_HEIGHT = 96.0
 MIN_FALLING_HEIGHT = 140.0
 ALPHA_FUTURE, ALPHA_PAST = 0.8, 0.4
+# The glow around what sounds and the thin frame of the next note of each line (gap from the block and width).
+GLOW_SPREAD = 2.0
+NEXT_FRAME_GAP, NEXT_FRAME_WIDTH = 1.5, 1.0
 NOTE_RADIUS = 3.0
 NOTE_GAP = 1.5
 MIN_NOTE_LENGTH = 3.0
@@ -205,6 +220,13 @@ def next_block_left(rects: np.ndarray, index: int, limit: float) -> float:
     left, top, _width, height = rects[index]
     after = (rects[:, 0] > left) & (rects[:, 1] < top + height) & (rects[:, 1] + rects[:, 3] > top)
     return float(min(rects[after, 0].min(), limit)) if after.any() else limit
+
+
+def time_alphas(starts: np.ndarray, ends: np.ndarray, now: float) -> np.ndarray:
+    """How strong each note is drawn by its time: full while it sounds (`sounding_mask`), dimmed once played and a
+    little less than full before it starts."""
+    played = np.asarray(ends) <= now
+    return np.where(sounding_mask(starts, ends, now), 1.0, np.where(played, ALPHA_PAST, ALPHA_FUTURE))
 
 
 def next_positions(starts: np.ndarray, lines: np.ndarray, now: float) -> np.ndarray:
@@ -430,17 +452,22 @@ class RollLane:
                 rgb[has_own, 1] = ((chosen[has_own] >> 8) & 0xFF) / 255.0
                 rgb[has_own, 2] = (chosen[has_own] & 0xFF) / 255.0
         alpha = velocity_alpha(visible.velocities)
-        alpha = alpha * np.where(visible.starts <= now, np.where(visible.ends > now, 1.0, ALPHA_PAST), ALPHA_FUTURE)
+        alpha = alpha * time_alphas(visible.starts, visible.ends, now)
         colors = np.empty((len(alpha), 4), dtype=np.float32)
         colors[:, :3] = rgb * alpha[:, None]
         colors[:, 3] = alpha
         return colors
 
+    def sounding_positions(self, now: float) -> np.ndarray:
+        """The positions (in `notes`) of the notes sounding at `now` (`sounding_mask`)."""
+        notes = self.notes
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, now, now)
+        return positions[sounding_mask(notes.starts[positions], notes.ends[positions], now)]
+
     def _sounding(self, now: float) -> np.ndarray:
         """The notes sounding at `now`: (pitch, line) per row."""
         notes = self.notes
-        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, now, now)
-        playing = positions[notes.starts[positions] <= now]
+        playing = self.sounding_positions(now)
         return np.stack([notes.pitches[playing].astype(np.int64) + self.transpose,
                          notes.lines[playing].astype(np.int64)], axis=1)
 
@@ -534,13 +561,18 @@ class RollLane:
             visible = VisibleNotes(notes.starts[positions], notes.ends[positions],
                                    notes.pitches[positions].astype(np.int64) + self.transpose,
                                    notes.velocities[positions])
-            coming = next_positions(visible.starts, notes.lines[positions], now)
-            if len(coming):
-                ring = rects[coming] + np.array([-2.0, -2.0, 4.0, 4.0])
-                self._add_snapped(batch, ring, premultiplied(theme.NOTE_GLOW), plot, ratio, NOTE_RADIUS + 2.0)
+            is_sounding = sounding_mask(visible.starts, visible.ends, now)
+            if is_sounding.any():
+                glow = rects[is_sounding] + np.array([-GLOW_SPREAD, -GLOW_SPREAD, 2 * GLOW_SPREAD, 2 * GLOW_SPREAD])
+                self._add_snapped(batch, glow, premultiplied(theme.NOTE_GLOW), plot, ratio, NOTE_RADIUS + GLOW_SPREAD)
             self._add_note_outlines(batch, rects, plot, ratio)
             self._add_snapped(batch, rects, self._colors(visible, notes.lines[positions], now, positions), plot,
                               ratio, NOTE_RADIUS)
+            coming = next_positions(visible.starts, notes.lines[positions], now)
+            if len(coming):
+                frames = frame_rects(rects[coming], NEXT_FRAME_GAP, NEXT_FRAME_WIDTH)
+                tones = [premultiplied(self._note_tone(int(position))) for position in positions[coming]]
+                self._add_snapped(batch, frames, np.tile(np.array(tones, dtype=np.float32), (4, 1)), plot, ratio)
             self._paint_block_texts(batch, plot, positions, rects, now, ratio)
         playhead = plot.left() + (now - start) * seconds_to_x
         self._add_snapped(batch, np.array([[playhead - 1.0, plot.top(), 2.0, plot.height()]]),

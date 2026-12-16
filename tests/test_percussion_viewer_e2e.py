@@ -1,6 +1,6 @@
 """The percussion viewer with real clicks on the whole window: a percussion part opens on its lanes, the viewer menu
-switches it to the drums and back, a click on the lanes seeks and the hit at the playhead lights while the next one of
-each lane carries its ring; the zoom of its bar changes the window.
+switches it to the drums and back, a click on the lanes seeks and the hit at the playhead lights with the glow of what
+sounds while the next one of each lane only carries a thin frame; the zoom of its bar changes the window.
 
 Without a GPU (offscreen) the QRhi widgets do not paint: what the viewer shows is checked by drawing its scene with the
 same batch it would send to the GPU (`scene_image`)."""
@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
@@ -16,6 +17,8 @@ from test_song_viewers_e2e import bar, choose_part, choose_viewer, click, is_tin
 from test_stage_e2e import make_band_work
 
 from zapada.app.ui import theme
+from zapada.app.viewers.drums.drum_viewer import hit_scale
+from zapada.app.viewers.percussion.percussion_viewer import GLOW_SPREAD, MIN_HIT_SIZE, NEXT_FRAME_GAP
 from zapada.instruments.percussion import piece_for_gm_note
 from zapada.transcription.notes_io import write_notes_file
 
@@ -78,7 +81,7 @@ def test_a_percussion_part_opens_on_its_lanes_and_switches_to_the_drums_and_back
     assert stage.shown_viewers() == ("percussion",)
 
 
-def test_a_click_seeks_and_lights_the_hit_with_the_next_one_ringed(qtbot, window, tmp_path):
+def test_a_click_seeks_and_lights_the_hit_that_sounds_not_the_next_one(qtbot, window, tmp_path):
     stage = open_percussion(qtbot, window, tmp_path)
     percussion = stage.percussion
     clock = percussion.clock
@@ -93,10 +96,16 @@ def test_a_click_seeks_and_lights_the_hit_with_the_next_one_ringed(qtbot, window
     assert coming == {"cowbell": pytest.approx(3.0), "percussion-1": pytest.approx(2.5)}
     image = scene_image(percussion)
     assert image.pixelColor(x_at(percussion, 2.0), y) != theme.BACKGROUND
-    ring_y = round(percussion.lane_rect("cowbell").center().y())
-    # Half a full-size hit past its center: outside the cowbell hit (its velocity draws it smaller), inside its ring.
-    ring_x = x_at(percussion, 3.0) + round(percussion._hit_size() / 2)
-    assert image.pixelColor(ring_x, ring_y).lightness() != theme.BACKGROUND.lightness()
+    cowbell_y = round(percussion.lane_rect("cowbell").center().y())
+    half = max(MIN_HIT_SIZE, percussion._hit_size() * float(hit_scale(np.array([100]))[0])) / 2
+    glow = theme.NOTE_GLOW.lightness()
+    # Just outside the cowbell hit that sounds (2 s): its glow. Just outside the next one (3 s), between the hit and its
+    # frame: no glow, the next hit does not look as if it sounded.
+    assert image.pixelColor(x_at(percussion, 2.0) + round(half + GLOW_SPREAD / 2), cowbell_y).lightness() > glow - 40
+    gap = [image.pixelColor(x_at(percussion, 3.0) + round(half + offset), cowbell_y).lightness()
+           for offset in np.arange(0.5, NEXT_FRAME_GAP + 1.5, 0.5)]
+    assert max(gap) < glow - 40
+    assert is_tinted_near(image, x_at(percussion, 3.0) + round(half + NEXT_FRAME_GAP + 1), cowbell_y)
 
 
 def test_the_zoom_of_its_bar_changes_the_window(qtbot, window, tmp_path):

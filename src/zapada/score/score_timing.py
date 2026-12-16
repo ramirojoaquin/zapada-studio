@@ -145,9 +145,11 @@ class ScoreTiming:
                 self.measures.append((entry["measureOn"], seconds))
             if notes is None:
                 starting = tuple(entry.get("on", ()))
+                ending = tuple(entry.get("off", ()))
                 self._starts.update({note_id: seconds for note_id in starting})
                 self._times.append(seconds)
-                self._changes.append((tuple(entry.get("off", ())), starting))
+                # A note that ends where it starts (a grace note without duration) never sounds.
+                self._changes.append((ending, tuple(note_id for note_id in starting if note_id not in ending)))
         if notes is not None:
             self._read_notes(notes)
         self._measure_starts = dict(self.measures)
@@ -157,12 +159,15 @@ class ScoreTiming:
         self._snapshot: frozenset[str] = frozenset()
 
     def _read_notes(self, notes: Sequence[dict]) -> None:
-        """One entry of the change for each instant at which some note starts or ends."""
+        """One entry of the change for each instant at which some note starts or ends. A note without duration (end
+        not after its start) keeps its start, to seek to it, but never sounds: start <= seconds < end."""
         events: dict[float, tuple[list[str], list[str]]] = {}
         for note in notes:
             note_id = note["score_id"]
             self._starts[note_id] = note["start"]
             self._starts.setdefault(strip_repeat_suffix(note_id), note["start"])
+            if note["end"] <= note["start"]:
+                continue
             events.setdefault(note["end"], ([], []))[0].append(note_id)
             events.setdefault(note["start"], ([], []))[1].append(note_id)
         for seconds in sorted(events):
