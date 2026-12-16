@@ -3,10 +3,12 @@ import math
 import numpy as np
 import pytest
 from fake_audio_input import FakeInputBackend
+from fake_sound_library import FakeSoundLibrary
 
 from zapada.audio import audio_input as audio_input_module
 from zapada.audio import latency_calibration, tuning
 from zapada.audio.audio_input import AudioInput
+from zapada.audio.output_devices import OutputSettings
 from zapada.errors import CodedError
 
 SAMPLE_RATE = 48_000
@@ -160,3 +162,32 @@ def test_a_coarse_pitch_beside_the_tone_refines_near_itself_and_never_runs_away(
     window = (np.sin(2 * np.pi * tone_hz * times) + 0.3 * np.sin(2 * np.pi * 2.01 * tone_hz * times)).astype(np.float32)
     refined = tuning.measure_fundamental(window, SAMPLE_RATE, coarse_hz)
     assert refined is None or (refined > 0 and abs(1200 * math.log2(refined / coarse_hz)) < 200)
+
+
+def test_the_loopback_calibration_plays_through_the_chosen_output():
+    """The click train goes out where everything else sounds (Settings > Audio), so the round trip is that output's."""
+    library = FakeSoundLibrary()
+    played = []
+
+    def playrec(signal, device, **_options):
+        played.append(device)
+        return np.zeros((len(signal), 1), dtype=np.float32)
+
+    library.PortAudioError = RuntimeError
+    library.playrec = playrec
+    backend = audio_input_module.SoundDeviceBackend()
+    backend._library = lambda: library
+    signal = np.zeros(100, dtype=np.float32)
+    backend.record_loopback("Microphone", signal, SAMPLE_RATE, OutputSettings("ALSA", "HDMI", 1024))
+    backend.record_loopback("Microphone", signal, SAMPLE_RATE, OutputSettings())
+    assert played == [("Microphone", 1), ("Microphone", None)]
+    with pytest.raises(CodedError) as caught:
+        backend.record_loopback("Microphone", signal, SAMPLE_RATE, OutputSettings("ALSA", "Unplugged", 0))
+    assert caught.value.info.code == "audio-input-device-failed"
+
+
+def test_the_calibration_passes_the_chosen_output_to_the_backend():
+    backend = FakeInputBackend()
+    chosen = OutputSettings("JACK Audio Connection Kit", "system", 2048)
+    latency_calibration.calibrate_input_latency(AudioInput(backend), chosen)
+    assert backend.loopback_outputs == [chosen]

@@ -15,6 +15,7 @@ from zapada.app.player.host_process import HostLink, HostProcess, start_host_pro
 from zapada.audio.instrument_sounds import ResolvedSound
 from zapada.audio.live_voices import VoiceNotes, VoiceSpec, build_voice_events
 from zapada.audio.live_voices_host import run_voices_process
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.audio.sfizz_library import find_libsfizz
 from zapada.errors import ErrorInfo
@@ -71,6 +72,7 @@ class LiveVoices(QObject):
         self._is_failed = False
         self._is_closed = False
         self._is_enabled = False
+        self.output_settings = OutputSettings()
         self._replied.connect(self._on_reply)
 
     def enable(self) -> None:
@@ -137,6 +139,7 @@ class LiveVoices(QObject):
         self._host.start()
         self.clock.observers.append(self._send_clock)
         self._send_clock(self.clock.state(), self.clock.duration)
+        self._send(self.output_settings.as_order())
         self._send(("loop", self._loop))
         self._send(("tuning", self._fine_semitones))
         self._send(("wanted", tuple(sorted(self._wanted))))
@@ -188,6 +191,13 @@ class LiveVoices(QObject):
     def set_loop(self, loop: tuple[float, float] | None) -> None:
         self._loop = loop
         self._send(("loop", loop))
+
+    def set_output(self, settings: OutputSettings) -> None:
+        """The driver, device and buffer of Settings > Audio: an open output reopens on them."""
+        if settings == self.output_settings:
+            return
+        self.output_settings = settings
+        self._send(settings.as_order())
 
     def set_active(self, is_active: bool) -> None:
         """Opens the audio output while some live voice has to sound and closes it when not."""

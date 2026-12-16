@@ -12,6 +12,7 @@ import numpy as np
 
 from zapada.audio.equalizer import EqualizerBank
 from zapada.audio.mix_state import base_term
+from zapada.audio.read_ahead import TrackBuffer
 from zapada.errors import CodedError
 
 # Ramp of the gain changes: short so the change is heard instantly, long so it does not click.
@@ -44,10 +45,14 @@ class StemSource:
         self._buffer: np.ndarray | None = None
         self._buffer_start = 0
         self._buffer_end = 0
+        # The decoded frames of the live mix (zapada.audio.read_ahead); None reads the file here, as the exports do.
+        self.read_ahead: TrackBuffer | None = None
 
     def read(self, start_frame: int, frame_count: int) -> np.ndarray:
         """(2, n) float32 block from start_frame; if the track is mono, it duplicates it to stereo. What falls outside
         the file comes out as silence."""
+        if self.read_ahead is not None:
+            return self.read_ahead.read(start_frame, frame_count)
         out = np.zeros((2, frame_count), dtype=np.float32)
         if start_frame < 0 or start_frame >= self.frames or frame_count <= 0:
             return out
@@ -73,6 +78,12 @@ class StemSource:
         self._buffer = np.ascontiguousarray(block[:2])
         self._buffer_start = start_frame
         self._buffer_end = start_frame + self._buffer.shape[1]
+
+    def decode_into(self, start_frame: int, out: np.ndarray) -> int:
+        """Decodes frames from start_frame into `out` ((n, channels) float32, C-contiguous), without allocating;
+        returns how many it decoded (fewer at the end of the file). Only the read-ahead calls it, with its lock."""
+        self._file.seek(start_frame)
+        return len(self._file.read(len(out), dtype="float32", always_2d=True, out=out))
 
     def close(self) -> None:
         self._file.close()

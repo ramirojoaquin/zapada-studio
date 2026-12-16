@@ -7,8 +7,10 @@ import pytest
 import soundfile
 
 from zapada.audio import mix_output
-from zapada.audio.mix_output import AUDIO_DEVICE_ENV, MixOutput, NullStream, open_output_stream
+from zapada.audio.audio_output import AUDIO_DEVICE_ENV, NullStream, open_output_stream
+from zapada.audio.mix_output import MixOutput
 from zapada.audio.mix_pipeline import MixPipeline
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.track_mix import StemSource
 
 RATE = 44100
@@ -61,7 +63,7 @@ def open_output(tmp_path: Path, latency: float = 0.0) -> tuple[MixOutput, FakeSt
         created.append(stream)
         return stream
 
-    output = MixOutput(make_pipeline(tmp_path), block_frames=BLOCK, stream_factory=factory)
+    output = MixOutput(make_pipeline(tmp_path), OutputSettings(buffer_frames=BLOCK), stream_factory=factory)
     output.start()
     return output, created[0]
 
@@ -84,10 +86,14 @@ def test_callback_fills_the_block_from_the_pipeline_while_playing(tmp_path):
     assert stream.closed is True
 
 
-def test_underflows_are_counted(tmp_path):
+def test_underflows_are_counted_while_it_sounds(tmp_path):
     output, stream = open_output(tmp_path)
     status = FakeStatus()
     status.output_underflow = True
+    stream.pull(status)
+    assert output.underflows == 0
+    output.set_playing(True)
+    stream.pull()
     stream.pull(status)
     assert output.underflows == 1
     close_output(output)
@@ -231,7 +237,8 @@ def test_every_start_raises_the_priority_of_the_current_callback_thread(tmp_path
 
     monkeypatch.setattr(mix_output, "make_thread_realtime", fake_make_realtime)
     ThreadedDeviceStream.thread_ids = []
-    output = MixOutput(make_pipeline(tmp_path), block_frames=BLOCK, stream_factory=ThreadedDeviceStream)
+    output = MixOutput(make_pipeline(tmp_path), OutputSettings(buffer_frames=BLOCK),
+                       stream_factory=ThreadedDeviceStream)
     for _ in range(4):
         output.start()
         output.stop()
@@ -254,3 +261,57 @@ def test_a_thread_that_is_gone_does_not_kill_the_process(monkeypatch, caplog):
     with caplog.at_level("WARNING"):
         assert make_thread_realtime(999999) == NORMAL_SCHEDULING
     assert "no longer exists" in caplog.text
+
+
+def test_reconfiguring_reopens_the_stream_with_the_new_buffer_and_keeps_the_playhead(tmp_path):
+    created: list[FakeStream] = []
+
+    def factory(callback, **options):
+        if options["settings"].device == "Broken output":
+            raise mix_output.CodedError("mix-device-failed", "Device unavailable")
+        stream = FakeStream(callback, **options)
+        created.append(stream)
+        return stream
+
+    output = MixOutput(make_pipeline(tmp_path), OutputSettings(), stream_factory=factory)
+    output.start()
+    output.set_playing(True)
+    for _ in range(20):
+        created[-1].pull()
+    before = output.pipeline.media_frame()
+    assert before > 0
+    output.reconfigure(OutputSettings("ALSA", "", 2048))
+    first, second = created
+    assert first.closed and second.started
+    assert second.options["blocksize"] == 2048
+    assert second.options["latency"] == pytest.approx(2 * 2048 / RATE)
+    assert output.latency == pytest.approx(2 * 2048 / RATE)
+    assert output.pipeline.media_frame() == pytest.approx(before)
+    second.pull()
+    assert output.pipeline.media_frame() > before
+    with pytest.raises(mix_output.CodedError):
+        output.reconfigure(OutputSettings("ALSA", "Broken output", 256))
+    assert output.settings == OutputSettings("ALSA", "", 2048)
+    assert output.is_open and created[-1].options["blocksize"] == 2048 and created[-1].started
+    close_output(output)
+
+
+def test_a_driver_that_reports_no_latency_is_compensated_with_the_requested_one(tmp_path):
+    output, _stream = open_output(tmp_path, latency=0.0)
+    assert output.latency == pytest.approx(2 * BLOCK / RATE)
+    close_output(output)
+
+
+def test_a_callback_longer_than_its_block_counts_once_even_if_the_driver_flags_it(tmp_path, monkeypatch):
+    output, stream = open_output(tmp_path)
+    output.set_playing(True)
+    stream.pull()
+    clock = iter([0.0, 1.0, 2.0, 2.0])
+    monkeypatch.setattr(mix_output.time, "perf_counter", lambda: next(clock))
+    stream.pull()
+    assert output.underflows == 1
+    status = FakeStatus()
+    status.output_underflow = True
+    stream.pull(status)
+    assert output.underflows == 1
+    close_output(output)

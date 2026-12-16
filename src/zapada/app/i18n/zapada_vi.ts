@@ -3507,276 +3507,281 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="169"/>
+        <source>Could not open that audio output, so the previous one is back. Try another device or a larger buffer</source>
+        <translation>Không mở được đầu ra âm thanh đó nên đã quay lại đầu ra trước. Hãy thử thiết bị khác hoặc bộ đệm lớn hơn</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>Bộ trộn track đã dừng đột ngột: sẽ phát âm thanh gốc thay thế</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="171"/>
+        <location filename="../tasks/error_messages.py" line="174"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>Bản mix track đã lưu của bài này không hợp lệ: sẽ bắt đầu từ bản mix mặc định</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="173"/>
+        <location filename="../tasks/error_messages.py" line="176"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>Không lưu được bản mix đã tối ưu vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="175"/>
+        <location filename="../tasks/error_messages.py" line="178"/>
         <source>This work has no audio to put in the video</source>
         <translation>Bài này không có âm thanh để đưa vào video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>Bài này không có video gốc để hiện phía trên các trình hiển thị</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="177"/>
+        <location filename="../tasks/error_messages.py" line="180"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>Đoạn từ {start} giây đến {end} giây không nằm trong bài</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>Hãy chọn ít nhất một trình hiển thị hoặc video gốc cho video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>There is no viewer called {viewer}</source>
         <translation>Không có trình hiển thị nào tên {viewer}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Trình hiển thị {viewer} không hiển thị được phần {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="182"/>
+        <location filename="../tasks/error_messages.py" line="185"/>
         <source>This work has no part {part}</source>
         <translation>Bài này không có phần {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>Bộ mã hóa video ({encoder}) bị lỗi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="188"/>
+        <location filename="../tasks/error_messages.py" line="191"/>
         <source>The playback proxy could not be made: playing the original video</source>
         <translation>Không thể tạo proxy phát: đang dùng video gốc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="190"/>
+        <location filename="../tasks/error_messages.py" line="193"/>
         <source>Drawing the video frames failed</source>
         <translation>Vẽ các khung hình video không thành công</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>Could not save the video in {path}</source>
         <translation>Không lưu được video vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="192"/>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Hãy chọn bản mix hoặc ít nhất một track để xuất</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>This work has no track {track}</source>
         <translation>Bài này không có track {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>The audio format {format} is not supported</source>
         <translation>Không hỗ trợ định dạng âm thanh {format}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>Could not save the audio in {path}</source>
         <translation>Không lưu được âm thanh vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>Could not read the instruments found in the background mix: showing the separated tracks only</source>
         <translation>Không đọc được các nhạc cụ tìm thấy trong nền của bản mix: chỉ hiển thị các track đã tách</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Nhịp độ phải nằm trong khoảng {minimum} đến {maximum} nhịp mỗi phút</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>Bản nhạc chưa có tệp MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>Could not read the score {name}</source>
         <translation>Không đọc được bản nhạc {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>The score {name} has no piano notes</source>
         <translation>Bản nhạc {name} không có nốt piano</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Không hỗ trợ định dạng bản nhạc {suffix}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Nhập bản nhạc không thành công (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>Could not draw the score {name}</source>
         <translation>Không vẽ được bản nhạc {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Không tạo được ảnh thu nhỏ cho bản nhạc {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Không mã hóa được ô ảnh {tile}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Bài này không có âm thanh cho track {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Tệp tay đàn {path} có phiên bản không được hỗ trợ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>Could not read the hands file {path}</source>
         <translation>Không đọc được tệp tay đàn {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>Các phách đầu ô nhịp trong {path} không phải một danh sách</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>The tempo map times do not increase</source>
         <translation>Thời gian của bản đồ nhịp độ không tăng dần</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Có quá ít phách đầu ô nhịp để dựng bản đồ nhịp độ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>The beats file is missing</source>
         <translation>Thiếu tệp các phách</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>There are too few beats to build the grid</source>
         <translation>Có quá ít phách để dựng lưới nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>The downbeats are missing</source>
         <translation>Thiếu các phách đầu ô nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Không có nốt nào để đo nhịp độ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>Could not read the beats file {path}</source>
         <translation>Không đọc được tệp nhịp {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Tác phẩm này không có âm thanh để dò nhịp: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Không tìm thấy nhịp nào trong âm thanh của tác phẩm này</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not read the notes {path}</source>
         <translation>Không đọc được các nốt {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>No notes file was found in {directory}</source>
         <translation>Không tìm thấy tệp nốt nào trong {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>The notes of {source} are empty</source>
         <translation>Các nốt của {source} trống</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Các nốt nằm ngoài khoảng của bản đồ nhịp độ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore chưa được cài đặt ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} chỉ được cài sau khi bạn chấp nhận điều khoản của giọng hát</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Giọng tổng hợp (OpenUtau với CHiAKi) chưa được cài</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Hãy chép lời trước khi hát</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Hãy chép nốt của giọng chính trước khi hát lời</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Không âm tiết nào của lời rơi vào nốt của giọng chính</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Giọng tổng hợp không hát ngôn ngữ này ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Giọng tổng hợp không đọc được lời bằng ngôn ngữ này ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Giọng tổng hợp không hát được lời ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The file {path} is not valid</source>
         <translation>Tệp {path} không hợp lệ</translation>
     </message>
@@ -3851,392 +3856,392 @@
         <translation>Bộ máy cao độ và nhịp độ không khả dụng: đang phát âm thanh gốc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="187"/>
         <source>In portrait the viewers go at the top or the bottom of the video</source>
         <translation>Khi để dọc, các trình xem nằm phía trên hoặc phía dưới video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="189"/>
         <source>No {format} video encoder works on this computer, neither on the graphics card nor in software</source>
         <translation>Không có bộ mã hóa video {format} nào hoạt động trên máy này, cả trên card đồ họa lẫn bằng phần mềm</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>Một phần của bài này được tạo bằng phiên bản cũ hơn của ứng dụng: hãy xử lý lại bài để cập nhật</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>Không tính được phổ cho {tracks}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore không xong trong {seconds} giây</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore bị lỗi (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris chưa được cài đặt ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris bị lỗi (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>Không thể cài {addon} trên {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Không giải nén được chương trình đã tải</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="252"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Không đọc được danh sách công cụ AI {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Không cài đặt được công cụ AI ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Công cụ AI đã được cài nhưng không chạy được trên máy tính này</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Không đủ dung lượng ổ đĩa tại {path} cho công cụ AI: cần {needed_mb} MB, còn trống {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Tệp chế độ xem có phiên bản không được hỗ trợ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="260"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Tệp chế độ xem có giá trị không hợp lệ ở {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The view file is not valid</source>
         <translation>Tệp chế độ xem không hợp lệ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>Could not read {path}</source>
         <translation>Không đọc được {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not save {path}</source>
         <translation>Không lưu được {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Tệp dấu đánh dấu có phiên bản không được hỗ trợ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read the markers in {path}</source>
         <translation>Không đọc được các dấu đánh dấu trong {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>Could not save the markers in {path}</source>
         <translation>Không lưu được các dấu đánh dấu vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Không đọc được đồng bộ bản nhạc trong {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Không lưu được đồng bộ bản nhạc vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Tệp ghi chú có phiên bản không được hỗ trợ ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Không đọc được các ghi chú trong {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Không lưu được các ghi chú vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Bài chưa có nốt nào để xuất: hãy chuyển một phần thành nốt trước</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not read the notes in {path}</source>
         <translation>Không đọc được các nốt trong {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The work has no score to export yet</source>
         <translation>Bài này chưa có bản nhạc để xuất</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The score has no PDF yet</source>
         <translation>Bản nhạc chưa có PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Bản nhạc không có phần cho track {track}: có thể nó đã bị tắt tiếng hoặc không có nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Không đọc được các phần của bản nhạc trong {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>Could not write the file {path}</source>
         <translation>Không ghi được tệp {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} không phải gói Zapada hợp lệ</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Gói có phiên bản không được hỗ trợ ({version}): hãy cập nhật Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Gói có một mục không an toàn ({entry}) nên không được mở</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>Could not create the work in {path}</source>
         <translation>Không tạo được bài tại {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Không đủ dung lượng đĩa trong {path} để nhập gói: cần {needed_mb} MB, còn trống {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Gói có quá nhiều tệp ({count}) và không được mở</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Could not read the work file {path}</source>
         <translation>Không đọc được tệp bài {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Không đọc được bản đồ nhịp độ {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun không ghi được tệp MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Not run: a step it needs failed</source>
         <translation>Không chạy: một bước cần thiết đã thất bại</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>Could not start {script}</source>
         <translation>Không khởi động được {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Audio input is not available on this computer</source>
         <translation>Đầu vào âm thanh không khả dụng trên máy tính này</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Could not open the microphone</source>
         <translation>Không mở được micrô</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Micrô không thu được các tiếng gõ hiệu chuẩn: hãy tăng âm lượng hoặc đưa micrô lại gần hơn</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Có quá ít lần gõ đều: hãy gõ theo từng tiếng click rồi thử lại</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Các lần gõ đến trước tiếng click hoặc quá lâu sau đó: hãy gõ đúng lúc với tiếng click</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>Could not back up the previous results</source>
         <translation>Không sao lưu được các kết quả trước đó</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The work has no audio to transcribe</source>
         <translation>Bài không có âm thanh để chuyển thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Hãy tách nhạc cụ trước: mỗi nhạc cụ được chép nhạc từ track riêng của nó</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Bài không có track đã tách &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Track &quot;{track}&quot; im lặng: không có gì để chuyển thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; là một dòng của đoạn nhạc: nó được chuyển thành nốt khi đoạn nhạc được chuyển</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Không có nhạc cụ &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Không thể chuyển nhạc cụ &quot;{instrument}&quot; thành nốt từ track &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bộ trống chưa được tách thành từng món: hãy tách giọng hát và trống trước</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Chuyển thành nốt không thành công (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Mô hình chuyển thành nốt {path} bị hỏng hoặc không phải mô hình mong đợi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Không đọc được danh sách các phần đã chép nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Không đọc được các bản chép nhạc đã lưu của một phần</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Công cụ {engine} không thể chuyển {instrument} thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The step ended with an unexpected error</source>
         <translation>Bước này đã kết thúc với một lỗi không mong muốn</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Không đọc được thông tin video (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="331"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Không lấy được ảnh thu nhỏ (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="329"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Tìm kiếm trên YouTube không thành công (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Không kiểm tra được tệp (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Không dựng được video để chỉnh sửa (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Không trích xuất được âm thanh (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Không ghép được video và âm thanh (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Không đóng gói lại được video (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Tải video không thành công (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Tải âm thanh không thành công (mã thoát {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The audio has decoding errors</source>
         <translation>Âm thanh có lỗi giải mã</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="341"/>
+        <location filename="../tasks/error_messages.py" line="344"/>
         <source>The video has decoding errors</source>
         <translation>Video có lỗi giải mã</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="347"/>
         <source>The step failed</source>
         <translation>Bước này không thành công</translation>
     </message>
@@ -7129,238 +7134,248 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../main_window.py" line="130"/>
         <location filename="../main_window.py" line="135"/>
+        <location filename="../main_window.py" line="140"/>
         <source>Jobs</source>
         <translation>Công việc</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="133"/>
+        <location filename="../main_window.py" line="138"/>
         <source>Hide jobs</source>
         <translation>Ẩn công việc</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="287"/>
         <source>Parallel jobs: manual.</source>
         <translation>Công việc song song: thủ công.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="281"/>
+        <location filename="../main_window.py" line="287"/>
         <source>Parallel jobs: automatic.</source>
         <translation>Công việc song song: tự động.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="299"/>
+        <location filename="../main_window.py" line="305"/>
         <source>Colors: standard.</source>
         <translation>Màu sắc: chuẩn.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="299"/>
+        <location filename="../main_window.py" line="305"/>
         <source>Colors: colorblind palette.</source>
         <translation>Màu sắc: bảng màu cho người mù màu.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="315"/>
+        <location filename="../main_window.py" line="321"/>
         <source>Theme: follow the system.</source>
         <translation>Giao diện: theo hệ thống.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="315"/>
+        <location filename="../main_window.py" line="321"/>
         <source>Theme: dark.</source>
         <translation>Giao diện: tối.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="316"/>
+        <location filename="../main_window.py" line="322"/>
         <source>Theme: light.</source>
         <translation>Giao diện: sáng.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="458"/>
+        <location filename="../main_window.py" line="464"/>
         <source>The library folder is set by the ZAPADA_LIBRARY_DIR variable.</source>
         <translation>Thư mục thư viện được đặt bằng biến ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="465"/>
+        <location filename="../main_window.py" line="471"/>
         <source>Library folder: {folder}</source>
         <translation>Thư mục thư viện: {folder}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="511"/>
+        <location filename="../main_window.py" line="526"/>
         <source>Settings saved.</source>
         <translation>Đã lưu cài đặt.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="545"/>
+        <location filename="../main_window.py" line="560"/>
         <source>Open work</source>
         <translation>Mở bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="545"/>
+        <location filename="../main_window.py" line="560"/>
         <source>Could not open the work:
 {error}</source>
         <translation>Không mở được bài:
 {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="566"/>
+        <location filename="../main_window.py" line="581"/>
         <source>Delete work</source>
         <translation>Xóa bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="567"/>
+        <location filename="../main_window.py" line="582"/>
         <source>&quot;{title}&quot; cannot be deleted while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Không thể xóa &quot;{title}&quot; khi đang có công việc chạy. Hãy chờ chúng xong hoặc hủy chúng trước.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="743"/>
+        <location filename="../main_window.py" line="758"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Để tạo bài mới, hãy dán một URL hoặc chọn một tệp.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="580"/>
+        <location filename="../main_window.py" line="595"/>
         <source>Could not move &quot;{title}&quot; to the trash: {error}</source>
         <translation>Không chuyển được &quot;{title}&quot; vào thùng rác: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="307"/>
+        <location filename="../main_window.py" line="313"/>
         <source>High contrast: on.</source>
         <translation>Độ tương phản cao: bật.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="307"/>
+        <location filename="../main_window.py" line="313"/>
         <source>High contrast: off.</source>
         <translation>Độ tương phản cao: tắt.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="586"/>
+        <location filename="../main_window.py" line="493"/>
+        <source>Playback is stuttering. A larger audio buffer can help.</source>
+        <translation>Phát lại bị giật. Bộ đệm âm thanh lớn hơn có thể giúp ích.</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="494"/>
+        <source>Audio settings</source>
+        <translation>Cài đặt âm thanh</translation>
+    </message>
+    <message>
+        <location filename="../main_window.py" line="601"/>
         <source>&quot;{title}&quot; moved to the trash.</source>
         <translation>Đã chuyển &quot;{title}&quot; vào thùng rác.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="605"/>
+        <location filename="../main_window.py" line="620"/>
         <source>Could not save the changes: {error}</source>
         <translation>Không lưu được các thay đổi: {error}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="617"/>
+        <location filename="../main_window.py" line="632"/>
         <source>Recreate work</source>
         <translation>Tạo lại bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="620"/>
+        <location filename="../main_window.py" line="635"/>
         <source>&quot;{title}&quot; cannot be recreated while it has jobs in progress. Wait for them to finish or cancel them first.</source>
         <translation>Không thể tạo lại &quot;{title}&quot; khi đang có công việc chạy. Hãy chờ chúng xong hoặc hủy chúng trước.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="629"/>
+        <location filename="../main_window.py" line="644"/>
         <source>The original source of &quot;{title}&quot; is not available ({source}), so it cannot be recreated. Nothing was changed.</source>
         <translation>Không có sẵn nguồn gốc của &quot;{title}&quot; ({source}) nên không tạo lại được. Không có gì bị thay đổi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="630"/>
+        <location filename="../main_window.py" line="645"/>
         <source>no source recorded</source>
         <translation>chưa ghi nguồn</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="637"/>
+        <location filename="../main_window.py" line="652"/>
         <source>Recreate: {name}</source>
         <translation>Tạo lại: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="655"/>
+        <location filename="../main_window.py" line="670"/>
         <source>Open local file</source>
         <translation>Mở tệp trên máy</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="662"/>
-        <location filename="../main_window.py" line="711"/>
-        <location filename="../main_window.py" line="722"/>
+        <location filename="../main_window.py" line="677"/>
+        <location filename="../main_window.py" line="726"/>
+        <location filename="../main_window.py" line="737"/>
         <source>Import work package</source>
         <translation>Nhập gói bài</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="663"/>
+        <location filename="../main_window.py" line="678"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Gói bài Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="692"/>
+        <location filename="../main_window.py" line="707"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Đang nhập một gói khác. Hãy chờ nó xong.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="695"/>
+        <location filename="../main_window.py" line="710"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Đang nhập gói &quot;{name}&quot;...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="714"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Đã nhập bài &quot;{title}&quot; từ gói.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="741"/>
+        <location filename="../main_window.py" line="756"/>
         <source>New work</source>
         <translation>Bài mới</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="769"/>
+        <location filename="../main_window.py" line="784"/>
         <source>Job failed: {label}</source>
         <translation>Công việc không thành công: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="770"/>
+        <location filename="../main_window.py" line="785"/>
         <source>Show details</source>
         <translation>Hiện chi tiết</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="772"/>
+        <location filename="../main_window.py" line="787"/>
         <source>Job finished: {label}</source>
         <translation>Công việc đã xong: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="777"/>
+        <location filename="../main_window.py" line="792"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Bước này cần {name} mà máy chưa cài. Zapada Studio có thể cài giúp bạn.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="778"/>
-        <location filename="../main_window.py" line="790"/>
+        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="805"/>
         <source>Install {name}</source>
         <translation>Cài {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="797"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Đã thêm Zapada Studio vào menu ứng dụng.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="878"/>
+        <location filename="../main_window.py" line="893"/>
         <source>Quit</source>
         <translation>Thoát</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="878"/>
+        <location filename="../main_window.py" line="893"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Đang có công việc chạy. Thoát sẽ hủy chúng. Vẫn thoát?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="815"/>
+        <location filename="../main_window.py" line="830"/>
         <source>Use Fast separation quality</source>
         <translation>Dùng chất lượng tách Nhanh</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="747"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Mỗi lần chỉ nhập được một bài hát. Hãy dán liên kết của một bài hát duy nhất, không phải của danh sách phát, album hay nghệ sĩ.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="817"/>
+        <location filename="../main_window.py" line="832"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Các công cụ sẽ chạy trên bộ xử lý, chậm hơn nhiều so với card đồ họa: tách một bài hát có thể mất nhiều phút.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="825"/>
+        <location filename="../main_window.py" line="840"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Chất lượng tách hiện là Nhanh. Bạn có thể đổi trong Cài đặt.</translation>
     </message>
@@ -9023,63 +9038,64 @@
     </message>
     <message>
         <location filename="../player/click_control.py" line="116"/>
-        <location filename="../player/controller.py" line="352"/>
-        <location filename="../player/controller.py" line="493"/>
-        <location filename="../player/controller.py" line="503"/>
+        <location filename="../player/controller.py" line="395"/>
+        <location filename="../player/controller.py" line="536"/>
+        <location filename="../player/controller.py" line="546"/>
         <source>Could not play: {error}</source>
         <translation>Không thể phát: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="294"/>
-        <location filename="../player/controller.py" line="302"/>
+        <location filename="../player/controller.py" line="299"/>
+        <location filename="../player/controller.py" line="307"/>
         <source>Could not load the video: {error}</source>
         <translation>Không thể tải video: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="344"/>
-        <location filename="../player/controller.py" line="349"/>
+        <location filename="../player/controller.py" line="387"/>
+        <location filename="../player/controller.py" line="392"/>
         <source>Could not pause: {error}</source>
         <translation>Không thể tạm dừng: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1099"/>
+        <location filename="../player/controller.py" line="410"/>
+        <location filename="../player/mix_control.py" line="1110"/>
         <source>Could not seek: {error}</source>
         <translation>Không thể tua: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="382"/>
+        <location filename="../player/controller.py" line="425"/>
         <source>Could not step a frame: {error}</source>
         <translation>Không thể nhảy một khung hình: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="453"/>
+        <location filename="../player/controller.py" line="496"/>
         <source>Could not change the speed: {error}</source>
         <translation>Không thể đổi tốc độ: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="461"/>
+        <location filename="../player/controller.py" line="504"/>
         <source>Could not set the loop: {error}</source>
         <translation>Không thể đặt đoạn lặp: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="546"/>
+        <location filename="../player/controller.py" line="589"/>
         <source>Could not add the transcription: {error}</source>
         <translation>Không thể thêm bản chuyển nốt: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="583"/>
-        <location filename="../player/controller.py" line="597"/>
+        <location filename="../player/controller.py" line="364"/>
+        <location filename="../player/controller.py" line="626"/>
+        <location filename="../player/controller.py" line="640"/>
         <source>Could not change what you hear: {error}</source>
         <translation>Không thể đổi âm thanh bạn nghe: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="613"/>
+        <location filename="../player/controller.py" line="657"/>
         <source>Could not change the volume: {error}</source>
         <translation>Không thể đổi âm lượng: {error}</translation>
     </message>
     <message>
-        <location filename="../player/controller.py" line="634"/>
+        <location filename="../player/controller.py" line="678"/>
         <source>Could not mute: {error}</source>
         <translation>Không thể tắt tiếng: {error}</translation>
     </message>
@@ -10248,102 +10264,102 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="62"/>
+        <location filename="../dialogs/settings_dialog.py" line="72"/>
         <source>Automatic (GPU if available)</source>
         <translation>Tự động (GPU nếu có)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="63"/>
+        <location filename="../dialogs/settings_dialog.py" line="73"/>
         <source>CPU only</source>
         <translation>Chỉ CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="66"/>
+        <location filename="../dialogs/settings_dialog.py" line="76"/>
         <source>Fast</source>
         <translation>Nhanh</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="67"/>
+        <location filename="../dialogs/settings_dialog.py" line="77"/>
         <source>Balanced</source>
         <translation>Cân bằng</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="68"/>
+        <location filename="../dialogs/settings_dialog.py" line="78"/>
         <source>Maximum</source>
         <translation>Tối đa</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="71"/>
+        <location filename="../dialogs/settings_dialog.py" line="81"/>
         <source>Standard</source>
         <translation>Chuẩn</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="72"/>
+        <location filename="../dialogs/settings_dialog.py" line="82"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Cho người mù màu (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="75"/>
+        <location filename="../dialogs/settings_dialog.py" line="85"/>
         <source>Follow the system</source>
         <translation>Theo hệ thống</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="76"/>
+        <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Dark</source>
         <translation>Tối</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="87"/>
         <source>Light</source>
         <translation>Sáng</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="80"/>
+        <location filename="../dialogs/settings_dialog.py" line="90"/>
         <source>Automatic (based on the machine)</source>
         <translation>Tự động (theo cấu hình máy)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
+        <location filename="../dialogs/settings_dialog.py" line="91"/>
         <source>Manual</source>
         <translation>Thủ công</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="84"/>
+        <location filename="../dialogs/settings_dialog.py" line="94"/>
         <source>Split automatically</source>
         <translation>Tự động tách</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="85"/>
+        <location filename="../dialogs/settings_dialog.py" line="95"/>
         <source>Ask once per work</source>
         <translation>Hỏi một lần cho mỗi tác phẩm</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="86"/>
+        <location filename="../dialogs/settings_dialog.py" line="96"/>
         <source>Keep together</source>
         <translation>Giữ chung</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="105"/>
+        <location filename="../dialogs/settings_dialog.py" line="115"/>
         <source>Best available</source>
         <translation>Tốt nhất hiện có</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="40"/>
+        <location filename="../settings.py" line="44"/>
         <source>Hidden</source>
         <translation>Ẩn</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="41"/>
+        <location filename="../settings.py" line="45"/>
         <source>Over the video keys</source>
         <translation>Trên các phím của video</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="42"/>
+        <location filename="../settings.py" line="46"/>
         <source>Floating panel</source>
         <translation>Bảng nổi</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="43"/>
+        <location filename="../settings.py" line="47"/>
         <source>Below the video</source>
         <translation>Bên dưới video</translation>
     </message>
@@ -10351,243 +10367,278 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="120"/>
-        <location filename="../dialogs/settings_dialog.py" line="153"/>
+        <location filename="../dialogs/settings_dialog.py" line="131"/>
+        <location filename="../dialogs/settings_dialog.py" line="165"/>
         <source>Settings</source>
         <translation>Cài đặt</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="126"/>
+        <location filename="../dialogs/settings_dialog.py" line="137"/>
         <source>System</source>
         <translation>Hệ thống</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="140"/>
+        <location filename="../dialogs/settings_dialog.py" line="151"/>
         <source>Transcription processor</source>
         <translation>Bộ xử lý chuyển thành nốt</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="157"/>
+        <location filename="../dialogs/settings_dialog.py" line="169"/>
         <source>GENERAL</source>
         <translation>CHUNG</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="159"/>
+        <location filename="../dialogs/settings_dialog.py" line="171"/>
         <source>Language</source>
         <translation>Ngôn ngữ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="160"/>
+        <location filename="../dialogs/settings_dialog.py" line="172"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Ngôn ngữ của menu và thông báo. Hệ thống theo máy tính của bạn.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="173"/>
         <source>Theme</source>
         <translation>Giao diện</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="162"/>
+        <location filename="../dialogs/settings_dialog.py" line="174"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Giao diện sáng hoặc tối. Theo hệ thống sẽ đổi cùng máy tính của bạn.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="163"/>
+        <location filename="../dialogs/settings_dialog.py" line="175"/>
         <source>Colors</source>
         <translation>Màu sắc</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="164"/>
+        <location filename="../dialogs/settings_dialog.py" line="176"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Màu của hai tay, các track và nhạc cụ. Mù màu giúp chúng dễ phân biệt.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="165"/>
+        <location filename="../dialogs/settings_dialog.py" line="177"/>
         <source>High contrast</source>
         <translation>Độ tương phản cao</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="166"/>
+        <location filename="../dialogs/settings_dialog.py" line="178"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Chữ, đường kẻ và viền tiêu điểm đậm hơn cho người kém thị lực. Dùng được với mọi màu.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="167"/>
+        <location filename="../dialogs/settings_dialog.py" line="179"/>
         <source>Updates</source>
         <translation>Cập nhật</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="168"/>
+        <location filename="../dialogs/settings_dialog.py" line="180"/>
         <source>LIBRARY</source>
         <translation>THƯ VIỆN</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="170"/>
+        <location filename="../dialogs/settings_dialog.py" line="182"/>
         <source>Library folder</source>
         <translation>Thư mục thư viện</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="171"/>
+        <location filename="../dialogs/settings_dialog.py" line="183"/>
         <source>NOTES AND VIEW</source>
         <translation>NỐT VÀ CÁCH HIỂN THỊ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="173"/>
+        <location filename="../dialogs/settings_dialog.py" line="185"/>
         <source>Default notes source</source>
         <translation>Nguồn nốt mặc định</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="174"/>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Những nốt mà trình xem hiển thị trước khi một tác phẩm có nhiều phiên bản.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="187"/>
         <source>Falling notes lookahead</source>
         <translation>Nhìn trước của các nốt rơi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="176"/>
+        <location filename="../dialogs/settings_dialog.py" line="188"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Số giây nốt sắp tới mà chế độ xem rơi hiển thị. Mỗi tác phẩm nhớ giá trị riêng sau khi bạn đổi.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="178"/>
+        <location filename="../dialogs/settings_dialog.py" line="190"/>
         <source>Keyboard in fullscreen</source>
         <translation>Bàn phím ở chế độ toàn màn hình</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Vị trí của bàn phím piano khi video chiếm toàn màn hình.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>CHUYỂN THÀNH NỐT VÀ CÔNG VIỆC</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="191"/>
+        <location filename="../dialogs/settings_dialog.py" line="203"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Dùng card đồ họa nếu có, hoặc luôn dùng bộ xử lý.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="205"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Nhiều lượt hơn tách nhạc cụ sạch hơn nhưng lâu hơn: Nhanh chạy 1 lượt, Cân bằng 2 lượt và Tối đa bằng số lượt mỗi mô hình có thể.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="199"/>
+        <location filename="../dialogs/settings_dialog.py" line="211"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Số luồng bộ xử lý tối đa mà các công cụ dùng. Tất cả để mỗi công cụ tự quyết định.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="201"/>
+        <location filename="../dialogs/settings_dialog.py" line="213"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Tự động chạy cùng lúc nhiều công việc nhất mà máy tính này xử lý được. Thủ công dùng các số bên dưới.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="204"/>
+        <location filename="../dialogs/settings_dialog.py" line="216"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Các công việc nặng (mô hình AI) có thể chạy cùng lúc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="206"/>
+        <location filename="../dialogs/settings_dialog.py" line="218"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Các công việc nhẹ hơn (chuyển đổi và phân tích) có thể chạy cùng lúc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="208"/>
+        <location filename="../dialogs/settings_dialog.py" line="220"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>ÂM THANH NHẠC CỤ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="214"/>
+        <location filename="../dialogs/settings_dialog.py" line="230"/>
+        <source>Where all of the app&apos;s sound plays.</source>
+        <translation>Nơi phát toàn bộ âm thanh của ứng dụng.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="238"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Micrô mà máy lên dây và Giọng của tôi lắng nghe.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="216"/>
+        <location filename="../dialogs/settings_dialog.py" line="240"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Thời gian âm thanh quay lại qua micrô, để những gì bạn chơi khớp nhịp.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="375"/>
+        <location filename="../dialogs/settings_dialog.py" line="399"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Tăng độ tương phản của toàn bộ giao diện cho người kém thị lực: chữ và đường kẻ ít nhất 7:1 so với nền, viền tiêu điểm dày hơn và nốt có viền. Kết hợp được với bảng màu cho người mù màu.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="461"/>
+        <location filename="../dialogs/settings_dialog.py" line="487"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Gõ theo tiếng click đều bằng một phím hoặc micrô, và độ lệch trung vị sẽ được dùng.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="211"/>
+        <location filename="../dialogs/settings_dialog.py" line="235"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MICRÔ VÀ ĐỘ TRỄ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="180"/>
+        <location filename="../dialogs/settings_dialog.py" line="192"/>
         <source>TRACKS</source>
         <translation>CÁC TRACK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <location filename="../dialogs/settings_dialog.py" line="194"/>
         <source>Split a family at</source>
         <translation>Tách một họ nhạc cụ từ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <location filename="../dialogs/settings_dialog.py" line="195"/>
         <source>A family (strings, winds, brass...) is shown as its instruments when they explain at least this much of its sound.</source>
         <translation>Một họ nhạc cụ (dây, kèn gỗ, kèn đồng...) được hiển thị thành các nhạc cụ của nó khi chúng giải thích ít nhất phần này của âm thanh.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <location filename="../dialogs/settings_dialog.py" line="197"/>
         <source>When a family could be split</source>
         <translation>Khi nào có thể tách một họ nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="186"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>Split them at once, ask once for each work, or always keep the family as one track. Join and Split in the mixer work in every case.</source>
         <translation>Tách ngay, hỏi một lần cho mỗi tác phẩm, hoặc luôn giữ họ nhạc cụ thành một track. Gộp và Tách trong bộ trộn hoạt động trong mọi trường hợp.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="208"/>
         <source>Without a graphics card, splitting the background mix into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
         <translation>Nếu không có card đồ họa, bước lâu nhất là chia nền của bản mix thành các nhạc cụ. Khi tắt, mỗi bài sẽ đề nghị bước này trong bảng Các bước của nó mỗi khi bạn muốn.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="213"/>
+        <location filename="../dialogs/settings_dialog.py" line="224"/>
+        <source>AUDIO</source>
+        <translation>ÂM THANH</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="227"/>
+        <source>Driver</source>
+        <translation>Trình điều khiển</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="228"/>
+        <source>How the app talks to the sound card. The system default suits almost every computer.</source>
+        <translation>Cách ứng dụng giao tiếp với card âm thanh. Mặc định của hệ thống phù hợp với hầu hết máy tính.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="229"/>
+        <source>Output device</source>
+        <translation>Thiết bị đầu ra</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="231"/>
+        <source>Buffer size</source>
+        <translation>Kích thước bộ đệm</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="232"/>
+        <source>A larger buffer stops stuttering on a busy computer; a smaller one answers sooner. Automatic suits most computers.</source>
+        <translation>Bộ đệm lớn hơn giúp hết giật trên máy tính bận; bộ đệm nhỏ hơn phản hồi nhanh hơn. Tự động phù hợp với hầu hết máy tính.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="237"/>
         <source>Microphone (input)</source>
         <translation>Micrô (đầu vào)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="215"/>
+        <location filename="../dialogs/settings_dialog.py" line="239"/>
         <source>Input latency</source>
         <translation>Độ trễ đầu vào</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="347"/>
+        <location filename="../dialogs/settings_dialog.py" line="371"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Giao diện sáng hoặc tối. Theo hệ thống sẽ đổi cùng chế độ sáng hoặc tối của hệ điều hành.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="360"/>
+        <location filename="../dialogs/settings_dialog.py" line="384"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Màu của các tay, track và nhạc cụ. Bảng màu cho người mù màu (Okabe-Ito) vẫn phân biệt được với người mù màu đỏ, lục và lam.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="407"/>
+        <location filename="../dialogs/settings_dialog.py" line="433"/>
         <source>Choose...</source>
         <translation>Chọn...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="419"/>
+        <location filename="../dialogs/settings_dialog.py" line="445"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>Được đặt bằng biến môi trường ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="431"/>
+        <location filename="../dialogs/settings_dialog.py" line="457"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10596,154 +10647,176 @@ Bài nhanh: {quick}
 Các bài có sẵn không bị di chuyển.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="453"/>
+        <location filename="../dialogs/settings_dialog.py" line="479"/>
         <source>Calibrate</source>
         <translation>Hiệu chuẩn</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="460"/>
+        <location filename="../dialogs/settings_dialog.py" line="486"/>
         <source>Calibrate by tapping...</source>
         <translation>Hiệu chuẩn bằng cách gõ nhịp...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="468"/>
+        <location filename="../dialogs/settings_dialog.py" line="494"/>
         <source>not calibrated</source>
         <translation>chưa hiệu chuẩn</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="473"/>
+        <location filename="../dialogs/settings_dialog.py" line="499"/>
+        <location filename="../dialogs/settings_dialog.py" line="536"/>
+        <location filename="../dialogs/settings_dialog.py" line="562"/>
         <source>System default</source>
         <translation>Mặc định của hệ thống</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="484"/>
+        <location filename="../dialogs/settings_dialog.py" line="510"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Micrô mà máy lên dây lắng nghe.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="485"/>
+        <location filename="../dialogs/settings_dialog.py" line="511"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Phát vài tiếng click qua loa và đo thời gian để chúng quay lại qua micrô.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="490"/>
+        <location filename="../dialogs/settings_dialog.py" line="550"/>
+        <location filename="../dialogs/settings_dialog.py" line="554"/>
+        <source>Automatic</source>
+        <translation>Tự động</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../dialogs/settings_dialog.py" line="555"/>
+        <source>%n frames ({ms} ms)</source>
+        <translation>
+            <numerusform>%n mẫu ({ms} ms)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="608"/>
+        <source>Latency {ms} ms</source>
+        <translation>Độ trễ {ms} ms</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="626"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="492"/>
+        <location filename="../dialogs/settings_dialog.py" line="628"/>
         <source>Not calibrated</source>
         <translation>Chưa hiệu chuẩn</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="505"/>
+        <location filename="../dialogs/settings_dialog.py" line="641"/>
         <source>Measuring...</source>
         <translation>Đang đo...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="560"/>
+        <location filename="../dialogs/settings_dialog.py" line="700"/>
         <source>Parallel jobs</source>
         <translation>Công việc song song</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="571"/>
+        <location filename="../dialogs/settings_dialog.py" line="711"/>
         <source>AI jobs at once (manual)</source>
         <translation>Công việc AI cùng lúc (thủ công)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="573"/>
+        <location filename="../dialogs/settings_dialog.py" line="713"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Công việc CPU cùng lúc (thủ công)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="685"/>
+        <location filename="../dialogs/settings_dialog.py" line="825"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Tự động sẽ chạy thêm công việc cùng lúc khi bộ nhớ GPU trống, RAM và lõi của máy này còn cho phép, không động đến phần các chương trình khác đang dùng. Thủ công dùng các số cố định bên dưới.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="708"/>
+        <location filename="../dialogs/settings_dialog.py" line="848"/>
         <source>Check for updates automatically</source>
         <translation>Tự động kiểm tra cập nhật</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="709"/>
+        <location filename="../dialogs/settings_dialog.py" line="849"/>
         <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
         <translation>Tìm phiên bản mới khi ứng dụng khởi động và mỗi ngày một lần. Không bao giờ tự tải xuống gì cả.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="711"/>
+        <location filename="../dialogs/settings_dialog.py" line="851"/>
         <source>Install updates automatically</source>
         <translation>Tự động cài đặt cập nhật</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="712"/>
+        <location filename="../dialogs/settings_dialog.py" line="852"/>
         <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
         <translation>Tải xuống và cài đặt phiên bản mới ở chế độ nền, với cùng các bước kiểm tra. Bạn chỉ nhận một thông báo để khởi động lại.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="736"/>
-        <location filename="../dialogs/settings_dialog.py" line="742"/>
+        <location filename="../dialogs/settings_dialog.py" line="876"/>
+        <location filename="../dialogs/settings_dialog.py" line="882"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Đã tắt cho bản cài đặt này bởi biến ZAPADA_NO_UPDATE_CHECK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="737"/>
+        <location filename="../dialogs/settings_dialog.py" line="877"/>
         <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
         <translation>Ứng dụng đã cài hỏi trang GitHub của dự án về bản phát hành mới nhất khi khởi động và mỗi ngày một lần. Không có gì về bạn hay các tác phẩm của bạn được gửi đi.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="743"/>
+        <location filename="../dialogs/settings_dialog.py" line="883"/>
         <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
         <translation>Phiên bản mới được tải xuống và cài đặt ở chế độ nền, với cùng các bước kiểm tra chữ ký và checksum, và bạn chọn khi nào khởi động lại. Phiên bản bạn đã bỏ qua sẽ được để yên.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="747"/>
+        <location filename="../dialogs/settings_dialog.py" line="887"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Chuyển thành nốt, dò phách, tách nhạc và lời bài hát dùng GPU khi có (NVIDIA, AMD, Intel hoặc Apple). Chỉ CPU thì chậm hơn nhưng chạy được trên mọi máy tính.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="584"/>
+        <location filename="../dialogs/settings_dialog.py" line="724"/>
         <source>Separation quality</source>
         <translation>Chất lượng tách</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="482"/>
+        <location filename="../dialogs/settings_dialog.py" line="508"/>
+        <location filename="../dialogs/settings_dialog.py" line="571"/>
+        <location filename="../dialogs/settings_dialog.py" line="578"/>
         <source>{device} (not connected)</source>
         <translation>{device} (chưa kết nối)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="597"/>
-        <location filename="../dialogs/settings_dialog.py" line="603"/>
+        <location filename="../dialogs/settings_dialog.py" line="737"/>
+        <location filename="../dialogs/settings_dialog.py" line="743"/>
         <source>All</source>
         <translation>Tất cả</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="599"/>
+        <location filename="../dialogs/settings_dialog.py" line="739"/>
         <source>CPU threads for the engines</source>
         <translation>Luồng CPU cho các công cụ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="627"/>
+        <location filename="../dialogs/settings_dialog.py" line="767"/>
         <source>Split the background mix at import</source>
         <translation>Chia nền của bản mix khi nhập</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="650"/>
+        <location filename="../dialogs/settings_dialog.py" line="790"/>
         <source>With a graphics card every import splits the background mix into its instruments right away.</source>
         <translation>Với card đồ họa, mỗi lần nhập sẽ chia nền của bản mix thành các nhạc cụ ngay.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="652"/>
+        <location filename="../dialogs/settings_dialog.py" line="792"/>
         <source>On: every import also splits the background mix into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
         <translation>Bật: mỗi lần nhập còn chia nền của bản mix thành piano, guitar và phần còn lại, trên CPU có thể lâu hơn tất cả các việc khác cộng lại. Tắt: lần nhập bỏ qua việc này, và bảng Các bước của mỗi bài hiện nó là Theo yêu cầu, với nút Thực hiện.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="662"/>
+        <location filename="../dialogs/settings_dialog.py" line="802"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Số lượt mà các mô hình tách chạy qua âm thanh. Tối đa là kỹ nhất và chậm nhất; Nhanh chỉ chạy một lượt, nhanh hơn nhiều lần trên máy không có card đồ họa. Dù sao mỗi tác phẩm vẫn được tách đầy đủ.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="668"/>
+        <location filename="../dialogs/settings_dialog.py" line="808"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Số luồng bộ xử lý tối đa mà các công cụ được dùng, để máy vẫn dùng được khi chúng làm việc. Tất cả để mỗi công cụ tự chọn mức phù hợp với máy này.</translation>
     </message>
@@ -13205,70 +13278,70 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>TapCalibrationDialog</name>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="67"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="65"/>
         <source>Calibrate by tapping</source>
         <translation>Hiệu chuẩn bằng cách gõ nhịp</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="76"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="74"/>
         <source>Calibrate the latency by tapping</source>
         <translation>Hiệu chuẩn độ trễ bằng cách gõ nhịp</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="78"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="76"/>
         <source>Press Start and tap along with the click, as exactly as you can. The first taps and the stray ones are discarded and the median is the input latency.</source>
         <translation>Nhấn Bắt đầu và gõ theo tiếng click chính xác nhất có thể. Các lần gõ đầu và các lần gõ lạc bị bỏ, và trung vị là độ trễ đầu vào.</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="82"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="80"/>
         <source>Keyboard (Space)</source>
         <translation>Bàn phím (Space)</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="84"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="82"/>
         <source>Microphone (a clap or a knock)</source>
         <translation>Micrô (một tiếng vỗ tay hoặc gõ)</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="85"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="83"/>
         <source>Start</source>
         <translation>Bắt đầu</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="87"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="85"/>
         <source>Tap</source>
         <translation>Gõ</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="90"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="140"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="149"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="88"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="138"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="147"/>
         <source>Taps: {count} of {total}</source>
         <translation>Lần gõ: {count} trên {total}</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="148"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="90"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="146"/>
         <source>Not measured</source>
         <translation>Chưa đo</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="92"/>
         <source>not measured</source>
         <translation>chưa đo</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="96"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="94"/>
         <source>Use this value</source>
         <translation>Dùng giá trị này</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="98"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="96"/>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
     <message>
-        <location filename="../dialogs/tap_calibration_dialog.py" line="195"/>
+        <location filename="../dialogs/tap_calibration_dialog.py" line="193"/>
         <source>Input latency: {ms} ms</source>
         <translation>Độ trễ đầu vào: {ms} ms</translation>
     </message>
@@ -13575,12 +13648,12 @@ Nhấp để thử lại.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="410"/>
+        <location filename="../mixer/tracks_panel.py" line="411"/>
         <source>Show or hide its pieces</source>
         <translation>Hiện hoặc ẩn các món của nó</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="415"/>
+        <location filename="../mixer/tracks_panel.py" line="416"/>
         <source>I play</source>
         <translation>Tôi chơi</translation>
     </message>
@@ -13631,7 +13704,7 @@ Nhấp để thử lại.</translation>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="170"/>
+        <location filename="../mixer/tracks_panel.py" line="171"/>
         <source>Volume: {percent} %</source>
         <translation>Âm lượng: {percent} %</translation>
     </message>
@@ -13756,7 +13829,7 @@ Nhấp để thử lại.</translation>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="138"/>
         <location filename="../mixer/multitrack_view.py" line="137"/>
-        <location filename="../mixer/tracks_panel.py" line="267"/>
+        <location filename="../mixer/tracks_panel.py" line="268"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
@@ -13769,8 +13842,8 @@ Nhấp để thử lại.</translation>
         <location filename="../mixer/multitrack_view.py" line="205"/>
         <location filename="../mixer/multitrack_view.py" line="207"/>
         <location filename="../mixer/multitrack_view.py" line="209"/>
-        <location filename="../mixer/tracks_panel.py" line="367"/>
-        <location filename="../mixer/tracks_panel.py" line="369"/>
+        <location filename="../mixer/tracks_panel.py" line="368"/>
+        <location filename="../mixer/tracks_panel.py" line="370"/>
         <source>off</source>
         <translation>tắt</translation>
     </message>
@@ -13779,15 +13852,15 @@ Nhấp để thử lại.</translation>
         <location filename="../mixer/mixer_dock.py" line="275"/>
         <location filename="../mixer/multitrack_view.py" line="138"/>
         <location filename="../mixer/multitrack_view.py" line="235"/>
-        <location filename="../mixer/tracks_panel.py" line="268"/>
-        <location filename="../mixer/tracks_panel.py" line="478"/>
+        <location filename="../mixer/tracks_panel.py" line="269"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Mute this track</source>
         <translation>Tắt tiếng track này</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="140"/>
         <location filename="../mixer/multitrack_view.py" line="140"/>
-        <location filename="../mixer/tracks_panel.py" line="270"/>
+        <location filename="../mixer/tracks_panel.py" line="271"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
@@ -13797,14 +13870,14 @@ Nhấp để thử lại.</translation>
         <location filename="../mixer/mixer_dock.py" line="278"/>
         <location filename="../mixer/multitrack_view.py" line="141"/>
         <location filename="../mixer/multitrack_view.py" line="237"/>
-        <location filename="../mixer/tracks_panel.py" line="271"/>
-        <location filename="../mixer/tracks_panel.py" line="480"/>
+        <location filename="../mixer/tracks_panel.py" line="272"/>
+        <location filename="../mixer/tracks_panel.py" line="487"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: chỉ nghe các track được solo</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="228"/>
-        <location filename="../mixer/tracks_panel.py" line="371"/>
+        <location filename="../mixer/tracks_panel.py" line="372"/>
         <source>Original</source>
         <translation>Bản gốc</translation>
     </message>
@@ -13820,313 +13893,313 @@ Nhấp để thử lại.</translation>
         <translation>Mặc định</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="187"/>
+        <location filename="../mixer/tracks_panel.py" line="188"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="188"/>
+        <location filename="../mixer/tracks_panel.py" line="189"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>Phát track này dưới dạng MIDI thay vì bản ghi của nó</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="202"/>
+        <location filename="../mixer/tracks_panel.py" line="203"/>
         <source>Its own sound</source>
         <translation>Âm thanh tùy chỉnh</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="283"/>
+        <location filename="../mixer/tracks_panel.py" line="284"/>
         <source>Change the sound of this track</source>
         <translation>Đổi âm thanh của track này</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="403"/>
+        <location filename="../mixer/tracks_panel.py" line="404"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Đang nạp âm thanh MIDI: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="407"/>
+        <location filename="../mixer/tracks_panel.py" line="408"/>
         <source>Loading the MIDI sound...</source>
         <translation>Đang nạp âm thanh MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="569"/>
-        <location filename="../mixer/tracks_panel.py" line="579"/>
+        <location filename="../mixer/tracks_panel.py" line="576"/>
+        <location filename="../mixer/tracks_panel.py" line="586"/>
         <source>All</source>
         <translation>Tất cả</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="570"/>
+        <location filename="../mixer/tracks_panel.py" line="577"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Mọi thứ cùng phát: bản thu gốc, với Chơi cùng tắt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="573"/>
+        <location filename="../mixer/tracks_panel.py" line="580"/>
         <source>Without my part</source>
         <translation>Không có phần của tôi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="575"/>
+        <location filename="../mixer/tracks_panel.py" line="582"/>
         <source>Only my part</source>
         <translation>Chỉ phần của tôi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="599"/>
-        <location filename="../mixer/tracks_panel.py" line="1004"/>
+        <location filename="../mixer/tracks_panel.py" line="606"/>
+        <location filename="../mixer/tracks_panel.py" line="1011"/>
         <source>Optimize</source>
         <translation>Tối ưu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="666"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Bật Chơi cùng: phần của bạn im đi để bạn chơi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="667"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Chỉ phần của bạn phát tiếng, để học nó</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="851"/>
-        <location filename="../mixer/tracks_panel.py" line="852"/>
+        <location filename="../mixer/tracks_panel.py" line="858"/>
+        <location filename="../mixer/tracks_panel.py" line="859"/>
         <source>Confirm: it is {name}</source>
         <translation>Xác nhận: đó là {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="858"/>
+        <location filename="../mixer/tracks_panel.py" line="865"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Bỏ ra: để lại trong nền của bản mix</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="859"/>
+        <location filename="../mixer/tracks_panel.py" line="866"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Bỏ {name} ra: để lại trong nền của bản mix</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="863"/>
+        <location filename="../mixer/tracks_panel.py" line="870"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Gỡ: để nó nằm trong {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="864"/>
+        <location filename="../mixer/tracks_panel.py" line="871"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Gỡ {name}: để nó nằm trong {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="871"/>
+        <location filename="../mixer/tracks_panel.py" line="878"/>
         <source>Add {name} back to {track}</source>
         <translation>Thêm {name} lại vào {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="881"/>
+        <location filename="../mixer/tracks_panel.py" line="888"/>
         <source>Join its instruments into one track</source>
         <translation>Gộp các nhạc cụ của nó thành một track</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="882"/>
+        <location filename="../mixer/tracks_panel.py" line="889"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Gộp các nhạc cụ của {name} thành một track</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="884"/>
+        <location filename="../mixer/tracks_panel.py" line="891"/>
         <source>Split into instruments</source>
         <translation>Chia thành các nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="885"/>
+        <location filename="../mixer/tracks_panel.py" line="892"/>
         <source>Split {name} into instruments</source>
         <translation>Chia {name} thành các nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="887"/>
+        <location filename="../mixer/tracks_panel.py" line="894"/>
         <source>Join its lines into one track</source>
         <translation>Gộp các tuyến của nó thành một track</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="888"/>
+        <location filename="../mixer/tracks_panel.py" line="895"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Gộp các tuyến của {name} thành một track</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="890"/>
+        <location filename="../mixer/tracks_panel.py" line="897"/>
         <source>Split into lines</source>
         <translation>Chia thành các tuyến</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="891"/>
+        <location filename="../mixer/tracks_panel.py" line="898"/>
         <source>Split {name} into lines</source>
         <translation>Chia {name} thành các tuyến</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="906"/>
         <location filename="../mixer/tracks_panel.py" line="913"/>
+        <location filename="../mixer/tracks_panel.py" line="920"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: đó là {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="909"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: không phải {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="916"/>
+        <location filename="../mixer/tracks_panel.py" line="923"/>
         <source>Recover {name}</source>
         <translation>Khôi phục {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Dựng bản mix, tốc độ và cao độ hiện tại ra một tệp và phát tệp đó: hãy dùng nếu phát bị giật</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="945"/>
+        <location filename="../mixer/tracks_panel.py" line="952"/>
         <source>Low guide, {percent} %</source>
         <translation>Hướng dẫn nhỏ, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="947"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Muted: you play it</source>
         <translation>Đã tắt tiếng: bạn chơi phần này</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="961"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB từ nền của bản mix</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n món</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Lead and backing</source>
         <translation>Chính và bè</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="78"/>
+        <location filename="../mixer/tracks_panel.py" line="79"/>
         <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
         <translation>Âm thanh của nó nằm trong {group}: phát nó dưới dạng MIDI để đổi riêng</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="305"/>
+        <location filename="../mixer/tracks_panel.py" line="306"/>
         <source>What was found in the background mix</source>
         <translation>Những gì tìm thấy trong nền của bản mix</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="868"/>
+        <location filename="../mixer/tracks_panel.py" line="875"/>
         <source>Return {name} to the background mix</source>
         <translation>Trả {name} về nền của bản mix</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="980"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n nhạc cụ</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Notes ready</source>
         <translation>Đã có nốt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="84"/>
+        <location filename="../mixer/tracks_panel.py" line="85"/>
         <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
         <translation>Solo: phát rãnh này dưới dạng MIDI, vì âm thanh của nó nằm trong âm thanh của nhóm</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n tuyến</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="980"/>
+        <location filename="../mixer/tracks_panel.py" line="987"/>
         <source>Doubtful: see below</source>
         <translation>Chưa chắc: xem bên dưới</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="982"/>
+        <location filename="../mixer/tracks_panel.py" line="989"/>
         <source>Name suggested: see below</source>
         <translation>Tên đề xuất: xem bên dưới</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="984"/>
+        <location filename="../mixer/tracks_panel.py" line="991"/>
         <source>Not confirmed</source>
         <translation>Chưa xác nhận</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="986"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>Recovered by you</source>
         <translation>Do bạn khôi phục</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="988"/>
+        <location filename="../mixer/tracks_panel.py" line="995"/>
         <source>Also in {tracks}</source>
         <translation>Cũng trong {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="994"/>
+        <location filename="../mixer/tracks_panel.py" line="1001"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Mỗi phần có nốt sẽ phát MIDI của nó bằng âm thanh của nhạc cụ đó. M, S và âm lượng của mỗi phần nằm trong làn của nó.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="997"/>
+        <location filename="../mixer/tracks_panel.py" line="1004"/>
         <source>Playing the original recording</source>
         <translation>Đang phát bản thu gốc</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="999"/>
+        <location filename="../mixer/tracks_panel.py" line="1006"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Bản mix của các track đang phát. M, S và âm lượng của mỗi track nằm trong làn của nó.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1002"/>
+        <location filename="../mixer/tracks_panel.py" line="1009"/>
         <source>Playing the mix of the tracks</source>
         <translation>Đang phát bản mix của các track</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1005"/>
+        <location filename="../mixer/tracks_panel.py" line="1012"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Đang trộn trực tiếp. Nếu phát bị giật, Tối ưu sẽ phát một tệp đã dựng.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1006"/>
+        <location filename="../mixer/tracks_panel.py" line="1013"/>
         <source>Optimizing...</source>
         <translation>Đang tối ưu...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1006"/>
+        <location filename="../mixer/tracks_panel.py" line="1013"/>
         <source>Rendering the mix to a file.</source>
         <translation>Đang dựng bản mix ra một tệp.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1007"/>
+        <location filename="../mixer/tracks_panel.py" line="1014"/>
         <source>Optimized</source>
         <translation>Đã tối ưu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1007"/>
+        <location filename="../mixer/tracks_panel.py" line="1014"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Đang phát tệp đã dựng: bộ xử lý được nghỉ.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1008"/>
+        <location filename="../mixer/tracks_panel.py" line="1015"/>
         <source>Optimize again</source>
         <translation>Tối ưu lại</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1008"/>
+        <location filename="../mixer/tracks_panel.py" line="1015"/>
         <source>Mixing live.</source>
         <translation>Đang trộn trực tiếp.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1013"/>
+        <location filename="../mixer/tracks_panel.py" line="1020"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Bản mix, tốc độ hoặc cao độ đã thay đổi: tệp đã tối ưu không còn khớp và các track lại được trộn trực tiếp.</translation>
     </message>
@@ -15332,53 +15405,53 @@ Chi tiết: {detail}</translation>
         <translation>Bàn phím toàn màn hình: {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="78"/>
-        <location filename="../work/work_listening.py" line="108"/>
+        <location filename="../work/work_listening.py" line="85"/>
+        <location filename="../work/work_listening.py" line="115"/>
         <source>Playing the original audio.</source>
         <translation>Đang phát âm thanh gốc.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="127"/>
+        <location filename="../work/work_listening.py" line="133"/>
         <source>Listening: {mode}</source>
         <translation>Đang nghe: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="158"/>
+        <location filename="../work/work_listening.py" line="168"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>Đang phát các nốt của &quot;{source}&quot; bằng piano trực tiếp.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="168"/>
+        <location filename="../work/work_listening.py" line="178"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>Đang dựng MIDI của &quot;{source}&quot; bằng FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="176"/>
+        <location filename="../work/work_listening.py" line="186"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI của &quot;{source}&quot; đã sẵn sàng ({file}, trong bộ nhớ đệm của bài).</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="195"/>
+        <location filename="../work/work_listening.py" line="205"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>Đang dựng MIDI của từng phần bằng âm thanh của nhạc cụ tương ứng...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="245"/>
+        <location filename="../work/work_listening.py" line="276"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>Đang dựng MIDI của từng phần: {done} trên {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="256"/>
+        <location filename="../work/work_listening.py" line="287"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>Số phần ở dạng MIDI: {count}. Mỗi phần phát trong làn bộ trộn của nó.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="269"/>
+        <location filename="../work/work_listening.py" line="300"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>Không có nguồn nốt để nghe: hãy chạy chuyển thành nốt trước.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="304"/>
+        <location filename="../work/work_listening.py" line="335"/>
         <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
         <translation>Không thể tạo MIDI cho các track này nên tạm thời chúng phát bản ghi của mình: {names}.</translation>
     </message>

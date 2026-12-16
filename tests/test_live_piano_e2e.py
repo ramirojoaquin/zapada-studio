@@ -18,6 +18,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from zapada.audio.live_piano_host import serve_piano
+from zapada.audio.output_devices import OutputSettings
 from zapada.errors import CodedError
 
 pytestmark = pytest.mark.usefixtures("process_pool")
@@ -55,9 +56,10 @@ class NullOutput:
 
     instances: list[NullOutput] = []
 
-    def __init__(self, render, sample_rate: int, block_frames: int) -> None:
+    def __init__(self, render, sample_rate: int, settings: OutputSettings) -> None:
         self.render = render
-        self.block_frames = block_frames
+        self.settings = settings
+        self.block_frames = settings.block_frames
         self.latency = 0.01
         self.scheduling = "normal"
         self.blocks = self.underflows = 0

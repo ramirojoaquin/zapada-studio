@@ -1,6 +1,7 @@
-"""Audio output with callback for the live piano: sounddevice over PortAudio (ALSA, often through
-PipeWire). The callback runs on PortAudio's audio thread, which is moved to real time (SCHED_FIFO) so a loaded machine
-does not leave it waiting. Without Qt."""
+"""Audio outputs with callback (the mixer, the live piano and voices, the tap calibration's click): sounddevice over
+PortAudio (ALSA, often through PipeWire). Each opens on the driver, device and buffer chosen in Settings > Audio
+(`OutputSettings`). The callback runs on PortAudio's audio thread, which is moved to real time (SCHED_FIFO) so a loaded
+machine does not leave it waiting. Without Qt."""
 from __future__ import annotations
 
 import logging
@@ -13,6 +14,7 @@ from collections.abc import Callable
 
 import numpy as np
 
+from zapada.audio.output_devices import OutputSettings, resolve_device
 from zapada.errors import CodedError
 from zapada.runtime.processes import hidden_window_options
 
@@ -26,9 +28,6 @@ NULL_AUDIO_DEVICE = "null"
 # Sample rate of every live output (piano, metronome, calibration): the one the mixer and the devices run at.
 SAMPLE_RATE = 48_000
 CHANNELS = 2
-# Buffer requested from PortAudio ("low": about 11 ms on PipeWire). It is enough with the audio thread in real time and
-# in its own process; the latency is compensated with the DAC time.
-OUTPUT_LATENCY = "low"
 # Real-time priority of the audio thread: below PipeWire's data thread (88), which has to run first.
 REALTIME_PRIORITY = 70
 CALLBACK_THREAD_WAIT_SECONDS = 1.0
@@ -138,16 +137,41 @@ def is_null_output() -> bool:
     return os.environ.get(AUDIO_DEVICE_ENV, "") == NULL_AUDIO_DEVICE
 
 
-class SoundDeviceOutput:
-    """A fixed-block float32 stereo output stream. It counts the blocks, the buffer underflows and the callback's CPU
-    time, to measure."""
+def open_output_stream(settings: OutputSettings | None = None, error_code: str = "mix-device-failed", **options):
+    """The output stream of the settings (or the one ZAPADA_AUDIO_DEVICE asks for); raises CodedError with
+    `error_code` if the device cannot be opened."""
+    device = os.environ.get(AUDIO_DEVICE_ENV, "")
+    if device == NULL_AUDIO_DEVICE:
+        return NullStream(**options)
+    try:
+        import sounddevice
+    except OSError as error:
+        raise CodedError(error_code, str(error)) from error
+    try:
+        return sounddevice.OutputStream(device=device or resolve_device(settings or OutputSettings(), sounddevice),
+                                        **options)
+    except (sounddevice.PortAudioError, ValueError) as error:
+        raise CodedError(error_code, str(error)) from error
+    except CodedError as error:
+        raise CodedError(error_code, error.info.detail) from error
 
-    def __init__(self, render: Callable[[np.ndarray, float], None], sample_rate: int, block_frames: int,
-                 latency: str | float = OUTPUT_LATENCY) -> None:
+
+def stream_latency(stream, settings: OutputSettings, sample_rate: int) -> float:
+    """The output latency in seconds: the one the stream reports or, if it reports none (JACK, PulseAudio, the null
+    output), the one asked for, so what is heard stays in sync with the picture."""
+    reported = float(getattr(stream, "latency", 0.0) or 0.0)
+    return reported if reported > 0.0 else settings.suggested_latency(sample_rate)
+
+
+class SoundDeviceOutput:
+    """A float32 stereo output stream on the chosen driver, device and buffer (blocks of the buffer's size, two queued).
+    It counts the blocks and the buffer underflows, to measure."""
+
+    def __init__(self, render: Callable[[np.ndarray, float], None], sample_rate: int,
+                 settings: OutputSettings | None = None) -> None:
         self._render = render
-        self.requested_latency = latency
         self.sample_rate = sample_rate
-        self.block_frames = block_frames
+        self.settings = settings or OutputSettings()
         self._stream = None
         self._callback_thread_id = 0
         self._callback_started = threading.Event()
@@ -156,28 +180,26 @@ class SoundDeviceOutput:
         self.latency = 0.0
         self.scheduling = NORMAL_SCHEDULING
 
+    @property
+    def block_frames(self) -> int:
+        return self.settings.block_frames
+
     def start(self) -> None:
         """Opens and starts the stream and moves its thread to real time; raises CodedError if PortAudio cannot open
         the output. With ZAPADA_AUDIO_DEVICE=null nothing is opened: a thread renders the blocks and discards them."""
         self._forget_callback_thread()
-        if is_null_output():
-            self._stream = NullStream(samplerate=self.sample_rate, channels=CHANNELS, blocksize=self.block_frames,
-                                      callback=self._callback)
-            self._stream.start()
-            return
+        stream = open_output_stream(
+            self.settings, "live-piano-device-failed", samplerate=self.sample_rate, channels=CHANNELS,
+            blocksize=self.block_frames, dtype="float32", latency=self.settings.suggested_latency(self.sample_rate),
+            callback=self._callback)
+        self.latency = stream_latency(stream, self.settings, self.sample_rate)
         try:
-            import sounddevice
+            stream.start()
         except OSError as error:
             raise CodedError("live-piano-device-failed", str(error)) from error
-        try:
-            self._stream = sounddevice.OutputStream(
-                samplerate=self.sample_rate, blocksize=self.block_frames, channels=CHANNELS, dtype="float32",
-                latency=self.requested_latency, callback=self._callback)
-            self.latency = float(self._stream.latency)
-            self._stream.start()
-        except sounddevice.PortAudioError as error:
-            self._stream = None
-            raise CodedError("live-piano-device-failed", str(error)) from error
+        self._stream = stream
+        if not getattr(stream, "is_device", True):
+            return
         if self._callback_started.wait(CALLBACK_THREAD_WAIT_SECONDS):
             self.scheduling = make_thread_realtime(self._callback_thread_id)
         else:

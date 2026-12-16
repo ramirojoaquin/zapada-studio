@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gc
 import logging
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -58,6 +59,7 @@ from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.work_loader import shutdown_process_pool, start_process_pool
 from zapada.app.work.work_view import WorkView
 from zapada.audio.audio_input import AudioInput, SoundDeviceBackend
+from zapada.audio.stutter_watch import StutterWatch
 from zapada.errors import CodedError
 from zapada.runtime import addons, bundle, engine_options, engine_setup, installers, locations, resource_budget
 from zapada.runtime.processes import kill_children_with_app
@@ -103,6 +105,9 @@ class MainWindow(QMainWindow):
         self.library_view = LibraryView(settings)
         enter_phase(StartupPhase.PREPARING_PRACTICE_AREA)
         self.work_view = WorkView(self.queue, self.settings, self.runner, audio_input=self.audio_input)
+        self.track_mixer = self.work_view.controller.track_mixer
+        self.work_view.controller.set_audio_output(self.settings.audio_output)
+        self.stutter_watch = StutterWatch()
         self.stack = CurrentPageStack()
         self.stack.addWidget(self.library_view)
         self.stack.addWidget(self.work_view)
@@ -256,6 +261,7 @@ class MainWindow(QMainWindow):
         self.jobs_panel.report_requested.connect(self.show_job_problem_report)
         self.jobs_dock.visibilityChanged.connect(self._on_jobs_visibility)
         self.work_view.message_posted.connect(self.toasts.show_message)
+        self.track_mixer.underflowed.connect(self._on_underflows)
         self.work_view.notice_posted.connect(
             lambda text, kind, actions: self.toasts.show_message(text, kind, actions=actions))
         self.library_view.message_posted.connect(self.toasts.show_message)
@@ -481,8 +487,17 @@ class MainWindow(QMainWindow):
         self.tuner_dialog.raise_()
         self.tuner_dialog.activateWindow()
 
-    def show_settings(self, calibrate: bool = False, tap_calibrate: bool = False) -> None:
-        dialog = SettingsDialog(self.settings, self, self.audio_input, self.sound_packs, self.update_controller)
+    def _on_underflows(self, count: int) -> None:
+        """Repeated underflows of the track mix: a notice, once per session, that offers a larger buffer."""
+        if self.stutter_watch.add(count, time.monotonic()):
+            self.toasts.show_message(lambda: self.tr("Playback is stuttering. A larger audio buffer can help."),
+                                     "info", self.tr("Audio settings"), lambda: self.show_settings(audio=True))
+
+    def show_settings(self, calibrate: bool = False, tap_calibrate: bool = False, audio: bool = False) -> None:
+        dialog = SettingsDialog(self.settings, self, self.audio_input, self.sound_packs, self.update_controller,
+                                audio_output=self.track_mixer)
+        if audio:
+            QTimer.singleShot(0, dialog.show_audio_section)
         if calibrate:
             QTimer.singleShot(0, dialog.calibrate_latency)
         if tap_calibrate:

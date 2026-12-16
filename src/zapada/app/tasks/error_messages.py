@@ -166,6 +166,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "The pitch and tempo engine is not available: playing the original audio instead"),
     "mix-device-failed": lambda: translate(
         "Errors", "Could not open the audio output for the track mix: playing the original audio instead"),
+    "audio-output-failed": lambda: translate(
+        "Errors", "Could not open that audio output, so the previous one is back. Try another device or a larger "
+                  "buffer"),
     "mix-process-ended": lambda: translate(
         "Errors", "The track mixer stopped unexpectedly: playing the original audio instead"),
     "mix-state-invalid": lambda: translate(

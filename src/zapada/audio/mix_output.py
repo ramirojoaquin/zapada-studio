@@ -5,59 +5,43 @@ The pipeline is touched by two threads (the orders and the audio callback), so e
 cuts the sound (a jump, the pause, changing pipeline) is applied inside the callback after a short fade-out, so it does
 not click; if the output is not sounding it is applied immediately.
 
-Device: the ZAPADA_AUDIO_DEVICE environment variable chooses the output. Empty, the system's default output; "null",
-none (a thread calls the callback at the clock's pace and the audio is discarded: the tests use it, which never send
-sound to the sound card); any other value is the name of a PortAudio device (for example a null sink of our own,
-"zapada_null_f5a, PulseAudio", to measure without sounding)."""
+Device: the driver, device and buffer chosen in Settings > Audio (`OutputSettings`); `reconfigure` reopens the stream
+with new ones without moving the playhead, and goes back to the previous ones if the new device does not open. The
+ZAPADA_AUDIO_DEVICE environment variable overrides the device: "null", none (a thread calls the callback at the
+clock's pace and the audio is discarded: the tests use it, which never send sound to the sound card); any other value
+is the name of a PortAudio device (for example a null sink of our own, "zapada_null_f5a, PulseAudio", to measure
+without sounding).
+
+Underflows: the blocks the device played before the callback delivered them, counted while the output sounds. Some
+drivers (PulseAudio) never flag them, so a callback that took longer than its block counts too, once."""
 from __future__ import annotations
 
 import logging
-import os
 import threading
 import time
 from collections.abc import Callable
 
 import numpy as np
 
-from zapada.audio.audio_output import (
-    AUDIO_DEVICE_ENV,
-    NORMAL_SCHEDULING,
-    NULL_AUDIO_DEVICE,
-    NullStream,
-    make_thread_realtime,
-)
+from zapada.audio.audio_output import NORMAL_SCHEDULING, make_thread_realtime, open_output_stream, stream_latency
 from zapada.audio.click import ClickTrack
 from zapada.audio.limiter import PeakLimiter
+from zapada.audio.output_devices import OutputSettings
 from zapada.errors import CodedError
 
 logger = logging.getLogger(__name__)
 
 OUTPUT_CHANNELS = 2
-OUTPUT_LATENCY = "low"
 FADE_OUT_SECONDS = 0.005
 CALLBACK_THREAD_WAIT_SECONDS = 1.0
 
 
-def open_output_stream(**options):
-    """The output stream ZAPADA_AUDIO_DEVICE asks for; raises CodedError if the device cannot be opened."""
-    device = os.environ.get(AUDIO_DEVICE_ENV, "")
-    if device == NULL_AUDIO_DEVICE:
-        return NullStream(**options)
-    try:
-        import sounddevice
-    except OSError as error:
-        raise CodedError("mix-device-failed", str(error)) from error
-    try:
-        return sounddevice.OutputStream(device=device or None, **options)
-    except (sounddevice.PortAudioError, ValueError) as error:
-        raise CodedError("mix-device-failed", str(error)) from error
-
-
 class MixOutput:
-    def __init__(self, pipeline, block_frames: int = 512, stream_factory: Callable | None = None) -> None:
+    def __init__(self, pipeline, settings: OutputSettings | None = None,
+                 stream_factory: Callable | None = None) -> None:
         self._pipeline = pipeline
         self._lock = threading.Lock()
-        self._block_frames = block_frames
+        self.settings = settings or OutputSettings()
         self._stream_factory = stream_factory or open_output_stream
         self._stream = None
         self._callback_started = threading.Event()
@@ -83,6 +67,7 @@ class MixOutput:
         self._first_heard: tuple[float, float] | None = None
         self.blocks = 0
         self.underflows = 0
+        self._was_late = False
         self.max_busy_seconds = 0.0
         self.latency = 0.0
         self.scheduling = NORMAL_SCHEDULING
@@ -101,11 +86,12 @@ class MixOutput:
         # Each new stream runs its callback on a new thread: the previous id no longer exists.
         self._callback_thread_id = 0
         self._callback_started.clear()
+        rate = self._pipeline.sample_rate
         try:
             stream = self._stream_factory(
-                samplerate=self._pipeline.sample_rate, channels=OUTPUT_CHANNELS, blocksize=self._block_frames,
-                dtype="float32", latency=OUTPUT_LATENCY, callback=self._on_audio)
-            self.latency = float(getattr(stream, "latency", 0.0) or 0.0)
+                settings=self.settings, samplerate=rate, channels=OUTPUT_CHANNELS, blocksize=self.settings.block_frames,
+                dtype="float32", latency=self.settings.suggested_latency(rate), callback=self._on_audio)
+            self.latency = stream_latency(stream, self.settings, rate)
             stream.start()
         except OSError as error:
             raise CodedError("mix-device-failed", str(error)) from error
@@ -117,6 +103,21 @@ class MixOutput:
         else:
             logger.warning("The mix callback did not start in %.0f s: it keeps the normal priority",
                            CALLBACK_THREAD_WAIT_SECONDS)
+
+    def reconfigure(self, settings: OutputSettings) -> None:
+        """Another driver, device or buffer: an open output is reopened with them where it was (the pipeline keeps
+        its position). If they do not open, the previous ones come back and CodedError says why."""
+        previous, self.settings = self.settings, settings
+        if self._stream is None or settings == previous:
+            return
+        self.stop()
+        try:
+            self.start()
+        except CodedError as error:
+            logger.warning("The audio output %s did not open (%s): back to %s", settings, error, previous)
+            self.settings = previous
+            self.start()
+            raise
 
     def stop(self) -> None:
         stream, self._stream = self._stream, None
@@ -269,7 +270,8 @@ class MixOutput:
         if not self._callback_started.is_set():
             self._callback_thread_id = threading.get_native_id()
             self._callback_started.set()
-        if status.output_underflow:
+        # Counted while it sounds (a gap in silence is not heard), once per late callback.
+        if status.output_underflow and self._was_sounding and not self._was_late:
             self.underflows += 1
         heard_at = time.monotonic() + self._lead_seconds(time_info)
         out = np.zeros((OUTPUT_CHANNELS, frame_count), dtype=np.float32)
@@ -308,3 +310,6 @@ class MixOutput:
         self.blocks += 1
         busy = time.perf_counter() - began
         self.max_busy_seconds = max(self.max_busy_seconds, busy)
+        self._was_late = self._was_sounding and busy * self._pipeline.sample_rate > frame_count
+        if self._was_late:
+            self.underflows += 1

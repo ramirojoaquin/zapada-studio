@@ -25,6 +25,7 @@ from zapada.audio.live_voices import (
     voice_cost_percent,
 )
 from zapada.audio.live_voices_host import LOADING_WORKERS, VoicesHost
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.errors import CodedError
 
@@ -201,8 +202,9 @@ class StubSynth:
 
 
 class QuietOutput:
-    def __init__(self, render, sample_rate: int, block_frames: int) -> None:
+    def __init__(self, render, sample_rate: int, settings: OutputSettings) -> None:
         self.render = render
+        self.settings = settings
         self.latency = 0.01
         self.scheduling = "normal"
         self.blocks = self.underflows = 0
@@ -226,6 +228,20 @@ def wait_for_reply(host: VoicesHost) -> tuple:
 
 def spec() -> VoiceSpec:
     return VoiceSpec(ResolvedSound(InstrumentSound(0, sampled="x.sfz"), Path("x.sfz")))
+
+
+def test_the_voices_output_opens_on_the_chosen_device_and_reopens_when_it_changes():
+    host = VoicesHost(lambda _spec, _scratch: StubSynth(), QuietOutput)
+    host.handle(("output", "ALSA", "HDMI", 2048))
+    assert host.handle(("open",))[0] == "opened"
+    first = host.output
+    assert first.settings == OutputSettings("ALSA", "HDMI", 2048)
+    assert host.handle(("output", "ALSA", "HDMI", 2048)) is None and host.output is first
+    assert host.handle(("output", "", "", 0))[0] == "opened"
+    assert host.output is not first and host.output.settings == OutputSettings()
+    host.handle(("close",))
+    assert host.handle(("output", "ALSA", "HDMI", 512)) is None and host.output is None
+    host.close()
 
 
 def test_the_host_loads_a_voice_in_the_background_and_applies_what_the_app_sent_meanwhile():

@@ -34,6 +34,7 @@ from zapada.audio.live_voices import (
     VoiceSpec,
     tuning_frequency,
 )
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.sfizz_library import FLOAT_POINTER, SUSTAIN_CONTROLLER, SfizzSynth, find_libsfizz, load_library
 from zapada.errors import CodedError, ErrorInfo
 from zapada.runtime.resource_budget import read_peak_resident_mb
@@ -154,6 +155,7 @@ class VoicesHost:
         self._level_meter = level_meter
         self._tuning_hz = tuning_frequency(0.0)
         self._output_factory = output_factory
+        self.output_settings = OutputSettings()
         self._scratch = tempfile.TemporaryDirectory(prefix="zapada-voices.")
         self._settings: dict[str, VoiceSettings] = {}
         # The voices handed to the audio thread, kept to send them their orders (the engine's own dictionary belongs to
@@ -192,6 +194,8 @@ class VoicesHost:
                 self._wanted = frozenset(arguments[0])
         elif name == "remove":
             self._remove_voice(*arguments)
+        elif name == "output":
+            return self._set_output(*arguments)
         elif name == "open":
             return self._open_output()
         elif name == "close":
@@ -327,7 +331,7 @@ class VoicesHost:
     def _open_output(self) -> tuple:
         if self.output is not None:
             return ("opened", self.output.latency, self.output.scheduling)
-        output = self._output_factory(self.engine.render, SAMPLE_RATE, BLOCK_FRAMES)
+        output = self._output_factory(self.engine.render, SAMPLE_RATE, self.output_settings)
         try:
             output.start()
         except CodedError as error:
@@ -341,6 +345,18 @@ class VoicesHost:
             return ("closed", 0, 0)
         output.stop()
         return ("closed", output.blocks, output.underflows)
+
+    def _set_output(self, host_api: str, device: str, buffer_frames: int) -> tuple | None:
+        """Another driver, device or buffer (Settings > Audio): an open output is reopened with them; the engine keeps
+        its position, since it follows the app's clock."""
+        settings = OutputSettings(host_api, device, buffer_frames)
+        if settings == self.output_settings:
+            return None
+        self.output_settings = settings
+        if self.output is None:
+            return None
+        self._close_output()
+        return self._open_output()
 
     def close(self) -> None:
         self._close_output()

@@ -17,6 +17,7 @@ from zapada.audio.audio_output import SoundDeviceOutput, limit_realtime_cpu
 from zapada.audio.host_loop import serve_connection
 from zapada.audio.live_piano import BLOCK_FRAMES, SAMPLE_RATE, LivePianoEngine
 from zapada.audio.live_voices import tuning_frequency
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState
 from zapada.audio.sfizz_library import SfizzSynth, find_libsfizz, load_library
 from zapada.audio.soundfont import PIANO_POLYPHONY, PIANO_RESAMPLING_QUALITY, find_piano_sfz
@@ -67,6 +68,7 @@ class PianoHost:
         self.clock = MirroredClock()
         self.engine = LivePianoEngine(synth, self.clock)
         self._output_factory = output_factory
+        self.output_settings = OutputSettings()
         self._events = None
         self.output: SoundDeviceOutput | None = None
 
@@ -85,6 +87,8 @@ class PianoHost:
             self.engine.post_loop(*arguments)
         elif name == "gain":
             self.engine.post_gain(*arguments)
+        elif name == "output":
+            return self._set_output(*arguments)
         elif name == "open":
             return self._open_output()
         elif name == "close":
@@ -99,7 +103,7 @@ class PianoHost:
         # What was left sounding when the output closed does not continue on return: it starts from zero at the
         # current position.
         self.engine.post_events(self._events)
-        output = self._output_factory(self.engine.render, SAMPLE_RATE, BLOCK_FRAMES)
+        output = self._output_factory(self.engine.render, SAMPLE_RATE, self.output_settings)
         try:
             output.start()
         except CodedError as error:
@@ -113,6 +117,18 @@ class PianoHost:
             return ("closed", 0, 0)
         output.stop()
         return ("closed", output.blocks, output.underflows)
+
+    def _set_output(self, host_api: str, device: str, buffer_frames: int) -> tuple | None:
+        """Another driver, device or buffer (Settings > Audio): an open output is reopened with them; the engine keeps
+        its position, since it follows the app's clock."""
+        settings = OutputSettings(host_api, device, buffer_frames)
+        if settings == self.output_settings:
+            return None
+        self.output_settings = settings
+        if self.output is None:
+            return None
+        self._close_output()
+        return self._open_output()
 
     def close(self) -> None:
         self._close_output()

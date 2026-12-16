@@ -11,6 +11,7 @@ import numpy as np
 
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.audio_output import SAMPLE_RATE
+from zapada.audio.output_devices import OutputSettings
 from zapada.errors import CodedError
 
 CLICK_COUNT = 6
@@ -87,9 +88,9 @@ def measure_latency_ms(recorded: np.ndarray, sample_rate: int = SAMPLE_RATE) -> 
     return median(delays) / sample_rate * MILLISECONDS
 
 
-def calibrate_input_latency(audio_input: AudioInput) -> float:
-    """Plays the click train through the output, records it through the chosen input device and returns the latency in
-    milliseconds."""
+def calibrate_input_latency(audio_input: AudioInput, output: OutputSettings | None = None) -> float:
+    """Plays the click train through the output (the one chosen in Settings > Audio), records it through the chosen
+    input device and returns the latency in milliseconds."""
     train, _ = make_click_train()
-    recorded = audio_input.record_loopback(train, SAMPLE_RATE)
+    recorded = audio_input.record_loopback(train, SAMPLE_RATE, output)
     return measure_latency_ms(recorded)

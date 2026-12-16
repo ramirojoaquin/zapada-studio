@@ -14,6 +14,7 @@ from typing import Protocol
 
 import numpy as np
 
+from zapada.audio.output_devices import OutputSettings, resolve_device
 from zapada.errors import CodedError
 
 # Choosing this name is using the system's default microphone.
@@ -53,8 +54,9 @@ class InputBackend(Protocol):
         """Opens (without starting) a mono stream; `on_block(mono float32 block, rate)` runs on the audio thread."""
         ...
 
-    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int) -> np.ndarray:
-        """Plays `signal` through the default output and records the chosen input at the same time; returns what was
+    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int,
+                        output: OutputSettings) -> np.ndarray:
+        """Plays `signal` through `output` and records the chosen input at the same time; returns what was
         recorded, with the same length and the first sample aligned with the start of playback."""
         ...
 
@@ -94,14 +96,18 @@ class SoundDeviceBackend:
             raise CodedError("audio-input-device-failed", str(error)) from error
         return _SoundDeviceStream(stream, sample_rate)
 
-    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int) -> np.ndarray:
+    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int,
+                        output: OutputSettings) -> np.ndarray:
         library = self._library()
         try:
             device = device_name or None
             recorded = library.playrec(signal.reshape(-1, 1), samplerate=sample_rate, channels=1,
-                                       device=(device, None), dtype="float32", blocking=True)
+                                       device=(device, resolve_device(output, library)), dtype="float32",
+                                       blocking=True)
         except (library.PortAudioError, ValueError) as error:
             raise CodedError("audio-input-device-failed", str(error)) from error
+        except CodedError as error:
+            raise CodedError("audio-input-device-failed", error.info.detail) from error
         return recorded[:, 0]
 
 
@@ -196,13 +202,15 @@ class AudioInput:
         self._listeners.clear()
         self._close_stream()
 
-    def record_loopback(self, signal: np.ndarray, sample_rate: int) -> np.ndarray:
-        """Plays the signal and records it through the chosen device. The capture stream is closed during the
-        measurement (the device is not opened 2 times) and reopened at the end."""
+    def record_loopback(self, signal: np.ndarray, sample_rate: int,
+                        output: OutputSettings | None = None) -> np.ndarray:
+        """Plays the signal through `output` (the one chosen in Settings > Audio) and records it through the chosen
+        device. The capture stream is closed during the measurement (the device is not opened 2 times) and reopened at
+        the end."""
         was_open = self._stream is not None
         self._close_stream()
         try:
-            return self.backend.record_loopback(self._device_name, signal, sample_rate)
+            return self.backend.record_loopback(self._device_name, signal, sample_rate, output or OutputSettings())
         finally:
             if was_open and self._listeners:
                 try:

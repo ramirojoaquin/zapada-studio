@@ -88,7 +88,7 @@ from PySide6.QtCore import QLocale
 
 from zapada.app import i18n
 from zapada.app.ui.main_thread_gc import install_main_thread_collector
-from zapada.audio.mix_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
+from zapada.audio.audio_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE
 from zapada.runtime import locations
 from zapada.runtime.resource_budget import GPU_LOCK_VARIABLE
 

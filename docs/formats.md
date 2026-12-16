@@ -1529,6 +1529,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `mix-stem-rate` | `path` | The instrument track {path} has a different sample rate from the others: playing the original audio instead |
 | `mix-stretch-unavailable` | - | The pitch and tempo engine is not available: playing the original audio instead |
 | `mix-device-failed` | - | Could not open the audio output for the track mix: playing the original audio instead |
+| `audio-output-failed` | - | Could not open that audio output, so the previous one is back. Try another device or a larger buffer |
 | `mix-process-ended` | - | The track mixer stopped unexpectedly: playing the original audio instead |
 | `mix-state-invalid` | - | The saved track mix of this work is invalid: starting from the default mix |
 | `curation-unreadable` | `path` | Could not read the instruments found in the background mix: showing the separated tracks only |

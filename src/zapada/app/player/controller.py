@@ -38,7 +38,9 @@ from zapada.app.player.practice import LoopBounds, PracticeSession, has_loop_wra
 from zapada.app.player.proxy_optimization import ProxyOptimizationMixin
 from zapada.app.player.track_mixer import TrackMixer
 from zapada.app.ui.workers import post_to_main_thread
+from zapada.audio.audio_output import is_null_output
 from zapada.audio.mix_state import TrackSource
+from zapada.audio.output_devices import MpvAudioOutput, OutputSettings, mpv_audio_output
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.playback_limits import (
     DEFAULT_SPEED_PERCENT,
@@ -140,6 +142,8 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self._pending_seek_replies = 0
         self.is_terminated = False
         self.track_mixer = track_mixer or TrackMixer(self)
+        # Where mpv sounds (the original audio, before separating): it follows Settings > Audio like the mixer.
+        self._mpv_audio = MpvAudioOutput()
         # The last mpv position and when it arrived: the mix keeps the video in sync with it.
         self._mpv_time: tuple[float, float] | None = None
         self._init_mix()
@@ -150,6 +154,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.track_mixer.ended.connect(self._on_mix_process_ended)
         self.track_mixer.counted_in.connect(self._on_counted_in)
         self.track_mixer.position_reported.connect(self._on_mix_position)
+        self.track_mixer.output_changed.connect(self._on_output_changed)
         self._mpv_property_callbacks = [(name, self._bridge_to_main_thread(method_name))
                                         for name, method_name in MPV_PROPERTY_OBSERVERS]
         self._mpv_event_callback = self._bridge_event_to_main_thread()
@@ -306,6 +311,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
     def attach_live_piano(self, live_piano: LivePiano) -> None:
         """The live piano replaces the rendered WAV as soon as it is ready; if it fails, the WAV stays."""
         self.live_piano = live_piano
+        live_piano.set_output(self.track_mixer.output_settings)
         live_piano.ready.connect(self.apply_listening_mode)
         live_piano.failed.connect(lambda _info: self.apply_listening_mode())
         live_piano.set_transpose(self.transpose_semitones)
@@ -315,10 +321,47 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         """The tracks that play their MIDI live (zapada.audio.live_voices): each one replaces its recording as soon as
         its voice is ready; one that fails is reported so the work renders it instead."""
         self.live_voices = live_voices
+        live_voices.set_output(self.track_mixer.output_settings)
         live_voices.voice_ready.connect(self._on_live_voice_ready)
         live_voices.voice_failed.connect(self._on_live_voice_failed)
         live_voices.set_transpose(self.transpose_semitones)
         live_voices.set_fine_tuning(self._fine_semitones())
+
+    def set_audio_output(self, settings: OutputSettings) -> None:
+        """The saved driver, device and buffer (Settings > Audio), at start: all of the app's sound goes there."""
+        self.track_mixer.set_output(settings)
+        self._spread_audio_output()
+
+    def _on_output_changed(self, _latency: float, _block_frames: int) -> None:
+        self._spread_audio_output()
+
+    def _spread_audio_output(self) -> None:
+        """The mixer has the output (Settings > Audio tries a new one there first): the live piano, the live voices
+        and mpv follow it, so every sound of the app plays on the same device."""
+        settings = self.track_mixer.output_settings
+        if self.live_piano is not None:
+            self.live_piano.set_output(settings)
+        if self.live_voices is not None:
+            self.live_voices.set_output(settings)
+        if not is_null_output():
+            self._set_mpv_audio_output(settings)
+
+    def _set_mpv_audio_output(self, settings: OutputSettings) -> None:
+        """mpv changes its device where it is (it keeps the position); a new JACK client on the same "jack" device
+        needs its output reloaded."""
+        def apply() -> None:
+            wanted = mpv_audio_output(settings, [] if settings == OutputSettings() else self.player.audio_device_list)
+            if wanted == self._mpv_audio:
+                return
+            if wanted == MpvAudioOutput() and settings != OutputSettings():
+                logger.warning("mpv lists no output like %s: the original audio plays on the system default", settings)
+            previous, self._mpv_audio = self._mpv_audio, wanted
+            self.player.jack_port = wanted.jack_port
+            self.player.audio_device = wanted.device
+            if wanted.device == previous.device:
+                self.player.command("ao-reload")
+
+        self._run(QT_TRANSLATE_NOOP("Player", "Could not change what you hear: {error}"), apply)
 
     def is_silent_source(self) -> bool:
         return self._fixed_duration is not None

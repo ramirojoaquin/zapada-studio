@@ -1,5 +1,5 @@
-"""The Settings dialog: edits the global preferences of `AppSettings`, previews the theme and the palette live, and
-calibrates the input latency."""
+"""The Settings dialog: edits the global preferences of `AppSettings`, previews the theme and the palette live, applies
+the audio output live and calibrates the input latency."""
 from __future__ import annotations
 
 import logging
@@ -47,12 +47,22 @@ from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
-from zapada.errors import CodedError
+from zapada.audio.output_devices import (
+    AUTOMATIC_BUFFER,
+    BUFFER_CHOICES,
+    SYSTEM_DEFAULT,
+    OutputSettings,
+    buffer_milliseconds,
+    list_host_apis,
+    list_output_devices,
+)
+from zapada.errors import CodedError, ErrorInfo
 from zapada.runtime import device, engine_options, locations, resource_budget, updates
 from zapada.separation import grouping
 from zapada.works.view_state import DEFAULT_LOOKAHEAD_SECONDS, MAX_LOOKAHEAD_SECONDS, MIN_LOOKAHEAD_SECONDS
 
 if TYPE_CHECKING:
+    from zapada.app.player.track_mixer import TrackMixer
     from zapada.app.tasks.sound_packs import SoundPackInstaller
     from zapada.app.update_controller import UpdateController
 
@@ -110,11 +120,12 @@ class SettingsDialog(QDialog):
     def __init__(self, settings: AppSettings, parent: QWidget | None = None,
                  audio_input: AudioInput | None = None,
                  sound_packs: SoundPackInstaller | None = None,
-                 updater: UpdateController | None = None) -> None:
+                 updater: UpdateController | None = None, audio_output: TrackMixer | None = None) -> None:
         super().__init__(parent)
         self.sound_packs_section = None if sound_packs is None else SoundPacksSection(sound_packs)
         self.settings = settings
         self.audio_input = audio_input
+        self.audio_output = audio_output
         self.input_latency_ms = settings.input_latency_ms
         self._initial_input_device = audio_input.device_name if audio_input is not None else SYSTEM_DEFAULT_DEVICE
         self.setWindowTitle(self.tr("Settings"))
@@ -150,6 +161,7 @@ class SettingsDialog(QDialog):
         self.status_label.setObjectName("Caption")
         self.status_label.setWordWrap(True)
         self._build_audio_input_controls()
+        self._build_audio_output_controls()
         title = QLabel(self.tr("Settings"))
         title.setObjectName("Title")
         groups = QVBoxLayout()
@@ -207,6 +219,18 @@ class SettingsDialog(QDialog):
         if self.sound_packs_section is not None:
             groups.addWidget(self._section_title(self.tr("INSTRUMENT SOUNDS")))
             groups.addWidget(self.sound_packs_section)
+        self.audio_title = None
+        if self.audio_output is not None:
+            self.audio_title = self._section_title(self.tr("AUDIO"))
+            groups.addWidget(self.audio_title)
+            groups.addLayout(self._form_of((
+                (self.tr("Driver"), self._field(self.driver_combo, lambda: self.tr(
+                    "How the app talks to the sound card. The system default suits almost every computer."))),
+                (self.tr("Output device"), self._field(self.output_device_combo, lambda: self.tr(
+                    "Where all of the app's sound plays."))),
+                (self.tr("Buffer size"), self._field(self.buffer_row, lambda: self.tr(
+                    "A larger buffer stops stuttering on a busy computer; a smaller one answers sooner. "
+                    "Automatic suits most computers."))))))
         if self.audio_input is not None:
             groups.addWidget(self._section_title(self.tr("MICROPHONE AND LATENCY")))
             groups.addLayout(self._form_of((
@@ -386,6 +410,8 @@ class SettingsDialog(QDialog):
         if theme.is_high_contrast() != self._initial_high_contrast:
             theme.apply_high_contrast(self._initial_high_contrast)
         self._restore_input_device()
+        if self.audio_output is not None and self._applied_output != self._initial_output:
+            self.audio_output.apply_output(self._initial_output)
         super().reject()
 
     def _restore_input_device(self) -> None:
@@ -485,6 +511,116 @@ class SettingsDialog(QDialog):
         self.calibrate_button.setToolTip(self.tr("Plays a few clicks through the speakers and measures how long they "
                                                  "take to come back through the microphone."))
 
+    def _build_audio_output_controls(self) -> None:
+        """Driver, output device and buffer of the track mix. Each change is applied at once (the output reopens
+        where it was playing); if the device does not open, the previous choice comes back with the reason, and
+        Cancel restores what there was when the dialog opened."""
+        self.driver_combo = QComboBox()
+        self.output_device_combo = QComboBox()
+        self.buffer_combo = QComboBox()
+        self.output_latency_label = QLabel()
+        self.output_latency_label.setObjectName("Caption")
+        self.buffer_row = QWidget()
+        row_layout = QHBoxLayout(self.buffer_row)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.addWidget(self.buffer_combo, 1)
+        row_layout.addWidget(self.output_latency_label)
+        if self.audio_output is None:
+            return
+        self._initial_output = self._applied_output = self.audio_output.output_settings
+        sample_rate = self.audio_output.sample_rate
+        self.buffer_combo.addItem("", AUTOMATIC_BUFFER)
+        for frames in BUFFER_CHOICES:
+            self.buffer_combo.addItem("", frames)
+        relabel_combo(self, self.buffer_combo, lambda frames: self._buffer_label(frames, sample_rate))
+        self.driver_combo.addItem(self.tr("System default"), SYSTEM_DEFAULT)
+        try:
+            drivers = list_host_apis()
+        except CodedError as error:
+            drivers = []
+            self.status_label.setText(error_text(error.info))
+        for driver in drivers:
+            self.driver_combo.addItem(driver, driver)
+        self._show_output(self._applied_output)
+        self.driver_combo.activated.connect(self._on_driver_chosen)
+        self.output_device_combo.activated.connect(lambda _index: self._apply_output_choice())
+        self.buffer_combo.activated.connect(lambda _index: self._apply_output_choice())
+        self.audio_output.output_changed.connect(self._show_output_latency)
+        self.audio_output.output_failed.connect(self._show_output_failure)
+        enable_reset_on_right_click(self.buffer_row, self._reset_buffer, lambda: self.tr("Automatic"))
+
+    def _buffer_label(self, frames: int, sample_rate: int) -> str:
+        if frames == AUTOMATIC_BUFFER:
+            return self.tr("Automatic")
+        return self.tr("%n frames ({ms} ms)", "", frames).format(
+            ms=f"{buffer_milliseconds(frames, sample_rate):.1f}")
+
+    def _fill_output_devices(self, driver: str, current: str) -> None:
+        """The outputs of a driver, with the system's default first; a saved one that is not there shows as not
+        connected."""
+        self.output_device_combo.clear()
+        self.output_device_combo.addItem(self.tr("System default"), SYSTEM_DEFAULT)
+        try:
+            names = list(dict.fromkeys(list_output_devices(driver)))
+        except CodedError as error:
+            names = []
+            self.status_label.setText(error_text(error.info))
+        for name in names:
+            self.output_device_combo.addItem(name, name)
+        if current and current not in names:
+            self.output_device_combo.addItem(self.tr("{device} (not connected)").format(device=current), current)
+        self.output_device_combo.setCurrentIndex(max(0, self.output_device_combo.findData(current)))
+
+    def _show_output(self, output: OutputSettings) -> None:
+        """Puts the three combos on `output` without applying anything."""
+        driver_index = self.driver_combo.findData(output.host_api)
+        if driver_index < 0:
+            self.driver_combo.addItem(self.tr("{device} (not connected)").format(device=output.host_api),
+                                      output.host_api)
+            driver_index = self.driver_combo.count() - 1
+        self.driver_combo.setCurrentIndex(driver_index)
+        self._fill_output_devices(output.host_api, output.device)
+        self.buffer_combo.setCurrentIndex(max(0, self.buffer_combo.findData(output.buffer_frames)))
+
+    def _chosen_output(self) -> OutputSettings:
+        return OutputSettings(self.driver_combo.currentData(), self.output_device_combo.currentData(),
+                              self.buffer_combo.currentData())
+
+    def _on_driver_chosen(self, _index: int) -> None:
+        """Another driver lists its own outputs and starts at its default one."""
+        self._fill_output_devices(self.driver_combo.currentData(), SYSTEM_DEFAULT)
+        self._apply_output_choice()
+
+    def _reset_buffer(self) -> None:
+        self.buffer_combo.setCurrentIndex(self.buffer_combo.findData(AUTOMATIC_BUFFER))
+        self._apply_output_choice()
+
+    def _apply_output_choice(self) -> None:
+        output = self._chosen_output()
+        if output == self._applied_output:
+            return
+        self._applied_output = output
+        self.output_latency_label.clear()
+        self.audio_output.apply_output(output)
+
+    def _show_output_latency(self, latency_seconds: float, _block_frames: int) -> None:
+        self.status_label.clear()
+        self.output_latency_label.setText(self.tr("Latency {ms} ms").format(ms=f"{latency_seconds * 1000:.1f}"))
+
+    def _show_output_failure(self, info: ErrorInfo, kept: OutputSettings) -> None:
+        """The chosen output did not open: the combos go back to the one that stayed, and the reason is shown."""
+        self._applied_output = kept
+        self._show_output(kept)
+        self.output_latency_label.clear()
+        self.status_label.setText(error_text(info))
+
+    def show_audio_section(self) -> None:
+        """Scrolls to the Audio section (the stuttering notice opens Settings there)."""
+        if self.audio_title is not None:
+            self._scroll.ensureWidgetVisible(self.buffer_row.parentWidget(), 0, theme.SPACE_3)
+            self._scroll.ensureWidgetVisible(self.audio_title, 0, theme.SPACE_3)
+            self.buffer_combo.setFocus()
+
     def _show_latency(self) -> None:
         if self.input_latency_ms > 0:
             self.latency_label.setText(self.tr("{ms} ms").format(ms=f"{self.input_latency_ms:.1f}"))
@@ -503,14 +639,14 @@ class SettingsDialog(QDialog):
             return
         self.calibrate_button.setEnabled(False)
         self.latency_label.setText(self.tr("Measuring..."))
-        self._calibration.start(self._measure_latency, self.audio_input)
+        self._calibration.start(self._measure_latency, self.audio_input, self._current_output())
 
     def calibrate_latency_by_tapping(self) -> None:
         """Opens the manual calibration; if the user takes the value, it becomes the input latency and is saved right
         away, without going through Save."""
         if not self._select_input_device_for_calibration():
             return
-        dialog = TapCalibrationDialog(self.audio_input, parent=self)
+        dialog = TapCalibrationDialog(self.audio_input, output_settings=self._current_output(), parent=self)
         if run_dialog(dialog) and dialog.latency_ms is not None:
             self.input_latency_ms = dialog.latency_ms
             self.settings.input_latency_ms = dialog.latency_ms
@@ -528,11 +664,15 @@ class SettingsDialog(QDialog):
             return False
         return True
 
+    def _current_output(self) -> OutputSettings:
+        """Where the app sounds now: the output tried here, or the saved one without a mixer to try it on."""
+        return self._applied_output if self.audio_output is not None else self.settings.audio_output
+
     @staticmethod
-    def _measure_latency(audio_input: AudioInput) -> tuple[float, str]:
+    def _measure_latency(audio_input: AudioInput, output: OutputSettings) -> tuple[float, str]:
         """The latency in ms and the failure text (empty if it measured); runs in the background thread."""
         try:
-            return calibrate_input_latency(audio_input), ""
+            return calibrate_input_latency(audio_input, output), ""
         except CodedError as error:
             return 0.0, error_text(error.info)
 
@@ -771,6 +911,8 @@ class SettingsDialog(QDialog):
         if self.check_updates_switch.isEnabled():
             self.settings.is_update_check_automatic = self.check_updates_switch.isChecked()
             self.settings.is_update_install_automatic = self.install_updates_switch.isChecked()
+        if self.audio_output is not None:
+            self.settings.audio_output = self._applied_output
         if self.audio_input is not None:
             self.settings.input_device = self.input_device_combo.currentData()
             self.settings.input_latency_ms = self.input_latency_ms

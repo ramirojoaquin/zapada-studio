@@ -5,7 +5,6 @@ import numpy as np
 import pytest
 
 from zapada.audio.tap_calibration import (
-    BLOCK_FRAMES,
     CLICK_COUNT,
     CLICK_PERIOD_SECONDS,
     LEAD_SECONDS,
@@ -17,6 +16,7 @@ from zapada.audio.tap_calibration import (
     pair_taps,
 )
 
+BLOCK_FRAMES = 256
 CLICKS = [1.0 + index * 0.5 for index in range(14)]
 
 
@@ -59,7 +59,7 @@ class FakeOutput:
 
     start_at = 100.0
 
-    def __init__(self, render, sample_rate, block_frames, is_done):
+    def __init__(self, render, sample_rate, is_done, block_frames=BLOCK_FRAMES):
         self.render, self.sample_rate, self.block_frames, self.is_done = render, sample_rate, block_frames, is_done
         self.rendered = []
 
@@ -78,8 +78,8 @@ class FakeOutput:
 def test_metronome_times_each_click_at_its_sample():
     holder = {}
 
-    def factory(render, sample_rate, block_frames):
-        holder["output"] = FakeOutput(render, sample_rate, block_frames, lambda: holder["metronome"].is_finished)
+    def factory(render, sample_rate):
+        holder["output"] = FakeOutput(render, sample_rate, lambda: holder["metronome"].is_finished)
         return holder["output"]
 
     holder["metronome"] = metronome = TapMetronome(factory)

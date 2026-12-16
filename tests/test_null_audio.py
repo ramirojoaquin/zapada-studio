@@ -11,8 +11,14 @@ import pytest
 
 from zapada.app.player.mpv_video import build_mpv_options
 from zapada.audio import audio_output
-from zapada.audio.audio_output import AUDIO_DEVICE_ENV, NULL_AUDIO_DEVICE, NullStream, SoundDeviceOutput
-from zapada.audio.mix_output import open_output_stream
+from zapada.audio.audio_output import (
+    AUDIO_DEVICE_ENV,
+    NULL_AUDIO_DEVICE,
+    NullStream,
+    SoundDeviceOutput,
+    open_output_stream,
+)
+from zapada.audio.output_devices import OutputSettings
 
 
 class NoSoundCard:
@@ -32,7 +38,8 @@ def test_every_test_and_its_children_use_the_null_device():
 def test_the_live_output_renders_without_opening_the_sound_card(monkeypatch):
     monkeypatch.setitem(sys.modules, "sounddevice", NoSoundCard())
     rendered = []
-    output = SoundDeviceOutput(lambda block, heard_at: rendered.append(block.shape), audio_output.SAMPLE_RATE, 256)
+    output = SoundDeviceOutput(lambda block, heard_at: rendered.append(block.shape), audio_output.SAMPLE_RATE,
+                               OutputSettings(buffer_frames=256))
     output.start()
     try:
         deadline = time.monotonic() + 5

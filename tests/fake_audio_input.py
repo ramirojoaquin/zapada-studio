@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from zapada.audio.audio_input import BlockListener, InputDevice
+from zapada.audio.output_devices import OutputSettings
 
 
 class FakeInputStream:
@@ -38,6 +39,7 @@ class FakeInputBackend:
         self.devices = [InputDevice("Microphone fake", sample_rate), InputDevice("Other microphone fake", sample_rate)]
         self.running_streams = 0
         self.streams: list[FakeInputStream] = []
+        self.loopback_outputs: list[OutputSettings] = []
 
     def list_devices(self) -> list[InputDevice]:
         return list(self.devices)
@@ -47,9 +49,11 @@ class FakeInputBackend:
         self.streams.append(stream)
         return stream
 
-    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int) -> np.ndarray:
+    def record_loopback(self, device_name: str, signal: np.ndarray, sample_rate: int,
+                        output: OutputSettings) -> np.ndarray:
         """The signal comes back with the configured delay (fractional, through a phase shift in frequency) and some
         noise."""
+        self.loopback_outputs.append(output)
         delay_samples = self.loopback_delay_ms / 1000.0 * sample_rate
         spectrum = np.fft.rfft(signal)
         frequencies = np.fft.rfftfreq(len(signal))

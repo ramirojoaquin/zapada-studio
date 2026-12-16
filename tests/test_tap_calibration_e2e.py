@@ -33,8 +33,8 @@ class TapRig:
     def clock(self) -> float:
         return self.now
 
-    def output(self, render, sample_rate, block_frames) -> FakeOutput:
-        return FakeOutput(render, sample_rate, block_frames, lambda: self.dialogs[-1]._metronome.is_finished)
+    def output(self, render, sample_rate) -> FakeOutput:
+        return FakeOutput(render, sample_rate, lambda: self.dialogs[-1]._metronome.is_finished)
 
     def build(self, *args, **kwargs) -> TapCalibrationDialog:
         dialog = TapCalibrationDialog(*args, output_factory=self.output, clock=self.clock, **kwargs)

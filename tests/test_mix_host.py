@@ -7,8 +7,11 @@ import time
 import pytest
 from mix_work import RATE, make_mix_work
 
+from zapada.audio.audio_output import NullStream
 from zapada.audio.host_loop import PARENT_WATCH_SECONDS
 from zapada.audio.mix_host import REPORT_INTERVAL_SECONDS, MixHost, serve_mix
+from zapada.audio.output_devices import OutputSettings
+from zapada.errors import CodedError
 from zapada.separation.stems import read_manifest
 
 
@@ -182,3 +185,44 @@ def test_the_service_loop_waits_long_while_no_output_is_open(host):
     host.handle(("close",))
     assert host.poll_seconds() == PARENT_WATCH_SECONDS
     assert MixHost().poll_seconds() == PARENT_WATCH_SECONDS
+
+
+def test_the_output_settings_are_tried_before_loading_and_kept_for_the_next_output(tmp_path):
+    opened: list[dict] = []
+
+    def factory(settings=None, **options):
+        opened.append({"settings": settings, **options})
+        return NullStream(**options)
+
+    host = MixHost(stream_factory=factory)
+    reply = host.handle(("output", "ALSA", "", 1024))
+    assert reply == ("output", pytest.approx(2 * 1024 / 48_000), 1024, "")
+    assert opened[-1]["blocksize"] == 1024 and opened[-1]["settings"] == OutputSettings("ALSA", "", 1024)
+    paths = make_mix_work(tmp_path / "work", seconds=2.0)
+    host.handle(("load", stem_paths_of(paths), RATE, {"vocals": 1.0}, (1.0, 0, False)))
+    assert host.handle(("open",))[0] == "opened"
+    assert opened[-1]["blocksize"] == 1024 and opened[-1]["latency"] == pytest.approx(2 * 1024 / RATE)
+    host.close()
+
+
+def test_an_output_that_does_not_open_keeps_the_previous_one_and_says_so(host):
+    def refusing(settings=None, **options):
+        if settings.device == "Gone":
+            raise CodedError("mix-device-failed", "Invalid device")
+        return NullStream(**options)
+
+    host._stream_factory = refusing
+    host.output._stream_factory = refusing
+    host.handle(("open",))
+    reply = host.handle(("output", "ALSA", "Gone", 256))
+    assert reply[0] == "output_failed" and reply[1].code == "audio-output-failed"
+    assert reply[1].detail == "Invalid device" and reply[2] == ("", "", 0)
+    assert host.output.is_open and host.output.settings == OutputSettings()
+
+
+def test_new_underflows_are_reported_while_it_sounds(host):
+    host.handle(("play", True))
+    host.handle(("open",))
+    host.output.underflows += 3
+    assert wait_for_report(host) == ("underflows", 3)
+    assert wait_for_report(host)[0] == "position"

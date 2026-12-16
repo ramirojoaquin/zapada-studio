@@ -10,12 +10,15 @@ and primed with the audio that follows, so the output is aligned with the reques
 at the input (the stage is not reset on returning to A, so the loop does not cut) and in the media position."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
 
+from zapada.audio.audio_output import is_null_output
 from zapada.audio.equalizer import EqChain, EqualizerBank
 from zapada.audio.mix_state import base_term
+from zapada.audio.read_ahead import JUMP_HEAD, LOOP_HEAD, ReadAhead
 from zapada.audio.stretch import StreamingStretcher
 from zapada.audio.track_mix import GAIN_RAMP_SECONDS, StemSource, render_block
 
@@ -38,6 +41,23 @@ def pitch_scale(semitones: float) -> float:
 def mix_speed(user_speed: float, pitch_semitones: float, is_coupled: bool) -> float:
     """Real speed of the mix: the user's, or the one that comes from the transposition in coupled mode."""
     return pitch_scale(pitch_semitones) if is_coupled else clamp_speed(user_speed)
+
+
+def attach_read_ahead(sources: Iterable[StemSource], sample_rate: int) -> ReadAhead:
+    """Starts the read-ahead of the tracks and points each one at its decoded frames; in real time unless the output
+    is the null one (the tests)."""
+    read_ahead = ReadAhead(sources, sample_rate, is_realtime=not is_null_output())
+    for source in sources:
+        source.read_ahead = read_ahead.buffers[source.name]
+    read_ahead.start()
+    return read_ahead
+
+
+def detach_read_ahead(pipeline: MixPipeline | ProxyPipeline) -> None:
+    """Stops the read-ahead of a pipeline, before its files close."""
+    if pipeline.read_ahead is not None:
+        pipeline.read_ahead.close()
+        pipeline.read_ahead = None
 
 
 def apply_fade_in(block: np.ndarray, frames_left: int, fade_frames: int) -> int:
@@ -151,6 +171,7 @@ class MixPipeline:
         self._delivered_frames = 0
         self._fade_frames_left = 0
         self._stage = self._build_stage()
+        self.read_ahead: ReadAhead | None = None
 
     @property
     def speed(self) -> float:
@@ -163,9 +184,24 @@ class MixPipeline:
         return StretchStage(self.sample_rate, self.speed, self.pitch_semitones)
 
     def close(self) -> None:
+        detach_read_ahead(self)
         self._stage.close()
         for source in self.sources.values():
             source.close()
+
+    def start_read_ahead(self) -> None:
+        """Live playback: the tracks are decoded ahead in a thread of their own (zapada.audio.read_ahead)."""
+        self.read_ahead = attach_read_ahead(self.sources.values(), self.sample_rate)
+
+    def prefetch_jump(self, frame: int) -> None:
+        """Decodes the tracks at a jump target before the jump reaches the audio callback."""
+        if self.read_ahead is not None:
+            self.read_ahead.load_head(JUMP_HEAD, max(0, min(frame, self.total_frames)))
+
+    def prefetch_loop(self, start_frame: int | None) -> None:
+        """Decodes the tracks at A of the loop (None: no loop), where every lap goes back."""
+        if self.read_ahead is not None:
+            self.read_ahead.load_head(LOOP_HEAD, start_frame)
 
     @staticmethod
     def _term_names(sources: dict[str, StemSource], gains: dict[str, float] | None) -> list[str]:
@@ -300,9 +336,22 @@ class ProxyPipeline:
         self._is_loop_armed = False
         self._fade_frames = max(1, int(SEEK_FADE_SECONDS * sample_rate))
         self._fade_frames_left = 0
+        self.read_ahead: ReadAhead | None = None
 
     def close(self) -> None:
+        detach_read_ahead(self)
         self._source.close()
+
+    def start_read_ahead(self) -> None:
+        self.read_ahead = attach_read_ahead([self._source], self.sample_rate)
+
+    def prefetch_jump(self, frame: int) -> None:
+        if self.read_ahead is not None:
+            self.read_ahead.load_head(JUMP_HEAD, max(0, min(round(frame / self.speed), self._source.frames)))
+
+    def prefetch_loop(self, start_frame: int | None) -> None:
+        if self.read_ahead is not None:
+            self.read_ahead.load_head(LOOP_HEAD, None if start_frame is None else round(start_frame / self.speed))
 
     def media_frame(self) -> float:
         return min(float(self.total_frames), self._frame * self.speed)

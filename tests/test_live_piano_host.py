@@ -13,6 +13,7 @@ import pytest
 from zapada.audio.audio_output import make_thread_realtime
 from zapada.audio.host_loop import PARENT_WATCH_SECONDS
 from zapada.audio.live_piano_host import PianoHost, serve_piano
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.audio.sfizz_library import find_libsfizz
 from zapada.audio.soundfont import find_piano_sfz
@@ -44,8 +45,12 @@ class CountingSynth:
 
 
 class QuietOutput:
-    def __init__(self, render, sample_rate: int, block_frames: int) -> None:
+    opened: list[OutputSettings] = []
+
+    def __init__(self, render, sample_rate: int, settings: OutputSettings) -> None:
         self.render = render
+        self.settings = settings
+        QuietOutput.opened.append(settings)
         self.latency = 0.0107
         self.scheduling = "SCHED_FIFO 70"
         self.blocks = 12
@@ -79,6 +84,19 @@ def test_the_host_adopts_the_clock_and_opens_and_closes_the_output():
         host.handle(("fly",))
     host.close()
     assert synth.is_closed
+
+
+def test_the_output_opens_on_the_chosen_device_and_reopens_when_it_changes():
+    QuietOutput.opened = []
+    host = PianoHost(CountingSynth(), QuietOutput)
+    assert host.handle(("output", "JACK Audio Connection Kit", "system", 1024)) is None
+    assert host.handle(("open",))[0] == "opened"
+    assert host.output.settings == OutputSettings("JACK Audio Connection Kit", "system", 1024)
+    assert host.handle(("output", "JACK Audio Connection Kit", "system", 1024)) is None
+    assert host.handle(("output", "ALSA", "default", 256)) == ("opened", 0.0107, "SCHED_FIFO 70")
+    assert [settings.buffer_frames for settings in QuietOutput.opened] == [1024, 256]
+    assert host.output.is_running and host.output.settings == OutputSettings("ALSA", "default", 256)
+    host.close()
 
 
 def test_if_the_output_does_not_open_the_host_answers_the_error():

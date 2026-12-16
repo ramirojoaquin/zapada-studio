@@ -15,6 +15,7 @@ from zapada.app.startup import APPLICATION, HIGH_CONTRAST_KEY, LANGUAGE_KEY, ORG
 from zapada.app.ui import color_palettes, theme
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE
+from zapada.audio.output_devices import AUTOMATIC_BUFFER, SYSTEM_DEFAULT, OutputSettings, valid_buffer
 from zapada.runtime import device, engine_options, resource_budget
 from zapada.separation.grouping import (
     DEFAULT_GROUPING,
@@ -34,6 +35,9 @@ CHECK_UPDATES_KEY = "updates/check_automatically"
 INSTALL_UPDATES_KEY = "updates/install_automatically"
 SKIPPED_VERSION_KEY = "updates/skipped_version"
 OTHERS_SEPARATION_ON_CPU_KEY = "processing/others_separation_on_cpu"
+OUTPUT_HOST_API_KEY = "audio/output_host_api"
+OUTPUT_DEVICE_KEY = "audio/output_device"
+OUTPUT_BUFFER_KEY = "audio/output_buffer_frames"
 # The date of the CHiAKi voice terms the person accepted (zapada.runtime.addons.TERMS_DATES): newer terms ask again.
 SINGING_TERMS_KEY = "singing/accepted_terms"
 FULLSCREEN_KEYBOARD_LABELS = {
@@ -419,6 +423,20 @@ class AppSettings:
     @input_device.setter
     def input_device(self, value: str) -> None:
         self.store.setValue("audio/input_device", value)
+
+    @property
+    def audio_output(self) -> OutputSettings:
+        """The mixer's output (Settings > Audio): driver, device and buffer; empty texts are the system's default and
+        a buffer that is not one of the choices is Automatic."""
+        return OutputSettings(str(self.store.value(OUTPUT_HOST_API_KEY, SYSTEM_DEFAULT)),
+                              str(self.store.value(OUTPUT_DEVICE_KEY, SYSTEM_DEFAULT)),
+                              valid_buffer(self.store.value(OUTPUT_BUFFER_KEY, AUTOMATIC_BUFFER)))
+
+    @audio_output.setter
+    def audio_output(self, value: OutputSettings) -> None:
+        self.store.setValue(OUTPUT_HOST_API_KEY, value.host_api)
+        self.store.setValue(OUTPUT_DEVICE_KEY, value.device)
+        self.store.setValue(OUTPUT_BUFFER_KEY, value.buffer_frames)
 
     @property
     def input_latency_ms(self) -> float:

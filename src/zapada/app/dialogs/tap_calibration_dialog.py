@@ -2,10 +2,10 @@
 key or a hit on the microphone. The median offset becomes the input latency."""
 from __future__ import annotations
 
+import functools
 import time
 from collections.abc import Callable
 
-import numpy as np
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
@@ -24,6 +24,7 @@ from zapada.app.ui.content_height import ContentHeight
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.audio.audio_input import AudioInput
 from zapada.audio.audio_output import SoundDeviceOutput
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.tap_calibration import (
     CLICK_COUNT,
     CLICK_PERIOD_SECONDS,
@@ -40,11 +41,6 @@ SOURCE_MICROPHONE = "microphone"
 FINISH_POLL_MS = 100
 
 
-def open_sound_output(render: Callable[[np.ndarray, float], None], sample_rate: int,
-                      block_frames: int) -> SoundDeviceOutput:
-    return SoundDeviceOutput(render, sample_rate, block_frames)
-
-
 class TapCalibrationDialog(QDialog):
     """`latency_ms` holds the measurement when it ends well; "Use" accepts it."""
 
@@ -52,10 +48,12 @@ class TapCalibrationDialog(QDialog):
 
     def __init__(self, audio_input: AudioInput | None = None,
                  output_factory: OutputFactory | None = None, clock: Callable[[], float] | None = None,
-                 period_seconds: float = CLICK_PERIOD_SECONDS, parent: QWidget | None = None) -> None:
+                 period_seconds: float = CLICK_PERIOD_SECONDS, parent: QWidget | None = None,
+                 output_settings: OutputSettings | None = None) -> None:
         super().__init__(parent)
         self.audio_input = audio_input
-        self._output_factory = output_factory or open_sound_output
+        # The click sounds where the rest of the app does (Settings > Audio).
+        self._output_factory = output_factory or functools.partial(SoundDeviceOutput, settings=output_settings)
         self._clock = clock or time.monotonic
         self._period_seconds = period_seconds
         self._metronome: TapMetronome | None = None

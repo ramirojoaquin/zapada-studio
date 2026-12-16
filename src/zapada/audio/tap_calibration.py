@@ -18,7 +18,6 @@ from zapada.audio.audio_output import SAMPLE_RATE
 from zapada.audio.latency_calibration import MILLISECONDS, make_click_train
 from zapada.errors import CodedError
 
-BLOCK_FRAMES = 256
 CLICK_PERIOD_SECONDS = 0.5
 CLICK_COUNT = 14
 LEAD_SECONDS = 1.0
@@ -50,7 +49,8 @@ class ClickOutput(Protocol):
     def stop(self) -> None: ...
 
 
-OutputFactory = Callable[[Callable[[np.ndarray, float], None], int, int], ClickOutput]
+# Opens the click's output (render, sample rate) on the driver, device and buffer chosen in Settings > Audio.
+OutputFactory = Callable[[Callable[[np.ndarray, float], None], int], ClickOutput]
 
 
 def pair_taps(click_times: list[float], tap_times: list[float]) -> list[float]:
@@ -91,7 +91,7 @@ class TapMetronome:
                                                      TAIL_SECONDS)
         self._cursor = 0
         self.click_times: list[float] = []
-        self._output = output_factory(self._render, SAMPLE_RATE, BLOCK_FRAMES)
+        self._output = output_factory(self._render, SAMPLE_RATE)
 
     @property
     def is_finished(self) -> bool:

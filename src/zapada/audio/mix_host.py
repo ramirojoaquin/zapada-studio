@@ -4,9 +4,10 @@ behind Qt's repainting and emptied the buffer). Without Qt.
 
 The app sends orders through a multiprocessing Pipe (tuples: load a work's tracks, change the set of tracks without
 cutting (a curated unit recovered or removed), gains, speed and pitch, loop, volume, jump, hold, play, switch to the
-Optimize proxy, the click's grid and settings, the count-in, open and close the output) and receives replies: loaded,
-failed, output opened or closed, count-in finished and, about 30 times per second while it sounds, the position that
-is heard (in work seconds, with its monotonic instant, which is the same in both processes), the level of each
+Optimize proxy, the click's grid and settings, the count-in, the output's driver, device and buffer, open and close the
+output) and receives replies: loaded, failed, output opened or closed, output changed or not (with the previous settings
+back), count-in finished, the new underflows when there are and, about 30 times per second while it sounds, the position
+that is heard (in work seconds, with its monotonic instant, which is the same in both processes), the level of each
 track and of the output, per channel (left, right), and how many jumps it had received by then. If the app dies, the
 process notices through the closed Pipe or through os.getppid()."""
 from __future__ import annotations
@@ -19,14 +20,16 @@ from pathlib import Path
 
 import numpy as np
 
-from zapada.audio.audio_output import limit_realtime_cpu
+from zapada.audio.audio_output import limit_realtime_cpu, open_output_stream
 from zapada.audio.click import ClickGrid
 from zapada.audio.equalizer import EqChain
 from zapada.audio.host_loop import PARENT_WATCH_SECONDS, serve_connection
-from zapada.audio.mix_output import MixOutput, open_output_stream
+from zapada.audio.memory_lock import lock_process_memory
+from zapada.audio.mix_output import MixOutput
 from zapada.audio.mix_pipeline import MixPipeline, ProxyPipeline
+from zapada.audio.output_devices import DEFAULT_SAMPLE_RATE, OUTPUT_CHANNELS, OutputSettings, valid_buffer
 from zapada.audio.track_mix import open_sources, track_levels
-from zapada.errors import CodedError
+from zapada.errors import CodedError, ErrorInfo
 from zapada.separation.stems import present_children
 
 logger = logging.getLogger(__name__)
@@ -69,6 +72,8 @@ class MixHost:
         self._click_grid: ClickGrid | None = None
         self._click = ClickSettings()
         self._last_report = 0.0
+        self._output_settings = OutputSettings()
+        self._reported_underflows = 0
         # Every jump order received, applied or not (with nothing loaded it is dropped): the app counts the ones it
         # sent and discards the positions reported before its last jump arrived.
         self.seeks_received = 0
@@ -83,11 +88,11 @@ class MixHost:
             "loop": self._set_loop, "master": self._set_master, "seek": self._seek, "hold": self._hold,
             "play": self._play, "proxy": self._set_proxy,
             "click_grid": self._set_click_grid, "click": self._set_click, "count_in": self._count_in,
-            "open": self._open_output, "close": self._close_output,
+            "open": self._open_output, "close": self._close_output, "output": self._set_output,
         }
         if name not in handlers:
             raise ValueError(f"Unknown command for the mixer: {name}")
-        if self.output is None and name not in ("load", "unload"):
+        if self.output is None and name not in ("load", "unload", "output"):
             logger.debug("No mix is loaded: the %s order is dropped", name)
             return None
         return handlers[name](*arguments)
@@ -117,8 +122,10 @@ class MixHost:
             pipeline = self._build_live()
         except CodedError as error:
             return ("failed", error.info)
+        self._prepare(pipeline, 0)
         self._total_frames = pipeline.total_frames
-        self.output = MixOutput(pipeline, stream_factory=self._stream_factory)
+        self.output = MixOutput(pipeline, self._output_settings, stream_factory=self._stream_factory)
+        self._reported_underflows = 0
         self.output.click.set_grid(self._click_grid)
         self._apply_click()
         return ("loaded", self._total_frames / sample_rate)
@@ -157,6 +164,7 @@ class MixHost:
             pipeline = self._build_live()
         except CodedError as error:
             return ("failed", error.info)
+        self._prepare(pipeline, position)
         pipeline.seek(position)
         self.output.set_pipeline(pipeline)
         return None
@@ -166,8 +174,20 @@ class MixHost:
         if self._proxy is None:
             self.output.call(lambda pipeline: pipeline.set_audio(speed, pitch_semitones, is_coupled))
 
+    def _loop_start_frame(self) -> int | None:
+        start, end = self._loop
+        return None if start is None or end is None else self._frame(start)
+
+    def _prepare(self, pipeline: MixPipeline | ProxyPipeline, position: int) -> None:
+        """A pipeline that is going to sound: its tracks are read ahead, with A of the loop and the position where it
+        starts already decoded."""
+        pipeline.start_read_ahead()
+        pipeline.prefetch_loop(self._loop_start_frame())
+        pipeline.prefetch_jump(position)
+
     def _set_loop(self, start: float | None, end: float | None) -> None:
         self._loop = (start, end)
+        self.output.pipeline.prefetch_loop(self._loop_start_frame())
         self.output.click.set_loop(start, end)
         self.output.call(lambda pipeline: pipeline.set_loop(self._frame(start), self._frame(end)))
 
@@ -175,7 +195,9 @@ class MixHost:
         self.output.set_master_gain(amplitude)
 
     def _seek(self, seconds: float, is_holding: bool) -> None:
-        self.output.seek(self._frame(seconds), is_holding)
+        frame = self._frame(seconds)
+        self.output.pipeline.prefetch_jump(frame)
+        self.output.seek(frame, is_holding)
 
     def _hold(self, is_holding: bool) -> None:
         self.output.set_holding(is_holding)
@@ -213,10 +235,49 @@ class MixHost:
                 pipeline.set_loop(*(self._frame(seconds) for seconds in self._loop))
         except CodedError as error:
             return ("failed", error.info)
+        self._prepare(pipeline, position)
         pipeline.seek(position)
         self._proxy = None if path is None else (path, proxy_speed)
         self.output.set_pipeline(pipeline)
         return None
+
+    def _set_output(self, host_api: str, device: str, buffer_frames: int) -> tuple | list[tuple]:
+        """Another driver, device or buffer (Settings > Audio). An open output is reopened with them without moving
+        the playhead; a closed one is tried by opening and closing a stream. If it does not open, the previous
+        settings stay and the reply carries them back; if not even the previous output opens again, the mix fails too
+        (the app goes back to the original audio)."""
+        settings = OutputSettings(str(host_api), str(device), valid_buffer(buffer_frames))
+        previous = self._output_settings
+        was_open = self.output is not None and self.output.is_open
+        try:
+            if was_open:
+                self.output.reconfigure(settings)
+            else:
+                self._probe(settings)
+        except CodedError as error:
+            failure = ("output_failed", ErrorInfo("audio-output-failed", detail=error.info.detail),
+                       (previous.host_api, previous.device, previous.buffer_frames))
+            if was_open and not self.output.is_open:
+                return [failure, ("failed", error.info)]
+            return failure
+        self._output_settings = settings
+        if self.output is None or not self.output.is_open:
+            if self.output is not None:
+                self.output.settings = settings
+            rate = self._sample_rate or DEFAULT_SAMPLE_RATE
+            return ("output", settings.suggested_latency(rate), settings.block_frames, "")
+        return ("output", self.output.latency, settings.block_frames, self.output.scheduling)
+
+    def _probe(self, settings: OutputSettings) -> None:
+        """Opens and closes a stream with the settings, without playing: CodedError if the device does not open."""
+        def silence(outdata, _frames, _time_info, _status) -> None:
+            outdata.fill(0.0)
+
+        stream = self._stream_factory(
+            settings=settings, samplerate=self._sample_rate or DEFAULT_SAMPLE_RATE, channels=OUTPUT_CHANNELS,
+            blocksize=settings.block_frames, dtype="float32",
+            latency=settings.suggested_latency(self._sample_rate or DEFAULT_SAMPLE_RATE), callback=silence)
+        stream.close()
 
     def _open_output(self) -> tuple:
         if self.output.is_open:
@@ -240,6 +301,10 @@ class MixHost:
         self._close_retired(self.output)
         if self.output.take_count_in_done():
             return ("counted_in",)
+        if self.output.underflows > self._reported_underflows:
+            new_underflows = self.output.underflows - self._reported_underflows
+            self._reported_underflows = self.output.underflows
+            return ("underflows", new_underflows)
         if not self.output.is_open or not self.output.is_sounding():
             return None
         if now - self._last_report < REPORT_INTERVAL_SECONDS:
@@ -274,4 +339,5 @@ def serve_mix(connection: Connection, parent_pid: int, host: MixHost) -> None:
 def run_mix_process(connection: Connection, parent_pid: int) -> None:
     """Entry point of the mixer process (multiprocessing "spawn")."""
     limit_realtime_cpu()
+    lock_process_memory()
     serve_mix(connection, parent_pid, MixHost())

@@ -11,8 +11,9 @@ from enum import Enum
 from PySide6.QtCore import QObject, Signal
 
 from zapada.app.player.host_process import HostLink, HostProcess, start_host_process
-from zapada.audio.live_piano import BLOCK_FRAMES, PianoEvents
+from zapada.audio.live_piano import PianoEvents
 from zapada.audio.live_piano_host import run_piano_process
+from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.errors import ErrorInfo
 
@@ -51,6 +52,7 @@ class LivePiano(QObject):
         self.loop: tuple[float, float] | None = None
         self.gain = 0.0
         self.is_active = False
+        self.output_settings = OutputSettings()
         self._host = HostProcess("live-piano", host_starter, self._replied.emit)
         self._is_output_open = False
         self._replied.connect(self._on_reply)
@@ -69,6 +71,7 @@ class LivePiano(QObject):
         self._host.start()
         self.clock.listener = self._send_clock
         self._send_clock(self.clock.state(), self.clock.duration)
+        self._send(self.output_settings.as_order())
         self._send(("events", self.events))
         self._send(("transpose", self.transpose))
         self._send(("tuning", self.fine_semitones))
@@ -85,8 +88,8 @@ class LivePiano(QObject):
             self._fail(arguments[0])
         elif name == "opened":
             latency, scheduling = arguments
-            logger.info("Live piano output open: block of %d frames, latency %.1f ms, %s", BLOCK_FRAMES,
-                        latency * 1000, scheduling)
+            logger.info("Live piano output open on %s: latency %.1f ms, %s", self.output_settings, latency * 1000,
+                        scheduling)
         elif name == "closed":
             logger.info("Live piano output closed: %d blocks, %d buffer underflows", *arguments)
         elif name == "ended" and self.state in (LivePianoState.LOADING, LivePianoState.READY):
@@ -136,6 +139,13 @@ class LivePiano(QObject):
     def set_gain(self, gain: float) -> None:
         self.gain = gain
         self._send(("gain", gain))
+
+    def set_output(self, settings: OutputSettings) -> None:
+        """The driver, device and buffer of Settings > Audio: an open output reopens on them."""
+        if settings == self.output_settings:
+            return
+        self.output_settings = settings
+        self._send(settings.as_order())
 
     def set_active(self, is_active: bool) -> None:
         """Opens the audio output while the piano has to sound and closes it when not."""
