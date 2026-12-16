@@ -13047,32 +13047,32 @@ Details: {error}</source>
         <translation>छोड़ा गया: ड्रम हाथ के परकशन हैं; हर ध्वनि की अपनी पंक्ति है</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Pending</source>
         <translation>लंबित</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="134"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Done</source>
         <translation>पूरा हुआ</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Skipped</source>
         <translation>छोड़ा गया</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Failed</source>
         <translation>विफल</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="141"/>
         <source>Not run</source>
         <translation>चलाया नहीं गया</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="140"/>
+        <location filename="../tasks/task_progress.py" line="142"/>
         <source>Waiting for you</source>
         <translation>आपके जवाब का इंतज़ार</translation>
     </message>
@@ -13080,42 +13080,43 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="467"/>
+        <location filename="../tasks/task_progress.py" line="438"/>
         <source>Run in background</source>
         <translation>बैकग्राउंड में चलाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="469"/>
+        <location filename="../tasks/task_progress.py" line="440"/>
         <source>Close</source>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="471"/>
+        <location filename="../tasks/task_progress.py" line="442"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="676"/>
-        <location filename="../tasks/task_progress.py" line="686"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="667"/>
         <source>Expand {name}</source>
         <translation>{name} को खोलें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="677"/>
-        <location filename="../tasks/task_progress.py" line="687"/>
+        <location filename="../tasks/task_progress.py" line="658"/>
+        <location filename="../tasks/task_progress.py" line="668"/>
         <source>Collapse {name}</source>
         <translation>{name} को समेटें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="683"/>
-        <source>{stage}: %n steps done</source>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <source>%n steps done</source>
         <translation>
-            <numerusform>{stage}: %n चरण पूरा</numerusform>
-            <numerusform>{stage}: %n चरण पूरे</numerusform>
+            <numerusform>%n चरण पूरा</numerusform>
+            <numerusform>%n चरण पूरे</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="769"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n में से {done} चरण</numerusform>
@@ -13123,22 +13124,22 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="790"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या इस विंडो को बंद करें।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="792"/>
+        <location filename="../tasks/task_progress.py" line="791"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या रचना को जैसी है वैसी खोलें।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="794"/>
+        <location filename="../tasks/task_progress.py" line="793"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>बाकी सब पूरा हो गया। ड्रम अलग करने के लिए सवाल का जवाब दें।</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="796"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>अभी पूरा नहीं हुआ: %n चरण बाकी है। पृष्ठभूमि में चलते समय आप ऐप इस्तेमाल करते रह सकते हैं।</numerusform>
@@ -13146,17 +13147,17 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="798"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>काम चल रहा है। आप ऐप इस्तेमाल करते रह सकते हैं: जॉब बैकग्राउंड में चलते हैं।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="800"/>
         <source>The task was cancelled.</source>
         <translation>कार्य रद्द कर दिया गया।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="803"/>
+        <location filename="../tasks/task_progress.py" line="802"/>
         <source>Finished: every step is done.</source>
         <translation>पूरा हुआ: सभी चरण हो गए।</translation>
     </message>
@@ -13164,12 +13165,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="251"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="395"/>
+        <location filename="../tasks/task_progress.py" line="366"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>%n में से {done} ट्रैक पूरे</numerusform>

@@ -13047,32 +13047,32 @@ Tiedot: {error}</translation>
         <translation>Ohitettu: rummut ovat käsilyömäsoittimia; jokainen ääni saa oman rivinsä</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Pending</source>
         <translation>Odottaa</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="134"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Done</source>
         <translation>Valmis</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Skipped</source>
         <translation>Ohitettu</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Failed</source>
         <translation>Epäonnistui</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="141"/>
         <source>Not run</source>
         <translation>Ei suoritettu</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="140"/>
+        <location filename="../tasks/task_progress.py" line="142"/>
         <source>Waiting for you</source>
         <translation>Odottaa sinua</translation>
     </message>
@@ -13080,42 +13080,43 @@ Tiedot: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="467"/>
+        <location filename="../tasks/task_progress.py" line="438"/>
         <source>Run in background</source>
         <translation>Suorita taustalla</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="469"/>
+        <location filename="../tasks/task_progress.py" line="440"/>
         <source>Close</source>
         <translation>Sulje</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="471"/>
+        <location filename="../tasks/task_progress.py" line="442"/>
         <source>Retry</source>
         <translation>Yritä uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="676"/>
-        <location filename="../tasks/task_progress.py" line="686"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="667"/>
         <source>Expand {name}</source>
         <translation>Laajenna {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="677"/>
-        <location filename="../tasks/task_progress.py" line="687"/>
+        <location filename="../tasks/task_progress.py" line="658"/>
+        <location filename="../tasks/task_progress.py" line="668"/>
         <source>Collapse {name}</source>
         <translation>Tiivistä {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="683"/>
-        <source>{stage}: %n steps done</source>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <source>%n steps done</source>
         <translation>
-            <numerusform>{stage}: %n vaihe valmis</numerusform>
-            <numerusform>{stage}: %n vaihetta valmiina</numerusform>
+            <numerusform>%n vaihe valmis</numerusform>
+            <numerusform>%n vaihetta valmiina</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="769"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} / %n vaihe</numerusform>
@@ -13123,22 +13124,22 @@ Tiedot: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="790"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Jokin epäonnistui. Yritä vaihetta uudelleen tai sulje tämä ikkuna.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="792"/>
+        <location filename="../tasks/task_progress.py" line="791"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Jokin epäonnistui. Yritä vaihetta uudelleen tai avaa teos sellaisenaan.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="794"/>
+        <location filename="../tasks/task_progress.py" line="793"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Kaikki muu on valmista. Vastaa kysymykseen jakaaksesi rummut.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="796"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Ei vielä valmis: %n vaihe jäljellä. Voit jatkaa sovelluksen käyttöä sen ajaessa taustalla.</numerusform>
@@ -13146,17 +13147,17 @@ Tiedot: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="798"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Työskennellään. Voit jatkaa sovelluksen käyttöä: työt suoritetaan taustalla.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="800"/>
         <source>The task was cancelled.</source>
         <translation>Tehtävä peruttiin.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="803"/>
+        <location filename="../tasks/task_progress.py" line="802"/>
         <source>Finished: every step is done.</source>
         <translation>Valmis: kaikki vaiheet on tehty.</translation>
     </message>
@@ -13164,12 +13165,12 @@ Tiedot: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="251"/>
         <source>Retry</source>
         <translation>Yritä uudelleen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="395"/>
+        <location filename="../tasks/task_progress.py" line="366"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} / %n raita valmis</numerusform>

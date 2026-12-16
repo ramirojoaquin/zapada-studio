@@ -361,7 +361,9 @@ QLabel#TaskTitle {{ font-size: {title}px; font-weight: 600; }}
 #TaskRow[state="running"] {{ background: {accent_faint}; }}
 #TaskRow[state="failed"] {{ background: {danger_soft}; }}
 #TaskRow:focus, #TaskPhaseHeader:focus {{ border: 1px solid {accent_line}; }}
+#TaskStage {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
 #TaskPhaseHeader {{ border-radius: {radius_small}px; }}
+#TaskPhaseHeader:hover {{ background: {hover}; }}
 QLabel#TaskLabel {{ color: {text}; }}
 QLabel#TaskLabel[state="running"] {{ font-weight: 600; }}
 QLabel#TaskLabel[state="pending"], QLabel#TaskLabel[state="skipped"], QLabel#TaskLabel[state="cancelled"] {{
@@ -376,7 +378,7 @@ QLabel#TaskMeta[state="pending"], QLabel#TaskMeta[state="skipped"], QLabel#TaskM
 QLabel#TaskMeta[state="running"], QLabel#TaskMeta[state="waiting"] {{ color: {accent_text}; }}
 QLabel#TaskMeta[state="failed"] {{ color: {danger}; font-weight: 600; }}
 QLabel#TaskWork {{ color: {muted}; }}
-QLabel#TaskPhase {{ color: {muted}; font-size: {small}px; font-weight: 600; }}
+QLabel#TaskPhase {{ color: {text}; font-size: {small}px; font-weight: 600; }}
 QLabel#TaskDescription {{ color: {faint}; font-size: {caption}px; }}
 QLabel#TaskCounter {{ color: {muted}; font-size: {small}px; }}
 QLabel#TaskStatus[tone="danger"] {{ color: {danger}; }}

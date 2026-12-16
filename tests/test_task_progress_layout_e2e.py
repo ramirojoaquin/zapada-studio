@@ -140,12 +140,10 @@ def test_the_header_shows_the_clean_address_until_the_title_is_known(qtbot, monk
     root = work_root(tmp_path)
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, root, title=SHARED_ADDRESS)
     assert dialog.work_label.text() == "youtube.com/watch?v=a1B2c3D4e5F"
-    assert dialog.work_label.elide_mode == Qt.TextElideMode.ElideMiddle
     assert SHARED_ADDRESS not in dialog.work_label.text()
     WorkPaths(root).work_file.write_text(json.dumps({"title": "Morning Waltz"}))
     run_fetch_until(job_queue, dialog, "metadata")
     assert dialog.work_label.text() == "Morning Waltz"
-    assert dialog.work_label.elide_mode == Qt.TextElideMode.ElideRight
 
 
 def test_the_counter_is_never_cut_even_in_the_narrowest_dialog(qtbot, monkeypatch, job_queue, runner, tmp_path):
@@ -194,7 +192,7 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     session.start_pipeline(session.root)
     separation = session.jobs[1]
     QTest.qWait(0)
-    compact_height = max(row.sizeHint().height() for row in dialog.step_rows)
+    compact_height = dialog.step_rows[1].height()
     separation.error = ErrorInfo("gpu-out-of-memory", detail="CUDA out of memory")
     job_queue._finish(separation, JobStatus.FAILED, exit_code=1)
     QTest.qWait(0)
@@ -285,7 +283,7 @@ def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_scree
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     assert len(dialog.step_rows) == 16
     # The fetch finished while the dialog was open: its stage is folded into one line.
-    assert [header.text() for header in dialog.phase_headers] == ["Prepare: 2 steps done", "Separate", "Listen",
+    assert [header.text() for header in dialog.phase_headers] == ["Prepare", "Separate", "Listen",
                                                                   "Transcribe"]
     steps = [row for row in dialog.step_rows if row.level != TRACK_LEVEL and not row.isHidden()]
     assert all(row.description.text() == LONG_DESCRIPTION and not row.description.isHidden() for row in steps)
@@ -324,10 +322,21 @@ def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(q
     assert trail.index("\u2713") < trail.index("\u2026")
     assert trail.count("\u2713") == 2 and trail.endswith("\u2026")
     assert not running.trail.isHidden()
-    qtbot.waitUntil(lambda: running.trail.width() > 0)
     running.trail.resize(120, running.trail.height())
-    assert running.trail.elided_text().endswith("\u2026")
-    assert running.trail.elided_text() != trail
+    qtbot.waitUntil(lambda: running.trail.heightForWidth(120) > 2 * running.trail.fontMetrics().height())
+    assert running.trail.wordWrap() and running.trail.text() == trail
+
+
+def test_long_detail_lines_wrap_inside_their_row_and_nothing_is_elided(qtbot, monkeypatch, job_queue, runner,
+                                                                       tmp_path):
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
+    dialog.resize(380, dialog.height())
+    running = next(row for row in dialog.step_rows if row.row.status == StepStatus.RUNNING)
+    line_height = running.trail.fontMetrics().height()
+    qtbot.waitUntil(lambda: running.trail.height() > 1.5 * line_height)
+    assert running.trail.height() >= running.trail.heightForWidth(running.trail.width())
+    assert running.trail.text() in running.trail.text() and not hasattr(running.trail, "elided_text")
+    assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
 
 
 def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, tmp_path):

@@ -13018,32 +13018,32 @@ Ayrıntılar: {error}</translation>
         <translation>Atlandı: davul el perküsyonu; her ses kendi satırını alır</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Pending</source>
         <translation>Bekliyor</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="134"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Done</source>
         <translation>Hazır</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Skipped</source>
         <translation>Atlandı</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Failed</source>
         <translation>Başarısız</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="141"/>
         <source>Not run</source>
         <translation>Çalıştırılmadı</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="140"/>
+        <location filename="../tasks/task_progress.py" line="142"/>
         <source>Waiting for you</source>
         <translation>Yanıtınız bekleniyor</translation>
     </message>
@@ -13051,80 +13051,81 @@ Ayrıntılar: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="467"/>
+        <location filename="../tasks/task_progress.py" line="438"/>
         <source>Run in background</source>
         <translation>Arka planda çalıştır</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="469"/>
+        <location filename="../tasks/task_progress.py" line="440"/>
         <source>Close</source>
         <translation>Kapat</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="471"/>
+        <location filename="../tasks/task_progress.py" line="442"/>
         <source>Retry</source>
         <translation>Yeniden dene</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="676"/>
-        <location filename="../tasks/task_progress.py" line="686"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="667"/>
         <source>Expand {name}</source>
         <translation>{name} öğesini genişlet</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="677"/>
-        <location filename="../tasks/task_progress.py" line="687"/>
+        <location filename="../tasks/task_progress.py" line="658"/>
+        <location filename="../tasks/task_progress.py" line="668"/>
         <source>Collapse {name}</source>
         <translation>{name} öğesini daralt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="683"/>
-        <source>{stage}: %n steps done</source>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <source>%n steps done</source>
         <translation>
-            <numerusform>{stage}: %n adım tamamlandı</numerusform>
+            <numerusform>%n adım tamamlandı</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="769"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} / %n adım</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="790"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Bir şey başarısız oldu. Adımı yeniden deneyin veya bu pencereyi kapatın.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="792"/>
+        <location filename="../tasks/task_progress.py" line="791"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Bir şey başarısız oldu. Adımı yeniden deneyin veya eseri olduğu gibi açın.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="794"/>
+        <location filename="../tasks/task_progress.py" line="793"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Geri kalan her şey bitti. Davulu ayırmak için soruyu yanıtlayın.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="796"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Henüz bitmedi: %n adım kaldı. Arka planda çalışırken uygulamayı kullanmaya devam edebilirsiniz.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="798"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Çalışıyor. Uygulamayı kullanmaya devam edebilirsiniz: işler arka planda çalışır.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="800"/>
         <source>The task was cancelled.</source>
         <translation>Görev iptal edildi.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="803"/>
+        <location filename="../tasks/task_progress.py" line="802"/>
         <source>Finished: every step is done.</source>
         <translation>Hazır: tüm adımlar yapıldı.</translation>
     </message>
@@ -13132,12 +13133,12 @@ Ayrıntılar: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="251"/>
         <source>Retry</source>
         <translation>Yeniden dene</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="395"/>
+        <location filename="../tasks/task_progress.py" line="366"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} / %n parça tamamlandı</numerusform>

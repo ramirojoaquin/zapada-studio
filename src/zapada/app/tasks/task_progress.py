@@ -20,7 +20,7 @@ from pathlib import PurePath
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QFontMetrics, QGuiApplication, QPainter
+from PySide6.QtGui import QFont, QGuiApplication
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
@@ -36,13 +36,15 @@ from PySide6.QtWidgets import (
 from zapada.app.tasks import step_labels
 from zapada.app.tasks.error_messages import error_message
 from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reason, make_label
-from zapada.app.tasks.jobs import StepStatus
+from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
 from zapada.app.tasks.step_labels import format_remaining, format_subject
 from zapada.app.tasks.task_sections import (
     PhaseHeader,
+    StageGroup,
     ToggleFrame,
+    WrappedLabel,
     dialog_height_limit,
     is_stage_done,
     is_stage_open,
@@ -52,7 +54,7 @@ from zapada.app.tasks.task_sections import (
 )
 from zapada.app.tasks.task_session import JOB_STATUS_TO_STEP, TaskRow, TaskSession, has_failed_row
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, set_property, set_text, small_button
+from zapada.app.ui.controls import set_property, set_text, small_button
 from zapada.app.ui.display_format import format_clock, format_percent
 from zapada.app.ui.live_text import bind_text, on_language_change, translate
 from zapada.app.window_placement import clamp_to_screen
@@ -217,35 +219,6 @@ def nested_rows(phased: list[tuple[str, TaskRow]]) -> list[tuple[str, TaskRow, s
     return nested
 
 
-class EdgeElidedLabel(ElidedLabel):
-    """One line that elides where `elide_mode` says: in the middle for an address (both ends say which one it is), at
-    the left for the pieces of a running step (the current one, at the end, always shows), at the right otherwise; the
-    whole text is its tooltip."""
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__("", parent)
-        self.elide_mode = Qt.TextElideMode.ElideRight
-
-    def set_content(self, text: str, is_address: bool) -> None:
-        mode = Qt.TextElideMode.ElideMiddle if is_address else Qt.TextElideMode.ElideRight
-        if mode != self.elide_mode:
-            self.elide_mode = mode
-            self.update()
-        set_text(self, text)
-        self.setToolTip(text)
-
-    def elided_text(self) -> str:
-        return QFontMetrics(self.font()).elidedText(self.text(), self.elide_mode, self.width())
-
-    def paintEvent(self, _event) -> None:
-        painter = QPainter(self)
-        painter.setFont(self.font())
-        painter.setPen(self.palette().color(self.foregroundRole()))
-        painter.drawText(self.rect(), int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
-                         self.elided_text())
-        painter.end()
-
-
 class TaskStepRow(ToggleFrame):
     """A step in one line: glyph, name and, at the right, its time or state. The running one adds its thin bar and its
     detail under the name; a failed one, its error and a retry button. The row of a step that works track by track folds
@@ -266,9 +239,9 @@ class TaskStepRow(ToggleFrame):
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.row = row
         self.glyph = StatusGlyph(GLYPH_SIZE)
-        self.label = ElidedLabel(row.label)
+        self.label = WrappedLabel(row.label)
         self.label.setObjectName("TaskLabel")
-        self.description = ElidedLabel()
+        self.description = WrappedLabel()
         self.description.setObjectName("TaskDescription")
         self.description.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
         self.meta = QLabel()
@@ -278,11 +251,10 @@ class TaskStepRow(ToggleFrame):
         self.retry_button = small_button(lambda: self.tr("Retry"), "ph.arrow-clockwise")
         self.retry_button.clicked.connect(lambda: self.retry_requested.emit(self.row.job))
         self.track = ProgressTrack(ROW_TRACK_HEIGHT)
-        self.trail = EdgeElidedLabel()
+        self.trail = WrappedLabel()
         self.trail.setObjectName("TaskDetail")
         self.trail.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
-        self.trail.elide_mode = Qt.TextElideMode.ElideLeft
-        self.detail = ElidedLabel()
+        self.detail = WrappedLabel()
         self.detail.setObjectName("TaskDetail")
         self.detail.setFont(theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
         self.error = make_label("StepError")
@@ -302,7 +274,7 @@ class TaskStepRow(ToggleFrame):
         self._shown_answers: tuple[tuple[str, str], ...] = ()
         top.addWidget(self.caret)
         self.summary_count = make_label("TaskDetail", theme.tabular_font(theme.FONT_SIZE_CAPTION, QFont.Weight.Normal))
-        self.summary_names = EdgeElidedLabel()
+        self.summary_names = WrappedLabel()
         self.summary_names.setObjectName("TaskDetail")
         self.summary_names.setFont(theme.ui_font(theme.FONT_SIZE_CAPTION))
         self.summary_track = ProgressTrack(ROW_TRACK_HEIGHT)
@@ -356,7 +328,6 @@ class TaskStepRow(ToggleFrame):
         self.track.setVisible(is_running)
         trail = subject_trail(row.group) if is_running and row.group is not None else ""
         set_text(self.trail, trail)
-        self.trail.setToolTip(trail)
         self.trail.setVisible(bool(trail))
         detail = running_detail(row, now) if is_running else (
             group_skip_reason(row.group) if row.group is not None else row.note)
@@ -394,7 +365,7 @@ class TaskStepRow(ToggleFrame):
         names = ", ".join(summary.running_names)
         set_text(self.summary_count, self.tr("{done} of %n tracks done", None, summary.total).format(
             done=summary.done))
-        self.summary_names.set_content(names, False)
+        set_text(self.summary_names, names)
         self.summary_names.setVisible(bool(names))
         is_running = self.row.status == StepStatus.RUNNING
         if is_running:
@@ -437,9 +408,9 @@ class TaskProgressDialog(QDialog):
         self.setObjectName("TaskDialog")
         self.setModal(False)
         self.setMinimumWidth(MINIMUM_WIDTH)
-        self.title_label = ElidedLabel()
+        self.title_label = WrappedLabel()
         self.title_label.setObjectName("TaskTitle")
-        self.work_label = EdgeElidedLabel()
+        self.work_label = WrappedLabel()
         self.work_label.setObjectName("TaskWork")
         self.overall = ProgressTrack(OVERALL_TRACK_HEIGHT)
         self.counter_label = make_label("TaskCounter", theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
@@ -506,6 +477,7 @@ class TaskProgressDialog(QDialog):
         self.step_rows: list[TaskStepRow] = []
         self.phase_headers: list[PhaseHeader] = []
         self._widgets: list[QWidget] = []
+        self._top_level: list[QWidget] = []
         self._entries: list[RowEntry] = []
         self._headers_by_phase: dict[str, PhaseHeader] = {}
         # What the user chose (True is open); it overrides what the dialog decides on its own.
@@ -601,24 +573,28 @@ class TaskProgressDialog(QDialog):
 
     def _rebuild(self, phased: list[tuple[str, TaskRow, str]]) -> None:
         """Every step in its own row; when they span more than one phase, each phase opens with its header."""
-        for widget in self._widgets:
+        for widget in self._top_level:
             self.rows_layout.removeWidget(widget)
             widget.hide()
             widget.setParent(None)
             widget.deleteLater()
-        self._widgets, self.step_rows, self.phase_headers = [], [], []
+        self._widgets, self.step_rows, self.phase_headers, self._top_level = [], [], [], []
         self._entries, self._headers_by_phase = [], {}
         has_headers = len({phase for phase, _row, _level in phased if phase}) > 1
+        self.rows_layout.setSpacing(theme.SPACE_1 if has_headers else 1)
         previous = None
+        group: StageGroup | None = None
         for phase, row, level in phased:
             if has_headers and phase and phase != previous:
-                header = PhaseHeader(is_first=not self._widgets)
+                header = PhaseHeader()
                 header.toggle_requested.connect(lambda phase=phase: self._toggle_phase(phase))
                 header.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+                group = StageGroup(header)
                 self.phase_headers.append(header)
                 self._headers_by_phase[phase] = header
                 self._widgets.append(header)
-                self.rows_layout.insertWidget(len(self._widgets) - 1, header)
+                self._top_level.append(group)
+                self.rows_layout.insertWidget(len(self._top_level) - 1, group)
             previous = phase
             widget = TaskStepRow(row, level)
             widget.retry_requested.connect(self.session.retry)
@@ -629,7 +605,11 @@ class TaskProgressDialog(QDialog):
             self._widgets.append(widget)
             self._entries.append(RowEntry(phase if has_headers else "", level, widget,
                                           step_parent_row(row).key if level == TRACK_LEVEL else ""))
-            self.rows_layout.insertWidget(len(self._widgets) - 1, widget)
+            if group is not None and has_headers:
+                group.body_layout.addWidget(widget)
+            else:
+                self._top_level.append(widget)
+                self.rows_layout.insertWidget(len(self._top_level) - 1, widget)
 
     def _toggle_step(self, key: str) -> None:
         self._step_choice[key] = not self._is_step_open(key)
@@ -665,6 +645,7 @@ class TaskProgressDialog(QDialog):
     def _refresh_sections(self) -> None:
         """Brings the folding controls, the summaries and the visibility of every row up to date."""
         self._decide_folds()
+        now = time.monotonic()
         tracks: dict[str, list[TaskRow]] = {}
         for entry in self._entries:
             if entry.level == TRACK_LEVEL:
@@ -680,16 +661,34 @@ class TaskProgressDialog(QDialog):
             rows = self._phase_rows(phase)
             name = step_labels.stage_group_label(phase)
             is_done, is_open = is_stage_done(rows), self._is_phase_open(phase)
-            title = name if is_open else self.tr("{stage}: %n steps done", None, len(rows)).format(stage=name)
             duration = stage_duration(rows) if is_done else None
-            header.set_content(title, format_clock(duration) if duration is not None else "", stage_status(rows))
-            header.show_toggle(is_done, is_open, self.tr("Expand {name}").format(name=name),
+            header.set_content(name, self._stage_summary(rows, tracks, is_open, now),
+                               format_clock(duration) if duration is not None else "", stage_status(rows))
+            header.show_toggle(True, is_open, self.tr("Expand {name}").format(name=name),
                                self.tr("Collapse {name}").format(name=name))
         for entry in self._entries:
             is_visible = self._is_phase_open(entry.phase)
             if is_visible and entry.level == TRACK_LEVEL:
                 is_visible = self._is_step_open(entry.parent_key) or entry.widget.row.status == StepStatus.FAILED
             entry.widget.setVisible(is_visible)
+
+    def _stage_summary(self, rows: list[TaskRow], tracks: dict[str, list[TaskRow]], is_open: bool, now: float) -> str:
+        """What a stage header says beside its name: how many steps are done or, folded with a step running, that step's
+        percentage and time left, so nothing important hides."""
+        if is_stage_done(rows):
+            return self.tr("%n steps done", None, len(rows))
+        running = next((row for row in rows if row.status == StepStatus.RUNNING), None)
+        if not is_open and running is not None:
+            fraction = running.group.fraction if running.group is not None else None
+            if fraction is None and running.key in tracks:
+                fraction = summarize_tracks(tracks[running.key]).fraction
+            remaining = format_remaining(running.group.remaining_at(now)) if running.group is not None else ""
+            progress = "  \u00b7  ".join(part for part in (format_percent(fraction) if fraction is not None else "",
+                                                           remaining) if part)
+            if progress:
+                return progress
+        done = sum(row.status in FINISHED_STEP_STATUSES for row in rows)
+        return self.tr("{done} of %n steps", None, len(rows)).format(done=done)
 
     def _fit_to_screen(self) -> None:
         """Grows (or shrinks) the dialog to the height its rows ask for whenever that changes, never taller than a share
@@ -764,7 +763,7 @@ class TaskProgressDialog(QDialog):
         session = self.session
         set_text(self.title_label, session.heading_text)
         known_title = self._known_work_title() if is_source_title(session.title) else ""
-        self.work_label.set_content(*work_heading(session.title, known_title))
+        set_text(self.work_label, work_heading(session.title, known_title)[0])
         finished, total = session.counts(rows)
         counter = self.tr("{done} of %n steps", None, total).format(done=finished)
         elapsed = session.elapsed(now)

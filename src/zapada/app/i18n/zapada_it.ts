@@ -13047,32 +13047,32 @@ Dettagli: {error}</translation>
         <translation>Saltato: la batteria è percussione a mano; ogni suono ha la propria riga</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="138"/>
         <source>Pending</source>
         <translation>In attesa</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="134"/>
+        <location filename="../tasks/task_progress.py" line="136"/>
         <source>Done</source>
         <translation>Fatto</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="137"/>
+        <location filename="../tasks/task_progress.py" line="139"/>
         <source>Skipped</source>
         <translation>Saltato</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="140"/>
         <source>Failed</source>
         <translation>Non riuscito</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="141"/>
         <source>Not run</source>
         <translation>Non eseguito</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="140"/>
+        <location filename="../tasks/task_progress.py" line="142"/>
         <source>Waiting for you</source>
         <translation>In attesa di te</translation>
     </message>
@@ -13080,42 +13080,43 @@ Dettagli: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="467"/>
+        <location filename="../tasks/task_progress.py" line="438"/>
         <source>Run in background</source>
         <translation>Esegui in background</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="469"/>
+        <location filename="../tasks/task_progress.py" line="440"/>
         <source>Close</source>
         <translation>Chiudi</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="471"/>
+        <location filename="../tasks/task_progress.py" line="442"/>
         <source>Retry</source>
         <translation>Riprova</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="676"/>
-        <location filename="../tasks/task_progress.py" line="686"/>
+        <location filename="../tasks/task_progress.py" line="657"/>
+        <location filename="../tasks/task_progress.py" line="667"/>
         <source>Expand {name}</source>
         <translation>Espandi {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="677"/>
-        <location filename="../tasks/task_progress.py" line="687"/>
+        <location filename="../tasks/task_progress.py" line="658"/>
+        <location filename="../tasks/task_progress.py" line="668"/>
         <source>Collapse {name}</source>
         <translation>Comprimi {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="683"/>
-        <source>{stage}: %n steps done</source>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <source>%n steps done</source>
         <translation>
-            <numerusform>{stage}: %n passaggio completato</numerusform>
-            <numerusform>{stage}: %n passaggi completati</numerusform>
+            <numerusform>%n passaggio completato</numerusform>
+            <numerusform>%n passaggi completati</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="769"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="768"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} di %n passaggio</numerusform>
@@ -13123,22 +13124,22 @@ Dettagli: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="790"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Qualcosa non ha funzionato. Riprova il passaggio o chiudi questa finestra.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="792"/>
+        <location filename="../tasks/task_progress.py" line="791"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Qualcosa non ha funzionato. Riprova il passaggio o apri l&apos;opera così com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="794"/>
+        <location filename="../tasks/task_progress.py" line="793"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Tutto il resto è finito. Rispondi alla domanda per separare la batteria.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="796"/>
+        <location filename="../tasks/task_progress.py" line="795"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Non ancora terminato: manca %n passaggio. Puoi continuare a usare l&apos;app mentre viene eseguito in background.</numerusform>
@@ -13146,17 +13147,17 @@ Dettagli: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="799"/>
+        <location filename="../tasks/task_progress.py" line="798"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>In lavorazione. Puoi continuare a usare l&apos;app: i lavori vanno avanti in background.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="800"/>
         <source>The task was cancelled.</source>
         <translation>L&apos;attività è stata annullata.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="803"/>
+        <location filename="../tasks/task_progress.py" line="802"/>
         <source>Finished: every step is done.</source>
         <translation>Terminato: tutti i passaggi sono completati.</translation>
     </message>
@@ -13164,12 +13165,12 @@ Dettagli: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="278"/>
+        <location filename="../tasks/task_progress.py" line="251"/>
         <source>Retry</source>
         <translation>Riprova</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="395"/>
+        <location filename="../tasks/task_progress.py" line="366"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} di %n traccia completata</numerusform>

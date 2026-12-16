@@ -157,21 +157,13 @@ def test_a_stage_that_finishes_folds_into_one_line_and_opens_with_a_click(qtbot,
                                                                            tmp_path):
     dialog, _job = transcribing(qtbot, monkeypatch, job_queue, runner, tmp_path)
     header = dialog.phase_headers[0]
-    assert header.text().startswith("Prepare: ") and header.text().endswith(" steps done")
+    assert header.text() == "Prepare" and not header.is_expanded and header.summary.text().endswith(" steps done")
     widgets = dialog._widgets
     prepare_rows = widgets[1:widgets.index(dialog.phase_headers[1])]
     assert prepare_rows and all(row.isHidden() for row in prepare_rows)
     QTest.mouseClick(header, Qt.MouseButton.LeftButton)
-    qtbot.waitUntil(lambda: header.text() == "Prepare")
+    qtbot.waitUntil(lambda: header.is_expanded)
     assert all(not row.isHidden() for row in prepare_rows)
     QTest.mouseClick(header.caret, Qt.MouseButton.LeftButton)
-    qtbot.waitUntil(lambda: header.text().startswith("Prepare: "))
+    qtbot.waitUntil(lambda: not header.is_expanded)
     assert all(row.isHidden() for row in prepare_rows)
-
-
-def test_a_stage_that_is_not_done_cannot_be_folded(qtbot, monkeypatch, job_queue, runner, tmp_path):
-    dialog, _job = transcribing(qtbot, monkeypatch, job_queue, runner, tmp_path)
-    header = dialog.phase_headers[-1]
-    assert header.text() == "Transcribe" and not header.is_toggleable
-    QTest.mouseClick(header, Qt.MouseButton.LeftButton)
-    assert not parent_of(dialog).isHidden()

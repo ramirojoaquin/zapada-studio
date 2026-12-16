@@ -2,17 +2,18 @@
 by track), the summary line a folded step leaves, and the height the dialog may take on its screen."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QKeyEvent, QMouseEvent
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
 from zapada.app.tasks.progress_track import StatusGlyph
 from zapada.app.tasks.task_session import TaskRow
 from zapada.app.ui import theme
-from zapada.app.ui.controls import ElidedLabel, set_text
+from zapada.app.ui.controls import set_text
 from zapada.app.ui.expand_caret import ExpandCaret
 from zapada.app.ui.live_text import Text
 
@@ -20,6 +21,10 @@ from zapada.app.ui.live_text import Text
 # room around it.
 SCREEN_SHARE = 0.85
 PHASE_GLYPH_SIZE = 16
+# How far the steps of a stage sit in from the header's edge.
+STAGE_INDENT = theme.SPACE_3
+BREAK_AFTER = re.compile(r"([/?&=_.\-])")
+ZERO_WIDTH_SPACE = "\u200b"
 TOGGLE_KEYS = (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter)
 
 
@@ -48,11 +53,11 @@ def stage_status(rows: list[TaskRow]) -> StepStatus:
 
 
 def is_stage_open(rows: list[TaskRow], user_choice: bool | None) -> bool:
-    """A stage that is not done (running, waiting for an answer, failed or still to come) is always open; a done one is
-    folded unless the user opened it, and what the user chose by hand wins until the dialog closes."""
-    if not is_stage_done(rows):
-        return True
-    return bool(user_choice)
+    """What the user chose by hand (open or folded) wins at any moment, until the dialog closes. Without a choice a
+    stage that is not done (running, waiting for an answer, failed or still to come) is open and a done one folded."""
+    if user_choice is not None:
+        return user_choice
+    return not is_stage_done(rows)
 
 
 @dataclass(frozen=True)
@@ -90,6 +95,26 @@ def stage_duration(rows: list[TaskRow]) -> float | None:
     return max(end for _start, end in spans) - min(start for start, _end in spans) if spans else None
 
 
+class WrappedLabel(QLabel):
+    """A label that never elides: its text wraps to as many lines as it needs at the width the layout gives it, and a
+    long run without spaces (an address, a path) may break after its separators. `text()` returns the text as set."""
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._plain_text = ""
+        self.setWordWrap(True)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumWidth(40)
+        self.setText(text)
+
+    def setText(self, text: str) -> None:
+        self._plain_text = text
+        super().setText(BREAK_AFTER.sub(r"\1" + ZERO_WIDTH_SPACE, text))
+
+    def text(self) -> str:
+        return self._plain_text
+
+
 class ToggleFrame(QFrame):
     """A row that folds: a caret at its right end, a click on the row or its caret, or Space and Enter on the focused
     row, ask to toggle it. The owner decides what folds and calls `show_toggle` with the state."""
@@ -118,12 +143,11 @@ class ToggleFrame(QFrame):
         self.caret.setToolTip(self.toggle_text)
         self.caret.setAccessibleName(self.toggle_text)
         self.setAccessibleName(self.toggle_text if is_toggleable else "")
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus if is_toggleable else Qt.FocusPolicy.NoFocus)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus if is_toggleable else Qt.FocusPolicy.NoFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor if is_toggleable else Qt.CursorShape.ArrowCursor)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if self.is_toggleable and event.button() == Qt.MouseButton.LeftButton:
-            self.setFocus(Qt.FocusReason.MouseFocusReason)
             self.toggle_requested.emit()
             event.accept()
             return
@@ -139,33 +163,60 @@ class ToggleFrame(QFrame):
 
 
 class PhaseHeader(ToggleFrame):
-    """The header of a stage (Prepare, Separate, Listen, Transcribe). Once the whole stage is done it can fold into this
-    one line, "Separate: 4 steps done", with the time it took; its icon at the left tells how the stage stands."""
+    """The header of a stage (Prepare, Separate, Listen, Transcribe), a full-width row that folds the stage at any
+    moment: the icon of how the stage stands at the left, its name, a short summary ("2 of 4 steps", or the progress of
+    the running step while folded), the time it took and the caret, always visible, at the right."""
 
-    def __init__(self, is_first: bool, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("TaskPhaseHeader")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.glyph = StatusGlyph(PHASE_GLYPH_SIZE)
-        self.title = ElidedLabel()
+        self.title = WrappedLabel()
         self.title.setObjectName("TaskPhase")
         self.title.setFont(theme.ui_font(theme.FONT_SIZE_SMALL, QFont.Weight.DemiBold))
+        self.summary = QLabel()
+        self.summary.setObjectName("TaskMeta")
+        self.summary.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
         self.meta = QLabel()
         self.meta.setObjectName("TaskMeta")
         self.meta.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_1 + 2 if not is_first else 0, theme.SPACE_2, 1)
+        layout.setContentsMargins(theme.SPACE_2, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
         layout.setSpacing(theme.SPACE_2)
         layout.addWidget(self.glyph)
         layout.addWidget(self.title, 1)
+        layout.addWidget(self.summary)
         layout.addWidget(self.meta)
         layout.addWidget(self.caret)
 
     def text(self) -> str:
         return self.title.text()
 
-    def set_content(self, title: str, duration: str, status: StepStatus = StepStatus.PENDING) -> None:
+    def set_content(self, title: str, summary: str, duration: str, status: StepStatus = StepStatus.PENDING) -> None:
         self.glyph.set_state(status)
         set_text(self.title, title)
+        set_text(self.summary, summary)
+        self.summary.setVisible(bool(summary))
         set_text(self.meta, duration)
         self.meta.setVisible(bool(duration))
+
+
+class StageGroup(QFrame):
+    """A stage as one visible unit: a panel with its header on top and its steps indented under it."""
+
+    def __init__(self, header: PhaseHeader, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("TaskStage")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.header = header
+        self.body = QWidget()
+        self.body_layout = QVBoxLayout(self.body)
+        self.body_layout.setContentsMargins(STAGE_INDENT, 0, 0, 0)
+        self.body_layout.setSpacing(1)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_1, theme.SPACE_1, theme.SPACE_1, theme.SPACE_1)
+        layout.setSpacing(1)
+        layout.addWidget(header)
+        layout.addWidget(self.body)

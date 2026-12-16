@@ -46,17 +46,17 @@ def test_the_status_of_a_stage_shows_the_most_urgent_of_its_steps():
     assert stage_status([row(StepStatus.CANCELLED), row(StepStatus.PENDING)]) == StepStatus.CANCELLED
 
 
-def test_a_stage_that_is_not_done_is_open_whatever_the_user_chose():
+def test_without_a_choice_a_stage_that_is_not_done_is_open_and_a_done_one_folded():
     for status in (StepStatus.RUNNING, StepStatus.WAITING, StepStatus.FAILED, StepStatus.PENDING):
+        assert is_stage_open([row(StepStatus.DONE), row(status)], None)
+    assert not is_stage_open([row(StepStatus.DONE), row(StepStatus.SKIPPED)], None)
+
+
+def test_what_the_user_chose_wins_on_a_stage_in_any_state():
+    for status in (StepStatus.RUNNING, StepStatus.WAITING, StepStatus.FAILED, StepStatus.PENDING, StepStatus.DONE):
         rows = [row(StepStatus.DONE), row(status)]
-        assert is_stage_open(rows, None) and is_stage_open(rows, False)
-
-
-def test_a_done_stage_is_folded_until_the_user_opens_it():
-    rows = [row(StepStatus.DONE), row(StepStatus.SKIPPED)]
-    assert not is_stage_open(rows, None)
-    assert is_stage_open(rows, True)
-    assert not is_stage_open(rows, False)
+        assert not is_stage_open(rows, False)
+        assert is_stage_open(rows, True)
 
 
 def test_the_summary_counts_done_tracks_names_the_running_ones_and_averages_progress():
