@@ -200,7 +200,7 @@ COMMANDS: dict[str, Command] = {
                                "Saves the library and temporary files folders chosen in the Windows installer",
                                data_folders.run_configure_paths),
     "install-engines": Command("install-engines [--variant auto|cpu|cuda|cuda13|rocm|xpu|mps] [--plan] "
-                               "[--languages L] [--top-up]",
+                               "[--languages L] [--sounds P] [--top-up]",
                                "Downloads and installs the AI engine of the installed app (first start)",
                                engine_setup.run_install_engines),
     "check-engines": Command("check-engines [--variant V]",
