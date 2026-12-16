@@ -33,14 +33,21 @@ Without Qt or models: it runs in the root environment, inside the transcribe-tra
 """
 from __future__ import annotations
 
+import functools
 import itertools
+import threading
+from collections.abc import Callable
+from concurrent.futures import Future
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TypeVar
 
 import librosa
 import numpy as np
 
 from zapada.transcription.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
+
+T = TypeVar("T")
 
 # Analysis: mono at 22.05 kHz, frames of 512 samples (23 ms), spectrum of 4096 (5.4 Hz per bin).
 SPECTRUM_RATE = 22050
@@ -113,7 +120,8 @@ class NoteSpectrum:
 def levels_from_samples(mono: np.ndarray) -> np.ndarray:
     """RMS in dBFS per frame of HOP samples; the last incomplete frame does not count."""
     count = len(mono) // HOP
-    power = (mono[:count * HOP].astype(np.float64).reshape(count, HOP) ** 2).mean(axis=1)
+    frames = mono[:count * HOP].astype(np.float64).reshape(count, HOP)
+    power = np.square(frames, out=frames).mean(axis=1)
     return (10 * np.log10(np.maximum(power, 10 ** (SILENCE_DBFS / 10)))).astype(np.float32)
 
 
@@ -121,8 +129,8 @@ def analyze_samples(mono: np.ndarray) -> TrackAudio:
     """Level and spectrum of some mono samples at SPECTRUM_RATE, on the same frame grid."""
     levels = levels_from_samples(mono)
     spectrum = librosa.stft(mono.astype(np.float32), n_fft=FFT_SIZE, hop_length=HOP, center=True)
-    power = (np.abs(spectrum[:, :len(levels)]) ** 2).astype(np.float32)
-    return TrackAudio(levels, power)
+    magnitude = np.abs(spectrum[:, :len(levels)])
+    return TrackAudio(levels, np.square(magnitude, out=magnitude))
 
 
 def read_mono(path: Path) -> np.ndarray:
@@ -137,6 +145,35 @@ def read_track_audio(path: Path) -> TrackAudio:
 def read_levels(path: Path) -> np.ndarray:
     """Only the level (the mix), without spectrum."""
     return levels_from_samples(read_mono(path))
+
+
+class SharedReads:
+    """What several parts of a transcribe-tracks job read from the same file (the mix's level, the track the choirs or
+    the curated units bring echo from), read once per process and file version even when the parts ask at the same
+    time from their threads (zapada.transcription.tracks_transcription). It keeps what it read until the process ends,
+    so only those small or shared reads go through it, never each part's own track."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._reads: dict[tuple[Callable, str, int, int], Future] = {}
+
+    def read(self, path: Path, reader: Callable[[Path], T]) -> T:
+        status = path.stat()
+        key = (reader, str(path.resolve()), status.st_mtime_ns, status.st_size)
+        with self._lock:
+            pending = self._reads.get(key)
+            is_reader = pending is None
+            if pending is None:
+                pending = self._reads[key] = Future()
+        if is_reader:
+            try:
+                pending.set_result(reader(path))
+            except Exception as error:
+                # Whoever waits for it gets the same error, and the next one tries to read it again.
+                with self._lock:
+                    del self._reads[key]
+                pending.set_exception(error)
+        return pending.result()
 
 
 def frames_for(seconds: float) -> int:
@@ -154,16 +191,24 @@ def frame_thresholds(levels: np.ndarray) -> np.ndarray:
     return np.maximum(FLOOR_DBFS, np.maximum(floor_term, peak - PEAK_RANGE_DB))
 
 
+def apply_hysteresis(levels: np.ndarray, opening: np.ndarray) -> np.ndarray:
+    """Which frames are open: a span opens at its threshold and closes when the level falls HYSTERESIS_DB below it;
+    in between, each frame keeps the state of the one before (closed at the start)."""
+    is_above = levels >= opening
+    is_below = ~(levels >= opening - HYSTERESIS_DB)
+    decided = np.where(is_above | is_below, np.arange(len(levels)), -1)
+    last_decided = np.maximum.accumulate(decided) if len(levels) else decided
+    return (last_decided >= 0) & is_above[np.maximum(last_decided, 0)]
+
+
 def find_active_frames(levels: np.ndarray, mix_levels: np.ndarray | None = None,
-                       min_span_seconds: float = DEFAULT_MIN_SPAN_SECONDS, offset_db: float = 0.0) -> np.ndarray:
+                       min_span_seconds: float = DEFAULT_MIN_SPAN_SECONDS, offset_db: float = 0.0,
+                       thresholds: np.ndarray | None = None) -> np.ndarray:
     """Which frames sound: local threshold with hysteresis, the mix, short gaps closed and short spans out. `offset_db`
-    raises the threshold and narrows the range against the mix (the score per level; 0 is the usual cut)."""
-    opening = frame_thresholds(levels) + offset_db
-    active = np.zeros(len(levels), dtype=bool)
-    is_open = False
-    for index, level in enumerate(levels):
-        is_open = level >= (opening[index] - HYSTERESIS_DB if is_open else opening[index])
-        active[index] = is_open
+    raises the threshold and narrows the range against the mix (the score per level; 0 is the usual cut).
+    `thresholds` are those of `frame_thresholds(levels)`, when they are already computed."""
+    opening = (frame_thresholds(levels) if thresholds is None else thresholds) + offset_db
+    active = apply_hysteresis(levels, opening)
     if mix_levels is not None:
         mix = np.full(len(levels), SILENCE_DBFS, dtype=np.float32)
         shared = min(len(levels), len(mix_levels))
@@ -201,10 +246,13 @@ def active_seconds_over(active: np.ndarray, start: float, end: float) -> float:
     """Seconds of [start, end) that fall in active frames."""
     first = max(0, int(start / FRAME_SECONDS))
     last = min(len(active), int(np.ceil(end / FRAME_SECONDS)))
-    total = 0.0
-    for index in np.flatnonzero(active[first:last]) + first:
-        total += max(0.0, min(end, (index + 1) * FRAME_SECONDS) - max(start, index * FRAME_SECONDS))
-    return total
+    indices = np.flatnonzero(active[first:last]) + first
+    if len(indices) == 0:
+        return 0.0
+    overlaps = np.maximum(0.0, np.minimum(end, (indices + 1) * FRAME_SECONDS)
+                          - np.maximum(start, indices * FRAME_SECONDS))
+    # Added one after the other (cumsum), in the order of the frames: the same sum as adding them in a loop.
+    return float(np.cumsum(overlaps)[-1])
 
 
 def is_note_present(note: dict, active: np.ndarray) -> bool:
@@ -216,7 +264,8 @@ def pitch_frequency(pitch: int) -> float:
     return 440.0 * 2 ** ((pitch - 69) / 12)
 
 
-def harmonic_bins(pitch: int) -> list[tuple[np.ndarray, np.ndarray]]:
+@functools.cache
+def harmonic_bins(pitch: int) -> tuple[tuple[np.ndarray, np.ndarray], ...]:
     """Per harmonic below Nyquist: the bins of its band (BAND_CENTS around) and the neighboring bins (up to
     NEIGHBOR_SEMITONES on each side, without the band), at least MIN_NEIGHBOR_BINS per side."""
     bin_hz = SPECTRUM_RATE / FFT_SIZE
@@ -233,10 +282,10 @@ def harmonic_bins(pitch: int) -> list[tuple[np.ndarray, np.ndarray]]:
         band = np.arange(max(0, band_low), min(last_bin, band_high) + 1)
         neighbors = np.concatenate((np.arange(low, max(low, band_low)), np.arange(min(high, band_high) + 1, high + 1)))
         result.append((band, neighbors))
-    return result
+    return tuple(result)
 
 
-def band_ratio_db(power: np.ndarray, bins: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
+def band_ratio_db(power: np.ndarray, bins: tuple[tuple[np.ndarray, np.ndarray], ...]) -> np.ndarray:
     """Per frame (columns of `power`): the mean power of the bands against the median of their neighbors, in dB."""
     band = sum(power[band_bins].mean(axis=0) for band_bins, _ in bins)
     neighbors = sum(np.median(power[neighbor_bins], axis=0) for _, neighbor_bins in bins)
@@ -306,11 +355,13 @@ def silent_levels(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray |
     """Per note, the highest level at which it falls in the active spans. A level's spans contain those of the next
     level, so it walks from 0 upward (if it passes) or downward (if not) to the edge."""
     min_span = MIN_SPAN_SECONDS.get(family, DEFAULT_MIN_SPAN_SECONDS)
+    thresholds = frame_thresholds(track.levels)
     masks: dict[int, np.ndarray] = {}
 
     def is_present(note: dict, level: int) -> bool:
         if level not in masks:
-            masks[level] = find_active_frames(track.levels, mix_levels, min_span, level * ACTIVE_DB_PER_LEVEL)
+            masks[level] = find_active_frames(track.levels, mix_levels, min_span, level * ACTIVE_DB_PER_LEVEL,
+                                              thresholds)
         return is_note_present(note, masks[level])
 
     result = []

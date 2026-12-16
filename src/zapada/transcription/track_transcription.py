@@ -76,6 +76,7 @@ from zapada.transcription.note_presence import (
     BLEED_BELOW_DB,
     BLEED_SOURCES,
     MOTHER_BLEED_BELOW_DB,
+    SharedReads,
     read_levels,
     read_track_audio,
     score_notes,
@@ -135,6 +136,8 @@ TRANSKUN_ENGINE_DIR = engines.ENGINES["transkun"].directory
 YOURMT3_ENGINE_DIR = engines.ENGINES["yourmt3"].directory
 EVENTS_ENGINE_DIRS = {TRANSKUN: TRANSKUN_ENGINE_DIR, YOURMT3: YOURMT3_ENGINE_DIR}
 ENGINE_DETAIL_LINES = 20
+# The mix's level and the echo sources, read once for all the parts of the job (they run in threads of this process).
+SHARED_READS = SharedReads()
 
 
 @dataclass(frozen=True)
@@ -424,9 +427,10 @@ def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instru
                    notes: list[dict]) -> list[PresenceScores]:
     """How much each note passes the threshold tests (zapada.transcription.note_presence): falling where the track
     sounds (against its own level and the mix's), not being an echo of another track and having its own pitch."""
-    mix = read_levels(paths.audio_file) if paths.audio_file.is_file() else None
+    mix = SHARED_READS.read(paths.audio_file, read_levels) if paths.audio_file.is_file() else None
     bleed = bleed_source(paths, track, audio)
-    source, below_db = (read_track_audio(bleed[0]), bleed[1]) if bleed is not None else (None, BLEED_BELOW_DB)
+    source, below_db = ((SHARED_READS.read(bleed[0], read_track_audio), bleed[1]) if bleed is not None
+                        else (None, BLEED_BELOW_DB))
     return score_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
 
 

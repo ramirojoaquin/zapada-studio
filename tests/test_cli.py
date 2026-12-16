@@ -74,6 +74,18 @@ def test_it_sets_the_cuda_allocator_without_overriding_the_user_one(monkeypatch)
     assert os.environ[cli.CUDA_ALLOCATOR_VARIABLE] == "other"
 
 
+@pytest.mark.parametrize(("command", "expected"), [("transcribe-tracks", "0"), ("transcribe-track", "0"),
+                                                   ("analyze", None)])
+def test_the_note_transcription_runs_without_numpy_huge_pages(monkeypatch, command, expected):
+    monkeypatch.setitem(cli.COMMANDS, command, cli.Command(command, "x", lambda arguments: 0))
+    monkeypatch.delenv(cli.NUMPY_HUGEPAGE_VARIABLE, raising=False)
+    cli.main([command])
+    assert os.environ.get(cli.NUMPY_HUGEPAGE_VARIABLE) == expected
+    monkeypatch.setenv(cli.NUMPY_HUGEPAGE_VARIABLE, "1")
+    cli.main([command])
+    assert os.environ[cli.NUMPY_HUGEPAGE_VARIABLE] == "1"
+
+
 def test_a_module_returns_its_exit_code_and_restores_argv(tmp_path, monkeypatch):
     (tmp_path / "emits_code.py").write_text("import sys\nsys.exit(int(sys.argv[1]))\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))

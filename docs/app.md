@@ -621,6 +621,25 @@ On the pitched tracks, about 0.5 s is the reading, between 1.1 and 1.4 s the inf
 
 Where the time of a Basic Pitch part goes, on the CPU, 300 s track, the same machine: 2.3 s of imports, 1.4 s reading the audio, 4.0 s of inference and 6.5 s building the notes (14.4 s in all). In a real import (`transcribe-tracks` log of a work, 3 parts at once, machine loaded) the inference took 3 to 5 s per part, while `check-presence` took 8 to 14 s and the backing vocals' `split-lines` 116 s of their 139 s; the guitar's 19 s were 4 s of inference, 4 s of notes and 10 s of `check-presence`. What makes a Basic Pitch part slow is not its processor.
 
+**`check-presence` and `split-lines` made faster** (measured 2026-12-16, same outputs). On a copy of that work (262 s, stereo at 44.1 kHz), with the machine shared (load 21 to 40, swap full), 3 causes, measured:
+
+- **Huge pages.** NumPy asks the kernel for huge pages for every large array (`madvise`); with fragmented memory each of those allocations stalls while the kernel compacts it. The whole job spent 59 to 85 s in the kernel against 67 s computing; reading a track and its spectrum took 3.3 s, 0.6 s without huge pages. `transcribe-track` and `transcribe-tracks` run with `NUMPY_MADVISE_HUGEPAGE=0` (`cli.SMALL_PAGE_COMMANDS`; a value from the environment wins).
+- **The masks of the lines** (`line_audio.separate_lines`) allocated arrays of the whole song (2049 bins by 22,600 frames, 185 MB each) for every operation, per channel and per line, and computed the same mask and conflict twice (once per channel). Now they go by blocks of `BLOCK_FRAMES` frames from each note's comb, once for both channels, and the inverse STFT takes both channels in one call.
+- **The presence threshold** recomputed the 10 s percentile filter for each of its up to 21 levels and walked the hysteresis and each note's active seconds in Python loops (which hold the lock the parallel parts share); every part read the mix again, and the choirs read the lead vocals again (the curated units, Others). Now the threshold is computed once, the loops are NumPy, and the mix's level and the echo sources are read once per job (`note_presence.SharedReads`).
+
+| Step (part) | Before | After |
+|---|---|---|
+| `transcribe-tracks` job, 2 runs (lead and backing vocals at once) | 94.8 / 121.1 s | 39.3 / 50.4 s |
+| CPU of the job (user + kernel) | 125.5 / 153.6 s | 78.3 / 85.1 s |
+| `lead_vocals:check-presence` in the job | 6.7 / 9.1 s | 3.3 / 3.7 s |
+| `backing_vocals:check-presence` in the job | 8.8 / 10.4 s | 3.3 / 4.0 s |
+| `backing_vocals:split-lines` in the job (3 lines) | 70.6 / 94.5 s | 24.4 / 33.4 s |
+| `check-presence` alone: backing vocals, lead vocals, guitar (3340 notes), Winds | 11.2, 4.2, 10.4, 11.3 s | 4.9, 1.9, 4.5, 3.1 s |
+| `split-lines` alone: backing vocals (3 lines), Winds (4 lines) | 132.3, 129.5 s | 25.9, 34.6 s |
+| Peak RAM of `split-lines` | 3.2 GB | 2.7 GB |
+
+The notes, candidates, `tracks.json` (except its times), MIDI and audio of every line came out identical byte for byte on the copy (44 files, also after splitting the Winds into 4 lines), and the presence scores of the 4 parts are the same. What is left of `split-lines` is mostly librosa's inverse STFT (about 3 s per line plus 1 for the remainder); of `check-presence`, reading the audio (about 1.3 s per track) and the harmonic bands of each note (2.5 s for the guitar's 3340 notes).
+
 Why not the GPU anyway:
 
 - **Torch** (onnx2torch, Apache 2.0, already installed through audio-separator): each worker of `engine_workers` would import torch and open a CUDA context, 4.5 to 6.5 s and about 1 GB of RAM and 420 MB of VRAM more per worker, with up to `MAX_TRACK_PARTS` workers at once, to save about 0.4 s per minute of audio. The conversion also needs the graph edited first: one reflect `Pad` pads the middle axis of a 3D tensor, which torch's reflect padding cannot do (it becomes transpose, pad and transpose).
@@ -909,7 +928,7 @@ The threshold comes from the median SDR per conflict band: from 0.15 the audio o
 | 0.20 to 0.30 | 1.3 dB | 4.2 dB |
 | 0.30 to 1.00 | 1.3 dB | -0.3 dB |
 
-**Resources.** Splitting into lines is instant (0.013 s the backing vocals, 0.006 s the trumpets); the cost is the mask: about 75 s of CPU for the 2 sections, 3.8 GB of peak RAM, without GPU. It runs in the same step as the transcription of the section (`split-lines`), one section at a time, so it does not compete with the separation for the GPU.
+**Resources.** Splitting into lines is instant (0.013 s the backing vocals, 0.006 s the trumpets); the cost is the mask: 26 s for backing vocals of 262 s with 3 lines and 35 s for Winds with 4 lines, 2.7 GB of peak RAM, without GPU (measured 2026-12-16 on a loaded machine; detail in "Transcription per track"). It runs in the same step as the transcription of the section (`split-lines`), one section at a time, so it does not compete with the separation for the GPU.
 
 **How it sounds.** Each line is a child track under its section in the Tracks panel, with M, S, volume, pan and notes, like the pieces of the drums. The lines sound by difference: the section sounds whole and the mixer subtracts or adds the audio of each line according to its volume, so with everything at 100 % the original audio is heard. A clean line in Play along is muted on its own. A line that is not clean in Play along mutes (or guides) the whole section, and its sisters sound with their MIDI (`<line>#midi`), because its audio drags part of the one being played; while that fallback is needed, Optimize stays off.
 

@@ -35,6 +35,12 @@ CUDA_ALLOCATOR_VARIABLE = "PYTORCH_CUDA_ALLOC_CONF"
 CUDA_ALLOCATOR_DEFAULT = "expandable_segments:True"
 # On Apple (mps) an operation the GPU does not implement falls back to the CPU instead of failing.
 MPS_FALLBACK_VARIABLE = "PYTORCH_ENABLE_MPS_FALLBACK"
+# NumPy asks the kernel for huge pages for every large array (madvise); on a machine whose memory is fragmented each of
+# those allocations can stall while the kernel compacts memory. The note transcription allocates many of them per part
+# (audio, spectrogram, masks), so it runs without that request (measured in docs/app.md, "Transcription per track"). A
+# value from the environment wins.
+NUMPY_HUGEPAGE_VARIABLE = "NUMPY_MADVISE_HUGEPAGE"
+SMALL_PAGE_COMMANDS = ("transcribe-track", "transcribe-tracks")
 HELP_WORDS = ("-h", "--help", "help")
 EXIT_USAGE = 1
 
@@ -251,6 +257,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     engine_environment.activate()
     os.environ.setdefault(CUDA_ALLOCATOR_VARIABLE, CUDA_ALLOCATOR_DEFAULT)
     os.environ.setdefault(MPS_FALLBACK_VARIABLE, "1")
+    if received[0] in SMALL_PAGE_COMMANDS:
+        os.environ.setdefault(NUMPY_HUGEPAGE_VARIABLE, "0")
     return run_command(received[0], received[1:])
 
 

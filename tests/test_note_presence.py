@@ -2,9 +2,12 @@
 noise tests of each note and the transcribe-track stage with synthetic audio."""
 import io
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import pytest
 import soundfile
 from curated_work import write_curation
 from presence_gate import gate_notes
@@ -97,6 +100,40 @@ def test_hysteresis_keeps_a_span_open_until_the_level_drops_further():
     opening = note_presence.frame_thresholds(levels((-20.0, 6.0)))[0]
     track = levels((-20.0, 2.0), (opening - 3, 1.0), (opening - 9, 1.0), (opening - 3, 1.0))
     assert spans_in_seconds(find_active_frames(track)) == [(0.0, 3.0)]
+
+
+def hysteresis_frame_by_frame(track: np.ndarray, opening: np.ndarray) -> np.ndarray:
+    """The hysteresis walked one frame at a time: what apply_hysteresis has to give."""
+    active = np.zeros(len(track), dtype=bool)
+    is_open = False
+    for index, level in enumerate(track):
+        is_open = level >= (opening[index] - note_presence.HYSTERESIS_DB if is_open else opening[index])
+        active[index] = is_open
+    return active
+
+
+def test_hysteresis_matches_walking_frame_by_frame():
+    generator = np.random.default_rng(3)
+    for _ in range(20):
+        track = generator.normal(-40.0, 8.0, 3000).astype(np.float32)
+        track[generator.integers(0, 3000, 30)] = np.nan
+        opening = generator.normal(-40.0, 3.0, 3000).astype(np.float32)
+        assert np.array_equal(note_presence.apply_hysteresis(track, opening), hysteresis_frame_by_frame(track, opening))
+    empty = np.zeros(0, dtype=np.float32)
+    assert len(note_presence.apply_hysteresis(empty, empty)) == 0
+
+
+def test_active_seconds_add_up_each_frame_in_order():
+    generator = np.random.default_rng(5)
+    active = generator.random(2000) > 0.4
+    for _ in range(200):
+        start = float(generator.uniform(-1.0, 45.0))
+        end = start + float(generator.uniform(0.0, 3.0))
+        expected = 0.0
+        first, last = max(0, int(start / FRAME_SECONDS)), min(len(active), int(np.ceil(end / FRAME_SECONDS)))
+        for index in np.flatnonzero(active[first:last]) + first:
+            expected += max(0.0, min(end, (index + 1) * FRAME_SECONDS) - max(start, index * FRAME_SECONDS))
+        assert note_presence.active_seconds_over(active, start, end) == expected
 
 
 def test_short_gaps_are_closed_and_short_spans_dropped():
@@ -209,3 +246,41 @@ def test_the_levels_of_a_file_match_the_ones_of_its_samples(tmp_path):
     from_file = read_levels(tmp_path / "track.flac")
     from_samples = levels_from_samples(samples)
     assert len(from_file) == len(from_samples) and np.allclose(from_file, from_samples, atol=0.05)
+
+
+def test_shared_reads_read_each_file_once_even_from_several_threads(tmp_path):
+    path = tmp_path / "mix.flac"
+    path.write_bytes(b"first")
+    calls = []
+    started = threading.Event()
+
+    def slow_read(source: Path) -> bytes:
+        calls.append(source)
+        started.wait(1.0)
+        return source.read_bytes()
+
+    shared = note_presence.SharedReads()
+    with ThreadPoolExecutor(4) as pool:
+        results = [pool.submit(shared.read, path, slow_read) for _ in range(4)]
+        started.set()
+        assert [result.result() for result in results] == [b"first"] * 4
+    assert len(calls) == 1
+    path.write_bytes(b"second, longer")
+    assert shared.read(path, slow_read) == b"second, longer" and len(calls) == 2
+
+
+def test_a_failed_shared_read_is_raised_and_tried_again(tmp_path):
+    path = tmp_path / "mix.flac"
+    path.write_bytes(b"audio")
+    attempts = []
+
+    def failing_once(source: Path) -> bytes:
+        attempts.append(source)
+        if len(attempts) == 1:
+            raise OSError("unreadable")
+        return source.read_bytes()
+
+    shared = note_presence.SharedReads()
+    with pytest.raises(OSError, match="unreadable"):
+        shared.read(path, failing_once)
+    assert shared.read(path, failing_once) == b"audio" and len(attempts) == 2
