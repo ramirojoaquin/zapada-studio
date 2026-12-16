@@ -112,3 +112,23 @@ def test_a_split_reads_only_the_verdict_on_its_own_track(tmp_path):
     write_file(paths.curation_file, json.dumps(recovered))
     assert input_fingerprint(paths, "separate-vocals") != vocals
     assert input_fingerprint(paths, "separate-drums") == drums
+
+
+def test_the_chords_fingerprint_follows_the_beats_and_the_notes_of_the_parts(tmp_path):
+    from test_parts import BAND, make_work
+
+    from zapada.transcription.track_notes import record_track, write_track_notes
+
+    paths = make_work(tmp_path, BAND)
+    paths.midi_dir.mkdir(parents=True)
+    notes = [{"pitch": 60, "start": 0.0, "end": 1.0, "velocity": 80}]
+    write_track_notes(paths.notes_file("track-guitar"), "track-guitar", notes, None)
+    record_track(paths, "guitar", {"instrument": "guitar", "mode": "polyphonic", "engine": "basic-pitch"})
+    first = input_fingerprint(paths, "chords")
+    write_track_notes(paths.notes_file("track-guitar"), "track-guitar", notes, None)
+    assert input_fingerprint(paths, "chords") == first
+    write_track_notes(paths.notes_file("track-guitar"), "track-guitar", [{**notes[0], "pitch": 62}], None)
+    second = input_fingerprint(paths, "chords")
+    assert second != first
+    write_file(paths.beats_file, "{}")
+    assert input_fingerprint(paths, "chords") != second

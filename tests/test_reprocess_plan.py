@@ -146,11 +146,13 @@ def test_reprocess_with_only_some_outdated_steps_chosen(tmp_path, reports_of):
     reports_of({"beats": (OUTDATED, OUTDATED_STEP_VERSION), "lyrics": (OUTDATED, OUTDATED_STEP_VERSION)})
     paths = WorkPaths(tmp_path)
     assert step_versions.plan_reprocess(paths, MediaKind.VIDEO, set()) == ["beats", "lyrics"]
-    assert step_versions.plan_reprocess_sections(paths, MediaKind.VIDEO, set()).conditional == ["structure"]
+    # The chords read the beats: redoing them may change the chords, and those the sections.
+    assert step_versions.plan_reprocess_sections(paths, MediaKind.VIDEO, set()).conditional == ["chords", "structure"]
     assert step_versions.plan_reprocess(paths, MediaKind.VIDEO, set(), chosen={"beats"}) == ["beats"]
 
 
 def test_the_direct_upstream_of_a_step_is_what_it_requires_and_what_brings_it_results():
     assert pipeline.direct_upstream_stages("structure") == {"chords", "lyrics"}
     assert pipeline.direct_upstream_stages("lyrics") == {"separate-vocals"}
-    assert pipeline.direct_upstream_stages("chords") == {"curate-stems", "separate-others"}
+    assert pipeline.direct_upstream_stages("chords") == {"curate-stems", "transcribe-tracks", "separate-others",
+                                                          "beats"}

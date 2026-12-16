@@ -75,6 +75,11 @@ def test_a_bass_outside_the_chord_follows_a_slash():
     assert roman_degree("Cadd9/B", key("C major")) == "Iadd9/VII"
 
 
+def test_added_tones_in_parentheses_keep_them_after_the_numeral():
+    assert roman_degree("Am(add9,11)", key("C major")) == "vi(add9,11)"
+    assert roman_degree("G6(add11)/D", key("C major")) == "V6(add11)/II"
+
+
 def test_extended_and_suspended_chords_keep_their_suffix():
     assert degrees("Gsus4 G9 Dm9 Cmaj9", "C major") == ["Vsus4", "V9", "ii9", "Imaj9"]
 

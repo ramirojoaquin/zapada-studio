@@ -214,9 +214,9 @@ def test_every_subprocess_launch_hides_its_console_window():
     assert not violations, "\n".join(violations)
 
 
-# The ports of NNLS Chroma and Chordino (GPL-2.0-or-later) and the analysis that runs them only run in the chords
-# process (`zapada-studio chords`); the app process never imports them.
-CHORD_ENGINE_MODULES = ("zapada.chords.analyze", "zapada.chords.chordino", "zapada.chords.nnls_chroma")
+# The port of NNLS Chroma (GPL-2.0-or-later) and the analysis that runs it only run in the chords process
+# (`zapada-studio chords`); the app process never imports them.
+CHORD_ENGINE_MODULES = ("zapada.chords.analyze", "zapada.chords.nnls_chroma")
 
 
 def modules_reachable_from(package: str) -> dict[str, str]:

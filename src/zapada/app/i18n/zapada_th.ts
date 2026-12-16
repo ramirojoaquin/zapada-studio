@@ -62,137 +62,137 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Transcribing the piano</source>
         <translation>กำลังถอดเสียงเปียโน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Computing the spectrogram of a track</source>
         <translation>กำลังคำนวณสเปกโทรแกรมของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Generating the score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Importing the score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Transcribing the lyrics</source>
         <translation>กำลังถอดเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Optimizing the mix</source>
         <translation>กำลังปรับมิกซ์ให้เหมาะสม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Downloading</source>
         <translation>กำลังดาวน์โหลด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>General separation</source>
         <translation>แยกเสียงทั่วไป</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Recognizing the instruments</source>
         <translation>กำลังจดจำเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>กำลังคำนวณสเปกโทรแกรมของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>กำลังคำนวณสเปกโทรแกรมของแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Working out the chords</source>
         <translation>กำลังวิเคราะห์คอร์ด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Finding verses and choruses</source>
         <translation>กำลังค้นหาท่อนร้องและท่อนฮุก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Finding the beat</source>
         <translation>กำลังค้นหาจังหวะ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Fine separation of the vocals</source>
         <translation>แยกเสียงร้องแบบละเอียด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Fine separation of the drums</source>
         <translation>แยกกลองแบบละเอียด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Fine separation of the rest</source>
         <translation>แยกส่วนที่เหลือแบบละเอียด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Transcribing the notes</source>
         <translation>กำลังถอดโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Exporting the video</source>
         <translation>กำลังส่งออกวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Exporting the audio</source>
         <translation>กำลังส่งออกเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Exporting the work</source>
         <translation>กำลังส่งออกงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Exporting the score</source>
         <translation>กำลังส่งออกโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Installing the AI engine</source>
         <translation>กำลังติดตั้งเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Installing a program</source>
         <translation>กำลังติดตั้งโปรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Downloading instrument sounds</source>
         <translation>กำลังดาวน์โหลดเสียงเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>กำลังร้องเนื้อเพลงด้วยเสียงสังเคราะห์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="302"/>
+        <location filename="../tasks/step_labels.py" line="304"/>
         <source>Transcribing {part}</source>
         <translation>กำลังถอดเสียง {part}</translation>
     </message>
@@ -479,89 +479,103 @@
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
         <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
-        <location filename="../viewers/score/chord_controls.py" line="33"/>
-        <location filename="../viewers/score/chord_controls.py" line="64"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <location filename="../viewers/score/chord_controls.py" line="75"/>
         <source>Names</source>
         <translation>ชื่อ</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
-        <location filename="../viewers/score/chord_controls.py" line="34"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="166"/>
+        <location filename="../viewers/score/chord_controls.py" line="37"/>
         <source>Chord names (Am)</source>
         <translation>ชื่อคอร์ด (Am)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
-        <location filename="../viewers/score/chord_controls.py" line="35"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="167"/>
+        <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Degrees</source>
         <translation>ขั้น</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
-        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="168"/>
+        <location filename="../viewers/score/chord_controls.py" line="39"/>
         <source>Roman numerals in the key (vi)</source>
         <translation>เลขโรมันตามคีย์ (vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="160"/>
-        <location filename="../viewers/score/chord_controls.py" line="37"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
+        <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Both</source>
         <translation>ทั้งสอง</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="161"/>
-        <location filename="../viewers/score/chord_controls.py" line="38"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="170"/>
+        <location filename="../viewers/score/chord_controls.py" line="41"/>
         <source>Name and degree (Am · vi)</source>
         <translation>ชื่อและขั้น (Am · vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="166"/>
-        <location filename="../viewers/score/chord_controls.py" line="39"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
+        <location filename="../viewers/score/chord_controls.py" line="42"/>
         <source>Simplify</source>
         <translation>ทำให้ง่ายขึ้น</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="167"/>
-        <location filename="../viewers/score/chord_controls.py" line="40"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="176"/>
+        <location filename="../viewers/score/chord_controls.py" line="43"/>
         <source>Reduce each chord to its triad</source>
         <translation>ลดแต่ละคอร์ดให้เหลือไตรแอด</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
-        <location filename="../viewers/score/chord_controls.py" line="66"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="181"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="190"/>
+        <location filename="../viewers/score/chord_controls.py" line="77"/>
+        <location filename="../viewers/score/chord_controls.py" line="79"/>
         <source>off</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="27"/>
-        <location filename="../viewers/score/chord_controls.py" line="62"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="182"/>
+        <location filename="../viewers/score/chord_controls.py" line="46"/>
+        <source>Expanded</source>
+        <translation>แบบขยาย</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <location filename="../viewers/score/chord_controls.py" line="47"/>
+        <source>Show the extensions, alterations and passing chords as they sound</source>
+        <translation>แสดงโน้ตส่วนขยาย โน้ตแปลง และคอร์ดผ่านตามที่ได้ยินจริง</translation>
+    </message>
+    <message>
+        <location filename="../viewers/score/chord_controls.py" line="30"/>
+        <location filename="../viewers/score/chord_controls.py" line="73"/>
         <source>Audio</source>
         <translation>เสียง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="28"/>
+        <location filename="../viewers/score/chord_controls.py" line="31"/>
         <source>Chords read from the audio</source>
         <translation>คอร์ดที่อ่านจากเสียง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="29"/>
+        <location filename="../viewers/score/chord_controls.py" line="32"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="30"/>
+        <location filename="../viewers/score/chord_controls.py" line="33"/>
         <source>Chords read from the transcribed notes</source>
         <translation>คอร์ดที่อ่านจากโน้ตที่ถอดได้</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="48"/>
+        <location filename="../viewers/score/chord_controls.py" line="57"/>
         <source>Read chords from audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="49"/>
+        <location filename="../viewers/score/chord_controls.py" line="58"/>
         <source>Find the chords in the recording (runs in the background, takes about a second a minute)</source>
         <translation>หาคอร์ดในการบันทึก (ทำงานเบื้องหลัง ใช้เวลาประมาณหนึ่งวินาทีต่อหนึ่งนาที)</translation>
     </message>
@@ -752,129 +766,129 @@
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="138"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
         <source>Read the chords from the audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
         <source>Capo one fret lower</source>
         <translation>คาโป้ต่ำลงหนึ่งเฟร็ต</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
         <source>Capo one fret higher</source>
         <translation>คาโป้สูงขึ้นหนึ่งเฟร็ต</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
         <source>Capo</source>
         <translation>คาโป้</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="152"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="161"/>
         <source>none</source>
         <translation>ไม่มี</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="255"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="278"/>
         <source>No capo</source>
         <translation>ไม่ใช้คาโป้</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="192"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="415"/>
         <source>Export PDF</source>
         <translation>ส่งออก PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="193"/>
         <source>Write the sheet as a PDF</source>
         <translation>เขียนชีตเป็นไฟล์ PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="177"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="195"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="419"/>
         <source>Export text</source>
         <translation>ส่งออกข้อความ</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="178"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="196"/>
         <source>Write the sheet as plain text, chords over the lyrics</source>
         <translation>เขียนชีตเป็นข้อความธรรมดา โดยมีคอร์ดอยู่เหนือเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="182"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="200"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="423"/>
         <source>Export ChordPro</source>
         <translation>ส่งออก ChordPro</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="201"/>
         <source>Write the sheet as a ChordPro file</source>
         <translation>เขียนชีตเป็นไฟล์ ChordPro</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="186"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="204"/>
         <source>Print</source>
         <translation>พิมพ์</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="187"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="205"/>
         <source>Print the sheet</source>
         <translation>พิมพ์ชีต</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="225"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="285"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="243"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="323"/>
         <source>Chord sheet</source>
         <translation>ชีตคอร์ด</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="226"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="244"/>
         <source>There are no chords yet.</source>
         <translation>ยังไม่มีคอร์ด</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/chord_sheet_dialog.py" line="286"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="324"/>
         <source>Transposed {semitones} semitones</source>
         <translation>
             <numerusform>เปลี่ยนคีย์ {semitones} เซมิโทน</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="299"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="338"/>
         <source>Capo {fret}</source>
         <translation>คาโป้ {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="372"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="411"/>
         <source>Could not print: {error}</source>
         <translation>พิมพ์ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="415"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="419"/>
         <source>Text (*.txt)</source>
         <translation>ข้อความ (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="423"/>
         <source>ChordPro (*.cho)</source>
         <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="397"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="436"/>
         <source>Could not write {file}: {error}</source>
         <translation>เขียน {file} ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="402"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="441"/>
         <source>Saved {file}</source>
         <translation>บันทึก {file} แล้ว</translation>
     </message>
@@ -5145,22 +5159,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Download</source>
         <translation>ดาวน์โหลด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Read the file</source>
         <translation>อ่านไฟล์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Read the score</source>
         <translation>อ่านโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Prepare the video</source>
         <translation>กำลังเตรียมวิดีโอ</translation>
     </message>
@@ -5168,47 +5182,47 @@
 <context>
     <name>Harmony</name>
     <message>
-        <location filename="../work/work_harmony.py" line="239"/>
+        <location filename="../work/work_harmony.py" line="255"/>
         <source>Harmony</source>
         <translation>ฮาร์โมนี</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="241"/>
+        <location filename="../work/work_harmony.py" line="257"/>
         <source>Read the chords from the audio</source>
         <translation>อ่านคอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="242"/>
+        <location filename="../work/work_harmony.py" line="258"/>
         <source>Find the song sections</source>
         <translation>หาท่อนของเพลง</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="247"/>
+        <location filename="../work/work_harmony.py" line="263"/>
         <source>Chords from the audio</source>
         <translation>คอร์ดจากเสียง</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="248"/>
+        <location filename="../work/work_harmony.py" line="264"/>
         <source>Chords from the notes</source>
         <translation>คอร์ดจากโน้ต</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="250"/>
+        <location filename="../work/work_harmony.py" line="266"/>
         <source>Show chords as degrees</source>
         <translation>แสดงคอร์ดเป็นขั้น</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="252"/>
+        <location filename="../work/work_harmony.py" line="268"/>
         <source>Show chords as names</source>
         <translation>แสดงคอร์ดเป็นชื่อ</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="254"/>
+        <location filename="../work/work_harmony.py" line="270"/>
         <source>Show the chord sheet</source>
         <translation>แสดงชีตคอร์ด</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="255"/>
+        <location filename="../work/work_harmony.py" line="271"/>
         <source>Simplify the chords</source>
         <translation>ทำให้คอร์ดง่ายขึ้น</translation>
     </message>
@@ -5380,133 +5394,133 @@
         <translation>ถอดเสียงส่วน: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="343"/>
+        <location filename="../tasks/step_labels.py" line="345"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (รอบที่ {pass_number} จาก {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="366"/>
+        <location filename="../tasks/step_labels.py" line="368"/>
         <source>Lyrics alignment ({language})</source>
         <translation>การจัดแนวเนื้อเพลง ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="390"/>
+        <location filename="../tasks/step_labels.py" line="392"/>
         <source>drum hits</source>
         <translation>จังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="394"/>
         <source>percussion hits</source>
         <translation>จังหวะตีเครื่องกระทบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="434"/>
         <source>Downloading {amount}</source>
         <translation>กำลังดาวน์โหลด {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>กำลังดาวน์โหลด {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="462"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>Frame {done} of {total}</source>
         <translation>เฟรม {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="462"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>Frame {done}</source>
         <translation>เฟรม {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="463"/>
+        <location filename="../tasks/step_labels.py" line="465"/>
         <source>Segment {done} of {total}</source>
         <translation>ช่วง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>Segment {done}</source>
         <translation>ช่วง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>Block {done} of {total}</source>
         <translation>บล็อก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>Block {done}</source>
         <translation>บล็อก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>Tile {done} of {total}</source>
         <translation>ไทล์ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>Tile {done}</source>
         <translation>ไทล์ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>Sheet {done} of {total}</source>
         <translation>แผ่น {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>Sheet {done}</source>
         <translation>แผ่น {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="470"/>
         <source>Track {done} of {total}</source>
         <translation>แทร็ก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="470"/>
         <source>Track {done}</source>
         <translation>แทร็ก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>Sound {done} of {total}</source>
         <translation>เสียง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>Sound {done}</source>
         <translation>เสียง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="474"/>
+        <location filename="../tasks/step_labels.py" line="476"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>on GPU</source>
         <translation>บน GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>on CPU (slower)</source>
         <translation>บน CPU (ช้ากว่า)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="491"/>
+        <location filename="../tasks/step_labels.py" line="493"/>
         <source>almost done</source>
         <translation>เกือบเสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="492"/>
+        <location filename="../tasks/step_labels.py" line="494"/>
         <source>{time} left</source>
         <translation>เหลืออีก {time}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
-        <location filename="../tasks/step_labels.py" line="370"/>
+        <location filename="../tasks/step_labels.py" line="372"/>
         <source>Instrument sounds</source>
         <translation>เสียงเครื่องดนตรี</translation>
     </message>
@@ -7711,7 +7725,7 @@
         <translation>กำลังหาท่อน... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="363"/>
+        <location filename="../mixer/multitrack_section.py" line="364"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n ส่วน</numerusform>
@@ -7738,172 +7752,177 @@
         <translation>ดูพาร์ตนี้เป็นเครื่องดนตรีใดก็ได้ (ฟลูต ไวโอลิน ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="431"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>Bars</source>
         <translation>ห้อง</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="432"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
         <source>A-B loop: drag</source>
         <translation>วนซ้ำ A-B: ลาก</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="433"/>
-        <location filename="../mixer/multitrack_view.py" line="592"/>
+        <location filename="../mixer/multitrack_view.py" line="434"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chords</source>
         <translation>คอร์ด</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="435"/>
-        <location filename="../mixer/multitrack_view.py" line="656"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>Sections</source>
         <translation>ท่อน</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="436"/>
+        <location filename="../mixer/multitrack_view.py" line="437"/>
         <source>Click: loop</source>
         <translation>คลิก: วนซ้ำ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="495"/>
+        <location filename="../mixer/multitrack_view.py" line="496"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>ดับเบิลคลิกที่เลนหรือ &quot;เปิด&quot; เพื่อดูในตัวแสดงผลของมัน</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="499"/>
+        <location filename="../mixer/multitrack_view.py" line="500"/>
         <source>Lane height</source>
         <translation>ความสูงของเลน</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="506"/>
         <source>Height of the lanes</source>
         <translation>ความสูงของเลนทั้งหมด</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="510"/>
+        <location filename="../mixer/multitrack_view.py" line="511"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>ซูมออก (Ctrl+ล้อเมาส์)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="515"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>ซูมเข้า (Ctrl+ล้อเมาส์)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="516"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>Follow playhead</source>
         <translation>ตามหัวเล่น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="517"/>
+        <location filename="../mixer/multitrack_view.py" line="518"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>เลนจะตามหัวเล่นขณะเล่น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="520"/>
+        <location filename="../mixer/multitrack_view.py" line="521"/>
         <source>Mixer</source>
         <translation>มิกเซอร์</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="545"/>
-        <location filename="../mixer/multitrack_view.py" line="547"/>
+        <location filename="../mixer/multitrack_view.py" line="546"/>
+        <location filename="../mixer/multitrack_view.py" line="548"/>
         <source>the whole work</source>
         <translation>ทั้งงาน</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="550"/>
         <source>closed</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="551"/>
+        <location filename="../mixer/multitrack_view.py" line="552"/>
         <source>on</source>
         <translation>เปิด</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="593"/>
+        <location filename="../mixer/multitrack_view.py" line="594"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>ตัวเลือกคอร์ด: แหล่งที่มา ชื่อหรือขั้น ทำให้ง่ายขึ้น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="599"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Source</source>
         <translation>แหล่งที่มา</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="600"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Audio</source>
         <translation>เสียง</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="601"/>
+        <location filename="../mixer/multitrack_view.py" line="602"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="603"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Written as</source>
         <translation>เขียนเป็น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="604"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Names</source>
         <translation>ชื่อ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="605"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Degrees</source>
         <translation>ขั้น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="606"/>
+        <location filename="../mixer/multitrack_view.py" line="607"/>
         <source>Both</source>
         <translation>ทั้งสอง</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="611"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>Simplify</source>
         <translation>ทำให้ง่ายขึ้น</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="613"/>
+        <location filename="../mixer/multitrack_view.py" line="615"/>
+        <source>Expanded</source>
+        <translation>แบบขยาย</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="619"/>
         <source>Read again</source>
         <translation>อ่านใหม่</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="622"/>
         <source>Chord sheet</source>
         <translation>ชีตคอร์ด</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="623"/>
-        <source>audio, names, not simplified</source>
-        <translation>เสียง ชื่อ ไม่ทำให้ง่ายขึ้น</translation>
+        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <source>audio, names, not simplified, general chords</source>
+        <translation>เสียง ชื่อ ไม่ทำให้ง่ายขึ้น คอร์ดหลัก</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="656"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>คลิก: วนซ้ำ · ดับเบิลคลิก: เปลี่ยนชื่อ · ลากที่ขอบเพื่อย้าย</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="660"/>
+        <location filename="../mixer/multitrack_view.py" line="677"/>
         <source>Find again</source>
         <translation>หาใหม่</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="673"/>
+        <location filename="../mixer/multitrack_view.py" line="690"/>
         <source>All parts</source>
         <translation>ทุกส่วน</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="674"/>
+        <location filename="../mixer/multitrack_view.py" line="691"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n แทร็ก</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="948"/>
+        <location filename="../mixer/multitrack_view.py" line="965"/>
         <source>{seconds} s</source>
         <translation>{seconds} วิ</translation>
     </message>
@@ -8203,12 +8222,12 @@
 <context>
     <name>NotesView</name>
     <message>
-        <location filename="../viewers/score/notes_view.py" line="134"/>
+        <location filename="../viewers/score/notes_view.py" line="145"/>
         <source>The key estimated from the whole work</source>
         <translation>คีย์ที่ประมาณจากทั้งงาน</translation>
     </message>
     <message>
-        <location filename="../viewers/score/notes_view.py" line="140"/>
+        <location filename="../viewers/score/notes_view.py" line="151"/>
         <source>Use {key}</source>
         <translation>ใช้ {key}</translation>
     </message>
@@ -8394,27 +8413,27 @@
         <translation>คัดลอกผลลัพธ์ก่อนหน้าไปที่ {path} แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>Complete missing steps</source>
         <translation>ทำขั้นตอนที่ขาดให้ครบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>Reprocess steps</source>
         <translation>ประมวลผลขั้นตอนใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>Import work</source>
         <translation>นำเข้างาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>Generate score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
@@ -9920,176 +9939,176 @@
         <translation>ลากเพื่อย้ายจุดเริ่มของห้องนี้ คลิกขวาเพื่อเอาออก</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="155"/>
+        <location filename="../viewers/score/score_view.py" line="156"/>
         <source>Notes</source>
         <translation>โน้ต</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="157"/>
+        <location filename="../viewers/score/score_view.py" line="158"/>
         <source>Pages</source>
         <translation>หน้า</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="159"/>
+        <location filename="../viewers/score/score_view.py" line="160"/>
         <source>Strip</source>
         <translation>แถบ</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="162"/>
+        <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Previous page</source>
         <translation>หน้าก่อนหน้า</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="163"/>
+        <location filename="../viewers/score/score_view.py" line="164"/>
         <source>Next page</source>
         <translation>หน้าถัดไป</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="168"/>
+        <location filename="../viewers/score/score_view.py" line="169"/>
         <source>Zoom out the score</source>
         <translation>ซูมออกโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="169"/>
+        <location filename="../viewers/score/score_view.py" line="170"/>
         <source>Zoom in the score</source>
         <translation>ซูมเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="193"/>
-        <location filename="../viewers/score/score_view.py" line="330"/>
+        <location filename="../viewers/score/score_view.py" line="195"/>
+        <location filename="../viewers/score/score_view.py" line="332"/>
         <source>All instruments</source>
         <translation>ทุกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="224"/>
+        <location filename="../viewers/score/score_view.py" line="226"/>
         <source>Create score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="229"/>
+        <location filename="../viewers/score/score_view.py" line="231"/>
         <source>Sync</source>
         <translation>ซิงค์</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="230"/>
+        <location filename="../viewers/score/score_view.py" line="232"/>
         <source>Click each measure as it starts, or drag its anchors</source>
         <translation>คลิกแต่ละห้องเมื่อเริ่ม หรือลากจุดยึด</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="234"/>
+        <location filename="../viewers/score/score_view.py" line="236"/>
         <source>not syncing</source>
         <translation>ไม่ซิงค์</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="235"/>
+        <location filename="../viewers/score/score_view.py" line="237"/>
         <source>Sync options</source>
         <translation>ตัวเลือกการซิงค์</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="239"/>
+        <location filename="../viewers/score/score_view.py" line="241"/>
         <source>Build from the beats</source>
         <translation>สร้างจากบีต</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="240"/>
+        <location filename="../viewers/score/score_view.py" line="242"/>
         <source>Mark the next measure</source>
         <translation>ทำเครื่องหมายห้องถัดไป</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="241"/>
+        <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Clear the anchors</source>
         <translation>ล้างจุดยึด</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="260"/>
+        <location filename="../viewers/score/score_view.py" line="262"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n จุดยึด</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="266"/>
+        <location filename="../viewers/score/score_view.py" line="268"/>
         <source>Page {page} of {total}</source>
         <translation>หน้า {page} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="272"/>
+        <location filename="../viewers/score/score_view.py" line="274"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>งานนี้ยังไม่มีโน้ตเพลง สร้างจากโน้ตเพื่ออ่านตามขณะเล่น</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="273"/>
+        <location filename="../viewers/score/score_view.py" line="275"/>
         <source>Drawing the score...</source>
         <translation>กำลังวาดโน้ตเพลง...</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="333"/>
+        <location filename="../viewers/score/score_view.py" line="335"/>
         <source>Choose which instrument&apos;s part to show</source>
         <translation>เลือกส่วนของเครื่องดนตรีที่จะแสดง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="401"/>
+        <location filename="../viewers/score/score_view.py" line="403"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>การถอดเสียงเป็นโน้ตให้ห้อง จังหวะประจำห้อง หรือคีย์ที่เชื่อถือได้ไม่ได้</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="403"/>
+        <location filename="../viewers/score/score_view.py" line="405"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>ไฟล์ MIDI นี้เล่นสด ไม่ได้ส่งออกจากซอฟต์แวร์โน้ตเพลง ห้องและจังหวะประจำห้องจึงเชื่อถือไม่ได้</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="406"/>
+        <location filename="../viewers/score/score_view.py" line="408"/>
         <source>Show the score as pages</source>
         <translation>แสดงโน้ตเพลงเป็นหน้า</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="408"/>
+        <location filename="../viewers/score/score_view.py" line="410"/>
         <source>Show the score as one continuous strip</source>
         <translation>แสดงโน้ตเพลงเป็นแถบต่อเนื่องแถบเดียว</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="409"/>
+        <location filename="../viewers/score/score_view.py" line="411"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>แสดงโน้ตที่กำลังดังอยู่บนบรรทัดห้าเส้นคงที่</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="798"/>
+        <location filename="../viewers/score/score_view.py" line="803"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
         <translation>โหมดซิงค์: คลิกแต่ละห้องเมื่อเริ่ม หรือลากจุดยึด</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="816"/>
+        <location filename="../viewers/score/score_view.py" line="821"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
         <translation>ไม่มีบีตที่ตรวจพบให้ตั้งการซิงค์: คลิกห้องขณะเล่น</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="916"/>
+        <location filename="../viewers/score/score_view.py" line="921"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
         <translation>ซิงค์โน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="917"/>
+        <location filename="../viewers/score/score_view.py" line="922"/>
         <source>Stop syncing the score</source>
         <translation>หยุดซิงค์โน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="918"/>
+        <location filename="../viewers/score/score_view.py" line="923"/>
         <source>Sync the score with the recording</source>
         <translation>ซิงค์โน้ตเพลงกับการบันทึก</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="921"/>
+        <location filename="../viewers/score/score_view.py" line="926"/>
         <source>Mark the next measure as starting now</source>
         <translation>ทำเครื่องหมายห้องถัดไปว่าเริ่มตอนนี้</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="923"/>
+        <location filename="../viewers/score/score_view.py" line="928"/>
         <source>Arm the sync from the detected beats</source>
         <translation>ตั้งการซิงค์จากบีตที่ตรวจพบ</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="925"/>
+        <location filename="../viewers/score/score_view.py" line="930"/>
         <source>Clear the sync anchors</source>
         <translation>ล้างจุดยึดการซิงค์</translation>
     </message>
@@ -11799,82 +11818,82 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>The audio and video of the work</source>
         <translation>เสียงและวิดีโอของงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>So it plays smoothly at any speed</source>
         <translation>เพื่อให้เล่นลื่นไหลที่ทุกความเร็ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>เสียงร้อง กลอง และเครื่องดนตรีแต่ละกลุ่ม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>What plays in each track</source>
         <translation>สิ่งที่เล่นในแต่ละแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>เสียงร้องนำและเสียงประสานแยกกัน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="231"/>
+        <location filename="../tasks/step_labels.py" line="233"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>แต่ละส่วนของกลองชุด หรือเครื่องกระทบแต่ละชิ้น ในแทร็กของตัวเอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="235"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>เครื่องเป่า คีย์บอร์ด แอคคอร์เดียน และอื่น ๆ ในแทร็กของตัวเองแต่ละชิ้น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="235"/>
+        <location filename="../tasks/step_labels.py" line="237"/>
         <source>The frequencies of the whole song</source>
         <translation>ความถี่ของทั้งเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="236"/>
+        <location filename="../tasks/step_labels.py" line="238"/>
         <source>They appear as each track is separated</source>
         <translation>ปรากฏขึ้นเมื่อแต่ละแทร็กถูกแยกเสร็จ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>เทมโปและห้องเพลง สำหรับเมโทรนอม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>The chords of the whole song</source>
         <translation>คอร์ดของทั้งเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>The parts of the song</source>
         <translation>ท่อนต่าง ๆ ของเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>What each instrument plays</source>
         <translation>สิ่งที่เครื่องดนตรีแต่ละชิ้นเล่น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Synchronized word by word</source>
         <translation>ซิงก์ทีละคำ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Made on demand, when you export or open it</source>
         <translation>สร้างเมื่อจำเป็น ตอนส่งออกหรือเปิด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="245"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>ทำนองของเสียงร้องหลักพร้อมเนื้อเพลง ร้องโดยเสียงของ CHiAKi</translation>
     </message>
@@ -11882,22 +11901,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Prepare</source>
         <translation>เตรียมการ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Separate</source>
         <translation>แยกเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Listen</source>
         <translation>ฟัง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Transcribe</source>
         <translation>ถอดโน้ต</translation>
     </message>
@@ -12166,16 +12185,16 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="70"/>
-        <source>Reads the chords of the song from the audio.</source>
-        <translation>อ่านคอร์ดของเพลงจากเสียง</translation>
+        <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
+        <translation>อ่านคอร์ดหลักและสีสันแบบขยายจากเสียงและจากโน้ตของดนตรีประกอบและเบส</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Finds the sections of the song.</source>
         <translation>ค้นหาท่อนต่าง ๆ ของเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>ร้องเนื้อเพลงตามโน้ตของเสียงร้องหลักด้วยเสียงของ CHiAKi</translation>
     </message>
@@ -12183,412 +12202,412 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Read the video information</source>
         <translation>อ่านข้อมูลวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Download the video</source>
         <translation>ดาวน์โหลดวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Download the audio</source>
         <translation>ดาวน์โหลดเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Merge video and audio</source>
         <translation>รวมวิดีโอและเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Read the file</source>
         <translation>อ่านไฟล์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Copy the file into the work</source>
         <translation>คัดลอกไฟล์เข้าไปในงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Read the MIDI notes</source>
         <translation>อ่านโน้ต MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Write the work package</source>
         <translation>เขียนแพ็กเกจงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Render the MIDI to audio</source>
         <translation>เรนเดอร์ MIDI เป็นเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Read the Spotify track</source>
         <translation>อ่านเพลงของ Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Find the song on YouTube</source>
         <translation>หาเพลงบน YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Copy the video into the work</source>
         <translation>คัดลอกวิดีโอเข้าไปในงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Create the playback proxy</source>
         <translation>สร้างพร็อกซีสำหรับเล่น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Extract the audio</source>
         <translation>แยกเสียงออกมา</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Make the thumbnail</source>
         <translation>สร้างภาพขนาดย่อ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Save the work file</source>
         <translation>บันทึกไฟล์งาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Load the model</source>
         <translation>โหลดโมเดล</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Read the audio</source>
         <translation>อ่านเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Transcribe the notes</source>
         <translation>ถอดโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Save the notes</source>
         <translation>บันทึกโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Save the MIDI</source>
         <translation>บันทึก MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Save the score</source>
         <translation>บันทึกโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Download the AI engine</source>
         <translation>ดาวน์โหลดเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Install the AI engine</source>
         <translation>ติดตั้งเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Check the AI engine</source>
         <translation>ตรวจสอบเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the models and programs</source>
         <translation>ดาวน์โหลดโมเดลและโปรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Download the program</source>
         <translation>ดาวน์โหลดโปรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Install the program</source>
         <translation>ติดตั้งโปรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Download instrument sounds</source>
         <translation>ดาวน์โหลดเสียงเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Compute the spectrogram</source>
         <translation>คำนวณสเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Save the spectrogram tiles</source>
         <translation>บันทึกไทล์สเปกโทรแกรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Read the notes</source>
         <translation>อ่านโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Build the tempo map</source>
         <translation>สร้างแผนที่จังหวะ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Quantize the notes</source>
         <translation>ควอนไทซ์โน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Build the score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Save the MusicXML</source>
         <translation>บันทึก MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>เรียงพิมพ์ PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Read the score (Audiveris)</source>
         <translation>อ่านโน้ตเพลง (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Extract the MusicXML</source>
         <translation>แยก MusicXML ออกมา</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Repair the MusicXML</source>
         <translation>ซ่อม MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Convert the score to MusicXML</source>
         <translation>แปลงโน้ตเพลงเป็น MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Listen to the audio</source>
         <translation>ฟังเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Check the piano in a short excerpt</source>
         <translation>ตรวจสอบเปียโนในตัวอย่างสั้น ๆ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Decide the kind of work</source>
         <translation>ตัดสินประเภทของงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Check the graphics memory</source>
         <translation>ตรวจสอบหน่วยความจำกราฟิก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Separate the instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Separate the lead and backing vocals</source>
         <translation>แยกเสียงร้องนำและเสียงร้องประสาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Separate the drum kit</source>
         <translation>แยกชุดกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Separate the percussion instruments</source>
         <translation>แยกเครื่องกระทบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Name each percussion track by its sound</source>
         <translation>ตั้งชื่อแทร็กเครื่องกระทบแต่ละแทร็กตามเสียงของมัน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Save the stems</source>
         <translation>บันทึกสเต็ม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Download the model (first time only)</source>
         <translation>ดาวน์โหลดโมเดล (ครั้งแรกเท่านั้น)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Separate the instruments of the background mix</source>
         <translation>แยกเครื่องดนตรีของพื้นหลังของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Sort and save the found instruments</source>
         <translation>จัดเรียงและบันทึกเครื่องดนตรีที่พบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Measure each track against the mix</source>
         <translation>วัดแต่ละแทร็กเทียบกับมิกซ์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>แยกชุดกลองออกจากเครื่องกระทบ พร้อมสไตล์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Load the lyrics models</source>
         <translation>โหลดโมเดลเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Transcribe the vocals</source>
         <translation>ถอดเสียงร้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Align the words and syllables</source>
         <translation>จัดแนวคำและพยางค์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Write the lyrics file</source>
         <translation>เขียนไฟล์เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Render the mix</source>
         <translation>เรนเดอร์มิกซ์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Check the track and the instrument</source>
         <translation>ตรวจสอบแทร็กและเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Find the notes</source>
         <translation>หาโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>ทิ้งโน้ตผี (ความเงียบ เสียงรั่ว และสัญญาณรบกวน)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Detect the drum hits</source>
         <translation>ตรวจจับจังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Find each percussion sound and its hits</source>
         <translation>ค้นหาเสียงเครื่องกระทบแต่ละเสียงและจังหวะตี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>เตรียมตัวแสดงผลและตัวเข้ารหัส</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Render the audio of the video</source>
         <translation>เรนเดอร์เสียงของวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Write the audio files</source>
         <translation>เขียนไฟล์เสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Draw and encode the frames</source>
         <translation>วาดและเข้ารหัสเฟรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Join the image and the audio</source>
         <translation>รวมภาพและเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>อ่านฮาร์โมนี (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Choose the chords</source>
         <translation>เลือกคอร์ด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Measure the sound of each bar</source>
         <translation>วัดเสียงของแต่ละห้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Find where the sections change</source>
         <translation>หาจุดที่ท่อนเปลี่ยน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Name the sections by their repetitions</source>
         <translation>ตั้งชื่อท่อนจากการซ้ำ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Find the beats (Beat This)</source>
         <translation>หาบีต (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Save the beats</source>
         <translation>บันทึกบีต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>จัดพยางค์ให้ตรงกับโน้ตของเสียงร้องหลัก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>อ่านเนื้อเพลงตามที่เสียงออกเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>ร้องเนื้อเพลง (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Save the sung track</source>
         <translation>บันทึกแทร็กที่ร้อง</translation>
     </message>
@@ -13273,32 +13292,32 @@ Details: {error}</source>
         <translation>กำลังแยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="404"/>
+        <location filename="../tasks/step_labels.py" line="406"/>
         <source>Redoing: {step}</source>
         <translation>กำลังทำใหม่: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
         <source>Generating score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>Importing score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="411"/>
         <source>Running: {step}</source>
         <translation>กำลังทำงาน: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="497"/>
+        <location filename="../tasks/step_labels.py" line="499"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>กำลังรอคำตอบของคุณ: ชุดกลองหรือเครื่องกระทบ?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="499"/>
+        <location filename="../tasks/step_labels.py" line="501"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>ข้าม: แทร็กกลองอยู่ในรายการที่ทิ้ง</translation>
     </message>
@@ -15218,17 +15237,17 @@ Details: {detail}</source>
         <translation>กำลังส่งออกไปที่ {path}: ดูความคืบหน้าในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="214"/>
+        <location filename="../work/work_harmony.py" line="230"/>
         <source>Rename section</source>
         <translation>เปลี่ยนชื่อท่อน</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="215"/>
+        <location filename="../work/work_harmony.py" line="231"/>
         <source>Name of the section:</source>
         <translation>ชื่อของท่อน:</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="231"/>
+        <location filename="../work/work_harmony.py" line="247"/>
         <source>Could not save the sections: {error}</source>
         <translation>บันทึกท่อนไม่ได้: {error}</translation>
     </message>

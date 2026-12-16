@@ -62,137 +62,137 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Transcribing the piano</source>
         <translation>Транскрипція фортепіано</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Обчислення спектрограми доріжки</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Generating the score</source>
         <translation>Створення партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Importing the score</source>
         <translation>Імпорт партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Transcribing the lyrics</source>
         <translation>Транскрипція тексту пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Optimizing the mix</source>
         <translation>Оптимізація міксу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Downloading</source>
         <translation>Завантаження</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>General separation</source>
         <translation>Загальне розділення</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Recognizing the instruments</source>
         <translation>Розпізнавання інструментів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Обчислення спектрограми мікса</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Обчислення спектрограм доріжок</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Working out the chords</source>
         <translation>Визначення акордів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Finding verses and choruses</source>
         <translation>Пошук куплетів і приспівів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Finding the beat</source>
         <translation>Пошук такту</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Fine separation of the vocals</source>
         <translation>Тонке розділення вокалу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Fine separation of the drums</source>
         <translation>Тонке розділення ударних</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Fine separation of the rest</source>
         <translation>Тонке розділення решти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Transcribing the notes</source>
         <translation>Транскрипція нот</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Exporting the video</source>
         <translation>Експорт відео</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Exporting the audio</source>
         <translation>Експорт аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Exporting the work</source>
         <translation>Експорт твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Exporting the score</source>
         <translation>Експорт партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Installing the AI engine</source>
         <translation>Встановлення ШІ-рушія</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Installing a program</source>
         <translation>Встановлення програми</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Downloading instrument sounds</source>
         <translation>Завантаження звуків інструментів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>Синтетичний голос співає текст</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="302"/>
+        <location filename="../tasks/step_labels.py" line="304"/>
         <source>Transcribing {part}</source>
         <translation>Транскрипція: {part}</translation>
     </message>
@@ -483,89 +483,103 @@
 <context>
     <name>ChordControls</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
         <location filename="../dialogs/chord_sheet_dialog.py" line="165"/>
-        <location filename="../viewers/score/chord_controls.py" line="33"/>
-        <location filename="../viewers/score/chord_controls.py" line="64"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
+        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <location filename="../viewers/score/chord_controls.py" line="75"/>
         <source>Names</source>
         <translation>Назви</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="157"/>
-        <location filename="../viewers/score/chord_controls.py" line="34"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="166"/>
+        <location filename="../viewers/score/chord_controls.py" line="37"/>
         <source>Chord names (Am)</source>
         <translation>Назви акордів (Am)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
-        <location filename="../viewers/score/chord_controls.py" line="35"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="167"/>
+        <location filename="../viewers/score/chord_controls.py" line="38"/>
         <source>Degrees</source>
         <translation>Ступені</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="159"/>
-        <location filename="../viewers/score/chord_controls.py" line="36"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="168"/>
+        <location filename="../viewers/score/chord_controls.py" line="39"/>
         <source>Roman numerals in the key (vi)</source>
         <translation>Римські цифри в тональності (vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="160"/>
-        <location filename="../viewers/score/chord_controls.py" line="37"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="169"/>
+        <location filename="../viewers/score/chord_controls.py" line="40"/>
         <source>Both</source>
         <translation>Обидва</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="161"/>
-        <location filename="../viewers/score/chord_controls.py" line="38"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="170"/>
+        <location filename="../viewers/score/chord_controls.py" line="41"/>
         <source>Name and degree (Am · vi)</source>
         <translation>Назва й ступінь (Am · vi)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="166"/>
-        <location filename="../viewers/score/chord_controls.py" line="39"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
+        <location filename="../viewers/score/chord_controls.py" line="42"/>
         <source>Simplify</source>
         <translation>Спростити</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="167"/>
-        <location filename="../viewers/score/chord_controls.py" line="40"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="176"/>
+        <location filename="../viewers/score/chord_controls.py" line="43"/>
         <source>Reduce each chord to its triad</source>
         <translation>Звести кожен акорд до тризвуку</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="172"/>
-        <location filename="../viewers/score/chord_controls.py" line="66"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="181"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="190"/>
+        <location filename="../viewers/score/chord_controls.py" line="77"/>
+        <location filename="../viewers/score/chord_controls.py" line="79"/>
         <source>off</source>
         <translation>вимк.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="27"/>
-        <location filename="../viewers/score/chord_controls.py" line="62"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="182"/>
+        <location filename="../viewers/score/chord_controls.py" line="46"/>
+        <source>Expanded</source>
+        <translation>Розширені</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <location filename="../viewers/score/chord_controls.py" line="47"/>
+        <source>Show the extensions, alterations and passing chords as they sound</source>
+        <translation>Показує розширення, альтерації та прохідні акорди так, як вони звучать</translation>
+    </message>
+    <message>
+        <location filename="../viewers/score/chord_controls.py" line="30"/>
+        <location filename="../viewers/score/chord_controls.py" line="73"/>
         <source>Audio</source>
         <translation>Аудіо</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="28"/>
+        <location filename="../viewers/score/chord_controls.py" line="31"/>
         <source>Chords read from the audio</source>
         <translation>Акорди, розпізнані з аудіо</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="29"/>
+        <location filename="../viewers/score/chord_controls.py" line="32"/>
         <source>Notes</source>
         <translation>Ноти</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="30"/>
+        <location filename="../viewers/score/chord_controls.py" line="33"/>
         <source>Chords read from the transcribed notes</source>
         <translation>Акорди, розпізнані з транскрибованих нот</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="48"/>
+        <location filename="../viewers/score/chord_controls.py" line="57"/>
         <source>Read chords from audio</source>
         <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
-        <location filename="../viewers/score/chord_controls.py" line="49"/>
+        <location filename="../viewers/score/chord_controls.py" line="58"/>
         <source>Find the chords in the recording (runs in the background, takes about a second a minute)</source>
         <translation>Знайти акорди в записі (працює у фоні, приблизно секунду на хвилину)</translation>
     </message>
@@ -760,92 +774,92 @@
 <context>
     <name>ChordSheet</name>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="138"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
         <source>Read the chords from the audio</source>
         <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="146"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="155"/>
         <source>Capo one fret lower</source>
         <translation>Каподастр на один лад нижче</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="147"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="156"/>
         <source>Capo one fret higher</source>
         <translation>Каподастр на один лад вище</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="149"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="158"/>
         <source>Capo</source>
         <translation>Каподастр</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="152"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="161"/>
         <source>none</source>
         <translation>немає</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="153"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="255"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="162"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="278"/>
         <source>No capo</source>
         <translation>Без каподастра</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="174"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="192"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="415"/>
         <source>Export PDF</source>
         <translation>Експортувати PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="175"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="193"/>
         <source>Write the sheet as a PDF</source>
         <translation>Зберегти таблицю як PDF</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="177"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="195"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="419"/>
         <source>Export text</source>
         <translation>Експортувати текст</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="178"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="196"/>
         <source>Write the sheet as plain text, chords over the lyrics</source>
         <translation>Зберегти таблицю як звичайний текст: акорди над словами</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="182"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="200"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="423"/>
         <source>Export ChordPro</source>
         <translation>Експортувати ChordPro</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="183"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="201"/>
         <source>Write the sheet as a ChordPro file</source>
         <translation>Зберегти таблицю як файл ChordPro</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="186"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="204"/>
         <source>Print</source>
         <translation>Друкувати</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="187"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="205"/>
         <source>Print the sheet</source>
         <translation>Надрукувати таблицю</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="225"/>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="285"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="243"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="323"/>
         <source>Chord sheet</source>
         <translation>Таблиця акордів</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="226"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="244"/>
         <source>There are no chords yet.</source>
         <translation>Акордів ще немає.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/chord_sheet_dialog.py" line="286"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="324"/>
         <source>Transposed {semitones} semitones</source>
         <translation>
             <numerusform>Транспоновано на {semitones} півтон</numerusform>
@@ -854,37 +868,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="299"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="338"/>
         <source>Capo {fret}</source>
         <translation>Каподастр {fret}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="372"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="411"/>
         <source>Could not print: {error}</source>
         <translation>Не вдалося надрукувати: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="376"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="415"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="380"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="419"/>
         <source>Text (*.txt)</source>
         <translation>Текст (*.txt)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="384"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="423"/>
         <source>ChordPro (*.cho)</source>
         <translation>ChordPro (*.cho)</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="397"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="436"/>
         <source>Could not write {file}: {error}</source>
         <translation>Не вдалося записати {file}: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/chord_sheet_dialog.py" line="402"/>
+        <location filename="../dialogs/chord_sheet_dialog.py" line="441"/>
         <source>Saved {file}</source>
         <translation>Збережено {file}</translation>
     </message>
@@ -5171,22 +5185,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Download</source>
         <translation>Завантаження</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Read the file</source>
         <translation>Читання файлу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Read the score</source>
         <translation>Читання партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Prepare the video</source>
         <translation>Підготувати відео</translation>
     </message>
@@ -5194,47 +5208,47 @@
 <context>
     <name>Harmony</name>
     <message>
-        <location filename="../work/work_harmony.py" line="239"/>
+        <location filename="../work/work_harmony.py" line="255"/>
         <source>Harmony</source>
         <translation>Гармонія</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="241"/>
+        <location filename="../work/work_harmony.py" line="257"/>
         <source>Read the chords from the audio</source>
         <translation>Розпізнати акорди з аудіо</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="242"/>
+        <location filename="../work/work_harmony.py" line="258"/>
         <source>Find the song sections</source>
         <translation>Знайти частини пісні</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="247"/>
+        <location filename="../work/work_harmony.py" line="263"/>
         <source>Chords from the audio</source>
         <translation>Акорди з аудіо</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="248"/>
+        <location filename="../work/work_harmony.py" line="264"/>
         <source>Chords from the notes</source>
         <translation>Акорди з нот</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="250"/>
+        <location filename="../work/work_harmony.py" line="266"/>
         <source>Show chords as degrees</source>
         <translation>Показувати акорди як ступені</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="252"/>
+        <location filename="../work/work_harmony.py" line="268"/>
         <source>Show chords as names</source>
         <translation>Показувати акорди як назви</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="254"/>
+        <location filename="../work/work_harmony.py" line="270"/>
         <source>Show the chord sheet</source>
         <translation>Показати таблицю акордів</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="255"/>
+        <location filename="../work/work_harmony.py" line="271"/>
         <source>Simplify the chords</source>
         <translation>Спростити акорди</translation>
     </message>
@@ -5408,133 +5422,133 @@
         <translation>Транскрибувати партію: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="343"/>
+        <location filename="../tasks/step_labels.py" line="345"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (прохід {pass_number} з {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="366"/>
+        <location filename="../tasks/step_labels.py" line="368"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Вирівнювання тексту ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="390"/>
+        <location filename="../tasks/step_labels.py" line="392"/>
         <source>drum hits</source>
         <translation>удари ударних</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="394"/>
         <source>percussion hits</source>
         <translation>удари перкусії</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="434"/>
         <source>Downloading {amount}</source>
         <translation>Завантаження {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="437"/>
+        <location filename="../tasks/step_labels.py" line="439"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Завантаження {done} з {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="462"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>Frame {done} of {total}</source>
         <translation>Кадр {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="462"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>Frame {done}</source>
         <translation>Кадр {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="463"/>
+        <location filename="../tasks/step_labels.py" line="465"/>
         <source>Segment {done} of {total}</source>
         <translation>Сегмент {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>Segment {done}</source>
         <translation>Сегмент {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>Block {done} of {total}</source>
         <translation>Блок {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>Block {done}</source>
         <translation>Блок {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>Tile {done} of {total}</source>
         <translation>Плитка {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>Tile {done}</source>
         <translation>Плитка {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>Sheet {done} of {total}</source>
         <translation>Аркуш {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>Sheet {done}</source>
         <translation>Аркуш {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="470"/>
         <source>Track {done} of {total}</source>
         <translation>Доріжка {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="470"/>
         <source>Track {done}</source>
         <translation>Доріжка {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>Sound {done} of {total}</source>
         <translation>Звук {done} з {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>Sound {done}</source>
         <translation>Звук {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="474"/>
+        <location filename="../tasks/step_labels.py" line="476"/>
         <source>{rate} fps</source>
         <translation>{rate} к/с</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>on GPU</source>
         <translation>на GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>on CPU (slower)</source>
         <translation>на CPU (повільніше)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="491"/>
+        <location filename="../tasks/step_labels.py" line="493"/>
         <source>almost done</source>
         <translation>майже готово</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="492"/>
+        <location filename="../tasks/step_labels.py" line="494"/>
         <source>{time} left</source>
         <translation>залишилось {time}</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
-        <location filename="../tasks/step_labels.py" line="370"/>
+        <location filename="../tasks/step_labels.py" line="372"/>
         <source>Instrument sounds</source>
         <translation>Звуки інструментів</translation>
     </message>
@@ -7751,7 +7765,7 @@
         <translation>Пошук частин... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="363"/>
+        <location filename="../mixer/multitrack_section.py" line="364"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n партія</numerusform>
@@ -7780,165 +7794,170 @@
         <translation>Показати цю партію як будь-який інструмент (флейта, скрипка, ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="431"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>Bars</source>
         <translation>Такти</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="432"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
         <source>A-B loop: drag</source>
         <translation>Цикл A-B: перетягніть</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="433"/>
-        <location filename="../mixer/multitrack_view.py" line="592"/>
+        <location filename="../mixer/multitrack_view.py" line="434"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chords</source>
         <translation>Акорди</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="435"/>
-        <location filename="../mixer/multitrack_view.py" line="656"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>Sections</source>
         <translation>Частини</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="436"/>
+        <location filename="../mixer/multitrack_view.py" line="437"/>
         <source>Click: loop</source>
         <translation>Клац: цикл</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="495"/>
+        <location filename="../mixer/multitrack_view.py" line="496"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>Двічі клацніть доріжку або «Відкрити», щоб побачити її у візуалізаторі</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="499"/>
+        <location filename="../mixer/multitrack_view.py" line="500"/>
         <source>Lane height</source>
         <translation>Висота доріжок</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="506"/>
         <source>Height of the lanes</source>
         <translation>Висота доріжок</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="510"/>
+        <location filename="../mixer/multitrack_view.py" line="511"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>Зменшити (Ctrl+колесо)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="515"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>Збільшити (Ctrl+колесо)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="516"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>Follow playhead</source>
         <translation>Стежити за курсором</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="517"/>
+        <location filename="../mixer/multitrack_view.py" line="518"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>Доріжки стежать за курсором відтворення, поки триває відтворення</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="520"/>
+        <location filename="../mixer/multitrack_view.py" line="521"/>
         <source>Mixer</source>
         <translation>Мікшер</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="545"/>
-        <location filename="../mixer/multitrack_view.py" line="547"/>
+        <location filename="../mixer/multitrack_view.py" line="546"/>
+        <location filename="../mixer/multitrack_view.py" line="548"/>
         <source>the whole work</source>
         <translation>увесь твір</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="550"/>
         <source>closed</source>
         <translation>закрито</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="551"/>
+        <location filename="../mixer/multitrack_view.py" line="552"/>
         <source>on</source>
         <translation>увімк.</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="593"/>
+        <location filename="../mixer/multitrack_view.py" line="594"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>Параметри акордів: джерело, назви чи ступені, спрощення</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="599"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Source</source>
         <translation>Джерело</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="600"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Audio</source>
         <translation>Аудіо</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="601"/>
+        <location filename="../mixer/multitrack_view.py" line="602"/>
         <source>Notes</source>
         <translation>Ноти</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="603"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Written as</source>
         <translation>Записувати як</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="604"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Names</source>
         <translation>Назви</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="605"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Degrees</source>
         <translation>Ступені</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="606"/>
+        <location filename="../mixer/multitrack_view.py" line="607"/>
         <source>Both</source>
         <translation>Обидва</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="611"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
         <source>Simplify</source>
         <translation>Спростити</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="613"/>
+        <location filename="../mixer/multitrack_view.py" line="615"/>
+        <source>Expanded</source>
+        <translation>Розширені</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="619"/>
         <source>Read again</source>
         <translation>Прочитати знову</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="622"/>
         <source>Chord sheet</source>
         <translation>Таблиця акордів</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="623"/>
-        <source>audio, names, not simplified</source>
-        <translation>аудіо, назви, без спрощення</translation>
+        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <source>audio, names, not simplified, general chords</source>
+        <translation>аудіо, назви, без спрощення, загальні акорди</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="656"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>Клац: цикл · подвійний клац: перейменувати · перетягніть край, щоб перемістити</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="660"/>
+        <location filename="../mixer/multitrack_view.py" line="677"/>
         <source>Find again</source>
         <translation>Знайти знову</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="673"/>
+        <location filename="../mixer/multitrack_view.py" line="690"/>
         <source>All parts</source>
         <translation>Усі партії</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="674"/>
+        <location filename="../mixer/multitrack_view.py" line="691"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n доріжка</numerusform>
@@ -7947,7 +7966,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="948"/>
+        <location filename="../mixer/multitrack_view.py" line="965"/>
         <source>{seconds} s</source>
         <translation>{seconds} с</translation>
     </message>
@@ -8247,12 +8266,12 @@
 <context>
     <name>NotesView</name>
     <message>
-        <location filename="../viewers/score/notes_view.py" line="134"/>
+        <location filename="../viewers/score/notes_view.py" line="145"/>
         <source>The key estimated from the whole work</source>
         <translation>Тональність, оцінена за всім твором</translation>
     </message>
     <message>
-        <location filename="../viewers/score/notes_view.py" line="140"/>
+        <location filename="../viewers/score/notes_view.py" line="151"/>
         <source>Use {key}</source>
         <translation>Використати {key}</translation>
     </message>
@@ -8438,27 +8457,27 @@
         <translation>Попередні результати скопійовано до {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>Complete missing steps</source>
         <translation>Виконати відсутні кроки</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>Reprocess steps</source>
         <translation>Обробити кроки заново</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>Import work</source>
         <translation>Імпортувати твір</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Separate instruments</source>
         <translation>Розділити інструменти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>Generate score</source>
         <translation>Створити партитуру</translation>
     </message>
@@ -9966,88 +9985,88 @@
         <translation>Перетягніть, щоб пересунути початок цього такту. Правий клац, щоб видалити.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="155"/>
+        <location filename="../viewers/score/score_view.py" line="156"/>
         <source>Notes</source>
         <translation>Ноти</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="157"/>
+        <location filename="../viewers/score/score_view.py" line="158"/>
         <source>Pages</source>
         <translation>Сторінки</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="159"/>
+        <location filename="../viewers/score/score_view.py" line="160"/>
         <source>Strip</source>
         <translation>Стрічка</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="162"/>
+        <location filename="../viewers/score/score_view.py" line="163"/>
         <source>Previous page</source>
         <translation>Попередня сторінка</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="163"/>
+        <location filename="../viewers/score/score_view.py" line="164"/>
         <source>Next page</source>
         <translation>Наступна сторінка</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="168"/>
+        <location filename="../viewers/score/score_view.py" line="169"/>
         <source>Zoom out the score</source>
         <translation>Зменшити партитуру</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="169"/>
+        <location filename="../viewers/score/score_view.py" line="170"/>
         <source>Zoom in the score</source>
         <translation>Збільшити партитуру</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="193"/>
-        <location filename="../viewers/score/score_view.py" line="330"/>
+        <location filename="../viewers/score/score_view.py" line="195"/>
+        <location filename="../viewers/score/score_view.py" line="332"/>
         <source>All instruments</source>
         <translation>Усі інструменти</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="224"/>
+        <location filename="../viewers/score/score_view.py" line="226"/>
         <source>Create score</source>
         <translation>Створити партитуру</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="229"/>
+        <location filename="../viewers/score/score_view.py" line="231"/>
         <source>Sync</source>
         <translation>Синхронізація</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="230"/>
+        <location filename="../viewers/score/score_view.py" line="232"/>
         <source>Click each measure as it starts, or drag its anchors</source>
         <translation>Клацайте кожен такт, коли він починається, або перетягуйте його якорі</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="234"/>
+        <location filename="../viewers/score/score_view.py" line="236"/>
         <source>not syncing</source>
         <translation>без синхронізації</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="235"/>
+        <location filename="../viewers/score/score_view.py" line="237"/>
         <source>Sync options</source>
         <translation>Параметри синхронізації</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="239"/>
+        <location filename="../viewers/score/score_view.py" line="241"/>
         <source>Build from the beats</source>
         <translation>Побудувати за ударами</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="240"/>
+        <location filename="../viewers/score/score_view.py" line="242"/>
         <source>Mark the next measure</source>
         <translation>Позначити наступний такт</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="241"/>
+        <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Clear the anchors</source>
         <translation>Очистити якорі</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="260"/>
+        <location filename="../viewers/score/score_view.py" line="262"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>Якорів: %n</numerusform>
@@ -10056,88 +10075,88 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="266"/>
+        <location filename="../viewers/score/score_view.py" line="268"/>
         <source>Page {page} of {total}</source>
         <translation>Сторінка {page} з {total}</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="272"/>
+        <location filename="../viewers/score/score_view.py" line="274"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>У цього твору ще немає партитури. Створіть її з нот, щоб читати разом із відтворенням.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="273"/>
+        <location filename="../viewers/score/score_view.py" line="275"/>
         <source>Drawing the score...</source>
         <translation>Малювання партитури...</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="333"/>
+        <location filename="../viewers/score/score_view.py" line="335"/>
         <source>Choose which instrument&apos;s part to show</source>
         <translation>Виберіть, партію якого інструмента показувати</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="401"/>
+        <location filename="../viewers/score/score_view.py" line="403"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>Транскрипція аудіо не дає надійних тактів, розміру чи тональності.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="403"/>
+        <location filename="../viewers/score/score_view.py" line="405"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Цей MIDI зіграно наживо, а не експортовано з нотного редактора, тому його такти й розмір ненадійні.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="406"/>
+        <location filename="../viewers/score/score_view.py" line="408"/>
         <source>Show the score as pages</source>
         <translation>Показувати партитуру сторінками</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="408"/>
+        <location filename="../viewers/score/score_view.py" line="410"/>
         <source>Show the score as one continuous strip</source>
         <translation>Показувати партитуру однією безперервною стрічкою</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="409"/>
+        <location filename="../viewers/score/score_view.py" line="411"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Показувати ноти, що звучать зараз, на нерухомому нотному стані</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="798"/>
+        <location filename="../viewers/score/score_view.py" line="803"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
         <translation>Режим синхронізації: клацайте кожен такт, коли він починається, або перетягуйте його якорі</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="816"/>
+        <location filename="../viewers/score/score_view.py" line="821"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
         <translation>Немає виявлених ударів, з яких можна підготувати синхронізацію: клацайте такти під час відтворення</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="916"/>
+        <location filename="../viewers/score/score_view.py" line="921"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
         <translation>Синхронізація партитури</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="917"/>
+        <location filename="../viewers/score/score_view.py" line="922"/>
         <source>Stop syncing the score</source>
         <translation>Зупинити синхронізацію партитури</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="918"/>
+        <location filename="../viewers/score/score_view.py" line="923"/>
         <source>Sync the score with the recording</source>
         <translation>Синхронізувати партитуру із записом</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="921"/>
+        <location filename="../viewers/score/score_view.py" line="926"/>
         <source>Mark the next measure as starting now</source>
         <translation>Позначити наступний такт як такий, що починається зараз</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="923"/>
+        <location filename="../viewers/score/score_view.py" line="928"/>
         <source>Arm the sync from the detected beats</source>
         <translation>Підготувати синхронізацію за виявленими ударами</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="925"/>
+        <location filename="../viewers/score/score_view.py" line="930"/>
         <source>Clear the sync anchors</source>
         <translation>Очистити якорі синхронізації</translation>
     </message>
@@ -11857,82 +11876,82 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>The audio and video of the work</source>
         <translation>Звук і відео твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Щоб він плавно відтворювався з будь-якою швидкістю</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Вокал, ударні та кожна група інструментів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>What plays in each track</source>
         <translation>Що грає на кожній доріжці</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Основний вокал і бек-вокал окремо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="231"/>
+        <location filename="../tasks/step_labels.py" line="233"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>Кожна частина ударної установки або кожен перкусійний інструмент на своїй доріжці</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="235"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Духові, клавішні, акордеон та інші, кожен на своїй доріжці</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="235"/>
+        <location filename="../tasks/step_labels.py" line="237"/>
         <source>The frequencies of the whole song</source>
         <translation>Частоти всієї пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="236"/>
+        <location filename="../tasks/step_labels.py" line="238"/>
         <source>They appear as each track is separated</source>
         <translation>З&apos;являються в міру розділення кожної доріжки</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="239"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Темп і такти для метронома</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="240"/>
         <source>The chords of the whole song</source>
         <translation>Акорди всієї пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="241"/>
         <source>The parts of the song</source>
         <translation>Частини пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="242"/>
         <source>What each instrument plays</source>
         <translation>Що грає кожен інструмент</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="243"/>
         <source>Synchronized word by word</source>
         <translation>Синхронізовано слово за словом</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="244"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Створюється за потреби, під час експорту чи відкриття</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="245"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>Мелодія основного вокалу з текстом, заспівана голосом CHiAKi</translation>
     </message>
@@ -11940,22 +11959,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Prepare</source>
         <translation>Підготовка</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Separate</source>
         <translation>Розділення</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Listen</source>
         <translation>Прослуховування</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Transcribe</source>
         <translation>Транскрипція</translation>
     </message>
@@ -12224,16 +12243,16 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="70"/>
-        <source>Reads the chords of the song from the audio.</source>
-        <translation>Зчитує акорди пісні зі звуку.</translation>
+        <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
+        <translation>Зчитує загальні акорди та їхні розширені барви зі звуку й нот акомпанементу та баса.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Finds the sections of the song.</source>
         <translation>Знаходить частини пісні.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>Співає текст за нотами основного вокалу голосом CHiAKi.</translation>
     </message>
@@ -12241,412 +12260,412 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Read the video information</source>
         <translation>Прочитати відомості про відео</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Download the video</source>
         <translation>Завантажити відео</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Download the audio</source>
         <translation>Завантажити аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Merge video and audio</source>
         <translation>Об&apos;єднати відео й аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Read the file</source>
         <translation>Прочитати файл</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Copy the file into the work</source>
         <translation>Скопіювати файл до твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Read the MIDI notes</source>
         <translation>Прочитати ноти MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Write the work package</source>
         <translation>Записати пакет твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Render the MIDI to audio</source>
         <translation>Відтворити MIDI в аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Read the Spotify track</source>
         <translation>Прочитати трек Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Find the song on YouTube</source>
         <translation>Знайти пісню на YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Copy the video into the work</source>
         <translation>Скопіювати відео до твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Create the playback proxy</source>
         <translation>Створити проксі для відтворення</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Extract the audio</source>
         <translation>Видобути аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Make the thumbnail</source>
         <translation>Створити мініатюру</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Save the work file</source>
         <translation>Зберегти файл твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Load the model</source>
         <translation>Завантажити модель</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Read the audio</source>
         <translation>Прочитати аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Transcribe the notes</source>
         <translation>Транскрибувати ноти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Save the notes</source>
         <translation>Зберегти ноти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Save the MIDI</source>
         <translation>Зберегти MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Save the score</source>
         <translation>Зберегти партитуру</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Download the AI engine</source>
         <translation>Завантажити ШІ-рушій</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Install the AI engine</source>
         <translation>Встановити ШІ-рушій</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Check the AI engine</source>
         <translation>Перевірити ШІ-рушій</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the models and programs</source>
         <translation>Завантажити моделі та програми</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Download the program</source>
         <translation>Завантажити програму</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Install the program</source>
         <translation>Встановити програму</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Download instrument sounds</source>
         <translation>Завантажити звуки інструментів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Compute the spectrogram</source>
         <translation>Обчислити спектрограму</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Save the spectrogram tiles</source>
         <translation>Зберегти плитки спектрограми</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Read the notes</source>
         <translation>Прочитати ноти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Build the tempo map</source>
         <translation>Побудувати карту темпу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Quantize the notes</source>
         <translation>Квантувати ноти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Build the score</source>
         <translation>Побудувати партитуру</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Save the MusicXML</source>
         <translation>Зберегти MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Згенерувати PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Read the score (Audiveris)</source>
         <translation>Прочитати партитуру (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Extract the MusicXML</source>
         <translation>Видобути MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Repair the MusicXML</source>
         <translation>Виправити MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Convert the score to MusicXML</source>
         <translation>Перетворити партитуру на MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Listen to the audio</source>
         <translation>Прослухати аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Перевірити фортепіано на короткому уривку</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Decide the kind of work</source>
         <translation>Визначити тип твору</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Check the graphics memory</source>
         <translation>Перевірити відеопам&apos;ять</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Separate the instruments</source>
         <translation>Розділити інструменти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Розділити головний і бек-вокал</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Separate the drum kit</source>
         <translation>Розділити ударну установку</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Separate the percussion instruments</source>
         <translation>Розділити перкусійні інструменти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Name each percussion track by its sound</source>
         <translation>Назвати кожну доріжку перкусії за її звучанням</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Save the stems</source>
         <translation>Зберегти стеми</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Download the model (first time only)</source>
         <translation>Завантажити модель (лише вперше)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Separate the instruments of the background mix</source>
         <translation>Розділити інструменти тла міксу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Sort and save the found instruments</source>
         <translation>Відсортувати й зберегти знайдені інструменти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Measure each track against the mix</source>
         <translation>Виміряти кожну доріжку відносно міксу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Відрізнити ударну установку від перкусії та визначити стиль</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Load the lyrics models</source>
         <translation>Завантажити моделі тексту пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Transcribe the vocals</source>
         <translation>Транскрибувати вокал</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Align the words and syllables</source>
         <translation>Вирівняти слова й склади</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Write the lyrics file</source>
         <translation>Записати файл тексту пісні</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Render the mix</source>
         <translation>Відтворити мікс</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Check the track and the instrument</source>
         <translation>Перевірити доріжку та інструмент</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Find the notes</source>
         <translation>Знайти ноти</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Відкинути примарні ноти (тиша, просочування й шум)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Detect the drum hits</source>
         <translation>Виявити удари ударних</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Знайти кожен звук перкусії та його удари</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Підготувати візуалізатори й кодер</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Render the audio of the video</source>
         <translation>Відтворити аудіо для відео</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Write the audio files</source>
         <translation>Записати аудіофайли</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Draw and encode the frames</source>
         <translation>Намалювати й закодувати кадри</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Join the image and the audio</source>
         <translation>З&apos;єднати зображення й аудіо</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Прочитати гармонію (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Choose the chords</source>
         <translation>Вибрати акорди</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Measure the sound of each bar</source>
         <translation>Виміряти звучання кожного такту</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Find where the sections change</source>
         <translation>Знайти, де змінюються частини</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Name the sections by their repetitions</source>
         <translation>Назвати частини за їх повторами</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Find the beats (Beat This)</source>
         <translation>Знайти ритм (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Save the beats</source>
         <translation>Зберегти ритм</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Прив&apos;язати склади до нот основного вокалу</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>Прочитати текст так, як його вимовляє голос</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Заспівати текст (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Save the sung track</source>
         <translation>Зберегти заспівану доріжку</translation>
     </message>
@@ -13333,32 +13352,32 @@ Details: {error}</source>
         <translation>Розділення інструментів</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="404"/>
+        <location filename="../tasks/step_labels.py" line="406"/>
         <source>Redoing: {step}</source>
         <translation>Повторне виконання: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
         <source>Generating score</source>
         <translation>Створення партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>Importing score</source>
         <translation>Імпорт партитури</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="411"/>
         <source>Running: {step}</source>
         <translation>Виконується: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="497"/>
+        <location filename="../tasks/step_labels.py" line="499"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Чекаємо вашої відповіді: ударна установка чи перкусія?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="499"/>
+        <location filename="../tasks/step_labels.py" line="501"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Пропущено: доріжка ударних у Відхилених</translation>
     </message>
@@ -15300,17 +15319,17 @@ Details: {detail}</source>
         <translation>Експорт до {path}: стежте за ним на панелі завдань</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="214"/>
+        <location filename="../work/work_harmony.py" line="230"/>
         <source>Rename section</source>
         <translation>Перейменувати частину</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="215"/>
+        <location filename="../work/work_harmony.py" line="231"/>
         <source>Name of the section:</source>
         <translation>Назва частини:</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="231"/>
+        <location filename="../work/work_harmony.py" line="247"/>
         <source>Could not save the sections: {error}</source>
         <translation>Не вдалося зберегти частини: {error}</translation>
     </message>

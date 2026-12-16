@@ -299,9 +299,11 @@ def _extension_roles(has: Callable[[int], bool], roles: dict[int, _Role], third:
 
 def _symbol_suffix(third: str, fifth: str, seventh: str, extensions: _Extensions) -> str:
     """The symbol after the root: the base suffix, the highest extension over a seventh (or the added tones without
-    one) and the alterations in ALTERATION_ORDER."""
+    one) and the alterations in ALTERATION_ORDER. A single added tone after a plain base is written `add9` (`Amadd9`);
+    several, or one after a number (`6`, `sus4`), go in parentheses with the alterations: `Am(add9,11)`,
+    `B6(add11)`."""
     suffix, absorbed_sixth = _build_suffix(third, fifth, seventh, extensions.has_sixth)
-    extras: list[str] = []
+    added: list[str] = []
     highest = 13 if extensions.has_thirteen else 11 if extensions.has_eleven else 9 if extensions.has_nine else 0
     if highest and seventh in ("b7", "maj7"):
         suffix = suffix.replace("7", str(highest), 1)
@@ -309,14 +311,19 @@ def _symbol_suffix(third: str, fifth: str, seventh: str, extensions: _Extensions
         if absorbed_sixth and extensions.has_nine:
             suffix += "/9"
         elif extensions.has_nine:
-            extras.append("add9")
+            added.append("9")
         if extensions.has_eleven:
-            extras.append("add11")
+            added.append("11")
         if extensions.has_thirteen:
-            extras.append("add13")
+            added.append("13")
     if extensions.has_sixth and not absorbed_sixth:
-        extras.append("add6")
-    return suffix + "".join(extras) + "".join(name for name in ALTERATION_ORDER if name in extensions.alterations)
+        added.append("6")
+    alterations = [name for name in ALTERATION_ORDER if name in extensions.alterations]
+    if not added:
+        return suffix + "".join(alterations)
+    if len(added) == 1 and not alterations and not suffix[-1:].isdigit() and not suffix.endswith(")"):
+        return f"{suffix}add{added[0]}"
+    return f"{suffix}(add{','.join(added + alterations)})"
 
 
 def _analyze_root(offsets: frozenset[int]) -> _Analysis:
@@ -477,6 +484,21 @@ def read_chord(pitches: Iterable[int], key: Key | None = None) -> ChordReading |
     return ChordReading(symbol, quality, root, bass, _inversion(roles, (bass_class - root_class) % 12),
                         tuple(label for _, (label, _) in degree_labels), spelled, None,
                         tuple(roles.get((pitch - root_class) % 12, ("", 0))[0] for pitch in sounding))
+
+
+def chord_symbol(root: int, offsets: Iterable[int], bass: int | None = None, key: Key | None = None) -> str:
+    """The symbol of a chord whose root is already known (a decoded chord, not read from notes): `offsets` are its
+    tones in semitones above the root and `bass` the pitch class in the bass (None or the root: no inversion). It
+    follows the same rules and spelling as `read_chord`, so `Am7`, `C/E` and `Am9` come out the same from both."""
+    root_class = root % 12
+    analysis = _analyze_root(frozenset(offset % 12 for offset in offsets) | {0})
+    tones = _spell_chord_tones(root_class, analysis.roles, key, analysis.allowed_doubles)
+    letter, alter = tones[root_class]
+    symbol = f"{letter}{format_accidental(alter)}{analysis.suffix}"
+    if bass is None or bass % 12 == root_class or analysis.quality == "power":
+        return symbol
+    letter, alter = tones.get(bass % 12, preferred_spelling(bass % 12, key))
+    return f"{symbol}/{letter}{format_accidental(alter)}"
 
 
 def _read_interval(sounding: list[int], key: Key | None) -> ChordReading:

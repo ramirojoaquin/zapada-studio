@@ -116,8 +116,8 @@ COMMANDS: dict[str, Command] = {
                                      "(analysis/tracks/<track>)",
                                      "zapada.audio.analyze_tracks"),
     "chords": module_command("chords <work-folder>",
-                             "Chords of the audio (own engine process: NNLS Chroma and Chordino ported to NumPy) "
-                             "in analysis/chords.json",
+                             "Chords at 2 levels, general and expanded, from the audio (NNLS Chroma ported to NumPy) "
+                             "and the notes of the accompaniment and the bass, in analysis/chords.json",
                              "zapada.chords.analyze"),
     "structure": module_command("structure <work-folder> [--replace-edited]",
                                 "Sections of the song (novelty on the self-similarity per bar) in "

@@ -114,11 +114,11 @@ def quarter_position(seconds: float, beats: list[float]) -> Fraction:
 
 
 def chord_marks(paths: WorkPaths, grid: BarGrid, loaded: LoadedWork, key: Key | None) -> list[tuple[Fraction, str]]:
-    """The chords above the harmony staves: those of the audio (analysis/chords.json) or, without them, those the
+    """The chords above the harmony staves: the general ones of analysis/chords.json or, without them, those the
     multitrack reads from the pitched parts; each starts on the nearest beat and is spelled in the work's key (C#m,
     not Dbm, under 4 sharps)."""
     if paths.chords_file.is_file():
-        spans = [(segment.start, segment.symbol) for segment in read_chords_file(paths.chords_file).chords]
+        spans = [(segment.start, segment.symbol) for segment in read_chords_file(paths.chords_file).general]
     else:
         note_sets = []
         for part in loaded.parts:

@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication
 from test_multitrack_e2e import band_work, open_band_work, window  # noqa: F401
 
 from zapada.app.dialogs import file_folders
-from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
+from zapada.chords.document import ChordsDocument, ChordSegment, ExpandedSegment, write_chords_file
 from zapada.structure.document import Section, StructureDocument, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
@@ -42,7 +42,11 @@ def write_sheet_files(root: Path, with_lyrics: bool = True) -> None:
     paths.analysis_dir.mkdir(parents=True, exist_ok=True)
     segments = [ChordSegment(index * 5.0, index * 5.0 + 5.0, symbol, pitch_class, None, suffix)
                 for index, (symbol, pitch_class, suffix) in enumerate(PROGRESSION)]
-    write_chords_file(paths.chords_file, ChordsDocument("C major", 440.0, segments))
+    # The expanded level: the C of the first block gets its added ninth on the syllable "la".
+    expanded = [ExpandedSegment(**vars(segment), general=index) for index, segment in enumerate(segments)]
+    expanded[0:1] = [ExpandedSegment(0.0, 2.5, "C", 0, None, "", 0, False),
+                     ExpandedSegment(2.5, 5.0, "Cadd9", 0, None, "add9", 0, False)]
+    write_chords_file(paths.chords_file, ChordsDocument("C major", 440.0, segments, expanded))
     write_structure_file(paths.structure_file, StructureDocument(False, [
         Section(0.0, 10.0, "verse", "A", 1), Section(10.0, 20.0, "chorus", "B", 0)]))
     if with_lyrics:
@@ -126,6 +130,21 @@ def test_the_style_and_simplified_controls_follow_and_save_the_work_options(qtbo
     assert not dialog.is_simplified
     window.work_view.score_view.notes_view.chord_controls.choose_style("both")
     assert dialog.style == "both"
+
+
+def test_the_expanded_control_shows_the_colors_in_the_sheet_and_its_exports_and_resets(qtbot, window, band_work,
+                                                                                       tmp_path, monkeypatch):
+    dialog = open_sheet(qtbot, window, band_work)
+    assert dialog.expanded_check.isVisible() and "[C]Tala[Am]mon" in dialog.chordpro_of_sheet()
+    QTest.mouseClick(dialog.expanded_check, LEFT)
+    assert dialog.is_expanded and saved_view(band_work).is_chord_expanded
+    assert "[C]Ta[Cadd9]la[Am]mon" in dialog.chordpro_of_sheet()
+    assert "Cadd9" in dialog.text_of_sheet()
+    # The Notes view follows the level chosen in the sheet.
+    assert window.work_view.score_view.notes_view.chord_controls.expanded_check.isChecked()
+    right_click(dialog.expanded_check)
+    assert not dialog.is_expanded and not saved_view(band_work).is_chord_expanded
+    assert "[C]Tala[Am]mon" in dialog.chordpro_of_sheet()
 
 
 def test_the_playing_verse_is_highlighted(qtbot, window, band_work):

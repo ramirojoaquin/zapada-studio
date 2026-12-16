@@ -136,7 +136,7 @@ def main() -> int:
         started = time.perf_counter()
         document = analyze_chords(paths.audio_file, ProgressReporter())
         audio_seconds = time.perf_counter() - started
-        audio_spans = chord_spans_on_moments(document.chords, moments)
+        audio_spans = chord_spans_on_moments(document.general, moments)
         row = {"song": song.name, "duration": duration, "audio_seconds": audio_seconds}
         for label, is_triad_only in (("exact", False), ("triad", True)):
             row[f"audio_{label}"] = accuracy(audio_spans, moments, song.chords, options.seconds_per_chord,

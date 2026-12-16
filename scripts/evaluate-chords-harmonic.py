@@ -249,12 +249,12 @@ def evaluate_song(index: int, options: argparse.Namespace, work_folder: Path) ->
              "vocals": region_mask(count, plan.vocal_bars, plan.bar_seconds)}
     for source, audio_file in (("mix", paths.audio_file), ("harmonic", harmonic_file)):
         document = analyze_chords(audio_file, ProgressReporter())
-        estimate = frames_of([segment.start for segment in document.chords],
-                             [to_harte(segment.symbol) for segment in document.chords], end)
+        estimate = frames_of([segment.start for segment in document.general],
+                             [to_harte(segment.symbol) for segment in document.general], end)
         row[source] = {region: score_frames(reference, estimate, mask) for region, mask in masks.items()}
         # The same chords as the app shows them: one chord per span of the measure grid
         moments = chord_moments([*plan.chord_starts], end)
-        spans = chord_spans_on_moments(document.chords, moments)
+        spans = chord_spans_on_moments(document.general, moments)
         on_grid = frames_of([span.start for span in spans], [to_harte(span.symbol) for span in spans], end)
         row[f"{source}-grid"] = {region: score_frames(reference, on_grid, mask) for region, mask in masks.items()}
     return row

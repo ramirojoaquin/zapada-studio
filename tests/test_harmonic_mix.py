@@ -93,7 +93,7 @@ def test_chords_read_the_harmonic_mix_when_there_are_stems_and_the_whole_mix_whe
     with_stems = analyze_chords(audio_file, ProgressReporter(), sources(stem))
     without = analyze_chords(audio_file, ProgressReporter(), sources(tmp_path / "bass.flac"))
     assert with_stems.audio == "harmonic" and without.audio == "mix"
-    assert [segment.symbol for segment in with_stems.chords] == [segment.symbol for segment in without.chords]
+    assert [segment.symbol for segment in with_stems.general] == [segment.symbol for segment in without.general]
 
 
 def separated_work(root: Path, discarded: tuple[str, ...] = (), heads: tuple[tuple[str, str], ...] = ()) -> WorkPaths:

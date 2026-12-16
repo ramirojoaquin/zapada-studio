@@ -54,11 +54,13 @@ class WorkHarmonyMixin(WorkViewHost):
         view.harmony_requested.connect(self.request_harmony_from_ruler)
         view.chord_options_requested.connect(
             lambda source, style, is_simplified: self.on_chord_options_chosen(source, style, is_simplified))
+        view.chord_level_requested.connect(self.on_chord_level_chosen)
         view.chord_sheet_requested.connect(self.show_chord_sheet)
         view.section_rename_requested.connect(self.rename_section_at)
         view.section_boundary_moved.connect(self.move_section_boundary)
         self.score_view.analyze_chords_requested.connect(self.analyze_chords)
         self.score_view.chord_options_changed.connect(self.on_chord_options_chosen)
+        self.score_view.chord_level_changed.connect(self.on_chord_level_chosen)
         self.strings.options_changed.connect(self.sync_chord_sheet_capo)
         self.strings.chords_requested.connect(self.analyze_chords)
         self.controller.transpose_changed.connect(self.set_chord_sheet_transpose)
@@ -100,8 +102,12 @@ class WorkHarmonyMixin(WorkViewHost):
     def _apply_chord_options(self) -> None:
         view = self.view_settings
         self.multitrack.set_chord_style(view.chord_style, view.is_chord_simplified)
+        self.multitrack.set_chord_level(view.is_chord_expanded)
         self.multitrack.view.show_chord_options(view.chord_source, view.chord_style, view.is_chord_simplified,
                                                 self.chords_document is not None)
+        self.multitrack.view.show_chord_level(view.is_chord_expanded, self.chords_document is not None
+                                              and bool(self.chords_document.expanded))
+        self.score_view.set_chord_level(view.is_chord_expanded)
         self.multitrack.set_audio_chords(self.chords_document if view.chord_source == "audio" else None)
         key = None if self.chords_document is None else document_key(self.chords_document)
         self.strings.set_chord_style(key or (find_key(view.staff_key) if view.staff_key else None), view.chord_style,
@@ -109,6 +115,13 @@ class WorkHarmonyMixin(WorkViewHost):
         self.strings.set_chord_symbols(chord_symbols_by_duration(self.chords_document), key)
         if self.chord_sheet_dialog is not None:
             self.chord_sheet_dialog.show_style(view.chord_style, view.is_chord_simplified)
+            self.chord_sheet_dialog.show_level(view.is_chord_expanded)
+
+    def on_chord_level_chosen(self, is_expanded: bool) -> None:
+        """The person chose the general or the expanded chords in one place: every other place follows."""
+        self.view_settings.is_chord_expanded = is_expanded
+        self._apply_chord_options()
+        self._save_view_settings()
 
     def on_chord_options_chosen(self, source: str, style: str, is_simplified: bool) -> None:
         view = self.view_settings
@@ -151,11 +164,13 @@ class WorkHarmonyMixin(WorkViewHost):
             dialog.position_provider = self.controller.current_time
             dialog.style_chosen.connect(lambda style, is_simplified: self.on_chord_options_chosen(
                 self.view_settings.chord_source, style, is_simplified))
+            dialog.level_chosen.connect(self.on_chord_level_chosen)
             dialog.capo_chosen.connect(self.strings.set_capo)
             dialog.analyze_requested.connect(self.analyze_chords)
             self.chord_sheet_dialog = dialog
         self.chord_sheet_dialog.show_capo(self.strings.capo)
         self.chord_sheet_dialog.show_style(self.view_settings.chord_style, self.view_settings.is_chord_simplified)
+        self.chord_sheet_dialog.show_level(self.view_settings.is_chord_expanded)
         self.chord_sheet_dialog.set_transpose(self.controller.transpose_semitones)
         self.refresh_chord_sheet()
         self.chord_sheet_dialog.show()
@@ -192,8 +207,9 @@ class WorkHarmonyMixin(WorkViewHost):
             self.message_posted.emit(exception_text(error))
         document = self.chords_document
         sections = [] if self.structure_document is None else self.structure_document.sections
-        return SheetSource(self.work_title(), lyric_lines, [] if document is None else document.chords, sections,
-                           self._bar_starts(), None if document is None else document_key(document))
+        return SheetSource(self.work_title(), lyric_lines, [] if document is None else document.general, sections,
+                           self._bar_starts(), None if document is None else document_key(document),
+                           [] if document is None else document.expanded)
 
     def _bar_starts(self) -> list[float]:
         """The bars of the tempo map of the work (the first one there is); empty without one: the sheet uses fixed

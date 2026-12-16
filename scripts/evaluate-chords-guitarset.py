@@ -98,7 +98,8 @@ def evaluate_take(name: str, audio_path: Path, annotation_path: Path, work_folde
     started = time.perf_counter()
     document = analyze_chords(paths.audio_file, ProgressReporter())
     row["audio_seconds"] = time.perf_counter() - started
-    row["audio"] = score_estimate(reference, spans_to_harte(chord_spans_on_moments(document.chords, moments), duration),
+    row["audio"] = score_estimate(reference,
+                                  spans_to_harte(chord_spans_on_moments(document.general, moments), duration),
                                   duration)
     started = time.perf_counter()
     notes = transcribe_notes(paths)

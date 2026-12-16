@@ -2,6 +2,7 @@
 order, each state shows and the pipeline is queued only when the fetch ends."""
 import io
 import json
+import os
 from dataclasses import replace
 
 import pytest
@@ -19,6 +20,7 @@ from zapada.app.tasks.task_coordinator import TaskCoordinator
 from zapada.app.tasks.task_progress import TaskProgressDialog
 from zapada.app.tasks.task_session import TaskSession
 from zapada.audio.analyze_tracks import analyze_tracks
+from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.errors import ErrorInfo
 from zapada.progress import ProgressReporter
 from zapada.separation.stems import StemEntry, read_manifest, write_manifest
@@ -500,6 +502,30 @@ def test_the_chords_and_the_sections_follow_their_late_inputs(transcribing, job_
     assert session.jobs[3] is not chords and session.jobs[3].stage == "chords"
     assert [job.stage for job in session.jobs] == ["separate-vocals", "transcribe-tracks", "separate-others",
                                                    "chords", "lyrics", "structure"]
+
+
+def test_chords_read_from_the_audio_alone_are_redone_once_the_notes_of_the_parts_exist(transcribing, job_queue):
+    paths, session = transcribing
+    _vocals, transcription, _others, chords, _lyrics, _structure = session.jobs
+    finish_job(job_queue, transcription, JobStatus.FAILED)
+    write_chords_file(paths.chords_file, ChordsDocument("C major", 440.0, [ChordSegment(0.0, 1.0, "C", 0, None, "")],
+                                                        is_audio_only=True))
+    finish_job(job_queue, chords)
+    session.refresh_follow_ups(chords)
+    assert session.jobs[3] is chords
+    session.retry(transcription)
+    retried = session.jobs[1]
+    assert retried is not transcription and retried.stage == "transcribe-tracks"
+    notes_file = paths.notes_file("track-guitar")
+    notes_file.parent.mkdir(parents=True, exist_ok=True)
+    notes_file.write_text("{}", encoding="utf-8")
+    # Older than chords.json: only the "audio only" mark of the chords says they lack these notes.
+    produced = paths.chords_file.stat().st_mtime
+    os.utime(notes_file, (produced - 60, produced - 60))
+    finish_job(job_queue, retried)
+    session.refresh_follow_ups(retried)
+    redo = session.jobs[3]
+    assert redo is not chords and redo.stage == "chords" and redo.status == JobStatus.QUEUED
 
 
 def test_an_import_on_the_processor_leaves_other_on_demand_as_the_setting_says(window, monkeypatch):

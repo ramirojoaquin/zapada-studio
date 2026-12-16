@@ -410,6 +410,7 @@ class MultitrackView(QWidget):
     annotation_add_requested = Signal(float)
     harmony_requested = Signal(str)  # CHORDS_ROW_KEY or SECTIONS_ROW_KEY: read or search (again)
     chord_options_requested = Signal(str, str, bool)  # source, style and whether it simplifies
+    chord_level_requested = Signal(bool)  # expanded (True) or general chords
     chord_sheet_requested = Signal()
     read_as_requested = Signal(str, QPoint)
     curation_requested = Signal(str, str)
@@ -609,6 +610,11 @@ class MultitrackView(QWidget):
         self.chord_simplify_action = menu.addAction("")
         self.chord_simplify_action.setCheckable(True)
         bind_text(self.chord_simplify_action, lambda: translate("Multitrack", "Simplify"))
+        self.chord_expanded_action = menu.addAction("")
+        self.chord_expanded_action.setCheckable(True)
+        bind_text(self.chord_expanded_action, lambda: translate("Multitrack", "Expanded"))
+        self.chord_expanded_action.triggered.connect(
+            lambda: self.chord_level_requested.emit(self.chord_expanded_action.isChecked()))
         self.read_chords_action = menu.addAction("")
         bind_text(self.read_chords_action, lambda: translate("Multitrack", "Read again"))
         self.read_chords_action.triggered.connect(lambda: self.harmony_requested.emit(CHORDS_ROW_KEY))
@@ -619,8 +625,8 @@ class MultitrackView(QWidget):
                        self.chord_simplify_action):
             action.triggered.connect(self._emit_chord_options)
         button.setMenu(menu)
-        enable_reset_on_right_click(button, lambda: self._choose_chord_options(*DEFAULT_CHORD_OPTIONS),
-                                    lambda: translate("Multitrack", "audio, names, not simplified"))
+        enable_reset_on_right_click(button, self._reset_chord_options,
+                                    lambda: translate("Multitrack", "audio, names, not simplified, general chords"))
 
     @staticmethod
     def _add_chord_choice(menu: QMenu, group: QActionGroup, label) -> QAction:
@@ -643,6 +649,17 @@ class MultitrackView(QWidget):
         self.chord_source_actions["audio"].setEnabled(has_audio_chords)
         self.chord_style_actions[style].setChecked(True)
         self.chord_simplify_action.setChecked(is_simplified)
+
+    def show_chord_level(self, is_expanded: bool, has_expanded: bool) -> None:
+        """Checks the saved level without notifying; it is only offered when the audio chords have an expanded
+        level."""
+        self.chord_expanded_action.setChecked(is_expanded)
+        self.chord_expanded_action.setEnabled(has_expanded)
+
+    def _reset_chord_options(self) -> None:
+        self._choose_chord_options(*DEFAULT_CHORD_OPTIONS)
+        self.chord_expanded_action.setChecked(False)
+        self.chord_level_requested.emit(False)
 
     def _choose_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
         self.show_chord_options(source, style, is_simplified, self.chord_source_actions["audio"].isEnabled())

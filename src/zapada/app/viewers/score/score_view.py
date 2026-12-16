@@ -105,6 +105,7 @@ class ScoreView(QWidget):
     layout_chosen = Signal(str)  # only when the person presses Notes, Pages or Strip (not when restoring the view)
     analyze_chords_requested = Signal()
     chord_options_changed = Signal(str, str, bool)
+    chord_level_changed = Signal(bool)
     key_changed = Signal(object)  # the key the person chose on the fixed staff: Key or None
     sync_edited = Signal()  # the person changed the anchors: a new step for the shared undo
     sync_message = Signal(str)  # sync notices (mode, nothing to build, could not save)
@@ -178,6 +179,7 @@ class ScoreView(QWidget):
         self.notes_view.key_changed.connect(self.key_changed)
         self.notes_view.analyze_chords_requested.connect(self.analyze_chords_requested)
         self.notes_view.chord_options_changed.connect(self.chord_options_changed)
+        self.notes_view.chord_level_changed.connect(self.chord_level_changed)
         self._build_sync_chip()
         bar = ScoreBar(self.layout_control, self.sync_chip, self.sync_label)
         self.bar_layout = bar.bar_layout
@@ -419,6 +421,9 @@ class ScoreView(QWidget):
 
     def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
         self.notes_view.set_chord_options(source, style, is_simplified)
+
+    def set_chord_level(self, is_expanded: bool) -> None:
+        self.notes_view.set_chord_level(is_expanded)
 
     def set_staff_key(self, key) -> None:
         self.notes_view.set_key(key)

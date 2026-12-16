@@ -293,8 +293,8 @@ CREDITS: tuple[Credit, ...] = (
     # Motores
     _engine("Transkun", "https://github.com/Yujia-Yan/Transkun", "MIT", "transkun",
             note=QT_TRANSLATE_NOOP("Credits", "Piano and guitar transcription, code and the included 2.0 weights")),
-    _engine("NNLS Chroma y Chordino (Matthias Mauch)", "https://github.com/c4dm/nnls-chroma", "GPL-2.0-or-later",
-            "nnls-chroma", "chordino",
+    _engine("NNLS Chroma (Matthias Mauch)", "https://github.com/c4dm/nnls-chroma", "GPL-2.0-or-later",
+            "nnls-chroma",
             note=QT_TRANSLATE_NOOP("Credits", "Chords of the audio, algorithm ported to NumPy")),
     _engine("YourMT3 (Sungkyun Chang y colaboradores)", "https://github.com/mimbres/YourMT3", "Apache-2.0", "yourmt3",
             note=QT_TRANSLATE_NOOP("Credits", "Notes of violin and viola, code included in the engine")),

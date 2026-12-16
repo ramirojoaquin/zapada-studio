@@ -317,7 +317,7 @@ def _parse_read_as(raw: object) -> dict[str, str]:
     return dict(raw)
 
 
-def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, bool, int]:
+def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, bool, int, bool]:
     chords = document.get("chords", {})
     if not isinstance(chords, dict):
         raise ViewStateError("view-field-invalid", field="chords", value=repr(chords))
@@ -333,7 +333,10 @@ def _parse_chords(document: dict, defaults: ViewSettings) -> tuple[str, str, boo
     capo = chords.get("capo", 0)
     if not isinstance(capo, int) or isinstance(capo, bool) or not 0 <= capo <= MAX_CAPO_FRET:
         raise ViewStateError("view-field-invalid", field="chords.capo", value=repr(capo))
-    return source, style, is_simplified, capo
+    is_expanded = chords.get("expanded", defaults.is_chord_expanded)
+    if not isinstance(is_expanded, bool):
+        raise ViewStateError("view-field-invalid", field="chords.expanded", value=repr(is_expanded))
+    return source, style, is_simplified, capo, is_expanded
 
 
 @dataclass
@@ -351,6 +354,7 @@ class ViewSettings:
     chord_source: str = DEFAULT_CHORD_SOURCE  # where the Notes view's chords come from: "audio" or "notes"
     chord_style: str = DEFAULT_CHORD_STYLE  # how they are written: "names", "degrees" or "both"
     is_chord_simplified: bool = False  # only the triad of each chord
+    is_chord_expanded: bool = False  # the expanded level of the audio chords instead of the general one
     chord_capo: int = 0  # one capo per work: the chord sheet's, the guitar's and the ukulele's; 0, no capo
     stage_slots: tuple[StageSlot, ...] = DEFAULT_STAGE_SLOTS
     split_sizes: tuple[int, int] = DEFAULT_SPLIT_SIZES
@@ -445,7 +449,7 @@ def parse_view_document(document: dict) -> ViewSettings:
     else:
         stage_slots, split_sizes, tablature_instrument = defaults.stage_slots, defaults.split_sizes, ""
         viewer_options = {}
-    chord_source, chord_style, is_chord_simplified, chord_capo = _parse_chords(document, defaults)
+    chord_source, chord_style, is_chord_simplified, chord_capo, is_chord_expanded = _parse_chords(document, defaults)
     multitrack = _object_field(_object_field(document, "stage", "stage"), "multitrack", "stage.multitrack")
     read_as = _parse_read_as(_object_field(document, "stage", "stage").get("read_as", {}))
     part_shares = _parse_part_shares(_object_field(document, "stage", "stage").get("part_shares", {}))
@@ -463,7 +467,8 @@ def parse_view_document(document: dict) -> ViewSettings:
                         is_fingering_visible=is_fingering_visible,
                         is_statistics_visible=is_statistics_visible, panels=panels, score_layout=score_layout,
                         staff_key=staff_key, chord_source=chord_source, chord_style=chord_style,
-                        is_chord_simplified=is_chord_simplified, chord_capo=chord_capo, stage_slots=stage_slots,
+                        is_chord_simplified=is_chord_simplified, chord_capo=chord_capo,
+                        is_chord_expanded=is_chord_expanded, stage_slots=stage_slots,
                         split_sizes=split_sizes, part_shares=part_shares,
                         tablature_instrument=tablature_instrument, viewer_options=viewer_options,
                         read_as=read_as, is_mixer_open=is_mixer_open,
@@ -486,7 +491,8 @@ def build_view_document(settings: ViewSettings) -> dict:
         "score_layout": settings.score_layout,
         "staff_key": settings.staff_key,
         "chords": {"source": settings.chord_source, "style": settings.chord_style,
-                   "simplified": settings.is_chord_simplified, "capo": settings.chord_capo},
+                   "simplified": settings.is_chord_simplified, "capo": settings.chord_capo,
+                   "expanded": settings.is_chord_expanded},
         "stage": {"slots": [{"viewer": slot.viewer, "part": slot.part} for slot in settings.stage_slots],
                   "split_sizes": list(settings.split_sizes),
                   "part_shares": {key: round(share, 4) for key, share in settings.part_shares.items()},

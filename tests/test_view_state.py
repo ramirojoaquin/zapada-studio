@@ -346,6 +346,19 @@ def test_chord_options_round_trip_and_default_to_audio_names_full(tmp_path):
     assert (saved.chord_source, saved.chord_style, saved.is_chord_simplified) == ("notes", "both", True)
 
 
+def test_the_chord_level_defaults_to_general_round_trips_and_an_invalid_one_fails(tmp_path):
+    path = tmp_path / "view.json"
+    settings = read_view_file(path)
+    assert not settings.is_chord_expanded
+    settings.is_chord_expanded = True
+    write_view_file(path, settings)
+    assert read_view_file(path).is_chord_expanded
+    path.write_text(json.dumps({"version": 1, "chords": {"expanded": "yes"}}), encoding="utf-8")
+    with pytest.raises(ViewStateError) as raised:
+        read_view_file(path)
+    assert raised.value.info.code == "view-field-invalid"
+
+
 def test_the_work_capo_round_trips_and_an_invalid_one_fails(tmp_path):
     path = tmp_path / "view.json"
     settings = read_view_file(path)

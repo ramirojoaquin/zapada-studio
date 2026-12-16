@@ -13,6 +13,7 @@ from mix_work import make_mix_work, write_tone
 from zapada import formats
 from zapada.audio.analyze_tracks import analyze_tracks, prune_track_spectrograms
 from zapada.audio.track_spectrogram import track_spectrogram_dir
+from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.progress import ProgressReporter
 from zapada.separation.stems import StemEntry, read_manifest, write_manifest
 from zapada.works import pipeline
@@ -206,14 +207,17 @@ def test_a_windows_file_uri_keeps_its_drive_or_share(monkeypatch, uri, expected)
     assert path == PureWindowsPath(expected) and path.is_absolute()
 
 
-def test_chords_wait_only_for_the_curation_and_follow_its_curated_tracks(tmp_path):
-    """The chords start once the curation says which tracks stayed, not after the whole separation; when
-    separate-others later saves the heads of "other" (curation.json) they are outdated and run again."""
+def test_chords_wait_for_the_curation_and_the_notes_of_the_parts_and_follow_what_they_read(tmp_path):
+    """The chords need the curation that says which tracks stayed and wait for the notes of the parts without needing
+    them; when separate-others later saves the heads of "other" (curation.json), the notes of the parts change or the
+    beats arrive, they are outdated and run again."""
     assert pipeline.prerequisite_stages("chords") == {"fetch", "separate-stems", "curate-stems"}
-    assert pipeline.FOLLOW_UP_TRIGGERS["chords"] == ("separate-others",)
+    assert "transcribe-tracks" in pipeline.STAGES_BY_ID["chords"].runs_after
+    assert "chords" not in pipeline.dependent_stages("transcribe-tracks")
+    assert pipeline.FOLLOW_UP_TRIGGERS["chords"] == ("separate-others", "transcribe-tracks", "beats")
     paths = imported_work(tmp_path)
     plan = pipeline.plan_remaining(pipeline.derive_stage_states(paths), set())
-    assert plan.steps.index("chords") > plan.steps.index("curate-stems")
+    assert plan.steps.index("chords") > plan.steps.index("transcribe-tracks") > plan.steps.index("curate-stems")
     assert "separate-others" not in pipeline.missing_requirements("chords", pipeline.derive_stage_states(paths), set())
     write_file(paths.chords_file, "{}", 3000)
     write_file(paths.stem_file("piano"), "x", 4000)
@@ -226,6 +230,28 @@ def test_chords_wait_only_for_the_curation_and_follow_its_curated_tracks(tmp_pat
     assert not pipeline.needs_follow_up(paths, "chords")
     write_file(paths.curation_file, "{}", 6000)
     assert pipeline.derive_stage_states(paths)["chords"].newer_input == paths.curation_file
+    write_file(paths.curation_file, "{}", 1000)
+    write_file(paths.beats_file, "{}", 7000)
+    assert pipeline.derive_stage_states(paths)["chords"].newer_input == paths.beats_file
+
+
+def test_chords_read_from_the_audio_alone_are_outdated_once_a_part_has_notes(tmp_path):
+    paths = make_mix_work(tmp_path / "band", seconds=1.0)
+    document = ChordsDocument("C major", 440.0, [ChordSegment(0.0, 1.0, "C", 0, None, "")], is_audio_only=True)
+    write_chords_file(paths.chords_file, document)
+    assert pipeline.derive_stage_state(paths, "chords").status == StageStatus.DONE
+    notes_file = paths.notes_file("track-guitar")
+    notes_file.parent.mkdir(parents=True, exist_ok=True)
+    notes_file.write_text("{}", encoding="utf-8")
+    produced = paths.chords_file.stat().st_mtime
+    os.utime(notes_file, (produced - 60, produced - 60))
+    state = pipeline.derive_stage_state(paths, "chords")
+    assert state.status == StageStatus.OUTDATED and state.newer_input == notes_file
+    assert state.outdated_reason == pipeline.OUTDATED_CHORDS_AUDIO_ONLY
+    assert pipeline.needs_follow_up(paths, "chords")
+    write_chords_file(paths.chords_file, replace(document, is_audio_only=False))
+    os.utime(notes_file, (produced - 60, produced - 60))
+    assert pipeline.derive_stage_state(paths, "chords").status == StageStatus.DONE
 
 
 def test_the_spectrograms_of_the_tracks_are_a_step_after_the_separation(tmp_path):

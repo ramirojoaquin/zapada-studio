@@ -232,6 +232,7 @@ class MultitrackSection(QObject):
         self._work_chords: WorkChords | None = None
         self._chord_style = "names"
         self._is_chord_simplified = False
+        self._is_chord_expanded = False
         self._measure_times = np.zeros(0)
         self._measure_numbers = np.zeros(0, dtype=np.int32)
         self.peaks_tasks = KeyedTasks("read the waveform of the tracks", self)
@@ -484,11 +485,19 @@ class MultitrackSection(QObject):
         self._chord_style, self._is_chord_simplified = style, is_simplified
         self._show_global_chords()
 
+    def set_chord_level(self, is_expanded: bool) -> None:
+        """General chords (on the grid of half bars) or expanded ones (each at the time it sounds)."""
+        self._is_chord_expanded = is_expanded
+        self._show_global_chords()
+
     def _show_global_chords(self) -> None:
         """The global row: the audio chords if chosen, otherwise those of the notes, in the chosen style."""
-        if self._audio_chords is not None:
+        if self._audio_chords is not None and self._is_chord_expanded and self._audio_chords.expanded:
+            spans = [ChordSpan(segment.start, segment.end, segment.symbol) for segment in self._audio_chords.expanded]
+            key = document_key(self._audio_chords)
+        elif self._audio_chords is not None:
             moments = chord_moments(self._measure_times, self.controller.clock.duration)
-            spans, key = chord_spans_on_moments(self._audio_chords.chords, moments), document_key(self._audio_chords)
+            spans, key = chord_spans_on_moments(self._audio_chords.general, moments), document_key(self._audio_chords)
         elif self._work_chords is not None:
             spans, key = self._work_chords.chords, self._work_chords.key
         else:

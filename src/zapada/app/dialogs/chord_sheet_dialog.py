@@ -53,7 +53,8 @@ PAPER_PALETTE = SheetPalette(QColor("#ffffff"), QColor("#111111"), QColor("#a35c
 
 @dataclass(frozen=True)
 class SheetSource:
-    """What the sheet needs from the work: title, lyrics, chords, sections, bar grid and key of the audio."""
+    """What the sheet needs from the work: title, lyrics, chords (the general level, and the expanded one), sections,
+    bar grid and key of the audio."""
 
     title: str = ""
     lyric_lines: Sequence[LyricLine] = ()
@@ -61,6 +62,11 @@ class SheetSource:
     sections: Sequence[Section] = ()
     bar_starts: Sequence[float] = ()
     key: Key | None = None
+    expanded: Sequence[ChordSegment] = ()
+
+    def chords_of(self, is_expanded: bool) -> Sequence[ChordSegment]:
+        """The chords of the level shown: the general ones, or the expanded ones when asked for and there are any."""
+        return self.expanded if is_expanded and self.expanded else self.chords
 
 
 class SheetCanvas(QWidget):
@@ -98,10 +104,12 @@ class SheetCanvas(QWidget):
 
 class ChordSheetDialog(QDialog):
     """Non-modal window with the work's sheet open. It emits `style_chosen(style, is_simplified)` when the user
-    changes how chords are written, so the rest of the app shows them the same way, and `capo_chosen(fret)` when
-    the work's capo changes. `analyze_requested` asks to read the chords from the audio from the empty state."""
+    changes how chords are written and `level_chosen(is_expanded)` when they switch between the general and the
+    expanded chords, so the rest of the app shows them the same way, and `capo_chosen(fret)` when the work's capo
+    changes. `analyze_requested` asks to read the chords from the audio from the empty state."""
 
     style_chosen = Signal(str, bool)
+    level_chosen = Signal(bool)
     capo_chosen = Signal(int)
     analyze_requested = Signal()
 
@@ -116,6 +124,7 @@ class ChordSheetDialog(QDialog):
         self.capo = 0
         self.style = DEFAULT_CHORD_STYLE
         self.is_simplified = False
+        self.is_expanded = False
         self.position_provider: Callable[[], float] | None = None
         self.playing_line: tuple[int, int] | None = None
         self.last_error = ""
@@ -170,6 +179,15 @@ class ChordSheetDialog(QDialog):
         self.simplified_check.clicked.connect(self._on_simplified_clicked)
         enable_reset_on_right_click(self.simplified_check, lambda: self.set_simplified(False),
                                     lambda: translate("ChordControls", "off"))
+        self.expanded_check = ChipButton(lambda: translate("ChordControls", "Expanded"),
+                                         tooltip=lambda: translate(
+                                             "ChordControls",
+                                             "Show the extensions, alterations and passing chords as they sound"),
+                                         is_checkable=True)
+        self.expanded_check.setObjectName("SheetExpanded")
+        self.expanded_check.clicked.connect(self._on_expanded_clicked)
+        enable_reset_on_right_click(self.expanded_check, lambda: self.set_expanded(False),
+                                    lambda: translate("ChordControls", "off"))
         self.pdf_button = self._button("SheetExportPdf", self.choose_pdf_file,
                                        lambda: translate("ChordSheet", "Export PDF"),
                                        lambda: translate("ChordSheet", "Write the sheet as a PDF"), "ph.file-pdf")
@@ -193,7 +211,7 @@ class ChordSheetDialog(QDialog):
         self.scroll.setWidget(self.canvas)
         options = QHBoxLayout()
         options.setSpacing(theme.SPACE_3)
-        for widget in (self.capo_stepper, self.style_control, self.simplified_check):
+        for widget in (self.capo_stepper, self.style_control, self.simplified_check, self.expanded_check):
             options.addWidget(widget)
         options.addStretch(1)
         options.addWidget(self.transpose_label)
@@ -230,7 +248,12 @@ class ChordSheetDialog(QDialog):
     def set_source(self, source: SheetSource) -> None:
         """The sheet of another work, or the same one with new chords, sections or lyrics."""
         self.source = source
-        self.sheet = build_sheet(source.lyric_lines, source.chords, source.sections, source.bar_starts)
+        self._build_sheet()
+
+    def _build_sheet(self) -> None:
+        source = self.source
+        self.sheet = build_sheet(source.lyric_lines, source.chords_of(self.is_expanded), source.sections,
+                                 source.bar_starts)
         self.playing_line = None
         self.canvas.playing_line = None
         self._refresh_header()
@@ -263,6 +286,21 @@ class ChordSheetDialog(QDialog):
         self.simplified_check.setChecked(is_simplified)
         self.canvas.refresh()
 
+    def show_level(self, is_expanded: bool) -> None:
+        """Takes the level the rest of the app shows (general or expanded) without reporting back."""
+        self.expanded_check.setChecked(is_expanded)
+        if is_expanded != self.is_expanded:
+            self.is_expanded = is_expanded
+            self._build_sheet()
+
+    def set_expanded(self, is_expanded: bool) -> None:
+        self.expanded_check.setChecked(is_expanded)
+        self._on_expanded_clicked()
+
+    def _on_expanded_clicked(self) -> None:
+        self.show_level(self.expanded_check.isChecked())
+        self.level_chosen.emit(self.is_expanded)
+
     def choose_style(self, style: str) -> None:
         self.style_control.set_current(style)
         self._on_style_selected(style)
@@ -286,6 +324,7 @@ class ChordSheetDialog(QDialog):
         transposed = translate("ChordSheet", "Transposed {semitones} semitones", None, abs(self.semitones))
         self.transpose_label.setText(transposed.format(semitones=f"{self.semitones:+d}") if self.semitones else "")
         has_content = bool(self.sheet)
+        self.expanded_check.setVisible(bool(self.source.expanded))
         self.empty_label.setVisible(not has_content)
         self.analyze_button.setVisible(not has_content)
         for button in (self.pdf_button, self.text_button, self.chordpro_button, self.print_button):

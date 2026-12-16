@@ -360,6 +360,27 @@ def test_cancelling_a_step_of_a_group_does_not_run_what_needed_it(queue_without_
     assert stems.error == NO_ERROR
 
 
+def test_the_chords_wait_for_the_notes_of_the_parts_and_run_from_the_audio_if_they_fail(queue_without_processes,
+                                                                                        tmp_path):
+    queue = queue_without_processes
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage)
+                for stage in ("transcribe-tracks", "chords", "structure")]
+    transcription, chords, structure = queue.enqueue_group("Import", tmp_path, requests).jobs
+    assert statuses(transcription, chords, structure) == [JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.QUEUED]
+    end_job(queue, transcription, 1)
+    assert statuses(transcription, chords, structure) == [JobStatus.FAILED, JobStatus.RUNNING, JobStatus.QUEUED]
+    assert chords.error == NO_ERROR
+
+
+def test_cancelling_the_notes_of_the_parts_leaves_the_chords_queued(queue_that_starts_nothing, tmp_path):
+    queue = queue_that_starts_nothing
+    requests = [JobRequest(stage, [stage, str(tmp_path)], stage)
+                for stage in ("transcribe-tracks", "chords", "structure")]
+    transcription, chords, structure = queue.enqueue_group("Import", tmp_path, requests).jobs
+    queue.cancel(transcription)
+    assert statuses(transcription, chords, structure) == [JobStatus.CANCELLED, JobStatus.QUEUED, JobStatus.QUEUED]
+
+
 def test_cancelling_a_queued_step_of_a_group_does_not_run_what_needed_it(queue_that_starts_nothing, tmp_path):
     queue = queue_that_starts_nothing
     requests = [JobRequest(stage, [stage, str(tmp_path)], stage) for stage in

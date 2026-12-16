@@ -190,7 +190,7 @@ report, only when you choose to send one. There is no telemetry and no analytics
 
 ## Built on open models and software
 
-Zapada Studio relies on other people's work: BS-Roformer-SW and DrumSep for separation, Chordino for chords, SwiftF0,
+Zapada Studio relies on other people's work: BS-Roformer-SW and DrumSep for separation, NNLS Chroma for chords, SwiftF0,
 YourMT3, Basic Pitch and Transkun for notes, WhisperX for lyrics, Audiveris for scores, Signalsmith Stretch for pitch and tempo,
 mpv, Qt, yt-dlp and many more. The **About Zapada Studio** dialog (the ⓘ button at the top right) lists every component,
 engine, model and dataset with its license and its link, and marks as "unconfirmed" what could not be verified. The

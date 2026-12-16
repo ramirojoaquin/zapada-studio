@@ -68,7 +68,7 @@ def chord_of_each_bar(chords_file: Path, bar_times: np.ndarray) -> list[str]:
     symbols = [""] * bar_count
     if not chords_file.is_file():
         return symbols
-    for span in chord_spans_on_moments(read_chords_file(chords_file).chords, bar_times.tolist()):
+    for span in chord_spans_on_moments(read_chords_file(chords_file).general, bar_times.tolist()):
         for bar in range(bar_count):
             if bar_times[bar] >= span.start - 1e-6 and bar_times[bar + 1] <= span.end + 1e-6:
                 symbols[bar] = span.symbol

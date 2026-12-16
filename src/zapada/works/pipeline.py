@@ -79,6 +79,9 @@ OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
 # Why a done step is outdated without any input file changing: an output of it has a format this version no longer
 # reads (docs/formats.md, "Format versions"). The step writes it again from its inputs.
 OUTDATED_FORMAT = "format-changed"
+# Why done chords are outdated: they were read from the audio alone (the notes of the parts failed or were cancelled)
+# and now the notes of a part exist, so they are read again from both.
+OUTDATED_CHORDS_AUDIO_ONLY = "chords-audio-only"
 # Why a done step is outdated without any input file changing: its output was made by an older version of the step (or
 # by one that left no record, `zapada.works.step_versions`), or a split skipped its model for a reason this version
 # no longer has (the drums of 0.3.6 and before were not split as percussion: `is_split_from_older_version`).
@@ -157,14 +160,18 @@ STAGES: tuple[Stage, ...] = (
     # The score draft is made on demand: when the user opens the staff viewer or exports the score (ScoreActions).
     Stage(SCORE_STAGE, requires=(TRACKS_TRANSCRIPTION_STAGE,), is_in_remaining=False, is_on_demand=True, weight=3),
     Stage(IMPORT_SCORE_STAGE, requires=(FETCH_STAGE,), is_in_remaining=False, weight=3),
-    # Harmony and form from the audio (docs/formats.md, "analysis/chords.json" and "analysis/structure.json"): they are
-    # cheap and do not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them).
-    # The chords are read from the harmonic mix of the separated tracks, so they wait for the curation that says
-    # which tracks stayed (the zapada-studio chords command alone still reads the whole mix if the separation is
-    # missing). separate-others saves the voice and percussion heads of "other", which the harmonic mix takes out:
-    # queued with it, the chords wait for it (`runs_after`), and when it runs later the chords run again
-    # (FOLLOW_UP_TRIGGERS). The sections read the chords and the lyrics, and wait for the lyrics the same way.
-    Stage(CHORDS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=1, runs_after=(SEPARATE_OTHERS_STAGE,)),
+    # Harmony and form (docs/formats.md, "analysis/chords.json" and "analysis/structure.json"): they are cheap and do
+    # not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them). The chords
+    # fuse the harmonic mix of the separated tracks with the notes of the accompaniment and the bass, so they need the
+    # curation that says which tracks stayed (the zapada-studio chords command alone still reads the whole mix if the
+    # separation is missing). separate-others saves the voice and percussion heads of "other", which the harmonic mix
+    # takes out, and transcribe-tracks the notes of the parts: queued with them, the chords wait for them
+    # (`runs_after`) without needing them. If the transcription fails or is cancelled the chords are read from the
+    # audio alone, chords.json says so (`audio_only`) and they are outdated as soon as the notes exist. When those steps
+    # or the beats run later, the chords run again (FOLLOW_UP_TRIGGERS). The sections read the chords and the lyrics,
+    # and wait for the lyrics the same way.
+    Stage(CHORDS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=1,
+          runs_after=(SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE)),
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True, runs_after=(LYRICS_STAGE,)),
     # The lyrics sung by the synthetic voice over the lead vocals notes (docs/formats.md, "Sung lyrics"): on demand,
     # from the lead vocals' source control or chosen at import (work.json `is_singing_wanted`). On the processor.
@@ -179,11 +186,12 @@ TRACK_SPECTROGRAM_TRIGGERS = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE)
 # Steps whose inputs arrive in pieces, with the steps that bring a new piece: when a trigger of an action ends well,
 # the step of that action runs again once it is not active, if something of it is still missing or outdated
 # (`needs_follow_up`, TaskSession.refresh_follow_ups). The spectrograms follow the tracks, the notes follow the parts
-# of each separation, the chords follow the heads of "other" and the sections follow the lyrics and the chords.
+# of each separation, the chords follow the heads of "other", the notes of the parts and the beats, and the sections
+# follow the lyrics and the chords.
 FOLLOW_UP_TRIGGERS: dict[str, tuple[str, ...]] = {
     TRACKS_ANALYSIS_STAGE: TRACK_SPECTROGRAM_TRIGGERS,
     TRACKS_TRANSCRIPTION_STAGE: PART_SEPARATION_STAGES,
-    CHORDS_STAGE: (SEPARATE_OTHERS_STAGE,),
+    CHORDS_STAGE: (SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE, BEATS_STAGE),
     STRUCTURE_STAGE: (LYRICS_STAGE, CHORDS_STAGE),
 }
 # On-demand steps are requested from the open work, stay out of "run what is missing" and get a row at the end of the
@@ -267,7 +275,8 @@ def import_steps(kind: MediaKind) -> list[str]:
 # What the "Separate instruments" action runs on a work without separated tracks, in the order of an import. Every
 # separation takes the GPU before the lyrics and the notes of its work (TRANSCRIPTION_STAGES); the spectrograms of the
 # tracks run on the CPU beside it with the tracks already there and again as each separation ends
-# (FOLLOW_UP_TRIGGERS); the chords wait for "other" and the sections for the lyrics and the chords (`runs_after`).
+# (FOLLOW_UP_TRIGGERS); the chords wait for "other" and the notes, and the sections for the lyrics and the chords
+# (`runs_after`).
 SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, LYRICS_STAGE,
                     SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE,
                     CHORDS_STAGE, STRUCTURE_STAGE)
@@ -451,9 +460,12 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
         return ([paths.notes_file(PIANO_STEM_SOURCE), paths.midi_file(PIANO_STEM_SOURCE)],
                 [paths.stem_file(stems.PIANO_STEM)])
     if stage == CHORDS_STAGE:
-        return [paths.chords_file], [paths.audio_file, paths.curation_file,
+        # Imported here, like the parts of transcribe-tracks: the parts load the curation's modules.
+        from zapada.chords.harmony_parts import notes_input_files
+        return [paths.chords_file], [paths.audio_file, paths.curation_file, paths.beats_file,
                                      *(paths.stem_file(name) for name in stems.STEMS_FROM_MIX
-                                       if name not in (stems.VOCALS_STEM, stems.DRUMS_STEM))]
+                                       if name not in (stems.VOCALS_STEM, stems.DRUMS_STEM)),
+                                     *notes_input_files(paths)]
     if stage == STRUCTURE_STAGE:
         return [paths.structure_file], [paths.chords_file, paths.lyrics_file]
     if stage == SING_LYRICS_STAGE:
@@ -700,9 +712,22 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     outdated_reason = ""
     if newer is None and stage == LYRICS_STAGE and is_lyrics_language_changed(paths, snapshot.document):
         newer, outdated_reason = paths.work_file, OUTDATED_LYRICS_LANGUAGE
+    if newer is None and stage == CHORDS_STAGE:
+        newer = notes_after_audio_only_chords(paths)
+        outdated_reason = OUTDATED_CHORDS_AUDIO_ONLY if newer is not None else ""
     return StageState(stage, StageStatus.OUTDATED if newer else StageStatus.DONE,
                       produced_at=datetime.fromtimestamp(produced), outputs=existing, newer_input=newer,
                       note_source=source, outdated_reason=outdated_reason)
+
+
+def notes_after_audio_only_chords(paths: WorkPaths) -> Path | None:
+    """A notes file of a part the chords read, if the chords were read from the audio alone and it exists now."""
+    # Imported here, like the parts of transcribe-tracks: the parts load the curation's modules.
+    from zapada.chords.document import is_read_from_audio_only
+    from zapada.chords.harmony_parts import notes_input_files
+    if not is_read_from_audio_only(paths.chords_file):
+        return None
+    return next((path for path in notes_input_files(paths) if path.is_file()), None)
 
 
 def follow_up_stages(stage: str) -> tuple[str, ...]:

@@ -33,7 +33,14 @@ from zapada.app.viewers.sounding_notes import (
     find_sounding_notes,
     sort_pedal_spans,
 )
-from zapada.chords.document import ChordsDocument, document_key, find_chord_at
+from zapada.chords.document import (
+    LEVEL_EXPANDED,
+    LEVEL_GENERAL,
+    ChordsDocument,
+    ChordSegment,
+    document_key,
+    find_chord_at,
+)
 from zapada.score.harmony import Key, chord_label
 from zapada.works.multitrack import estimate_notes_key
 from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
@@ -75,6 +82,7 @@ class NotesView(QWidget):
     key_changed = Signal(object)  # Key | None, only when the person chooses it (picker or "Use")
     analyze_chords_requested = Signal()
     chord_options_changed = Signal(str, str, bool)  # source, style and simplified, only when the person chooses them
+    chord_level_changed = Signal(bool)  # expanded (True) or general chords, only when the person chooses it
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -88,6 +96,8 @@ class NotesView(QWidget):
         self._suggested: Key | None = None
         self._transpose = 0
         self._chords: ChordsDocument | None = None
+        self._shown_chords: list[ChordSegment] = []
+        self._is_chord_expanded = False
         self._chord_source = DEFAULT_CHORD_SOURCE
         self._chord_style = DEFAULT_CHORD_STYLE
         self._is_chord_simplified = False
@@ -111,6 +121,7 @@ class NotesView(QWidget):
         controls_layout.setSpacing(CONTROLS_SPACING)
         self.chord_controls = ChordControls()
         self.chord_controls.changed.connect(self._on_chord_options_chosen)
+        self.chord_controls.level_changed.connect(self._on_chord_level_chosen)
         self.chord_controls.analyze_requested.connect(self.analyze_chords_requested)
         self.chord_controls.set_has_chords(False)
         controls_layout.addWidget(self.chord_controls)
@@ -212,7 +223,22 @@ class NotesView(QWidget):
         """The chords read from the audio (analysis/chords.json); None if the work has none."""
         self._chords = document
         self.chord_controls.set_has_chords(document is not None)
+        self._show_level()
+
+    def set_chord_level(self, is_expanded: bool) -> None:
+        """The saved level of the work (general or expanded chords); it does not notify."""
+        self._is_chord_expanded = is_expanded
+        self.chord_controls.show_level(is_expanded)
+        self._show_level()
+
+    def _show_level(self) -> None:
+        level = LEVEL_EXPANDED if self._is_chord_expanded else LEVEL_GENERAL
+        self._shown_chords = [] if self._chords is None else self._chords.segments(level)
         self._refresh_notes()
+
+    def _on_chord_level_chosen(self, is_expanded: bool) -> None:
+        self.set_chord_level(is_expanded)
+        self.chord_level_changed.emit(is_expanded)
 
     def set_chord_options(self, source: str, style: str, is_simplified: bool) -> None:
         """The saved options of the work; they do not notify (only the person's choice notifies)."""
@@ -236,7 +262,7 @@ class NotesView(QWidget):
 
     def _refresh_notes(self) -> None:
         if self.is_audio_chords_shown:
-            segment = find_chord_at(self._chords.chords, self._seconds)
+            segment = find_chord_at(self._shown_chords, self._seconds)
             self.poster.show_label("" if segment is None else chord_label(
                 segment.symbol, self._chord_key(), self._chord_style, self._is_chord_simplified))
             self.facts.show_reading(None, 0, 0)

@@ -157,7 +157,7 @@ class WorkPaths:
 
     @property
     def chords_file(self) -> Path:
-        """Chords read from the audio with Chordino (docs/formats.md)."""
+        """Chords at 2 levels, from the audio and the notes of the parts (docs/formats.md)."""
         return self.analysis_dir / "chords.json"
 
     @property

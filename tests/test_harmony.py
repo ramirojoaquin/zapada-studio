@@ -1,7 +1,16 @@
 """Tests of the harmony: spelling, keys and chord reading."""
 import pytest
 
-from zapada.score.harmony import ALL_KEYS, Key, estimate_key, find_key, read_chord, spell_pitch
+from zapada.score.harmony import (
+    ALL_KEYS,
+    Key,
+    chord_symbol,
+    estimate_key,
+    find_key,
+    parse_chord_symbol,
+    read_chord,
+    spell_pitch,
+)
 
 C4, E4, G4 = 60, 64, 67
 
@@ -259,3 +268,32 @@ def test_roles_of_single_notes_and_intervals():
     interval = read_chord([60, 61])
     assert interval.quality == "interval" and interval.roles == ("", "")
     assert len(read_chord([60, 64, 67]).roles) == 3
+
+
+@pytest.mark.parametrize(("root", "offsets", "bass", "expected"), [
+    (9, (0, 3, 7, 10), None, "Am7"),
+    (9, (0, 3, 7, 10, 2), None, "Am9"),
+    (9, (0, 3, 7, 2), None, "Amadd9"),
+    (0, (0, 4, 7), 4, "C/E"),
+    (7, (0, 4, 7, 10, 1), None, "G7b9"),
+    (0, (0, 5, 7), None, "Csus4"),
+    (5, (0, 4, 7, 11), 9, "Fmaj7/A"),
+])
+def test_chord_symbol_writes_a_chord_from_its_root_its_intervals_and_its_bass(root, offsets, bass, expected):
+    assert chord_symbol(root, offsets, bass, find_key("C major")) == expected
+
+
+@pytest.mark.parametrize(("root", "offsets", "bass", "expected"), [
+    (9, (0, 3, 7, 2, 5), None, "Am(add9,11)"),
+    (11, (0, 4, 7, 9, 5), None, "B6(add11)"),
+    (7, (0, 4, 7, 2, 5), None, "G(add9,11)"),
+    (2, (0, 3, 7, 5, 8), None, "Dm(add11,b13)"),
+    (0, (0, 5, 7, 2), None, "Csus4(add9)"),
+    (9, (0, 3, 7, 2, 5), 7, "Am(add9,11)/G"),
+    (5, (0, 4, 7, 9, 2), None, "F6/9"),
+])
+def test_two_added_tones_or_one_after_a_number_go_in_parentheses(root, offsets, bass, expected):
+    assert chord_symbol(root, offsets, bass, find_key("C major")) == expected
+    parts = parse_chord_symbol(expected)
+    assert parts is not None and parts.root == root
+    assert parts.bass == bass and expected.endswith(parts.suffix + (f"/{expected.rsplit('/', 1)[1]}" if bass else ""))

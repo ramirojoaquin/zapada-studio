@@ -43,8 +43,6 @@ SILENCE_FACTOR = 2.0 / 16384.0
 # Notes whose spectrum enters the tuning estimate (the 54 lowest, as in the original).
 TUNING_TONE_COUNT = 54
 BATCH_FRAMES = 64
-# With a 1.5 s window the frame "sees" a new chord before it starts: its timestamp is delayed.
-TIME_OFFSET_SAMPLES = BLOCK_SIZE // 3
 
 # Bass window (first 37 notes, from the original) and treble window (raised cosine over the 84 notes).
 BASS_WINDOW = np.zeros(NOTE_COUNT)
@@ -145,7 +143,7 @@ def tuning_phases() -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass(frozen=True)
 class NnlsChroma:
-    """Per-frame chromagram: 12 bass and 12 treble pitch classes (A = 0), and the time of each frame."""
+    """Per-frame chromagram: 12 bass and 12 treble pitch classes (A = 0), and the time of the centre of each frame."""
 
     times: np.ndarray
     bass: np.ndarray
@@ -257,5 +255,6 @@ def compute_nnls_chroma(samples: np.ndarray, sample_rate: int, is_local_tuning: 
     tuning, tuning_hz = estimate_tuning(spectrogram, is_local_tuning)
     whitened = tune_and_whiten(spectrogram, tuning, whitening)
     bass, treble = solve_note_activations(whitened)
-    times = (np.arange(len(spectrogram)) * STEP_SIZE + TIME_OFFSET_SAMPLES) / SAMPLE_RATE
+    # The audio is padded with half a window, so each frame is centred on its time.
+    times = np.arange(len(spectrogram)) * STEP_SIZE / SAMPLE_RATE
     return NnlsChroma(times, bass, treble, tuning_hz)

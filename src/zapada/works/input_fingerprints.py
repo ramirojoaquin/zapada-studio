@@ -100,12 +100,16 @@ def _others_inputs(paths: WorkPaths) -> object:
 
 
 def _chords_inputs(paths: WorkPaths) -> object:
-    """The files of the harmonic mix with their gain, which the curation picks, and the whole mix."""
+    """The files of the harmonic mix with their gain, which the curation picks, the whole mix, the beats and the notes
+    of the parts with a role in the harmony."""
     from zapada.chords.harmonic_mix import select_harmonic_sources
+    from zapada.chords.harmony_parts import notes_input_files
 
     return {"audio": hash_file_content(paths.audio_file),
             "sources": [[source.file.name, source.gain, hash_file_content(source.file)]
-                        for source in select_harmonic_sources(paths)]}
+                        for source in select_harmonic_sources(paths)],
+            "beats": hash_file_content(paths.beats_file),
+            "notes": [[file.name, hash_file_content(file)] for file in notes_input_files(paths)]}
 
 
 def _tracks_inputs(paths: WorkPaths) -> object:

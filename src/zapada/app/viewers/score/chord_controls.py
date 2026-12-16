@@ -1,6 +1,7 @@
 """The chord controls in the bar of the Notes view: where they come from (audio or notes), how they are written
-(names, degrees or both) and whether they are simplified to the triad. Each one goes back to its value with a right
-click."""
+(names, degrees or both), whether they are simplified to the triad and whether the chords read from the audio show
+their expanded level (extensions and passing chords as they sound) instead of the general one. Each one goes back to
+its value with a right click."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -15,9 +16,11 @@ CONTROLS_SPACING = 8
 
 
 class ChordControls(QWidget):
-    """Emits `changed(source, style, is_simplified)` when the person touches any of the 3."""
+    """Emits `changed(source, style, is_simplified)` when the person touches any of the first 3 and
+    `level_changed(is_expanded)` when they switch between the general and the expanded chords."""
 
     changed = Signal(str, str, bool)
+    level_changed = Signal(bool)
     analyze_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -40,6 +43,12 @@ class ChordControls(QWidget):
                                            lambda: translate("ChordControls", "Reduce each chord to its triad"),
                                            is_checkable=True)
         self.simplified_check.setObjectName("ChordSimplified")
+        self.expanded_check = ChipButton(lambda: translate("ChordControls", "Expanded"), "",
+                                         lambda: translate(
+                                             "ChordControls",
+                                             "Show the extensions, alterations and passing chords as they sound"),
+                                         is_checkable=True)
+        self.expanded_check.setObjectName("ChordExpanded")
         self.analyze_button = QPushButton()
         self.analyze_button.setObjectName("AnalyzeChords")
         self.analyze_button.setProperty("variant", "ghost")
@@ -53,22 +62,27 @@ class ChordControls(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(CONTROLS_SPACING)
-        for widget in (self.analyze_button, self.source_control, self.style_control, self.simplified_check):
+        for widget in (self.analyze_button, self.source_control, self.style_control, self.simplified_check,
+                       self.expanded_check):
             layout.addWidget(widget)
         self.source_control.selected.connect(self._emit_changed)
         self.style_control.selected.connect(self._emit_changed)
         self.simplified_check.clicked.connect(self._emit_changed)
+        self.expanded_check.clicked.connect(lambda: self.level_changed.emit(self.expanded_check.isChecked()))
         enable_reset_on_right_click(self.source_control, lambda: self.reset_option("source"),
                                     lambda: translate("ChordControls", "Audio"))
         enable_reset_on_right_click(self.style_control, lambda: self.reset_option("style"),
                                     lambda: translate("ChordControls", "Names"))
         enable_reset_on_right_click(self.simplified_check, lambda: self.reset_option("simplified"),
                                     lambda: translate("ChordControls", "off"))
+        enable_reset_on_right_click(self.expanded_check, lambda: self.choose_expanded(False),
+                                    lambda: translate("ChordControls", "off"))
 
     def set_has_chords(self, has_chords: bool) -> None:
         """Without chords from the audio it offers to read them; with them, to choose where they come from."""
         self.analyze_button.setVisible(not has_chords)
         self.source_control.setVisible(has_chords)
+        self.expanded_check.setVisible(has_chords)
 
     def options(self) -> tuple[str, str, bool]:
         return self.source_control.current(), self.style_control.current(), self.simplified_check.isChecked()
@@ -78,6 +92,14 @@ class ChordControls(QWidget):
         self.source_control.set_current(source)
         self.style_control.set_current(style)
         self.simplified_check.setChecked(is_simplified)
+
+    def show_level(self, is_expanded: bool) -> None:
+        """Marks the saved level without notifying."""
+        self.expanded_check.setChecked(is_expanded)
+
+    def choose_expanded(self, is_expanded: bool) -> None:
+        self.expanded_check.setChecked(is_expanded)
+        self.level_changed.emit(is_expanded)
 
     def choose_source(self, source: str) -> None:
         self.source_control.set_current(source)

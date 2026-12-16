@@ -67,7 +67,9 @@ STEP_IMPROVEMENTS = {
     "transcribe-tracks": QT_TRANSLATE_NOOP("StepImprovements",
                                            "Transcribes each track with the engine that suits it."),
     "score": QT_TRANSLATE_NOOP("StepImprovements", "Builds the score draft from the notes."),
-    "chords": QT_TRANSLATE_NOOP("StepImprovements", "Reads the chords of the song from the audio."),
+    "chords": QT_TRANSLATE_NOOP("StepImprovements",
+                                "Reads the general chords and their expanded colors from the audio and the notes of "
+                                "the accompaniment and the bass."),
     "structure": QT_TRANSLATE_NOOP("StepImprovements", "Finds the sections of the song."),
     "sing-lyrics": QT_TRANSLATE_NOOP("StepImprovements",
                                      "Sings the lyrics over the lead vocals notes with the CHiAKi voice."),
