@@ -2932,29 +2932,29 @@
         <translation>足りないモデルをダウンロード</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} ほか%n件</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
         <source>The AI engine is ready.</source>
         <translation>AIエンジンの準備ができました。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>ダウンロードできませんでした。次回 Zapada Studio を起動したときにもう一度試します: {names}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>AIエンジンをインストールできませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>この試行のログは {path} に保存されました</translation>
     </message>
@@ -5415,7 +5415,7 @@
         <translation>残り{time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>楽器の音色</translation>
@@ -8109,34 +8109,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="674"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Keyboard</source>
         <translation>鍵盤</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="675"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Note roll</source>
         <translation>ノートロール</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="685"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>ピアノの鍵盤を表示または非表示にします。どの鍵が鳴っているか見るのに使います。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="686"/>
+        <location filename="../work/stage_bars.py" line="694"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>音符をオプションバーごと表示または非表示にします。音符が近づくのを追うのに使います。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="690"/>
+        <location filename="../work/stage_bars.py" line="698"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>残っているのは鍵盤だけなので、表示されたままになります。隠すには音符を表示してください。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="700"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>残っているのは音符だけなので、表示されたままになります。隠すには鍵盤を表示してください。</translation>
     </message>
@@ -9549,57 +9549,57 @@
         <translation>{format}を書き出し...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="100"/>
+        <location filename="../work/score_actions.py" line="108"/>
         <source>Export score...</source>
         <translation>楽譜を書き出し...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="105"/>
+        <location filename="../work/score_actions.py" line="113"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>楽譜を{path}に書き出しています。ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="111"/>
+        <location filename="../work/score_actions.py" line="119"/>
         <source>Show the score</source>
         <translation>楽譜を表示</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="141"/>
+        <location filename="../work/score_actions.py" line="149"/>
         <source>This work cannot make a score.</source>
         <translation>この作品では楽譜を作成できません。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="186"/>
+        <location filename="../work/score_actions.py" line="194"/>
         <source>The score has no PDF yet.</source>
         <translation>楽譜にはまだPDFがありません。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="189"/>
+        <location filename="../work/score_actions.py" line="197"/>
         <source>The system could not open {path}</source>
         <translation>システムで{path}を開けませんでした</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="199"/>
+        <location filename="../work/score_actions.py" line="207"/>
         <source>The score has no {format} file yet.</source>
         <translation>楽譜にはまだ{format}ファイルがありません。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="208"/>
+        <location filename="../work/score_actions.py" line="216"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>書き出せる採譜済みの音符がまだありません。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="224"/>
         <source>Export score</source>
         <translation>楽譜を書き出し</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>楽譜を書き出せませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="227"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>楽譜を{path}に書き出しました。</translation>
     </message>
@@ -9633,94 +9633,169 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="62"/>
-        <location filename="../dialogs/score_export_dialog.py" line="65"/>
+        <location filename="../dialogs/score_export_dialog.py" line="226"/>
+        <location filename="../dialogs/score_export_dialog.py" line="229"/>
         <source>Export score</source>
         <translation>楽譜を書き出し</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="67"/>
-        <source>All parts</source>
-        <translation>すべてのパート</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="68"/>
-        <source>The full score, with every part</source>
-        <translation>すべてのパートを含む楽譜全体</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="69"/>
-        <source>Chosen parts</source>
-        <translation>選んだパート</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="70"/>
-        <source>A score of its own for each part you check, for example a sheet for the bass player</source>
-        <translation>チェックした各パートの個別の楽譜。たとえば、ベーシスト用の1枚</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="91"/>
+        <location filename="../dialogs/score_export_dialog.py" line="134"/>
         <source>Choose...</source>
         <translation>選択...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="111"/>
-        <location filename="../dialogs/score_export_dialog.py" line="123"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Export</source>
         <translation>書き出し</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="112"/>
+        <location filename="../dialogs/score_export_dialog.py" line="185"/>
         <source>Format</source>
         <translation>形式</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="113"/>
+        <location filename="../dialogs/score_export_dialog.py" line="186"/>
         <source>Folder</source>
         <translation>フォルダー</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="114"/>
+        <location filename="../dialogs/score_export_dialog.py" line="187"/>
         <source>Name</source>
         <translation>名前</translation>
     </message>
     <message>
         <location filename="../dialogs/score_export_dialog.py" line="152"/>
-        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;.</source>
-        <translation>各パートは「{name}{separator}パート」という名前の個別ファイルに保存されます。</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="157"/>
         <source>Save the score in</source>
         <translation>楽譜の保存先</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="180"/>
+        <location filename="../dialogs/score_export_dialog.py" line="323"/>
         <source>Check at least one part</source>
         <translation>パートを1つ以上チェックしてください</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <location filename="../dialogs/score_export_dialog.py" line="173"/>
         <source>Choose PDF, MusicXML or both</source>
         <translation>PDF、MusicXML、または両方を選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="106"/>
+        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <source>Full score</source>
+        <translation>総譜</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <source>Transcribed with Zapada Studio</source>
+        <translation>Zapada Studio で採譜</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <source>Parts</source>
+        <translation>パート譜</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="176"/>
         <source>Choose the folder where to save the score</source>
         <translation>楽譜を保存するフォルダーを選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="178"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>ホームフォルダー自体ではなく、その中のフォルダー(たとえばドキュメント)を選んでください</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="190"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
         <source>Write a name for the files</source>
         <translation>ファイルの名前を入力してください</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="203"/>
+        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <source>One file per part</source>
+        <translation>パートごとに1ファイル</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <source>A folder</source>
+        <translation>フォルダー</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <source>The part files go in a folder of their own</source>
+        <translation>パートのファイルを専用のフォルダーに入れます</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <source>A zip file</source>
+        <translation>zip ファイル</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <source>The part files go in one zip file, easy to send</source>
+        <translation>パートのファイルを1つの zip ファイルにまとめます。送るのに便利です</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <source>Parts to include</source>
+        <translation>含めるパート</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <source>Part files in</source>
+        <translation>パートファイルの保存先</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <source>Write</source>
+        <translation>作成</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
+        <translation>各パートは「{name}{separator}パート」という名前の個別ファイルとして、zip ファイル「{parts}.zip」の中に保存されます。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
+        <translation>各パートは「{name}{separator}パート」という名前の個別ファイルとして、フォルダー「{parts}」の中に保存されます。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <source>Choose the full score, one file per part or both</source>
+        <translation>総譜、パートごとのファイル、またはその両方を選んでください</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <source>Export the score of this part</source>
+        <translation>このパートの楽譜を書き出し</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <source>Export the score of {part}</source>
+        <translation>{part} の楽譜を書き出し</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <source>Add tablature</source>
+        <translation>タブ譜を追加</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
+        <translation>音符は選んだ楽器の音域にオクターブ単位で移され、移調楽器では楽器自身の調で書かれます。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <source>Write it for</source>
+        <translation>書く楽器</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <source>{instrument} (as transcribed)</source>
+        <translation>{instrument}（採譜どおり）</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="457"/>
         <source>Export score: {work}</source>
         <translation>楽譜を書き出し: {work}</translation>
     </message>
@@ -11538,7 +11613,7 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="193"/>
+        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>ビューアーを表示</translation>
     </message>
@@ -12805,12 +12880,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="722"/>
+        <location filename="../work/stage_bars.py" line="730"/>
         <source>Instrument</source>
         <translation>楽器</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="723"/>
+        <location filename="../work/stage_bars.py" line="731"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>このパートを読む楽器です。運指が合うよう、演奏する楽器を選びます。</translation>
     </message>
@@ -14125,109 +14200,124 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="475"/>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>All parts</source>
         <translation>すべてのパート</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>Back to all the parts (Escape)</source>
         <translation>すべてのパートに戻る(Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="490"/>
+        <location filename="../work/stage_bars.py" line="491"/>
         <source>in</source>
         <translation>の</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="497"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>このパートを任意の楽器として表示(フルート、バイオリンなど)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="511"/>
         <source>More options of this viewer</source>
         <translation>このビューアーのその他のオプション</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="514"/>
+        <location filename="../work/stage_bars.py" line="559"/>
         <source>Back to my part</source>
         <translation>自分のパートに戻る</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="544"/>
+        <location filename="../work/stage_bars.py" line="518"/>
+        <source>Export the score of this part</source>
+        <translation>このパートの楽譜を書き出し</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>すべてのパートの一覧に戻ります。そこからパートを開いた後に使います。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Part</source>
         <translation>パート</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>このビューアーが表示するパートです。たとえばリードボーカルやピアノ。クリックして作品の別のパートを見ます。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Viewer</source>
         <translation>ビューアー</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>パートの描き方です。ピアノ、ギターのネック、ドラム、譜表などから選びます。クリックして別の表示方法を選びます。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="556"/>
         <source>View as</source>
         <translation>表示形式</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>このパートを別の楽器として読みます。たとえばメロディをフルートやバイオリンとして読み、その楽器が弾ける音符に合わせます。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>別のパートを見た後、自分が演奏するパートに戻ります。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <source>Export score</source>
+        <translation>楽譜を書き出し</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="562"/>
+        <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
+        <translation>このパートの楽譜を PDF または MusicXML で保存します。その楽器用にも別の楽器用にもできます（ピアノのパートをギター用に、ボーカルをフルート用に）。</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Split</source>
         <translation>分割</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>2つのビューアーを上下に同時に表示します。同じパートを2通りで追う、または2つのパートを一緒に見るのに使います。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="567"/>
         <source>More</source>
         <translation>その他</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="568"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>バーに収まらないコントロールが入っています。すべて見るにはウィンドウを広げます。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="570"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="573"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>パートを閉じてすべてのパートに戻ります(Esc)。</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="574"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>このビューアーを閉じます。ビューアーメニューからもう一度開けます。</translation>
     </message>
@@ -14677,63 +14767,63 @@ Click to try again.</source>
         <translation>音符を読み込めませんでした。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="110"/>
+        <location filename="../work/work_actions.py" line="112"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>古いバージョンで作成されたステップが%n件あります</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="112"/>
+        <location filename="../work/work_actions.py" line="114"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>古いバージョンで作成された、または不足しているステップが%n件あります</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="114"/>
+        <location filename="../work/work_actions.py" line="116"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>古い、または不足しているステップが%n件あります</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="115"/>
+        <location filename="../work/work_actions.py" line="117"/>
         <source>Reprocess</source>
         <translation>再処理</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Tempo</source>
         <translation>テンポ</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="245"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>この作品には実行中のジョブがあるためテンポを変更できません。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="242"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>毎分の拍数(4分音符):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="253"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Convert to project</source>
         <translation>プロジェクトに変換</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="255"/>
+        <location filename="../work/work_actions.py" line="264"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>この作品には実行中のジョブがあるためプロジェクトに変換できません。完了を待ってください。</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="259"/>
+        <location filename="../work/work_actions.py" line="268"/>
         <source>Project name:</source>
         <translation>プロジェクト名:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="276"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14742,7 +14832,7 @@ Details: {detail}</source>
 詳細: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="271"/>
+        <location filename="../work/work_actions.py" line="280"/>
         <source>Work converted to a project: {path}</source>
         <translation>作品をプロジェクトに変換しました: {path}</translation>
     </message>
@@ -14827,52 +14917,57 @@ Details: {detail}</source>
         <translation>キーボードの位置合わせを全幅にリセットしました。</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="145"/>
+        <location filename="../work/work_export.py" line="154"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>動画を{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="177"/>
+        <location filename="../work/work_export.py" line="186"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>音声を{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="74"/>
+        <location filename="../work/work_export.py" line="83"/>
         <source>The sounds of the tracks are still being rendered.</source>
         <translation>トラックの音をまだ作成中です。</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="81"/>
+        <location filename="../work/work_export.py" line="90"/>
         <source>Rendering the sounds of the tracks you hear, to use them in the mix...</source>
         <translation>ミックスで使うため、聞こえているトラックの音を作成しています...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="95"/>
+        <location filename="../work/work_export.py" line="104"/>
         <source>Rendering the sounds of the tracks you hear: {done} of {total}...</source>
         <translation>聞こえているトラックの音を作成中: {done} / {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="187"/>
+        <location filename="../work/work_export.py" line="196"/>
         <source>Export MIDI</source>
         <translation>MIDIを書き出し</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="188"/>
+        <location filename="../work/work_export.py" line="197"/>
         <source>MIDI files (*.mid)</source>
         <translation>MIDIファイル (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="212"/>
+        <location filename="../work/work_export.py" line="228"/>
+        <source>Choose a part in this viewer to export its score.</source>
+        <translation>楽譜を書き出すパートをこのビューアーで選んでください。</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="250"/>
         <source>Export work package</source>
         <translation>作品パッケージを書き出し</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="213"/>
+        <location filename="../work/work_export.py" line="251"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada作品パッケージ (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="234"/>
+        <location filename="../work/work_export.py" line="272"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>{path}に書き出し中: ジョブパネルで進行状況を確認できます</translation>
     </message>

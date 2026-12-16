@@ -2932,29 +2932,29 @@
         <translation>Unduh model yang kurang</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} dan %n lainnya</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
         <source>The AI engine is ready.</source>
         <translation>Mesin AI sudah siap.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Tidak dapat diunduh dan akan dicoba lagi saat Zapada Studio dimulai berikutnya: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Mesin AI tidak dapat dipasang: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Log percobaan ini disimpan di {path}</translation>
     </message>
@@ -5415,7 +5415,7 @@
         <translation>{time} lagi</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>Suara instrumen</translation>
@@ -8109,34 +8109,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="674"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Keyboard</source>
         <translation>Keyboard</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="675"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Note roll</source>
         <translation>Roll not</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="685"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Menampilkan atau menyembunyikan keyboard piano. Gunakan untuk melihat tuts mana yang berbunyi.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="686"/>
+        <location filename="../work/stage_bars.py" line="694"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>Menampilkan atau menyembunyikan not beserta bilah opsinya. Gunakan untuk mengikuti not saat datang.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="690"/>
+        <location filename="../work/stage_bars.py" line="698"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Keyboard adalah satu-satunya bagian yang tersisa, jadi tetap aktif. Tampilkan not agar dapat menyembunyikannya.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="700"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Not adalah satu-satunya bagian yang tersisa, jadi tetap aktif. Tampilkan keyboard agar dapat menyembunyikannya.</translation>
     </message>
@@ -9549,57 +9549,57 @@
         <translation>Ekspor {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="100"/>
+        <location filename="../work/score_actions.py" line="108"/>
         <source>Export score...</source>
         <translation>Ekspor partitur...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="105"/>
+        <location filename="../work/score_actions.py" line="113"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>Mengekspor partitur ke {path}: ikuti di panel Pekerjaan</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="111"/>
+        <location filename="../work/score_actions.py" line="119"/>
         <source>Show the score</source>
         <translation>Tampilkan partitur</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="141"/>
+        <location filename="../work/score_actions.py" line="149"/>
         <source>This work cannot make a score.</source>
         <translation>Karya ini tidak dapat membuat partitur.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="186"/>
+        <location filename="../work/score_actions.py" line="194"/>
         <source>The score has no PDF yet.</source>
         <translation>Partitur belum memiliki PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="189"/>
+        <location filename="../work/score_actions.py" line="197"/>
         <source>The system could not open {path}</source>
         <translation>Sistem tidak dapat membuka {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="199"/>
+        <location filename="../work/score_actions.py" line="207"/>
         <source>The score has no {format} file yet.</source>
         <translation>Partitur belum memiliki berkas {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="208"/>
+        <location filename="../work/score_actions.py" line="216"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Belum ada not hasil transkripsi untuk diekspor.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="224"/>
         <source>Export score</source>
         <translation>Ekspor partitur</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>Tidak dapat mengekspor partitur: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="227"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>Partitur diekspor ke {path}.</translation>
     </message>
@@ -9633,94 +9633,169 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="62"/>
-        <location filename="../dialogs/score_export_dialog.py" line="65"/>
+        <location filename="../dialogs/score_export_dialog.py" line="226"/>
+        <location filename="../dialogs/score_export_dialog.py" line="229"/>
         <source>Export score</source>
         <translation>Ekspor partitur</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="67"/>
-        <source>All parts</source>
-        <translation>Semua bagian</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="68"/>
-        <source>The full score, with every part</source>
-        <translation>Partitur lengkap dengan semua bagian</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="69"/>
-        <source>Chosen parts</source>
-        <translation>Bagian terpilih</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="70"/>
-        <source>A score of its own for each part you check, for example a sheet for the bass player</source>
-        <translation>Satu partitur terpisah untuk tiap bagian yang Anda centang, misalnya selembar untuk pemain bas</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="91"/>
+        <location filename="../dialogs/score_export_dialog.py" line="134"/>
         <source>Choose...</source>
         <translation>Pilih...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="111"/>
-        <location filename="../dialogs/score_export_dialog.py" line="123"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Export</source>
         <translation>Ekspor</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="112"/>
+        <location filename="../dialogs/score_export_dialog.py" line="185"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="113"/>
+        <location filename="../dialogs/score_export_dialog.py" line="186"/>
         <source>Folder</source>
         <translation>Folder</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="114"/>
+        <location filename="../dialogs/score_export_dialog.py" line="187"/>
         <source>Name</source>
         <translation>Nama</translation>
     </message>
     <message>
         <location filename="../dialogs/score_export_dialog.py" line="152"/>
-        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;.</source>
-        <translation>Tiap bagian disimpan sebagai file terpisah, dengan nama &quot;{name}{separator}bagian&quot;.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="157"/>
         <source>Save the score in</source>
         <translation>Simpan partitur di</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="180"/>
+        <location filename="../dialogs/score_export_dialog.py" line="323"/>
         <source>Check at least one part</source>
         <translation>Centang setidaknya satu bagian</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <location filename="../dialogs/score_export_dialog.py" line="173"/>
         <source>Choose PDF, MusicXML or both</source>
         <translation>Pilih PDF, MusicXML, atau keduanya</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="106"/>
+        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <source>Full score</source>
+        <translation>Partitur lengkap</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <source>Transcribed with Zapada Studio</source>
+        <translation>Ditranskripsi dengan Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <source>Parts</source>
+        <translation>Partisi</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="176"/>
         <source>Choose the folder where to save the score</source>
         <translation>Pilih folder untuk menyimpan partitur</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="178"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>Pilih folder di dalam folder rumah Anda (misalnya dokumen), bukan folder rumah itu sendiri</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="190"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
         <source>Write a name for the files</source>
         <translation>Masukkan nama untuk file</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="203"/>
+        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <source>One file per part</source>
+        <translation>Satu file per partisi</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <source>A folder</source>
+        <translation>Sebuah folder</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <source>The part files go in a folder of their own</source>
+        <translation>File partisi disimpan di folder tersendiri</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <source>A zip file</source>
+        <translation>Sebuah file zip</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <source>The part files go in one zip file, easy to send</source>
+        <translation>File partisi disimpan dalam satu file zip, mudah dikirim</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <source>Parts to include</source>
+        <translation>Partisi yang disertakan</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <source>Part files in</source>
+        <translation>File partisi di</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <source>Write</source>
+        <translation>Buat</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
+        <translation>Setiap partisi disimpan dalam filenya sendiri, bernama &quot;{name}{separator}partisi&quot;, di dalam file zip &quot;{parts}.zip&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
+        <translation>Setiap partisi disimpan dalam filenya sendiri, bernama &quot;{name}{separator}partisi&quot;, di dalam folder &quot;{parts}&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <source>Choose the full score, one file per part or both</source>
+        <translation>Pilih partitur lengkap, satu file per partisi, atau keduanya</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <source>Export the score of this part</source>
+        <translation>Ekspor partitur partisi ini</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <source>Export the score of {part}</source>
+        <translation>Ekspor partitur {part}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <source>Add tablature</source>
+        <translation>Tambahkan tablatur</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
+        <translation>Not dipindahkan per oktaf ke rentang instrumen yang Anda pilih, dan instrumen transposisi membacanya dalam kuncinya sendiri.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <source>Write it for</source>
+        <translation>Tulis untuk</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <source>{instrument} (as transcribed)</source>
+        <translation>{instrument} (sesuai transkripsi)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="457"/>
         <source>Export score: {work}</source>
         <translation>Ekspor partitur: {work}</translation>
     </message>
@@ -11538,7 +11613,7 @@ Karya yang sudah ada tidak dipindahkan.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="193"/>
+        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>Tampilkan penampil</translation>
     </message>
@@ -12805,12 +12880,12 @@ Karya yang sudah ada tidak dipindahkan.</translation>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="722"/>
+        <location filename="../work/stage_bars.py" line="730"/>
         <source>Instrument</source>
         <translation>Instrumen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="723"/>
+        <location filename="../work/stage_bars.py" line="731"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Instrumen tempat bagian ini dibaca. Pilih yang Anda mainkan agar fingering-nya sesuai.</translation>
     </message>
@@ -14125,109 +14200,124 @@ Klik untuk mencoba lagi.</translation>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="475"/>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>All parts</source>
         <translation>Semua bagian</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Kembali ke semua bagian (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="490"/>
+        <location filename="../work/stage_bars.py" line="491"/>
         <source>in</source>
         <translation>di</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="497"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Lihat bagian ini sebagai alat musik apa pun (seruling, biola, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="511"/>
         <source>More options of this viewer</source>
         <translation>Opsi lain penampil ini</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="514"/>
+        <location filename="../work/stage_bars.py" line="559"/>
         <source>Back to my part</source>
         <translation>Kembali ke bagian saya</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="544"/>
+        <location filename="../work/stage_bars.py" line="518"/>
+        <source>Export the score of this part</source>
+        <translation>Ekspor partitur partisi ini</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Kembali ke daftar semua bagian. Gunakan setelah membuka sebuah bagian dari sana.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Part</source>
         <translation>Bagian</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Bagian yang ditampilkan penampil ini, misalnya Vokal utama atau Piano. Klik untuk melihat bagian lain dari karya.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Viewer</source>
         <translation>Penampil</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>Cara bagian digambar: sebagai piano, leher gitar, drum, paranada, dan seterusnya. Klik untuk memilih cara melihat lain.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="556"/>
         <source>View as</source>
         <translation>Lihat sebagai</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>Membaca bagian ini sebagai instrumen lain, misalnya melodi sebagai flut atau biola, agar not sesuai dengan yang dapat dimainkan instrumen itu.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Kembali ke bagian yang Anda mainkan, setelah melihat yang lain.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <source>Export score</source>
+        <translation>Ekspor partitur</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="562"/>
+        <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
+        <translation>Menyimpan partitur partisi ini sebagai PDF atau MusicXML, untuk instrumennya sendiri atau yang lain: partisi piano untuk gitar, vokal untuk flute.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Split</source>
         <translation>Pisah</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Menampilkan 2 penampil sekaligus, satu di atas yang lain. Gunakan untuk mengikuti bagian yang sama dengan 2 cara, atau melihat 2 bagian bersama.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="567"/>
         <source>More</source>
         <translation>Lainnya</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="568"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Berisi kontrol yang tidak muat di bilah. Perlebar jendela untuk melihat semuanya.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="570"/>
         <source>Close</source>
         <translation>Tutup</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="573"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Menutup bagian dan kembali ke semuanya (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="574"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Menutup penampil ini. Anda dapat membukanya lagi dari menu Penampil.</translation>
     </message>
@@ -14677,63 +14767,63 @@ Klik untuk mencoba lagi.</translation>
         <translation>Tidak dapat memuat not.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="110"/>
+        <location filename="../work/work_actions.py" line="112"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n langkah dibuat dengan versi yang lebih lama</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="112"/>
+        <location filename="../work/work_actions.py" line="114"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n langkah dibuat dengan versi yang lebih lama atau belum ada</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="114"/>
+        <location filename="../work/work_actions.py" line="116"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n langkah usang atau belum ada</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="115"/>
+        <location filename="../work/work_actions.py" line="117"/>
         <source>Reprocess</source>
         <translation>Proses ulang</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="245"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Tempo tidak dapat diubah selama karya ini memiliki pekerjaan yang sedang berjalan: tunggu sampai selesai.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="242"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ketukan per menit (not seperempat):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="253"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Convert to project</source>
         <translation>Ubah menjadi proyek</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="255"/>
+        <location filename="../work/work_actions.py" line="264"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Karya tidak dapat diubah menjadi proyek selama memiliki pekerjaan yang sedang berjalan: tunggu sampai selesai.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="259"/>
+        <location filename="../work/work_actions.py" line="268"/>
         <source>Project name:</source>
         <translation>Nama proyek:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="276"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14742,7 +14832,7 @@ Details: {detail}</source>
 Rincian: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="271"/>
+        <location filename="../work/work_actions.py" line="280"/>
         <source>Work converted to a project: {path}</source>
         <translation>Karya diubah menjadi proyek: {path}</translation>
     </message>
@@ -14827,52 +14917,57 @@ Rincian: {detail}</translation>
         <translation>Penyelarasan keyboard diatur ulang ke lebar penuh.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="145"/>
+        <location filename="../work/work_export.py" line="154"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>Mengekspor video ke {path}: ikuti di panel Pekerjaan</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="177"/>
+        <location filename="../work/work_export.py" line="186"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>Mengekspor audio ke {path}: ikuti di panel Pekerjaan</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="74"/>
+        <location filename="../work/work_export.py" line="83"/>
         <source>The sounds of the tracks are still being rendered.</source>
         <translation>Suara trek masih dibuat.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="81"/>
+        <location filename="../work/work_export.py" line="90"/>
         <source>Rendering the sounds of the tracks you hear, to use them in the mix...</source>
         <translation>Membuat suara trek yang Anda dengar agar bisa dipakai di mix...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="95"/>
+        <location filename="../work/work_export.py" line="104"/>
         <source>Rendering the sounds of the tracks you hear: {done} of {total}...</source>
         <translation>Membuat suara trek yang Anda dengar: {done} / {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="187"/>
+        <location filename="../work/work_export.py" line="196"/>
         <source>Export MIDI</source>
         <translation>Ekspor MIDI</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="188"/>
+        <location filename="../work/work_export.py" line="197"/>
         <source>MIDI files (*.mid)</source>
         <translation>Berkas MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="212"/>
+        <location filename="../work/work_export.py" line="228"/>
+        <source>Choose a part in this viewer to export its score.</source>
+        <translation>Pilih partisi di penampil ini untuk mengekspor partiturnya.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="250"/>
         <source>Export work package</source>
         <translation>Ekspor paket karya</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="213"/>
+        <location filename="../work/work_export.py" line="251"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Paket karya Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="234"/>
+        <location filename="../work/work_export.py" line="272"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>Mengekspor ke {path}: ikuti di panel Pekerjaan</translation>
     </message>

@@ -13,6 +13,7 @@ from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import LatestTask
+from zapada.app.viewers.viewer_catalog import PIANO_VIEWER
 from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
@@ -58,6 +59,7 @@ class WorkActionsMixin(WorkViewHost):
         toolbar = self.stage.roll_toolbar
         toolbar.score_view_requested.connect(self.view_score)
         toolbar.score_export_requested.connect(self.export_score)
+        self.stage.part_score_export_requested.connect(self.open_part_score_export_dialog)
         self.score_view.generate_requested.connect(self._generate_score_for_view)
         self.stage_slots.stage_task_requested.connect(self.run_step)
         self.note_choices.engine_transcription_requested.connect(self._transcribe_with_engine)
@@ -214,8 +216,15 @@ class WorkActionsMixin(WorkViewHost):
             self.score_actions.view(self.paths.root, self.work_title())
 
     def export_score(self, extension: str) -> None:
-        if self.paths is not None:
-            self.score_actions.export(self.paths.root, self.work_title(), ScoreFormat(extension))
+        """The Score menu of the piano viewer: the PDF and the MusicXML are the score of the part it shows (with the
+        choice of instrument); the MIDI, the work's notes."""
+        if self.paths is None:
+            return
+        score_format = ScoreFormat(extension)
+        if score_format == ScoreFormat.MIDI:
+            self.score_actions.export(self.paths.root, self.work_title(), score_format)
+        else:
+            self.open_part_score_export_dialog(PIANO_VIEWER, score_format.value)
 
     def import_score(self) -> None:
         if self.paths is None:

@@ -2942,7 +2942,7 @@
         <translation>Скачать недостающие модели</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} и ещё %n</numerusform>
@@ -2951,22 +2951,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
         <source>The AI engine is ready.</source>
         <translation>ИИ-движок готов.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Не удалось скачать, попытка повторится при следующем запуске Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Не удалось установить ИИ-движок: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Журнал этой попытки сохранён в {path}</translation>
     </message>
@@ -5443,7 +5443,7 @@
         <translation>осталось {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>Звуки инструментов</translation>
@@ -8153,34 +8153,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="674"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Keyboard</source>
         <translation>Клавиатура</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="675"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Note roll</source>
         <translation>Ролл нот</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="685"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Показывает или скрывает клавиатуру пианино. Используйте, чтобы видеть, какие клавиши звучат.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="686"/>
+        <location filename="../work/stage_bars.py" line="694"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>Показывает или скрывает ноты вместе с их панелью параметров. Используйте, чтобы следить за нотами по мере их прихода.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="690"/>
+        <location filename="../work/stage_bars.py" line="698"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Клавиатура осталась единственной частью, поэтому она остаётся включённой. Покажите ноты, чтобы можно было скрыть её.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="700"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Ноты остались единственной частью, поэтому они остаются включёнными. Покажите клавиатуру, чтобы можно было скрыть их.</translation>
     </message>
@@ -9595,57 +9595,57 @@
         <translation>Экспортировать {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="100"/>
+        <location filename="../work/score_actions.py" line="108"/>
         <source>Export score...</source>
         <translation>Экспортировать партитуру...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="105"/>
+        <location filename="../work/score_actions.py" line="113"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>Партитура экспортируется в {path}: следите за этим на панели «Задачи»</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="111"/>
+        <location filename="../work/score_actions.py" line="119"/>
         <source>Show the score</source>
         <translation>Показать партитуру</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="141"/>
+        <location filename="../work/score_actions.py" line="149"/>
         <source>This work cannot make a score.</source>
         <translation>Из этого произведения нельзя создать партитуру.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="186"/>
+        <location filename="../work/score_actions.py" line="194"/>
         <source>The score has no PDF yet.</source>
         <translation>У партитуры ещё нет PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="189"/>
+        <location filename="../work/score_actions.py" line="197"/>
         <source>The system could not open {path}</source>
         <translation>Системе не удалось открыть {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="199"/>
+        <location filename="../work/score_actions.py" line="207"/>
         <source>The score has no {format} file yet.</source>
         <translation>У партитуры ещё нет файла {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="208"/>
+        <location filename="../work/score_actions.py" line="216"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Пока нет транскрибированных нот для экспорта.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="224"/>
         <source>Export score</source>
         <translation>Экспорт партитуры</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>Не удалось экспортировать партитуру: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="227"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>Партитура экспортирована в {path}.</translation>
     </message>
@@ -9679,94 +9679,169 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="62"/>
-        <location filename="../dialogs/score_export_dialog.py" line="65"/>
+        <location filename="../dialogs/score_export_dialog.py" line="226"/>
+        <location filename="../dialogs/score_export_dialog.py" line="229"/>
         <source>Export score</source>
         <translation>Экспорт партитуры</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="67"/>
-        <source>All parts</source>
-        <translation>Все партии</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="68"/>
-        <source>The full score, with every part</source>
-        <translation>Вся партитура со всеми партиями</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="69"/>
-        <source>Chosen parts</source>
-        <translation>Выбранные партии</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="70"/>
-        <source>A score of its own for each part you check, for example a sheet for the bass player</source>
-        <translation>Отдельная партитура для каждой отмеченной партии, например лист для басиста</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="91"/>
+        <location filename="../dialogs/score_export_dialog.py" line="134"/>
         <source>Choose...</source>
         <translation>Выбрать...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="111"/>
-        <location filename="../dialogs/score_export_dialog.py" line="123"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Export</source>
         <translation>Экспорт</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="112"/>
+        <location filename="../dialogs/score_export_dialog.py" line="185"/>
         <source>Format</source>
         <translation>Формат</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="113"/>
+        <location filename="../dialogs/score_export_dialog.py" line="186"/>
         <source>Folder</source>
         <translation>Папка</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="114"/>
+        <location filename="../dialogs/score_export_dialog.py" line="187"/>
         <source>Name</source>
         <translation>Имя</translation>
     </message>
     <message>
         <location filename="../dialogs/score_export_dialog.py" line="152"/>
-        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;.</source>
-        <translation>Каждая партия сохраняется в отдельный файл с именем «{name}{separator}партия».</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="157"/>
         <source>Save the score in</source>
         <translation>Сохранить партитуру в</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="180"/>
+        <location filename="../dialogs/score_export_dialog.py" line="323"/>
         <source>Check at least one part</source>
         <translation>Отметьте хотя бы одну партию</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <location filename="../dialogs/score_export_dialog.py" line="173"/>
         <source>Choose PDF, MusicXML or both</source>
         <translation>Выберите PDF, MusicXML или оба</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="106"/>
+        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <source>Full score</source>
+        <translation>Партитура</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <source>Transcribed with Zapada Studio</source>
+        <translation>Транскрибировано в Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <source>Parts</source>
+        <translation>Партии</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="176"/>
         <source>Choose the folder where to save the score</source>
         <translation>Выберите папку, в которую сохранить партитуру</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="178"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>Выберите папку внутри домашней папки (например, документы), а не саму домашнюю папку</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="190"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
         <source>Write a name for the files</source>
         <translation>Введите имя файлов</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="203"/>
+        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <source>One file per part</source>
+        <translation>Отдельный файл для каждой партии</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <source>A folder</source>
+        <translation>Папка</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <source>The part files go in a folder of their own</source>
+        <translation>Файлы партий сохраняются в отдельную папку</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <source>A zip file</source>
+        <translation>ZIP-архив</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <source>The part files go in one zip file, easy to send</source>
+        <translation>Файлы партий сохраняются в один ZIP-архив, который удобно отправить</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <source>Parts to include</source>
+        <translation>Включаемые партии</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <source>Part files in</source>
+        <translation>Файлы партий в</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <source>Write</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
+        <translation>Каждая партия сохраняется в отдельный файл с именем «{name}{separator}партия» внутри ZIP-архива «{parts}.zip».</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
+        <translation>Каждая партия сохраняется в отдельный файл с именем «{name}{separator}партия» в папке «{parts}».</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <source>Choose the full score, one file per part or both</source>
+        <translation>Выберите партитуру, отдельные файлы партий или и то и другое</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <source>Export the score of this part</source>
+        <translation>Экспортировать ноты этой партии</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <source>Export the score of {part}</source>
+        <translation>Экспортировать ноты: {part}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <source>Add tablature</source>
+        <translation>Добавить табулатуру</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
+        <translation>Ноты сдвигаются на октавы в диапазон выбранного инструмента, а транспонирующий инструмент читает их в своей тональности.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <source>Write it for</source>
+        <translation>Записать для</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <source>{instrument} (as transcribed)</source>
+        <translation>{instrument} (как в транскрипции)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="457"/>
         <source>Export score: {work}</source>
         <translation>Экспорт партитуры: {work}</translation>
     </message>
@@ -11596,7 +11671,7 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="193"/>
+        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>Показать визуализатор</translation>
     </message>
@@ -12865,12 +12940,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="722"/>
+        <location filename="../work/stage_bars.py" line="730"/>
         <source>Instrument</source>
         <translation>Инструмент</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="723"/>
+        <location filename="../work/stage_bars.py" line="731"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Инструмент, на котором читается эта партия. Выберите тот, на котором играете, чтобы аппликатура ему подходила.</translation>
     </message>
@@ -14199,109 +14274,124 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="475"/>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>All parts</source>
         <translation>Все партии</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Вернуться ко всем партиям (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="490"/>
+        <location filename="../work/stage_bars.py" line="491"/>
         <source>in</source>
         <translation>в</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="497"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Показать эту партию как любой инструмент (флейта, скрипка, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="511"/>
         <source>More options of this viewer</source>
         <translation>Другие параметры этого визуализатора</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="514"/>
+        <location filename="../work/stage_bars.py" line="559"/>
         <source>Back to my part</source>
         <translation>Вернуться к моей партии</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="544"/>
+        <location filename="../work/stage_bars.py" line="518"/>
+        <source>Export the score of this part</source>
+        <translation>Экспортировать ноты этой партии</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Возвращает к списку всех партий. Используйте после открытия оттуда одной партии.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Part</source>
         <translation>Партия</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Партия, которую показывает этот просмотрщик, например Основной вокал или Фортепиано. Нажмите, чтобы увидеть другую партию произведения.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Viewer</source>
         <translation>Просмотрщик</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>Как рисуется партия: как фортепиано, гриф гитары, ударные, нотоносец и так далее. Нажмите, чтобы выбрать другой способ просмотра.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="556"/>
         <source>View as</source>
         <translation>Показать как</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>Читает эту партию как другой инструмент, например мелодию как флейту или скрипку, чтобы ноты подходили тому, что может играть этот инструмент.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Возвращает к партии, которую вы играете, после просмотра другой.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <source>Export score</source>
+        <translation>Экспортировать ноты</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="562"/>
+        <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
+        <translation>Сохраняет ноты этой партии в PDF или MusicXML, для её инструмента или другого: фортепианную партию для гитары, вокал для флейты.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Split</source>
         <translation>Разделить</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Показывает 2 просмотрщика одновременно, один над другим. Используйте, чтобы следить за одной партией двумя способами или смотреть 2 партии вместе.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="567"/>
         <source>More</source>
         <translation>Ещё</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="568"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>Содержит элементы управления, которые не помещаются на панели. Расширьте окно, чтобы увидеть все.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="570"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="573"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Закрывает партию и возвращает ко всем (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="574"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Закрывает этот просмотрщик. Его можно снова открыть из меню Просмотрщик.</translation>
     </message>
@@ -14753,7 +14843,7 @@ Click to try again.</source>
         <translation>Не удалось загрузить ноты.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="110"/>
+        <location filename="../work/work_actions.py" line="112"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n шаг выполнен более старой версией</numerusform>
@@ -14762,7 +14852,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="112"/>
+        <location filename="../work/work_actions.py" line="114"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n шаг выполнен более старой версией или отсутствует</numerusform>
@@ -14771,7 +14861,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="114"/>
+        <location filename="../work/work_actions.py" line="116"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n шаг устарел или отсутствует</numerusform>
@@ -14780,42 +14870,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="115"/>
+        <location filename="../work/work_actions.py" line="117"/>
         <source>Reprocess</source>
         <translation>Обработать заново</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Tempo</source>
         <translation>Темп</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="245"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Темп нельзя изменить, пока у этого произведения есть выполняющиеся задачи: дождитесь их завершения.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="242"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Ударов в минуту (четвертных нот):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="253"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Convert to project</source>
         <translation>Преобразовать в проект</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="255"/>
+        <location filename="../work/work_actions.py" line="264"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Произведение нельзя преобразовать в проект, пока у него есть выполняющиеся задачи: дождитесь их завершения.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="259"/>
+        <location filename="../work/work_actions.py" line="268"/>
         <source>Project name:</source>
         <translation>Название проекта:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="276"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14824,7 +14914,7 @@ Details: {detail}</source>
 Подробности: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="271"/>
+        <location filename="../work/work_actions.py" line="280"/>
         <source>Work converted to a project: {path}</source>
         <translation>Произведение преобразовано в проект: {path}</translation>
     </message>
@@ -14909,52 +14999,57 @@ Details: {detail}</source>
         <translation>Выравнивание клавиатуры сброшено на полную ширину.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="145"/>
+        <location filename="../work/work_export.py" line="154"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>Экспорт видео в {path}: следите за ним на панели задач</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="177"/>
+        <location filename="../work/work_export.py" line="186"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>Экспорт аудио в {path}: следите за ним на панели задач</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="74"/>
+        <location filename="../work/work_export.py" line="83"/>
         <source>The sounds of the tracks are still being rendered.</source>
         <translation>Звуки дорожек ещё создаются.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="81"/>
+        <location filename="../work/work_export.py" line="90"/>
         <source>Rendering the sounds of the tracks you hear, to use them in the mix...</source>
         <translation>Создаются звуки дорожек, которые вы слышите, для использования в миксе...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="95"/>
+        <location filename="../work/work_export.py" line="104"/>
         <source>Rendering the sounds of the tracks you hear: {done} of {total}...</source>
         <translation>Создаются звуки дорожек, которые вы слышите: {done} из {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="187"/>
+        <location filename="../work/work_export.py" line="196"/>
         <source>Export MIDI</source>
         <translation>Экспорт MIDI</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="188"/>
+        <location filename="../work/work_export.py" line="197"/>
         <source>MIDI files (*.mid)</source>
         <translation>Файлы MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="212"/>
+        <location filename="../work/work_export.py" line="228"/>
+        <source>Choose a part in this viewer to export its score.</source>
+        <translation>Выберите партию в этом окне просмотра, чтобы экспортировать её ноты.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="250"/>
         <source>Export work package</source>
         <translation>Экспорт пакета произведения</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="213"/>
+        <location filename="../work/work_export.py" line="251"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Пакет произведения Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="234"/>
+        <location filename="../work/work_export.py" line="272"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>Экспорт в {path}: следите за ним на панели задач</translation>
     </message>

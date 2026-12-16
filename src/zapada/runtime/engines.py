@@ -409,6 +409,15 @@ def run_beats(arguments: Sequence[str]) -> int:
     return run_invocation(omr_invocation("beats_cli", arguments))
 
 
+def run_export_score(arguments: Sequence[str]) -> int:
+    """export-score: the scores of a work, engraved again from its notes (or its imported score), as PDF and
+    MusicXML."""
+    if not arguments:
+        print("Usage: export-score <work-folder> --output-dir <folder> --name <name> [options]", file=sys.stderr)
+        return EXIT_FAILURE
+    return run_invocation(omr_invocation("export_cli", arguments))
+
+
 def run_score(arguments: Sequence[str]) -> int:
     """score: notes.json to a draft MusicXML and PDF."""
     if not arguments:

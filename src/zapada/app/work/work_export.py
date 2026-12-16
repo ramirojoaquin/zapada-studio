@@ -13,12 +13,19 @@ from zapada.app.dialogs.audio_export_dialog import AudioExportContext, AudioExpo
 from zapada.app.dialogs.export_dialog import ExportContext, ExportDialog, video_job_label
 from zapada.app.dialogs.file_folders import FileKind, ask_save_file, remember_folder, start_folder
 from zapada.app.dialogs.midi_export_dialog import MidiExportDialog
-from zapada.app.dialogs.score_export_dialog import ScoreExportContext, ScoreExportDialog
+from zapada.app.dialogs.score_export_dialog import (
+    PartScoreContext,
+    PartScoreExportDialog,
+    ScoreExportContext,
+    ScoreExportDialog,
+)
 from zapada.app.export.video_export import build_arguments as export_arguments
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label
+from zapada.audio.track_tree import find_node
+from zapada.score.score_parts import is_pitched_instrument
 from zapada.works import library
 from zapada.works.audio_export import build_arguments as audio_export_arguments
 from zapada.works.audio_export import exportable_tracks
@@ -27,6 +34,7 @@ from zapada.works.midi_export import midi_tracks
 from zapada.works.package import PACKAGE_EXTENSION
 from zapada.works.parts import available_parts
 from zapada.works.pipeline import EXPORT_AUDIO_STAGE, EXPORT_VIDEO_STAGE, EXPORT_WORK_STAGE
+from zapada.works.score_export import FORMAT_PDF, score_tracks
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -49,6 +57,7 @@ class WorkExportMixin(WorkViewHost):
         self._live_renders_wanted: tuple[str, ...] = ()
         self._on_live_renders_failed: Callable[[], None] | None = None
         self.score_export_dialog: ScoreExportDialog | None = None
+        self.part_score_export_dialog: PartScoreExportDialog | None = None
 
     def _connect_export_signals(self) -> None:
         self.export_renderer.rendered.connect(self._on_live_renders_ready)
@@ -194,7 +203,7 @@ class WorkExportMixin(WorkViewHost):
         the score is made if needed and the export-score job goes to the Jobs panel."""
         if self.paths is None:
             return
-        context = ScoreExportContext(self.paths.root, self.work_title(), midi_tracks(self.paths.root),
+        context = ScoreExportContext(self.paths.root, self.work_title(), score_tracks(self.paths.root),
                                      start_folder(self.settings, FileKind.SCORE))
         self.score_export_dialog = ScoreExportDialog(context, self)
         self.score_export_dialog.accepted.connect(self._enqueue_score_export)
@@ -202,6 +211,35 @@ class WorkExportMixin(WorkViewHost):
 
     def _enqueue_score_export(self) -> None:
         request = self.score_export_dialog.request()
+        remember_folder(self.settings, FileKind.SCORE, request.output_dir)
+        self.score_actions.export_to_folder(self.paths.root, self.work_title(), request)
+
+    def open_part_score_export_dialog(self, viewer: str, score_format: str = FORMAT_PDF) -> None:
+        """The score of the part a viewer shows, for its instrument or another one, as PDF or MusicXML."""
+        if self.paths is None:
+            return
+        part = self.stage_slots.part_of(viewer)
+        score_parts = score_tracks(self.paths.root)
+        # A percussion instrument of the drums (drums/congas) is written in the score of its percussion part.
+        track = next((track for track in ((part.track, *part.node.ancestors) if part is not None and part.node
+                                          else (part.track,) if part is not None else ())
+                      if track in score_parts.with_notes), None)
+        if part is None or track is None:
+            self.message_posted.emit(translate("WorkView", "Choose a part in this viewer to export its score."))
+            return
+        node = find_node(score_parts.tree, track)
+        is_percussion = track != part.track or (part.node is not None and part.node.is_percussion) or (
+            part.instrument is not None and not is_pitched_instrument(part.instrument))
+        context = PartScoreContext(self.paths.root, self.work_title(), track,
+                                   track_label(node) if node is not None else track_label(part),
+                                   "" if is_percussion else part.instrument or "", is_percussion,
+                                   start_folder(self.settings, FileKind.SCORE), score_format)
+        self.part_score_export_dialog = PartScoreExportDialog(context, self)
+        self.part_score_export_dialog.accepted.connect(self._enqueue_part_score_export)
+        self.part_score_export_dialog.open()
+
+    def _enqueue_part_score_export(self) -> None:
+        request = self.part_score_export_dialog.request()
         remember_folder(self.settings, FileKind.SCORE, request.output_dir)
         self.score_actions.export_to_folder(self.paths.root, self.work_title(), request)
 

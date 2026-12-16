@@ -12,6 +12,7 @@ from omr_tools.grid import (
     fit_beats_to_notes,
     measure_lengths,
     measure_starts,
+    notatable_length,
     quantize_notes,
 )
 
@@ -97,3 +98,8 @@ def test_is_writable_cuts_at_beats_and_needs_one_grid_per_piece():
     assert not is_writable(Fraction(5, 4), Fraction(5, 3))  # mixes quarters and thirds on the same beat
     assert is_writable(Fraction(0), Fraction(2))
     assert not is_writable(Fraction(1), Fraction(1))
+
+
+def test_a_triplet_note_never_runs_over_the_next_onset():
+    start, next_start = Fraction(2, 3), Fraction(5, 4)
+    assert start + notatable_length(start, Fraction(4, 3), next_start) == next_start

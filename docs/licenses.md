@@ -60,6 +60,7 @@ The installers (AppImage, deb, rpm, MSI and dmg) redistribute LGPL binaries (lib
 | FluidSynth | LGPL-2.1-or-later | GitHub API; `copyright` of the `libfluidsynth3` package |
 | sfizz | BSD-2-Clause | GitHub API of sfztools/sfizz |
 | MuseScore Studio 4 | GPL-3.0-only | `LICENSE.txt` of musescore/MuseScore |
+| MusicXML 4.0 schema and standard sounds (`musicxml.xsd`, `xml.xsd`, `xlink.xsd`, `sounds.xml`; test data in `tests/data/musicxml`, not shipped with the app: the tests validate the exported scores against it) | W3C Community Final Specification Agreement (FSA), which grants a copyright license to copy and modify the specification | Header of `musicxml.xsd` 4.0 (w3c/musicxml); https://www.w3.org/community/about/agreements/fsa/ |
 | python-zstandard 0.26.0 (unpacks the Audiveris `.deb` in the 1-click add-on) | BSD-3-Clause | PyPI `zstandard` 0.26.0 |
 | Python 3.12.16 from python-build-standalone 20261210 (the one the installers bring) | PSF-2.0 | `LICENSE` of astral-sh/python-build-standalone and of CPython |
 | Microsoft Visual C++ runtime (`msvcp140*.dll`, `vcruntime140*.dll`, `concrt140.dll`, `vcomp140.dll`), copied next to `python.exe` in the MSI because PyTorch needs it and a fresh Windows lacks it | Microsoft Visual Studio redistributable code (app-local deployment allowed); a system library under the GPL exception | learn.microsoft.com, "Redistributing Visual C++ files" |
@@ -373,6 +374,7 @@ Used only to run or validate the tests.
 | --- | --- |
 | pytest-xdist (and execnet) | MIT, not applicable, PyPI `pytest-xdist` 3.8.0 (development only: runs the suite in parallel, without entering the app), Suitable |
 | pytest, pytest-qt | MIT, `METADATA` of `pytest-qt` 4.5.0 |
+| lxml | BSD-3-Clause, PyPI `lxml` 6.2.1 (development only: validates the exported MusicXML against the MusicXML 4.0 schema in the tests), Suitable |
 | Ruff | MIT, `METADATA` of `ruff` 0.17.6 |
 | mir-eval | MIT, `METADATA` of `mir-eval` 0.8.2 (benchmarks only) |
 

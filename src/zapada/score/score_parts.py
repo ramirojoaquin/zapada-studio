@@ -2,8 +2,9 @@
 Pure logic, with no music or note files (the score engine, engines/omr, builds the MusicXML with this). Each
 instrument's data comes from the catalog sheet, with no tables of its own.
 
-Score order (SCORE_FAMILY_ORDER): winds, percussion, voice, keyboards, plucked strings, bass, bowed strings. Within
-each group the catalog order rules and, on a tie, the track name.
+Score order (SCORE_FAMILY_ORDER), the orchestral and band one: woodwinds, brass, percussion, keyboards, guitars and
+other plucked strings, voices, bowed strings and the bass at the bottom. Within each group the catalog order rules and,
+on a tie, the track name.
 
 Transposition: the sheet says real sound minus written, in semitones. If it is in octaves (guitar and bass, -12), the
 notes are stored at their real pitch and the clef carries the octave (8vb); otherwise (B flat clarinet, saxophones),
@@ -24,7 +25,7 @@ from zapada.works.work import WorkPaths
 
 LOGGER = logging.getLogger(__name__)
 
-SCORE_FAMILY_ORDER = ("woodwind", "brass", "percussion", "voice", "keyboard", "plucked", "bass", "bowed", "generic")
+SCORE_FAMILY_ORDER = ("woodwind", "brass", "percussion", "keyboard", "plucked", "voice", "bowed", "bass", "generic")
 FAMILY_GROUP = {"harmonica": "woodwind", "fretted": "plucked"}
 STAFF_GRAND = "grand"
 STAFF_SINGLE = "single"
@@ -82,7 +83,8 @@ def split_transposition(semitones: int) -> tuple[int, int]:
 
 
 def part_staff(instrument: Instrument) -> str:
-    if instrument.id == DRUM_KIT:
+    """The drum kit and every unpitched percussion (Latin, hand, auxiliary) go on percussion staves."""
+    if instrument.id == DRUM_KIT or (instrument.family == "percussion" and not instrument.is_pitched):
         return STAFF_PERCUSSION
     if instrument.family == "keyboard" and instrument.id not in SINGLE_STAFF_KEYBOARDS:
         return STAFF_GRAND
@@ -185,3 +187,9 @@ def select_score_parts(paths: WorkPaths) -> list[ScorePart]:
                                       has_lyrics=part.track == lyric_track)
         ranked.append((order_key(instrument, part.track), score_part))
     return number_repeated_names([part for _, part in sorted(ranked, key=lambda pair: pair[0])])
+
+
+def is_pitched_instrument(instrument_id: str) -> bool:
+    """Whether a catalog instrument plays pitches (an unknown one is taken as pitched)."""
+    instrument = known_instrument(instrument_id)
+    return instrument is None or instrument.is_pitched

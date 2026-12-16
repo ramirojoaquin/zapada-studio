@@ -1,11 +1,13 @@
-"""The export-score job: the whole score copied, the MusicXML of the chosen parts and their PDF engraved by MuseScore
-(a stand-in program here), and the filtering of the parts it is made from."""
+"""The export-score request and the score-work path: the imported score copied whole or reduced to the chosen parts,
+one file per part (in a folder, a zip, next to the full score or as the single file asked for) and their PDF engraved
+by MuseScore (a stand-in program here); the command line of the request and the paper of each country."""
 from __future__ import annotations
 
 import json
 import stat
 import sys
 import xml.etree.ElementTree as ElementTree
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -13,7 +15,19 @@ import pytest
 from zapada.errors import CodedError
 from zapada.score.part_selection import indices_of_tracks, read_score_part_rows, select_parts
 from zapada.works import score_export
-from zapada.works.score_export import FORMAT_MUSICXML, FORMAT_PDF, ScoreExportRequest, export_score, score_files
+from zapada.works.score_export import (
+    CONTAINER_FLAT,
+    CONTAINER_SINGLE,
+    CONTAINER_ZIP,
+    FORMAT_MUSICXML,
+    FORMAT_PDF,
+    PAPER_A4,
+    PAPER_LETTER,
+    ScoreExportRequest,
+    export_imported_score,
+    paper_for_territory,
+    score_files,
+)
 from zapada.works.work import WorkPaths
 
 SCORE = """<?xml version="1.0" encoding="UTF-8"?>
@@ -38,7 +52,7 @@ def work(tmp_path) -> Path:
     root = tmp_path / "work"
     paths = WorkPaths(root)
     paths.work_file.parent.mkdir(parents=True)
-    paths.work_file.write_text(json.dumps({"title": "Band", "duration": 10.0}), encoding="utf-8")
+    paths.work_file.write_text(json.dumps({"title": "Band", "duration": 10.0, "kind": "score"}), encoding="utf-8")
     files = score_files(paths)
     files.musicxml.parent.mkdir(parents=True, exist_ok=True)
     files.musicxml.write_text(SCORE, encoding="utf-8")
@@ -101,24 +115,54 @@ def test_a_missing_parts_file_has_no_rows_and_a_broken_one_is_an_error(tmp_path)
 
 def test_the_whole_score_is_copied_in_each_chosen_format(work, tmp_path):
     out = tmp_path / "out"
-    written = export_score(ScoreExportRequest(work, out, "Band", (FORMAT_PDF, FORMAT_MUSICXML)))
+    written = export_imported_score(ScoreExportRequest(work, out, "Band", (FORMAT_PDF, FORMAT_MUSICXML)))
     assert sorted(path.name for path in written) == ["Band.musicxml", "Band.pdf"]
     assert (out / "Band.pdf").read_bytes() == b"%PDF-whole"
     assert part_ids((out / "Band.musicxml").read_text(encoding="utf-8")) == ["P1", "P2", "P3"]
 
 
-def test_a_part_as_musicxml_is_its_own_score_with_the_name_the_app_gives(work, tmp_path):
+def test_the_full_score_of_the_chosen_parts_keeps_only_them(work, tmp_path):
     out = tmp_path / "out"
-    written = export_score(ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,), ("bass",), {"bass": "Bajo"}))
-    assert [path.name for path in written] == ["Band - Bajo.musicxml"]
-    assert part_ids(written[0].read_bytes()) == ["P3"]
-    assert not (out / "Band.musicxml").exists()
+    written = export_imported_score(ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,), ("bass",)))
+    assert [path.name for path in written] == ["Band.musicxml"] and part_ids(written[0].read_bytes()) == ["P3"]
+
+
+def test_one_part_as_the_single_file_asked_for_has_the_name_given(work, tmp_path):
+    out = tmp_path / "out"
+    request = ScoreExportRequest(work, out, "Band - Bajo", (FORMAT_MUSICXML,), ("bass",), is_full_score=False,
+                                 is_part_files=True, parts_container=CONTAINER_SINGLE, part_names={"bass": "Bajo"})
+    written = export_imported_score(request)
+    assert written == [out / "Band - Bajo.musicxml"] and part_ids(written[0].read_bytes()) == ["P3"]
+
+
+def test_the_part_files_go_in_a_folder_named_with_the_parts_label(work, tmp_path):
+    out = tmp_path / "out"
+    request = ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,), is_full_score=False, is_part_files=True,
+                                 labels={"parts": "Partes"})
+    written = export_imported_score(request)
+    assert sorted(path.relative_to(out).as_posix() for path in written) == [
+        "Band - Partes/Band - Bass.musicxml", "Band - Partes/Band - Piano.musicxml"]
+    assert part_ids((out / "Band - Partes" / "Band - Piano.musicxml").read_bytes()) == ["P1", "P2"]
+
+
+def test_the_part_files_in_a_zip_next_to_the_full_score(work, tmp_path):
+    out = tmp_path / "out"
+    request = ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,), is_part_files=True,
+                                 parts_container=CONTAINER_ZIP)
+    written = export_imported_score(request)
+    assert sorted(path.name for path in written) == ["Band - Parts.zip", "Band.musicxml"]
+    with zipfile.ZipFile(out / "Band - Parts.zip") as archive:
+        assert sorted(archive.namelist()) == ["Band - Bass.musicxml", "Band - Piano.musicxml"]
+        assert part_ids(archive.read("Band - Bass.musicxml")) == ["P3"]
+    assert not list(out.glob("*.part")) and not list(out.glob(".*"))
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the stand-in for MuseScore is a shell script")
 def test_each_part_gets_its_pdf_engraved_from_its_own_musicxml(work, tmp_path, fake_musescore):
     out = tmp_path / "out"
-    written = export_score(ScoreExportRequest(work, out, "Band", (FORMAT_PDF, FORMAT_MUSICXML), ("piano", "bass")))
+    request = ScoreExportRequest(work, out, "Band", (FORMAT_PDF, FORMAT_MUSICXML), ("piano", "bass"),
+                                 is_full_score=False, is_part_files=True, parts_container=CONTAINER_FLAT)
+    written = export_imported_score(request)
     assert sorted(path.name for path in written) == [
         "Band - Bass.musicxml", "Band - Bass.pdf", "Band - Piano.musicxml", "Band - Piano.pdf"]
     bass_pdf = (out / "Band - Bass.pdf").read_text(encoding="utf-8")
@@ -129,7 +173,7 @@ def test_each_part_gets_its_pdf_engraved_from_its_own_musicxml(work, tmp_path, f
 
 def test_a_name_with_separators_stays_a_single_file(work, tmp_path):
     out = tmp_path / "out"
-    written = export_score(ScoreExportRequest(work, out, "a/b", (FORMAT_MUSICXML,)))
+    written = export_imported_score(ScoreExportRequest(work, out, "a/b", (FORMAT_MUSICXML,)))
     assert [path.parent for path in written] == [out] and written[0].name == "a b.musicxml"
 
 
@@ -137,24 +181,49 @@ def test_a_work_without_a_score_or_a_pdf_is_a_coded_error(work, tmp_path):
     files = score_files(WorkPaths(work))
     files.pdf.unlink()
     with pytest.raises(CodedError) as error:
-        export_score(ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_PDF,)))
+        export_imported_score(ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_PDF,)))
     assert error.value.info.code == "score-export-no-pdf"
     files.musicxml.unlink()
     with pytest.raises(CodedError) as error:
-        export_score(ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_MUSICXML,)))
+        export_imported_score(ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_MUSICXML,)))
     assert error.value.info.code == "score-export-no-score"
 
 
 def test_the_arguments_of_a_request_read_back_as_the_same_request(work, tmp_path):
-    request = ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_PDF, FORMAT_MUSICXML), ("bass",),
-                                 {"bass": "Bajo"})
+    request = ScoreExportRequest(work, tmp_path / "out", "Band", (FORMAT_PDF, FORMAT_MUSICXML), ("bass", "piano"),
+                                 is_full_score=False, is_part_files=True, parts_container=CONTAINER_ZIP,
+                                 part_names={"bass": "Bajo"}, targets={"piano": "guitar"}, tablature=("piano",),
+                                 paper=PAPER_LETTER, labels={"credit": "Transcripto", "lane:congas": "Congas"})
     arguments = score_export.build_arguments(request)
     assert arguments[0] == "export-score"
     assert score_export.request_from_arguments(arguments[1:]) == request
 
 
-def test_the_job_runs_from_the_command_line_arguments(work, tmp_path):
-    out = tmp_path / "out"
-    request = ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,), ("bass",))
-    assert score_export.main(score_export.build_arguments(request)[1:]) == 0
-    assert (out / "Band - Bass.musicxml").is_file()
+def test_a_request_without_options_writes_the_full_score_as_pdf_on_a4(work, tmp_path):
+    request = score_export.request_from_arguments([str(work), "--output-dir", str(tmp_path), "--name", "Band"])
+    assert request.formats == (FORMAT_PDF,) and request.is_full_score and not request.is_part_files
+    assert request.paper == PAPER_A4 and request.tracks == () and request.label("credit")
+
+
+@pytest.mark.parametrize("territory, paper", [("US", PAPER_LETTER), ("mx", PAPER_LETTER), ("AR", PAPER_A4),
+                                              ("ES", PAPER_A4), ("", PAPER_A4)])
+def test_the_paper_follows_the_country(territory, paper):
+    assert paper_for_territory(territory) == paper
+
+
+def test_the_labels_carry_the_names_of_lanes_and_sections(work, tmp_path):
+    labels = {"lane:congas": "Tumbadoras", "section:verse": "Estrofa", "credit": "Hecho"}
+    request = ScoreExportRequest(work, tmp_path, "Band", labels=labels)
+    assert request.prefixed_labels("lane:") == {"congas": "Tumbadoras"}
+    assert request.prefixed_labels("section:") == {"verse": "Estrofa"}
+    assert request.label("credit") == "Hecho" and request.label("parts") == "Parts"
+
+
+def test_the_engraving_style_hides_empty_staves_in_the_full_score_and_joins_rests_in_parts():
+    from zapada.runtime.musescore import engraving_style
+
+    full = ElementTree.fromstring(engraving_style((210.0, 297.0), 5.6, is_full_score=True)).find("Style")
+    part = ElementTree.fromstring(engraving_style((215.9, 279.4), 7.0, is_full_score=False)).find("Style")
+    assert full.findtext("hideEmptyStaves") == "1" and full.findtext("createMultiMeasureRests") == "0"
+    assert part.findtext("hideEmptyStaves") == "0" and part.findtext("createMultiMeasureRests") == "1"
+    assert full.findtext("pageWidth") == "8.2677" and part.findtext("pageHeight") == "11.0000"

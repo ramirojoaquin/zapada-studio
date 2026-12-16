@@ -2937,7 +2937,7 @@
         <translation>הורדת המודלים החסרים</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} ועוד %n</numerusform>
@@ -2945,22 +2945,22 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
         <source>The AI engine is ready.</source>
         <translation>מנוע הבינה המלאכותית מוכן.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>לא ניתן היה להוריד, ותתבצע עוד ניסיון בהפעלה הבאה של Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>לא ניתן היה להתקין את מנוע הבינה המלאכותית: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>יומן הניסיון הזה נשמר ב-{path}</translation>
     </message>
@@ -5429,7 +5429,7 @@
         <translation>נותרו {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>צלילי כלים</translation>
@@ -8131,34 +8131,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="674"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Keyboard</source>
         <translation>מקלדת</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="675"/>
-        <location filename="../work/stage_bars.py" line="695"/>
+        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="703"/>
         <source>Note roll</source>
         <translation>רול צלילים</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="685"/>
+        <location filename="../work/stage_bars.py" line="693"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>מציג או מסתיר את מקלדת הפסנתר. השתמשו בו כדי לראות אילו קשים מנגנים.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="686"/>
+        <location filename="../work/stage_bars.py" line="694"/>
         <source>Shows or hides the notes, with their bar of options. Use it to follow the notes as they come.</source>
         <translation>מציג או מסתיר את הצלילים עם סרגל האפשרויות שלהם. השתמשו בו כדי לעקוב אחרי הצלילים בזמן שהם מגיעים.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="690"/>
+        <location filename="../work/stage_bars.py" line="698"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>המקלדת היא החלק היחיד שנותר, ולכן היא נשארת פעילה. הציגו את הצלילים כדי להסתיר אותה.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="700"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>הצלילים הם החלק היחיד שנותר, ולכן הם נשארים פעילים. הציגו את המקלדת כדי להסתיר אותם.</translation>
     </message>
@@ -9572,57 +9572,57 @@
         <translation>ייצוא {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="100"/>
+        <location filename="../work/score_actions.py" line="108"/>
         <source>Export score...</source>
         <translation>ייצוא תווים...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="105"/>
+        <location filename="../work/score_actions.py" line="113"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>מייצא תווים אל {path}: עקבו בחלונית המשימות</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="111"/>
+        <location filename="../work/score_actions.py" line="119"/>
         <source>Show the score</source>
         <translation>הצגת התווים</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="141"/>
+        <location filename="../work/score_actions.py" line="149"/>
         <source>This work cannot make a score.</source>
         <translation>היצירה הזו אינה יכולה ליצור תווים.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="186"/>
+        <location filename="../work/score_actions.py" line="194"/>
         <source>The score has no PDF yet.</source>
         <translation>לתווים עדיין אין קובץ PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="189"/>
+        <location filename="../work/score_actions.py" line="197"/>
         <source>The system could not open {path}</source>
         <translation>המערכת לא הצליחה לפתוח את {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="199"/>
+        <location filename="../work/score_actions.py" line="207"/>
         <source>The score has no {format} file yet.</source>
         <translation>לתווים עדיין אין קובץ {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="208"/>
+        <location filename="../work/score_actions.py" line="216"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>עדיין אין צלילים מתומללים לייצוא.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="224"/>
         <source>Export score</source>
         <translation>ייצוא תווים</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>לא ניתן לייצא את התווים: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="227"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>התווים יוצאו אל {path}.</translation>
     </message>
@@ -9656,94 +9656,169 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="62"/>
-        <location filename="../dialogs/score_export_dialog.py" line="65"/>
+        <location filename="../dialogs/score_export_dialog.py" line="226"/>
+        <location filename="../dialogs/score_export_dialog.py" line="229"/>
         <source>Export score</source>
         <translation>ייצוא תווים</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="67"/>
-        <source>All parts</source>
-        <translation>כל החלקים</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="68"/>
-        <source>The full score, with every part</source>
-        <translation>התווים המלאים, עם כל החלקים</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="69"/>
-        <source>Chosen parts</source>
-        <translation>חלקים שנבחרו</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="70"/>
-        <source>A score of its own for each part you check, for example a sheet for the bass player</source>
-        <translation>תווים נפרדים לכל חלק שסימנתם, למשל דף אחד לבסיסט</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="91"/>
+        <location filename="../dialogs/score_export_dialog.py" line="134"/>
         <source>Choose...</source>
         <translation>בחירה...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="111"/>
-        <location filename="../dialogs/score_export_dialog.py" line="123"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Export</source>
         <translation>ייצוא</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="112"/>
+        <location filename="../dialogs/score_export_dialog.py" line="185"/>
         <source>Format</source>
         <translation>פורמט</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="113"/>
+        <location filename="../dialogs/score_export_dialog.py" line="186"/>
         <source>Folder</source>
         <translation>תיקייה</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="114"/>
+        <location filename="../dialogs/score_export_dialog.py" line="187"/>
         <source>Name</source>
         <translation>שם</translation>
     </message>
     <message>
         <location filename="../dialogs/score_export_dialog.py" line="152"/>
-        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;.</source>
-        <translation>כל חלק נשמר בקובץ נפרד, בשם &quot;{name}{separator}חלק&quot;.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="157"/>
         <source>Save the score in</source>
         <translation>שמירת התווים ב</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="180"/>
+        <location filename="../dialogs/score_export_dialog.py" line="323"/>
         <source>Check at least one part</source>
         <translation>סמנו לפחות חלק אחד</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <location filename="../dialogs/score_export_dialog.py" line="173"/>
         <source>Choose PDF, MusicXML or both</source>
         <translation>בחרו PDF, MusicXML או את שניהם</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="106"/>
+        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <source>Full score</source>
+        <translation>פרטיטורה מלאה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <source>Transcribed with Zapada Studio</source>
+        <translation>תומלל עם Zapada Studio</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <source>Parts</source>
+        <translation>תפקידים</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="176"/>
         <source>Choose the folder where to save the score</source>
         <translation>בחרו תיקייה לשמירת התווים</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="178"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>בחרו תיקייה בתוך תיקיית הבית שלכם (למשל מסמכים), לא את תיקיית הבית עצמה</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="190"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
         <source>Write a name for the files</source>
         <translation>הזינו שם לקבצים</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="203"/>
+        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <source>One file per part</source>
+        <translation>קובץ לכל תפקיד</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <source>A folder</source>
+        <translation>תיקייה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <source>The part files go in a folder of their own</source>
+        <translation>קובצי התפקידים נשמרים בתיקייה משלהם</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <source>A zip file</source>
+        <translation>קובץ zip</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <source>The part files go in one zip file, easy to send</source>
+        <translation>קובצי התפקידים נשמרים בקובץ zip אחד, נוח לשליחה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <source>Parts to include</source>
+        <translation>תפקידים לכלול</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <source>Part files in</source>
+        <translation>קובצי התפקידים ב</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <source>Write</source>
+        <translation>יצירה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
+        <translation>כל תפקיד נשמר בקובץ משלו בשם &quot;{name}{separator}תפקיד&quot;, בתוך קובץ ה-zip &quot;{parts}.zip&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
+        <translation>כל תפקיד נשמר בקובץ משלו בשם &quot;{name}{separator}תפקיד&quot;, בתוך התיקייה &quot;{parts}&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <source>Choose the full score, one file per part or both</source>
+        <translation>בחרו את הפרטיטורה המלאה, קובץ לכל תפקיד או את שניהם</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <source>Export the score of this part</source>
+        <translation>ייצוא התווים של תפקיד זה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <source>Export the score of {part}</source>
+        <translation>ייצוא התווים של {part}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <source>Add tablature</source>
+        <translation>הוספת טבלטורה</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
+        <translation>התווים מוזזים באוקטבות אל המנעד של הכלי שבחרתם, וכלי מעתיק קורא אותם בסולם שלו.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <source>Write it for</source>
+        <translation>כתיבה עבור</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <source>{instrument} (as transcribed)</source>
+        <translation>{instrument} (כפי שתומלל)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="457"/>
         <source>Export score: {work}</source>
         <translation>ייצוא תווים: {work}</translation>
     </message>
@@ -11567,7 +11642,7 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="193"/>
+        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>הצגת מציג</translation>
     </message>
@@ -12835,12 +12910,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="722"/>
+        <location filename="../work/stage_bars.py" line="730"/>
         <source>Instrument</source>
         <translation>כלי</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="723"/>
+        <location filename="../work/stage_bars.py" line="731"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>הכלי שבו קוראים את החלק הזה. בחרו את הכלי שאתם מנגנים בו כדי שהאצבוע יתאים.</translation>
     </message>
@@ -14162,109 +14237,124 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="475"/>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>All parts</source>
         <translation>כל החלקים</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>Back to all the parts (Escape)</source>
         <translation>חזרה לכל החלקים (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="490"/>
+        <location filename="../work/stage_bars.py" line="491"/>
         <source>in</source>
         <translation>ב</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="497"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>הצג את הקטע הזה ככל כלי (חליל, כינור, ...)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="510"/>
+        <location filename="../work/stage_bars.py" line="511"/>
         <source>More options of this viewer</source>
         <translation>אפשרויות נוספות של המציג הזה</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="513"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="514"/>
+        <location filename="../work/stage_bars.py" line="559"/>
         <source>Back to my part</source>
         <translation>חזרה לחלק שלי</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="544"/>
+        <location filename="../work/stage_bars.py" line="518"/>
+        <source>Export the score of this part</source>
+        <translation>ייצוא התווים של תפקיד זה</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>חוזר לרשימת כל החלקים. השתמשו בו אחרי שפתחתם משם חלק.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="550"/>
         <source>Part</source>
         <translation>חלק</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>החלק שהמציג הזה מציג, למשל שירה ראשית או פסנתר. לחצו כדי לראות חלק אחר של היצירה.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="553"/>
         <source>Viewer</source>
         <translation>מציג</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="554"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to choose another way of seeing it.</source>
         <translation>איך החלק מצויר: כפסנתר, צוואר גיטרה, תופים, חמשה וכן הלאה. לחצו כדי לבחור דרך צפייה אחרת.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="556"/>
         <source>View as</source>
         <translation>הצג כ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="557"/>
         <source>Reads this part as another instrument, for example a melody as a flute or a violin, so the notes fit what that instrument can play.</source>
         <translation>קורא את החלק הזה ככלי אחר, למשל מנגינה כחליל או כינור, כך שהצלילים יתאימו למה שהכלי הזה יכול לנגן.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="560"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>חוזר לחלק שאתם מנגנים, אחרי שהסתכלתם על אחר.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <source>Export score</source>
+        <translation>ייצוא תווים</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="562"/>
+        <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
+        <translation>שומר את התווים של תפקיד זה כ-PDF או MusicXML, עבור הכלי שלו או עבור כלי אחר: תפקיד הפסנתר לגיטרה, השירה לחליל.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="564"/>
         <source>Split</source>
         <translation>פיצול</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>מציג 2 מציגים בבת אחת, אחד מעל השני. השתמשו בו כדי לעקוב אחרי אותו חלק ב-2 דרכים, או לראות 2 חלקים יחד.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="567"/>
         <source>More</source>
         <translation>עוד</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="568"/>
         <source>Holds the controls that do not fit in the bar. Make the window wider to see them all.</source>
         <translation>מכיל את הפקדים שלא נכנסים בסרגל. הרחיבו את החלון כדי לראות את כולם.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="570"/>
         <source>Close</source>
         <translation>סגירה</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="573"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>סוגר את החלק וחוזר לכולם (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="574"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>סוגר את המציג הזה. אפשר לפתוח אותו שוב מתפריט המציג.</translation>
     </message>
@@ -14715,7 +14805,7 @@ Click to try again.</source>
         <translation>לא ניתן לטעון את הצלילים.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="110"/>
+        <location filename="../work/work_actions.py" line="112"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n שלב נוצר בגרסה ישנה יותר</numerusform>
@@ -14723,7 +14813,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="112"/>
+        <location filename="../work/work_actions.py" line="114"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n שלב נוצר בגרסה ישנה יותר או חסר</numerusform>
@@ -14731,7 +14821,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="114"/>
+        <location filename="../work/work_actions.py" line="116"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n שלב מיושן או חסר</numerusform>
@@ -14739,42 +14829,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="115"/>
+        <location filename="../work/work_actions.py" line="117"/>
         <source>Reprocess</source>
         <translation>עיבוד מחדש</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="233"/>
+        <location filename="../work/work_actions.py" line="242"/>
         <source>Tempo</source>
         <translation>קצב</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="236"/>
+        <location filename="../work/work_actions.py" line="245"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>אי אפשר לשנות את הקצב כל עוד ביצירה הזו יש משימות בעיצומן: המתינו לסיומן.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="242"/>
+        <location filename="../work/work_actions.py" line="251"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>פעימות בדקה (רבעים):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="253"/>
+        <location filename="../work/work_actions.py" line="262"/>
         <source>Convert to project</source>
         <translation>המרה לפרויקט</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="255"/>
+        <location filename="../work/work_actions.py" line="264"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>אי אפשר להמיר את היצירה לפרויקט כל עוד יש בה משימות בעיצומן: המתינו לסיומן.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="259"/>
+        <location filename="../work/work_actions.py" line="268"/>
         <source>Project name:</source>
         <translation>שם הפרויקט:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="276"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -14783,7 +14873,7 @@ Details: {detail}</source>
 פרטים: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="271"/>
+        <location filename="../work/work_actions.py" line="280"/>
         <source>Work converted to a project: {path}</source>
         <translation>היצירה הומרה לפרויקט: {path}</translation>
     </message>
@@ -14868,52 +14958,57 @@ Details: {detail}</source>
         <translation>יישור המקלדת אופס לרוחב מלא.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="145"/>
+        <location filename="../work/work_export.py" line="154"/>
         <source>Exporting the video to {path}: follow it in the Jobs panel</source>
         <translation>מייצא את הווידאו אל {path}: עקבו אחריו בלוח המשימות</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="177"/>
+        <location filename="../work/work_export.py" line="186"/>
         <source>Exporting the audio to {path}: follow it in the Jobs panel</source>
         <translation>מייצא את האודיו אל {path}: עקבו אחריו בלוח המשימות</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="74"/>
+        <location filename="../work/work_export.py" line="83"/>
         <source>The sounds of the tracks are still being rendered.</source>
         <translation>הצלילים של הרצועות עדיין נוצרים.</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="81"/>
+        <location filename="../work/work_export.py" line="90"/>
         <source>Rendering the sounds of the tracks you hear, to use them in the mix...</source>
         <translation>יוצר את הצלילים של הרצועות שאתם שומעים, לשימוש במיקס...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="95"/>
+        <location filename="../work/work_export.py" line="104"/>
         <source>Rendering the sounds of the tracks you hear: {done} of {total}...</source>
         <translation>יוצר את הצלילים של הרצועות שאתם שומעים: {done} / {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="187"/>
+        <location filename="../work/work_export.py" line="196"/>
         <source>Export MIDI</source>
         <translation>ייצוא MIDI</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="188"/>
+        <location filename="../work/work_export.py" line="197"/>
         <source>MIDI files (*.mid)</source>
         <translation>קובצי MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="212"/>
+        <location filename="../work/work_export.py" line="228"/>
+        <source>Choose a part in this viewer to export its score.</source>
+        <translation>בחרו תפקיד בתצוגה זו כדי לייצא את התווים שלו.</translation>
+    </message>
+    <message>
+        <location filename="../work/work_export.py" line="250"/>
         <source>Export work package</source>
         <translation>ייצוא חבילת יצירה</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="213"/>
+        <location filename="../work/work_export.py" line="251"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>חבילת יצירה של Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../work/work_export.py" line="234"/>
+        <location filename="../work/work_export.py" line="272"/>
         <source>Exporting to {path}: follow it in the Jobs panel</source>
         <translation>מייצא אל {path}: עקבו אחריו בלוח המשימות</translation>
     </message>

@@ -1,30 +1,44 @@
-"""The `export-score` job: the score of a work as PDF and/or MusicXML, whole or the sheet of each chosen part.
+"""The `export-score` job: the score of a work as PDF and/or MusicXML, the full score of the chosen parts and/or one
+score per part.
 
-    python -m zapada export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml]...
-        [--track <track>]... [--part-name <track>=<name>]...
+    zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml]...
+        [--track <track>]... [--no-full-score] [--part-files] [--parts-container folder|zip|flat|single]
+        [--part-name <track>=<name>]... [--target <track>=<instrument>]... [--tablature <track>]...
+        [--paper a4|letter] [--label <key>=<text>]...
 
-The whole score is a copy of the files the `score` step made (`<name>.pdf`, `<name>.musicxml`). With `--track` each
-track gets its own score, `<name> - <part name>.<extension>`: the MusicXML with only its `<part>` elements and its PDF
-engraved from that MusicXML by MuseScore, the same program (a separate process) that engraves the whole one.
+A work transcribed from audio or MIDI is engraved again from its notes by the score engine (engines/omr,
+`omr_tools.export_cli`): one meter, the work's key, each part for its instrument (or for the `--target` instrument),
+in orchestral order, with the instruments and sounds a notation program needs. A score work (an imported PDF or
+MusicXML) keeps its score: the full score is a copy (or the chosen parts of it) and each part sheet is that part's
+`<part>` elements, engraved by MuseScore.
+
+Files: the full score is `<name>.<extension>`; the part scores are `<name> - <part>.<extension>`, inside a folder or a
+zip named `<name> - <parts label>` (`folder`, `zip`), next to the full score (`flat`), or, for a single part, the file
+`<name>.<extension>` itself (`single`). This module holds the request, its command line and the score work path;
+it does not import music21.
 """
 from __future__ import annotations
 
 import argparse
 import logging
 import shutil
-import sys
 import tempfile
-from dataclasses import dataclass
+import zipfile
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from zapada.errors import CodedError, ErrorInfo
+from zapada.audio.track_tree import TrackNode, find_node
+from zapada.errors import CodedError
 from zapada.files import atomic_destination
-from zapada.progress import PlannedStep, ProgressReporter, run_cancellable_job
+from zapada.progress import ProgressReporter
 from zapada.runtime.musescore import engrave_pdf
 from zapada.score.part_selection import indices_of_tracks, read_score_part_rows, select_parts
+from zapada.score.score_parts import select_score_parts
 from zapada.works import pipeline
 from zapada.works.audio_export import parse_track_name, safe_name
 from zapada.works.media import MediaKind, work_kind
+from zapada.works.midi_export import MidiTracks, midi_tracks
 from zapada.works.stages import EXPORT_SCORE_STAGE
 from zapada.works.work import WorkPaths
 
@@ -33,21 +47,57 @@ logger = logging.getLogger(__name__)
 FORMAT_PDF = "pdf"
 FORMAT_MUSICXML = "musicxml"
 FORMATS = (FORMAT_PDF, FORMAT_MUSICXML)
+CONTAINER_FOLDER = "folder"
+CONTAINER_ZIP = "zip"
+CONTAINER_FLAT = "flat"
+CONTAINER_SINGLE = "single"
+CONTAINERS = (CONTAINER_FOLDER, CONTAINER_ZIP, CONTAINER_FLAT, CONTAINER_SINGLE)
+PAPER_A4 = "a4"
+PAPER_LETTER = "letter"
+PAPERS = (PAPER_A4, PAPER_LETTER)
 WRITE_STEP = "write-score"
 PART_NAME_SEPARATOR = " - "  # between the name of the export and the name of the part
+# The texts the app passes in the person's language (English when run by hand).
+LABEL_SUBTITLE = "full-score"
+LABEL_CREDIT = "credit"
+LABEL_PARTS = "parts"
+LANE_LABEL_PREFIX = "lane:"
+SECTION_LABEL_PREFIX = "section:"
+# Territories whose paper is US Letter (CLDR measurement data); the rest of the world uses A4.
+LETTER_TERRITORIES = frozenset({"BZ", "CA", "CL", "CO", "CR", "GT", "MX", "NI", "PA", "PH", "PR", "SV", "US", "VE"})
+DEFAULT_LABELS = {LABEL_SUBTITLE: "Full score", LABEL_CREDIT: "Transcribed with Zapada Studio",
+                  LABEL_PARTS: "Parts"}
 
 
 @dataclass
 class ScoreExportRequest:
-    """What the person (or the CLI) asks for. Without `tracks` it is the whole score; `part_names` is the name of each
-    track in its file name, in the person's language (without one, the name of parts.json)."""
+    """What the person (or the CLI) asks for. `tracks` are the parts the scores carry (empty: all of them);
+    `is_full_score` writes the score of all of them and `is_part_files` one score per part, placed as
+    `parts_container` says. `part_names` names each track in the person's language, `targets` writes a track for
+    another catalog instrument, `tablature` adds a tablature staff to those fretted tracks and `labels` are the
+    texts of the score (LABEL_*, `lane:<id>` for the name of a percussion instrument and `section:<label>` for
+    the name of a song section)."""
 
     work_root: Path
     output_dir: Path
     name: str
     formats: tuple[str, ...] = (FORMAT_PDF,)
     tracks: tuple[str, ...] = ()
+    is_full_score: bool = True
+    is_part_files: bool = False
+    parts_container: str = CONTAINER_FOLDER
     part_names: dict[str, str] | None = None
+    targets: dict[str, str] | None = None
+    tablature: tuple[str, ...] = ()
+    paper: str = PAPER_A4
+    labels: dict[str, str] = field(default_factory=dict)
+
+    def label(self, key: str) -> str:
+        return self.labels.get(key) or DEFAULT_LABELS.get(key, "")
+
+    def prefixed_labels(self, prefix: str) -> dict[str, str]:
+        """The labels of a kind (LANE_LABEL_PREFIX, SECTION_LABEL_PREFIX) by the id after the prefix."""
+        return {key.removeprefix(prefix): text for key, text in self.labels.items() if key.startswith(prefix)}
 
 
 @dataclass(frozen=True)
@@ -61,121 +111,203 @@ class ScoreFiles:
 
 def score_files(paths: WorkPaths) -> ScoreFiles:
     """The score the work shows: the imported one in a score work, otherwise the one built from the notes."""
-    is_score_work = work_kind(pipeline.read_work_document(paths)) == MediaKind.SCORE
-    source = pipeline.imported_score_source(paths) if is_score_work else pipeline.default_score_source(paths)
+    source = pipeline.imported_score_source(paths) if is_score_work(paths) else pipeline.default_score_source(paths)
     return ScoreFiles(paths.score_file(source, "musicxml"), paths.score_file(source, "pdf"), paths.parts_file(source))
 
 
-def target_file(request: ScoreExportRequest, score_format: str, part_name: str | None = None) -> Path:
-    stem = request.name if part_name is None else f"{request.name}{PART_NAME_SEPARATOR}{part_name}"
-    return request.output_dir / f"{safe_name(stem)}.{score_format}"
+def is_score_work(paths: WorkPaths) -> bool:
+    return work_kind(pipeline.read_work_document(paths)) == MediaKind.SCORE
 
 
-def export_score(request: ScoreExportRequest, reporter: ProgressReporter | None = None) -> list[Path]:
-    """Writes the files and returns them. A missing score or PDF is an error with a code: the app makes them first."""
+def paper_for_territory(territory: str) -> str:
+    """The paper of a country (ISO 3166 code): Letter in the Americas that use it, A4 elsewhere."""
+    return PAPER_LETTER if territory.upper() in LETTER_TERRITORIES else PAPER_A4
+
+
+def score_tracks(work_root: Path) -> MidiTracks:
+    """The parts a score of the work can carry, in score order and without families (a percussion part is one staff
+    group, not its lanes): what the Export score checklist offers. A score work offers the track tree, as its
+    parts.json names them."""
+    paths = WorkPaths(work_root)
+    tracks = midi_tracks(paths.root)
+    if is_score_work(paths):
+        return tracks
+    nodes = []
+    for part in select_score_parts(paths):
+        node = find_node(tracks.tree, part.track) or TrackNode(part.track)
+        nodes.append(replace(node, children=(), parent=None, ancestors=()))
+    return MidiTracks(tuple(nodes), frozenset(node.id for node in nodes))
+
+
+def full_score_file(request: ScoreExportRequest, score_format: str) -> Path:
+    return request.output_dir / f"{safe_name(request.name)}.{score_format}"
+
+
+def part_file_name(request: ScoreExportRequest, part_name: str, score_format: str) -> str:
+    if request.parts_container == CONTAINER_SINGLE:
+        return f"{safe_name(request.name)}.{score_format}"
+    return f"{safe_name(f'{request.name}{PART_NAME_SEPARATOR}{part_name}')}.{score_format}"
+
+
+def parts_container_path(request: ScoreExportRequest) -> Path:
+    """The folder (or the zip, with its extension) the part scores go in; the output folder itself when flat."""
+    if request.parts_container in (CONTAINER_FLAT, CONTAINER_SINGLE):
+        return request.output_dir
+    stem = safe_name(f"{request.name}{PART_NAME_SEPARATOR}{request.label(LABEL_PARTS)}")
+    return request.output_dir / (f"{stem}.zip" if request.parts_container == CONTAINER_ZIP else stem)
+
+
+def write_part_files(request: ScoreExportRequest, files: dict[str, bytes | Path]) -> list[Path]:
+    """Places the part scores (`files`: file name to its bytes or to a file to copy) as the request says; returns
+    what was written (the zip itself, when zipped)."""
+    target = parts_container_path(request)
+    if request.parts_container == CONTAINER_ZIP:
+        with atomic_destination(target) as temporary, zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, content in files.items():
+                if isinstance(content, Path):
+                    archive.write(content, name)
+                else:
+                    archive.writestr(name, content)
+        return [target]
+    written = []
+    for name, content in files.items():
+        path = target / name
+        with atomic_destination(path) as temporary:
+            if isinstance(content, Path):
+                shutil.copyfile(content, temporary)
+            else:
+                temporary.write_bytes(content)
+        written.append(path)
+    return written
+
+
+def write_file(path: Path, content: bytes | Path) -> Path:
+    with atomic_destination(path) as temporary:
+        if isinstance(content, Path):
+            shutil.copyfile(content, temporary)
+        else:
+            temporary.write_bytes(content)
+    return path
+
+
+def export_imported_score(request: ScoreExportRequest, reporter: ProgressReporter | None = None,
+                          engrave: Callable[[Path, Path], None] = engrave_pdf) -> list[Path]:
+    """A score work: its imported score (or the chosen parts of it) and the sheet of each part, engraved by MuseScore.
+    A missing score or PDF is an error with a code: the app makes them first."""
     files = score_files(WorkPaths(request.work_root))
     if not files.musicxml.is_file():
         raise CodedError("score-export-no-score", path=str(files.musicxml))
-    if FORMAT_PDF in request.formats and not request.tracks and not files.pdf.is_file():
+    rows = read_score_part_rows(files.parts)
+    chosen = indices_of_tracks(rows, request.tracks) if request.tracks else {row.track: row for row in rows}
+    is_whole = not request.tracks or len(chosen) == len(rows)
+    if FORMAT_PDF in request.formats and request.is_full_score and is_whole and not files.pdf.is_file():
         raise CodedError("score-export-no-pdf", path=str(files.pdf))
+    written: list[Path] = []
     try:
-        if not request.tracks:
-            return _copy_whole_score(request, files)
-        return _write_part_scores(request, files, reporter)
+        with tempfile.TemporaryDirectory() as folder:
+            if request.is_full_score:
+                musicxml = files.musicxml if is_whole else select_parts(
+                    files.musicxml, tuple(index for row in chosen.values() for index in row.indices))
+                written += _write_formats(request, musicxml, files.pdf if is_whole else None, Path(folder) / "full",
+                                          engrave, lambda score_format: full_score_file(request, score_format))
+            if request.is_part_files:
+                part_files: dict[str, bytes | Path] = {}
+                for number, (track, row) in enumerate(chosen.items(), 1):
+                    name = (request.part_names or {}).get(track) or row.name
+                    musicxml = select_parts(files.musicxml, row.indices)
+                    for score_format in request.formats:
+                        part_files[part_file_name(request, name, score_format)] = _part_content(
+                            musicxml, score_format, Path(folder) / f"part-{number}", engrave)
+                    if reporter is not None:
+                        reporter.update(WRITE_STEP, number, len(chosen), "tracks")
+                written += write_part_files(request, part_files)
     except OSError as error:
         raise CodedError("export-unwritable", str(error), path=str(request.output_dir)) from error
-
-
-def _copy_whole_score(request: ScoreExportRequest, files: ScoreFiles) -> list[Path]:
-    written = []
-    for score_format, source in ((FORMAT_PDF, files.pdf), (FORMAT_MUSICXML, files.musicxml)):
-        if score_format in request.formats:
-            target = target_file(request, score_format)
-            with atomic_destination(target) as temporary:
-                shutil.copyfile(source, temporary)
-            written.append(target)
     return written
 
 
-def _write_part_scores(request: ScoreExportRequest, files: ScoreFiles, reporter: ProgressReporter | None) -> list[Path]:
-    rows = indices_of_tracks(read_score_part_rows(files.parts), request.tracks)
+def _write_formats(request: ScoreExportRequest, musicxml: Path | bytes, pdf: Path | None, folder: Path,
+                   engrave: Callable[[Path, Path], None], target: Callable[[str], Path]) -> list[Path]:
     written = []
-    for number, (track, row) in enumerate(rows.items(), 1):
-        name = (request.part_names or {}).get(track) or row.name
-        musicxml = select_parts(files.musicxml, row.indices)
-        if FORMAT_MUSICXML in request.formats:
-            target = target_file(request, FORMAT_MUSICXML, name)
-            with atomic_destination(target) as temporary:
-                temporary.write_bytes(musicxml)
-            written.append(target)
-        if FORMAT_PDF in request.formats:
-            target = target_file(request, FORMAT_PDF, name)
-            _engrave_part(musicxml, target)
-            written.append(target)
-        if reporter is not None:
-            reporter.update(WRITE_STEP, number, len(rows), "tracks")
+    for score_format in request.formats:
+        if score_format == FORMAT_MUSICXML:
+            written.append(write_file(target(score_format), musicxml))
+        elif pdf is not None:
+            written.append(write_file(target(score_format), pdf))
+        else:
+            written.append(write_file(target(score_format), _part_content(musicxml, FORMAT_PDF, folder, engrave)))
     return written
 
 
-def _engrave_part(musicxml: bytes, target: Path) -> None:
-    with tempfile.TemporaryDirectory() as folder, atomic_destination(target) as temporary:
-        source = Path(folder) / "part.musicxml"
-        source.write_bytes(musicxml)
-        engraved = Path(folder) / "part.pdf"
-        engrave_pdf(source, engraved)
-        shutil.copyfile(engraved, temporary)
+def _part_content(musicxml: Path | bytes, score_format: str, folder: Path,
+                  engrave: Callable[[Path, Path], None]) -> bytes | Path:
+    content = musicxml.read_bytes() if isinstance(musicxml, Path) else musicxml
+    if score_format == FORMAT_MUSICXML:
+        return content
+    folder.mkdir(parents=True, exist_ok=True)
+    source = folder / "score.musicxml"
+    source.write_bytes(content)
+    engraved = folder / "score.pdf"
+    engrave(source, engraved)
+    return engraved
+
+
+def parse_pair(text: str) -> tuple[str, str]:
+    return parse_track_name(text)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="zapada-studio export-score", description=__doc__)
+    parser = argparse.ArgumentParser(prog="zapada-studio export-score", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("work_root", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--format", dest="formats", action="append", choices=FORMATS, default=None,
                         help="pdf or musicxml (repeatable); without any, pdf")
     parser.add_argument("--track", action="append", default=[],
-                        help="a part to export on its own (repeatable); without any, the whole score")
-    parser.add_argument("--part-name", action="append", default=[], type=parse_track_name,
-                        help="track=name: the name of a part in its file name")
+                        help="a part the scores carry (repeatable); without any, all of them")
+    parser.add_argument("--no-full-score", action="store_true", help="do not write the full score")
+    parser.add_argument("--part-files", action="store_true", help="write one score per part")
+    parser.add_argument("--parts-container", choices=CONTAINERS, default=CONTAINER_FOLDER,
+                        help="where the part scores go: a folder, a zip, next to the full score or, for one part, "
+                             "the file <name> itself")
+    parser.add_argument("--part-name", action="append", default=[], type=parse_pair,
+                        help="track=name: the name of a part in the score and in its file name")
+    parser.add_argument("--target", action="append", default=[], type=parse_pair,
+                        help="track=instrument: write the part for another catalog instrument")
+    parser.add_argument("--tablature", action="append", default=[], help="a fretted part that adds a tablature staff")
+    parser.add_argument("--paper", choices=PAPERS, default=PAPER_A4)
+    parser.add_argument("--label", action="append", default=[], type=parse_pair,
+                        help="key=text: a text of the score in the person's language (full-score, credit, drum-set, "
+                             "parts, lane:<id>, section:<label>)")
     return parser
 
 
 def request_from_arguments(arguments: list[str] | None = None) -> ScoreExportRequest:
     options = build_parser().parse_args(arguments)
-    return ScoreExportRequest(options.work_root, options.output_dir.expanduser(), options.name,
-                              tuple(options.formats or (FORMAT_PDF,)), tuple(options.track),
-                              dict(options.part_name) or None)
+    return ScoreExportRequest(
+        options.work_root, options.output_dir.expanduser(), options.name, tuple(options.formats or (FORMAT_PDF,)),
+        tuple(options.track), not options.no_full_score, options.part_files, options.parts_container,
+        dict(options.part_name) or None, dict(options.target) or None, tuple(options.tablature), options.paper,
+        dict(options.label))
 
 
 def build_arguments(request: ScoreExportRequest) -> list[str]:
     """CLI arguments to queue the export (the inverse of `request_from_arguments`)."""
     arguments = [EXPORT_SCORE_STAGE, str(request.work_root), "--output-dir", str(request.output_dir),
-                 "--name", request.name]
+                 "--name", request.name, "--paper", request.paper, "--parts-container", request.parts_container]
     for score_format in request.formats:
         arguments += ["--format", score_format]
     for track in request.tracks:
         arguments += ["--track", track]
-        name = (request.part_names or {}).get(track)
-        if name:
-            arguments += ["--part-name", f"{track}={name}"]
+    if not request.is_full_score:
+        arguments.append("--no-full-score")
+    if request.is_part_files:
+        arguments.append("--part-files")
+    for option, pairs in (("--part-name", request.part_names), ("--target", request.targets),
+                          ("--label", request.labels)):
+        for key, value in (pairs or {}).items():
+            arguments += [option, f"{key}={value}"]
+    for track in request.tablature:
+        arguments += ["--tablature", track]
     return arguments
-
-
-def main(arguments: list[str] | None = None) -> int:
-    request = request_from_arguments(arguments)
-    reporter = ProgressReporter()
-    reporter.plan([PlannedStep(WRITE_STEP)])
-
-    def export() -> None:
-        reporter.start(WRITE_STEP)
-        written = export_score(request, reporter)
-        reporter.done(WRITE_STEP)
-        logger.info("Score exported: %s", ", ".join(str(path) for path in written))
-
-    return run_cancellable_job(export, reporter, lambda: WRITE_STEP, f"the score export to {request.output_dir}",
-                               lambda error: ErrorInfo("export-unwritable", {"path": str(request.output_dir)},
-                                                       str(error)))
-
-
-if __name__ == "__main__":
-    sys.exit(main())

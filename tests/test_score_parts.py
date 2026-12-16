@@ -42,8 +42,8 @@ def test_families_follow_the_score_order():
     ids = ["violin", "bass-4-string", "guitar", "piano", "tenor", "drum-kit", "trumpet-bb", "flute",
            "diatonic-harmonica"]
     ranked = sorted(ids, key=lambda identifier: order_key(instrument(identifier), identifier))
-    assert ranked == ["flute", "diatonic-harmonica", "trumpet-bb", "drum-kit", "tenor", "piano", "guitar",
-                      "bass-4-string", "violin"]
+    assert ranked == ["flute", "diatonic-harmonica", "trumpet-bb", "drum-kit", "piano", "guitar", "tenor", "violin",
+                      "bass-4-string"]
     assert [score_family(instrument(identifier))
             for identifier in ("guitar", "bass-4-string", "diatonic-harmonica")] == [
         "plucked", "bass", "woodwind"]
@@ -102,10 +102,10 @@ def test_a_band_gets_one_part_per_transcribed_track_in_score_order(tmp_path):
     write_track(paths, "lead_vocals", "tenor")
     write_track(paths, "piano", "piano", source="piano-stem")
     parts = select_score_parts(paths)
-    assert [part.track for part in parts] == ["drums", "lead_vocals", "piano", "guitar", "bass"]
-    assert [part.source for part in parts] == ["track-drums", "track-lead_vocals", "piano-stem", "track-guitar",
+    assert [part.track for part in parts] == ["drums", "piano", "guitar", "lead_vocals", "bass"]
+    assert [part.source for part in parts] == ["track-drums", "piano-stem", "track-guitar", "track-lead_vocals",
                                                "track-bass"]
-    assert [part.has_lyrics for part in parts] == [False, True, False, False, False]
+    assert [part.has_lyrics for part in parts] == [False, False, False, True, False]
 
 
 def test_silent_and_noteless_tracks_are_left_out(tmp_path):

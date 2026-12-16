@@ -92,9 +92,17 @@ class ScoreActions(QObject):
                    lambda: translate("ScoreActions", "Export {format}...").format(format=FORMAT_NAMES[score_format]))
 
     def export_to_folder(self, root: Path, title: str, request: ScoreExportRequest) -> None:
-        """Export score dialog: makes the score first if it is missing or outdated (the PDF too, when it is asked for;
-        the sheet of a part needs MuseScore as well) and then queues the `export-score` job."""
+        """Export score dialogs: queues the `export-score` job. A work transcribed from audio or MIDI is engraved again
+        from its notes, so it needs no draft score, only MuseScore for the PDF (offered as an add-on when missing). A
+        score work exports its imported score: it is made first if missing (the PDF too, when it is asked for)."""
         root = Path(root)
+        paths = WorkPaths(root)
+        if not self.is_score_work(paths):
+            if FORMAT_PDF in request.formats and not addons.is_musescore_available():
+                self.addon_requested.emit(addons.MUSESCORE)
+                return
+            self._enqueue_score_export(root, title, request)
+            return
         with_score = self._with_pdf if FORMAT_PDF in request.formats else self._with_score
         with_score(root, title, lambda _paths: self._enqueue_score_export(root, title, request),
                    lambda: translate("ScoreActions", "Export score..."))

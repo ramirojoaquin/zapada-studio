@@ -14,6 +14,7 @@ import pytest
 
 from zapada import cli
 from zapada.runtime import data_folders, engine_setup, engines
+from zapada.works import score_export
 
 STEP_IDS = (
     "fetch", "app", "analyze", "analyze-track", "analyze-tracks", "set-tempo", "score", "import-score", "mix-proxy",
@@ -148,6 +149,7 @@ def parser_of_command(name: str, monkeypatch) -> argparse.ArgumentParser | None:
         "configure-paths": data_folders.run_configure_paths,
         "install-engines": engine_setup.run_install_engines,
         "check-engines": engine_setup.run_check_engines,
+        "export-score": lambda arguments: score_export.build_parser().parse_args(arguments),
     }
     if name in parsing_functions:
         return capture_parser(monkeypatch, lambda: parsing_functions[name]([]))

@@ -1,14 +1,24 @@
-"""Export score dialog: the whole score or the sheet of some parts, as PDF, MusicXML or both, into a folder with a name.
-The parts are the track tree of `TrackChecklist` (a part sheet for the bass player is one check away). On accept
-`request()` is the `export-score` job request (zapada.works.score_export): without parts the full score, with them one
-file per part named `<name> - <part>`."""
+"""The two Export score dialogs.
+
+`ScoreExportDialog` (the work's Export panel): the parts the scores carry (all of them checked), and what to write with
+them: the full score, one score per part (in a folder or a zip) or both, as PDF, MusicXML or both.
+
+`PartScoreExportDialog` (the bar of a viewer): the score of the part that viewer shows, written for its own instrument
+or for another one of the catalog (the piano part for guitar, the vocals for flute), with tablature for a fretted
+instrument, as PDF or MusicXML.
+
+On accept, `request()` is the `export-score` job request (zapada.works.score_export) with the names of the parts, the
+instruments and the sections in the person's language and the paper of their country."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -22,15 +32,33 @@ from PySide6.QtWidgets import (
 
 from zapada.app.dialogs.export_common import ValidatedDialog, documents_folder, is_home_folder, safe_file_stem
 from zapada.app.dialogs.track_checklist import TrackChecklist
+from zapada.app.mixer.section_names import SECTION_LABELS
 from zapada.app.ui import theme
 from zapada.app.ui.controls import SegmentedControl
+from zapada.app.ui.data_names import instrument_name, name_text
 from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.audio.track_tree import lane_name
+from zapada.instruments.catalog import load_catalog
+from zapada.instruments.percussion_sounds import load_lanes
 from zapada.works.midi_export import MidiTracks
-from zapada.works.score_export import FORMAT_MUSICXML, FORMAT_PDF, FORMATS, PART_NAME_SEPARATOR, ScoreExportRequest
+from zapada.works.score_export import (
+    CONTAINER_FOLDER,
+    CONTAINER_SINGLE,
+    CONTAINER_ZIP,
+    FORMAT_MUSICXML,
+    FORMAT_PDF,
+    FORMATS,
+    LABEL_CREDIT,
+    LABEL_PARTS,
+    LABEL_SUBTITLE,
+    LANE_LABEL_PREFIX,
+    PART_NAME_SEPARATOR,
+    SECTION_LABEL_PREFIX,
+    ScoreExportRequest,
+    paper_for_territory,
+)
 
-SCOPE_ALL = "all"
-SCOPE_PARTS = "parts"
-MIN_PARTS_TO_CHOOSE = 2
+UNTARGETED_FAMILY = "generic"  # catalog sheets with no real instrument behind them (a melody line, a synth)
 
 
 @dataclass(frozen=True)
@@ -39,6 +67,21 @@ class ScoreExportContext:
     title: str
     tracks: MidiTracks
     output_folder: Path = field(default_factory=documents_folder)
+
+
+@dataclass(frozen=True)
+class PartScoreContext:
+    """The part a viewer shows: its track, its name in the person's language, its catalog instrument (empty when it
+    has none) and whether it is percussion (written only for itself)."""
+
+    work_root: Path
+    title: str
+    track: str
+    part_name: str
+    instrument: str
+    is_percussion: bool
+    output_folder: Path = field(default_factory=documents_folder)
+    score_format: str = FORMAT_PDF
 
 
 def default_name(title: str, folder: Path) -> str:
@@ -51,110 +94,62 @@ def default_name(title: str, folder: Path) -> str:
     return candidate
 
 
-class ScoreExportDialog(ValidatedDialog):
-    """Export score: builds the request and validates it; the work view makes the score if needed and queues it."""
+def system_paper() -> str:
+    """A4 or Letter, by the country of the system."""
+    return paper_for_territory(QLocale.territoryToCode(QLocale.system().territory()))
 
-    def __init__(self, context: ScoreExportContext, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setObjectName("ScoreExportDialog")
-        self.context = context
-        self.setMinimumWidth(460)
-        bind_call(self, lambda: self.setWindowTitle(translate("ScoreExportDialog", "Export score")))
-        title = QLabel()
-        title.setObjectName("Title")
-        bind_text(title, lambda: translate("ScoreExportDialog", "Export score"))
-        self.scope = SegmentedControl()
-        self.scope.add_option(SCOPE_ALL, lambda: translate("ScoreExportDialog", "All parts"),
-                              lambda: translate("ScoreExportDialog", "The full score, with every part"))
-        self.scope.add_option(SCOPE_PARTS, lambda: translate("ScoreExportDialog", "Chosen parts"),
-                              lambda: translate("ScoreExportDialog", "A score of its own for each part you check, "
-                                                                     "for example a sheet for the bass player"))
-        can_choose_parts = len(context.tracks.with_notes) >= MIN_PARTS_TO_CHOOSE
-        self.scope.button(SCOPE_PARTS).setEnabled(can_choose_parts)
-        self.scope.set_current(SCOPE_ALL)
-        self.checklist = TrackChecklist(context.tracks)
-        self.checklist.setVisible(False)
-        self.track_checks = self.checklist.track_checks
-        self.track_carets = self.checklist.track_carets
+
+def score_labels() -> dict[str, str]:
+    """The texts of the score in the person's language: subtitle, credit, the names of the percussion instruments (as
+    the track list names its lanes) and of the song sections."""
+    labels = {
+        LABEL_SUBTITLE: translate("ScoreExportDialog", "Full score"),
+        LABEL_CREDIT: translate("ScoreExportDialog", "Transcribed with Zapada Studio"),
+        LABEL_PARTS: translate("ScoreExportDialog", "Parts"),
+    }
+    for lane in load_lanes():
+        labels[f"{LANE_LABEL_PREFIX}{lane.id}"] = name_text(lane_name(lane))
+    for label, source in SECTION_LABELS.items():
+        labels[f"{SECTION_LABEL_PREFIX}{label}"] = translate("Sections", source)
+    return labels
+
+
+class ScoreFileOptions:
+    """The rows both dialogs share: the formats, the folder and the name of the files."""
+
+    def __init__(self, dialog: ValidatedDialog, title: str, output_folder: Path, name: str) -> None:
+        self.dialog = dialog
+        self.title = title
         self.pdf_check = QCheckBox("PDF")
-        self.pdf_check.setChecked(True)
         self.musicxml_check = QCheckBox("MusicXML")
-        formats_box = QWidget()
-        formats_layout = QHBoxLayout(formats_box)
+        self.formats_box = QWidget()
+        formats_layout = QHBoxLayout(self.formats_box)
         formats_layout.setContentsMargins(0, 0, 0, 0)
         formats_layout.setSpacing(theme.SPACE_4)
         formats_layout.addWidget(self.pdf_check)
         formats_layout.addWidget(self.musicxml_check)
         formats_layout.addStretch(1)
-        self.folder_edit = QLineEdit(str(context.output_folder))
+        self.folder_edit = QLineEdit(str(output_folder))
         self.choose_button = QPushButton()
         bind_text(self.choose_button, lambda: translate("ScoreExportDialog", "Choose..."))
         self.choose_button.clicked.connect(self.choose_folder)
-        folder_row = QWidget()
-        folder_layout = QHBoxLayout(folder_row)
+        self.folder_row = QWidget()
+        folder_layout = QHBoxLayout(self.folder_row)
         folder_layout.setContentsMargins(0, 0, 0, 0)
         folder_layout.setSpacing(theme.SPACE_2)
         folder_layout.addWidget(self.folder_edit, 1)
         folder_layout.addWidget(self.choose_button)
-        self.name_edit = QLineEdit(default_name(context.title, context.output_folder))
-        self.names_label = QLabel()
-        self.names_label.setObjectName("Caption")
-        self.names_label.setWordWrap(True)
-        self.names_label.setVisible(False)
-        bind_text(self.names_label, self._names_text)
-        self.error_label = QLabel()
-        self.error_label.setObjectName("Error")
-        self.error_label.setWordWrap(True)
-        form = QFormLayout()
-        form.setSpacing(theme.SPACE_3)
-        rows = (
-            (lambda: translate("ScoreExportDialog", "Export"), self.scope),
-            (lambda: translate("ScoreExportDialog", "Format"), formats_box),
-            (lambda: translate("ScoreExportDialog", "Folder"), folder_row),
-            (lambda: translate("ScoreExportDialog", "Name"), self.name_edit),
-        )
-        for text, widget in rows:
-            label = QLabel()
-            bind_text(label, text)
-            form.addRow(label, widget)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        self.export_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
-        self.export_button.setProperty("variant", "primary")
-        bind_text(self.export_button, lambda: translate("ScoreExportDialog", "Export"))
-        self.buttons.accepted.connect(self.accept)
-        self.buttons.rejected.connect(self.reject)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
-        layout.setSpacing(theme.SPACE_4)
-        layout.addWidget(title)
-        layout.addLayout(form)
-        layout.addWidget(self.checklist)
-        layout.addWidget(self.names_label)
-        layout.addWidget(self.error_label)
-        layout.addStretch(1)
-        layout.addWidget(self.buttons)
-        self.scope.selected.connect(self._on_scope_selected)
-        self.checklist.changed.connect(self.validate)
-        self.pdf_check.toggled.connect(self.validate)
-        self.musicxml_check.toggled.connect(self.validate)
-        self.folder_edit.textChanged.connect(self.validate)
-        self.name_edit.textChanged.connect(self.validate)
-        self.name_edit.textChanged.connect(lambda _text: self.names_label.setText(self._names_text()))
-        bind_call(self, self.validate)
+        self.name_edit = QLineEdit(name)
 
-    def _on_scope_selected(self, scope: str) -> None:
-        self.checklist.setVisible(scope == SCOPE_PARTS)
-        self.names_label.setVisible(scope == SCOPE_PARTS)
-        self.validate()
-
-    def _names_text(self) -> str:
-        name = self.name_edit.text().strip() or safe_file_stem(self.context.title)
-        text = translate("ScoreExportDialog", "Each part is saved in its own file, named \"{name}{separator}part\".")
-        return text.format(name=name, separator=PART_NAME_SEPARATOR)
+    def connect_changes(self) -> None:
+        """Validates the dialog again on each change (once the dialog is built)."""
+        for signal in (self.pdf_check.toggled, self.musicxml_check.toggled, self.folder_edit.textChanged,
+                       self.name_edit.textChanged):
+            signal.connect(self.dialog.validate)
 
     def choose_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(
-            self, translate("ScoreExportDialog", "Save the score in"), self.folder_edit.text())
+            self.dialog, translate("ScoreExportDialog", "Save the score in"), self.folder_edit.text())
         if folder:
             self.folder_edit.setText(folder)
 
@@ -170,14 +165,10 @@ class ScoreExportDialog(ValidatedDialog):
         return tuple(score_format for score_format, check in
                      ((FORMAT_PDF, self.pdf_check), (FORMAT_MUSICXML, self.musicxml_check)) if check.isChecked())
 
-    def selected_tracks(self) -> tuple[str, ...]:
-        """The parts to export on their own; empty for the whole score."""
-        return self.checklist.selected_tracks() if self.scope.current() == SCOPE_PARTS else ()
+    def name(self) -> str:
+        return self.name_edit.text().strip()
 
     def problem(self) -> str:
-        """Why it cannot be exported yet (empty if it can)."""
-        if self.scope.current() == SCOPE_PARTS and not self.checklist.selected_tracks():
-            return translate("ScoreExportDialog", "Check at least one part")
         if not self.selected_formats():
             return translate("ScoreExportDialog", "Choose PDF, MusicXML or both")
         folder = self.output_folder()
@@ -190,13 +181,276 @@ class ScoreExportDialog(ValidatedDialog):
             return translate("ScoreExportDialog", "Write a name for the files")
         return ""
 
+    def rows(self) -> list[tuple[Callable[[], str], QWidget]]:
+        return [(lambda: translate("ScoreExportDialog", "Format"), self.formats_box),
+                (lambda: translate("ScoreExportDialog", "Folder"), self.folder_row),
+                (lambda: translate("ScoreExportDialog", "Name"), self.name_edit)]
+
+
+def build_form(rows: list[tuple[Callable[[], str], QWidget]]) -> QFormLayout:
+    form = QFormLayout()
+    form.setSpacing(theme.SPACE_3)
+    for text, widget in rows:
+        label = QLabel()
+        bind_text(label, text)
+        form.addRow(label, widget)
+    return form
+
+
+def build_buttons(dialog: ValidatedDialog) -> QDialogButtonBox:
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+    export_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+    export_button.setProperty("variant", "primary")
+    bind_text(export_button, lambda: translate("ScoreExportDialog", "Export"))
+    buttons.accepted.connect(dialog.accept)
+    buttons.rejected.connect(dialog.reject)
+    return buttons
+
+
+def caption_label(text: Callable[[], str]) -> QLabel:
+    label = QLabel()
+    label.setObjectName("Caption")
+    label.setWordWrap(True)
+    bind_text(label, text)
+    return label
+
+
+class ScoreExportDialog(ValidatedDialog):
+    """Export score: the parts to include and what to write; the work view queues the job."""
+
+    def __init__(self, context: ScoreExportContext, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("ScoreExportDialog")
+        self.context = context
+        self.setMinimumWidth(480)
+        bind_call(self, lambda: self.setWindowTitle(translate("ScoreExportDialog", "Export score")))
+        title = QLabel()
+        title.setObjectName("Title")
+        bind_text(title, lambda: translate("ScoreExportDialog", "Export score"))
+        self.full_score_check = QCheckBox()
+        bind_text(self.full_score_check, lambda: translate("ScoreExportDialog", "Full score"))
+        self.full_score_check.setChecked(True)
+        self.part_files_check = QCheckBox()
+        bind_text(self.part_files_check, lambda: translate("ScoreExportDialog", "One file per part"))
+        scores_box = QWidget()
+        scores_layout = QHBoxLayout(scores_box)
+        scores_layout.setContentsMargins(0, 0, 0, 0)
+        scores_layout.setSpacing(theme.SPACE_4)
+        scores_layout.addWidget(self.full_score_check)
+        scores_layout.addWidget(self.part_files_check)
+        scores_layout.addStretch(1)
+        self.container = SegmentedControl()
+        self.container.add_option(CONTAINER_FOLDER, lambda: translate("ScoreExportDialog", "A folder"),
+                                  lambda: translate("ScoreExportDialog", "The part files go in a folder of their own"))
+        self.container.add_option(CONTAINER_ZIP, lambda: translate("ScoreExportDialog", "A zip file"),
+                                  lambda: translate("ScoreExportDialog", "The part files go in one zip file, easy to "
+                                                                         "send"))
+        self.container.set_current(CONTAINER_FOLDER)
+        self.checklist = TrackChecklist(context.tracks)
+        self.track_checks = self.checklist.track_checks
+        self.files = ScoreFileOptions(self, context.title, context.output_folder,
+                                      default_name(context.title, context.output_folder))
+        self.files.pdf_check.setChecked(True)
+        self.pdf_check = self.files.pdf_check
+        self.musicxml_check = self.files.musicxml_check
+        self.folder_edit = self.files.folder_edit
+        self.name_edit = self.files.name_edit
+        self.parts_caption = caption_label(lambda: translate("ScoreExportDialog", "Parts to include"))
+        self.names_label = caption_label(self._names_text)
+        self.error_label = QLabel()
+        self.error_label.setObjectName("Error")
+        self.error_label.setWordWrap(True)
+        container_label = (lambda: translate("ScoreExportDialog", "Part files in"), self.container)
+        form = build_form([(lambda: translate("ScoreExportDialog", "Write"), scores_box), container_label,
+                           *self.files.rows()])
+        self.container_label = form.labelForField(self.container)
+        self.buttons = build_buttons(self)
+        self.export_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
+        layout.setSpacing(theme.SPACE_4)
+        layout.addWidget(title)
+        layout.addLayout(form)
+        layout.addWidget(self.parts_caption)
+        layout.addWidget(self.checklist)
+        layout.addWidget(self.names_label)
+        layout.addWidget(self.error_label)
+        layout.addStretch(1)
+        layout.addWidget(self.buttons)
+        self.files.connect_changes()
+        self.full_score_check.toggled.connect(self._refresh)
+        self.part_files_check.toggled.connect(self._refresh)
+        self.container.selected.connect(lambda _value: self._refresh())
+        self.checklist.changed.connect(self.validate)
+        self.name_edit.textChanged.connect(lambda _text: self.names_label.setText(self._names_text()))
+        bind_call(self, self._refresh)
+
+    def _refresh(self) -> None:
+        is_part_files = self.part_files_check.isChecked()
+        self.container.setVisible(is_part_files)
+        self.container_label.setVisible(is_part_files)
+        self.names_label.setVisible(is_part_files)
+        self.names_label.setText(self._names_text())
+        self.validate()
+
+    def _names_text(self) -> str:
+        name = self.name_edit.text().strip() or safe_file_stem(self.context.title)
+        parts = f"{name}{PART_NAME_SEPARATOR}{translate('ScoreExportDialog', 'Parts')}"
+        if self.container.current() == CONTAINER_ZIP:
+            text = translate("ScoreExportDialog", "Each part is saved in its own file, named "
+                                                  "\"{name}{separator}part\", inside the zip file \"{parts}.zip\".")
+        else:
+            text = translate("ScoreExportDialog", "Each part is saved in its own file, named "
+                                                  "\"{name}{separator}part\", inside the folder \"{parts}\".")
+        return text.format(name=name, separator=PART_NAME_SEPARATOR, parts=parts)
+
+    def output_folder(self) -> Path | None:
+        return self.files.output_folder()
+
+    def selected_formats(self) -> tuple[str, ...]:
+        return self.files.selected_formats()
+
+    def selected_tracks(self) -> tuple[str, ...]:
+        """The checked parts; empty when all of them are (the whole score)."""
+        chosen = self.checklist.selected_tracks()
+        return () if set(chosen) == set(self.context.tracks.with_notes) else chosen
+
+    def problem(self) -> str:
+        """Why it cannot be exported yet (empty if it can)."""
+        if not self.full_score_check.isChecked() and not self.part_files_check.isChecked():
+            return translate("ScoreExportDialog", "Choose the full score, one file per part or both")
+        if not self.checklist.selected_tracks():
+            return translate("ScoreExportDialog", "Check at least one part")
+        return self.files.problem()
+
     def request(self) -> ScoreExportRequest:
         """The export-score job request with the chosen options, the parts named as the dialog shows them."""
-        tracks = self.selected_tracks()
+        chosen = self.checklist.selected_tracks()
         return ScoreExportRequest(
-            work_root=self.context.work_root, output_dir=self.output_folder(), name=self.name_edit.text().strip(),
-            formats=self.selected_formats(), tracks=tracks,
-            part_names={track: self.track_checks[track].text() for track in tracks} or None)
+            work_root=self.context.work_root, output_dir=self.output_folder(), name=self.files.name(),
+            formats=self.selected_formats(), tracks=self.selected_tracks(),
+            is_full_score=self.full_score_check.isChecked(), is_part_files=self.part_files_check.isChecked(),
+            parts_container=self.container.current(),
+            part_names={track: self.track_checks[track].text() for track in chosen} or None,
+            paper=system_paper(), labels=score_labels())
+
+
+def target_instruments(source: str, is_percussion: bool) -> list[str]:
+    """The instruments a part can be written for: its own first, then every pitched catalog instrument by its name in
+    the person's language. Percussion is written only for itself."""
+    if is_percussion:
+        return [source]
+    catalog = load_catalog()
+    others = [instrument for instrument in catalog.instruments
+              if instrument.is_pitched and instrument.range_low is not None and instrument.id != source
+              and instrument.family != UNTARGETED_FAMILY]
+    others.sort(key=lambda instrument: instrument_name(instrument.id, instrument.name).casefold())
+    return ([source] if source else []) + [instrument.id for instrument in others]
+
+
+class PartScoreExportDialog(ValidatedDialog):
+    """Export the score of one part, for its instrument or another one."""
+
+    def __init__(self, context: PartScoreContext, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("PartScoreExportDialog")
+        self.context = context
+        self.setMinimumWidth(460)
+        bind_call(self, lambda: self.setWindowTitle(translate("ScoreExportDialog", "Export the score of this part")))
+        title = QLabel()
+        title.setObjectName("Title")
+        bind_text(title, lambda: translate("ScoreExportDialog", "Export the score of {part}").format(
+            part=context.part_name))
+        self.target_combo = QComboBox()
+        for instrument in target_instruments(context.instrument, context.is_percussion):
+            self.target_combo.addItem(self._target_text(instrument), instrument)
+        if not context.instrument and not context.is_percussion:
+            self.target_combo.insertItem(0, context.part_name, "")
+        self.target_combo.setCurrentIndex(0)
+        self.target_combo.setEnabled(self.target_combo.count() > 1)
+        self.tablature_check = QCheckBox()
+        bind_text(self.tablature_check, lambda: translate("ScoreExportDialog", "Add tablature"))
+        self.files = ScoreFileOptions(self, context.title, context.output_folder,
+                                      default_name(f"{context.title}{PART_NAME_SEPARATOR}{context.part_name}",
+                                                   context.output_folder))
+        self.files.pdf_check.setChecked(context.score_format == FORMAT_PDF)
+        self.files.musicxml_check.setChecked(context.score_format == FORMAT_MUSICXML)
+        self.pdf_check = self.files.pdf_check
+        self.musicxml_check = self.files.musicxml_check
+        self.name_edit = self.files.name_edit
+        self.error_label = QLabel()
+        self.error_label.setObjectName("Error")
+        self.error_label.setWordWrap(True)
+        self.hint_label = caption_label(lambda: translate(
+            "ScoreExportDialog", "The notes are moved by octaves into the range of the instrument you choose, and a "
+                                 "transposing instrument reads them in its own key."))
+        form = build_form([(lambda: translate("ScoreExportDialog", "Write it for"), self.target_combo),
+                           (lambda: "", self.tablature_check), *self.files.rows()])
+        self.tablature_label = form.labelForField(self.tablature_check)
+        self.buttons = build_buttons(self)
+        self.export_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
+        layout.setSpacing(theme.SPACE_4)
+        layout.addWidget(title)
+        layout.addLayout(form)
+        layout.addWidget(self.hint_label)
+        layout.addWidget(self.error_label)
+        layout.addStretch(1)
+        layout.addWidget(self.buttons)
+        self.files.connect_changes()
+        self.target_combo.currentIndexChanged.connect(lambda _index: self._refresh())
+        self.name_edit.textEdited.connect(lambda _text: setattr(self, "_is_name_edited", True))
+        self._is_name_edited = False
+        bind_call(self, self._refresh_texts)
+        self._refresh()
+
+    def _target_text(self, instrument: str) -> str:
+        if instrument == self.context.instrument:
+            return translate("ScoreExportDialog", "{instrument} (as transcribed)").format(
+                instrument=self.context.part_name)
+        return instrument_name(instrument)
+
+    def _refresh_texts(self) -> None:
+        for index in range(self.target_combo.count()):
+            instrument = self.target_combo.itemData(index)
+            if instrument:
+                self.target_combo.setItemText(index, self._target_text(instrument))
+        self.validate()
+
+    def target(self) -> str:
+        return self.target_combo.currentData() or ""
+
+    def is_retargeted(self) -> bool:
+        return bool(self.target()) and self.target() != self.context.instrument
+
+    def _refresh(self) -> None:
+        target = self.target()
+        has_strings = bool(target) and bool(load_catalog().get(target).strings) and not self.context.is_percussion
+        self.tablature_check.setVisible(has_strings)
+        if not has_strings:
+            self.tablature_check.setChecked(False)
+        if not self._is_name_edited:
+            self.name_edit.setText(default_name(f"{self.context.title}{PART_NAME_SEPARATOR}{self.part_name()}",
+                                                self.context.output_folder))
+        self.validate()
+
+    def part_name(self) -> str:
+        """The part's name in the score: the target instrument when it is written for another one."""
+        return instrument_name(self.target()) if self.is_retargeted() else self.context.part_name
+
+    def problem(self) -> str:
+        return self.files.problem()
+
+    def request(self) -> ScoreExportRequest:
+        track = self.context.track
+        return ScoreExportRequest(
+            work_root=self.context.work_root, output_dir=self.files.output_folder(), name=self.files.name(),
+            formats=self.files.selected_formats(), tracks=(track,), is_full_score=False, is_part_files=True,
+            parts_container=CONTAINER_SINGLE, part_names={track: self.part_name()},
+            targets={track: self.target()} if self.is_retargeted() else None,
+            tablature=(track,) if self.tablature_check.isChecked() else (), paper=system_paper(),
+            labels=score_labels())
 
 
 def score_job_label(title: str) -> str:

@@ -503,18 +503,84 @@ zapada-studio export-audio <work-folder> --output-dir <folder> --name <name> [--
 
 ## Score export (`export-score`)
 
-A job on request (`zapada.works.score_export`): it writes the score of the work, whole or the sheet of some parts, as PDF and/or MusicXML. It adds nothing to the work folder: the output goes to the folder requested. The score must already exist (the app makes it first, with progress, as `ScoreActions.export_to_folder` does).
+A job on request (`zapada.works.score_export` holds the request and its command line; the score engine runs it,
+`engines/omr/omr_tools/export_cli.py`): it writes the full score of the chosen parts and/or one score per part, as PDF
+and/or MusicXML. It adds nothing to the work folder: the output goes to the folder requested.
 
 ```
-zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...] [--track vocals ...] [--part-name vocals=Voces ...]
+zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...]
+    [--track <track> ...] [--no-full-score] [--part-files] [--parts-container folder|zip|flat|single]
+    [--part-name <track>=<name> ...] [--target <track>=<instrument> ...] [--tablature <track> ...]
+    [--paper a4|letter] [--label <key>=<text> ...]
 ```
 
-- Source: the score the work shows (`score/<source>.musicxml` and `.pdf`; the imported one in a score work, otherwise the built one) and its `<source>.parts.json`.
-- Without `--track` it is the whole score: the files are copied as `<folder>/<name>.pdf` and `<folder>/<name>.musicxml`. Each `--track <track>` writes the part's own score as `<folder>/<name> - <part name>.<ext>`, where the part name is the one `--part-name` gives (the app passes the name it shows, in the person's language) or else the track id. The parts of a track are the `parts` indices of its `parts.json` row (a keyboard has 2 staves and keeps its brace).
-- The MusicXML of a part keeps only its `<part>` elements (`score.part_selection.select_parts`). Its PDF is engraved from that MusicXML by MuseScore, the same optional add-on that makes the PDF of the whole score, run as a subprocess (`runtime/musescore.py`).
-- Folder separators and control characters in the name are replaced by a space. Each file is written to a temporary name in the same folder and renamed at the end; a file that already exists is replaced.
-- Progress (protocol below): a single step, `write-score` (parts written, in "tracks").
-- Errors: `score-export-no-score`, `score-export-no-pdf` (the whole PDF or MuseScore is missing), `score-export-part-missing` (`track`: a track that is not in `parts.json`, for example one without notes), `score-parts-unreadable` (`path`) and `export-unwritable` (`path`).
+- Parts: those of the score (`score.score_parts.select_score_parts`: one per transcribed track, the drums and their
+  percussion instruments as one part); `--track` keeps only those (without it, all). `--part-name` names a part in the
+  person's language, `--target` writes it for another catalog instrument (the piano part for guitar, the vocals for
+  flute) and `--tablature` adds a tablature staff to a fretted part.
+- Files: the full score is `<folder>/<name>.<ext>` (left out with `--no-full-score`); with `--part-files` each part is
+  `<name> - <part name>.<ext>` inside the folder `<name> - <parts label>` (`folder`), inside the zip
+  `<name> - <parts label>.zip` (`zip`), next to the full score (`flat`) or, for one part, the file `<name>.<ext>`
+  itself (`single`, the export of a viewer).
+- `--label key=text` carries the texts of the score in the person's language: `full-score` (the subtitle), `credit`
+  (the line at the foot of the first page), `parts`, `lane:<id>` (a percussion instrument, as the track list names
+  its lane) and `section:<label>` (a song section). Without them, English. The app passes every part name
+  (`--part-name`) as the track list shows it (`track_visuals.track_label`), so the staff names, their abbreviations
+  (cut from those names), the part subtitles and the file names all follow the person's language. `--paper` sets the page (the app picks Letter in the
+  countries that use it and A4 elsewhere).
+- A work transcribed from audio or MIDI is engraved again from its notes (it does not need the `score` draft):
+  - Bars: one meter over the work's beat map (`score.beat_map.read_work_beat_map`, the bars marked by hand win; without
+    beats, the engine's tracker), chosen once (`score.meter`): a downbeat that drifts by a beat does not change the
+    meter, a short bar in the middle joins the one before it, a stretch tracked at double speed is halved, a bar one
+    beat too long where 2 beats in a row last about 1 (a beat the tracker squeezed into a break) loses that beat, a
+    note a hair before the first beat makes no pickup, and a tempo mark appears only where the tempo stays changed for
+    4 bars.
+  - Playback tempo: the first part carries a `<sound tempo>` at the start of each bar where the tempo of the recording
+    moves (`score.meter.playback_tempos`): a bar keeps the tempo in effect while its bar line plays within 30 ms of the
+    recording's, otherwise it gets the tempo that ends it on it. Played back, the MusicXML stays with the recording
+    all song long; the written tempo marks play the playback tempo in effect.
+  - Notes (`omr_tools.note_cleanup`, pitched parts): quiet notes (under 45 % of the part's loud ones), very short soft
+    ones, notes doubled at the same time and onsets 35 ms apart (they start at the loudest one) are cleaned before the
+    grid; the grid is sixteenths, or eighths when a sixteenth lasts under 0.1 s or the part plays under 20 % of its
+    onsets between eighths (triplets per beat as before).
+  - Voices (`omr_tools.voices`): a note held for a beat or more while 2 other onsets start is its own voice; a bar
+    with held and moving notes is written with 2 voices (the higher one with stems up), otherwise as chords.
+  - Key: the one the app shows (`score.work_key`: the key chosen in the view, else that of the chords, else that of the
+    notes); a transposing instrument reads the signature with the fewest accidentals for its written key.
+  - Each part is written in the range of its instrument (whole octaves first, then folding the notes that stay out),
+    with the rhythm cut at the beats as the meter asks (`score.rhythm_spelling`); the piano on a grand staff with 8va
+    and 8vb lines where its notes sit far from the staff; the voice with its lyrics (`omr_tools.lyric_notes`: a
+    syllable left without a note splits the note it is sung on, else goes on the nearest free note within 0.8 s, else
+    joins the syllable of the nearest note, together inside a word and with an undertie between words; 2 syllables
+    whose notes snap to the same onset share it); chord symbols above the harmony part; rehearsal marks at the song
+    sections.
+  - Percussion: a drum kit on a 5-line staff, named as the part, with the standard positions and x noteheads for the
+    cymbals; every other percussion instrument, and every instrument of a percussion set that is not a drum kit, on
+    its own 1-line staff named as its lane (one sound on the line, two drums above and below it)
+    (`score.percussion_notation`, data in `instruments/data/percussion_notation.toml`). The `score` draft of the
+    viewer writes its percussion with the same notation.
+  - The MusicXML is version 4.0 (`omr_tools.musicxml_finish`): each part with its abbreviation, its
+    `<score-instrument>` with the MusicXML standard `<instrument-sound>` and its `<midi-instrument>` (General MIDI
+    program, volume and pan); in percussion one instrument per sound with its General MIDI key on channel 10, and each
+    note pointing to its instrument; `<transpose>` on transposing parts; brackets per family and braces on keyboards;
+    the page size, title, subtitle and credit line; multi-measure rests in the part scores; the tablature staff (voices 5
+    and 6) with the notes of each chord on the strings from the highest note down, frets up to 24, and no stems or rests
+    of its own.
+  - Order: woodwinds, brass, percussion, keyboards, plucked strings, voices, bowed strings and bass.
+  - The PDF is engraved by MuseScore (`runtime/musescore.py`, the optional add-on) with a style per kind of score: in
+    the full score the empty staves are hidden from the second system on; in a part score the empty bars are
+    multi-measure rests. MuseScore reads a copy without the percussion MIDI keys, so it draws the noteheads written.
+- A score work (an imported PDF or MusicXML) keeps its score: the full score is a copy of `score/<source>.musicxml` and
+  `.pdf` (or those `<part>` elements of the chosen tracks, `score.part_selection.select_parts`, by the `parts` indices
+  of `<source>.parts.json`) and each part score is its own `<part>` elements engraved by MuseScore. The app makes the
+  score first if it is missing.
+- Folder separators and control characters in the name are replaced by a space. Each file is written to a temporary
+  name in the same folder and renamed at the end; a file that already exists is replaced.
+- Progress (protocol below): `read-notes`, `build-score` (scores, in "sheets") and `engrave`; a score work has one
+  step, `write-score` (parts written, in "tracks").
+- Errors: `notes-empty` (`source`), `score-export-no-score`, `score-export-no-pdf`, `score-export-part-missing`
+  (`track`), `score-parts-unreadable` (`path`), the MuseScore errors (`musescore-missing`, `musescore-failed`,
+  `musescore-timeout`) and `export-unwritable` (`path`).
 
 ## Lyrics (`Transcription/lyrics/lyrics.json`)
 
@@ -1206,7 +1272,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `transcribe-tracks <work-folder> [--redo]` | Notes of every separated track whose separation ended |
 | `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--layout L] [--overlay-position P] [--overlay-size S] [--no-watermark] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--palette P] [--high-contrast] [--format F] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
 | `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
-| `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml ...] [--track <track> ...] [--part-name <track>=<name> ...]` | The whole score or the sheet of some parts as PDF and/or MusicXML ("Score export") |
+| `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml ...] [--track <track> ...] [--part-files] [--target <track>=<instrument> ...] [options]` | The full score of the chosen parts and/or one score per part, as PDF and/or MusicXML ("Score export") |
 | `export-work <work-folder> --format midi\|package --output <file> [--no-audio] [--track <track> ...] [--part-name <track>=<name> ...]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
 | `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |

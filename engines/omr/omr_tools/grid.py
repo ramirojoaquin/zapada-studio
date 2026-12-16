@@ -53,13 +53,13 @@ def _grid_error(fractions: list[float], divisions: int) -> float:
     return sum(abs(fraction - round(fraction * divisions) / divisions) for fraction in fractions)
 
 
-def choose_beat_divisions(fractions: list[float]) -> int:
-    """Picks 4 (sixteenths) or 3 (triplet) for a beat according to where its onsets fall."""
+def choose_beat_divisions(fractions: list[float], duple: int = DUPLE_DIVISIONS) -> int:
+    """Picks `duple` (4, sixteenths, or 2, eighths) or 3 (triplet) for a beat according to where its onsets fall."""
     if len(fractions) < 2:
-        return DUPLE_DIVISIONS
-    duple_error = _grid_error(fractions, DUPLE_DIVISIONS)
+        return duple
+    duple_error = _grid_error(fractions, duple)
     triplet_error = _grid_error(fractions, TRIPLET_DIVISIONS)
-    return TRIPLET_DIVISIONS if triplet_error < duple_error * TRIPLET_ADVANTAGE else DUPLE_DIVISIONS
+    return TRIPLET_DIVISIONS if triplet_error < duple_error * TRIPLET_ADVANTAGE else duple
 
 
 def quantize_position(position: float, divisions: int) -> Fraction:
@@ -68,23 +68,24 @@ def quantize_position(position: float, divisions: int) -> Fraction:
     return Fraction(beat) + Fraction(step, divisions)
 
 
-def quantize_notes(notes: list[dict], beats: list[float]) -> list[QuantizedNote]:
-    """Snaps each note to the grid: binary or ternary is decided per beat from the onsets."""
+def quantize_notes(notes: list[dict], beats: list[float], duple: int = DUPLE_DIVISIONS) -> list[QuantizedNote]:
+    """Snaps each note to the grid: binary (`duple` steps per beat) or ternary is decided per beat from the onsets."""
     onset_positions = [beat_position(note["start"], beats) for note in notes]
     fractions_by_beat: dict[int, list[float]] = {}
     for position in onset_positions:
         beat = int(position // 1)
         fractions_by_beat.setdefault(beat, []).append(position - beat)
-    divisions_by_beat = {beat: choose_beat_divisions(values) for beat, values in fractions_by_beat.items()}
+    divisions_by_beat = {beat: choose_beat_divisions(values, duple) for beat, values in fractions_by_beat.items()}
 
     quantized = []
     for note, onset_position in zip(notes, onset_positions, strict=True):
         divisions = divisions_by_beat[int(onset_position // 1)]
         start = quantize_position(onset_position, divisions)
         end_position = beat_position(note["end"], beats)
-        end = quantize_position(end_position, divisions_by_beat.get(int(end_position // 1), DUPLE_DIVISIONS))
-        if end - start < MIN_DURATION:
-            end = start + MIN_DURATION
+        end = quantize_position(end_position, divisions_by_beat.get(int(end_position // 1), duple))
+        shortest = Fraction(1, duple) if divisions == duple else MIN_DURATION
+        if end - start < shortest:
+            end = start + shortest
         quantized.append(QuantizedNote(note["pitch"], start, end, note.get("velocity"), note.get("hand"),
                                    note.get("lyric")))
     return sorted(quantized, key=lambda quantized_note: (quantized_note.start, quantized_note.pitch))
@@ -165,7 +166,8 @@ def is_writable(start: Fraction, end: Fraction) -> bool:
 
 
 def notatable_length(start: Fraction, end: Fraction, next_start: Fraction | None = None) -> Fraction:
-    """Writable duration: the end falls on the same grid (quarters or thirds) as the start, or on a whole beat."""
+    """Writable duration: the end falls on the same grid (quarters or thirds) as the start, or on a whole beat, and
+    never after `next_start`."""
     candidates = [Fraction(round(end * 4), 4)]
     if is_writable(start, end):
         candidates.append(end)
@@ -184,4 +186,6 @@ def notatable_length(start: Fraction, end: Fraction, next_start: Fraction | None
     length = snapped_end - start
     if not is_writable(start, start + length) or length < MIN_DURATION / 2:
         length = max(Fraction(round(float(end - start) * 4), 4), MIN_DURATION)
+    if next_start is not None and start + length > next_start:
+        length = next_start - start  # never over the next onset (the writer splits it into writable pieces)
     return length

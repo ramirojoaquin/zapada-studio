@@ -10,13 +10,12 @@ from music21 import clef, instrument, interval, key, layout, metadata, note, per
 
 from omr_tools.build_score import build_part, tempo_marks
 from omr_tools.grid import QuantizedNote, notatable_length
-from zapada.instruments.percussion import piece_for_gm_note
+from omr_tools.lyric_notes import joined_syllables
+from zapada.score.percussion_notation import NORMAL_NOTEHEAD, PercussionStaff, percussion_staves
 from zapada.score.score_parts import STAFF_GRAND, STAFF_PERCUSSION, ClefSpec, ScorePart
+from zapada.transcription.track_notes import DRUM_KIT
 
-CYMBAL_LANES = frozenset({"crash", "ride", "hihat"})
-OPEN_HIHAT_PIECE = "hihat_open"
-PERCUSSION_BOTTOM_LINE = 4 * 7 + 2  # E4: the bottom line of the percussion staff, in diatonic steps
-STEP_NAMES = "CDEFGAB"
+FIVE_LINES = 5
 RIGHT_CLEF = ClefSpec("G", 2)
 LEFT_CLEF = ClefSpec("F", 4)
 
@@ -40,10 +39,13 @@ class PartInput:
 
 
 def lyric_by_start(notes: list[QuantizedNote]) -> dict[Fraction, str]:
+    """The syllable of each written onset; 2 syllables whose notes snap to the same onset share it (`joined_syllables`)
+    so none is lost."""
     result: dict[Fraction, str] = {}
     for quantized in notes:
-        if quantized.lyric and quantized.start not in result:
-            result[quantized.start] = quantized.lyric
+        if quantized.lyric:
+            known = result.get(quantized.start)
+            result[quantized.start] = quantized.lyric if known is None else joined_syllables(known, quantized.lyric)
     return result
 
 
@@ -71,46 +73,40 @@ def drum_events(notes: list[QuantizedNote]) -> list[tuple[Fraction, Fraction, li
     return events
 
 
-def piece_instrument(gm_note: int, name: str) -> instrument.UnpitchedPercussion:
-    """One instrument per kit piece: MuseScore draws the pitch of each hit only if the staff has one instrument
-    per piece, and music21 merges those of the same class, which is why each piece has its own subclass."""
-    made = type(f"DrumPiece{gm_note}", (instrument.UnpitchedPercussion,), {})()
-    made.instrumentName = name
-    made.percMapPitch = gm_note
-    return made
+def percussion_factory(staff: PercussionStaff) -> Callable[[list[int]], Callable]:
+    """What is written for the hits of one onset on a percussion staff: each sound on its line or space and with its
+    notehead (`zapada.score.percussion_notation`); 2 sounds on the same place and notehead are written once."""
+    strokes = {stroke.note: stroke for stroke in staff.strokes}
 
+    def element(note_number: int) -> note.Unpitched:
+        stroke = strokes[note_number]
+        made = note.Unpitched()
+        made.displayStep = stroke.display_step
+        made.displayOctave = stroke.display_octave
+        if stroke.notehead != NORMAL_NOTEHEAD:
+            made.notehead = stroke.notehead
+        return made
 
-def drum_pieces(notes: list[QuantizedNote]) -> dict[int, instrument.UnpitchedPercussion]:
-    pieces = {}
-    for gm_note in sorted({quantized.pitch for quantized in notes}):
-        piece = piece_for_gm_note(gm_note)
-        if piece is not None:
-            pieces[gm_note] = piece_instrument(gm_note, piece.name)
-    return pieces
+    def make(notes: list[int]) -> Callable:
+        positions: dict[tuple[int, str], int] = {}
+        for note_number in notes:
+            stroke = strokes[note_number]
+            positions.setdefault((stroke.position, stroke.notehead), note_number)
+        chosen = list(positions.values())
 
+        def build():
+            elements = [element(note_number) for note_number in chosen]
+            return elements[0] if len(elements) == 1 else percussion.PercussionChord(elements)
 
-def drum_note(gm_note: int, instruments: dict[int, instrument.UnpitchedPercussion]) -> note.Unpitched:
-    """A hit on its line of the percussion staff (the position from the piece's sheet), with an x notehead on the
-    cymbals and a circled x on the open hi-hat."""
-    piece = piece_for_gm_note(gm_note)
-    diatonic = PERCUSSION_BOTTOM_LINE + piece.staff_position
-    element = note.Unpitched()
-    element.displayStep = STEP_NAMES[diatonic % 7]
-    element.displayOctave = diatonic // 7
-    element.storedInstrument = instruments[gm_note]
-    if piece.id == OPEN_HIHAT_PIECE:
-        element.notehead = "circle-x"
-    elif piece.lane in CYMBAL_LANES:
-        element.notehead = "x"
-    return element
-
-
-def drum_factory(gm_notes: list[int], instruments: dict[int, instrument.UnpitchedPercussion]) -> Callable:
-    def make():
-        elements = [drum_note(gm_note, instruments) for gm_note in gm_notes]
-        return elements[0] if len(elements) == 1 else percussion.PercussionChord(elements)
+        return build
 
     return make
+
+
+def staff_notes(notes: list[QuantizedNote], staff: PercussionStaff) -> list[QuantizedNote]:
+    """The hits of a part that go on one of its percussion staves."""
+    sounds = {stroke.note for stroke in staff.strokes}
+    return [quantized for quantized in notes if quantized.pitch in sounds]
 
 
 def transposing_instrument(part: ScorePart) -> instrument.Instrument:
@@ -136,20 +132,26 @@ def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: li
     return built
 
 
-def build_drum_part(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
-                    tonality: key.Key) -> stream.Part:
-    pieces = drum_pieces(notes)
-    known = [quantized for quantized in notes if quantized.pitch in pieces]
-    return build_part(known, measures, tonality, clef_object(part.clef), part.name, events=drum_events(known),
-                      make_factory=lambda gm_notes: drum_factory(gm_notes, pieces), with_key=False,
-                      instruments=list(pieces.values()))
+def build_percussion_parts(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
+                           tonality: key.Key) -> list[stream.Part]:
+    """The staves of a percussion part as the export writes them (`percussion_staves`): the drum set staff of a drum
+    kit and a 1-line staff per other instrument, so Latin percussion is drawn too."""
+    built = []
+    for staff in percussion_staves([quantized.pitch for quantized in notes], part.instrument == DRUM_KIT):
+        hits = staff_notes(notes, staff)
+        made = build_part(hits, measures, tonality, clef_object(part.clef), staff.name, events=drum_events(hits),
+                          make_factory=percussion_factory(staff), with_key=False)
+        if staff.lines != FIVE_LINES:
+            made.getElementsByClass(stream.Measure)[0].insert(0, layout.StaffLayout(staffLines=staff.lines))
+        built.append(made)
+    return built
 
 
 def build_part_staves(entry: PartInput, measures: list[tuple[int, int]], tonality: key.Key,
                       labels: DraftLabels) -> list[stream.Part]:
     part = entry.part
     if part.staff == STAFF_PERCUSSION:
-        return [build_drum_part(part, entry.notes, measures, tonality)]
+        return build_percussion_parts(part, entry.notes, measures, tonality)
     if part.staff == STAFF_GRAND:
         right = [quantized for quantized in entry.notes if quantized.hand != "L"]
         left = [quantized for quantized in entry.notes if quantized.hand == "L"]

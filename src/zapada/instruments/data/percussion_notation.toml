@@ -1,0 +1,253 @@
+# How each percussion sound is written in an exported score. Pure data, own work (GPL-3.0-or-later). Read by
+# zapada.score.percussion_notation.
+#
+# [[kit]]: a drum set sound on the 5-line drum set staff. `note` is its MIDI note (General MIDI Level 1 percussion,
+# MIDI Manufacturers Association, public specification: only the numbers are used, plus the Zapada extension of
+# percussion_sounds.toml), `position` its place in diatonic steps from the bottom line (0 is the bottom line, 1 the
+# first space, -1 the space below the staff) following the common drum set legend (bass drum in the first space,
+# snare in the third, toms from the fourth line up, hi-hat above the staff, ride on the top line, crash on the ledger
+# line above, hi-hat pedal below the staff), and `notehead` its MusicXML notehead (normal, x, circle-x, diamond).
+#
+# [[lane]]: an instrument that is not part of the drum set (a lane of percussion_sounds.toml, Latin, hand or
+# auxiliary percussion). It goes on its own 1-line staff: a single sound on the line, and an instrument with 2 drums
+# (bongos, congas, timbales) with the high one above the line and the low one below. `sound` is its MusicXML 4.0
+# standard instrument sound (sounds.xml of the W3C Music Notation Community Group) and `notehead` how its notes look.
+# The kit lanes (kit_lane in percussion_sounds.toml) carry their sound here too, for the drum set staff.
+
+[[kit]]
+note = 35
+position = 1
+
+[[kit]]
+note = 36
+position = 1
+
+[[kit]]
+note = 112
+position = 1
+
+[[kit]]
+note = 37
+position = 5
+notehead = "x"
+
+[[kit]]
+note = 38
+position = 5
+
+[[kit]]
+note = 40
+position = 5
+
+[[kit]]
+note = 41
+position = 2
+
+[[kit]]
+note = 43
+position = 3
+
+[[kit]]
+note = 45
+position = 4
+
+[[kit]]
+note = 47
+position = 6
+
+[[kit]]
+note = 48
+position = 6
+
+[[kit]]
+note = 50
+position = 7
+
+[[kit]]
+note = 42
+position = 9
+notehead = "x"
+
+[[kit]]
+note = 46
+position = 9
+notehead = "circle-x"
+
+[[kit]]
+note = 44
+position = -1
+notehead = "x"
+
+[[kit]]
+note = 51
+position = 8
+notehead = "x"
+
+[[kit]]
+note = 59
+position = 8
+notehead = "x"
+
+[[kit]]
+note = 53
+position = 8
+notehead = "diamond"
+
+[[kit]]
+note = 49
+position = 10
+notehead = "x"
+
+[[kit]]
+note = 57
+position = 10
+notehead = "x"
+
+[[kit]]
+note = 52
+position = 10
+notehead = "x"
+
+[[kit]]
+note = 55
+position = 10
+notehead = "x"
+
+[[lane]]
+id = "crash"
+sound = "metal.cymbal.crash"
+
+[[lane]]
+id = "ride"
+sound = "metal.cymbal.ride"
+
+[[lane]]
+id = "hihat"
+sound = "metal.hi-hat"
+
+[[lane]]
+id = "triangle"
+sound = "metal.triangle"
+notehead = "x"
+
+[[lane]]
+id = "bells"
+sound = "metal.bells.sleigh-bells"
+notehead = "x"
+
+[[lane]]
+id = "tambourine"
+sound = "drum.tambourine"
+notehead = "x"
+
+[[lane]]
+id = "shaker"
+sound = "rattle.shaker"
+notehead = "x"
+
+[[lane]]
+id = "cabasa"
+sound = "rattle.cabasa"
+notehead = "x"
+
+[[lane]]
+id = "shakers"
+sound = "rattle.shaker"
+notehead = "x"
+
+[[lane]]
+id = "guiro"
+sound = "wood.guiro"
+notehead = "x"
+
+[[lane]]
+id = "claves"
+sound = "wood.claves"
+
+[[lane]]
+id = "wood-block"
+sound = "wood.wood-block"
+
+[[lane]]
+id = "claves-wood-block"
+sound = "wood.claves"
+
+[[lane]]
+id = "cowbell"
+sound = "metal.bells.cowbell"
+notehead = "triangle"
+
+[[lane]]
+id = "agogo"
+sound = "metal.bells.agogo"
+notehead = "triangle"
+
+[[lane]]
+id = "cowbell-agogo"
+sound = "metal.bells.cowbell"
+notehead = "triangle"
+
+[[lane]]
+id = "mallets"
+sound = "pitched-percussion.marimba"
+
+[[lane]]
+id = "steelpan"
+sound = "metal.steel-drums"
+
+[[lane]]
+id = "clap"
+sound = "effect.hand-clap"
+notehead = "x"
+
+[[lane]]
+id = "side-stick"
+sound = "drum.snare-drum"
+
+[[lane]]
+id = "snare"
+sound = "drum.snare-drum"
+
+[[lane]]
+id = "timbales"
+sound = "drum.timbale"
+
+[[lane]]
+id = "bongos"
+sound = "drum.bongo"
+
+[[lane]]
+id = "congas"
+sound = "drum.conga"
+
+[[lane]]
+id = "hand-drum"
+sound = "drum.hand-drum"
+
+[[lane]]
+id = "cajon"
+sound = "drum.cajon"
+
+[[lane]]
+id = "hand-drums"
+sound = "drum.conga"
+
+[[lane]]
+id = "toms"
+sound = "drum.tom-tom"
+
+[[lane]]
+id = "timpani"
+sound = "drum.timpani"
+
+[[lane]]
+id = "gong"
+sound = "metal.gong"
+
+[[lane]]
+id = "kick"
+sound = "drum.bass-drum"
+
+[[lane]]
+id = "kick-low-tom"
+sound = "drum.bass-drum"

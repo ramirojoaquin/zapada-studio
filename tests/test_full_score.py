@@ -15,6 +15,7 @@ from omr_tools.grid import QuantizedNote
 from omr_tools.score_cli import parse_arguments
 
 from zapada.instruments.catalog import load_catalog
+from zapada.score.percussion_notation import NORMAL_NOTEHEAD, stroke_for
 from zapada.score.score_parts import build_score_part
 
 MEASURES = [(0, 4), (4, 4)]
@@ -64,14 +65,25 @@ def test_a_clarinet_is_written_a_tone_higher_with_a_transpose_element(tmp_path):
     assert part.findtext("measure/attributes/key/fifths") == "2"
 
 
-def test_drum_hits_sit_on_the_staff_positions_of_their_pieces(tmp_path):
-    inputs = [part_input("drum-kit", "drums", [quantized(36, 0), quantized(38, 1), quantized(42, 2), quantized(46, 3)])]
+def test_drum_hits_sit_where_the_export_writes_them(tmp_path):
+    """The draft and the export share `percussion_notation`: the same line, space and notehead for every sound."""
+    sounds = (36, 38, 42, 46)
+    inputs = [part_input("drum-kit", "drums", [quantized(sound, beat) for beat, sound in enumerate(sounds)])]
     root, _ = export(inputs, tmp_path)
     notes = root.findall("part/measure/note")
     pitched = [(note.findtext("unpitched/display-step"), note.findtext("unpitched/display-octave"),
-                note.findtext("notehead")) for note in notes if note.find("unpitched") is not None]
-    assert pitched == [("F", "4", None), ("B", "4", None), ("A", "5", "x"), ("A", "5", "circle-x")]
-    assert len(root.findall("part-list/score-part/score-instrument")) == 4
+                note.findtext("notehead") or NORMAL_NOTEHEAD) for note in notes if note.find("unpitched") is not None]
+    strokes = [stroke_for(sound, is_drum_kit=True) for sound in sounds]
+    assert pitched == [(stroke.display_step, str(stroke.display_octave), stroke.notehead) for stroke in strokes]
+
+
+def test_latin_percussion_gets_a_one_line_staff_per_instrument_in_the_draft(tmp_path):
+    notes = [quantized(108, 0), quantized(110, 1), quantized(38, 2)]
+    root, rows = export([part_input("percussion", "drums", notes)], tmp_path)
+    parts = root.findall("part")
+    assert rows[0]["parts"] == [0, 1, 2]
+    assert [part.findtext("measure/attributes/staff-details/staff-lines") for part in parts] == ["1", "1", "1"]
+    assert all(len([note for note in part.iter("note") if note.find("unpitched") is not None]) == 1 for part in parts)
 
 
 def test_simultaneous_drum_hits_become_one_chord(tmp_path):

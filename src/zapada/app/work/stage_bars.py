@@ -463,6 +463,7 @@ class ViewerBar(CompactBar):
     split_requested = Signal()
     close_requested = Signal()
     all_parts_requested = Signal()
+    score_export_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -514,6 +515,9 @@ class ViewerBar(CompactBar):
                                       lambda: tip("back_to_my_part"))
         self.back_button.clicked.connect(self.back_requested)
         self.back_button.hide()
+        self.score_export_button = IconButton("ph.export", lambda: self.tr("Export the score of this part"),
+                                              size=30)
+        self.score_export_button.clicked.connect(self.score_export_requested)
         self.split_button = IconButton("ph.rows", lambda: tip("toggle_split"), is_checkable=True, size=30)
         self.split_button.clicked.connect(self.split_requested)
         self.close_button = IconButton("ph.x", size=PanelCloseButton.SIZE)
@@ -531,6 +535,7 @@ class ViewerBar(CompactBar):
         row.addWidget(self.more_button)
         row.addWidget(self.back_button)
         row.addWidget(self.help_button)
+        row.addWidget(self.score_export_button)
         row.addWidget(self.split_button)
         row.addWidget(self.close_button)
         layout = QVBoxLayout(self)
@@ -553,6 +558,9 @@ class ViewerBar(CompactBar):
                                 "so the notes fit what that instrument can play."))
         explain(self.back_button, lambda: self.tr("Back to my part"),
                 lambda: self.tr("Returns to the part you play, after looking at another one."), "back_to_my_part")
+        explain(self.score_export_button, lambda: self.tr("Export score"),
+                lambda: self.tr("Saves the score of this part as PDF or MusicXML, for its own instrument or another "
+                                "one: the piano part for guitar, the vocals for flute."))
         explain(self.split_button, lambda: self.tr("Split"),
                 lambda: self.tr("Shows 2 viewers at once, one above the other. Use it to follow the same part in "
                                 "2 ways, or to watch 2 parts together."), "toggle_split")

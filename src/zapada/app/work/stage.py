@@ -135,6 +135,7 @@ class Stage(QWidget):
     split_moved = Signal()
     layout_changed = Signal()
     all_parts_requested = Signal()
+    part_score_export_requested = Signal(str)
     viewer_restore_requested = Signal()
     # The pointer described a note of a roll: its first time hint is no longer needed.
     roll_note_hovered = Signal()
@@ -247,6 +248,8 @@ class Stage(QWidget):
             pane.bar.split_requested.connect(self.split_requested)
             pane.bar.close_requested.connect(lambda name=viewer: self.viewer_close_requested.emit(name))
             pane.bar.all_parts_requested.connect(self.all_parts_requested)
+            pane.bar.score_export_requested.connect(
+                lambda name=viewer: self.part_score_export_requested.emit(name))
         self.viewer_splitter = ThemedSplitter(Qt.Orientation.Vertical)
         for viewer in VIEWERS:
             self.viewer_splitter.addWidget(self.panes[viewer])

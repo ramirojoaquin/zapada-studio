@@ -1,4 +1,5 @@
-"""Lyrics over the voice notes: each syllable goes on the note that starts closest to its onset."""
+"""Lyrics over the voice notes: each syllable goes on the note that starts closest to its onset; one left over splits
+the note it is sung on or joins the syllable of the nearest note."""
 import sys
 from pathlib import Path
 
@@ -29,11 +30,20 @@ def test_a_syllable_goes_on_the_closest_note_within_the_window():
     assert unplaced == 0
 
 
-def test_a_note_carries_one_syllable_and_the_rest_are_counted():
-    notes = [{"pitch": 60, "start": 1.0, "end": 1.4}]
-    placed, unplaced = attach_lyrics(notes, verse([syllable("a", 1.0)], [syllable("b", 1.1)], [syllable("c", 8.0)]))
-    assert [note.get("lyric") for note in placed] == ["a"]
-    assert unplaced == 2
+def test_a_syllable_sung_inside_a_long_note_splits_it():
+    notes = [{"pitch": 60, "start": 1.0, "end": 2.0}]
+    placed, unplaced = attach_lyrics(notes, verse([syllable("a", 1.0)], [syllable("mor", 1.5)]))
+    assert [(note["start"], note["end"], note.get("lyric")) for note in placed] == [(1.0, 1.5, "a"), (1.5, 2.0, "mor")]
+    assert unplaced == 0
+
+
+def test_syllables_faster_than_the_notes_share_one_and_far_ones_are_counted():
+    notes = [{"pitch": 60, "start": 1.0, "end": 1.1}]
+    document = verse([syllable("de", 1.0)], [syllable("mi", 1.05)], [syllable("can", 1.08), syllable("to", 1.09)],
+                     [syllable("c", 8.0)])
+    placed, unplaced = attach_lyrics(notes, document)
+    assert [note.get("lyric") for note in placed] == ["de\u203fmi\u203fcanto"]
+    assert unplaced == 1
 
 
 def test_syllables_without_time_are_skipped():

@@ -214,9 +214,7 @@ def toast_button(window, text: str):
                  if button.text() == text), None)
 
 
-@pytest.mark.parametrize("entry", ["view", "pdf"])
-def test_asking_for_the_pdf_without_musescore_offers_the_addon_and_the_click_queues_it(
-        window, tmp_path, monkeypatch, entry):
+def test_asking_for_the_pdf_without_musescore_offers_the_addon_and_the_click_queues_it(window, tmp_path, monkeypatch):
     root = create_work(tmp_path, "work")
     leave_score_without_pdf(root)
     monkeypatch.setattr(addons, "is_musescore_available", lambda: False)
@@ -226,8 +224,7 @@ def test_asking_for_the_pdf_without_musescore_offers_the_addon_and_the_click_que
     messages = []
     window.work_view.score_actions.message_posted.connect(lambda text, kind: messages.append(kind))
     toolbar.show()
-    action = toolbar.view_score_action if entry == "view" else toolbar.export_actions["pdf"]
-    click_on_action(toolbar.score_menu, action)
+    click_on_action(toolbar.score_menu, toolbar.view_score_action)
     button = toast_button(window, "Install MuseScore")
     assert button is not None and not messages
     assert not window.queue.jobs
