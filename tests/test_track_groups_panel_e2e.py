@@ -91,12 +91,19 @@ def test_the_mute_of_a_group_silences_its_children(setup):
 
 
 def test_the_volume_of_a_group_scales_its_children(setup):
-    before = setup.gains()["backing_vocals"]
-    drag_slider(setup.row("vocals").volume.slider, 50)
+    slider = setup.row("vocals").volume.slider
+    before = setup.gains()
+    start_value = slider.value()
+    drag_slider(slider, 50)
+    # The pixels of the drag land near 50, not on it: the children scale by the value the slider really took.
+    taken_value = slider.value()
+    assert 40 <= taken_value <= 60 and taken_value < start_value
+    # A gain is its volume percent over 100 (linear, mix_state.py): the ratio of the values is that of the gains.
+    ratio = taken_value / start_value
     after = setup.gains()
-    assert after["backing_vocals"] == pytest.approx(before * 0.5, rel=0.05)
-    assert after["lead_vocals"] == pytest.approx(before * 0.5, rel=0.05)
-    assert after["guitar"] == pytest.approx(before, rel=0.05)
+    assert after["backing_vocals"] == pytest.approx(before["backing_vocals"] * ratio, rel=0.05)
+    assert after["lead_vocals"] == pytest.approx(before["lead_vocals"] * ratio, rel=0.05)
+    assert after["guitar"] == pytest.approx(before["guitar"], rel=0.05)
 
 
 def test_the_solo_of_a_group_leaves_only_its_children_sounding(setup):
