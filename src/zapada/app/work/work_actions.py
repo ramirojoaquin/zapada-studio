@@ -19,6 +19,7 @@ from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.singing_actions import SingingActions
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
+from zapada.separation.stem_curation import read_confirmed_drums_kind
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE, SING_LYRICS_STAGE
@@ -152,7 +153,8 @@ class WorkActionsMixin(WorkViewHost):
         if not plan.required:
             return
         improved = {report.stage for report in outdated_by_version(report_steps(self.paths, self.work_kind), set())}
-        dialog = ReprocessDialog(plan.required, improved, self, conditional=plan.conditional, is_checking=True)
+        dialog = ReprocessDialog(plan.required, improved, self, conditional=plan.conditional, is_checking=True,
+                                  drums_kind=read_confirmed_drums_kind(self.paths.curation_file))
         inputs_task = LatestTask("read the inputs of the steps", self)
         inputs_task.finished.connect(lambda _result: dialog.finish_checking())
         inputs_task.failed.connect(lambda _message: dialog.finish_checking())
@@ -181,7 +183,8 @@ class WorkActionsMixin(WorkViewHost):
         self.actions_panel.set_steps(report_steps(self.paths, self.work_kind), active_stages)
         plan = pipeline.plan_remaining(states, active_stages)
         self.actions_panel.set_missing_steps(plan,
-                                             not plan.steps and bool(pipeline.plan_remaining(states, set()).steps))
+                                             not plan.steps and bool(pipeline.plan_remaining(states, set()).steps),
+                                             read_confirmed_drums_kind(self.paths.curation_file))
 
     def _refresh_separate_action(self) -> None:
         """"The steps and the lyrics section of the Work panel, after something that can change them."""

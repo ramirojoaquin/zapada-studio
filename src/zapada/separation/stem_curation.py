@@ -240,6 +240,14 @@ class StemCuration:
         return self.drums_kind == PERCUSSION
 
     @property
+    def confirmed_drums_kind(self) -> str:
+        """DRUM_KIT or PERCUSSION when the drums are kept and the classifier or the user settled what they are; empty
+        while it is unknown (no verdict, discarded, or the question "drum kit or percussion?" still open)."""
+        if self.drums is None or not self.is_kept("drums") or self.is_drums_doubtful:
+            return ""
+        return self.drums_kind
+
+    @property
     def drums_style(self) -> str:
         """The style of the drums after the user's answer: the classifier's kit style for a drum kit, its percussion
         style for percussion (`ACOUSTIC_KIT`, `ELECTRONIC_KIT`, `LATIN_PERCUSSION`, `ORCHESTRAL_PERCUSSION` or
@@ -323,6 +331,29 @@ def read_stem_curation_or_none(path: Path) -> StemCuration | None:
         return read_stem_curation(path)
     except CodedError:
         return None
+
+
+_DRUMS_KIND_CACHE: dict[Path, tuple[tuple[int, int], str]] = {}
+
+
+def read_confirmed_drums_kind(path: Path) -> str:
+    """`StemCuration.confirmed_drums_kind` of the curation.json at `path`, empty if there is none or it is unreadable.
+    The interface asks it on every refresh of its rows, so it is read again only when the file changes."""
+    try:
+        status = path.stat()
+    except FileNotFoundError:
+        return ""
+    except OSError as error:
+        LOGGER.warning("Could not read the drums verdict of %s: %s", path, error)
+        return ""
+    stamp = (status.st_mtime_ns, status.st_size)
+    cached = _DRUMS_KIND_CACHE.get(path)
+    if cached is not None and cached[0] == stamp:
+        return cached[1]
+    curation = read_stem_curation_or_none(path)
+    kind = "" if curation is None else curation.confirmed_drums_kind
+    _DRUMS_KIND_CACHE[path] = (stamp, kind)
+    return kind
 
 
 # Why separate-vocals or separate-drums did not run their model (`skipped_models` of stems.json).

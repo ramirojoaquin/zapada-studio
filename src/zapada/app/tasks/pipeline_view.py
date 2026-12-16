@@ -19,7 +19,13 @@ from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.stall_reasons import describe_reason
-from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, format_device, format_remaining, stage_label
+from zapada.app.tasks.step_labels import (
+    REMAINING_STEPS_LABEL,
+    format_device,
+    format_remaining,
+    stage_label,
+    work_stage_label,
+)
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property, set_text, small_button
 from zapada.app.ui.display_format import format_clock, format_percent
@@ -127,8 +133,8 @@ def lyrics_by_verse_texts() -> tuple[str, str]:
                                       "lyrics follow the verse times of Whisper, without the time of each word"))
 
 
-def describe_requirements(missing: list[str]) -> str:
-    steps = ", ".join(stage_label(stage) for stage in missing)
+def describe_requirements(paths: WorkPaths, missing: list[str]) -> str:
+    steps = ", ".join(work_stage_label(paths, stage) for stage in missing)
     return translate("PipelineView", "Needs {steps} first").format(steps=steps)
 
 
@@ -390,7 +396,7 @@ class StageRow(QFrame):
     def _retranslate(self) -> None:
         """The step title, the width of the actions column and the redo notice, in the new language; `show_state`
         rewrites the state and the action when the view refreshes."""
-        self.label.setText(stage_label(self.stage))
+        self.label.setText(stage_label(self.stage) if self.paths is None else work_stage_label(self.paths, self.stage))
         self.label.update()
         self.action.setMinimumWidth(self._widest_action_width())
         if self.confirm_box.isVisible() and self.paths is not None:
@@ -413,6 +419,7 @@ class StageRow(QFrame):
         """job is the queued or running job of this step; failed_job, the last run if it failed after the last output on
         disk; last_job, the last run whatever it was; blocked_reason, why it cannot run yet ("" if it can)."""
         self.paths, self.job, self.failed_job = paths, job, failed_job
+        self.label.setText(work_stage_label(paths, self.stage))
         self.detail_job = job or last_job
         self.last_now = now
         self.show_stall("")
@@ -699,7 +706,7 @@ class PipelineView(QWidget):
                 state.produced_at is None or (last.finished_wall is not None and
                                               last.finished_wall > state.produced_at))
             missing = pipeline.missing_requirements(stage_id, states, scheduled)
-            reason = describe_requirements(missing) if missing else ""
+            reason = describe_requirements(paths, missing) if missing else ""
             if stage_id == FETCH_STAGE and not has_source:
                 reason = translate("PipelineView", "The work does not say where its video came from")
             row.is_fast_offered = self.runner.settings.separation_quality != engine_options.FAST
@@ -707,7 +714,7 @@ class PipelineView(QWidget):
         plan = pipeline.plan_remaining(states, scheduled)
         self.remaining_button.setVisible(bool(plan.steps))
         if plan.steps:
-            steps = ", ".join(stage_label(step) for step in plan.steps)
+            steps = ", ".join(work_stage_label(paths, step) for step in plan.steps)
             self.remaining_button.setToolTip(translate("PipelineView", "Runs in order: {steps}").format(steps=steps))
         self.progress_button.setVisible(self.queue.active_job(self.root, FETCH_STAGE) is not None)
 

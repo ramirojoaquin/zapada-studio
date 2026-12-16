@@ -19,6 +19,7 @@ from zapada.app.tasks.step_labels import (
     SEPARATE_STEMS_LABEL,
     stage_label,
     task_heading,
+    work_stage_label,
 )
 from zapada.app.tasks.task_session import PlannedContinuation, TaskRequest
 from zapada.app.ui.live_text import translate
@@ -90,7 +91,7 @@ class PipelineRunner(QObject):
                 arguments.append(REPLACE_EDITED_ARGUMENT)
             if stage == STRUCTURE_STAGE:
                 arguments.append(REPLACE_EDITED_ARGUMENT)
-        return JobRequest(stage_label(stage), arguments, stage, make_backup_hook(paths, stage),
+        return JobRequest(work_stage_label(paths, stage), arguments, stage, make_backup_hook(paths, stage),
                           str(document.get("title") or root.name))
 
     def run_stage(self, root: Path, stage: str, score_file: Path | None = None,

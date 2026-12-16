@@ -30,7 +30,7 @@ the app translates that and nothing else. The rest are pure rules that the Track
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Container, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
@@ -295,6 +295,29 @@ def percussion_track_name(lanes: tuple[PercussionLane, ...], number: int) -> Nod
                     PERCUSSION_PAIR_PATTERN.format(first=parts[0].english, second=parts[1].english), parts=parts)
 
 
+NamedPercussionTrack = tuple[str, tuple[PercussionLane, ...], NodeName]
+
+
+def named_percussion_tracks(tracks: PercussionTracks,
+                            present: Container[str] | None = None) -> list[NamedPercussionTrack]:
+    """The DrumSep tracks of percussion drums (those in `present`, all by default) with their lanes and name, in the
+    order of the tree: the order of the lanes table, the unidentified ones last. The one place that orders and names
+    them, for the tree and for the row of the separation that found them."""
+    known = {lane.id: lane for lane in load_lanes()}
+    is_numbered = unidentified_count(tracks) > 1
+    named = []
+    unnamed = 0
+    for track, lane_ids in tracks.items():
+        unnamed += not lane_ids
+        if present is not None and track not in present:
+            continue
+        lanes = tuple(known[lane_id] for lane_id in lane_ids)
+        order = lane_order(lanes[0]) if lanes else len(known) + unnamed
+        named.append((order, track, lanes, percussion_track_name(lanes, unnamed if is_numbered else 0)))
+    named.sort(key=lambda entry: entry[0])
+    return [(track, lanes, name) for _, track, lanes, name in named]
+
+
 def drums_name(curated: CuratedTracks | None) -> NodeName:
     """The drums node is named by the verdict: drum kit, percussion or doubtful; without a curation, "Drums"."""
     stems = None if curated is None else curated.stems
@@ -420,25 +443,13 @@ class _TreeBuilder:
         """Percussion split by DrumSep: one child per kept track (`own` audio), named after the lanes it holds
         (percussion.json), in the order of the table and the unidentified ones last. A single one names the drums
         instead (the drums file holds all of it)."""
-        known = {lane.id: lane for lane in load_lanes()}
         held = held_lanes(self.percussion_tracks)
-        is_numbered = unidentified_count(self.percussion_tracks) > 1
-        children = []
-        unnamed = 0
-        for track, lane_ids in self.percussion_tracks.items():
-            unnamed += not lane_ids
-            if track not in self.present:
-                continue
-            lanes = tuple(known[lane_id] for lane_id in lane_ids)
-            name = percussion_track_name(lanes, unnamed if is_numbered else 0)
-            order = lane_order(lanes[0]) if lanes else len(known) + unnamed
-            children.append((order, TrackNode(track, drums.has_notes or track in self.parts_with_notes, name=name,
-                                              is_percussion=True, lanes=held[track])))
-        children.sort(key=lambda pair: pair[0])
+        children = [TrackNode(track, drums.has_notes or track in self.parts_with_notes, name=name, is_percussion=True,
+                              lanes=held[track])
+                    for track, _, name in named_percussion_tracks(self.percussion_tracks, self.present)]
         if len(children) == 1:
-            (_, child), = children
-            return replace(drums, name=child.name, lanes=child.lanes)
-        return _group(drums, tuple(child for _, child in children), GroupKind.PERCUSSION_SET)
+            return replace(drums, name=children[0].name, lanes=children[0].lanes)
+        return _group(drums, tuple(children), GroupKind.PERCUSSION_SET)
 
     def _lane_nodes(self, has_notes: bool, beside_kit: bool) -> tuple[TrackNode, ...]:
         """The percussion instruments the drums transcription found with enough hits, in the order of the table; beside

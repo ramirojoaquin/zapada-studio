@@ -62,137 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Transcribing the piano</source>
         <translation>جارٍ تفريغ البيانو إلى نوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Computing the spectrogram of a track</source>
         <translation>جارٍ حساب المخطط الطيفي لمسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Generating the score</source>
         <translation>جارٍ إنشاء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Importing the score</source>
         <translation>جارٍ استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Transcribing the lyrics</source>
         <translation>جارٍ تفريغ كلمات الأغنية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Optimizing the mix</source>
         <translation>جارٍ تحسين المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Downloading</source>
         <translation>جارٍ التنزيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>General separation</source>
         <translation>الفصل العام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Recognizing the instruments</source>
         <translation>جارٍ التعرف على الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>جارٍ حساب طيف الخلطة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>جارٍ حساب أطياف المسارات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Working out the chords</source>
         <translation>جارٍ تحليل الأكوردات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Finding verses and choruses</source>
         <translation>جارٍ البحث عن المقاطع والكورَس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Finding the beat</source>
         <translation>جارٍ البحث عن الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Fine separation of the vocals</source>
         <translation>فصل دقيق للغناء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Fine separation of the drums</source>
         <translation>فصل دقيق للطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Fine separation of the rest</source>
         <translation>فصل دقيق للباقي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Transcribing the notes</source>
         <translation>جارٍ تفريغ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Exporting the video</source>
         <translation>جارٍ تصدير الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Exporting the audio</source>
         <translation>جارٍ تصدير الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Exporting the work</source>
         <translation>جارٍ تصدير العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Exporting the score</source>
         <translation>جارٍ تصدير النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Installing the AI engine</source>
         <translation>جارٍ تثبيت محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Installing a program</source>
         <translation>جارٍ تثبيت برنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Downloading instrument sounds</source>
         <translation>جارٍ تنزيل أصوات الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>الصوت الاصطناعي يغني الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="304"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
+        <source>Fine separation of the drum kit</source>
+        <translation>فصل دقيق لطقم الطبول</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="121"/>
+        <source>Fine separation of the percussion</source>
+        <translation>فصل دقيق للإيقاع</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="337"/>
         <source>Transcribing {part}</source>
         <translation>جارٍ تفريغ {part}</translation>
     </message>
@@ -5274,22 +5284,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Download</source>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Read the file</source>
         <translation>قراءة الملف</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>Read the score</source>
         <translation>قراءة النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>Prepare the video</source>
         <translation>جارٍ تجهيز الفيديو</translation>
     </message>
@@ -5440,17 +5450,17 @@
 <context>
     <name>JobIndicator</name>
     <message>
-        <location filename="../tasks/job_indicator.py" line="77"/>
+        <location filename="../tasks/job_indicator.py" line="78"/>
         <source>Dismiss</source>
         <translation>إخفاء</translation>
     </message>
     <message>
-        <location filename="../tasks/job_indicator.py" line="102"/>
+        <location filename="../tasks/job_indicator.py" line="103"/>
         <source>{name}{suffix}: click to show the jobs</source>
         <translation>{name}{suffix}: انقر لإظهار المهام</translation>
     </message>
     <message>
-        <location filename="../tasks/job_indicator.py" line="113"/>
+        <location filename="../tasks/job_indicator.py" line="114"/>
         <source>{name} failed</source>
         <translation>فشل {name}</translation>
     </message>
@@ -5514,147 +5524,153 @@
         <translation>تفريغ الجزء: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="358"/>
+        <location filename="../tasks/step_labels.py" line="392"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>المرور {pass_number} من {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="369"/>
+        <location filename="../tasks/step_labels.py" line="403"/>
+        <location filename="../tasks/step_labels.py" line="424"/>
         <source>Found: {names}</source>
         <translation>تم العثور على: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="371"/>
+        <location filename="../tasks/step_labels.py" line="405"/>
         <source>No other instruments found</source>
         <translation>لم يُعثر على آلات أخرى</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="373"/>
+        <location filename="../tasks/step_labels.py" line="407"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>لا جديد في المرور {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="389"/>
+        <location filename="../tasks/step_labels.py" line="420"/>
+        <source>No percussion instruments found</source>
+        <translation>لم يتم العثور على آلات إيقاعية</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="438"/>
         <source>Lyrics alignment ({language})</source>
         <translation>محاذاة الكلمات ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="413"/>
+        <location filename="../tasks/step_labels.py" line="462"/>
         <source>drum hits</source>
         <translation>ضربات الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="415"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>percussion hits</source>
         <translation>ضربات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="455"/>
+        <location filename="../tasks/step_labels.py" line="504"/>
         <source>Downloading {amount}</source>
         <translation>جارٍ تنزيل {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="460"/>
+        <location filename="../tasks/step_labels.py" line="509"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>جارٍ تنزيل {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="534"/>
         <source>Frame {done} of {total}</source>
         <translation>الإطار {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="534"/>
         <source>Frame {done}</source>
         <translation>الإطار {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="486"/>
+        <location filename="../tasks/step_labels.py" line="535"/>
         <source>Segment {done} of {total}</source>
         <translation>المقطع {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="487"/>
+        <location filename="../tasks/step_labels.py" line="536"/>
         <source>Segment {done}</source>
         <translation>المقطع {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="488"/>
+        <location filename="../tasks/step_labels.py" line="537"/>
         <source>Block {done} of {total}</source>
         <translation>الكتلة {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="488"/>
+        <location filename="../tasks/step_labels.py" line="537"/>
         <source>Block {done}</source>
         <translation>الكتلة {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="489"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Tile {done} of {total}</source>
         <translation>المربع {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="489"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Tile {done}</source>
         <translation>المربع {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="490"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Sheet {done} of {total}</source>
         <translation>الورقة {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="490"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Sheet {done}</source>
         <translation>الورقة {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="491"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Track {done} of {total}</source>
         <translation>المسار {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="491"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Track {done}</source>
         <translation>المسار {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="492"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sound {done} of {total}</source>
         <translation>الصوت {done} من {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="492"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sound {done}</source>
         <translation>الصوت {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="497"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>{rate} fps</source>
         <translation>{rate} إطارًا في الثانية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="504"/>
+        <location filename="../tasks/step_labels.py" line="553"/>
         <source>on GPU</source>
         <translation>على وحدة الرسوميات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="506"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>on CPU (slower)</source>
         <translation>على المعالج (أبطأ)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="514"/>
+        <location filename="../tasks/step_labels.py" line="563"/>
         <source>almost done</source>
         <translation>اقترب من الانتهاء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="515"/>
+        <location filename="../tasks/step_labels.py" line="564"/>
         <source>{time} left</source>
         <translation>بقي {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="393"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Instrument sounds</source>
         <translation>أصوات الآلات</translation>
     </message>
@@ -5682,22 +5698,22 @@
 <context>
     <name>JobsPanel</name>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="61"/>
+        <location filename="../tasks/jobs_panel.py" line="62"/>
         <source>Waiting for memory: {work} · {step}</source>
         <translation>بانتظار الذاكرة: {work} · {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="63"/>
+        <location filename="../tasks/jobs_panel.py" line="64"/>
         <source>Queued: {work} · {step}</source>
         <translation>في الطابور: {work} · {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="65"/>
+        <location filename="../tasks/jobs_panel.py" line="66"/>
         <source>Also running: {work} · {step}</source>
         <translation>يعمل أيضًا: {work} · {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs_panel.py" line="100"/>
+        <location filename="../tasks/jobs_panel.py" line="101"/>
         <source>Show the steps of {work}</source>
         <translation>إظهار خطوات {work}</translation>
     </message>
@@ -8459,170 +8475,180 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="24"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Transcribe the separated piano</source>
         <translation>تفريغ البيانو المفصول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of a track</source>
         <translation>المخطط الطيفي لمسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Import score</source>
         <translation>استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Transcribe the lyrics</source>
         <translation>تفريغ كلمات الأغنية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Optimize the mix</source>
         <translation>تحسين المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="21"/>
+        <location filename="../tasks/step_labels.py" line="25"/>
         <source>Download</source>
         <translation>التنزيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="22"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>General separation</source>
         <translation>الفصل العام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="23"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>Recognize the instruments</source>
         <translation>التعرف على الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Spectrogram of the mix</source>
         <translation>طيف الخلطة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Spectrograms of the tracks</source>
         <translation>أطياف المسارات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Work out the chords</source>
         <translation>تحليل الأكوردات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Find verses and choruses</source>
         <translation>البحث عن المقاطع والكورَس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Find the beat</source>
         <translation>البحث عن الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Score</source>
         <translation>النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Fine separation: vocals</source>
         <translation>فصل دقيق: الغناء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Fine separation: drums</source>
         <translation>فصل دقيق: الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Fine separation: the rest</source>
         <translation>فصل دقيق: الباقي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Transcribe a part</source>
         <translation>تفريغ جزء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Transcribe the notes</source>
         <translation>تفريغ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Export video</source>
         <translation>تصدير الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Export audio</source>
         <translation>تصدير الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Export the work</source>
         <translation>تصدير العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Export the score</source>
         <translation>تصدير النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Install the AI engine</source>
         <translation>تثبيت محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Install a program</source>
         <translation>تثبيت برنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="46"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Download instrument sounds</source>
         <translation>تنزيل أصوات الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Sing the lyrics with the synthetic voice</source>
         <translation>غناء الكلمات بالصوت الاصطناعي</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="116"/>
+        <source>Fine separation: drum kit</source>
+        <translation>فصل دقيق: طقم الطبول</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="117"/>
+        <source>Fine separation: percussion</source>
+        <translation>فصل دقيق: الإيقاع</translation>
     </message>
 </context>
 <context>
     <name>PipelineRunner</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="44"/>
+        <location filename="../tasks/pipeline_runner.py" line="45"/>
         <source>Previous results copied to {path}</source>
         <translation>نُسخت النتائج السابقة إلى {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="281"/>
         <source>Complete missing steps</source>
         <translation>إكمال الخطوات الناقصة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="282"/>
         <source>Reprocess steps</source>
         <translation>إعادة معالجة الخطوات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="283"/>
         <source>Import work</source>
         <translation>استيراد العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="284"/>
         <source>Separate instruments</source>
         <translation>فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Generate score</source>
         <translation>إنشاء النوتة الموسيقية</translation>
     </message>
@@ -8630,354 +8656,354 @@
 <context>
     <name>PipelineView</name>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="55"/>
+        <location filename="../tasks/pipeline_view.py" line="61"/>
         <source>Import score</source>
         <translation>استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="62"/>
+        <location filename="../tasks/pipeline_view.py" line="68"/>
         <source>today at {time}</source>
         <translation>اليوم في {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="70"/>
+        <location filename="../tasks/pipeline_view.py" line="76"/>
         <source>{count} more</source>
         <translation>و{count} أخرى</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="77"/>
+        <location filename="../tasks/pipeline_view.py" line="83"/>
         <source>This work has no rendered audio</source>
         <translation>هذا العمل لا يحتوي على صوت مولَّد</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="78"/>
+        <location filename="../tasks/pipeline_view.py" line="84"/>
         <source>Install fluidsynth and a General MIDI soundfont, then import the file again</source>
         <translation>ثبّت fluidsynth وبنك أصوات General MIDI، ثم استورد الملف من جديد</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="81"/>
+        <location filename="../tasks/pipeline_view.py" line="87"/>
         <source>The notes come from the score</source>
         <translation>النوتات من النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="82"/>
+        <location filename="../tasks/pipeline_view.py" line="88"/>
         <source>A score work already has its notes and its score: there is nothing to transcribe or draw</source>
         <translation>عمل النوتة الموسيقية لديه نوتاته ونوتته بالفعل: لا شيء لتفريغه أو رسمه</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="85"/>
+        <location filename="../tasks/pipeline_view.py" line="91"/>
         <source>The separated piano is in Discarded</source>
         <translation>البيانو المفصول في «المستبعَد»</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="86"/>
+        <location filename="../tasks/pipeline_view.py" line="92"/>
         <source>There is no piano to transcribe in this recording. Recover the track in the Tracks panel if it has one</source>
         <translation>لا يوجد بيانو لتفريغه في هذا التسجيل. استعد المسار من لوحة المسارات إن كان فيه واحد</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="89"/>
+        <location filename="../tasks/pipeline_view.py" line="95"/>
         <source>This work has no audio to separate</source>
         <translation>هذا العمل لا يحتوي على صوت لفصله</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="90"/>
+        <location filename="../tasks/pipeline_view.py" line="96"/>
         <source>Only works with a recording can be separated</source>
         <translation>لا يمكن فصل سوى الأعمال التي لها تسجيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="92"/>
+        <location filename="../tasks/pipeline_view.py" line="98"/>
         <source>The other instruments track is in Discarded</source>
         <translation>مسار الآلات الأخرى في «المستبعَد»</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="93"/>
+        <location filename="../tasks/pipeline_view.py" line="99"/>
         <source>There are no other instruments to separate in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>لا توجد آلات أخرى لفصلها في هذا التسجيل. استعد المسار من لوحة المسارات إن كان فيه آلات</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="96"/>
+        <location filename="../tasks/pipeline_view.py" line="102"/>
         <source>The vocals track is in Discarded</source>
         <translation>مسار الغناء في «المستبعَد»</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="97"/>
+        <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>There are no vocals in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>لا يوجد غناء في هذا التسجيل. استعد المسار من لوحة المسارات إن كان فيه غناء</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="100"/>
+        <location filename="../tasks/pipeline_view.py" line="106"/>
         <source>The drums track is in Discarded</source>
         <translation>مسار الطبول في المستبعَدة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="101"/>
+        <location filename="../tasks/pipeline_view.py" line="107"/>
         <source>There are no drums to split in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>لا توجد طبول لفصلها في هذا التسجيل. استعد المسار من لوحة المسارات إن كان يحتوي عليها</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="110"/>
         <source>Waiting for your answer about the drums</source>
         <translation>في انتظار إجابتك عن الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="105"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>Answer in the Tracks panel whether the drums are a drum kit or percussion: a drum kit is split into its pieces, percussion into its instruments</source>
         <translation>أجب في لوحة المسارات هل الطبول طقم طبول أم إيقاع: يُفصل الطقم إلى قطعه، ويُفصل الإيقاع إلى آلاته</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="108"/>
+        <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>This work has no lead vocals track</source>
         <translation>هذا العمل لا يحتوي على مسار غناء رئيسي</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="109"/>
+        <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>افصل الغناء الرئيسي والخلفي أولًا للحصول على الغناء الرئيسي</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>No separated track has sound</source>
         <translation>لا يوجد مسار مفصول فيه صوت</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="118"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>لا توجد نوتات لقراءتها في المسارات المفصولة لهذا التسجيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="120"/>
         <source>The synthetic voice does not sing this language</source>
         <translation>الصوت الاصطناعي لا يغني هذه اللغة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="121"/>
         <source>The CHiAKi voice has no phonetics for the language of these lyrics</source>
         <translation>لا يملك صوت CHiAKi نطقًا للغة هذه الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="123"/>
         <source>The lead vocals are silent</source>
         <translation>الغناء الرئيسي صامت</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="124"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>لا توجد كلمات لتفريغها في هذا التسجيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="125"/>
         <source>The notes come from the MIDI file</source>
         <translation>النوتات من ملف MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="126"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>عمل MIDI لديه نوتاته بالفعل: لا شيء لتفريغه</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="131"/>
         <source>by verse</source>
         <translation>بحسب الأسطر</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="126"/>
+        <location filename="../tasks/pipeline_view.py" line="132"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>لا يوجد نموذج لتوقيت الكلمات برخصة حرة لهذه اللغة: تتبع الكلمات أزمنة أسطر Whisper، دون وقت كل كلمة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="132"/>
+        <location filename="../tasks/pipeline_view.py" line="138"/>
         <source>Needs {steps} first</source>
         <translation>يحتاج إلى {steps} أولًا</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="145"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>يستبدل {files}. تُحفظ نسخة أولًا في Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="142"/>
+        <location filename="../tasks/pipeline_view.py" line="148"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>يُعاد إنشاء {files} من المصدر، دون نسخة.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="144"/>
+        <location filename="../tasks/pipeline_view.py" line="150"/>
         <source>There is nothing to replace.</source>
         <translation>لا شيء لاستبداله.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="170"/>
         <source>Done {when}</source>
         <translation>تم {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="167"/>
+        <location filename="../tasks/pipeline_view.py" line="173"/>
         <source>in {duration}</source>
         <translation>في {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="175"/>
         <source>from the {source} notes</source>
         <translation>من نوتات {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="178"/>
+        <location filename="../tasks/pipeline_view.py" line="184"/>
         <source>Cancelling...</source>
         <translation>جارٍ الإلغاء...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="180"/>
+        <location filename="../tasks/pipeline_view.py" line="186"/>
         <source>Running</source>
         <translation>قيد التشغيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="182"/>
+        <location filename="../tasks/pipeline_view.py" line="188"/>
         <source>Running {percent}</source>
         <translation>قيد التشغيل {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="196"/>
+        <location filename="../tasks/pipeline_view.py" line="202"/>
         <source>Still working, no news for {duration}.</source>
         <translation>لا يزال يعمل، ولا أخبار منذ {duration}.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="197"/>
+        <location filename="../tasks/pipeline_view.py" line="203"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>بعض الخطوات تصمت لدقائق: انتظر أو أبلغ عن المشكلة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="214"/>
         <source>Failed: {error}</source>
         <translation>فشل: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="209"/>
+        <location filename="../tasks/pipeline_view.py" line="215"/>
         <source>Failed</source>
         <translation>فشل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="241"/>
-        <location filename="../tasks/pipeline_view.py" line="408"/>
-        <location filename="../tasks/pipeline_view.py" line="546"/>
+        <location filename="../tasks/pipeline_view.py" line="247"/>
+        <location filename="../tasks/pipeline_view.py" line="414"/>
+        <location filename="../tasks/pipeline_view.py" line="553"/>
         <source>Run</source>
         <translation>تشغيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="244"/>
+        <location filename="../tasks/pipeline_view.py" line="250"/>
         <source>Show what the last run did</source>
         <translation>أظهر ما فعله آخر تشغيل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="267"/>
+        <location filename="../tasks/pipeline_view.py" line="273"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>تشغيل هذه الخطوة على المعالج (أبطأ)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="269"/>
+        <location filename="../tasks/pipeline_view.py" line="275"/>
         <source>Use Fast quality and retry</source>
         <translation>استخدام الجودة السريعة وإعادة المحاولة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="271"/>
+        <location filename="../tasks/pipeline_view.py" line="277"/>
         <source>Report a problem</source>
         <translation>الإبلاغ عن مشكلة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="294"/>
+        <location filename="../tasks/pipeline_view.py" line="300"/>
         <source>This step has not run since the app opened.</source>
         <translation>لم تُشغَّل هذه الخطوة منذ فتح التطبيق.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="310"/>
+        <location filename="../tasks/pipeline_view.py" line="316"/>
         <source>Keep</source>
         <translation>إبقاء</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="311"/>
-        <location filename="../tasks/pipeline_view.py" line="404"/>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="317"/>
+        <location filename="../tasks/pipeline_view.py" line="410"/>
+        <location filename="../tasks/pipeline_view.py" line="548"/>
         <source>Redo</source>
         <translation>إعادة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="404"/>
-        <location filename="../tasks/pipeline_view.py" line="546"/>
+        <location filename="../tasks/pipeline_view.py" line="410"/>
+        <location filename="../tasks/pipeline_view.py" line="553"/>
         <source>Run...</source>
         <translation>تشغيل...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="405"/>
-        <location filename="../tasks/pipeline_view.py" line="538"/>
+        <location filename="../tasks/pipeline_view.py" line="411"/>
+        <location filename="../tasks/pipeline_view.py" line="545"/>
         <source>Retry</source>
         <translation>إعادة المحاولة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="405"/>
-        <location filename="../tasks/pipeline_view.py" line="531"/>
+        <location filename="../tasks/pipeline_view.py" line="411"/>
+        <location filename="../tasks/pipeline_view.py" line="538"/>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="476"/>
+        <location filename="../tasks/pipeline_view.py" line="483"/>
         <source>Waiting for memory</source>
         <translation>بانتظار الذاكرة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="477"/>
+        <location filename="../tasks/pipeline_view.py" line="484"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>نفدت الذاكرة. سيعيد العمل تشغيل نفسه عندما يتوفر في الحاسوب ما يكفي من الذاكرة الفارغة.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="481"/>
+        <location filename="../tasks/pipeline_view.py" line="488"/>
         <source>Queued</source>
         <translation>في الطابور</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="510"/>
+        <location filename="../tasks/pipeline_view.py" line="517"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>قديم: تغيّرت لغة الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="512"/>
+        <location filename="../tasks/pipeline_view.py" line="519"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>قديم: أُنشئ بإصدار أقدم من التطبيق</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="515"/>
+        <location filename="../tasks/pipeline_view.py" line="522"/>
         <source>Outdated: {file} changed after it</source>
         <translation>قديم: تغيّر {file} بعده</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="519"/>
+        <location filename="../tasks/pipeline_view.py" line="526"/>
         <source>Not run</source>
         <translation>لم يُشغَّل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="555"/>
+        <location filename="../tasks/pipeline_view.py" line="562"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>يشغّله من جديد؛ تؤكد أولًا ما سيُستبدل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="605"/>
+        <location filename="../tasks/pipeline_view.py" line="612"/>
         <source>Steps of this work</source>
         <translation>خطوات هذا العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="609"/>
+        <location filename="../tasks/pipeline_view.py" line="616"/>
         <source>Show progress</source>
         <translation>إظهار التقدم</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="651"/>
+        <location filename="../tasks/pipeline_view.py" line="658"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>افتح عملًا، أو اختر «إظهار الخطوات» على عمل في المكتبة، لترى خطواته هنا.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="704"/>
+        <location filename="../tasks/pipeline_view.py" line="711"/>
         <source>The work does not say where its video came from</source>
         <translation>العمل لا يذكر مصدر الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="711"/>
+        <location filename="../tasks/pipeline_view.py" line="718"/>
         <source>Runs in order: {steps}</source>
         <translation>تعمل بالترتيب: {steps}</translation>
     </message>
@@ -9501,28 +9527,28 @@
 <context>
     <name>ReprocessDialog</name>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="33"/>
-        <location filename="../work/reprocess_dialog.py" line="66"/>
+        <location filename="../work/reprocess_dialog.py" line="34"/>
+        <location filename="../work/reprocess_dialog.py" line="67"/>
         <source>Reprocess</source>
         <translation>إعادة المعالجة</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="34"/>
+        <location filename="../work/reprocess_dialog.py" line="35"/>
         <source>Choose the steps to reprocess</source>
         <translation>اختر الخطوات المراد إعادة معالجتها</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="36"/>
+        <location filename="../work/reprocess_dialog.py" line="37"/>
         <source>These steps bring the work up to date: those made by an older version or missing. Reprocessing replaces their result; the previous one is copied to the backups folder first.</source>
         <translation>تحدّث هذه الخطوات العمل: التي أُنجزت بإصدار أقدم أو المفقودة. تستبدل إعادة المعالجة نتيجتها، وتُنسخ النتيجة السابقة أولًا إلى مجلد النسخ الاحتياطية.</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="57"/>
+        <location filename="../work/reprocess_dialog.py" line="58"/>
         <source>Redone only if what comes before changes</source>
         <translation>تُعاد فقط إذا تغيّر ما قبلها</translation>
     </message>
     <message>
-        <location filename="../work/reprocess_dialog.py" line="61"/>
+        <location filename="../work/reprocess_dialog.py" line="62"/>
         <source>Checking the steps…</source>
         <translation>جارٍ فحص الخطوات…</translation>
     </message>
@@ -9941,17 +9967,17 @@
 <context>
     <name>ScoreDraft</name>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="52"/>
+        <location filename="../tasks/pipeline_runner.py" line="53"/>
         <source>Automatic draft</source>
         <translation>مسودة تلقائية</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="53"/>
+        <location filename="../tasks/pipeline_runner.py" line="54"/>
         <source>{part}, right hand</source>
         <translation>{part}، اليد اليمنى</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="54"/>
+        <location filename="../tasks/pipeline_runner.py" line="55"/>
         <source>{part}, left hand</source>
         <translation>{part}، اليد اليسرى</translation>
     </message>
@@ -12116,82 +12142,92 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
+        <source>Each piece of the kit in its own track</source>
+        <translation>كل قطعة من الطقم في مسارها الخاص</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="125"/>
+        <source>Each percussion instrument in its own track</source>
+        <translation>كل آلة إيقاعية في مسارها الخاص</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="248"/>
         <source>The audio and video of the work</source>
         <translation>صوت العمل وفيديوه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="249"/>
         <source>So it plays smoothly at any speed</source>
         <translation>لتشغيل سلس بأي سرعة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="250"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>الغناء والطبول وكل مجموعة آلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="231"/>
+        <location filename="../tasks/step_labels.py" line="251"/>
         <source>What plays in each track</source>
         <translation>ما يُعزف في كل مسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="232"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>الغناء الرئيسي والكورَس منفصلان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="233"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>كل جزء من طقم الطبول، أو كل آلة إيقاع، في مسار خاص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="235"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>آلات النفخ ولوحات المفاتيح والأكورديون وغيرها، كلٌّ في مسار خاص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="237"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>The frequencies of the whole song</source>
         <translation>ترددات الأغنية كلها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="238"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>They appear as each track is separated</source>
         <translation>تظهر كلما فُصل كل مسار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="239"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>الإيقاع والموازير، للمترونوم</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="240"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>The chords of the whole song</source>
         <translation>أكوردات الأغنية كلها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="241"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>The parts of the song</source>
         <translation>أقسام الأغنية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="242"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>What each instrument plays</source>
         <translation>ما تعزفه كل آلة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="243"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>Synchronized word by word</source>
         <translation>متزامن كلمة بكلمة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="244"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Made on demand, when you export or open it</source>
         <translation>تُنشأ عند الحاجة، عند التصدير أو الفتح</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>لحن الغناء الرئيسي مع كلماته، بصوت CHiAKi</translation>
     </message>
@@ -12199,22 +12235,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Prepare</source>
         <translation>التحضير</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Separate</source>
         <translation>الفصل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Listen</source>
         <translation>الاستماع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Transcribe</source>
         <translation>التدوين</translation>
     </message>
@@ -12427,72 +12463,72 @@ Existing works are not moved.</source>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="53"/>
+        <location filename="../tasks/step_labels.py" line="57"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>يفصل 6 آلات بالنموذج الحالي.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="54"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
         <translation>يتعرّف على الإيقاع اللاتيني والأوركسترالي واليدوي إلى جانب أطقم الطبول الصوتية والإلكترونية.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="61"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>يفصل الغناء الرئيسي عن الكورَس.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Splits percussion into its instruments too, each named by its sound.</source>
         <translation>يفصل الإيقاع أيضًا إلى آلاته، ويسمّي كل آلة بحسب صوتها.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="60"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
         <translation>تُبنى مجموعات الآلات كشجرة وتنقسم وحدها، ويقترح مصنّفنا الخاص أي آلة هي كل مسار مفصول.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="67"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>يرسم طيف كل مسار مفصول.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>يرسم الأطياف بالدقة الحالية.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>يبحث عن إيقاع الأغنية وأول نبضة فيها.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="66"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>يدوّن الكلمات بكلماتها ومقاطعها.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="71"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>يدوّن كل مسار بالمحرك المناسب.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Builds the score draft from the notes.</source>
         <translation>يبني مسودة نوتة من النغمات.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="70"/>
+        <location filename="../tasks/step_labels.py" line="74"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>يقرأ الأكوردات العامة وألوانها الموسّعة من الصوت ومن نوتات المرافقة والباص.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="73"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Finds the sections of the song.</source>
         <translation>يبحث عن أقسام الأغنية.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>يغني الكلمات على نوتات الغناء الرئيسي بصوت CHiAKi.</translation>
     </message>
@@ -12500,412 +12536,412 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Read the video information</source>
         <translation>قراءة معلومات الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Download the video</source>
         <translation>تنزيل الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Download the audio</source>
         <translation>تنزيل الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Merge video and audio</source>
         <translation>دمج الفيديو والصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Read the file</source>
         <translation>قراءة الملف</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Copy the file into the work</source>
         <translation>نسخ الملف إلى العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Read the MIDI notes</source>
         <translation>قراءة نوتات MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Write the work package</source>
         <translation>كتابة حزمة العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Render the MIDI to audio</source>
         <translation>تحويل MIDI إلى صوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Read the Spotify track</source>
         <translation>قراءة أغنية Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Find the song on YouTube</source>
         <translation>البحث عن الأغنية في YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Copy the video into the work</source>
         <translation>نسخ الفيديو إلى العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Create the playback proxy</source>
         <translation>إنشاء وسيط التشغيل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Extract the audio</source>
         <translation>استخراج الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Make the thumbnail</source>
         <translation>إنشاء الصورة المصغرة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Save the work file</source>
         <translation>حفظ ملف العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Load the model</source>
         <translation>تحميل النموذج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Read the audio</source>
         <translation>قراءة الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Transcribe the notes</source>
         <translation>تفريغ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Save the notes</source>
         <translation>حفظ النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Save the MIDI</source>
         <translation>حفظ MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Save the score</source>
         <translation>حفظ النوتة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Download the AI engine</source>
         <translation>تنزيل محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Install the AI engine</source>
         <translation>تثبيت محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Check the AI engine</source>
         <translation>فحص محرك الذكاء الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Download the models and programs</source>
         <translation>تنزيل النماذج والبرامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Download the program</source>
         <translation>تنزيل البرنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Install the program</source>
         <translation>تثبيت البرنامج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Download instrument sounds</source>
         <translation>تنزيل أصوات الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Compute the spectrogram</source>
         <translation>حساب المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Save the spectrogram tiles</source>
         <translation>حفظ مربعات المخطط الطيفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Read the notes</source>
         <translation>قراءة النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Build the tempo map</source>
         <translation>بناء خريطة الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Quantize the notes</source>
         <translation>تكميم النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Build the score</source>
         <translation>بناء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Save the MusicXML</source>
         <translation>حفظ MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>حفر ملف PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Read the score (Audiveris)</source>
         <translation>قراءة النوتة الموسيقية (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Extract the MusicXML</source>
         <translation>استخراج MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Repair the MusicXML</source>
         <translation>إصلاح MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Convert the score to MusicXML</source>
         <translation>تحويل النوتة الموسيقية إلى MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Listen to the audio</source>
         <translation>الاستماع إلى الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Check the piano in a short excerpt</source>
         <translation>فحص البيانو في مقطع قصير</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Decide the kind of work</source>
         <translation>تحديد نوع العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Check the graphics memory</source>
         <translation>فحص ذاكرة الرسوميات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Separate the instruments</source>
         <translation>فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Separate the lead and backing vocals</source>
         <translation>فصل الغناء الرئيسي والخلفي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Separate the drum kit</source>
         <translation>فصل طقم الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Separate the percussion instruments</source>
         <translation>فصل آلات الإيقاع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Name each percussion track by its sound</source>
         <translation>تسمية كل مسار إيقاع بحسب صوته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Save the stems</source>
         <translation>حفظ المسارات المفصولة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Download the model (first time only)</source>
         <translation>تنزيل النموذج (أول مرة فقط)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Separate the instruments of the background mix</source>
         <translation>فصل آلات خلفية المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Sort and save the found instruments</source>
         <translation>فرز الآلات التي وُجدت وحفظها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Measure each track against the mix</source>
         <translation>قياس كل مسار مقابل المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>تمييز طقم الطبول عن الإيقاع وأسلوبه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Load the lyrics models</source>
         <translation>تحميل نماذج الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Transcribe the vocals</source>
         <translation>تفريغ الغناء</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Align the words and syllables</source>
         <translation>محاذاة الكلمات والمقاطع</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Write the lyrics file</source>
         <translation>كتابة ملف الكلمات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Render the mix</source>
         <translation>توليد المزيج</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Check the track and the instrument</source>
         <translation>فحص المسار والآلة</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Find the notes</source>
         <translation>البحث عن النوتات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>إسقاط النوتات الشبحية (الصمت والتسرّب والضجيج)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Detect the drum hits</source>
         <translation>اكتشاف ضربات الطبول</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Find each percussion sound and its hits</source>
         <translation>إيجاد كل صوت إيقاع وضرباته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>تجهيز العارضات والمشفّر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Render the audio of the video</source>
         <translation>توليد صوت الفيديو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Write the audio files</source>
         <translation>كتابة ملفات الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Draw and encode the frames</source>
         <translation>رسم الإطارات وترميزها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Join the image and the audio</source>
         <translation>دمج الصورة والصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>قراءة التوافق (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Choose the chords</source>
         <translation>اختيار الأكوردات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Measure the sound of each bar</source>
         <translation>قياس صوت كل ميزان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Find where the sections change</source>
         <translation>البحث عن مواضع تغيّر الأقسام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Name the sections by their repetitions</source>
         <translation>تسمية الأقسام بحسب تكرارها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Find the beats (Beat This)</source>
         <translation>إيجاد النبضات (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Save the beats</source>
         <translation>حفظ النبضات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>مطابقة المقاطع مع نوتات الغناء الرئيسي</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>قراءة الكلمات كما ينطقها الصوت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>غناء الكلمات (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Save the sung track</source>
         <translation>حفظ المسار المغنّى</translation>
     </message>
@@ -13580,77 +13616,77 @@ Details: {error}</source>
         <translation>فتح العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="120"/>
+        <location filename="../tasks/pipeline_runner.py" line="121"/>
         <source>Changing the tempo to {bpm} beats per minute</source>
         <translation>جارٍ تغيير الإيقاع إلى {bpm} نبضة في الدقيقة</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="124"/>
+        <location filename="../tasks/pipeline_runner.py" line="125"/>
         <source>Reload the work</source>
         <translation>إعادة تحميل العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_runner.py" line="147"/>
+        <location filename="../tasks/pipeline_runner.py" line="148"/>
         <source>Separating instruments</source>
         <translation>جارٍ فصل الآلات</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="427"/>
+        <location filename="../tasks/step_labels.py" line="476"/>
         <source>Redoing: {step}</source>
         <translation>جارٍ إعادة: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="429"/>
+        <location filename="../tasks/step_labels.py" line="478"/>
         <source>Generating score</source>
         <translation>جارٍ إنشاء النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="431"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Importing score</source>
         <translation>جارٍ استيراد النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="432"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>Running: {step}</source>
         <translation>قيد التشغيل: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="520"/>
+        <location filename="../tasks/step_labels.py" line="569"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>في انتظار إجابتك: طقم طبول أم إيقاع؟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="522"/>
+        <location filename="../tasks/step_labels.py" line="571"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>تم التخطي: مسار الطبول في المستبعَدة</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="138"/>
+        <location filename="../tasks/task_progress.py" line="145"/>
         <source>Pending</source>
         <translation>معلّق</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="136"/>
+        <location filename="../tasks/task_progress.py" line="143"/>
         <source>Done</source>
         <translation>تم</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="139"/>
+        <location filename="../tasks/task_progress.py" line="146"/>
         <source>Skipped</source>
         <translation>تم تخطيه</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="140"/>
+        <location filename="../tasks/task_progress.py" line="147"/>
         <source>Failed</source>
         <translation>فشل</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="141"/>
+        <location filename="../tasks/task_progress.py" line="148"/>
         <source>Not run</source>
         <translation>لم يُشغَّل</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="142"/>
+        <location filename="../tasks/task_progress.py" line="149"/>
         <source>Waiting for you</source>
         <translation>في انتظار إجابتك</translation>
     </message>
@@ -13658,34 +13694,34 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="459"/>
+        <location filename="../tasks/task_progress.py" line="471"/>
         <source>Run in background</source>
         <translation>التشغيل في الخلفية</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="461"/>
+        <location filename="../tasks/task_progress.py" line="473"/>
         <source>Close</source>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="463"/>
+        <location filename="../tasks/task_progress.py" line="475"/>
         <source>Retry</source>
         <translation>إعادة المحاولة</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="678"/>
-        <location filename="../tasks/task_progress.py" line="688"/>
+        <location filename="../tasks/task_progress.py" line="690"/>
+        <location filename="../tasks/task_progress.py" line="700"/>
         <source>Expand {name}</source>
         <translation>توسيع {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="679"/>
-        <location filename="../tasks/task_progress.py" line="689"/>
+        <location filename="../tasks/task_progress.py" line="691"/>
+        <location filename="../tasks/task_progress.py" line="701"/>
         <source>Collapse {name}</source>
         <translation>طي {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="700"/>
+        <location filename="../tasks/task_progress.py" line="712"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n خطوة منجزة</numerusform>
@@ -13697,8 +13733,8 @@ Details: {error}</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="712"/>
-        <location filename="../tasks/task_progress.py" line="789"/>
+        <location filename="../tasks/task_progress.py" line="724"/>
+        <location filename="../tasks/task_progress.py" line="801"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>الخطوات: {done} من %n</numerusform>
@@ -13710,22 +13746,22 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="810"/>
+        <location filename="../tasks/task_progress.py" line="822"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>فشل شيء ما. أعد محاولة الخطوة أو أغلق هذه النافذة.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="812"/>
+        <location filename="../tasks/task_progress.py" line="824"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>فشل شيء ما. أعد محاولة الخطوة أو افتح العمل كما هو.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="814"/>
+        <location filename="../tasks/task_progress.py" line="826"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>انتهى كل شيء آخر. أجب عن السؤال لفصل الطبول.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="816"/>
+        <location filename="../tasks/task_progress.py" line="828"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>لم ينتهِ بعد: بقيت %n خطوة. يمكنك متابعة استخدام التطبيق أثناء عمله في الخلفية.</numerusform>
@@ -13737,17 +13773,17 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="819"/>
+        <location filename="../tasks/task_progress.py" line="831"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>جارٍ العمل. يمكنك متابعة استخدام التطبيق: تعمل المهام في الخلفية.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="821"/>
+        <location filename="../tasks/task_progress.py" line="833"/>
         <source>The task was cancelled.</source>
         <translation>أُلغيت المهمة.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="823"/>
+        <location filename="../tasks/task_progress.py" line="835"/>
         <source>Finished: every step is done.</source>
         <translation>تم: نُفّذت كل الخطوات.</translation>
     </message>
@@ -13755,12 +13791,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="273"/>
+        <location filename="../tasks/task_progress.py" line="285"/>
         <source>Retry</source>
         <translation>إعادة المحاولة</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="387"/>
+        <location filename="../tasks/task_progress.py" line="399"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>المسارات المكتملة: {done} من %n</numerusform>
@@ -15255,67 +15291,67 @@ Click to try again.</source>
 <context>
     <name>WorkActionsPanel</name>
     <message>
-        <location filename="../work/panels.py" line="414"/>
+        <location filename="../work/panels.py" line="415"/>
         <source>STEPS</source>
         <translation>الخطوات</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="421"/>
+        <location filename="../work/panels.py" line="422"/>
         <source>A single instrument plays in this recording: its notes are transcribed from the original audio with the engine that suits it</source>
         <translation>تعزف آلة واحدة فقط في هذا التسجيل: تُفرَّغ نوتاتها من الصوت الأصلي بالمحرك المناسب لها</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="432"/>
+        <location filename="../work/panels.py" line="433"/>
         <source>SCORE</source>
         <translation>النوتة الموسيقية</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="433"/>
+        <location filename="../work/panels.py" line="434"/>
         <source>Import score...</source>
         <translation>استيراد نوتة موسيقية...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="434"/>
+        <location filename="../work/panels.py" line="435"/>
         <source>Reads a printed or scanned score (PDF or image) with optical recognition, or a digital score (MusicXML, MuseScore, MEI, ABC, Humdrum), into MusicXML and MIDI</source>
         <translation>يقرأ نوتة مطبوعة أو ممسوحة ضوئيًا (PDF أو صورة) بالتعرّف الضوئي، أو نوتة رقمية (MusicXML أو MuseScore أو MEI أو ABC أو Humdrum)، إلى MusicXML وMIDI</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="438"/>
+        <location filename="../work/panels.py" line="439"/>
         <source>Tempo...</source>
         <translation>الإيقاع...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="439"/>
+        <location filename="../work/panels.py" line="440"/>
         <source>Changes the playback tempo of this score (beats per minute) and renders the notes and the audio again</source>
         <translation>يغيّر إيقاع تشغيل هذه النوتة الموسيقية (نبضات في الدقيقة) ويعيد توليد النوتات والصوت</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="443"/>
+        <location filename="../work/panels.py" line="444"/>
         <source>Convert to project...</source>
         <translation>تحويل إلى مشروع...</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="469"/>
+        <location filename="../work/panels.py" line="471"/>
         <source>Runs in order: {steps}</source>
         <translation>تعمل بالترتيب: {steps}</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="472"/>
+        <location filename="../work/panels.py" line="474"/>
         <source>Nothing else to run: the missing steps are already in the Jobs panel</source>
         <translation>لا شيء آخر ليُشغَّل: الخطوات الناقصة موجودة بالفعل في لوحة المهام</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="475"/>
+        <location filename="../work/panels.py" line="477"/>
         <source>Nothing can run now: {steps} wait for a step that cannot run (see the Jobs panel)</source>
         <translation>لا شيء يمكن تشغيله الآن: {steps} تنتظر خطوة لا يمكن تشغيلها (انظر لوحة المهام)</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="479"/>
+        <location filename="../work/panels.py" line="481"/>
         <source>Nothing is missing: every step of this work is done</source>
         <translation>لا شيء ناقص: كل خطوات هذا العمل منتهية</translation>
     </message>
     <message>
-        <location filename="../work/panels.py" line="494"/>
+        <location filename="../work/panels.py" line="496"/>
         <source>Solo instrument: {instrument}</source>
         <translation>آلة منفردة: {instrument}</translation>
     </message>
@@ -15375,7 +15411,7 @@ Click to try again.</source>
         <translation>تعذّر تحميل النوتات.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="137"/>
+        <location filename="../work/work_actions.py" line="138"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
@@ -15387,7 +15423,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="139"/>
+        <location filename="../work/work_actions.py" line="140"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
@@ -15399,7 +15435,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="141"/>
+        <location filename="../work/work_actions.py" line="142"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
@@ -15411,42 +15447,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="142"/>
+        <location filename="../work/work_actions.py" line="143"/>
         <source>Reprocess</source>
         <translation>إعادة المعالجة</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="267"/>
+        <location filename="../work/work_actions.py" line="270"/>
         <source>Tempo</source>
         <translation>الإيقاع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="270"/>
+        <location filename="../work/work_actions.py" line="273"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تغيير الإيقاع ما دامت لهذا العمل مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="276"/>
+        <location filename="../work/work_actions.py" line="279"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>نبضات في الدقيقة (النوتات الرُبعية):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="287"/>
+        <location filename="../work/work_actions.py" line="290"/>
         <source>Convert to project</source>
         <translation>تحويل إلى مشروع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="289"/>
+        <location filename="../work/work_actions.py" line="292"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تحويل العمل إلى مشروع ما دامت له مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="293"/>
+        <location filename="../work/work_actions.py" line="296"/>
         <source>Project name:</source>
         <translation>اسم المشروع:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="301"/>
+        <location filename="../work/work_actions.py" line="304"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -15455,7 +15491,7 @@ Details: {detail}</source>
 التفاصيل: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="305"/>
+        <location filename="../work/work_actions.py" line="308"/>
         <source>Work converted to a project: {path}</source>
         <translation>حُوّل العمل إلى مشروع: {path}</translation>
     </message>

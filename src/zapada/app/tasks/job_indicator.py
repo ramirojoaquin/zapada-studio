@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
 from zapada.app.tasks.error_messages import error_message
 from zapada.app.tasks.jobs import Job, last_log_line
+from zapada.app.tasks.step_groups import job_drums_kind
 from zapada.app.tasks.step_labels import active_job_name
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, set_property
@@ -96,7 +97,7 @@ class JobIndicator(QWidget):
         if state == self._state:
             return
         self._state = state
-        name = active_job_name(job.stage, job.arguments, job.label)
+        name = active_job_name(job.stage, job.arguments, job.label, job_drums_kind(job))
         suffix = "".join((f" {format_percent(fraction)}" if fraction is not None else "",
                           f" +{waiting_count}" if waiting_count else ""))
         tooltip = translate("JobIndicator", "{name}{suffix}: click to show the jobs").format(name=name, suffix=suffix)
@@ -108,7 +109,7 @@ class JobIndicator(QWidget):
         if state == self._state:
             return
         self._state = state
-        name = active_job_name(job.stage, job.arguments, job.label)
+        name = active_job_name(job.stage, job.arguments, job.label, job_drums_kind(job))
         reason = " ".join(failure_reason(job).split())
         text = translate("JobIndicator", "{name} failed").format(name=name)
         message = f"{text}: {reason}" if reason else text

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
 from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.pipeline_view import PipelineView
+from zapada.app.tasks.step_groups import job_drums_kind
 from zapada.app.tasks.step_labels import stage_label
 from zapada.app.ui import theme
 from zapada.app.ui.display_format import format_percent
@@ -56,7 +57,7 @@ class OtherWorksStrip(QWidget):
 
     def describe(self, job: Job) -> str:
         title = job_work_title(job)
-        step = stage_label(job.stage)
+        step = stage_label(job.stage, job_drums_kind(job))
         if job.status == JobStatus.QUEUED and job.is_waiting_for_memory:
             return translate("JobsPanel", "Waiting for memory: {work} · {step}").format(work=title, step=step)
         if job.status == JobStatus.QUEUED:

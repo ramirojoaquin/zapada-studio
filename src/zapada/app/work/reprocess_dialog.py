@@ -26,8 +26,9 @@ class ReprocessDialog(QDialog):
     (`finish_checking` ends it) and Reprocess waits."""
 
     def __init__(self, stages: list[str], improved: set[str] | None = None, parent: QWidget | None = None,
-                 conditional: list[str] | None = None, is_checking: bool = False) -> None:
+                 conditional: list[str] | None = None, is_checking: bool = False, drums_kind: str = "") -> None:
         super().__init__(parent)
+        self.drums_kind = drums_kind
         self.setObjectName("ReprocessDialog")
         self.setMinimumWidth(460)
         bind_call(self, lambda: self.setWindowTitle(translate("ReprocessDialog", "Reprocess")))
@@ -92,16 +93,15 @@ class ReprocessDialog(QDialog):
         self.checking_label.setVisible(False)
         self._update_accept()
 
-    @staticmethod
-    def _make_description(stage: str, improvement: str) -> QLabel:
-        lines = QLabel("\n".join(filter(None, (stage_description(stage), improvement))))
+    def _make_description(self, stage: str, improvement: str) -> QLabel:
+        lines = QLabel("\n".join(filter(None, (stage_description(stage, self.drums_kind), improvement))))
         lines.setObjectName("Caption")
         lines.setWordWrap(True)
         lines.setContentsMargins(theme.SPACE_6, 0, 0, 0)
         return lines
 
     def _make_check(self, stage: str, is_checked: bool) -> QCheckBox:
-        check = QCheckBox(stage_label(stage))
+        check = QCheckBox(stage_label(stage, self.drums_kind))
         check.setObjectName(f"ReprocessCheck-{stage}")
         check.setChecked(is_checked)
         check.toggled.connect(self._update_accept)

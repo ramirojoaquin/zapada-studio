@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The fine separation of the drums is named after what the drums are ("Fine separation: percussion" or "Fine separation: drum kit") in the import window, the Jobs panel, the Steps section and the Reprocess dialog, and its row lists what it found once it ends instead of the pieces of the kit it could have found.
+
 ## [0.3.6] - 2026-12-15
 
 ### Added

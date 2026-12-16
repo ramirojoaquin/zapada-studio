@@ -39,7 +39,14 @@ from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reaso
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
-from zapada.app.tasks.step_labels import format_found, format_pass, format_remaining, format_subject
+from zapada.app.tasks.step_labels import (
+    DRUMS_STAGE,
+    format_drums_found,
+    format_found,
+    format_pass,
+    format_remaining,
+    format_subject,
+)
 from zapada.app.tasks.task_sections import (
     PhaseHeader,
     StageGroup,
@@ -146,14 +153,18 @@ def meta_text(row: TaskRow, now: float) -> str:
 def found_text(group: StepGroup) -> str:
     """What the group's step found so far ("Found: Organ, Violin"), or empty if it reports nothing found."""
     step = group.found_step
-    return "" if step is None else format_found(step.found, step.found_earlier)
+    if step is None:
+        return ""
+    if group.id == DRUMS_STAGE:
+        return format_drums_found(step.found, group.drums_kind)
+    return format_found(step.found, step.found_earlier)
 
 
 def subject_trail(group: StepGroup) -> str:
     """What the running step is working on, after the last pieces it finished: "Bass ✓ · Guitar ✓ · Piano…". The
-    Mega, whose passes try heads the song mostly lacks, says instead what it found so far (its pass goes on the
-    progress line)."""
-    if group.subject.get("kind") == "heads":
+    Mega, whose passes try heads the song mostly lacks, and the drums, whose model lists pieces the song may lack, say
+    instead what they found (the Mega's pass goes on the progress line)."""
+    if group.subject.get("kind") == "heads" or group.id == DRUMS_STAGE:
         return found_text(group)
     current = format_subject(group.subject)
     if not current:
@@ -196,9 +207,9 @@ def row_stage_keys(row: TaskRow) -> tuple[str, ...]:
     return tuple(keys)
 
 
-def stage_description(keys: tuple[str, ...]) -> str:
+def stage_description(keys: tuple[str, ...], drums_kind: str = "") -> str:
     """The line that says what a step gives the user, for the first of `keys` that has one."""
-    return next((text for key in keys if (text := step_labels.stage_description(key))), "")
+    return next((text for key in keys if (text := step_labels.stage_description(key, drums_kind))), "")
 
 
 def phased_rows(rows: list[TaskRow]) -> list[tuple[str, TaskRow]]:
@@ -221,7 +232,8 @@ def step_parent_row(row: TaskRow) -> TaskRow:
     """The row of the whole step a track row belongs to: its stage name and description, the state of its job."""
     job = row.job
     status = JOB_STATUS_TO_STEP[job.status]
-    return TaskRow(row.key.removesuffix(f":{row.group.id}"), step_labels.stage_label(job.stage), status, job=job)
+    return TaskRow(row.key.removesuffix(f":{row.group.id}"), step_labels.stage_label(job.stage, row.drums_kind),
+                   status, job=job, drums_kind=row.drums_kind)
 
 
 def nested_rows(phased: list[tuple[str, TaskRow]]) -> list[tuple[str, TaskRow, str]]:
@@ -334,7 +346,7 @@ class TaskStepRow(ToggleFrame):
 
     def refresh(self, row: TaskRow, now: float) -> None:
         self.row = row
-        description = "" if self.level == TRACK_LEVEL else stage_description(row_stage_keys(row))
+        description = "" if self.level == TRACK_LEVEL else stage_description(row_stage_keys(row), row.drums_kind)
         set_text(self.description, description)
         self.description.setVisible(bool(description))
         status = row.status

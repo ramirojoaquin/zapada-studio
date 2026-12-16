@@ -22,6 +22,15 @@ PERCUSSION_TRACKS_FILE_NAME = "percussion.json"
 # The most lanes one track is named after: "Cowbell or agogo and Snare".
 MAX_TRACK_LANES = 2
 
+# The steps of separate-drums for percussion (its plan, engines/separation/separate.py); the interface tells a
+# percussion run from a drum kit run by them.
+PERCUSSION_STEP = "separate-percussion"
+NAME_PERCUSSION_STEP = "name-percussion"
+# What the `found` subject of separate-drums carries for percussion: one item per kept track, the lanes it was named
+# after joined by LANE_SEPARATOR, or UNIDENTIFIED_ITEM for a track named after none.
+LANE_SEPARATOR = "+"
+UNIDENTIFIED_ITEM = "unidentified"
+
 PercussionTracks = dict[str, tuple[str, ...]]
 
 
@@ -81,3 +90,14 @@ def held_lanes(tracks: PercussionTracks) -> PercussionTracks:
 def unidentified_count(tracks: PercussionTracks) -> int:
     """How many tracks were named after no lane: with 2 or more, each "Unidentified percussion" carries its number."""
     return sum(1 for lanes in tracks.values() if not lanes)
+
+
+def found_items(tracks: PercussionTracks) -> list[str]:
+    """The `found` subject items of the kept tracks, in the order of `tracks`."""
+    return [LANE_SEPARATOR.join(lanes) if lanes else UNIDENTIFIED_ITEM for lanes in tracks.values()]
+
+
+def tracks_of_found_items(items: Sequence[str]) -> PercussionTracks:
+    """The tracks (numbered "1", "2"... in the order of the items) and the lanes of each, from `found_items`."""
+    return {str(position): () if item == UNIDENTIFIED_ITEM else tuple(item.split(LANE_SEPARATOR))
+            for position, item in enumerate(items, start=1)}

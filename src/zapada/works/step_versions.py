@@ -17,6 +17,7 @@ from pathlib import Path
 
 from zapada.files import write_json_atomically
 from zapada.progress import DEVICES
+from zapada.separation.stem_curation import read_confirmed_drums_kind
 from zapada.works import input_fingerprints, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import OUTDATED_STEP_VERSION, StageState, StageStatus
@@ -113,6 +114,9 @@ class StepReport:
     improvement: str
     is_on_demand: bool = False
     devices: tuple[str, ...] = ()
+    # What the drums step splits (DRUM_KIT or PERCUSSION) according to the curation; empty for any other step or while
+    # the drums are not settled.
+    drums_kind: str = ""
 
     @property
     def is_outdated_by_version(self) -> bool:
@@ -220,7 +224,8 @@ def report_step(paths: WorkPaths, state: StageState) -> StepReport:
     return StepReport(state.stage, status, last_run_at(state, record), engine,
                       reason, current.improvement,
                       pipeline.STAGES_BY_ID[state.stage].is_on_demand or state.is_declined,
-                      record.devices if record else ())
+                      record.devices if record else (),
+                      read_confirmed_drums_kind(paths.curation_file) if state.stage == SEPARATE_DRUMS_STAGE else "")
 
 
 def report_steps(paths: WorkPaths, kind: MediaKind = MediaKind.VIDEO) -> list[StepReport]:

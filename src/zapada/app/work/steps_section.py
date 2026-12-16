@@ -89,9 +89,9 @@ class StepRow(QWidget):
         self._report, self._is_active = report, is_active
         self.icon_label = QLabel()
         self.icon_label.setFixedSize(ICON_SIZE, ICON_SIZE)
-        self.name_label = QLabel(stage_label(report.stage))
+        self.name_label = QLabel(stage_label(report.stage, report.drums_kind))
         self.name_label.setWordWrap(True)
-        self.description_label = QLabel(stage_description(report.stage))
+        self.description_label = QLabel(stage_description(report.stage, report.drums_kind))
         self.description_label.setObjectName("Caption")
         self.description_label.setWordWrap(True)
         self.status_label = QLabel()
@@ -124,8 +124,8 @@ class StepRow(QWidget):
         report, is_active = self._report, self._is_active
         name, color = status_icon(report, is_active)
         self.icon_label.setPixmap(solid_icon(name, color).pixmap(QSize(ICON_SIZE, ICON_SIZE)))
-        self.name_label.setText(stage_label(self.stage))
-        self.description_label.setText(stage_description(self.stage))
+        self.name_label.setText(stage_label(self.stage, report.drums_kind))
+        self.description_label.setText(stage_description(self.stage, report.drums_kind))
         self.status_label.setText(status_text(report, is_active))
         improvement = step_improvement(self.stage)
         self.status_label.setToolTip(improvement if report.status == StageStatus.OUTDATED else "")

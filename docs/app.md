@@ -372,11 +372,19 @@ project while it waits for the curation (`has_follow_up`).
 
 A split the curation leaves out never vanishes from the dialog (`pipeline.held_after_separation`, `TaskSession.held_stages`).
 Programmed drums (808s, drum machines, trap hats) count as a drum kit, so they are split. When the drums are doubtful, the
-row of "Fine separation: drums" stays with a question mark, the state "Waiting for you" and the line "Waiting for your
+row of "Fine separation: drums" (the neutral name, used while the verdict is unknown) stays with a question mark, the state "Waiting for you" and the line "Waiting for your
 answer: drum kit or percussion?" with the buttons Drum kit and Percussion: Drum kit records the decision in
 `curation.json` and queues DrumSep; Percussion does too (percussion is split into its instruments). Discarded drums show
-the row as skipped with its reason; percussion runs the step, whose row says "Each piece of the kit, or each percussion
-instrument, in its own track". The footer says "Everything else is done. Answer the question to split the drums."
+the row as skipped with its reason; percussion runs the step too.
+The row is named after the verdict (`step_labels.stage_label(stage, drums_kind)`): "Fine separation: drum kit" with
+"Each piece of the kit in its own track", or "Fine separation: percussion" with "Each percussion instrument in its own
+track". The verdict comes from the engine's plan while the step runs (`StepGroup.drums_kind`: the `separate-percussion`
+step means percussion, the `separate-drums` step a kit) and from `curation.json` before the plan arrives and in every
+other place that names the step (`stem_curation.read_confirmed_drums_kind`: the Steps section of the work, the Reprocess
+dialog, the Jobs panel, the job indicator and the unqueued rows of the import dialog); with no confirmed verdict the
+neutral name stays. The row never lists the pieces DrumSep could give: it shows only its progress while it runs and,
+once the separation has kept its tracks, "Found: Kick, Snare, Hi-hat" for a kit or the tracks as the mixer names them
+("Found: Congas, Claves and Cowbell") for percussion. The footer says "Everything else is done. Answer the question to split the drums."
 while only the answer is pending.
 
 **Solo instrument** (`zapada.works.parts.solo_part`). After the separation, the parts with sound are the ones

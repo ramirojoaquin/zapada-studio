@@ -26,11 +26,12 @@ from zapada.app.tasks.jobs import (
     dependent_stages,
     elapsed_of,
 )
-from zapada.app.tasks.step_groups import StepGroup, job_groups
-from zapada.app.tasks.step_labels import REMAINING_STEPS_LABEL, held_answers, held_note, stage_row_label
+from zapada.app.tasks.step_groups import StepGroup, job_drums_kind, job_groups
+from zapada.app.tasks.step_labels import DRUMS_STAGE, REMAINING_STEPS_LABEL, held_answers, held_note, stage_row_label
 from zapada.app.ui.live_text import Text, resolve_text
 from zapada.app.ui.workers import LatestTask
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
+from zapada.separation.stem_curation import read_confirmed_drums_kind
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
@@ -92,6 +93,8 @@ class TaskRow:
     # A held step (`TaskSession.held_stages`): what it says under its name and the (choice, button text) it offers.
     note: str = ""
     answers: tuple[tuple[str, str], ...] = ()
+    # What the drums step of this row splits (DRUM_KIT or PERCUSSION), empty for any other row or while unknown.
+    drums_kind: str = ""
 
 
 JOB_STATUS_TO_STEP = {
@@ -345,8 +348,16 @@ class TaskSession(QObject):
 
     def _held_row(self, stage: str, reason: str) -> TaskRow:
         answers = held_answers(reason)
-        return TaskRow(f"held:{stage}", stage_row_label(stage), StepStatus.WAITING if answers else StepStatus.SKIPPED,
-                       note=held_note(reason), answers=answers)
+        kind = self._drums_kind(stage)
+        return TaskRow(f"held:{stage}", stage_row_label(stage, kind),
+                       StepStatus.WAITING if answers else StepStatus.SKIPPED, note=held_note(reason), answers=answers,
+                       drums_kind=kind)
+
+    def _drums_kind(self, stage: str) -> str:
+        """What the drums step splits according to the work's curation, for a row that has no plan yet."""
+        if stage != DRUMS_STAGE:
+            return ""
+        return read_confirmed_drums_kind(WorkPaths(self.root).curation_file)
 
     def answer_held(self, stage: str, choice: str) -> None:
         """The person answered the question a held step waits on; only an import holds steps."""
@@ -362,7 +373,8 @@ class TaskSession(QObject):
         return row
 
     def _pending_row(self, stage: str) -> TaskRow:
-        row = TaskRow(f"pending:{stage}", stage_row_label(stage))
+        kind = self._drums_kind(stage)
+        row = TaskRow(f"pending:{stage}", stage_row_label(stage, kind), drums_kind=kind)
         if self.is_blocked:
             row.status = StepStatus.CANCELLED
         elif self.error:
@@ -371,11 +383,13 @@ class TaskSession(QObject):
 
     def _job_rows(self, position: int, job: Job) -> list[TaskRow]:
         key = f"{position}:{job.stage}"
+        kind = job_drums_kind(job)
         if not job.steps:
-            return [TaskRow(key, stage_row_label(job.stage), JOB_STATUS_TO_STEP[job.status], job=job,
-                            error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR)]
+            return [TaskRow(key, stage_row_label(job.stage, kind), JOB_STATUS_TO_STEP[job.status], job=job,
+                            error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR,
+                            drums_kind=kind)]
         return [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group,
-                        error=group.error)
+                        error=group.error, drums_kind=kind)
                 for group in job_groups(job) if group.visible_steps]
 
     def counts(self, rows: list[TaskRow] | None = None) -> tuple[int, int]:

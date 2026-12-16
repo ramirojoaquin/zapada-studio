@@ -10,12 +10,16 @@ from zapada.app import i18n
 from zapada.app.ui.data_names import head_name, instrument_name, name_text, track_name
 from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.live_text import translate
-from zapada.audio.track_tree import NameKind, NodeName
+from zapada.audio.track_tree import NameKind, NodeName, named_percussion_tracks
 from zapada.runtime import addons, first_start_downloads, model_downloads
+from zapada.separation.percussion_tracks import tracks_of_found_items
+from zapada.separation.stem_curation import DRUM_KIT, PERCUSSION, read_confirmed_drums_kind
+from zapada.separation.stems import STEMS_FROM_DRUMS
 from zapada.transcription.track_notes import UNIT_SEPARATOR, is_curated_unit, track_argument
 from zapada.transcription.tracks_transcription import GROUP_PREFIX, STEP_SEPARATOR
 from zapada.works import pipeline
 from zapada.works.stages import IMPORT_SCORE_STAGE, SCORE_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.work import WorkPaths
 
 STAGE_LABELS = {
     "fetch": QT_TRANSLATE_NOOP("Pipeline", "Download"),
@@ -103,6 +107,22 @@ ACTIVE_STAGE_LABELS = {
     "install-addon": QT_TRANSLATE_NOOP("ActiveJobs", "Installing a program"),
     "install-sounds": QT_TRANSLATE_NOOP("ActiveJobs", "Downloading instrument sounds"),
     "sing-lyrics": QT_TRANSLATE_NOOP("ActiveJobs", "Singing the lyrics with the synthetic voice"),
+}
+
+# The step that splits the drums: its texts follow what the curation took them for (a drum kit or percussion), by the
+# tables below; while that is unknown it keeps the texts of STAGE_LABELS and the others, which say "drums".
+DRUMS_STAGE = "separate-drums"
+DRUMS_STAGE_LABELS = {
+    DRUM_KIT: QT_TRANSLATE_NOOP("Pipeline", "Fine separation: drum kit"),
+    PERCUSSION: QT_TRANSLATE_NOOP("Pipeline", "Fine separation: percussion"),
+}
+DRUMS_ACTIVE_LABELS = {
+    DRUM_KIT: QT_TRANSLATE_NOOP("ActiveJobs", "Fine separation of the drum kit"),
+    PERCUSSION: QT_TRANSLATE_NOOP("ActiveJobs", "Fine separation of the percussion"),
+}
+DRUMS_DESCRIPTIONS = {
+    DRUM_KIT: QT_TRANSLATE_NOOP("StageDescriptions", "Each piece of the kit in its own track"),
+    PERCUSSION: QT_TRANSLATE_NOOP("StageDescriptions", "Each percussion instrument in its own track"),
 }
 
 STEP_LABELS = {
@@ -268,7 +288,11 @@ GENERATE_SCORE_LABEL = QT_TRANSLATE_NOOP("PipelineRunner", "Generate score")
 BYTE_UNITS = ((1_000_000_000, "GB"), (1_000_000, "MB"), (1_000, "KB"))
 
 
-def stage_label(stage: str) -> str:
+def stage_label(stage: str, drums_kind: str = "") -> str:
+    """The name of a step. `drums_kind` (DRUM_KIT or PERCUSSION, empty while unknown) names what the drums step
+    splits."""
+    if stage == DRUMS_STAGE and drums_kind in DRUMS_STAGE_LABELS:
+        return QCoreApplication.translate("Pipeline", DRUMS_STAGE_LABELS[drums_kind])
     return QCoreApplication.translate("Pipeline", STAGE_LABELS[stage]) if stage in STAGE_LABELS else stage
 
 
@@ -283,8 +307,15 @@ def stages_by_group(stages: list[str]) -> list[tuple[str, list[str]]]:
             if (members := [stage for stage in stages if STAGE_GROUPS.get(stage) == group])]
 
 
-def stage_description(stage: str) -> str:
+def work_stage_label(paths: WorkPaths, stage: str) -> str:
+    """The name of a step of this work: the drums step is named after what the work's curation took the drums for."""
+    return stage_label(stage, read_confirmed_drums_kind(paths.curation_file) if stage == DRUMS_STAGE else "")
+
+
+def stage_description(stage: str, drums_kind: str = "") -> str:
     """The muted line under a step: what it gives the user, in the interface language."""
+    if stage == DRUMS_STAGE and drums_kind in DRUMS_DESCRIPTIONS:
+        return QCoreApplication.translate("StageDescriptions", DRUMS_DESCRIPTIONS[drums_kind])
     return QCoreApplication.translate("StageDescriptions", STAGE_DESCRIPTIONS[stage]) if stage in STAGE_DESCRIPTIONS \
         else ""
 
@@ -295,9 +326,11 @@ def step_improvement(stage: str) -> str:
         else ""
 
 
-def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
+def active_job_name(stage: str, arguments: list[str], fallback: str, drums_kind: str = "") -> str:
     """The short name of a running job ("Transcribing Winds"); a step without its own gerund uses `fallback`, the label
     it was queued with."""
+    if stage == DRUMS_STAGE and drums_kind in DRUMS_ACTIVE_LABELS:
+        return QCoreApplication.translate("ActiveJobs", DRUMS_ACTIVE_LABELS[drums_kind])
     if stage == TRACK_TRANSCRIPTION_STAGE:
         track = track_argument(arguments)
         if track:
@@ -308,14 +341,15 @@ def active_job_name(stage: str, arguments: list[str], fallback: str) -> str:
     return fallback
 
 
-def group_label(group: str, subject: dict | None = None) -> str:
+def group_label(group: str, subject: dict | None = None, drums_kind: str = "") -> str:
     """Row of a group of steps; a step without a group (it is its own group) carries its step label, and the group of a
-    part of transcribe-tracks, the name of the part (with `subject`, the event that says which instrument it reads)."""
+    part of transcribe-tracks, the name of the part (with `subject`, the event that says which instrument it reads);
+    the drums group, what the drums are (`drums_kind`)."""
     if group.startswith(GROUP_PREFIX):
         return job_track_label(group.removeprefix(GROUP_PREFIX), subject or {})
     if group in STEP_GROUP_LABELS:
         return QCoreApplication.translate("Groups", STEP_GROUP_LABELS[group])
-    return stage_label(group) if group in WHOLE_STAGE_GROUPS else step_label(group)
+    return stage_label(group, drums_kind) if group in WHOLE_STAGE_GROUPS else step_label(group)
 
 
 def job_track_label(key: str, subject: dict) -> str:
@@ -375,6 +409,21 @@ def format_found(found: dict, earlier: list[str]) -> str:
     return names
 
 
+def format_drums_found(found: dict, drums_kind: str) -> str:
+    """What the drums step kept, from its `found` subject: "Found: Kick, Snare" for a kit, the tracks named as the
+    mixer names them for percussion ("Found: Congas, Claves and cowbell"). Empty until the step reports it."""
+    if not found:
+        return ""
+    items = found.get("items") or []
+    if drums_kind == PERCUSSION:
+        if not items:
+            return translate("Jobs", "No percussion instruments found")
+        names = [name_text(name) for _, _, name in named_percussion_tracks(tracks_of_found_items(items))]
+    else:
+        names = [track_name(piece) for piece in STEMS_FROM_DRUMS if piece in items]
+    return translate("Jobs", "Found: {names}").format(names=", ".join(names)) if names else ""
+
+
 def download_name(item: str) -> str:
     """What a `downloads` item is called to a person: a first start item (`kind:name`, docs/formats.md) is the model,
     Whisper, language or program it downloads. A wheel file of the engine (`torch-2.9.0-cp312-...whl`) means nothing to
@@ -416,9 +465,9 @@ def engine_name(engine: str) -> str:
     return ENGINE_NAMES.get(engine, engine)
 
 
-def stage_row_label(stage: str) -> str:
+def stage_row_label(stage: str, drums_kind: str = "") -> str:
     """Row of a pipeline step that has not sent its plan yet: the group that carries its name, or the step's."""
-    return group_label(stage) if stage in STEP_GROUP_LABELS else stage_label(stage)
+    return group_label(stage) if stage in STEP_GROUP_LABELS else stage_label(stage, drums_kind)
 
 
 def task_heading(stage: str, is_redo: bool) -> str:

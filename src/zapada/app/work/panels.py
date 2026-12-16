@@ -408,6 +408,7 @@ class WorkActionsPanel(QWidget):
         self.pipeline_button = make_button(lambda: translate("PipelineRunner", REMAINING_STEPS_LABEL), "", "ph.play",
                                            "primary")
         self._missing_plan = RemainingPlan()
+        self._drums_kind = ""
         self._is_pipeline_running = False
         self.steps_section = StepsSection()
         layout = panel_layout(self)
@@ -452,11 +453,12 @@ class WorkActionsPanel(QWidget):
         self.steps_section.run_step_requested.connect(self.run_step_requested)
         on_language_change(self, self._refresh_pipeline_tooltip)
 
-    def set_missing_steps(self, plan: RemainingPlan, is_running: bool) -> None:
+    def set_missing_steps(self, plan: RemainingPlan, is_running: bool, drums_kind: str = "") -> None:
         """"Complete what is missing" turns off when there is nothing to run, with the reason in the tooltip: everything
         done, what was missing is already queued (`is_running`) or what is missing waits for a step that cannot run.
         With steps to run, the tooltip says which ones and in which order."""
         self._missing_plan, self._is_pipeline_running = plan, is_running
+        self._drums_kind = drums_kind
         self.pipeline_button.setEnabled(bool(plan.steps))
         self._refresh_pipeline_tooltip()
 
@@ -467,14 +469,14 @@ class WorkActionsPanel(QWidget):
         plan = self._missing_plan
         if plan.steps:
             tooltip = translate("WorkActionsPanel", "Runs in order: {steps}").format(
-                steps=", ".join(stage_label(step) for step in plan.steps))
+                steps=", ".join(stage_label(step, self._drums_kind) for step in plan.steps))
         elif self._is_pipeline_running:
             tooltip = translate("WorkActionsPanel", "Nothing else to run: the missing steps are already in the Jobs "
                                                     "panel")
         elif plan.blocked:
             tooltip = translate("WorkActionsPanel", "Nothing can run now: {steps} wait for a step that cannot run "
                                                     "(see the Jobs panel)").format(
-                steps=", ".join(stage_label(step) for step in plan.blocked))
+                steps=", ".join(stage_label(step, self._drums_kind) for step in plan.blocked))
         else:
             tooltip = translate("WorkActionsPanel", "Nothing is missing: every step of this work is done")
         self.pipeline_button.setToolTip(tooltip)

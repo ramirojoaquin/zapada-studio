@@ -9,8 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, Job, JobStatus, StepProgress, StepStatus
-from zapada.app.tasks.step_labels import group_label
+from zapada.app.tasks.step_labels import DRUMS_STAGE, group_label
 from zapada.errors import NO_ERROR, ErrorInfo
+from zapada.separation.percussion_tracks import PERCUSSION_STEP
+from zapada.separation.stem_curation import DRUM_KIT, PERCUSSION, read_confirmed_drums_kind
+from zapada.works.work import WorkPaths
 
 # Internal steps: they are not shown (or expanded), but they count for the state and the failure of their group.
 INTERNAL_STEPS = frozenset({"work-file"})
@@ -60,8 +63,20 @@ class StepGroup:
         return next((step for step in reversed(self.steps) if step.found), None)
 
     @property
+    def drums_kind(self) -> str:
+        """What the drums group splits, from the plan its process sent: PERCUSSION if it has the percussion step,
+        DRUM_KIT if it has the kit's model step and runs it; empty for any other group, one that did not run its model
+        or one without a plan yet."""
+        if self.id != DRUMS_STAGE:
+            return ""
+        ran = {step.id for step, status in zip(self.steps, self.statuses, strict=True) if status != StepStatus.SKIPPED}
+        if PERCUSSION_STEP in ran:
+            return PERCUSSION
+        return DRUM_KIT if DRUMS_STAGE in ran else ""
+
+    @property
     def label(self) -> str:
-        return group_label(self.id, self.subject)
+        return group_label(self.id, self.subject, self.drums_kind)
 
     @property
     def status(self) -> StepStatus:
@@ -185,3 +200,14 @@ def job_groups(job: Job) -> list[StepGroup]:
             target.statuses[position] = StepStatus.FAILED
             target.failed_step_id, target.error = target.steps[position].id, job.error
     return groups
+
+
+def job_drums_kind(job: Job) -> str:
+    """What the drums job splits, DRUM_KIT or PERCUSSION: from its plan once it sent it, before that from the verdict
+    of the work's curation; empty for another step or while the drums are not settled."""
+    if job.stage != DRUMS_STAGE:
+        return ""
+    kind = next((group.drums_kind for group in job_groups(job) if group.id == DRUMS_STAGE), "")
+    if kind or job.work_root is None:
+        return kind
+    return read_confirmed_drums_kind(WorkPaths(job.work_root).curation_file)

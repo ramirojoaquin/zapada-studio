@@ -73,7 +73,13 @@ from zapada.runtime.model_downloads import (
 )
 from zapada.runtime.resource_budget import vram_needed_mb
 from zapada.separation import curated_tracks, curation, recuration
-from zapada.separation.percussion_tracks import PERCUSSION_TRACKS_FILE_NAME, write_percussion_tracks
+from zapada.separation.percussion_tracks import (
+    NAME_PERCUSSION_STEP,
+    PERCUSSION_STEP,
+    PERCUSSION_TRACKS_FILE_NAME,
+    found_items,
+    write_percussion_tracks,
+)
 from zapada.separation.recuration import (
     HEADS_DIR_NAME,
     head_features_file,
@@ -168,8 +174,6 @@ SPLIT_MODELS = {
 }
 # Percussion drums: DrumSep under its own step, then the vote that names its tracks (CPU, about 2 s per minute of each
 # kept track, docs/app.md "Percussion split into tracks").
-PERCUSSION_STEP = "separate-percussion"
-NAME_PERCUSSION_STEP = "name-percussion"
 PERCUSSION_PLAN = (PlannedStep("download-model", 2, "separate-drums"), PlannedStep("check-memory", 1, "separate-drums"),
                    PlannedStep(PERCUSSION_STEP, 5, "separate-drums"), PlannedStep(NAME_PERCUSSION_STEP, 2,
                                                                                   "separate-drums"),
@@ -412,7 +416,10 @@ def run_split(stems_dir: Path, source: str) -> int:
     model_step = PERCUSSION_STEP if is_percussion else split.stage
     reporter = ProgressReporter()
     reporter.plan(plan)
-    reporter.subject(model_step, "tracks", STEM_CHILDREN[source])
+    if source != DRUMS_STEM:
+        # The drums name no tracks while they run: DrumSep always lists its 6 pieces and percussion keeps only some of
+        # them, so what the step found goes in its `found` subject once it ends.
+        reporter.subject(model_step, "tracks", STEM_CHILDREN[source])
     produced: dict[str, Path] = {}
     percussion_lanes: dict[str, tuple[str, ...]] | None = None
     timings: dict[str, float] = {}
@@ -433,6 +440,11 @@ def run_split(stems_dir: Path, source: str) -> int:
             if is_percussion:
                 produced, percussion_lanes = split_percussion(reporter, stems_dir / f"{source}.{STEM_FORMAT}",
                                                               produced, timings)
+            if source == DRUMS_STEM:
+                # What it kept, for the row of the step once it ends: the pieces of a kit, the named tracks of
+                # percussion.
+                reporter.subject(model_step, FOUND_SUBJECT,
+                                 found_items(percussion_lanes) if percussion_lanes is not None else list(produced))
         else:
             for planned in plan[:-1]:
                 reporter.skip(planned.id)
