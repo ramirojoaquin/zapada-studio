@@ -366,3 +366,13 @@ def test_the_msi_builds_load_the_util_extension_the_repair_needs():
     workflow = (REPOSITORY_DIR / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "-ext WixToolset.Util.wixext" in build
     assert "wix extension add -g -acceptEula wix7 WixToolset.Util.wixext/7.0.1" in workflow
+
+
+def test_the_msi_keeps_the_high_compression_that_measured_no_slower_to_install():
+    from xml.etree import ElementTree
+
+    namespace = {"w": "http://wixtoolset.org/schemas/v4/wxs"}
+    root = ElementTree.parse(REPOSITORY_DIR / "packaging" / "windows" / "zapada.wxs").getroot()
+    media = root.find(".//w:MediaTemplate", namespace)
+    assert media.get("CompressionLevel") == "high"
+    assert media.get("EmbedCab") == "yes"
