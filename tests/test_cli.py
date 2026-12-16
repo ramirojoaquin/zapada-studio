@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from zapada import cli
-from zapada.runtime import data_folders, engine_setup, engines
+from zapada.runtime import addons, data_folders, engine_setup, engines
 from zapada.works import score_export
 
 STEP_IDS = (
@@ -22,7 +22,7 @@ STEP_IDS = (
     "transcribe-piano-stem", "transcribe-track", "transcribe-tracks", "export-video", "export-audio", "export-work",
     "export-score", "render-parts", "install-piano-sound", "install-sounds", "install-tessdata", "install-desktop",
     "update-translations", "chords", "structure", "beats", "install-addon", "install-engines", "check-engines",
-    "self-test", "configure-paths", "build-stretch",
+    "self-test", "configure-paths", "build-stretch", "sing-lyrics",
 )
 
 
@@ -149,6 +149,7 @@ def parser_of_command(name: str, monkeypatch) -> argparse.ArgumentParser | None:
         "configure-paths": data_folders.run_configure_paths,
         "install-engines": engine_setup.run_install_engines,
         "check-engines": engine_setup.run_check_engines,
+        "install-addon": addons.run_install_addon,
         "export-score": lambda arguments: score_export.build_parser().parse_args(arguments),
     }
     if name in parsing_functions:

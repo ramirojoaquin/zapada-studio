@@ -171,6 +171,17 @@ class WorkPaths:
         return self.analysis_dir / "structure.json"
 
     @property
+    def singing_dir(self) -> Path:
+        """The lyrics sung by the synthetic voice (docs/formats.md, "Sung lyrics")."""
+        return self.transcription_dir / "singing"
+
+    def sung_track_file(self, track: str) -> Path:
+        return self.singing_dir / f"{track}.flac"
+
+    def sung_info_file(self, track: str) -> Path:
+        return self.singing_dir / f"{track}.json"
+
+    @property
     def steps_dir(self) -> Path:
         """Records of the version of every step that ran in the work (docs/formats.md, "steps/")."""
         return self.transcription_dir / STEPS_DIR_NAME

@@ -85,7 +85,7 @@ LONG_USAGE = 60
 
 COMMANDS: dict[str, Command] = {
     "fetch": module_command("fetch <url|file> <work-folder> [--title T] [--force] [--audio-only] [--no-lyrics] "
-                            "[--others-on-demand]",
+                            "[--others-on-demand] [--sing-lyrics]",
                             "Downloads the video and builds the all-intra proxy and audio.wav", "zapada.works.fetch"),
     "app": module_command("app", "Opens the desktop app (library, player, piano roll)", "zapada.app"),
     "transcribe-piano-stem": Command("transcribe-piano-stem <work-folder> [--audio stem|mix]",
@@ -168,6 +168,10 @@ COMMANDS: dict[str, Command] = {
         "[--paper a4|letter] [--label <key>=<text> ...]",
         "The full score of the chosen parts and/or one score per part, as PDF and/or MusicXML (docs/formats.md)",
         engines.run_export_score),
+    "sing-lyrics": module_command("sing-lyrics <work-folder>",
+                                  "The lyrics sung by the CHiAKi voice over the lead vocals notes (CPU, "
+                                  "singing/lead_vocals.flac)",
+                                  "zapada.singing.sing_lyrics"),
     "render-parts": module_command("render-parts <work-folder> [--part <track>]",
                                    "MIDI audio of each part with the sound of its instrument (cached in midi/renders)",
                                    "zapada.audio.part_audio"),
@@ -182,8 +186,9 @@ COMMANDS: dict[str, Command] = {
                                 installers.run_install_tessdata),
     "install-desktop": Command("install-desktop", "Installs the launcher in the applications menu (Linux only)",
                                installers.run_install_desktop),
-    "install-addon": Command("install-addon <audiveris|musescore>",
-                             "Installs Audiveris (with its tessdata) or MuseScore 4 in the data folder",
+    "install-addon": Command("install-addon <audiveris|musescore|openutau> [--accept-terms]",
+                             "Installs Audiveris (with its tessdata), MuseScore 4 or OpenUtau-Chiaki with the CHiAKi "
+                             "voice (its terms accepted) in the data folder",
                              addons.run_install_addon),
     "configure-paths": Command("configure-paths [--library FOLDER] [--cache FOLDER]",
                                "Saves the library and temporary files folders chosen in the Windows installer",

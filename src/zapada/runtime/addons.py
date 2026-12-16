@@ -1,12 +1,18 @@
 """Third-party programs installed with one click into the vendor location (`zapada.runtime.locations`): Audiveris
-(optical music recognition) with the full English tessdata it needs, and MuseScore 4 (engraving and MuseScore files).
+(optical music recognition) with the full English tessdata it needs, MuseScore 4 (engraving and MuseScore files) and,
+on demand, OpenUtau-Chiaki's command line with the CHiAKi voice inside (the singing voice of `sing-lyrics`).
 
 Each package is the official release file, verified by the sha256 that GitHub publishes for it, and unpacked without
 administrator rights into `<vendor>/<add-on>`:
 - an AppImage is extracted with its own `--appimage-extract`, so it runs without FUSE;
 - a .deb is unpacked here (an `ar` archive whose `data.tar` is compressed with zstd, xz or gzip);
 - a .dmg is mounted read-only with `hdiutil` and its .app copied with `ditto`;
-- an .msi gets an administrative install (`msiexec /a`), which only unpacks its files.
+- an .msi gets an administrative install (`msiexec /a`), which only unpacks its files;
+- a .tar.gz or a .zip (a .nupkg is a zip) is unpacked here, keeping only the folder of the program.
+
+The CHiAKi voice comes inside the official OpenUtau-Chiaki packages, which its terms name as its download; its terms
+say that downloading it accepts them, so `install-addon openutau` needs `--accept-terms` (the app asks first,
+docs/licenses.md).
 
 `addon.json` in the add-on folder records the version and the executable relative to that folder: the score engine
 finds the programs through it. Standard library and filelock only (zstandard is imported when a .deb is unpacked): the
@@ -14,15 +20,18 @@ score engine imports this module in its own process.
 """
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import logging
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
+import zipfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -40,8 +49,16 @@ from zapada.runtime.processes import hidden_window_options
 
 AUDIVERIS = "audiveris"
 MUSESCORE = "musescore"
+OPENUTAU = "openutau"
+# The add-ons the first start downloads; OpenUtau only comes when the person asks for the singing voice and accepts its
+# terms.
 ADDONS = (AUDIVERIS, MUSESCORE)
-DISPLAY_NAMES = {MUSESCORE: "MuseScore", AUDIVERIS: "Audiveris"}
+ON_DEMAND_ADDONS = (OPENUTAU,)
+INSTALLABLE_ADDONS = (*ADDONS, *ON_DEMAND_ADDONS)
+DISPLAY_NAMES = {MUSESCORE: "MuseScore", AUDIVERIS: "Audiveris", OPENUTAU: "OpenUtau-Chiaki"}
+# Add-ons whose terms are accepted on install, with the date of the terms they bundle.
+TERMS_DATES = {OPENUTAU: "2026-12-07"}
+ACCEPT_TERMS_ARGUMENT = "--accept-terms"
 LINUX, WINDOWS, MACOS = "linux", "win32", "darwin"
 
 AUDIVERIS_VERSION = "5.11.0"
@@ -49,6 +66,11 @@ MUSESCORE_VERSION = "4.7.8"
 AUDIVERIS_RELEASE = f"https://github.com/Audiveris/audiveris/releases/download/{AUDIVERIS_VERSION}"
 MUSESCORE_RELEASE = f"https://github.com/musescore/MuseScore/releases/download/v{MUSESCORE_VERSION}"
 MUSESCORE_BUILD = f"MuseScore-Studio-{MUSESCORE_VERSION}.261202124"
+OPENUTAU_VERSION = "1.2.1"
+OPENUTAU_RELEASE = f"https://github.com/chiakich/OpenUtau-chiaki/releases/download/v{OPENUTAU_VERSION}"
+# The voice inside the package: its folder, relative to the add-on folder, and its version (character.yaml).
+CHIAKI_FOLDER = "Singers/Chiaki"
+CHIAKI_VERSION = "1.8"
 
 ADDON_FILE_NAME = "addon.json"
 DOWNLOADS_FOLDER = ".downloads"
@@ -75,9 +97,10 @@ DEVELOPMENT_EXECUTABLES = {AUDIVERIS: DEVELOPMENT_VENDOR_DIR / "audiveris" / "bi
 
 @dataclass(frozen=True)
 class AddonPackage:
-    """The release file of an add-on for one system: how it is unpacked (`appimage`, `deb`, `dmg` or `msi`), the folder
-    of the archive whose contents are kept (a .deb installs under /opt/<name>) and the executable to look for after
-    unpacking, by its path relative to the add-on folder or, for an .msi whose layout is not fixed, by its file name."""
+    """The release file of an add-on for one system: how it is unpacked (`appimage`, `deb`, `dmg`, `msi`, `tar` or
+    `zip`), the folder of the archive whose contents are kept (a .deb installs under /opt/<name>) and the executable
+    to look for after unpacking, by its path relative to the add-on folder or, for an .msi whose layout is not fixed,
+    by its file name."""
 
     addon: str
     version: str
@@ -123,6 +146,23 @@ ADDON_PACKAGES: dict[tuple[str, str], AddonPackage] = {
             MUSESCORE_RELEASE, f"{MUSESCORE_BUILD}-x86_64.msi",
             "1c0e0b3d25c5ca67aaffef0e6930a04c52e1e2c75c94170902bcff8b33c12dad", 134897664),
         "MuseScore4.exe"),
+    # OpenUtau-Chiaki publishes its command line alone only for Linux; on Windows its portable zip and on macOS the
+    # full package of its updater (a zip) carry the same command line, the voice and their runtime.
+    (OPENUTAU, LINUX): AddonPackage(
+        OPENUTAU, OPENUTAU_VERSION, "tar", _github_file(
+            OPENUTAU_RELEASE, "OpenUtau-Chiaki-cli-linux-x64.tar.gz",
+            "70a0af12d1c595e42cf829af56980dc3c14ca77379a7117a39ac79a14bf22f1f", 570282908),
+        "OpenUtau.Cli"),
+    (OPENUTAU, MACOS): AddonPackage(
+        OPENUTAU, OPENUTAU_VERSION, "zip", _github_file(
+            OPENUTAU_RELEASE, f"OpenUtau.Chiaki-{OPENUTAU_VERSION}-osx-arm64-full.nupkg",
+            "1dfad5203bf4226ac9967c74713ac69f506ea83affa270684a379fb3a1332ac6", 610885588),
+        "OpenUtau.Cli", archive_root="lib/app/Contents/MacOS"),
+    (OPENUTAU, WINDOWS): AddonPackage(
+        OPENUTAU, OPENUTAU_VERSION, "zip", _github_file(
+            OPENUTAU_RELEASE, "OpenUtau-Chiaki-win-x64-Portable.zip",
+            "70d2cd5fc90f7318057e946d51d71143d61ade6b74f61bab31403a2a6a679862", 619317373),
+        "OpenUtau.Cli.exe", archive_root="current"),
 }
 
 ProgressCallback = Callable[[int, int], None]
@@ -173,6 +213,22 @@ def find_musescore() -> Path:
     candidates = [bundled, MUSESCORE_MACOS_EXECUTABLE]
     candidates.extend(Path(found) for command in MUSESCORE_COMMANDS if (found := shutil.which(command)))
     return next((candidate for candidate in candidates if candidate.is_file()), bundled)
+
+
+OPENUTAU_DIR_VARIABLE = "ZAPADA_OPENUTAU_DIR"
+
+
+def find_openutau(environ: Mapping[str, str] | None = None) -> Path | None:
+    """The command line of OpenUtau-Chiaki (the CHiAKi voice is in its `Singers/Chiaki`): the one in the folder of
+    ZAPADA_OPENUTAU_DIR, else the one installed with `install-addon openutau`; None if there is none."""
+    environ = os.environ if environ is None else environ
+    configured = environ.get(OPENUTAU_DIR_VARIABLE)
+    if configured:
+        folder = Path(configured)
+        found = next((folder / name for name in ("OpenUtau.Cli", "OpenUtau.Cli.exe") if (folder / name).is_file()),
+                     None)
+        return found
+    return find_executable(OPENUTAU, environ)
 
 
 def is_musescore_available() -> bool:
@@ -266,6 +322,43 @@ def unpack_deb(package_file: Path, destination: Path, archive_root: str) -> None
             tar.extract(member, destination, filter="data")
 
 
+def unpack_tar(package_file: Path, destination: Path, archive_root: str) -> None:
+    """Unpacks the files of a .tar.gz under `archive_root` into `destination`, with their permissions (the
+    executables stay executable) and nothing outside it."""
+    with tarfile.open(package_file, mode="r:*") as tar:
+        for member in tar:
+            relative = strip_root(member.name, archive_root)
+            if relative is None:
+                continue
+            member.name = relative
+            if member.islnk():
+                linked = strip_root(member.linkname, archive_root)
+                if linked is None:
+                    continue
+                member.linkname = linked
+            tar.extract(member, destination, filter="data")
+
+
+def unpack_zip(package_file: Path, destination: Path, archive_root: str) -> None:
+    """Unpacks the files of a zip under `archive_root` into `destination`. A member that would land outside it is
+    refused; the Unix permissions the zip keeps are restored (zipfile drops them), so its executables run."""
+    root = destination.resolve()
+    with zipfile.ZipFile(package_file) as archive:
+        for member in archive.infolist():
+            relative = strip_root(member.filename.rstrip("/"), archive_root)
+            if relative is None or member.is_dir():
+                continue
+            target = (destination / relative).resolve()
+            if not target.is_relative_to(root):
+                raise CodedError("addon-unpack-failed", f"{member.filename} points outside the add-on folder")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(member) as source, target.open("wb") as output:
+                shutil.copyfileobj(source, output)
+            mode = member.external_attr >> 16
+            if mode & stat.S_IXUSR:
+                target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
 def run_tool(command: str | Sequence[str | Path], **options) -> subprocess.CompletedProcess:
     """Runs an unpacking tool with no window. A string is a Windows command line passed as it is (see
     `msiexec_command`). A tool that does not end in UNPACK_TIMEOUT_SECONDS is killed: with its window hidden, a dialog
@@ -347,9 +440,15 @@ def unpack(package: AddonPackage, package_file: Path, destination: Path) -> Path
         unpack_dmg(package_file, destination)
     elif package.kind == "msi":
         unpack_msi(package_file, destination)
+    elif package.kind == "tar":
+        unpack_tar(package_file, destination, package.archive_root)
+    elif package.kind == "zip":
+        unpack_zip(package_file, destination, package.archive_root)
     else:
         raise CodedError("addon-unpack-failed", f"unknown package kind {package.kind}")
-    return locate_executable(destination, package)
+    executable = locate_executable(destination, package)
+    executable.chmod(executable.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return executable
 
 
 def is_installed(package: AddonPackage, environ: Mapping[str, str] | None = None) -> bool:
@@ -369,12 +468,16 @@ def pending_bytes(addon: str, platform: str | None = None, environ: Mapping[str,
 
 
 def install_addon(addon: str, reporter: ProgressReporter | None = None, platform: str | None = None,
-                  environ: Mapping[str, str] | None = None, on_bytes: ProgressCallback | None = None) -> Path:
+                  environ: Mapping[str, str] | None = None, on_bytes: ProgressCallback | None = None,
+                  is_terms_accepted: bool = False) -> Path:
     """Downloads, verifies and unpacks an add-on (and, with Audiveris, its tessdata) into the vendor location; returns
     its executable. The new folder replaces the old one only once it is complete. Idempotent: an installed add-on of
     the same version is left as is. `on_bytes(done, total)` also follows the download (the first start window adds it
-    to its own progress)."""
+    to its own progress). An add-on with terms (TERMS_DATES) is not downloaded until they are accepted
+    (`addon-terms-not-accepted`); the date of the accepted terms goes into `addon.json`."""
     package = package_for(addon, platform)
+    if addon in TERMS_DATES and not is_terms_accepted:
+        raise CodedError("addon-terms-not-accepted", addon=DISPLAY_NAMES[addon])
     reporter = reporter or ProgressReporter()
     vendor = locations.vendor_dir(environ)
     vendor.mkdir(parents=True, exist_ok=True)
@@ -406,8 +509,10 @@ def install_addon(addon: str, reporter: ProgressReporter | None = None, platform
             shutil.rmtree(partial, ignore_errors=True)
             executable = unpack(package, package_file, partial)
             relative = executable.relative_to(partial).as_posix()
-            write_json_atomically(partial / ADDON_FILE_NAME, {"addon": addon, "version": package.version,
-                                                               "executable": relative})
+            record = {"addon": addon, "version": package.version, "executable": relative}
+            if addon in TERMS_DATES:
+                record["terms_accepted"] = TERMS_DATES[addon]
+            write_json_atomically(partial / ADDON_FILE_NAME, record)
             shutil.rmtree(target, ignore_errors=True)
             partial.replace(target)
             package_file.unlink(missing_ok=True)
@@ -415,13 +520,16 @@ def install_addon(addon: str, reporter: ProgressReporter | None = None, platform
 
 
 def run_install_addon(arguments: Sequence[str]) -> int:
-    """install-addon <audiveris|musescore>: the command the app queues from the "is not installed" notice."""
-    if len(arguments) != 1 or arguments[0] not in ADDONS:
-        print(f"Usage: install-addon <{'|'.join(ADDONS)}>", file=sys.stderr)
-        return 1
+    """install-addon <audiveris|musescore|openutau> [--accept-terms]: the command the app queues from the "is not
+    installed" notice, and for OpenUtau once the person accepted the CHiAKi terms."""
+    parser = argparse.ArgumentParser(prog="install-addon")
+    parser.add_argument("addon", choices=INSTALLABLE_ADDONS)
+    parser.add_argument(ACCEPT_TERMS_ARGUMENT, action="store_true",
+                        help="the person accepted the terms of what the add-on bundles (the CHiAKi voice)")
+    options = parser.parse_args(arguments)
 
     def install() -> int:
-        executable = install_addon(arguments[0])
+        executable = install_addon(options.addon, is_terms_accepted=options.accept_terms)
         print(f"Installed: {executable}", flush=True)
         return 0
 

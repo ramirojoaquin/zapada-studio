@@ -41,6 +41,7 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
+from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
 from zapada.app.mixer.tracks_panel import locked_solo_tooltip, make_sound_menu, make_source_button, make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
@@ -107,6 +108,8 @@ class ChannelStrip(QFrame):
     mine_toggled = Signal(str, bool)
     source_changed = Signal(str, str)
     sound_requested = Signal(str)
+    # "Make it sung by the synthetic voice" in the source menu of the lead vocals.
+    sung_requested = Signal(str)
     open_requested = Signal(str)
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
@@ -221,8 +224,11 @@ class ChannelStrip(QFrame):
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.mine_button, lambda: self.mine_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
-        enable_reset_on_right_click(self.source_button, lambda: self.source_button.setChecked(False),
+        enable_reset_on_right_click(self.source_button, self._reset_source,
                                     lambda: translate("TracksPanel", "Original"))
+        self.source_chooser = SourceChooser(self.source_button,
+                                            lambda value: self.source_changed.emit(self.track, value),
+                                            lambda: self.sung_requested.emit(self.track))
         enable_reset_on_right_click(self.eq_button, lambda: self.eq_reset_requested.emit(self.track),
                                     lambda: translate("Mixer", "flat"))
 
@@ -291,15 +297,23 @@ class ChannelStrip(QFrame):
         self.sound_button.setToolTip(tooltip.format(sound=name))
 
     def _on_source_toggled(self, is_midi: bool) -> None:
-        self.source_changed.emit(self.track, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+        if not self.source_chooser.is_active:
+            self.source_changed.emit(self.track, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+
+    def _reset_source(self) -> None:
+        if self.source_chooser.is_active:
+            self.source_changed.emit(self.track, TrackSource.ORIGINAL.value)
+        else:
+            self.source_button.setChecked(False)
 
     def apply(self, is_muted: bool, is_soloed: bool, volume_percent: float, pan_percent: int, is_mine: bool,
               eq: EqSettings = FLAT_EQ, source: TrackSource = TrackSource.ORIGINAL) -> None:
         for button, value in ((self.mute_button, is_muted), (self.solo_button, is_soloed),
-                              (self.mine_button, is_mine), (self.source_button, source == TrackSource.MIDI)):
+                              (self.mine_button, is_mine)):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
+        self.source_chooser.show_source(source)
         self.sound_button.setVisible(source == TrackSource.MIDI)
         self.refresh_sound()
         self.fader.set_value(volume_percent)
@@ -441,6 +455,7 @@ class MixerDock(QFrame):
     mine_toggled = Signal(str, bool)
     source_changed = Signal(str, str)
     sound_requested = Signal(str, str)
+    sung_requested = Signal(str)
     open_requested = Signal(str)
     master_volume_changed = Signal(int)
     maximize_toggled = Signal(bool)
@@ -452,6 +467,8 @@ class MixerDock(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setMinimumHeight(MIXER_MIN_HEIGHT)
         self.strips: dict[str, ChannelStrip] = {}
+        # The tracks whose lyrics the synthetic voice can sing, with what it can do for each (`set_sung_offers`).
+        self._sung_offers: dict[str, SungOffer] = {}
         self.sound_menu: QMenu | None = None
         self._sound_choices: Callable[[str], list[SoundChoice]] = lambda track: []
         self._current_sound: Callable[[str], str] = lambda track: ""
@@ -561,6 +578,8 @@ class MixerDock(QFrame):
         strip.eq_reset_requested.connect(self.eq_reset_requested)
         strip.mine_toggled.connect(self.mine_toggled)
         strip.source_changed.connect(self.source_changed)
+        strip.sung_requested.connect(self.sung_requested)
+        strip.source_chooser.set_offer(self._sung_offers.get(strip.track))
         strip.sound_requested.connect(self.show_sounds)
         strip.sound_name = lambda track=strip.track: self._sound_name(track)
         strip.open_requested.connect(self.open_requested)
@@ -604,6 +623,12 @@ class MixerDock(QFrame):
         strip = self.strips.get(track)
         if strip is not None:
             strip.apply(is_muted, is_soloed, volume_percent, pan_percent, is_mine, eq, source)
+
+    def set_sung_offers(self, offers: dict[str, SungOffer]) -> None:
+        """What the synthetic voice can do for each track that has lyrics to sing; the others keep the MIDI toggle."""
+        self._sung_offers = dict(offers)
+        for track, strip in self.strips.items():
+            strip.source_chooser.set_offer(self._sung_offers.get(track))
 
     def set_locked_tracks(self, reasons: dict[str, str]) -> None:
         """The strips whose sound is inside their group's file, each with the reason it cannot be changed alone."""

@@ -18,6 +18,7 @@ from zapada.app.dialogs.file_folders import FileKind, ask_open_file
 from zapada.app.dialogs.help_dialog import HelpDialog
 from zapada.app.dialogs.problem_report_dialog import ProblemReportDialog
 from zapada.app.dialogs.settings_dialog import SettingsDialog
+from zapada.app.dialogs.singing_terms import confirm_singing_terms, install_voice_arguments
 from zapada.app.dialogs.tuner_dialog import TunerDialog
 from zapada.app.header_bar import HEADER_PART_ACTIONS, HeaderBar
 from zapada.app.i18n import install_language
@@ -70,7 +71,8 @@ from zapada.works.work import WorkPaths
 logger = logging.getLogger(__name__)
 
 # A step that failed because a program is missing offers to install it with one click.
-ADDON_FOR_ERROR = {"musescore-missing": addons.MUSESCORE, "audiveris-missing": addons.AUDIVERIS}
+ADDON_FOR_ERROR = {"musescore-missing": addons.MUSESCORE, "audiveris-missing": addons.AUDIVERIS,
+                   "singing-voice-missing": addons.OPENUTAU}
 ADDON_NAMES = addons.DISPLAY_NAMES
 # Height of the Jobs panel until the user resizes it: without it the work area, which now shrinks to fit a small
 # screen, would leave the panel most of the window.
@@ -637,7 +639,8 @@ class MainWindow(QMainWindow):
         request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
                                  is_video_wanted=pipeline.is_video_wanted(document),
                                  is_lyrics_wanted=pipeline.is_lyrics_wanted(document),
-                                 is_others_separation_wanted=pipeline.is_others_separation_wanted(document))
+                                 is_others_separation_wanted=pipeline.is_others_separation_wanted(document),
+                                 is_singing_wanted=pipeline.is_singing_wanted(document))
         self.tasks.begin_import_session(request, title, root, job)
 
     def export_score(self, root: Path, extension: str) -> None:
@@ -776,8 +779,15 @@ class MainWindow(QMainWindow):
             lambda: self.install_addon(addon))
         toast.keep_open()
 
-    def install_addon(self, addon: str) -> Job:
-        return self.queue.enqueue(self.tr("Install {name}").format(name=ADDON_NAMES[addon]), ["install-addon", addon],
+    def install_addon(self, addon: str) -> Job | None:
+        """Queues the install of an add-on; one whose terms must be accepted (the CHiAKi voice) asks for them first
+        and is not installed if the person declines (None)."""
+        arguments = ["install-addon", addon]
+        if addon == addons.OPENUTAU:
+            if not confirm_singing_terms(self.settings, self):
+                return None
+            arguments = install_voice_arguments()
+        return self.queue.enqueue(self.tr("Install {name}").format(name=ADDON_NAMES[addon]), arguments,
                                   stage="install-addon")
 
     def start_installed_app_tasks(self) -> None:

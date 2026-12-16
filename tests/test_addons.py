@@ -1,5 +1,6 @@
-"""One-click add-ons (Audiveris and MuseScore): the release files, unpacking a .deb, the install with its addon.json,
-and how the score engine finds the programs."""
+"""One-click add-ons (Audiveris, MuseScore and, on demand, OpenUtau-Chiaki with the CHiAKi voice): the release files,
+unpacking a .deb, a .tar.gz and a zip, the install with its addon.json, the terms OpenUtau needs accepted, and how the
+engines find the programs."""
 from __future__ import annotations
 
 import hashlib
@@ -9,6 +10,7 @@ import lzma
 import stat
 import sys
 import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -69,7 +71,7 @@ def vendor(tmp_path, monkeypatch) -> Path:
 
 
 def test_every_addon_has_an_official_package_for_each_system():
-    for addon in addons.ADDONS:
+    for addon in addons.INSTALLABLE_ADDONS:
         for platform in (addons.LINUX, addons.WINDOWS, addons.MACOS):
             package = addons.package_for(addon, platform)
             assert package.file.urls[0].startswith("https://github.com/")
@@ -212,10 +214,96 @@ def test_a_development_checkout_is_read_after_the_vendor_location(tmp_path, vend
     assert addons.find_executable(addons.MUSESCORE) is None
 
 
-def test_the_command_checks_its_argument(capsys):
-    assert addons.run_install_addon([]) == 1
-    assert addons.run_install_addon(["finale"]) == 1
-    assert "install-addon <audiveris|musescore>" in capsys.readouterr().err
+@pytest.mark.parametrize("arguments", [[], ["finale"], ["openutau", "--accept-terms", "musescore"]])
+def test_the_command_checks_its_arguments(arguments, capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        addons.run_install_addon(arguments)
+    assert exit_info.value.code == 2
+    assert "usage: install-addon" in capsys.readouterr().err
+
+
+def test_openutau_is_downloaded_only_on_demand_and_not_at_the_first_start():
+    assert addons.OPENUTAU not in addons.ADDONS and addons.OPENUTAU in addons.INSTALLABLE_ADDONS
+    assert addons.TERMS_DATES[addons.OPENUTAU] == "2026-12-07"
+
+
+def openutau_downloads(monkeypatch, package_file: Path) -> list[str]:
+    downloads: list[str] = []
+
+    def fake_download(model_file, directory, on_bytes, connections):
+        downloads.append(model_file.name)
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / model_file.name
+        target.write_bytes(package_file.read_bytes())
+        on_bytes(model_file.size, model_file.size)
+        return target
+
+    monkeypatch.setattr(addons, "download_model_file", fake_download)
+    return downloads
+
+
+def test_openutau_needs_its_voice_terms_accepted_before_it_downloads(tmp_path, vendor, monkeypatch):
+    downloads = openutau_downloads(monkeypatch, tmp_path / "unused")
+    with pytest.raises(CodedError) as error:
+        addons.install_addon(addons.OPENUTAU, platform="linux")
+    assert error.value.info.code == "addon-terms-not-accepted" and downloads == []
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no executable bit")
+def test_the_linux_tarball_installs_with_its_voice_and_the_accepted_terms(tmp_path, vendor, monkeypatch):
+    package = tmp_path / "cli.tar.gz"
+    with tarfile.open(package, "w:gz") as tar:
+        for name, content, mode in (("./OpenUtau.Cli", b"#!/bin/sh\n", 0o755),
+                                    ("./Singers/Chiaki/character.yaml", b"name: CHiAKi", 0o644)):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(content), mode
+            tar.addfile(info, io.BytesIO(content))
+    downloads = openutau_downloads(monkeypatch, package)
+    executable = addons.install_addon(addons.OPENUTAU, platform="linux", is_terms_accepted=True)
+    assert executable == vendor / "openutau" / "OpenUtau.Cli" and executable.stat().st_mode & stat.S_IXUSR
+    assert (vendor / "openutau" / addons.CHIAKI_FOLDER / "character.yaml").is_file()
+    record = json.loads((vendor / "openutau" / "addon.json").read_text(encoding="utf-8"))
+    assert record["terms_accepted"] == "2026-12-07" and record["version"] == addons.OPENUTAU_VERSION
+    assert addons.find_openutau() == executable
+    assert downloads == ["OpenUtau-Chiaki-cli-linux-x64.tar.gz"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no executable bit")
+def test_a_zip_keeps_only_its_root_folder_and_its_executables(tmp_path):
+    package = tmp_path / "OpenUtau.nupkg"
+    with zipfile.ZipFile(package, "w") as archive:
+        executable = zipfile.ZipInfo("lib/app/Contents/MacOS/OpenUtau.Cli")
+        executable.external_attr = (stat.S_IFREG | 0o755) << 16
+        archive.writestr(executable, b"cli")
+        archive.writestr("lib/app/Contents/MacOS/Singers/Chiaki/terms.txt", b"terms")
+        archive.writestr("lib/app/Contents/Info.plist", b"plist")
+        archive.writestr("[Content_Types].xml", b"xml")
+    destination = tmp_path / "unpacked"
+    destination.mkdir()
+    addons.unpack_zip(package, destination, "lib/app/Contents/MacOS")
+    assert sorted(path.relative_to(destination).as_posix() for path in destination.rglob("*") if path.is_file()) == [
+        "OpenUtau.Cli", "Singers/Chiaki/terms.txt"]
+    assert (destination / "OpenUtau.Cli").stat().st_mode & stat.S_IXUSR
+
+
+def test_a_zip_member_that_climbs_out_of_the_folder_is_refused(tmp_path):
+    package = tmp_path / "evil.zip"
+    with zipfile.ZipFile(package, "w") as archive:
+        archive.writestr("current/../../outside.txt", b"x")
+    destination = tmp_path / "unpacked"
+    destination.mkdir()
+    with pytest.raises(CodedError) as error:
+        addons.unpack_zip(package, destination, "current")
+    assert error.value.info.code == "addon-unpack-failed"
+    assert not (tmp_path / "outside.txt").exists()
+
+
+def test_a_configured_openutau_folder_wins_over_the_installed_one(tmp_path, vendor, monkeypatch):
+    folder = tmp_path / "openutau"
+    folder.mkdir()
+    assert addons.find_openutau({addons.OPENUTAU_DIR_VARIABLE: str(folder)}) is None
+    (folder / "OpenUtau.Cli").write_bytes(b"cli")
+    assert addons.find_openutau({addons.OPENUTAU_DIR_VARIABLE: str(folder)}) == folder / "OpenUtau.Cli"
 
 
 def test_the_msi_command_line_quotes_the_property_value_and_not_the_whole_pair():

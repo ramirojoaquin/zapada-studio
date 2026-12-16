@@ -42,6 +42,7 @@ if TYPE_CHECKING:
     from zapada.app.work.panels import AudioPanel, LoopsPanel, MarkersPanel, WorkActionsPanel
     from zapada.app.work.score_actions import ScoreActions
     from zapada.app.work.sidebar import Sidebar
+    from zapada.app.work.singing_actions import SingingActions
     from zapada.app.work.stage import Stage
     from zapada.app.work.stage_slots import StageSlots
     from zapada.app.work.video_row import VideoRow
@@ -122,6 +123,7 @@ class WorkViewHost(Protocol):
     actions_panel: WorkActionsPanel
     export_panel: ExportPanel
     score_actions: ScoreActions
+    singing_actions: SingingActions
 
     # Layout of the view.
     work_area: QSplitter
@@ -143,6 +145,7 @@ class WorkViewHost(Protocol):
     def _is_awaiting_render_context(self) -> bool: ...
     def _explain_missing_audio(self) -> None: ...
     def _refresh_after_new_notes(self) -> None: ...
+    def refresh_sung_offers(self) -> None: ...
     def reload_sources(self, is_forced: bool = False) -> None: ...
     def chosen_source(self) -> str: ...
     def _shown_sources(self) -> list[str]: ...

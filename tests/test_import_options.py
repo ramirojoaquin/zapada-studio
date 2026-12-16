@@ -124,8 +124,9 @@ def test_other_left_on_demand_is_not_queued_nor_waited_for_but_stays_offered(tmp
     reports = {report.stage: report for report in report_steps(paths, MediaKind.AUDIO)}
     lyrics_declined = make_paths(tmp_path / "lyrics", {"is_lyrics_wanted": False})
     assert {report.stage: report for report in report_steps(lyrics_declined, MediaKind.AUDIO)}["lyrics"].is_on_demand
-    assert all(not report.is_on_demand for stage, report in reports.items() if stage not in ("score", "lyrics",
-                                                                                               "separate-others"))
+    assert all(not report.is_on_demand for stage, report in reports.items()
+               if stage not in ("score", "lyrics", "separate-others", "sing-lyrics"))
+    assert reports["sing-lyrics"].is_on_demand
 
 
 def test_a_separation_by_hand_is_followed_by_what_reads_its_tracks():
@@ -141,3 +142,16 @@ def test_the_fetch_records_other_left_on_demand(tmp_path):
     document = pipeline.read_work_document(paths)
     assert document["is_others_separation_wanted"] is False and "is_lyrics_wanted" not in document
     assert fetch.parse_arguments(["a.wav", str(tmp_path), "--others-on-demand"]).others_on_demand
+
+
+def test_singing_the_lyrics_at_import_is_recorded_forwarded_and_queued_after_the_lyrics_and_the_notes(tmp_path):
+    assert not pipeline.is_singing_wanted({}) and pipeline.is_singing_wanted({"is_singing_wanted": True})
+    paths = make_paths(tmp_path / "work", {"source_url": "https://example.com/v"})
+    fetch.record_import_choices(paths, True, True, is_singing_wanted=True)
+    document = pipeline.read_work_document(paths)
+    assert document["is_singing_wanted"] is True
+    assert "--sing-lyrics" in pipeline.stage_arguments("fetch", paths, document, False)
+    assert fetch.parse_arguments(["a.wav", str(tmp_path), "--sing-lyrics"]).sing_lyrics
+    steps = pipeline.steps_after_separation(paths, wants_singing=True)
+    assert steps[-1] == "sing-lyrics" and "sing-lyrics" not in pipeline.steps_after_separation(paths)
+    assert "sing-lyrics" not in pipeline.steps_after_separation(paths, wants_lyrics=False, wants_singing=True)

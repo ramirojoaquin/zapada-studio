@@ -36,6 +36,9 @@ BASE_TERM_SUFFIX = "#base"
 # The MIDI audio of a part (zapada.audio.part_audio) is another mixer source: its track's key plus this suffix
 # (`part_term`).
 PART_TERM_SUFFIX = "#midi"
+# The lyrics sung by the synthetic voice (zapada.singing, the lead vocals) are one more mixer source: its track's key
+# plus this suffix (`sung_term`).
+SUNG_TERM_SUFFIX = "#sung"
 # Mixer sources besides the tracks: the work's original audio (it sounds while the mixer state leaves everything as
 # recorded) and the MIDI rendered with FluidSynth (MIDI and Both without the live piano).
 ORIGINAL_SOURCE = "original"
@@ -55,11 +58,13 @@ class PartMode(StrEnum):
 
 
 class TrackSource(StrEnum):
-    """What a track plays: its own recording (the separated track) or its MIDI audio, the notes with the sound of its
-    instrument (the value is what work.json stores)."""
+    """What a track plays: its own recording (the separated track), its MIDI audio (the notes with the sound of its
+    instrument) or, for the lead vocals, its lyrics sung by the synthetic voice (the value is what work.json
+    stores)."""
 
     ORIGINAL = "original"
     MIDI = "midi"
+    SUNG = "sung"
 
 
 class MixPreset(StrEnum):
@@ -711,6 +716,16 @@ def part_term(track: str) -> str:
     return track + PART_TERM_SUFFIX
 
 
+def sung_term(track: str) -> str:
+    """Key of the mixer source with the lyrics of the track sung by the synthetic voice."""
+    return track + SUNG_TERM_SUFFIX
+
+
+def sung_tracks(state: MixState, tracks) -> frozenset[str]:
+    """The tracks among `tracks` (the ones with a sung track) whose source is the synthetic voice."""
+    return frozenset(track for track in tracks if state.settings(track).source == TrackSource.SUNG)
+
+
 def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
                curated: CuratedMix = NO_CURATION) -> dict[str, float]:
     """Gain of the MIDI audio of each part (`tracks`, mixer track names) with the M, S, volume and Play along of its
@@ -738,20 +753,24 @@ def part_eqs(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
 
 
 def playback_mix(state: MixState, stem_names: list[str] | tuple[str, ...], renders,
-                 curated: CuratedMix = NO_CURATION) -> tuple[dict[str, float], dict[str, float], dict[str, EqChain]]:
+                 curated: CuratedMix = NO_CURATION,
+                 sung=()) -> tuple[dict[str, float], dict[str, float], dict[str, EqChain]]:
     """Gains, pans and equalizers of what the mix plays, for Optimize and the exports: each file of the recorded tracks
     and, for each track with the MIDI source and a render in `renders`, the MIDI audio (`part_term`) with the M, S and
-    volume of its lane in place of its silenced recording. Without a MIDI track it is the plain source mix."""
+    volume of its lane in place of its silenced recording; likewise the sung track (`sung_term`) of each track with the
+    synthetic voice as its source and a sung track in `sung`. Without either it is the plain source mix."""
     midi = midi_tracks(state, stem_names, renders, curated)
-    gains = source_gains(recorded_state(state, midi), stem_names, curated)
+    voiced = sung_tracks(state, sung) - midi
+    gains = source_gains(recorded_state(state, midi | voiced), stem_names, curated)
     pans = source_pans(state, stem_names, curated)
     eqs = source_eqs(state, stem_names, curated)
-    if midi:
-        rendered = sorted(midi)
-        gains.update({part_term(track): gain for track, gain in part_gains(
-            state, stem_names, rendered, curated).items()})
-        pans.update({part_term(track): pan for track, pan in part_pans(state, stem_names, rendered, curated).items()})
-        eqs.update({part_term(track): chain for track, chain in part_eqs(state, stem_names, rendered, curated).items()})
+    for term, tracks in ((part_term, midi), (sung_term, voiced)):
+        if not tracks:
+            continue
+        ordered = sorted(tracks)
+        gains.update({term(track): gain for track, gain in part_gains(state, stem_names, ordered, curated).items()})
+        pans.update({term(track): pan for track, pan in part_pans(state, stem_names, ordered, curated).items()})
+        eqs.update({term(track): chain for track, chain in part_eqs(state, stem_names, ordered, curated).items()})
     return gains, pans, eqs
 
 

@@ -48,6 +48,8 @@ class NewWorkRequest:
     is_lyrics_wanted: bool = True
     # Whether "other" is split during the import; None follows the setting (AppSettings.is_others_separation_at_import).
     is_others_separation_wanted: bool | None = None
+    # Whether the import also sings the lyrics with the synthetic voice (its terms already accepted).
+    is_singing_wanted: bool = False
 
 
 class ImportSession(TaskSession):
@@ -113,7 +115,8 @@ class ImportSession(TaskSession):
     def _plan_after_separation(self) -> None:
         """Queues what the curation leaves to do and keeps in the list the steps it leaves out on purpose."""
         paths = WorkPaths(self.root)
-        follow_up = [stage for stage in pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted)
+        follow_up = [stage for stage in pipeline.steps_after_separation(paths, self.request.is_lyrics_wanted,
+                                                                        self.request.is_singing_wanted)
                      if not self._has_stage(stage)]
         self.held_stages = pipeline.held_after_separation(paths)
         self.pending_stages.extend(follow_up)

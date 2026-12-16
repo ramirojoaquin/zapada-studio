@@ -19,6 +19,9 @@ from zapada import formats
 from zapada.errors import CodedError
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
 from zapada.separation import percussion_tracks, stem_curation, stems
+from zapada.singing.availability import NOTES_SOURCE as SUNG_NOTES_SOURCE
+from zapada.singing.availability import SUNG_TRACK
+from zapada.singing.phonemizers import phonemizer_for
 from zapada.works import input_fingerprints
 from zapada.works.media import MediaKind
 from zapada.works.stages import (
@@ -40,6 +43,7 @@ from zapada.works.stages import (
     SEPARATE_OTHERS_STAGE,
     SEPARATE_STEMS_STAGE,
     SEPARATE_VOCALS_STAGE,
+    SING_LYRICS_STAGE,
     STRUCTURE_STAGE,
     TRACK_TRANSCRIPTION_STAGE,
     TRACKS_ANALYSIS_STAGE,
@@ -162,6 +166,10 @@ STAGES: tuple[Stage, ...] = (
     # (FOLLOW_UP_TRIGGERS). The sections read the chords and the lyrics, and wait for the lyrics the same way.
     Stage(CHORDS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=1, runs_after=(SEPARATE_OTHERS_STAGE,)),
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True, runs_after=(LYRICS_STAGE,)),
+    # The lyrics sung by the synthetic voice over the lead vocals notes (docs/formats.md, "Sung lyrics"): on demand,
+    # from the lead vocals' source control or chosen at import (work.json `is_singing_wanted`). On the processor.
+    Stage(SING_LYRICS_STAGE, requires=(LYRICS_STAGE, TRACKS_TRANSCRIPTION_STAGE), is_in_remaining=False,
+          is_on_demand=True, weight=4),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Steps that add or rewrite tracks of the mixer (the separation, and the section lines transcribe-tracks splits): when
@@ -291,6 +299,12 @@ def is_others_separation_wanted(document: dict) -> bool:
     return document.get("is_others_separation_wanted", True) is not False
 
 
+def is_singing_wanted(document: dict) -> bool:
+    """Whether singing the lyrics with the synthetic voice was requested at import (work.json `is_singing_wanted`;
+    without the key, no: it is made on demand)."""
+    return document.get("is_singing_wanted", False) is True
+
+
 def is_declined_stage(stage: str, document: dict) -> bool:
     """A step the person left out at import: the lyrics they did not want, or "other" left on demand. It is neither
     missing for "Complete missing steps" nor waited for; the Steps panel offers it with its own button."""
@@ -298,18 +312,18 @@ def is_declined_stage(stage: str, document: dict) -> bool:
             or (stage == SEPARATE_OTHERS_STAGE and not is_others_separation_wanted(document)))
 
 
-def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
+def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True, wants_singing: bool = False) -> list[str]:
     """What follows curate-stems: splitting the vocals (with their lyrics) and the drums, each only if its track
     stayed (a drum kit, for DrumSep); "other" with its curation, the longest separation; the spectrograms of the
     separated tracks and the notes of every part (or of the solo instrument, from the mix), which run again as each
     separation ends; and the chords, after "other", and the sections, after the lyrics and the chords. The lyrics and
     the notes on the GPU wait for every separation (SEPARATION_STEPS). The score is made on demand. With the lyrics
     declined at import (`wants_lyrics` false) they are not queued, and neither is "other" if the work left it on
-    demand."""
+    demand. The sung lyrics (`wants_singing`, with the lyrics) go last: they wait for the lyrics and the notes."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
                   SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE, CHORDS_STAGE,
-                  STRUCTURE_STAGE]
+                  STRUCTURE_STAGE, *([SING_LYRICS_STAGE] if wants_lyrics and wants_singing else [])]
     states = {stage: derive_stage_state(paths, stage, snapshot=snapshot) for stage in candidates}
     return [stage for stage in candidates
             if states[stage].status != StageStatus.NOT_APPLICABLE and not states[stage].is_declined]
@@ -442,6 +456,9 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
                                        if name not in (stems.VOCALS_STEM, stems.DRUMS_STEM))]
     if stage == STRUCTURE_STAGE:
         return [paths.structure_file], [paths.chords_file, paths.lyrics_file]
+    if stage == SING_LYRICS_STAGE:
+        return ([paths.sung_track_file(SUNG_TRACK), paths.sung_info_file(SUNG_TRACK)],
+                [paths.lyrics_file, paths.notes_file(SUNG_NOTES_SOURCE)])
     if stage == BEATS_STAGE:
         return [paths.beats_file], [paths.audio_file]
     if stage == IMPORT_SCORE_STAGE:
@@ -477,6 +494,8 @@ def versioned_outputs(paths: WorkPaths, stage: str, outputs: list[Path]) -> list
         return [(paths.structure_file, formats.STRUCTURE_VERSION)]
     if stage == BEATS_STAGE:
         return [(paths.beats_file, formats.BEATS_VERSION)]
+    if stage == SING_LYRICS_STAGE:
+        return [(paths.sung_info_file(SUNG_TRACK), formats.SUNG_LYRICS_VERSION)]
     return []
 
 
@@ -531,6 +550,7 @@ REASON_DRUMS_DOUBTFUL = "drums-doubtful"
 REASON_NO_LEAD_VOCALS = "no-lead-vocals"
 REASON_LEAD_VOCALS_SILENT = "lead-vocals-silent"
 REASON_NO_AUDIBLE_TRACKS = "no-audible-tracks"
+REASON_SINGING_LANGUAGE = "singing-language-unsupported"
 
 # Steps that only read the work's audio: without audio (a MIDI or a score without a soundfont) there is nothing to
 # analyze.
@@ -550,7 +570,7 @@ TRACK_STAGES = (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE)
 NOTES_STAGES = (TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE)
 # Steps that only exist in a separated work.
 SEPARATED_STAGES = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE, LYRICS_STAGE,
-                    TRACKS_ANALYSIS_STAGE)
+                    TRACKS_ANALYSIS_STAGE, SING_LYRICS_STAGE)
 
 
 def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind, snapshot: WorkSnapshot | None = None) -> str:
@@ -571,6 +591,8 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
     curation, manifest = snapshot.stem_curation, snapshot.manifest
     if stage == LYRICS_STAGE:
         return lyrics_block_reason(manifest, curation)
+    if stage == SING_LYRICS_STAGE:
+        return lyrics_block_reason(manifest, curation) or singing_language_reason(paths)
     if curation is None:
         return (REASON_NO_AUDIBLE_TRACKS if stage in TRACK_STAGES and paths.stems_manifest_file.is_file()
                 and not stage_files(paths, stage)[0] else "")
@@ -623,6 +645,12 @@ def lyrics_block_reason(manifest: stems.StemsManifest | None,
     if not stems.is_child_stem_audible(manifest, stems.LEAD_VOCALS_STEM):
         return REASON_LEAD_VOCALS_SILENT
     return ""
+
+
+def singing_language_reason(paths: WorkPaths) -> str:
+    """The synthetic voice does not sing the language of the written lyrics ("" while there are none)."""
+    lyrics = read_lyrics_language(paths.lyrics_file)
+    return REASON_SINGING_LANGUAGE if lyrics is not None and phonemizer_for(lyrics.code) is None else ""
 
 
 def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind.VIDEO,
@@ -914,6 +942,8 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
             arguments.append("--no-lyrics")
         if not is_others_separation_wanted(document):
             arguments.append("--others-on-demand")
+        if is_singing_wanted(document):
+            arguments.append("--sing-lyrics")
         return arguments + (["--force"] if is_redo else [])
     if stage == IMPORT_SCORE_STAGE:
         raise CodedError("score-file-required")

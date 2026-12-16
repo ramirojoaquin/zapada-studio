@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 from zapada.app.mixer.curation_widgets import CurationSection, SplitOffer
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
+from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.data_names import candidate_name, head_name, unit_name
@@ -64,7 +65,7 @@ UNIT_ICON_SIZE = 14
 CHILD_DOT_SIZE = 8
 CARET_SIZE = 20
 MUTE_SOLO_SIZE = QSize(22, 22)
-SOURCE_BUTTON_SIZE = QSize(40, 22)
+SOURCE_BUTTON_SIZE = QSize(44, 22)
 LOADING_BAR_HEIGHT = 4
 VOLUME_WIDTH = 56
 COMPACT_SLIDER_HEIGHT = 13
@@ -216,6 +217,8 @@ class TrackRow(QFrame):
     volume_changed = Signal(str, int)
     source_changed = Signal(str, str)
     sound_requested = Signal(str)
+    # "Make it sung by the synthetic voice" in the source menu of the lead vocals.
+    sung_requested = Signal(str)
     expand_toggled = Signal(str, bool)
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
@@ -364,13 +367,28 @@ class TrackRow(QFrame):
                                     lambda: translate("TracksPanel", "off"))
         enable_reset_on_right_click(self.solo_button, lambda: self.solo_button.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
-        enable_reset_on_right_click(self.source_button, lambda: self.source_button.setChecked(False),
+        enable_reset_on_right_click(self.source_button, self._reset_source,
                                     lambda: translate("TracksPanel", "Original"))
+        self.source_chooser = SourceChooser(self.source_button,
+                                            lambda value: self.source_changed.emit(self.node.id, value),
+                                            lambda: self.sung_requested.emit(self.node.id))
         self._detail: Text = ""
         bind_call(self, self._retranslate)
 
     def _on_source_toggled(self, is_midi: bool) -> None:
-        self.source_changed.emit(self.node.id, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+        if not self.source_chooser.is_active:
+            self.source_changed.emit(self.node.id, (TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value)
+
+    def _reset_source(self) -> None:
+        if self.source_chooser.is_active:
+            self.source_changed.emit(self.node.id, TrackSource.ORIGINAL.value)
+        else:
+            self.source_button.setChecked(False)
+
+    def set_sung_offer(self, offer: SungOffer | None) -> None:
+        """The track can play its lyrics sung by the synthetic voice: its source button becomes the menu of its
+        sources."""
+        self.source_chooser.set_offer(offer)
 
     def set_loading(self, is_loading: bool, done: int = 0, total: int = 0) -> None:
         """The MIDI sound of the track is being prepared: a bar (filling with the parts done of the batch it belongs
@@ -466,11 +484,11 @@ class TrackRow(QFrame):
     def apply(self, settings: TrackSettings, is_inherited_mute: bool, is_mine: bool, detail: Text,
               lock_reason: str = "") -> None:
         for button, value in ((self.mute_button, settings.is_muted or is_inherited_mute),
-                              (self.solo_button, settings.is_soloed),
-                              (self.source_button, settings.source == TrackSource.MIDI)):
+                              (self.solo_button, settings.is_soloed)):
             button.blockSignals(True)
             button.setChecked(value)
             button.blockSignals(False)
+        self.source_chooser.show_source(settings.source)
         self.sound_button.setVisible(settings.source == TrackSource.MIDI)
         self.mute_button.setProperty("inherited", is_inherited_mute and not settings.is_muted)
         self.mute_button.setEnabled(not is_inherited_mute)
@@ -515,6 +533,7 @@ class TracksPanel(QWidget):
     volume_requested = Signal(str, int)
     source_requested = Signal(str, str)
     sound_requested = Signal(str, str)
+    sung_requested = Signal(str)
     notes_requested = Signal(str)
     # The notes button of a track without notes: transcribe it, retry or, if it already runs, say where to
     # follow it.
@@ -531,6 +550,8 @@ class TracksPanel(QWidget):
         super().__init__(parent)
         self.tree: tuple[TrackNode, ...] = ()
         self.rows: dict[str, TrackRow] = {}
+        # The tracks whose lyrics the synthetic voice can sing, with what it can do for each (`set_sung_offers`).
+        self._sung_offers: dict[str, SungOffer] = {}
         self.curation: CuratedTracks | None = None
         self.splittable: dict[str, int] = {}
         self.options_menu: QMenu | None = None
@@ -659,6 +680,8 @@ class TracksPanel(QWidget):
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
             row.source_changed.connect(self.source_requested)
+            row.sung_requested.connect(self.sung_requested)
+            row.set_sung_offer(self._sung_offers.get(node.id))
             row.sound_requested.connect(self.show_sounds)
             row.notes_requested.connect(self.notes_requested)
             row.transcribe_requested.connect(self.transcribe_requested)
@@ -718,6 +741,12 @@ class TracksPanel(QWidget):
 
     def expanded(self) -> tuple[str, ...]:
         return tuple(node.id for node in self.tree if self.rows[node.id].is_expanded())
+
+    def set_sung_offers(self, offers: dict[str, SungOffer]) -> None:
+        """What the synthetic voice can do for each track that has lyrics to sing; the others keep the MIDI toggle."""
+        self._sung_offers = dict(offers)
+        for track, row in self.rows.items():
+            row.set_sung_offer(self._sung_offers.get(track))
 
     def apply_state(self, state: MixState) -> None:
         self._state = state

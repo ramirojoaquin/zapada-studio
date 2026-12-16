@@ -341,7 +341,7 @@ class AudioPanel(QWidget):
         for mode in (ListeningMode.ORIGINAL, ListeningMode.TRANSCRIPTION):
             self.sources.add_option(mode.value, lambda mode=mode: listening_label(mode))
         self.sources.set_current(DEFAULT_LISTENING_MODE.value)
-        self._midi_count, self._track_count = 0, 0
+        self._midi_count, self._track_count, self._sung_count = 0, 0, 0
         self.summary_label = make_caption("", "Caption")
         self._status: Text = lambda: translate("AudioPanel", "The original audio is playing.")
         self.status_label = make_caption("", "Muted")
@@ -363,9 +363,10 @@ class AudioPanel(QWidget):
         layout.addStretch(1)
         self.sources.selected.connect(lambda key: self.all_sources_requested.emit(ListeningMode(key)))
 
-    def set_sources(self, mode: ListeningMode | None, midi_count: int, track_count: int) -> None:
-        """Shows what plays: `mode` when every track plays the same source, None when they are mixed."""
-        self._midi_count, self._track_count = midi_count, track_count
+    def set_sources(self, mode: ListeningMode | None, midi_count: int, track_count: int, sung_count: int = 0) -> None:
+        """Shows what plays: `mode` when every track plays the same source, None when they are mixed (`sung_count`
+        tracks sing their lyrics with the synthetic voice)."""
+        self._midi_count, self._track_count, self._sung_count = midi_count, track_count, sung_count
         if mode is None:
             self.sources.clear_selection()
         else:
@@ -382,6 +383,9 @@ class AudioPanel(QWidget):
         else:
             text = translate("AudioPanel", "%n track(s) play as MIDI; the rest play their recording.", None,
                              self._midi_count)
+        if self._track_count and self._sung_count:
+            sung = translate("AudioPanel", "The lead vocals sing their lyrics with the synthetic voice.")
+            text = f"{sung} {text}" if self._midi_count else sung
         set_caption_text(self.summary_label, text)
 
     def set_status(self, text: Text) -> None:

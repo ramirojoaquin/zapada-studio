@@ -34,6 +34,8 @@ CHECK_UPDATES_KEY = "updates/check_automatically"
 INSTALL_UPDATES_KEY = "updates/install_automatically"
 SKIPPED_VERSION_KEY = "updates/skipped_version"
 OTHERS_SEPARATION_ON_CPU_KEY = "processing/others_separation_on_cpu"
+# The date of the CHiAKi voice terms the person accepted (zapada.runtime.addons.TERMS_DATES): newer terms ask again.
+SINGING_TERMS_KEY = "singing/accepted_terms"
 FULLSCREEN_KEYBOARD_LABELS = {
     "hidden": QT_TRANSLATE_NOOP("Settings", "Hidden"),
     "overlay": QT_TRANSLATE_NOOP("Settings", "Over the video keys"),
@@ -177,6 +179,15 @@ class AppSettings:
     @is_others_separation_on_cpu.setter
     def is_others_separation_on_cpu(self, value: bool) -> None:
         self._set_flag(OTHERS_SEPARATION_ON_CPU_KEY, value)
+
+    @property
+    def accepted_singing_terms(self) -> str:
+        """The date of the synthetic voice terms the person accepted; empty until they do."""
+        return str(self.store.value(SINGING_TERMS_KEY, ""))
+
+    @accepted_singing_terms.setter
+    def accepted_singing_terms(self, date: str) -> None:
+        self.store.setValue(SINGING_TERMS_KEY, date)
 
     @property
     def is_others_separation_at_import(self) -> bool:

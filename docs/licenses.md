@@ -22,12 +22,13 @@ None of these was removed: they stay listed as a known risk; the weights are not
 | MAESTRO v3 (training data) | CC BY-NC-SA 4.0. Transkun (MIT) and Basic Pitch (Apache-2.0) were trained on it. The license of the weights is free; whether the dataset's license reaches the weights is an open legal question. | https://magenta.tensorflow.org/datasets/maestro; https://github.com/Yujia-Yan/Transkun (README: trained on Maestro V3); `spotify/basic-pitch` model card | `transcribe-piano-stem`, `transcribe-track` |
 | MusicNet, MIR-ST500, ENST-Drums, EGMD, URMP (training data of YourMT3, together with Slakh2100, GuitarSet and MAESTRO) | The code and weights of YourMT3 are Apache-2.0 (model card and `mimbres` Space). MAESTRO is CC BY-NC-SA 4.0 and ENST-Drums has restricted access; MIR-ST500 and URMP declare no license that could be confirmed. Whether the licenses of those datasets reach the weights is the same open legal question as MAESTRO. | https://huggingface.co/mimbres/YourMT3; https://github.com/mimbres/YourMT3 (README, dataset table) | `transcribe-track` (violin and viola) |
 | pitch-benchmark (training data of SwiftF0) | CC BY-NC-SA 4.0, "research use". The code and model of SwiftF0 are MIT; whether the dataset's license reaches the weights is the same open legal question as MAESTRO. | https://huggingface.co/datasets/lars1234/pitch-benchmark; README of lars76/swift-f0-training | `transcribe-track` (voice, bass, brass, bowed strings) |
+| CHiAKi voicebank 1.8 (Chiaki.C) | Its own terms of use, not an open license (the Chinese version prevails; English version dated 2026-12-07, the same text as `Singers/Chiaki/terms.txt` of the download). Downloading or using the voice accepts them, so the app shows a summary and the link and asks before the first download. Allowed: using what it sings in any work, commercial ones included, crediting "Vocal: CHiAKi (DiffSinger)"; embedding it in an app with that credit, the voicebank version and the terms or their link. Not allowed: selling or sharing the voicebank by itself (link to the official page instead), changing its `.onnx` files or embeds, extracting its weights; models derived from it only for non-commercial use. Charging users for a product that uses it (a paid app or service) needs writing to voice@chiaki.ch first. The voice is not in the installer: the app downloads it from the official release when the user asks. | https://chiaki.ch/en/character/chiaki#terms | `sing-lyrics` (on demand) |
 | MedleyDB Pitch, iKala (training data of Basic Pitch) | MedleyDB Pitch has restricted access on Zenodo, with no license in the record; the iKala page does not answer. Unconfirmed. | https://zenodo.org/records/2620624; http://mac.citi.sinica.edu.tw/ikala/ | `transcribe-track` |
 
 Compatible with distributing Zapada Studio under GPL-3.0-or-later and with commercial use: everything else in the table below.
 Audiveris (AGPL-3.0) and MuseScore Studio (GPL-3.0-only) run as separate programs.
 
-The installers (AppImage, deb, rpm, MSI and dmg) redistribute LGPL binaries (libmpv, FFmpeg, libplacebo, FluidSynth, libsndfile, LAME, Qt): each release publishes next to them the exact sources that were built (`packaging/sources.json`, `release` job of `.github/workflows/release.yml`). Audiveris and MuseScore do not come in the installer: the app downloads them from their official release when the user asks (1-click add-on).
+The installers (AppImage, deb, rpm, MSI and dmg) redistribute LGPL binaries (libmpv, FFmpeg, libplacebo, FluidSynth, libsndfile, LAME, Qt): each release publishes next to them the exact sources that were built (`packaging/sources.json`, `release` job of `.github/workflows/release.yml`). Audiveris and MuseScore do not come in the installer: the app downloads them from their official release when the user asks (1-click add-on). The same goes for OpenUtau-Chiaki with the CHiAKi voice, after its terms are accepted (`install-addon openutau --accept-terms`).
 
 ## Check per component
 
@@ -206,6 +207,9 @@ The macOS mpv is configured with `-Dgpl=false -Drubberband=disabled -Dlibmpv=tru
 | pyannote.audio | MIT | PyPI and GitHub API |
 | Audiveris 5.11 | AGPL-3.0 | GitHub API of Audiveris/audiveris |
 | OpenJDK 25 (the JRE Audiveris brings) | GPL-2.0-only WITH Classpath-exception-2.0 | `LICENSE` of openjdk/jdk |
+| OpenUtau-Chiaki 1.2.1 (fork of OpenUtau, command line `OpenUtau.Cli`) | MIT ("Copyright (c) 2014 StAkira") | GitHub API of chiakich/OpenUtau-chiaki and of stakira/OpenUtau; `LICENSE.txt` of the release |
+| .NET runtime (inside the OpenUtau-Chiaki release) | MIT | GitHub API of dotnet/runtime |
+| DiffSinger (Team OpenVPI), the synthesis the CHiAKi voice is made with | Apache-2.0 | GitHub API of openvpi/DiffSinger |
 | Tesseract OCR | Apache-2.0 | GitHub API |
 | music21 | BSD-3-Clause | PyPI and GitHub API |
 | Beat This! (code and published weights) | MIT | README of CPJKU/beat_this ("The code and the published model weights are released under the MIT license") |
@@ -225,6 +229,8 @@ The macOS mpv is configured with `-Dgpl=false -Drubberband=disabled -Dlibmpv=tru
 | pyannote segmentation (WhisperX voice activity detection) | MIT | model card of `pyannote/segmentation` |
 | Beat This! `final0` | MIT | README of CPJKU/beat_this |
 | Tesseract `eng.traineddata` | Apache-2.0 | GitHub API of tesseract-ocr/tessdata |
+| CHiAKi voicebank 1.8 (Chiaki.C; inside the OpenUtau-Chiaki 1.2.1 release, `Singers/Chiaki`) | Its own terms (see "Problematic licenses") | https://chiaki.ch/en/character/chiaki#terms; `Singers/Chiaki/terms.txt` and `credits.txt` |
+| chiaki_vocoder 2026.12.1 (NSF-HiFiGAN by Chiaki.C, trained from scratch) | Apache-2.0 | `Singers/Chiaki/dsvocoder/LICENSE` and `credits.txt` of the release |
 | Zapada Studio percussion sound classifier (`zapada-percussion-classifier-1.npz`, a release asset of this repository downloaded on first use), trained by `scripts/train-percussion-classifier.py` | GPL-3.0-or-later (ours); trained only on CC0, CC-BY-4.0, MIT and GPL-2.0-or-later sounds (below, "Percussion sound classifier") | this repository |
 | Zapada Studio track instrument classifier (`zapada-track-classifier-1.npz`, a release asset of this repository downloaded by the first separation of the other instruments), trained by `scripts/train-track-classifier.py` | GPL-3.0-or-later (ours); trained only on CC0, CC-BY-4.0, MIT and GPL-2.0-or-later sounds and our own synthesis (below, "Track instrument classifier") | this repository |
 
@@ -284,6 +290,8 @@ The list is `ALIGN_MODELS` in `src/zapada/lyrics/align_models.py`: it is the sam
 | AudioSet | CC-BY-4.0 for the labels; the audio is third-party YouTube videos and is not distributed (unconfirmed) | https://research.google.com/audioset/ | EfficientAT `mn10_as` |
 | MedleyDB Pitch | Restricted access (unconfirmed) | Zenodo, record 2620624 | Basic Pitch |
 | Slakh2100 | CC-BY-4.0 | Zenodo, record 4599666 | Basic Pitch, YourMT3 |
+| VocalSet (Wilkins, Seetharaman, Wahl, Pardo) | CC-BY-4.0 | Zenodo, record 1442513; `Singers/Chiaki/credits.txt` | chiaki_vocoder |
+| NIT SONG070 F001 (Nagoya Institute of Technology) | CC-BY-3.0 (as `credits.txt` of the voicebank declares; http://hts.sp.nitech.ac.jp/ did not answer, unconfirmed online) | `Singers/Chiaki/credits.txt` | CHiAKi voicebank, chiaki_vocoder |
 | MusicNet | CC-BY-4.0 (unconfirmed) | Zenodo, record 5120004 | YourMT3 |
 | MIR-ST500 | Unconfirmed | https://github.com/York-Ji/MIR-ST500 | YourMT3 |
 | ENST-Drums | Restricted access (unconfirmed) | Zenodo, record 7432188 | YourMT3 |

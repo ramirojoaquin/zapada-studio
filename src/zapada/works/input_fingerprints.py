@@ -24,6 +24,7 @@ from zapada.works.stages import (
     SEPARATE_DRUMS_STAGE,
     SEPARATE_OTHERS_STAGE,
     SEPARATE_VOCALS_STAGE,
+    SING_LYRICS_STAGE,
     STRUCTURE_STAGE,
     TRACKS_ANALYSIS_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
@@ -132,6 +133,13 @@ def _structure_inputs(paths: WorkPaths) -> object:
     return [hash_file_content(paths.chords_file), hash_file_content(paths.lyrics_file)]
 
 
+def _sung_lyrics_inputs(paths: WorkPaths) -> object:
+    """The lyrics and the lead vocals notes the voice sings: correcting either one makes the sung track outdated."""
+    from zapada.singing.availability import NOTES_SOURCE
+
+    return [hash_file_content(paths.lyrics_file), hash_file_content(paths.notes_file(NOTES_SOURCE))]
+
+
 # What each step reads of the output of the steps before it: only the steps with a reader here are compared; one
 # without it counts as changed (the conservative answer).
 INPUT_READERS: dict[str, Callable[[WorkPaths], object]] = {
@@ -143,10 +151,11 @@ INPUT_READERS: dict[str, Callable[[WorkPaths], object]] = {
     TRACKS_TRANSCRIPTION_STAGE: _tracks_inputs,
     LYRICS_STAGE: _lyrics_inputs,
     STRUCTURE_STAGE: _structure_inputs,
+    SING_LYRICS_STAGE: _sung_lyrics_inputs,
 }
 # Steps whose own check by date compares only the inputs that `INPUT_READERS` fingerprints in full: a newer input with
 # the same fingerprint is a rewrite of the same content, not a change (see `pipeline.derive_stage_state`).
-STEPS_COMPARED_BY_CONTENT = frozenset({CHORDS_STAGE, LYRICS_STAGE, STRUCTURE_STAGE})
+STEPS_COMPARED_BY_CONTENT = frozenset({CHORDS_STAGE, LYRICS_STAGE, STRUCTURE_STAGE, SING_LYRICS_STAGE})
 
 
 def input_fingerprint(paths: WorkPaths, stage: str) -> str | None:

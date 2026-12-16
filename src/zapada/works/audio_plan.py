@@ -18,6 +18,7 @@ from zapada.audio.mix_state import (
     midi_tracks,
     playback_mix,
     recorded_state,
+    sung_tracks,
 )
 from zapada.errors import CodedError
 from zapada.separation.curated_tracks import CuratedTracks, read_current_curated_tracks
@@ -83,15 +84,16 @@ def saved_mix(paths: WorkPaths, stem_names: tuple[str, ...]) -> tuple[dict[str, 
     if state.your_part.track not in (None, *present):
         state.your_part.track = None
     renders = _part_renders(paths, state, names, curated_mix)
-    if is_original_mix(recorded_state(state, midi_tracks(state, names, renders, curated_mix)), stem_names,
-                       curated_mix):
+    sung = [track for track in names if paths.sung_track_file(track).is_file()]
+    silenced = midi_tracks(state, names, renders, curated_mix) | sung_tracks(state, sung)
+    if is_original_mix(recorded_state(state, silenced), stem_names, curated_mix):
         return None
-    return playback_mix(state, names, renders, curated_mix)
+    return playback_mix(state, names, renders, curated_mix, sung)
 
 
 def _part_renders(paths: WorkPaths, state, stem_names, curated_mix) -> dict[str, Path]:
     """The up-to-date MIDI renders of the work, only if some track of the saved mix has the MIDI source."""
-    if all(settings.source == TrackSource.ORIGINAL for settings in state.tracks.values()):
+    if all(settings.source != TrackSource.MIDI for settings in state.tracks.values()):
         return {}
     from zapada.audio.part_audio import current_renders  # loads soundfile and mido: only with a MIDI track
 

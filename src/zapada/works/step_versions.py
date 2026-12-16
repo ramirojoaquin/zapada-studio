@@ -31,6 +31,7 @@ from zapada.works.stages import (
     SEPARATE_OTHERS_STAGE,
     SEPARATE_STEMS_STAGE,
     SEPARATE_VOCALS_STAGE,
+    SING_LYRICS_STAGE,
     STRUCTURE_STAGE,
     TRACKS_ANALYSIS_STAGE,
     TRACKS_TRANSCRIPTION_STAGE,
@@ -83,6 +84,8 @@ STEP_VERSIONS: dict[str, StepVersion] = {
     SCORE_STAGE: StepVersion(1, "", "Builds the score draft from the notes."),
     CHORDS_STAGE: StepVersion(1, "Chordino", "Reads the chords of the song from the audio."),
     STRUCTURE_STAGE: StepVersion(1, "", "Finds the sections of the song."),
+    SING_LYRICS_STAGE: StepVersion(1, "OpenUtau + CHiAKi",
+                                   "Sings the lyrics over the lead vocals notes with the CHiAKi voice."),
 }
 
 

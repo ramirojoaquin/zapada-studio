@@ -44,6 +44,7 @@ STAGE_LABELS = {
     "install-engines": QT_TRANSLATE_NOOP("Pipeline", "Install the AI engine"),
     "install-addon": QT_TRANSLATE_NOOP("Pipeline", "Install a program"),
     "install-sounds": QT_TRANSLATE_NOOP("Pipeline", "Download instrument sounds"),
+    "sing-lyrics": QT_TRANSLATE_NOOP("Pipeline", "Sing the lyrics with the synthetic voice"),
 }
 
 # What each step's current version does better, one line (the text of zapada.works.step_versions.STEP_VERSIONS, which a
@@ -68,6 +69,8 @@ STEP_IMPROVEMENTS = {
     "score": QT_TRANSLATE_NOOP("StepImprovements", "Builds the score draft from the notes."),
     "chords": QT_TRANSLATE_NOOP("StepImprovements", "Reads the chords of the song from the audio."),
     "structure": QT_TRANSLATE_NOOP("StepImprovements", "Finds the sections of the song."),
+    "sing-lyrics": QT_TRANSLATE_NOOP("StepImprovements",
+                                     "Sings the lyrics over the lead vocals notes with the CHiAKi voice."),
 }
 
 # Short name of what a running job does, as a gerund, for the indicator of the top bar.
@@ -97,6 +100,7 @@ ACTIVE_STAGE_LABELS = {
     "install-engines": QT_TRANSLATE_NOOP("ActiveJobs", "Installing the AI engine"),
     "install-addon": QT_TRANSLATE_NOOP("ActiveJobs", "Installing a program"),
     "install-sounds": QT_TRANSLATE_NOOP("ActiveJobs", "Downloading instrument sounds"),
+    "sing-lyrics": QT_TRANSLATE_NOOP("ActiveJobs", "Singing the lyrics with the synthetic voice"),
 }
 
 STEP_LABELS = {
@@ -178,6 +182,10 @@ STEP_LABELS = {
     "labels": QT_TRANSLATE_NOOP("Steps", "Name the sections by their repetitions"),
     "track-beats": QT_TRANSLATE_NOOP("Steps", "Find the beats (Beat This)"),
     "write-beats": QT_TRANSLATE_NOOP("Steps", "Save the beats"),
+    "build-sung-score": QT_TRANSLATE_NOOP("Steps", "Fit the syllables to the lead vocals notes"),
+    "phonemize-lyrics": QT_TRANSLATE_NOOP("Steps", "Read the lyrics as the voice pronounces them"),
+    "sing-lyrics": QT_TRANSLATE_NOOP("Steps", "Sing the lyrics (CHiAKi)"),
+    "write-sung-track": QT_TRANSLATE_NOOP("Steps", "Save the sung track"),
 }
 
 # Protocol groups: the step groups each CLI declares in its plan (docs/formats.md, `group` field). Most groups are
@@ -210,6 +218,7 @@ STAGE_GROUPS = {
     "transcribe-tracks": "transcribe",
     "lyrics": "transcribe",
     "score": "transcribe",
+    "sing-lyrics": "listen",
 }
 # One muted line under each step that says what it gives the user ("prepare-video" is the video preparation that the
 # download step reports as its own group).
@@ -231,6 +240,8 @@ STAGE_DESCRIPTIONS = {
     "transcribe-tracks": QT_TRANSLATE_NOOP("StageDescriptions", "What each instrument plays"),
     "lyrics": QT_TRANSLATE_NOOP("StageDescriptions", "Synchronized word by word"),
     "score": QT_TRANSLATE_NOOP("StageDescriptions", "Made on demand, when you export or open it"),
+    "sing-lyrics": QT_TRANSLATE_NOOP("StageDescriptions",
+                                     "The lead vocals melody with its lyrics, sung by the CHiAKi voice"),
 }
 WHOLE_STAGE_GROUPS = frozenset({
     "analyze", "analyze-track", "analyze-tracks", "chords", "structure", "beats", "separate-stems", "curate-stems",

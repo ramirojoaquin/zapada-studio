@@ -50,6 +50,8 @@ from zapada.audio.mix_state import (
     source_eqs,
     source_gains,
     source_pans,
+    sung_term,
+    sung_tracks,
     volume_slider,
     with_track_solo,
 )
@@ -122,6 +124,8 @@ class MixControlMixin:
         self._midi_loading_tracks: frozenset[str] = frozenset()
         self._midi_loading_progress = (0, 0)
         self._sent_part_renders: dict[str, Path] = {}
+        # The lyrics sung by the synthetic voice (zapada.singing), track to file: another source of the track.
+        self._sung_files: dict[str, Path] = {}
         # The files the mixer process has (or is loading): empty while nothing was sent.
         self._sent_sources: dict[str, str] = {}
         self._mix_restarts: list[float] = []
@@ -156,6 +160,7 @@ class MixControlMixin:
         manifest = read_manifest_or_none(paths.stems_manifest_file)
         stems = [] if manifest is None else [stem for stem in manifest.stems if (paths.stems_dir / stem.file).is_file()]
         self._stem_names = tuple(stem.name for stem in stems)
+        self._read_sung_files()
         self._read_curation()
         if self._derive_listening_mode():
             self.apply_listening_mode()
@@ -202,6 +207,7 @@ class MixControlMixin:
         if manifest is not None:
             sources.update(mix_source_paths(self._mix_paths, manifest, self._curated, self._line_files))
         sources.update({part_term(track): str(path) for track, path in self._sent_part_renders.items()})
+        sources.update({sung_term(track): str(path) for track, path in self._sung_files.items()})
         if self.transcription_path is not None:
             sources[TRANSCRIPTION_SOURCE] = str(self.transcription_path)
         return sources
@@ -238,6 +244,29 @@ class MixControlMixin:
         self._apply_levels()
         self._update_mix_engine()
         self.listening_changed.emit()
+
+    def _read_sung_files(self) -> bool:
+        """Reads which tracks of the open work have their lyrics sung by the synthetic voice; True if that changed."""
+        paths = self._mix_paths
+        found = {} if paths is None else {track: paths.sung_track_file(track) for track in self._stem_names
+                                          if paths.sung_track_file(track).is_file()}
+        if found == self._sung_files:
+            return False
+        self._sung_files = found
+        return True
+
+    def refresh_sung_tracks(self) -> None:
+        """The sing-lyrics step wrote (or a redo removed) a sung track: the mixer gets it as one more source."""
+        if not self._read_sung_files():
+            return
+        self._refresh_mixer_sources()
+        self._apply_levels()
+        self._update_mix_engine()
+        self.listening_changed.emit()
+
+    def has_sung_track(self, track_id: str) -> bool:
+        """The track has its lyrics sung by the synthetic voice, ready to play."""
+        return track_id in self._sung_files
 
     def part_render_tracks(self) -> tuple[str, ...]:
         """The tracks whose MIDI audio the mixer has."""
@@ -322,6 +351,10 @@ class MixControlMixin:
         """How many of the work's mixer tracks have the MIDI source, and how many tracks it has."""
         tracks = self.mix_track_ids()
         return sum(self._mix_state.settings(track).source == TrackSource.MIDI for track in tracks), len(tracks)
+
+    def sung_track_count(self) -> int:
+        """How many tracks play their lyrics sung by the synthetic voice now."""
+        return len(self._voiced_tracks(self._mix_state))
 
     def set_track_source(self, track_id: str, source: TrackSource | str) -> None:
         """What a track plays: its recording (Original) or its MIDI audio. The others are not touched."""
@@ -481,6 +514,7 @@ class MixControlMixin:
         paths = self._mix_paths
         if paths is None or not paths.stems_manifest_file.is_file():
             return
+        self.refresh_sung_tracks()
         if paths.stems_manifest_file.stat().st_mtime_ns != self._manifest_stamp:
             self.open_mix(paths, self._work_id)
             return
@@ -511,6 +545,7 @@ class MixControlMixin:
         self._is_mix_loaded = False
         self._active_proxy = None
         self._part_renders, self._sent_part_renders, self._sent_sources = {}, {}, {}
+        self._sung_files = {}
         if self.live_voices is not None:
             self.live_voices.set_tracks({})
             self.live_voices.set_active(False)
@@ -551,8 +586,9 @@ class MixControlMixin:
 
     def is_original_playback(self) -> bool:
         """What plays is the original recording alone: the mix leaves everything as recorded and no track plays its
-        MIDI audio (Optimize and the exports have nothing to mix then)."""
-        return self.is_original_active() and not self.is_part_midi_wanted()
+        MIDI audio or its sung lyrics (Optimize and the exports have nothing to mix then)."""
+        return (self.is_original_active() and not self.is_part_midi_wanted()
+                and not self._voiced_tracks(self._mix_state))
 
     def set_track_volume_percent(self, track_id: str, volume_percent: float) -> None:
         """Volume of a track in percent, from 0 to 100: the unit the mixer shows and mix.json keeps."""
@@ -787,7 +823,7 @@ class MixControlMixin:
         """The gains, pans and equalizers of what the mix plays (the ones Optimize and the exports use): the file of
         each recorded track and the MIDI audio of each track with the MIDI source."""
         renders = self._played_parts() if self.is_part_midi_wanted() else ()
-        return playback_mix(self._mix_state, self._stem_names, renders, self._curated_mix)
+        return playback_mix(self._mix_state, self._stem_names, renders, self._curated_mix, tuple(self._sung_files))
 
     def live_tracks_without_render(self) -> tuple[str, ...]:
         """The tracks that play live and have no up-to-date render on disk: the exports and Optimize mix the render of
@@ -845,6 +881,10 @@ class MixControlMixin:
             return frozenset()
         return midi_tracks(state, self._stem_names, self._played_parts(), self._curated_mix)
 
+    def _voiced_tracks(self, state: MixState) -> frozenset[str]:
+        """The tracks that play their lyrics sung by the synthetic voice now: that source and a sung track."""
+        return sung_tracks(state, self._sung_files) - self._midi_tracks(state)
+
     def _mixer_gains(self, state: MixState | None = None) -> dict[str, float]:
         """What the mixer gets: the original audio, while the mix leaves everything as recorded, or else the recorded
         tracks, with their share of what is heard and, for each track with the MIDI source and a render, its MIDI audio
@@ -852,7 +892,8 @@ class MixControlMixin:
         state = self._mix_state if state is None else state
         recorded_share, midi_share = self._listening_shares()
         midi = self._midi_tracks(state)
-        recorded = recorded_state(state, midi)
+        voiced = self._voiced_tracks(state)
+        recorded = recorded_state(state, midi | voiced)
         is_original = is_original_mix(recorded, self._stem_names, self._curated_mix)
         track_share = 0.0 if is_original else recorded_share
         gains = {ORIGINAL_SOURCE: recorded_share if is_original else 0.0}
@@ -861,6 +902,9 @@ class MixControlMixin:
         for track, gain in part_gains(state, self._stem_names, self._played_parts(), self._curated_mix).items():
             if track in self._sent_part_renders:
                 gains[part_term(track)] = gain * midi_share if track in midi else 0.0
+        # The sung lyrics are a recording too: they sound with the recorded tracks, in place of their track.
+        for track, gain in part_gains(state, self._stem_names, tuple(self._sung_files), self._curated_mix).items():
+            gains[sung_term(track)] = gain * recorded_share if track in voiced else 0.0
         # Play along on a line that is not clean: the sister lines sound in MIDI instead of the section's recording.
         for track, gain in line_fallback_gains(state, self._stem_names, self._curated_mix).items():
             if track in self._sent_part_renders:
@@ -877,7 +921,7 @@ class MixControlMixin:
         read only for their meters, at the gain they would sound with."""
         state = self._mix_state if state is None else state
         recorded_share = self._listening_shares()[0]
-        state = recorded_state(state, self._midi_tracks(state))
+        state = recorded_state(state, self._midi_tracks(state) | self._voiced_tracks(state))
         gains = meter_gains(state, self._stem_names, self._curated_mix)
         if is_original_mix(state, self._stem_names, self._curated_mix):
             gains = source_gains(state, self._stem_names, self._curated_mix) | gains
@@ -888,6 +932,8 @@ class MixControlMixin:
         pans = source_pans(state, self._stem_names, self._curated_mix)
         for track, pan in part_pans(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
             pans[part_term(track)] = pan
+        for track, pan in part_pans(state, self._stem_names, tuple(self._sung_files), self._curated_mix).items():
+            pans[sung_term(track)] = pan
         return pans
 
     def _mixer_eqs(self, state: MixState | None = None) -> dict[str, EqChain]:
@@ -895,6 +941,8 @@ class MixControlMixin:
         eqs = source_eqs(state, self._stem_names, self._curated_mix)
         for track, chain in part_eqs(state, self._stem_names, self._sent_part_renders, self._curated_mix).items():
             eqs[part_term(track)] = chain
+        for track, chain in part_eqs(state, self._stem_names, tuple(self._sung_files), self._curated_mix).items():
+            eqs[sung_term(track)] = chain
         return eqs
 
     def _save_mix_state(self) -> None:
@@ -1027,10 +1075,9 @@ class MixControlMixin:
 
     @staticmethod
     def _track_level(levels: dict, track: str) -> tuple[float, float]:
-        """Level of a lane: the higher of its recorded track and its MIDI audio, per channel."""
-        recorded = levels.get(track, (0.0, 0.0))
-        midi = levels.get(part_term(track), (0.0, 0.0))
-        return max(recorded[0], midi[0]), max(recorded[1], midi[1])
+        """Level of a lane: the highest of its recorded track, its MIDI audio and its sung lyrics, per channel."""
+        sources = [levels.get(name, (0.0, 0.0)) for name in (track, part_term(track), sung_term(track))]
+        return max(level[0] for level in sources), max(level[1] for level in sources)
 
     def video_drift(self, mix_seconds: float, stamp: float) -> float | None:
         """How far the video (mpv) is ahead (+) or behind (-) the mix at the instant `stamp`."""

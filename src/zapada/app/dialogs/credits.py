@@ -33,6 +33,7 @@ SECTIONS = (SECTION_APPLICATION, SECTION_NATIVE_LIBRARIES, SECTION_ENGINES, SECT
 NO_LICENSE = QT_TRANSLATE_NOOP("Credits", "No license declared")
 RESTRICTED_ACCESS = QT_TRANSLATE_NOOP("Credits", "Restricted access")
 FACTS_ONLY = QT_TRANSLATE_NOOP("Credits", "Facts only, nothing copied")
+VOICE_TERMS = QT_TRANSLATE_NOOP("Credits", "Its own terms of use")
 # License of each ALIGN_MODELS model (lowercase, as in the table) with the name the other credits use.
 ALIGNMENT_LICENSE_NAMES = {"apache-2.0": "Apache-2.0", "mit": "MIT", "cc-by-4.0": "CC-BY-4.0", "cc0-1.0": "CC0-1.0"}
 
@@ -347,6 +348,12 @@ CREDITS: tuple[Credit, ...] = (
     _engine("Audiveris", "https://github.com/Audiveris/audiveris", "AGPL-3.0", "audiveris"),
     _engine("OpenJDK (runtime included with Audiveris)", "https://openjdk.org/legal/gplv2+ce.html",
             "GPL-2.0-only WITH Classpath-exception-2.0", "openjdk"),
+    _engine("OpenUtau-Chiaki (Chiaki.C, from OpenUtau by StAkira)", "https://github.com/chiakich/OpenUtau-chiaki",
+            "MIT", "openutau", note=QT_TRANSLATE_NOOP("Credits", "Sings the lyrics with the CHiAKi voice, downloaded "
+                                                                 "when you ask")),
+    _engine(".NET runtime (included with OpenUtau-Chiaki)", "https://github.com/dotnet/runtime", "MIT"),
+    _engine("DiffSinger (Team OpenVPI)", "https://github.com/openvpi/DiffSinger", "Apache-2.0",
+            note=QT_TRANSLATE_NOOP("Credits", "The singing voice synthesis the CHiAKi voice is made with")),
     _engine("Tesseract OCR", "https://github.com/tesseract-ocr/tesseract", "Apache-2.0", "tesseract"),
     _engine("music21", "https://github.com/cuthbertLab/music21", "BSD-3-Clause", "music21"),
     _engine("Beat This!", "https://github.com/CPJKU/beat_this", "MIT", "beat-this",
@@ -387,6 +394,11 @@ CREDITS: tuple[Credit, ...] = (
            note=QT_TRANSLATE_NOOP("Credits", "Notes of bowed strings")),
     Credit("Beat This! final0", "https://github.com/CPJKU/beat_this", "MIT", SECTION_MODELS,
            identifiers=("final0.ckpt",)),
+    Credit("CHiAKi voicebank 1.8 (Chiaki.C)", "https://chiaki.ch/en/character/chiaki#terms", VOICE_TERMS,
+           SECTION_MODELS, note=QT_TRANSLATE_NOOP("Credits", "The synthetic voice that sings the lyrics. What it sings "
+                                                             "is credited as \"Vocal: CHiAKi (DiffSinger)\"")),
+    Credit("chiaki_vocoder (Chiaki.C, NSF-HiFiGAN)", "https://chiaki.ch/en/character/chiaki", "Apache-2.0",
+           SECTION_MODELS, note=QT_TRANSLATE_NOOP("Credits", "Turns the CHiAKi voice into sound")),
     Credit("Tesseract eng.traineddata", "https://github.com/tesseract-ocr/tessdata", "Apache-2.0", SECTION_MODELS,
            identifiers=("eng.traineddata",)),
     # Lyrics alignment models: one per ALIGN_MODELS repository, generated below.
@@ -394,6 +406,10 @@ CREDITS: tuple[Credit, ...] = (
     # Training data declared by the sources of the models above
     Credit("MAESTRO v3 (Google Magenta)", "https://magenta.tensorflow.org/datasets/maestro", "CC-BY-NC-SA-4.0",
            SECTION_DATASETS, note="Transkun, Basic Pitch, YourMT3"),
+    Credit("VocalSet (Wilkins, Seetharaman, Wahl, Pardo)", "https://zenodo.org/records/1442513", "CC-BY-4.0",
+           SECTION_DATASETS, note="chiaki_vocoder"),
+    Credit("NIT SONG070 F001 (Nagoya Institute of Technology)", "http://hts.sp.nitech.ac.jp/", "CC-BY-3.0",
+           SECTION_DATASETS, note="CHiAKi, chiaki_vocoder"),
     Credit("GuitarSet", "https://zenodo.org/records/3371780", "CC-BY-4.0", SECTION_DATASETS,
            note="Basic Pitch, YourMT3, Zapada Studio track instrument classifier"),
     Credit("TinySOL (Cella et al., IRCAM Studio On Line)", "https://zenodo.org/records/3685367", "CC-BY-4.0",

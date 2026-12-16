@@ -693,6 +693,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._refresh_score_sources()
         self.mix.open_work(paths, library.work_id_of(paths.root), *self._mix_work_parts())
         self.multitrack.open_work(paths)
+        self.refresh_sung_offers()
         self.requested_part_track = ""
         self._update_measures()
         self.apply_chord_view_settings()
@@ -758,6 +759,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._apply_work_layout()
         self._refresh_transcriptions()
         self.refresh_part_renders()
+        self.refresh_sung_offers()
 
     def _on_curation_changed(self) -> None:
         """A unit recovered from or removed into Others: the Part menu (with the Work panel's solo instrument, which

@@ -261,7 +261,7 @@ def main(arguments: list[str] | None = None) -> int:
     request = score_export.request_from_arguments(arguments)
     paths = WorkPaths(request.work_root)
     if not (paths.root / TRANSCRIPTION_DIR_NAME).is_dir():
-        raise CodedError("work-missing", path=str(paths.root))
+        raise CodedError("work-file-missing", path=str(paths.root))
     reporter = ProgressReporter()
     is_imported = score_export.is_score_work(paths)
     reporter.plan([PlannedStep(score_export.WRITE_STEP)] if is_imported else list(PLAN))

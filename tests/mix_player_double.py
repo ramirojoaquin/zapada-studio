@@ -64,6 +64,8 @@ class FakeMixPlayer(QObject):
         self.curation: CuratedTracks | None = None
         self.lines: dict[str, str] = {}
         self.shared: dict[str, str] = {}
+        # The tracks whose lyrics the synthetic voice already sang.
+        self.sung_tracks: set[str] = set()
         self.calls: list[tuple] = []
         self.optimize_count = 0
         self.is_optimize_possible = True
@@ -104,6 +106,9 @@ class FakeMixPlayer(QObject):
 
     def percussion_lanes(self) -> dict[str, int]:
         return {}
+
+    def has_sung_track(self, track: str) -> bool:
+        return track in self.sung_tracks
 
     def mix_track_ids(self) -> tuple[str, ...]:
         return (*dict.fromkeys((*self.names, *self._curated_mix().parents, *self.lines, *self.shared)),)

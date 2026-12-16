@@ -248,7 +248,8 @@ def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
     """An import whose 15 rows span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
     and the beat, what follows the separation and the transcription with its 4 parts under it; the others are
     separating."""
-    monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: list(AFTER_SEPARATION))
+    monkeypatch.setattr(pipeline, "steps_after_separation",
+                        lambda paths, wants_lyrics=True, wants_singing=False: list(AFTER_SEPARATION))
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     session = dialog.session
     job = session.fetch_job

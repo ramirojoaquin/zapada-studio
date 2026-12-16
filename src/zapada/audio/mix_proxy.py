@@ -25,7 +25,7 @@ import numpy as np
 from zapada.audio.equalizer import EqChain, chain_from_text, chain_to_text
 from zapada.audio.limiter import PeakLimiter
 from zapada.audio.mix_pipeline import MixPipeline
-from zapada.audio.mix_state import PART_TERM_SUFFIX, part_term
+from zapada.audio.mix_state import PART_TERM_SUFFIX, SUNG_TERM_SUFFIX, part_term
 from zapada.audio.track_mix import open_sources
 from zapada.audio.track_tree import shown_sections
 from zapada.errors import CodedError, ErrorInfo
@@ -135,7 +135,11 @@ def mix_source_paths(paths: WorkPaths, manifest: StemsManifest, curated: Curated
 
 def add_part_sources(sources: dict[str, str], paths: WorkPaths, gains: dict[str, float]) -> dict[str, str]:
     """`sources` plus the MIDI audio of each part the mix gives a gain (a name with the `part_term` suffix): the
-    up-to-date render of the work's part, which Optimize and the exports mix with the recorded tracks."""
+    up-to-date render of the work's part, which Optimize and the exports mix with the recorded tracks. A sung track
+    the mix gives a gain (`sung_term`) adds the lyrics sung by the synthetic voice."""
+    sung = {name: paths.sung_track_file(name.removesuffix(SUNG_TERM_SUFFIX)) for name, gain in gains.items()
+            if name.endswith(SUNG_TERM_SUFFIX) and gain > 0.0}
+    sources = sources | {name: str(path) for name, path in sung.items() if path.is_file()}
     wanted = {name for name, gain in gains.items() if name.endswith(PART_TERM_SUFFIX) and gain > 0.0}
     if not wanted:
         return sources

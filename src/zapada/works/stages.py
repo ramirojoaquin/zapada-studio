@@ -21,6 +21,7 @@ CHORDS_STAGE = "chords"
 STRUCTURE_STAGE = "structure"
 BEATS_STAGE = "beats"
 TRACKS_ANALYSIS_STAGE = "analyze-tracks"
+SING_LYRICS_STAGE = "sing-lyrics"
 
 # On-demand steps, requested from the open work (the mixer's Optimize, the Part menu's Transcribe, the spectrogram of
 # one track, the exports).

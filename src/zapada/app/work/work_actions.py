@@ -17,10 +17,11 @@ from zapada.app.viewers.viewer_catalog import PIANO_VIEWER
 from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
+from zapada.app.work.singing_actions import SingingActions
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
-from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE
+from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE, SING_LYRICS_STAGE
 from zapada.works.step_versions import (
     outdated_by_version,
     plan_reprocess_sections,
@@ -41,6 +42,7 @@ class WorkActionsMixin(WorkViewHost):
 
     def _init_actions_state(self) -> None:
         self.score_actions = ScoreActions(self.runner, self.settings, self)
+        self.singing_actions = SingingActions(self.runner, self.queue, self.settings, self)
         # A full pipeline adds about 10 jobs at once: their refreshes of "Complete what is missing" become one.
         self._missing_steps_timer = QTimer(self)
         self._missing_steps_timer.setSingleShot(True)
@@ -69,6 +71,29 @@ class WorkActionsMixin(WorkViewHost):
         self.queue.job_changed.connect(self._refresh_transcriptions)
         self.mix.transcribe_requested.connect(self.stage_slots.transcribe)
         self.multitrack.transcribe_requested.connect(self.stage_slots.transcribe)
+        self.singing_actions.task_requested.connect(self.task_requested)
+        self.mix.panel.sung_requested.connect(self.make_sung_lyrics)
+        self.multitrack.dock.sung_requested.connect(self.make_sung_lyrics)
+        self.queue.job_added.connect(self._on_singing_job)
+        self.queue.job_finished.connect(self._on_singing_job)
+
+    def make_sung_lyrics(self, _track: str = "") -> None:
+        """"Make it sung by the synthetic voice" in the source menu of the lead vocals."""
+        if self.paths is not None and self.singing_actions.make(self.paths.root, self.work_title()):
+            self.refresh_sung_offers()
+
+    def refresh_sung_offers(self) -> None:
+        """The source menu of the lead vocals, in the Tracks panel and the mixer, follows the sung track and its
+        step."""
+        player = self.mix.player
+        offers = ({} if self.paths is None
+                  else self.singing_actions.offers(self.paths, player.mix_track_ids(), player.has_sung_track))
+        self.mix.panel.set_sung_offers(offers)
+        self.multitrack.dock.set_sung_offers(offers)
+
+    def _on_singing_job(self, job: Job) -> None:
+        if self.paths is not None and job.work_root == self.paths.root and job.stage == SING_LYRICS_STAGE:
+            self.refresh_sung_offers()
 
     def run_step(self, step: str) -> None:
         if self.paths is None:

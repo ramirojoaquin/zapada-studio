@@ -110,6 +110,9 @@ def not_applicable_texts(reason: str) -> tuple[str, str]:
     if reason == pipeline.REASON_NO_AUDIBLE_TRACKS:
         return (translate("PipelineView", "No separated track has sound"),
                 translate("PipelineView", "There are no notes to read in the separated tracks of this recording"))
+    if reason == pipeline.REASON_SINGING_LANGUAGE:
+        return (translate("PipelineView", "The synthetic voice does not sing this language"),
+                translate("PipelineView", "The CHiAKi voice has no phonetics for the language of these lyrics"))
     if reason == pipeline.REASON_LEAD_VOCALS_SILENT:
         return (translate("PipelineView", "The lead vocals are silent"),
                 translate("PipelineView", "There are no lyrics to transcribe in this recording"))

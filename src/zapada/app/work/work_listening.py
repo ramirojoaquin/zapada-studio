@@ -87,14 +87,18 @@ class WorkListeningMixin(WorkViewHost):
         midi_count, track_count = self.controller.midi_track_count()
         if not track_count:
             return
-        if midi_count == 0:
+        sung_count = self.controller.sung_track_count()
+        if sung_count:
+            # A track sings its lyrics: neither every recording nor every MIDI plays.
+            mode = None
+        elif midi_count == 0:
             mode: ListeningMode | None = ListeningMode.ORIGINAL
         elif midi_count == track_count:
             mode = ListeningMode.TRANSCRIPTION
         else:
             mode = None
         self.transport.set_listening(mode)
-        self.audio_panel.set_sources(mode, midi_count, track_count)
+        self.audio_panel.set_sources(mode, midi_count, track_count, sung_count)
         if midi_count:
             self._prepare_midi_audio()
             return
