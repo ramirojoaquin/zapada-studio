@@ -135,6 +135,10 @@ class StepProgress:
     error: ErrorInfo = NO_ERROR
     # Why an optional step was skipped instead of done (a `skip` event with an error); empty when it was already done.
     skip_reason: ErrorInfo = NO_ERROR
+    # A `skip` event marked `up_to_date`: nothing to redo because the output is current. It reads as done, with the
+    # seconds the earlier run took (`earlier_seconds`) when its process knew them.
+    is_up_to_date: bool = False
+    earlier_seconds: float | None = None
     started_at: float | None = None
     finished_at: float | None = None
     device: str = ""
@@ -420,6 +424,7 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         step.status, step.started_at, step.finished_at = StepStatus.RUNNING, now, None
         step.done = step.total = step.rate = step.remaining = None
         step.error = step.skip_reason = NO_ERROR
+        step.is_up_to_date, step.earlier_seconds = False, None
     elif kind == "progress":
         if step.status == StepStatus.PENDING:
             step.status, step.started_at = StepStatus.RUNNING, now
@@ -436,6 +441,8 @@ def apply_event(job: Job, event: dict, now: float) -> None:
             # A step that failed and was then skipped (an optional one) is not a failure.
             step.error = NO_ERROR
             step.skip_reason = ErrorInfo.from_payload(event.get("error"))
+            step.is_up_to_date = bool(event.get("up_to_date"))
+            step.earlier_seconds = float(event["seconds"]) if event.get("seconds") is not None else None
     elif kind == "fail":
         step.status, step.finished_at = StepStatus.FAILED, now
         step.error = ErrorInfo.from_payload(event.get("error"))

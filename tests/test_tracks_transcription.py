@@ -247,10 +247,25 @@ def test_parts_that_already_have_notes_are_skipped_unless_redone(tmp_path, fake_
     stream = io.StringIO()
     assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(stream)) == {}
     assert len(engine.calls) == 1 and len(piano_runs) == 1
-    assert {event["step"] for event in events_of(stream) if event["event"] == "skip"} >= {"bass:transcribe",
-                                                                                         "piano:transcribe"}
+    skips = [event for event in events_of(stream) if event["event"] == "skip"]
+    assert {event["step"] for event in skips} >= {"bass:transcribe", "piano:transcribe"}
+    # Up to date, not a skip that does not apply: the interface reads them as done.
+    assert all(event["up_to_date"] for event in skips)
     tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO()), is_redo=True)
     assert len(engine.calls) == 2 and len(piano_runs) == 2
+
+
+def test_a_part_up_to_date_reports_the_seconds_of_its_earlier_run(tmp_path, fake_engines):
+    paths = make_separated_work(tmp_path / "work", {"bass": AUDIBLE})
+    tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO()))
+    manifest = json.loads(paths.tracks_manifest_file.read_text())
+    manifest["tracks"]["bass"]["seconds"] = 7.5
+    paths.tracks_manifest_file.write_text(json.dumps(manifest))
+    stream = io.StringIO()
+    tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(stream))
+    bass = [event for event in events_of(stream) if event["event"] == "skip" and event["step"].startswith("bass:")]
+    assert bass and bass[0]["seconds"] == 7.5
+    assert all("seconds" not in event for event in bass[1:])
 
 
 def test_cpu_parts_run_at_the_same_time(tmp_path, monkeypatch):

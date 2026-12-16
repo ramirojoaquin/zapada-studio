@@ -46,6 +46,7 @@ from zapada.transcription.track_notes import (
     HITS_MODES,
     PERCUSSION_HITS,
     TRANSKUN,
+    read_tracks_manifest,
     track_midi_file,
     track_notes_file,
     transcription_engine,
@@ -339,6 +340,14 @@ def run_job(work_root: Path, job: TrackJob, reporter: ProgressReporter, note_eng
     return ""
 
 
+def report_part_up_to_date(paths: WorkPaths, job: TrackJob, reporter: ProgressReporter) -> None:
+    """A part whose notes are current is not transcribed again: its steps end as up to date, the first one with the
+    seconds its earlier run took (`seconds` of its entry in tracks.json) so that the row can still show them."""
+    seconds = read_tracks_manifest(paths)["tracks"].get(job.key, {}).get("seconds")
+    for index, (step, _) in enumerate(job_steps(job)):
+        reporter.up_to_date(part_step(job.key, step), seconds if index == 0 else None)
+
+
 def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool = False,
                       cpu_parallel_parts: int = CPU_PARALLEL_PARTS) -> dict[str, str]:
     """Transcribes the parts whose track is final (`select_ready_jobs`) and returns the errors per part (empty if all
@@ -354,8 +363,7 @@ def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool
         reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument or ""],
                          engine=job.engine, unit={"head": unit.head, "name": unit.name} if unit is not None else None)
         if not is_redo and job_notes_file(paths, job).is_file() and not is_part_outdated(paths, manifest, job):
-            for step, _ in job_steps(job):
-                reporter.skip(part_step(job.key, step))
+            report_part_up_to_date(paths, job, reporter)
             continue
         pending.append(job)
     errors: dict[str, str] = {}

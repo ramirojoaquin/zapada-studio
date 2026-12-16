@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from zapada.errors import CodedError, is_gpu_memory_exception, run_cli
+from zapada.errors import CodedError, ErrorInfo, is_gpu_memory_exception, run_cli
 from zapada.files import file_lock, write_json_atomically
 from zapada.progress import (
     CPU_DEVICE,
@@ -447,7 +447,7 @@ def run_split(stems_dir: Path, source: str) -> int:
                                  found_items(percussion_lanes) if percussion_lanes is not None else list(produced))
         else:
             for planned in plan[:-1]:
-                reporter.skip(planned.id)
+                reporter.skip(planned.id, ErrorInfo(skip_reason))
         with reporter.step("write-stems"):
             # Read again: the other separation (vocals or drums) may have written the manifest while this model ran.
             manifest = read_manifest(manifest_path)

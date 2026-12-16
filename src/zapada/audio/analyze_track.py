@@ -38,8 +38,8 @@ def analyze_track(paths: WorkPaths, track: str, reporter: ProgressReporter, is_f
         if status == TrackSpectrogramStatus.NO_AUDIO:
             raise CodedError(TRACK_MISSING_ERROR, track=track)
     if status == TrackSpectrogramStatus.READY and not is_forced:
-        reporter.skip("cqt")
-        reporter.skip("write-tiles")
+        reporter.up_to_date("cqt")
+        reporter.up_to_date("write-tiles")
         return False
     audio_file = audio_files[track]
     analyze.analyze_audio(audio_file, track_spectrogram_dir(paths, track), reporter, source_stamp(paths, audio_file))

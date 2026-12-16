@@ -71,6 +71,11 @@ def step_detail(step: StepProgress, now: float) -> str:
     return ""
 
 
+def up_to_date_note() -> str:
+    """What a group says when nothing was redone because its output was already current."""
+    return translate("Jobs", "Done earlier")
+
+
 def group_skip_reason(group: StepGroup) -> str:
     """Why an optional step of a finished group did not run (the proxy with no video encoder), or empty."""
     skip_reason = next((step.skip_reason for step in group.steps if step.skip_reason), None)
@@ -105,6 +110,8 @@ def group_progress_detail(group: StepGroup, now: float) -> str:
         return translate("Jobs", "Already done")
     if status == StepStatus.CANCELLED:
         return translate("Jobs", "Not run")
+    if group.is_up_to_date:
+        return up_to_date_note()
     return ""
 
 

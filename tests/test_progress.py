@@ -37,6 +37,18 @@ def test_reporter_emits_plan_and_step_lifecycle():
     assert all(line.startswith(PREFIX) for line in stream.getvalue().splitlines())
 
 
+def test_up_to_date_is_a_skip_marked_with_the_seconds_of_the_earlier_run():
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    reporter.up_to_date("bass:transcribe", 12.34)
+    reporter.up_to_date("bass:write")
+    reporter.skip("lyrics")
+    assert read_events(stream) == [
+        {"event": "skip", "step": "bass:transcribe", "up_to_date": True, "seconds": 12.3},
+        {"event": "skip", "step": "bass:write", "up_to_date": True},
+        {"event": "skip", "step": "lyrics"}]
+
+
 def test_step_context_emits_fail_and_reraises():
     stream = io.StringIO()
     reporter = ProgressReporter(stream)

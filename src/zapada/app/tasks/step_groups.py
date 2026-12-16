@@ -75,6 +75,14 @@ class StepGroup:
         return DRUM_KIT if DRUMS_STAGE in ran else ""
 
     @property
+    def is_up_to_date(self) -> bool:
+        """Every step ended with nothing to redo because its output was current (`skip` marked `up_to_date`): the
+        group reads as done, not as skipped."""
+        return bool(self.steps) and all(
+            status == StepStatus.SKIPPED and step.is_up_to_date for step, status in zip(self.steps, self.statuses,
+                                                                                          strict=True))
+
+    @property
     def label(self) -> str:
         return group_label(self.id, self.subject, self.drums_kind)
 
@@ -86,7 +94,9 @@ class StepGroup:
         if StepStatus.FAILED in statuses:
             return StepStatus.FAILED
         if statuses <= set(FINISHED_STEP_STATUSES):
-            return StepStatus.SKIPPED if statuses == {StepStatus.SKIPPED} else StepStatus.DONE
+            if statuses == {StepStatus.SKIPPED} and not self.is_up_to_date:
+                return StepStatus.SKIPPED
+            return StepStatus.DONE
         if StepStatus.RUNNING in statuses:
             return StepStatus.RUNNING
         if StepStatus.CANCELLED in statuses:
@@ -161,6 +171,10 @@ class StepGroup:
         return max(ends) if ends else None
 
     def duration(self, now: float) -> float | None:
+        """How long the group took; one that was already up to date, the time its earlier run took (None if unknown)."""
+        if self.is_up_to_date:
+            earlier = [step.earlier_seconds for step in self.steps if step.earlier_seconds is not None]
+            return sum(earlier) if earlier else None
         start = self.started_at
         if start is None:
             return None

@@ -190,6 +190,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
         "Errors", "No {format} video encoder works on this computer, neither on the graphics card nor in software"),
     "proxy-skipped": lambda: translate(
         "Errors", "The playback proxy could not be made: playing the original video"),
+    "discarded-vocals": lambda: translate("TaskProgress", "Skipped: the vocals track is in Discarded"),
+    "discarded-drums": lambda: translate("TaskProgress", "Skipped: the drums track is in Discarded"),
+    "doubtful-drums": lambda: translate("TaskProgress", "Waiting for your answer: drum kit or percussion?"),
     "export-render-failed": lambda: translate("Errors", "Drawing the video frames failed"),
     "export-write-failed": lambda: translate("Errors", "Could not save the video in {path}"),
     "audio-export-nothing": lambda: translate("Errors", "Choose the mix or at least one track to export"),

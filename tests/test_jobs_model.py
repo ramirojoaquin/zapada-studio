@@ -18,6 +18,7 @@ from zapada.app.tasks.jobs import (
     last_traceback,
     settle_steps,
 )
+from zapada.app.tasks.step_groups import job_groups
 from zapada.errors import NO_ERROR, UNEXPECTED_ERROR, ErrorInfo
 from zapada.progress import PREFIX
 from zapada.runtime import device, resource_budget
@@ -60,6 +61,51 @@ def test_an_indeterminate_step_counts_zero_and_a_skipped_one_whole():
     apply_event(job, event(event="start", step="engrave"), 1.0)
     assert job.step("tempo-map").status == StepStatus.SKIPPED
     assert job.overall_fraction() == pytest.approx(0.5)
+
+
+def group_of(job: Job, group_id: str):
+    return next(group for group in job_groups(job) if group.id == group_id)
+
+
+def test_a_group_already_up_to_date_reads_as_done_with_the_time_of_its_earlier_run():
+    job = Job(1, "Notes", ["transcribe-tracks"], status=JobStatus.RUNNING)
+    apply_event(job, event(event="plan", steps=[{"id": "bass:read", "weight": 1, "group": "track:bass"},
+                                                {"id": "bass:find", "weight": 1, "group": "track:bass"}]), 0.0)
+    apply_event(job, event(event="skip", step="bass:read", up_to_date=True, seconds=3.2), 5.0)
+    apply_event(job, event(event="skip", step="bass:find", up_to_date=True), 5.0)
+    group = group_of(job, "track:bass")
+    assert group.is_up_to_date and group.status == StepStatus.DONE
+    assert group.duration(99.0) == pytest.approx(3.2)
+    assert group.fraction == 1.0
+
+
+def test_a_group_up_to_date_without_known_seconds_has_no_time():
+    job = Job(1, "Notes", ["transcribe-tracks"], status=JobStatus.RUNNING)
+    apply_event(job, event(event="plan", steps=[{"id": "bass:read", "weight": 1, "group": "track:bass"}]), 0.0)
+    apply_event(job, event(event="skip", step="bass:read", up_to_date=True), 5.0)
+    assert group_of(job, "track:bass").duration(9.0) is None
+
+
+def test_a_real_skip_stays_skipped_and_keeps_its_reason():
+    job = Job(1, "Voice", ["transcribe-tracks"], status=JobStatus.RUNNING)
+    apply_event(job, event(event="plan", steps=[{"id": "voice:read", "weight": 1, "group": "track:voice"},
+                                                {"id": "choir:read", "weight": 1, "group": "track:choir"}]), 0.0)
+    reason = ErrorInfo("discarded-vocals")
+    apply_event(job, event(event="skip", step="voice:read", error=reason.to_payload()), 1.0)
+    apply_event(job, event(event="skip", step="choir:read"), 1.0)
+    voice, choir = group_of(job, "track:voice"), group_of(job, "track:choir")
+    assert voice.status == choir.status == StepStatus.SKIPPED
+    assert not voice.is_up_to_date and not choir.is_up_to_date
+    assert job.step("voice:read").skip_reason == reason
+
+
+def test_a_step_that_starts_again_forgets_it_was_up_to_date():
+    job = Job(1, "Notes", ["transcribe-tracks"], status=JobStatus.RUNNING)
+    plan(job, ("bass:read", 1))
+    apply_event(job, event(event="skip", step="bass:read", up_to_date=True, seconds=2.0), 1.0)
+    apply_event(job, event(event="start", step="bass:read"), 2.0)
+    step = job.step("bass:read")
+    assert not step.is_up_to_date and step.earlier_seconds is None and step.status == StepStatus.RUNNING
 
 
 def test_a_failure_and_what_was_still_running():

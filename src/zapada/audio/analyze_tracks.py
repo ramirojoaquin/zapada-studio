@@ -80,7 +80,7 @@ def analyze_tracks(paths: WorkPaths, reporter: ProgressReporter, is_forced: bool
     for folder in prune_track_spectrograms(paths, kept):
         logger.info("Spectrogram of a track that left the work removed: %s", folder)
     if not pending:
-        reporter.skip(STEP)
+        reporter.up_to_date(STEP)
         return []
     count = max(1, min(workers or cpu_thread_count(), len(pending)))
     failed: dict[str, str] = {}

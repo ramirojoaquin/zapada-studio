@@ -27,11 +27,26 @@ from zapada.app.tasks.jobs import (
     elapsed_of,
 )
 from zapada.app.tasks.step_groups import StepGroup, job_drums_kind, job_groups
-from zapada.app.tasks.step_labels import DRUMS_STAGE, REMAINING_STEPS_LABEL, held_answers, held_note, stage_row_label
-from zapada.app.ui.live_text import Text, resolve_text
+from zapada.app.tasks.step_labels import (
+    DRUMS_STAGE,
+    REMAINING_STEPS_LABEL,
+    group_label,
+    held_answers,
+    held_note,
+    stage_label,
+    stage_row_label,
+)
+from zapada.app.ui.live_text import Text, resolve_text, translate
 from zapada.app.ui.workers import LatestTask
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.separation.stem_curation import read_confirmed_drums_kind
+from zapada.transcription.tracks_transcription import (
+    TrackJob,
+    part_group,
+    part_separation_stage,
+    pending_separation_stages,
+    select_jobs_or_none,
+)
 from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
@@ -95,6 +110,14 @@ class TaskRow:
     answers: tuple[tuple[str, str], ...] = ()
     # What the drums step of this row splits (DRUM_KIT or PERCUSSION), empty for any other row or while unknown.
     drums_kind: str = ""
+    # A track of a step that works track by track which has no plan yet: its group id (the track waits for the
+    # separation that gives it) and the rows of the tracks a step row stands for, to add up their times.
+    track_group: str = ""
+    tracks: tuple[TaskRow, ...] = ()
+
+    @property
+    def group_id(self) -> str:
+        return self.group.id if self.group is not None else self.track_group
 
 
 JOB_STATUS_TO_STEP = {
@@ -150,6 +173,8 @@ class TaskSession(QObject):
         self._continuation_task.failed.connect(self._fail_continuation)
         self._planned: PlannedContinuation | None = None
         self.throughput = ThroughputWindow()
+        self._expected: list[TrackJob] = []
+        self._expected_signature: tuple | None = None
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
 
@@ -388,9 +413,41 @@ class TaskSession(QObject):
             return [TaskRow(key, stage_row_label(job.stage, kind), JOB_STATUS_TO_STEP[job.status], job=job,
                             error=job.error if job.status in (JobStatus.FAILED, JobStatus.CANCELLED) else NO_ERROR,
                             drums_kind=kind)]
-        return [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group,
-                        error=group.error, drums_kind=kind)
-                for group in job_groups(job) if group.visible_steps]
+        groups = [group for group in job_groups(job) if group.visible_steps]
+        rows = [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group, error=group.error,
+                        drums_kind=kind) for group in groups]
+        return rows + self._waiting_track_rows(key, job, {group.id for group in groups})
+
+    def _waiting_track_rows(self, key: str, job: Job, planned: set[str]) -> list[TaskRow]:
+        """The tracks the notes of this action will still bring, which wait for their separation: listed from the
+        start under the one step, so the step reads as a single run that fills in track by track."""
+        if job.stage != pipeline.TRACKS_TRANSCRIPTION_STAGE or job.status not in (JobStatus.RUNNING, JobStatus.DONE):
+            return []
+        if not self.is_active:
+            return []
+        waiting = []
+        for track_job in self._expected_tracks(job):
+            separation = part_separation_stage(track_job.part)
+            group_id = part_group(track_job.key)
+            if group_id in planned or not separation:
+                continue
+            note = translate("TaskProgress", "Waiting for {separation}").format(
+                separation=stage_label(separation))
+            waiting.append(TaskRow(f"{key}:{group_id}", group_label(group_id), StepStatus.PENDING, job=job,
+                                   note=note, track_group=group_id))
+        return waiting
+
+    def _expected_tracks(self, job: Job) -> list[TrackJob]:
+        """The parts of the work that still lack their notes because their separation has not ended; read from the
+        disk once per state of the jobs (the separations end through job events)."""
+        signature = (id(job), tuple((other.id, other.status) for other in self.jobs))
+        if self._expected_signature != signature:
+            paths = WorkPaths(self.root)
+            pending = pending_separation_stages(paths)
+            self._expected = [track_job for track_job in select_jobs_or_none(paths)
+                              if part_separation_stage(track_job.part) in pending]
+            self._expected_signature = signature
+        return self._expected
 
     def counts(self, rows: list[TaskRow] | None = None) -> tuple[int, int]:
         """(finished steps, steps of the plan): what has not sent its plan yet counts as one step. `rows` are the

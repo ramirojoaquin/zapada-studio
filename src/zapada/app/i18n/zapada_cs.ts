@@ -1524,1166 +1524,1166 @@
 <context>
     <name>DataNames</name>
     <message>
-        <location filename="../ui/data_names.py" line="36"/>
-        <location filename="../ui/data_names.py" line="126"/>
+        <location filename="../ui/data_names.py" line="37"/>
+        <location filename="../ui/data_names.py" line="127"/>
         <source>Violin</source>
         <translation>Housle</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="37"/>
-        <location filename="../ui/data_names.py" line="127"/>
+        <location filename="../ui/data_names.py" line="38"/>
+        <location filename="../ui/data_names.py" line="128"/>
         <source>Viola</source>
         <translation>Viola</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="38"/>
-        <location filename="../ui/data_names.py" line="128"/>
+        <location filename="../ui/data_names.py" line="39"/>
+        <location filename="../ui/data_names.py" line="129"/>
         <source>Cello</source>
         <translation>Violoncello</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="39"/>
-        <location filename="../ui/data_names.py" line="129"/>
+        <location filename="../ui/data_names.py" line="40"/>
+        <location filename="../ui/data_names.py" line="130"/>
         <source>Double bass</source>
         <translation>Kontrabas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="40"/>
+        <location filename="../ui/data_names.py" line="41"/>
         <source>Trumpet in B flat</source>
         <translation>Trubka in B</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="41"/>
+        <location filename="../ui/data_names.py" line="42"/>
         <source>Trumpet in C</source>
         <translation>Trubka in C</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="42"/>
+        <location filename="../ui/data_names.py" line="43"/>
         <source>Flugelhorn</source>
         <translation>Křídlovka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="43"/>
+        <location filename="../ui/data_names.py" line="44"/>
         <source>French horn in F</source>
         <translation>Lesní roh in F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="44"/>
+        <location filename="../ui/data_names.py" line="45"/>
         <source>Tenor trombone</source>
         <translation>Tenorový pozoun</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="45"/>
+        <location filename="../ui/data_names.py" line="46"/>
         <source>Bass trombone</source>
         <translation>Basový pozoun</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="46"/>
+        <location filename="../ui/data_names.py" line="47"/>
         <source>Euphonium</source>
         <translation>Eufonium</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="47"/>
-        <location filename="../ui/data_names.py" line="159"/>
+        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="160"/>
         <source>Tuba</source>
         <translation>Tuba</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="48"/>
+        <location filename="../ui/data_names.py" line="49"/>
         <source>Guitar</source>
         <translation>Kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="49"/>
+        <location filename="../ui/data_names.py" line="50"/>
         <source>7-string guitar</source>
         <translation>7strunná kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="50"/>
+        <location filename="../ui/data_names.py" line="51"/>
         <source>12-string guitar</source>
         <translation>12strunná kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="51"/>
+        <location filename="../ui/data_names.py" line="52"/>
         <source>4-string bass</source>
         <translation>4strunná baskytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="52"/>
+        <location filename="../ui/data_names.py" line="53"/>
         <source>5-string bass</source>
         <translation>5strunná baskytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="53"/>
+        <location filename="../ui/data_names.py" line="54"/>
         <source>6-string bass</source>
         <translation>6strunná baskytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="54"/>
+        <location filename="../ui/data_names.py" line="55"/>
         <source>Fretless bass</source>
         <translation>Fretless baskytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="55"/>
-        <location filename="../ui/data_names.py" line="136"/>
+        <location filename="../ui/data_names.py" line="56"/>
+        <location filename="../ui/data_names.py" line="137"/>
         <source>Ukulele</source>
         <translation>Ukulele</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="56"/>
+        <location filename="../ui/data_names.py" line="57"/>
         <source>Baritone ukulele</source>
         <translation>Barytonové ukulele</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="57"/>
-        <location filename="../ui/data_names.py" line="134"/>
+        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="135"/>
         <source>Mandolin</source>
         <translation>Mandolína</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="58"/>
+        <location filename="../ui/data_names.py" line="59"/>
         <source>5-string banjo</source>
         <translation>5strunné banjo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="59"/>
+        <location filename="../ui/data_names.py" line="60"/>
         <source>Charango</source>
         <translation>Charango</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="60"/>
+        <location filename="../ui/data_names.py" line="61"/>
         <source>Venezuelan cuatro</source>
         <translation>Venezuelské cuatro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="61"/>
+        <location filename="../ui/data_names.py" line="62"/>
         <source>Irish bouzouki</source>
         <translation>Irské buzuki</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="62"/>
+        <location filename="../ui/data_names.py" line="63"/>
         <source>Cavaquinho</source>
         <translation>Cavaquinho</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="63"/>
+        <location filename="../ui/data_names.py" line="64"/>
         <source>Staff</source>
         <translation>Notová osnova</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="64"/>
+        <location filename="../ui/data_names.py" line="65"/>
         <source>Tablature</source>
         <translation>Tabulatura</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="65"/>
+        <location filename="../ui/data_names.py" line="66"/>
         <source>Roll</source>
         <translation>Roll</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="66"/>
+        <location filename="../ui/data_names.py" line="67"/>
         <source>10-hole diatonic harmonica</source>
         <translation>10dírková diatonická harmonika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="67"/>
+        <location filename="../ui/data_names.py" line="68"/>
         <source>12-hole chromatic harmonica</source>
         <translation>12dírková chromatická harmonika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="68"/>
+        <location filename="../ui/data_names.py" line="69"/>
         <source>16-hole chromatic harmonica</source>
         <translation>16dírková chromatická harmonika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="69"/>
-        <location filename="../ui/data_names.py" line="141"/>
+        <location filename="../ui/data_names.py" line="70"/>
+        <location filename="../ui/data_names.py" line="142"/>
         <source>Piano</source>
         <translation>Klavír</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="70"/>
-        <location filename="../ui/data_names.py" line="143"/>
+        <location filename="../ui/data_names.py" line="71"/>
+        <location filename="../ui/data_names.py" line="144"/>
         <source>Organ</source>
         <translation>Varhany</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="71"/>
-        <location filename="../ui/data_names.py" line="145"/>
+        <location filename="../ui/data_names.py" line="72"/>
+        <location filename="../ui/data_names.py" line="146"/>
         <source>Synthesizer</source>
         <translation>Syntezátor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="72"/>
-        <location filename="../ui/data_names.py" line="144"/>
+        <location filename="../ui/data_names.py" line="73"/>
+        <location filename="../ui/data_names.py" line="145"/>
         <source>Harpsichord</source>
         <translation>Cembalo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="73"/>
+        <location filename="../ui/data_names.py" line="74"/>
         <source>Melodica</source>
         <translation>Melodika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="74"/>
+        <location filename="../ui/data_names.py" line="75"/>
         <source>Accordion, piano side</source>
         <translation>Akordeon, klaviatura</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="75"/>
+        <location filename="../ui/data_names.py" line="76"/>
         <source>Accordion, Stradella bass</source>
         <translation>Akordeon, Stradella basy</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="76"/>
+        <location filename="../ui/data_names.py" line="77"/>
         <source>Button accordion</source>
         <translation>Knoflíkový akordeon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="77"/>
+        <location filename="../ui/data_names.py" line="78"/>
         <source>Bandoneon</source>
         <translation>Bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="78"/>
-        <location filename="../ui/data_names.py" line="138"/>
+        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="139"/>
         <source>Harp</source>
         <translation>Harfa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="79"/>
+        <location filename="../ui/data_names.py" line="80"/>
         <source>Drum kit</source>
         <translation>Bicí souprava</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="81"/>
-        <location filename="../ui/data_names.py" line="166"/>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="82"/>
+        <location filename="../ui/data_names.py" line="167"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Congas</source>
         <translation>Congas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="82"/>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="83"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Bongos</source>
         <translation>Bongos</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Timbales</source>
         <translation>Timbales</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="84"/>
+        <location filename="../ui/data_names.py" line="85"/>
         <source>Peruvian cajon</source>
         <translation>Peruánský cajón</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="85"/>
+        <location filename="../ui/data_names.py" line="86"/>
         <source>Bombo legüero</source>
         <translation>Bombo legüero</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="86"/>
+        <location filename="../ui/data_names.py" line="87"/>
         <source>Guiro, maracas, claves and cowbell</source>
         <translation>Güiro, maracas, claves a kravský zvonec</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="87"/>
-        <location filename="../ui/data_names.py" line="169"/>
+        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="170"/>
         <source>Orchestral timpani</source>
         <translation>Orchestrální tympány</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="88"/>
+        <location filename="../ui/data_names.py" line="89"/>
         <source>Xylophone</source>
         <translation>Xylofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="89"/>
-        <location filename="../ui/data_names.py" line="172"/>
+        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="173"/>
         <source>Marimba</source>
         <translation>Marimba</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="90"/>
+        <location filename="../ui/data_names.py" line="91"/>
         <source>Vibraphone</source>
         <translation>Vibrafon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="91"/>
-        <location filename="../ui/data_names.py" line="171"/>
+        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="172"/>
         <source>Glockenspiel</source>
         <translation>Zvonkohra</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="92"/>
+        <location filename="../ui/data_names.py" line="93"/>
         <source>Soprano</source>
         <translation>Soprán</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="93"/>
+        <location filename="../ui/data_names.py" line="94"/>
         <source>Mezzo-soprano</source>
         <translation>Mezzosoprán</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="94"/>
+        <location filename="../ui/data_names.py" line="95"/>
         <source>Contralto</source>
         <translation>Alt</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="95"/>
+        <location filename="../ui/data_names.py" line="96"/>
         <source>Tenor</source>
         <translation>Tenor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="96"/>
+        <location filename="../ui/data_names.py" line="97"/>
         <source>Baritone</source>
         <translation>Baryton</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="97"/>
+        <location filename="../ui/data_names.py" line="98"/>
         <source>Bass voice</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="98"/>
+        <location filename="../ui/data_names.py" line="99"/>
         <source>Choir</source>
         <translation>Sbor</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="99"/>
-        <location filename="../ui/data_names.py" line="150"/>
+        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="151"/>
         <source>Flute</source>
         <translation>Příčná flétna</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="100"/>
+        <location filename="../ui/data_names.py" line="101"/>
         <source>Piccolo</source>
         <translation>Pikola</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="101"/>
+        <location filename="../ui/data_names.py" line="102"/>
         <source>Soprano recorder</source>
         <translation>Sopránová zobcová flétna</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="102"/>
+        <location filename="../ui/data_names.py" line="103"/>
         <source>Sopranino recorder</source>
         <translation>Zobcová flétna sopraninová</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="103"/>
+        <location filename="../ui/data_names.py" line="104"/>
         <source>Alto recorder</source>
         <translation>Zobcová flétna altová</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="104"/>
+        <location filename="../ui/data_names.py" line="105"/>
         <source>Tenor recorder</source>
         <translation>Zobcová flétna tenorová</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="105"/>
+        <location filename="../ui/data_names.py" line="106"/>
         <source>Alto flute</source>
         <translation>Altová flétna</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="106"/>
+        <location filename="../ui/data_names.py" line="107"/>
         <source>Bass flute</source>
         <translation>Basová flétna</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="107"/>
+        <location filename="../ui/data_names.py" line="108"/>
         <source>Quena</source>
         <translation>Quena</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="108"/>
+        <location filename="../ui/data_names.py" line="109"/>
         <source>Clarinet in B flat</source>
         <translation>Klarinet in B</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="109"/>
+        <location filename="../ui/data_names.py" line="110"/>
         <source>Clarinet in A</source>
         <translation>Klarinet v A</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="110"/>
+        <location filename="../ui/data_names.py" line="111"/>
         <source>Clarinet in E flat</source>
         <translation>Klarinet v Es</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="111"/>
+        <location filename="../ui/data_names.py" line="112"/>
         <source>Bass clarinet</source>
         <translation>Basklarinet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="112"/>
-        <location filename="../ui/data_names.py" line="152"/>
+        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="153"/>
         <source>Oboe</source>
         <translation>Hoboj</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="113"/>
+        <location filename="../ui/data_names.py" line="114"/>
         <source>English horn</source>
         <translation>Anglický roh</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="114"/>
-        <location filename="../ui/data_names.py" line="153"/>
+        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="154"/>
         <source>Bassoon</source>
         <translation>Fagot</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="115"/>
+        <location filename="../ui/data_names.py" line="116"/>
         <source>Contrabassoon</source>
         <translation>Kontrafagot</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="116"/>
+        <location filename="../ui/data_names.py" line="117"/>
         <source>Soprano saxophone</source>
         <translation>Sopránsaxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="117"/>
+        <location filename="../ui/data_names.py" line="118"/>
         <source>Alto saxophone</source>
         <translation>Altsaxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="118"/>
+        <location filename="../ui/data_names.py" line="119"/>
         <source>Tenor saxophone</source>
         <translation>Tenorsaxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="119"/>
+        <location filename="../ui/data_names.py" line="120"/>
         <source>Baritone saxophone</source>
         <translation>Barytonsaxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="124"/>
+        <location filename="../ui/data_names.py" line="125"/>
         <source>Strings</source>
         <translation>Smyčce</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="125"/>
+        <location filename="../ui/data_names.py" line="126"/>
         <source>Bowed strings</source>
         <translation>Smyčcové nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="130"/>
+        <location filename="../ui/data_names.py" line="131"/>
         <source>Guitars</source>
         <translation>Kytary</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="131"/>
+        <location filename="../ui/data_names.py" line="132"/>
         <source>Acoustic guitar</source>
         <translation>Akustická kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="132"/>
+        <location filename="../ui/data_names.py" line="133"/>
         <source>Electric guitar</source>
         <translation>Elektrická kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="133"/>
+        <location filename="../ui/data_names.py" line="134"/>
         <source>Dobro</source>
         <translation>Dobro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="135"/>
+        <location filename="../ui/data_names.py" line="136"/>
         <source>Banjo</source>
         <translation>Banjo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="137"/>
+        <location filename="../ui/data_names.py" line="138"/>
         <source>Sitar</source>
         <translation>Sitár</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="139"/>
+        <location filename="../ui/data_names.py" line="140"/>
         <source>Bass</source>
         <translation>Basa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="140"/>
+        <location filename="../ui/data_names.py" line="141"/>
         <source>Keyboards</source>
         <translation>Klávesy</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="142"/>
+        <location filename="../ui/data_names.py" line="143"/>
         <source>Digital piano</source>
         <translation>Digitální piano</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="146"/>
+        <location filename="../ui/data_names.py" line="147"/>
         <source>Accordion or bandoneon</source>
         <translation>Akordeon nebo bandoneon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="147"/>
+        <location filename="../ui/data_names.py" line="148"/>
         <source>Harmonica</source>
         <translation>Harmonika</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="148"/>
+        <location filename="../ui/data_names.py" line="149"/>
         <source>Winds</source>
         <translation>Dechové nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="149"/>
+        <location filename="../ui/data_names.py" line="150"/>
         <source>Woodwinds</source>
         <translation>Dřevěné dechové nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="151"/>
+        <location filename="../ui/data_names.py" line="152"/>
         <source>Clarinet</source>
         <translation>Klarinet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="154"/>
+        <location filename="../ui/data_names.py" line="155"/>
         <source>Saxophone</source>
         <translation>Saxofon</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="155"/>
+        <location filename="../ui/data_names.py" line="156"/>
         <source>Brass</source>
         <translation>Žesťové nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="156"/>
+        <location filename="../ui/data_names.py" line="157"/>
         <source>Trumpet</source>
         <translation>Trubka</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="157"/>
+        <location filename="../ui/data_names.py" line="158"/>
         <source>Trombone</source>
         <translation>Pozoun</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="158"/>
+        <location filename="../ui/data_names.py" line="159"/>
         <source>French horn</source>
         <translation>Lesní roh</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="160"/>
+        <location filename="../ui/data_names.py" line="161"/>
         <source>Drums</source>
         <translation>Bicí</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="161"/>
+        <location filename="../ui/data_names.py" line="162"/>
         <source>Kick</source>
         <translation>Basový buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="162"/>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="163"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Snare</source>
         <translation>Malý buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="163"/>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="164"/>
+        <location filename="../ui/data_names.py" line="229"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="164"/>
-        <location filename="../ui/data_names.py" line="249"/>
+        <location filename="../ui/data_names.py" line="165"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Toms</source>
         <translation>Tomy</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="222"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>Je stopa bicích bicí souprava, nebo perkuse (kongy, shakery, tympány, ruční bubny)? Bicí souprava se rozdělí na své části; perkuse zůstanou celé, každý zvuk ve vlastním řádku.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="226"/>
+        <location filename="../ui/data_names.py" line="227"/>
         <source>Crash cymbal</source>
         <translation>Činel crash</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="228"/>
         <source>Ride</source>
         <translation>Ride</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Shaker</source>
         <translation>Shaker</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Cabasa</source>
         <translation>Cabasa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Guiro</source>
         <translation>Güiro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Claves</source>
         <translation>Claves</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Wood block</source>
         <translation>Dřevěný blok</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Cowbell</source>
         <translation>Kravský zvonec</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Agogo</source>
         <translation>Agogo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Mallets</source>
         <translation>Paličkové nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Steelpan</source>
         <translation>Steelpan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Clap</source>
         <translation>Tlesknutí</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Rim</source>
         <translation>Obruč</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Hand drum</source>
         <translation>Ruční buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Cajon</source>
         <translation>Cajón</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="250"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Timpani</source>
         <translation>Tympány</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="251"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Gong</source>
         <translation>Gong</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="252"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Bass drum</source>
         <translation>Velký buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="254"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Claves or wood block</source>
         <translation>Claves nebo dřevěný blok</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="255"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Cowbell or agogo</source>
         <translation>Kravský zvonec nebo agogo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="256"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Hand drums</source>
         <translation>Ruční bubny</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="257"/>
+        <location filename="../ui/data_names.py" line="258"/>
         <source>Bass drum or low tom</source>
         <translation>Velký buben nebo hluboký tom</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="259"/>
+        <location filename="../ui/data_names.py" line="260"/>
         <source>Percussion {number}</source>
         <translation>Perkuse {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="80"/>
-        <location filename="../ui/data_names.py" line="165"/>
+        <location filename="../ui/data_names.py" line="81"/>
+        <location filename="../ui/data_names.py" line="166"/>
         <source>Percussion</source>
         <translation>Perkuse</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="167"/>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="168"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Tambourine</source>
         <translation>Tamburína</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="168"/>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="169"/>
+        <location filename="../ui/data_names.py" line="230"/>
         <source>Triangle</source>
         <translation>Triangl</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="170"/>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="171"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Bells</source>
         <translation>Zvonky</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="173"/>
+        <location filename="../ui/data_names.py" line="174"/>
         <source>Wind chimes</source>
         <translation>Větrné zvonkohry</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="174"/>
+        <location filename="../ui/data_names.py" line="175"/>
         <source>Vocals</source>
         <translation>Zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="175"/>
+        <location filename="../ui/data_names.py" line="176"/>
         <source>Lead vocal</source>
         <translation>Hlavní zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="176"/>
+        <location filename="../ui/data_names.py" line="177"/>
         <source>Backing vocals</source>
         <translation>Doprovodný zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="181"/>
+        <location filename="../ui/data_names.py" line="182"/>
         <source>Standard</source>
         <translation>Standardní</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="182"/>
+        <location filename="../ui/data_names.py" line="183"/>
         <source>Drop D</source>
         <translation>Drop D</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="183"/>
+        <location filename="../ui/data_names.py" line="184"/>
         <source>Linear</source>
         <translation>Lineární</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="184"/>
+        <location filename="../ui/data_names.py" line="185"/>
         <source>Fifths</source>
         <translation>Kvinty</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="185"/>
+        <location filename="../ui/data_names.py" line="186"/>
         <source>Re-entrant</source>
         <translation>Re-entrant</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="190"/>
+        <location filename="../ui/data_names.py" line="191"/>
         <source>Accordion or bandoneon (doubtful)</source>
         <translation>Akordeon nebo bandoneon (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="191"/>
+        <location filename="../ui/data_names.py" line="192"/>
         <source>Bass or double bass (doubtful)</source>
         <translation>Basa nebo kontrabas (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="192"/>
+        <location filename="../ui/data_names.py" line="193"/>
         <source>Harpsichord (doubtful)</source>
         <translation>Cembalo (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="193"/>
+        <location filename="../ui/data_names.py" line="194"/>
         <source>Viola or violin (doubtful)</source>
         <translation>Viola nebo housle (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="194"/>
+        <location filename="../ui/data_names.py" line="195"/>
         <source>Oboe or English horn (doubtful)</source>
         <translation>Hoboj nebo anglický roh (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="195"/>
+        <location filename="../ui/data_names.py" line="196"/>
         <source>Harmonica or melodica (doubtful)</source>
         <translation>Harmonika nebo melodika (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="198"/>
+        <location filename="../ui/data_names.py" line="199"/>
         <source>Is it a bandoneon, an accordion or a concertina? They sound alike with bandoneon voices.</source>
         <translation>Je to bandoneon, akordeon, nebo koncertina? S hlasy bandoneonu znějí podobně.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="200"/>
+        <location filename="../ui/data_names.py" line="201"/>
         <source>Is it an electric bass or a double bass?</source>
         <translation>Je to elektrická baskytara, nebo kontrabas?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="201"/>
+        <location filename="../ui/data_names.py" line="202"/>
         <source>Is it a harpsichord or a plucked-sounding keyboard (piano, guitar or harp)?</source>
         <translation>Je to cembalo, nebo klávesy s drnkavým zvukem (klavír, kytara nebo harfa)?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="203"/>
+        <location filename="../ui/data_names.py" line="204"/>
         <source>Is it a viola or a violin playing low?</source>
         <translation>Je to viola, nebo housle hrající nízko?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="204"/>
+        <location filename="../ui/data_names.py" line="205"/>
         <source>Is it an oboe or an English horn?</source>
         <translation>Je to hoboj, nebo anglický roh?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="205"/>
+        <location filename="../ui/data_names.py" line="206"/>
         <source>Is it a harmonica or a melodica?</source>
         <translation>Je to harmonika, nebo melodika?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="208"/>
+        <location filename="../ui/data_names.py" line="209"/>
         <source>{name} (doubtful)</source>
         <translation>{name} (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="211"/>
+        <location filename="../ui/data_names.py" line="212"/>
         <source>The model cannot tell {name} from other instruments. Which one is it?</source>
         <translation>Model nedokáže rozlišit {name} od jiných nástrojů. Který to je?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="213"/>
+        <location filename="../ui/data_names.py" line="214"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>Stejný zvuk zachytily hlavy jiných rodin: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="217"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>Concertina</source>
         <translation>Koncertina</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="220"/>
+        <location filename="../ui/data_names.py" line="221"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>Bicí souprava nebo perkuse (nejisté)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="253"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Shakers or tambourine</source>
         <translation>Shakery nebo tamburína</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="264"/>
+        <location filename="../ui/data_names.py" line="265"/>
         <source>bell</source>
         <translation>kopule</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="265"/>
+        <location filename="../ui/data_names.py" line="266"/>
         <source>closed</source>
         <translation>zavřený</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="266"/>
+        <location filename="../ui/data_names.py" line="267"/>
         <source>long</source>
         <translation>dlouhý</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="267"/>
+        <location filename="../ui/data_names.py" line="268"/>
         <source>muted</source>
         <translation>tlumený</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>open</source>
         <translation>otevřený</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>pedal</source>
         <translation>pedál</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>short</source>
         <translation>krátký</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="272"/>
+        <location filename="../ui/data_names.py" line="273"/>
         <source>{name} {number}</source>
         <translation>{name} {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="273"/>
+        <location filename="../ui/data_names.py" line="274"/>
         <source>{name}, {articulation}</source>
         <translation>{name}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="274"/>
+        <location filename="../ui/data_names.py" line="275"/>
         <source>{name} {number}, {articulation}</source>
         <translation>{name} {number}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="348"/>
+        <location filename="../ui/data_names.py" line="349"/>
         <source>the background mix</source>
         <translation>pozadí mixu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="350"/>
         <source>Unidentified instruments</source>
         <translation>Neurčené nástroje</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="351"/>
+        <location filename="../ui/data_names.py" line="352"/>
         <source>Unidentified percussion</source>
         <translation>Neurčená perkuse</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>Unidentified percussion {number}</source>
         <translation>Neurčená perkuse {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="354"/>
+        <location filename="../ui/data_names.py" line="355"/>
         <source>{first} and {second}</source>
         <translation>{first} a {second}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="376"/>
+        <location filename="../ui/data_names.py" line="380"/>
         <source>Separated piano</source>
         <translation>Oddělený klavír</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="377"/>
+        <location filename="../ui/data_names.py" line="381"/>
         <source>Score (notation)</source>
         <translation>Partitura (notový zápis)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="378"/>
+        <location filename="../ui/data_names.py" line="382"/>
         <source>Score (OMR)</source>
         <translation>Partitura (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="379"/>
+        <location filename="../ui/data_names.py" line="383"/>
         <source>MIDI file</source>
         <translation>Soubor MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="496"/>
+        <location filename="../ui/data_names.py" line="511"/>
         <source>E with the right little finger</source>
         <translation>E pravým malíčkem</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="497"/>
+        <location filename="../ui/data_names.py" line="512"/>
         <source>F with the left little finger</source>
         <translation>F levým malíčkem</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="498"/>
+        <location filename="../ui/data_names.py" line="513"/>
         <source>Forked Eb</source>
         <translation>Vidličkové Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="499"/>
+        <location filename="../ui/data_names.py" line="514"/>
         <source>Throat Bb with side keys</source>
         <translation>Hrdelní Bb s postranními klapkami</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="500"/>
+        <location filename="../ui/data_names.py" line="515"/>
         <source>Bb one and one</source>
         <translation>Bb jedna a jedna</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="501"/>
+        <location filename="../ui/data_names.py" line="516"/>
         <source>Lever Bb</source>
         <translation>Pákové Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="502"/>
+        <location filename="../ui/data_names.py" line="517"/>
         <source>Left Eb</source>
         <translation>Levé Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="503"/>
+        <location filename="../ui/data_names.py" line="518"/>
         <source>Forked F</source>
         <translation>Vidličkové F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="504"/>
+        <location filename="../ui/data_names.py" line="519"/>
         <source>Left F</source>
         <translation>Levé F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="505"/>
+        <location filename="../ui/data_names.py" line="520"/>
         <source>Side Bb</source>
         <translation>Postranní Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="506"/>
+        <location filename="../ui/data_names.py" line="521"/>
         <source>Side C</source>
         <translation>Postranní C</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="507"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>Klapka hlubokého Eb se hraje pravým palcem nebo malíčkem, podle modelu.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="509"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>Které hluboké klapky levého palce se drží spolu, záleží na fagotu.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="510"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>Kterým prstem se hraje klapka C#, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="511"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Kterým prstem se hraje klapka Eb, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="512"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>Klapku a prsty je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>Levá ruka otevřená a pravá zakrytá, je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>Klapka vysokého A se mačká při nasazení; je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>Zda se při nasazení přidává klapka, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>Klapku při nasazení je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Still to be confirmed.</source>
         <translation>Je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>Ne každý Boehmův klarinet má klapku F/C pro levý malíček.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="534"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>Vidličkový hmat s pravým prostředníkem; některé tabulky uvádějí postranní klapku.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>Klapka C#/G# je podle modelu na jiném místě.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>Které postranní klapky se přidávají, záleží na škole.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>Některé tabulky uvádějí jinou kombinaci levé ruky.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>Malíček jde na hluboké C nebo na C#, podle flétny.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>Hmat na samém vrcholu rozsahu, je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="525"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>Vidličkové F: s rezonanční klapkou F není pravé Eb potřeba.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>Levé F: které prsty pravé ruky se pokládají, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>Zda se hraje pravým prsteníčkem, nebo pravým prostředníkem, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>Některé hoboje mají vlastní klapku Bb; obvyklý hmat je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="545"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>Které prsty levé ruky se pokládají, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>Je třeba potvrdit; několik hobojů přidává rezonanční klapky.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 pikoly: bez C nožky zůstává malíček na Eb; vysoké hmaty se mezi modely liší.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>Hraje se také vidličkově (levý palec, prostředník a prsteníček).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="550"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>Mnoho hráčů na quenu používá hmat G4 a fouká silněji.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>Vysoký rejstřík (čtvrtá harmonická G4), je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>Vysoký rejstřík (čtvrtá harmonická G#4), je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>Vysoký rejstřík (čtvrtá harmonická A4), je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="554"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>Některé tabulky přidávají pravý ukazovák a prostředník kvůli ladění.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>Zda se přidává pravý malíček, je ještě třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>Vysoký vidličkový hmat, je třeba potvrdit.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>Některé modely chtějí navíc postranní E; mnoho sopránů nemá klapku vysokého F#.</translation>
     </message>
@@ -3593,217 +3593,217 @@
         <translation>Přehrávací proxy se nepodařilo vytvořit: používá se původní video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Drawing the video frames failed</source>
         <translation>Vykreslení snímků videa selhalo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <source>Could not save the video in {path}</source>
         <translation>Video nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Vyberte mix nebo alespoň jednu stopu k exportu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>This work has no track {track}</source>
         <translation>Toto dílo nemá stopu {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>The audio format {format} is not supported</source>
         <translation>Formát zvuku {format} není podporován</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>Could not save the audio in {path}</source>
         <translation>Zvuk nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>Could not read the instruments found in the background mix: showing the separated tracks only</source>
         <translation>Nástroje nalezené v pozadí mixu nelze přečíst: zobrazují se jen oddělené stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="203"/>
+        <location filename="../tasks/error_messages.py" line="206"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Tempo musí být mezi {minimum} a {maximum} údery za minutu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="205"/>
+        <location filename="../tasks/error_messages.py" line="208"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>Partitura zatím nemá soubor MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>Could not read the score {name}</source>
         <translation>Partituru {name} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="207"/>
+        <location filename="../tasks/error_messages.py" line="210"/>
         <source>The score {name} has no piano notes</source>
         <translation>Partitura {name} neobsahuje klavírní noty</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Formát partitury {suffix} není podporován</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Import partitury selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>Could not draw the score {name}</source>
         <translation>Partituru {name} nelze vykreslit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Náhled partitury {name} nelze vytvořit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Dlaždici obrázku {tile} nelze zakódovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Toto dílo nemá zvuk pro stopu {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Soubor rukou {path} má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>Could not read the hands file {path}</source>
         <translation>Soubor rukou {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>První doby v {path} nejsou seznam</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="219"/>
+        <location filename="../tasks/error_messages.py" line="222"/>
         <source>The tempo map times do not increase</source>
         <translation>Časy mapy tempa nerostou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Příliš málo prvních dob pro vytvoření mapy tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>The beats file is missing</source>
         <translation>Soubor dob chybí</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>There are too few beats to build the grid</source>
         <translation>Příliš málo dob pro vytvoření mřížky</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>The downbeats are missing</source>
         <translation>První doby chybí</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Nejsou noty pro změření tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>Could not read the beats file {path}</source>
         <translation>Soubor dob {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Toto dílo nemá zvuk, ve kterém by se dala najít doba: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Ve zvuku tohoto díla nebyla nalezena žádná doba</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>Could not read the notes {path}</source>
         <translation>Noty {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>No notes file was found in {directory}</source>
         <translation>V {directory} nebyl nalezen soubor not</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>The notes of {source} are empty</source>
         <translation>Noty z {source} jsou prázdné</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Noty leží mimo rozsah mapy tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore není nainstalován ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} se nainstaluje až po přijetí podmínek jeho hlasu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Syntetický hlas (OpenUtau s CHiAKi) není nainstalován</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Před zpěvem nejdřív přepište text</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Před zpěvem textu přepište noty hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Žádná slabika textu nepadne na notu hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="249"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Syntetický hlas tímto jazykem nezpívá ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Syntetický hlas nedokázal přečíst text v tomto jazyce ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Syntetický hlas nedokázal zazpívat text ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The file {path} is not valid</source>
         <translation>Soubor {path} není platný</translation>
     </message>
@@ -3888,382 +3888,382 @@
         <translation>Na tomto počítači nefunguje žádný videokodér {format}, ani na grafické kartě, ani softwarově</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>Část tohoto díla vytvořila starší verze aplikace: zpracujte dílo znovu, aby se aktualizovalo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>Spektrogram pro {tracks} se nepodařilo vypočítat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore nedokončil práci do {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris není nainstalován ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} nelze nainstalovat na {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Stažený program nelze rozbalit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="252"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Seznam AI enginů {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>AI engine ({tool}) nelze nainstalovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI engine byl nainstalován, ale na tomto počítači nefunguje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>V {path} není dost místa na disku pro AI engine: potřeba {needed_mb} MB, volných {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Soubor zobrazení má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="260"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Soubor zobrazení má neplatnou hodnotu v {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The view file is not valid</source>
         <translation>Soubor zobrazení není platný</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>Could not read {path}</source>
         <translation>{path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not save {path}</source>
         <translation>{path} nelze uložit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Soubor značek má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not read the markers in {path}</source>
         <translation>Značky v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not save the markers in {path}</source>
         <translation>Značky nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Synchronizaci partitury v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Synchronizaci partitury nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Soubor poznámek má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Poznámky v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Poznámky nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Dílo zatím nemá noty k exportu: nejdřív přepište nějaký part</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not read the notes in {path}</source>
         <translation>Noty v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The work has no score to export yet</source>
         <translation>Dílo zatím nemá partituru k exportu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>The score has no PDF yet</source>
         <translation>Partitura zatím nemá PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Partitura nemá hlas pro stopu {track}: může být ztlumená nebo bez not</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Hlasy partitury v {path} se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>Could not write the file {path}</source>
         <translation>Soubor {path} nelze zapsat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} není platný balíček Zapada</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Balíček má nepodporovanou verzi ({version}): aktualizujte Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Balíček obsahuje nebezpečnou položku ({entry}) a nebyl otevřen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>Could not create the work in {path}</source>
         <translation>Dílo nelze vytvořit v {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>V {path} není dost místa na disku pro import balíčku: potřeba {needed_mb} MB, volno {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Balíček má příliš mnoho souborů ({count}) a nebyl otevřen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Could not read the work file {path}</source>
         <translation>Soubor díla {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Mapu tempa {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun nedokázal zapsat soubor MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Not run: a step it needs failed</source>
         <translation>Nespuštěno: selhal krok, který potřebuje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Could not start {script}</source>
         <translation>{script} nelze spustit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Audio input is not available on this computer</source>
         <translation>Zvukový vstup není na tomto počítači k dispozici</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Could not open the microphone</source>
         <translation>Mikrofon nelze otevřít</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofon nezachytil kalibrační kliknutí: zvyšte hlasitost nebo ho přibližte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Příliš málo pravidelných klepnutí: klepejte s každým kliknutím a zkuste to znovu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Klepnutí přišla před kliknutím nebo příliš dlouho po něm: klepejte přesně s kliknutím</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>Could not back up the previous results</source>
         <translation>Předchozí výsledky nelze zálohovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>The work has no audio to transcribe</source>
         <translation>Dílo nemá zvuk k přepisu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Nejdřív oddělte nástroje: každý se přepisuje ze své vlastní stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Dílo nemá oddělenou stopu „{track}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Stopa „{track}“ je tichá: není co přepisovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>„{track}“ je linka své sekce: přepíše se při přepisu sekce</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Nástroj „{instrument}“ neexistuje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="317"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Nástroj „{instrument}“ nelze přepsat ze stopy „{track}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bicí souprava zatím není rozdělena na části: nejdřív oddělte zpěv a bicí</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Přepis not selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="322"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Model přepisu not {path} je poškozen nebo není ten očekávaný</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Seznam přepsaných hlasů se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Uložené přepisy hlasu se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Engine {engine} nedokáže přepsat {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>The step ended with an unexpected error</source>
         <translation>Krok skončil neočekávanou chybou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="330"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Informace o videu nelze přečíst (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="331"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Náhled nelze získat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Hledání na YouTube selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Soubor nelze zkontrolovat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Video pro úpravy nelze vytvořit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Zvuk nelze extrahovat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video a zvuk nelze spojit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Video nelze znovu zabalit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Stažení videa selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Stažení zvuku selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="343"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The audio has decoding errors</source>
         <translation>Zvuk má chyby dekódování</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="344"/>
+        <location filename="../tasks/error_messages.py" line="347"/>
         <source>The video has decoding errors</source>
         <translation>Video má chyby dekódování</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="350"/>
         <source>The step failed</source>
         <translation>Krok selhal</translation>
     </message>
@@ -5268,47 +5268,47 @@
 <context>
     <name>Harmony</name>
     <message>
-        <location filename="../work/work_harmony.py" line="255"/>
+        <location filename="../work/work_harmony.py" line="260"/>
         <source>Harmony</source>
         <translation>Harmonie</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="257"/>
+        <location filename="../work/work_harmony.py" line="262"/>
         <source>Read the chords from the audio</source>
         <translation>Přečíst akordy ze zvuku</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="258"/>
+        <location filename="../work/work_harmony.py" line="263"/>
         <source>Find the song sections</source>
         <translation>Najít části písně</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="263"/>
+        <location filename="../work/work_harmony.py" line="268"/>
         <source>Chords from the audio</source>
         <translation>Akordy ze zvuku</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="264"/>
+        <location filename="../work/work_harmony.py" line="269"/>
         <source>Chords from the notes</source>
         <translation>Akordy z not</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="266"/>
+        <location filename="../work/work_harmony.py" line="271"/>
         <source>Show chords as degrees</source>
         <translation>Zobrazit akordy jako stupně</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="268"/>
+        <location filename="../work/work_harmony.py" line="273"/>
         <source>Show chords as names</source>
         <translation>Zobrazit akordy jako názvy</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="270"/>
+        <location filename="../work/work_harmony.py" line="275"/>
         <source>Show the chord sheet</source>
         <translation>Zobrazit zpěvník akordů</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="271"/>
+        <location filename="../work/work_harmony.py" line="276"/>
         <source>Simplify the chords</source>
         <translation>Zjednodušit akordy</translation>
     </message>
@@ -5427,57 +5427,62 @@
     <name>Jobs</name>
     <message>
         <location filename="../tasks/job_widgets.py" line="68"/>
-        <location filename="../tasks/job_widgets.py" line="105"/>
+        <location filename="../tasks/job_widgets.py" line="110"/>
         <source>Already done</source>
         <translation>Již hotovo</translation>
     </message>
     <message>
         <location filename="../tasks/job_widgets.py" line="70"/>
-        <location filename="../tasks/job_widgets.py" line="107"/>
+        <location filename="../tasks/job_widgets.py" line="112"/>
         <source>Not run</source>
         <translation>Nespuštěno</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="254"/>
+        <location filename="../tasks/job_widgets.py" line="76"/>
+        <source>Done earlier</source>
+        <translation>Hotovo dříve</translation>
+    </message>
+    <message>
+        <location filename="../tasks/job_widgets.py" line="261"/>
         <source>Waiting to start</source>
         <translation>Čeká na spuštění</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="255"/>
+        <location filename="../tasks/job_widgets.py" line="262"/>
         <source>Waiting for the step plan...</source>
         <translation>Čeká se na plán kroků...</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="273"/>
-        <location filename="../tasks/job_widgets.py" line="321"/>
-        <location filename="../tasks/job_widgets.py" line="330"/>
+        <location filename="../tasks/job_widgets.py" line="280"/>
+        <location filename="../tasks/job_widgets.py" line="328"/>
+        <location filename="../tasks/job_widgets.py" line="337"/>
         <source>Download log</source>
         <translation>Stáhnout protokol</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="331"/>
+        <location filename="../tasks/job_widgets.py" line="338"/>
         <source>Could not save the log:
 {error}</source>
         <translation>Protokol nelze uložit:
 {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="337"/>
+        <location filename="../tasks/job_widgets.py" line="344"/>
         <source>Hide log</source>
         <translation>Skrýt protokol</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="337"/>
+        <location filename="../tasks/job_widgets.py" line="344"/>
         <source>Show log</source>
         <translation>Zobrazit protokol</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="341"/>
+        <location filename="../tasks/job_widgets.py" line="348"/>
         <source>The program has not written anything yet</source>
         <translation>Program zatím nic nezapsal</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="695"/>
+        <location filename="../tasks/jobs.py" line="702"/>
         <source>Transcribe the part: {part}</source>
         <translation>Přepsat part: {part}</translation>
     </message>
@@ -13558,77 +13563,89 @@ Podrobnosti: {error}</translation>
         <translation>Běží: {step}</translation>
     </message>
     <message>
+        <location filename="../tasks/error_messages.py" line="193"/>
+        <source>Skipped: the vocals track is in Discarded</source>
+        <translation>Přeskočeno: stopa zpěvu je v Vyřazených</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="195"/>
         <location filename="../tasks/step_labels.py" line="569"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Čekám na vaši odpověď: bicí souprava, nebo perkuse?</translation>
     </message>
     <message>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <location filename="../tasks/step_labels.py" line="571"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Přeskočeno: stopa bicích je ve Vyřazených</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="145"/>
+        <location filename="../tasks/task_progress.py" line="148"/>
         <source>Pending</source>
         <translation>Čeká</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="143"/>
+        <location filename="../tasks/task_progress.py" line="146"/>
         <source>Done</source>
         <translation>Hotovo</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="146"/>
+        <location filename="../tasks/task_progress.py" line="149"/>
         <source>Skipped</source>
         <translation>Přeskočeno</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="147"/>
+        <location filename="../tasks/task_progress.py" line="150"/>
         <source>Failed</source>
         <translation>Selhalo</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="148"/>
+        <location filename="../tasks/task_progress.py" line="151"/>
         <source>Not run</source>
         <translation>Nespuštěno</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="149"/>
+        <location filename="../tasks/task_progress.py" line="152"/>
         <source>Waiting for you</source>
         <translation>Čeká na vás</translation>
+    </message>
+    <message>
+        <location filename="../tasks/task_session.py" line="434"/>
+        <source>Waiting for {separation}</source>
+        <translation>Čeká na {separation}</translation>
     </message>
 </context>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="471"/>
+        <location filename="../tasks/task_progress.py" line="490"/>
         <source>Run in background</source>
         <translation>Spustit na pozadí</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="473"/>
+        <location filename="../tasks/task_progress.py" line="492"/>
         <source>Close</source>
         <translation>Zavřít</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="475"/>
+        <location filename="../tasks/task_progress.py" line="494"/>
         <source>Retry</source>
         <translation>Opakovat</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="690"/>
-        <location filename="../tasks/task_progress.py" line="700"/>
+        <location filename="../tasks/task_progress.py" line="709"/>
+        <location filename="../tasks/task_progress.py" line="719"/>
         <source>Expand {name}</source>
         <translation>Rozbalit {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="691"/>
-        <location filename="../tasks/task_progress.py" line="701"/>
+        <location filename="../tasks/task_progress.py" line="710"/>
+        <location filename="../tasks/task_progress.py" line="720"/>
         <source>Collapse {name}</source>
         <translation>Sbalit {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="712"/>
+        <location filename="../tasks/task_progress.py" line="731"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n krok hotový</numerusform>
@@ -13637,8 +13654,8 @@ Podrobnosti: {error}</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="724"/>
-        <location filename="../tasks/task_progress.py" line="801"/>
+        <location filename="../tasks/task_progress.py" line="743"/>
+        <location filename="../tasks/task_progress.py" line="820"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} z %n kroku</numerusform>
@@ -13647,22 +13664,22 @@ Podrobnosti: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="822"/>
+        <location filename="../tasks/task_progress.py" line="841"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Něco selhalo. Zopakujte krok nebo toto okno zavřete.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="824"/>
+        <location filename="../tasks/task_progress.py" line="843"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Něco selhalo. Zopakujte krok nebo otevřete dílo tak, jak je.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="826"/>
+        <location filename="../tasks/task_progress.py" line="845"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Vše ostatní je hotové. Odpovězte na otázku a bicí se rozdělí.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="828"/>
+        <location filename="../tasks/task_progress.py" line="847"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Ještě není hotovo: zbývá %n krok. Aplikaci můžete dál používat, zatímco běží na pozadí.</numerusform>
@@ -13671,17 +13688,17 @@ Podrobnosti: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="831"/>
+        <location filename="../tasks/task_progress.py" line="850"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Pracuje se. Můžete aplikaci dál používat: úlohy běží na pozadí.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="833"/>
+        <location filename="../tasks/task_progress.py" line="852"/>
         <source>The task was cancelled.</source>
         <translation>Úloha byla zrušena.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="835"/>
+        <location filename="../tasks/task_progress.py" line="854"/>
         <source>Finished: every step is done.</source>
         <translation>Hotovo: všechny kroky jsou provedeny.</translation>
     </message>
@@ -13689,12 +13706,12 @@ Podrobnosti: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="285"/>
+        <location filename="../tasks/task_progress.py" line="304"/>
         <source>Retry</source>
         <translation>Opakovat</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="399"/>
+        <location filename="../tasks/task_progress.py" line="418"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>Hotové stopy: {done} z %n</numerusform>
@@ -13818,72 +13835,72 @@ Kliknutím to zkusíte znovu.</translation>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="330"/>
+        <location filename="../ui/data_names.py" line="331"/>
         <source>Vocals</source>
         <translation>Zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="332"/>
         <source>Lead vocals</source>
         <translation>Hlavní zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="333"/>
         <source>Backing vocals</source>
         <translation>Doprovodný zpěv</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="334"/>
         <source>Drums</source>
         <translation>Bicí</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Kick</source>
         <translation>Basový buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Snare</source>
         <translation>Malý buben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Toms</source>
         <translation>Tomy</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Ride cymbal</source>
         <translation>Činel ride</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Crash cymbal</source>
         <translation>Činel crash</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Bass</source>
         <translation>Basa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Guitar</source>
         <translation>Kytara</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>Piano</source>
         <translation>Klavír</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>Perkuse</translation>
@@ -15505,17 +15522,17 @@ Podrobnosti: {detail}</translation>
         <translation>Export do {path}: sledujte ho v panelu Úlohy</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="230"/>
+        <location filename="../work/work_harmony.py" line="235"/>
         <source>Rename section</source>
         <translation>Přejmenovat část</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="231"/>
+        <location filename="../work/work_harmony.py" line="236"/>
         <source>Name of the section:</source>
         <translation>Název části:</translation>
     </message>
     <message>
-        <location filename="../work/work_harmony.py" line="247"/>
+        <location filename="../work/work_harmony.py" line="252"/>
         <source>Could not save the sections: {error}</source>
         <translation>Části nelze uložit: {error}</translation>
     </message>
@@ -15525,53 +15542,53 @@ Podrobnosti: {detail}</translation>
         <translation>Klávesnice na celé obrazovce: {placement}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="85"/>
-        <location filename="../work/work_listening.py" line="115"/>
+        <location filename="../work/work_listening.py" line="86"/>
+        <location filename="../work/work_listening.py" line="116"/>
         <source>Playing the original audio.</source>
         <translation>Přehrává se původní zvuk.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="133"/>
+        <location filename="../work/work_listening.py" line="134"/>
         <source>Listening: {mode}</source>
         <translation>Poslech: {mode}</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="168"/>
+        <location filename="../work/work_listening.py" line="169"/>
         <source>Playing the notes of &quot;{source}&quot; with the live piano.</source>
         <translation>Přehrávají se noty „{source}“ živým klavírem.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="178"/>
+        <location filename="../work/work_listening.py" line="179"/>
         <source>Rendering the MIDI of &quot;{source}&quot; with FluidSynth...</source>
         <translation>Vykresluje se MIDI „{source}“ pomocí FluidSynth...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="186"/>
+        <location filename="../work/work_listening.py" line="187"/>
         <source>MIDI of &quot;{source}&quot; ready ({file}, in the work cache).</source>
         <translation>MIDI „{source}“ je připraveno ({file}, v mezipaměti díla).</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="205"/>
+        <location filename="../work/work_listening.py" line="206"/>
         <source>Rendering the MIDI of each part with the sound of its instrument...</source>
         <translation>Vykresluje se MIDI každého partu zvukem jeho nástroje...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="276"/>
+        <location filename="../work/work_listening.py" line="277"/>
         <source>Rendering the MIDI of each part: {done} of {total}...</source>
         <translation>Vykresluje se MIDI každého partu: {done} z {total}...</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="287"/>
+        <location filename="../work/work_listening.py" line="288"/>
         <source>Parts in MIDI: {count}. Each one plays in its mixer lane.</source>
         <translation>Party v MIDI: {count}. Každý hraje na své dráze mixpultu.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="300"/>
+        <location filename="../work/work_listening.py" line="309"/>
         <source>There is no note source to listen to: run a transcription first.</source>
         <translation>Není zdroj not k poslechu: nejdřív spusťte přepis.</translation>
     </message>
     <message>
-        <location filename="../work/work_listening.py" line="335"/>
+        <location filename="../work/work_listening.py" line="345"/>
         <source>The MIDI of these tracks could not be rendered and they play their recording for now: {names}.</source>
         <translation>MIDI těchto stop se nepodařilo vytvořit a zatím hrají svou nahrávku: {names}.</translation>
     </message>

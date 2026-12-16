@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
 
 from zapada.app.tasks import step_labels
 from zapada.app.tasks.error_messages import error_message
-from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reason, make_label
+from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reason, make_label, up_to_date_note
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
@@ -128,6 +128,9 @@ def is_source_title(title: str) -> bool:
 
 
 def row_duration(row: TaskRow, now: float) -> float | None:
+    if row.tracks:
+        spans = [duration for track in row.tracks if (duration := row_duration(track, now)) is not None]
+        return sum(spans) if spans else None
     if row.group is not None:
         return row.group.duration(now)
     return row.job.elapsed(now) if row.job is not None else None
@@ -186,13 +189,15 @@ def running_detail(row: TaskRow, now: float) -> str:
 
 
 def finished_detail(row: TaskRow) -> str:
-    """Under a step that is not running: why an optional step was skipped, what the Mega kept once it is done, or the
-    row's note."""
+    """Under a step that is not running: why an optional step was skipped, that a step was already up to date, what the
+    Mega kept once it is done, or the row's note."""
     if row.group is None:
         return row.note
     skipped_because = group_skip_reason(row.group)
     if skipped_because:
         return skipped_because
+    if row.group.is_up_to_date:
+        return up_to_date_note()
     return found_text(row.group) if row.status == StepStatus.DONE else ""
 
 
@@ -225,32 +230,46 @@ def phased_rows(rows: list[TaskRow]) -> list[tuple[str, TaskRow]]:
 
 def is_track_row(row: TaskRow) -> bool:
     """A row of one track inside a step that works track by track (the transcription of each part)."""
-    return row.group is not None and row.group.id.startswith(GROUP_PREFIX)
+    return row.group_id.startswith(GROUP_PREFIX)
 
 
 def step_parent_row(row: TaskRow) -> TaskRow:
     """The row of the whole step a track row belongs to: its stage name and description, the state of its job."""
     job = row.job
     status = JOB_STATUS_TO_STEP[job.status]
-    return TaskRow(row.key.removesuffix(f":{row.group.id}"), step_labels.stage_label(job.stage, row.drums_kind),
+    return TaskRow(row.key.removesuffix(f":{row.group_id}"), step_labels.stage_label(job.stage, row.drums_kind),
                    status, job=job, drums_kind=row.drums_kind)
 
 
 def nested_rows(phased: list[tuple[str, TaskRow]]) -> list[tuple[str, TaskRow, str]]:
     """The rows with their phase and their level (STEP_LEVEL, TRACKS_LEVEL or TRACK_LEVEL): the tracks of a step go
     indented under one row named after the step, so a step reads the same before and after it plans its tracks."""
-    nested, parent_key = [], ""
+    nested, parent_key, parent, tracks = [], "", None, []
     for phase, row in phased:
         if is_track_row(row):
-            parent = step_parent_row(row)
-            if parent.key != parent_key:
-                nested.append((phase, parent, TRACKS_LEVEL))
+            if step_parent_row(row).key != parent_key:
+                parent = step_parent_row(row)
+                tracks = []
                 parent_key = parent.key
+                nested.append((phase, parent, TRACKS_LEVEL))
+            tracks.append(row)
+            parent.tracks = tuple(tracks)
             nested.append((phase, row, TRACK_LEVEL))
         else:
             nested.append((phase, row, STEP_LEVEL))
             parent_key = ""
+    for _phase, row, level in nested:
+        if level == TRACKS_LEVEL:
+            row.status = tracks_status(row)
     return nested
+
+
+def tracks_status(parent: TaskRow) -> StepStatus:
+    """The state of a step that works track by track in several waves (the notes of the parts come as their separations
+    end): it runs while any of its tracks waits or is transcribing, however its last run ended."""
+    if parent.status == StepStatus.DONE and any(track.status == StepStatus.PENDING for track in parent.tracks):
+        return StepStatus.RUNNING
+    return parent.status
 
 
 class TaskStepRow(ToggleFrame):

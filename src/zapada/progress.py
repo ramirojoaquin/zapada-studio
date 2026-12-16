@@ -227,6 +227,16 @@ class ProgressReporter:
             event["error"] = reason.to_payload()
         self._write(event)
 
+    def up_to_date(self, step: str, seconds: float | None = None) -> None:
+        """The step has nothing to redo because what it makes is already current (a `skip` event marked `up_to_date`):
+        the interface shows it as done, with the `seconds` the earlier run took if they are known. A step that does not
+        apply is a plain `skip`, with its reason if it is optional work."""
+        self._forget(step)
+        event = {"event": "skip", "step": step, "up_to_date": True}
+        if seconds is not None:
+            event["seconds"] = round(seconds, 1)
+        self._write(event)
+
     def fail(self, step: str, error: ErrorInfo | str) -> None:
         """`error` is the structured payload (code, parameters, detail); a loose text travels as the detail."""
         info = ErrorInfo(detail=error) if isinstance(error, str) else error
