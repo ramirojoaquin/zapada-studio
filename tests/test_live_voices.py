@@ -2,6 +2,7 @@
 voices with their pan, and the host that loads them one by one."""
 from __future__ import annotations
 
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -217,7 +218,9 @@ class QuietOutput:
 
 
 def wait_for_reply(host: VoicesHost) -> tuple:
-    deadline = time.monotonic() + 5
+    """The next reply of the host, as soon as it comes; the deadline only stops a test that would hang, and is wide so
+    that a loaded machine never reaches it."""
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         reply = host.report(0.0)
         if reply is not None:
@@ -289,27 +292,46 @@ def test_a_voice_removed_while_it_loads_is_closed_and_never_reported():
 
 
 def test_the_host_loads_a_few_voices_at_once_and_the_wanted_ones_first():
+    """Each load waits until the test lets it end, so which voice a loader takes next is decided by the host alone,
+    never by how the threads happen to run."""
+    loads = threading.Condition()
     started: list[str] = []
-    release: list[bool] = []
+    released: set[str] = set()
 
     def load(voice_spec: VoiceSpec, _scratch: Path) -> StubSynth:
-        started.append(voice_spec.sound.sound.sampled)
-        while not release:
-            time.sleep(0.01)
+        name = voice_spec.sound.sound.sampled
+        with loads:
+            started.append(name)
+            loads.notify_all()
+            loads.wait_for(lambda: name in released)
         return StubSynth()
+
+    def wait_started(count: int) -> list[str]:
+        with loads:
+            assert loads.wait_for(lambda: len(started) >= count, timeout=60)
+            return list(started)
+
+    def release(*names: str) -> None:
+        with loads:
+            released.update(names)
+            loads.notify_all()
 
     host = VoicesHost(load, QuietOutput)
     for track in ("a", "b", "c", "d"):
         host.handle(("voice", track, VoiceSpec(ResolvedSound(InstrumentSound(0, sampled=track), Path(track))), None))
+    first = wait_started(LOADING_WORKERS)
+    # Only LOADING_WORKERS loaders run: the rest wait in the queue, in their order.
+    assert sorted(first) == ["a", "b", "c", "d"][:LOADING_WORKERS]
+    with host._pending_lock:
+        assert host._loaders == LOADING_WORKERS
+        assert [voice_id for voice_id, *_ in host._pending] == ["a", "b", "c", "d"][LOADING_WORKERS:]
     host.handle(("wanted", ("d",)))
-    deadline = time.monotonic() + 5
-    while len(started) < LOADING_WORKERS and time.monotonic() < deadline:
-        time.sleep(0.01)
-    time.sleep(0.05)
-    assert sorted(started) == ["a", "b"][:LOADING_WORKERS]
-    release.append(True)
+    release(first[0])
+    # The loader that is free takes the wanted voice before the older one.
+    assert wait_started(LOADING_WORKERS + 1)[LOADING_WORKERS] == "d"
+    release("a", "b", "c", "d")
     ready = {wait_for_reply(host)[1] for _ in range(4)}
-    assert ready == {"a", "b", "c", "d"} and started[LOADING_WORKERS] == "d"
+    assert ready == {"a", "b", "c", "d"}
     host.close()
 
 
