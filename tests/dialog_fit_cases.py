@@ -155,6 +155,20 @@ def engine_on_processor(scene: Scene) -> QWidget:
     return dialog
 
 
+def engine_offering_sounds(scene: Scene) -> QWidget:
+    from zapada.runtime import sound_downloads
+
+    packs = [{"id": pack.id, "size": pack.size} for pack in sound_downloads.load_packs().values()]
+    return engine_dialog(scene, {**NVIDIA_PLAN, "sound_packs": packs})
+
+
+def engine_offering_sounds_without_space(scene: Scene) -> QWidget:
+    from zapada.runtime import sound_downloads
+
+    packs = [{"id": pack.id, "size": pack.size} for pack in sound_downloads.load_packs().values()]
+    return engine_dialog(scene, {**NVIDIA_PLAN, "sound_packs": packs, "free_bytes": 9 * GB})
+
+
 def engine_failed(scene: Scene) -> QWidget:
     from zapada.app.tasks.job_log import JobLogFile
     from zapada.app.tasks.jobs import JobStatus
@@ -540,6 +554,8 @@ CASES: dict[str, Case] = {
     "engine-downloading": engine_downloading,
     "engine-downloading-models": engine_downloading_models,
     "engine-on-processor": engine_on_processor,
+    "engine-offering-sounds": engine_offering_sounds,
+    "engine-offering-sounds-without-space": engine_offering_sounds_without_space,
     "engine-failed": engine_failed,
     "engine-ready-with-failures": engine_ready_with_failures,
     "engine-without-space": engine_without_space,

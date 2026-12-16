@@ -78,7 +78,6 @@
   {
    "id": "woodwinds",
    "name": "Woodwinds and harmonicas",
-   "is_first_start": true,
    "libraries": [
     "mtg-solosax",
     "vcsl",
@@ -7962,7 +7961,6 @@
   {
    "id": "brass",
    "name": "Brass",
-   "is_first_start": false,
    "libraries": [
     "vsco2-ce"
    ],
@@ -8828,7 +8826,6 @@
   {
    "id": "strings",
    "name": "Orchestral strings",
-   "is_first_start": false,
    "libraries": [
     "vsco2-ce"
    ],
@@ -9526,7 +9523,6 @@
   {
    "id": "keys-and-mallets",
    "name": "Harpsichord, harp, mallets and timpani",
-   "is_first_start": false,
    "libraries": [
     "vcsl",
     "vsco2-ce"
@@ -11057,7 +11053,6 @@
   {
    "id": "drums",
    "name": "Drums and percussion kit",
-   "is_first_start": false,
    "libraries": [
     "naked-drums"
    ],
@@ -23067,7 +23062,6 @@
   {
    "id": "guitar",
    "name": "Guitar",
-   "is_first_start": false,
    "libraries": [
     "shinyguitar"
    ],
@@ -29973,7 +29967,6 @@
   {
    "id": "bass",
    "name": "Electric bass",
-   "is_first_start": false,
    "libraries": [
     "black-and-blue-basses"
    ],
@@ -34135,7 +34128,6 @@
   {
    "id": "double-bass",
    "name": "Double bass",
-   "is_first_start": false,
    "libraries": [
     "dsmolken-double-bass"
    ],
@@ -35841,7 +35833,6 @@
   {
    "id": "synth",
    "name": "Synthesizer",
-   "is_first_start": false,
    "libraries": [
     "caveman-cosmonaut"
    ],

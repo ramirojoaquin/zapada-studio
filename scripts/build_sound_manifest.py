@@ -55,17 +55,16 @@ LIBRARIES = (
 )
 
 PACKS = (
-    {"id": "woodwinds", "name": "Woodwinds and harmonicas", "families": ("woodwind", "harmonica"),
-     "is_first_start": True},
-    {"id": "brass", "name": "Brass", "families": ("brass",), "is_first_start": False},
-    {"id": "strings", "name": "Orchestral strings", "families": ("bowed",), "is_first_start": False},
+    {"id": "woodwinds", "name": "Woodwinds and harmonicas", "families": ("woodwind", "harmonica")},
+    {"id": "brass", "name": "Brass", "families": ("brass",)},
+    {"id": "strings", "name": "Orchestral strings", "families": ("bowed",)},
     {"id": "keys-and-mallets", "name": "Harpsichord, harp, mallets and timpani",
-     "families": ("keyboard", "percussion"), "is_first_start": False},
-    {"id": "drums", "name": "Drums and percussion kit", "libraries": ("naked-drums",), "is_first_start": False},
-    {"id": "guitar", "name": "Guitar", "libraries": ("shinyguitar",), "is_first_start": False},
-    {"id": "bass", "name": "Electric bass", "libraries": ("black-and-blue-basses",), "is_first_start": False},
-    {"id": "double-bass", "name": "Double bass", "libraries": ("dsmolken-double-bass",), "is_first_start": False},
-    {"id": "synth", "name": "Synthesizer", "libraries": ("caveman-cosmonaut",), "is_first_start": False},
+     "families": ("keyboard", "percussion")},
+    {"id": "drums", "name": "Drums and percussion kit", "libraries": ("naked-drums",)},
+    {"id": "guitar", "name": "Guitar", "libraries": ("shinyguitar",)},
+    {"id": "bass", "name": "Electric bass", "libraries": ("black-and-blue-basses",)},
+    {"id": "double-bass", "name": "Double bass", "libraries": ("dsmolken-double-bass",)},
+    {"id": "synth", "name": "Synthesizer", "libraries": ("caveman-cosmonaut",)},
 )
 
 
@@ -155,7 +154,7 @@ def build(sounds: Path) -> dict:
             relative = name[len(folder) + 1:]
             url = f"https://raw.githubusercontent.com/{library['repository']}/{library['commit']}/{quote(relative)}"
             entries.append({"name": name, "sha256": file_digest(path), "size": path.stat().st_size, "urls": [url]})
-        packs.append({"id": pack["id"], "name": pack["name"], "is_first_start": pack["is_first_start"],
+        packs.append({"id": pack["id"], "name": pack["name"],
                       "libraries": sorted({next(library["id"] for library in LIBRARIES if entry["name"].startswith(
                           library["folder"] + "/")) for entry in entries}), "files": entries})
     libraries = [{key: library[key] for key in ("id", "folder", "name", "author", "license", "repository", "commit")}

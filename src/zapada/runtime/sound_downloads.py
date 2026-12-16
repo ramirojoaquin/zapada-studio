@@ -3,9 +3,10 @@
 The single source is `sound_libraries.json`, written by `scripts/build_sound_manifest.py`: the libraries (name, author,
 license, repository and pinned commit) and the packs (the files each one needs, with sha256, size and URL). A pack is
 a family of instruments (woodwinds, brass, strings, harpsichord and mallets) or a single library (drums, guitar, bass,
-double bass, synthesizer); the woodwinds one comes down on the first
-start (`first_start_downloads`) and the others on demand (`zapada-studio install-sounds <pack>`). The files go to the
-same folder `INSTRUMENT_SOUNDS` reads them from, through the same verified download as the models
+double bass, synthesizer). The first start window offers them, with a checkbox each, and downloads the chosen ones
+after the engine (`first_start_downloads`); they also come down on demand
+(`zapada-studio install-sounds <pack>`). The files go to the same folder `INSTRUMENT_SOUNDS` reads
+them from, through the same verified download as the models
 (`model_downloads`). Standard library plus the runtime modules.
 """
 from __future__ import annotations
@@ -30,7 +31,6 @@ DOWNLOAD_STEP = "download-sounds"
 class SoundPack:
     id: str
     name: str
-    is_first_start: bool
     libraries: tuple[str, ...]
     files: tuple[ModelFile, ...]
 
@@ -46,8 +46,7 @@ def load_packs() -> dict[str, SoundPack]:
     for entry in document["packs"]:
         files = tuple(ModelFile(item["name"], item["sha256"], int(item["size"]), tuple(item["urls"]))
                       for item in entry["files"])
-        packs[entry["id"]] = SoundPack(entry["id"], entry["name"], entry["is_first_start"],
-                                       tuple(entry["libraries"]), files)
+        packs[entry["id"]] = SoundPack(entry["id"], entry["name"], tuple(entry["libraries"]), files)
     return packs
 
 

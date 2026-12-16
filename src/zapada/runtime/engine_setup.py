@@ -12,8 +12,9 @@ first song never waits for a download. It is what the first start window queues 
 4. Check it in a new process (`check-engines`: torch computes on the device and every engine's modules import).
    If the GPU does not answer, the CPU manifest is installed instead (only its torch wheels are new) and the state
    says why.
-5. Download everything else that is pending (`first_start_downloads`: models, Whisper, alignment models, add-ons) as
-   one step, then delete the wheels. The models and Whisper are required; an alignment model or an add-on that fails
+5. Download everything else that is pending (`first_start_downloads`: models, Whisper, alignment models, add-ons and the
+   sound packs the person chose) as one step, then delete the wheels. The models and Whisper are required; an
+   alignment model, an add-on or a sound pack that fails
    is recorded in the state (`failed_downloads`) and does not fail the install.
 
 A new app version brings a new manifest, and the engine is updated wheel by wheel (`zapada.runtime.engine_delta`):
@@ -58,6 +59,7 @@ from zapada.runtime import (
     gpu_probe,
     locations,
     model_downloads,
+    sound_downloads,
 )
 from zapada.runtime.engine_delta import InstalledWheel, WheelDelta
 from zapada.runtime.first_start_downloads import PendingDownload
@@ -320,8 +322,8 @@ def unpacked_bytes(downloads: Sequence[PendingDownload]) -> int:
 
 
 def make_top_up_plan(languages: Sequence[str] = (), environ: Mapping[str, str] | None = None,
-                     platform: str | None = None) -> TopUpPlan:
-    downloads = first_start_downloads.pending_downloads(languages, environ, platform)
+                     platform: str | None = None, sounds: Sequence[str] = ()) -> TopUpPlan:
+    downloads = first_start_downloads.pending_downloads(languages, environ, platform, sounds)
     return TopUpPlan(downloads, sum(item.size for item in downloads), unpacked_bytes(downloads), free_space(environ))
 
 
@@ -339,9 +341,11 @@ def setup_mode(languages: Sequence[str] = (), environ: Mapping[str, str] | None 
 
 def make_plan(selection: gpu_probe.Selection | None = None, environ: Mapping[str, str] | None = None,
               platform: str | None = None, probe: Callable[..., gpu_probe.Selection] = gpu_probe.select_engine,
-              languages: Sequence[str] = (), installed: Mapping[str, InstalledWheel | None] | None = None) -> Plan:
+              languages: Sequence[str] = (), installed: Mapping[str, InstalledWheel | None] | None = None,
+              sounds: Sequence[str] = ()) -> Plan:
     """The plan for this machine (or for `selection`): reads the ROCm manifest first, because the probe needs to know
-    which AMD families have a wheel. `languages` are the interface languages whose alignment model is downloaded.
+    which AMD families have a wheel. `languages` are the interface languages whose alignment model is downloaded and
+    `sounds` the ids of the sound packs chosen, which download after everything else.
     It diffs the manifest with `installed`, or with what the installed engine has when that is not given."""
     folder = manifests_dir(environ)
     if folder is None:
@@ -357,7 +361,7 @@ def make_plan(selection: gpu_probe.Selection | None = None, environ: Mapping[str
     delta = engine_delta.diff_wheels(installed, wheels)
     pending_wheels = model_downloads.missing_model_files(wheels_dir(environ),
                                                          [wheel.model_file() for wheel in delta.install])
-    downloads = first_start_downloads.pending_downloads(languages, environ, platform)
+    downloads = first_start_downloads.pending_downloads(languages, environ, platform, sounds)
     return Plan(selection, manifest, wheels, delta, sum(wheel.size for wheel in pending_wheels) + sum(
         item.size for item in downloads), int(sum(wheel.size for wheel in delta.install) * INSTALLED_PER_DOWNLOADED)
         + unpacked_bytes(downloads), free_space(environ), pending_wheels, downloads)
@@ -609,24 +613,30 @@ def run_check_engines(arguments: Sequence[str]) -> int:
 
 
 def run_install_engines(arguments: Sequence[str]) -> int:
-    """install-engines [--variant auto|cpu|...] [--languages es,en] [--top-up] [--plan]: installs the AI engine and
+    """install-engines [--variant auto|cpu|...] [--languages es,en] [--sounds pack,...] [--top-up]
+    [--plan]: installs the AI engine and
     everything the first song needs (or only prints the plan as JSON). `--languages` are the interface languages
-    whose alignment model is downloaded besides English's; `--top-up` downloads only what an installed engine's set
-    is missing."""
+    whose alignment model is downloaded besides English's; `--sounds` are the sound packs to download after the engine
+    (`sound_downloads`); `--top-up` downloads only what an installed engine's set is missing."""
     parser = argparse.ArgumentParser(prog="install-engines")
     parser.add_argument("--variant", choices=("auto", *gpu_probe.VARIANTS), default="auto")
     parser.add_argument("--languages", default="")
+    parser.add_argument("--sounds", default="")
     parser.add_argument("--top-up", action="store_true")
     parser.add_argument("--plan", action="store_true")
     options = parser.parse_args(arguments)
     languages = [language for language in options.languages.split(",") if language]
+    sounds = [pack_id for pack_id in options.sounds.split(",") if pack_id]
+    unknown = [pack_id for pack_id in sounds if pack_id not in sound_downloads.load_packs()]
+    if unknown:
+        parser.error(f"unknown sound pack {unknown[0]!r}")
 
     def install() -> int:
         if options.plan:
             return print_plan()
         with install_lock() as has_waited:
             if options.top_up:
-                top_up_plan = make_top_up_plan(languages)
+                top_up_plan = make_top_up_plan(languages, sounds=sounds)
                 state = top_up(top_up_plan)
                 print(f"AI engine complete: {len(state['failed_downloads'])} download(s) failed", flush=True)
                 return 0
@@ -634,16 +644,16 @@ def run_install_engines(arguments: Sequence[str]) -> int:
                 print("AI engine already installed by the other process", flush=True)
                 return 0
             selection = None if options.variant == "auto" else gpu_probe.Selection(options.variant)
-            state = install_engines(make_plan(selection, languages=languages))
+            state = install_engines(make_plan(selection, languages=languages, sounds=sounds))
             print(f"AI engine installed: {state['variant']} ({state.get('device', '')})", flush=True)
             return 0
 
     def print_plan() -> int:
         if options.top_up:
-            payload = make_top_up_plan(languages).to_payload()
+            payload = make_top_up_plan(languages, sounds=sounds).to_payload()
         else:
             selection = None if options.variant == "auto" else gpu_probe.Selection(options.variant)
-            payload = make_plan(selection, languages=languages).to_payload()
+            payload = make_plan(selection, languages=languages, sounds=sounds).to_payload()
         print(json.dumps(payload), flush=True)
         return 0
 

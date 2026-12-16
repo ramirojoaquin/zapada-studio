@@ -2871,137 +2871,182 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="131"/>
         <source>AI engine</source>
         <translation>Moteur d&apos;IA</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
         <source>Checking the installed AI engine...</source>
         <translation>Vérification du moteur d&apos;IA installé...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
         <source>Looking at your computer...</source>
         <translation>Analyse de votre ordinateur...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="169"/>
         <source>Later</source>
         <translation>Plus tard</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="170"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Arrêter le téléchargement : il reprendra au prochain démarrage de Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="172"/>
+        <source>Install</source>
+        <translation>Installer</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="177"/>
+        <source>Install without sounds</source>
+        <translation>Installer sans les sons</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <source>Install only the AI engine: you can download the sounds later from Settings or when a track needs one</source>
+        <translation>Installer seulement le moteur d&apos;IA : vous pourrez télécharger les sons plus tard depuis les Réglages ou quand une piste en aura besoin</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
         <source>Hide</source>
         <translation>Masquer</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Continuer le téléchargement dans le panneau Tâches</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="186"/>
         <source>Try again</source>
         <translation>Réessayer</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="229"/>
+        <source>Instrument sounds</source>
+        <translation>Sons d&apos;instruments</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <source>Real recorded instruments so every track can sound with its own instrument when you listen to it as MIDI, play along, or solo a percussion instrument. Without them, tracks play with a basic synthesized sound until you download them.</source>
+        <translation>De vrais instruments enregistrés, pour que chaque piste sonne avec son propre instrument quand vous l&apos;écoutez en MIDI, jouez par-dessus ou isolez un instrument de percussion. Sans eux, les pistes jouent avec un son synthétisé basique jusqu&apos;à ce que vous les téléchargiez.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <source>There is not enough free disk space for these sounds: {needed} needed, {free} free. Uncheck some or install without sounds.</source>
+        <translation>Il n&apos;y a pas assez d&apos;espace disque libre pour ces sons : {needed} nécessaires, {free} libres. Décochez-en quelques-uns ou installez sans les sons.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="289"/>
+        <source>{size} selected</source>
+        <translation>{size} sélectionnés</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="291"/>
+        <source>Nothing selected</source>
+        <translation>Rien de sélectionné</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="361"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio télécharge ce qui manque encore pour que votre premier morceau démarre tout de suite : {download} à télécharger, {disk} sur le disque.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="364"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio met à jour son moteur d&apos;IA pour cette version, sans rien à télécharger.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="366"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio met à jour son moteur d&apos;IA pour cette version : {download} à télécharger.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="369"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio télécharge son moteur d&apos;IA pour le processeur : {download} à télécharger, {disk} sur le disque.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Nous avons trouvé votre {gpu}. Zapada Studio télécharge son moteur d&apos;IA : {download} à télécharger, {disk} sur le disque.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="384"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Il n&apos;y a pas assez d&apos;espace disque libre : {needed} nécessaires, {free} libres. Libérez de l&apos;espace et relancez Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="395"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Impossible de préparer le téléchargement du moteur d&apos;IA : {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>son pilote est trop ancien ; mettez-le à jour pour utiliser la carte</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>it is too old for PyTorch</source>
         <translation>elle est trop ancienne pour PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="402"/>
         <source>your user is not in the render group</source>
         <translation>votre utilisateur n&apos;est pas dans le groupe render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="403"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch n&apos;a pas de moteur pour cette famille AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="404"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch ne prend en charge que les graphiques Intel Arc</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="405"/>
         <source>it did not answer the test</source>
         <translation>elle n&apos;a pas répondu au test</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="423"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Nous n&apos;avons pas pu utiliser votre carte graphique {gpu} ({reason}). La qualité de séparation est maintenant Rapide. Vous pouvez la changer dans les Réglages.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="451"/>
         <source>Update the AI engine</source>
         <translation>Mettre à jour le moteur d&apos;IA</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="453"/>
         <source>Install the AI engine</source>
         <translation>Installer le moteur d&apos;IA</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="552"/>
+        <source>These instrument sounds could not be downloaded; you can download them again from Settings: {names}.</source>
+        <translation>Ces sons d&apos;instruments n&apos;ont pas pu être téléchargés ; vous pouvez les télécharger à nouveau depuis les Réglages : {names}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="449"/>
         <source>Download the missing models</source>
         <translation>Télécharger les modèles manquants</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="496"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} et %n autre</numerusform>
@@ -3009,82 +3054,82 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="513"/>
         <source>The AI engine is ready.</source>
         <translation>Le moteur d&apos;IA est prêt.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="549"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Téléchargement impossible, il sera retenté au prochain démarrage de Zapada Studio : {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="520"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Impossible d&apos;installer le moteur d&apos;IA : {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="523"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Le journal de cette tentative est enregistré dans {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Les moteurs vont tourner sur le processeur, bien plus lent qu&apos;une carte graphique : séparer un morceau peut prendre de nombreuses minutes.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="155"/>
         <source>Use Fast separation quality</source>
         <translation>Utiliser la qualité de séparation Rapide</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Sépare avec une seule passe de chaque modèle : bien plus rapide, un peu moins soigné. Vous pouvez le changer dans les Réglages.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="415"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Nous n&apos;avons pas pu utiliser votre carte graphique {gpu} ({reason}). Les moteurs vont tourner sur le processeur, bien plus lent qu&apos;une carte graphique : séparer un morceau peut prendre de nombreuses minutes.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="421"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>La qualité de séparation est maintenant Rapide. Vous pouvez la changer dans les Réglages.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>Advanced</source>
         <translation>Avancé</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="308"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Choisissez où vont vos projets et les fichiers temporaires</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="314"/>
         <source>Projects folder</source>
         <translation>Dossier des projets</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="316"/>
         <source>Temporary files folder</source>
         <translation>Dossier des fichiers temporaires</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Choose...</source>
         <translation>Choisir...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="340"/>
         <source>Choose the projects folder</source>
         <translation>Choisir le dossier des projets</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="347"/>
         <source>Choose the temporary files folder</source>
         <translation>Choisir le dossier des fichiers temporaires</translation>
     </message>
@@ -5533,7 +5578,6 @@
         <translation>{time} restant</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="372"/>
         <source>Instrument sounds</source>
         <translation>Sons d&apos;instruments</translation>
@@ -5544,12 +5588,17 @@
         <translation>Télécharger les sons d&apos;instruments : {pack}</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="78"/>
+        <location filename="../tasks/sound_packs.py" line="75"/>
+        <source>Download instrument sounds</source>
+        <translation>Télécharger les sons d&apos;instruments</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="91"/>
         <source>Not downloaded yet: {pack} ({size}). Until then it sounds as General MIDI.</source>
         <translation>Pas encore téléchargé : {pack} ({size}). En attendant, cela sonne en General MIDI.</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="81"/>
+        <location filename="../tasks/sound_packs.py" line="94"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
@@ -11580,34 +11629,45 @@ Les œuvres existantes ne sont pas déplacées.</translation>
 <context>
     <name>SoundPacks</name>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="36"/>
+        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="91"/>
         <source>Downloading...</source>
         <translation>Téléchargement...</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="40"/>
         <source>Downloaded</source>
         <translation>Téléchargé</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="40"/>
+        <location filename="../dialogs/sound_packs_section.py" line="42"/>
         <source>Not downloaded</source>
         <translation>Non téléchargé</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="42"/>
+        <location filename="../dialogs/sound_packs_section.py" line="44"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="43"/>
+        <location filename="../dialogs/sound_packs_section.py" line="45"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="63"/>
+        <location filename="../dialogs/sound_packs_section.py" line="70"/>
         <source>Without a pack, the notes sound with the General MIDI instruments.</source>
         <translation>Sans pack, les notes sonnent avec les instruments General MIDI.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="89"/>
+        <source>Download all missing ({size})</source>
+        <translation>Tout télécharger ce qui manque ({size})</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="93"/>
+        <source>All sounds are installed</source>
+        <translation>Tous les sons sont installés</translation>
     </message>
     <message>
         <location filename="../tasks/sound_packs.py" line="22"/>

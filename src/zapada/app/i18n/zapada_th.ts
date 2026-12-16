@@ -2866,219 +2866,264 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="131"/>
         <source>AI engine</source>
         <translation>เอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
         <source>Checking the installed AI engine...</source>
         <translation>กำลังตรวจสอบเอนจิน AI ที่ติดตั้งไว้...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
         <source>Looking at your computer...</source>
         <translation>กำลังตรวจสอบคอมพิวเตอร์ของคุณ...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="169"/>
         <source>Later</source>
         <translation>ภายหลัง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="170"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>หยุดการดาวน์โหลด: จะดาวน์โหลดต่อเมื่อเปิด Zapada Studio ครั้งถัดไป</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="172"/>
+        <source>Install</source>
+        <translation>ติดตั้ง</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="177"/>
+        <source>Install without sounds</source>
+        <translation>ติดตั้งโดยไม่มีเสียง</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <source>Install only the AI engine: you can download the sounds later from Settings or when a track needs one</source>
+        <translation>ติดตั้งเฉพาะเอนจินเอไอ: คุณดาวน์โหลดเสียงได้ภายหลังจากการตั้งค่า หรือเมื่อแทร็กต้องใช้</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
         <source>Hide</source>
         <translation>ซ่อน</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>ดาวน์โหลดต่อไปในแผงงาน</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="186"/>
         <source>Try again</source>
         <translation>ลองอีกครั้ง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Close</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="229"/>
+        <source>Instrument sounds</source>
+        <translation>เสียงเครื่องดนตรี</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <source>Real recorded instruments so every track can sound with its own instrument when you listen to it as MIDI, play along, or solo a percussion instrument. Without them, tracks play with a basic synthesized sound until you download them.</source>
+        <translation>เครื่องดนตรีจริงที่บันทึกเสียงไว้ เพื่อให้ทุกแทร็กดังด้วยเครื่องดนตรีของตัวเองเมื่อคุณฟังเป็น MIDI เล่นประกอบ หรือเปิดโซโลเครื่องกระทบ หากไม่มี แทร็กจะเล่นด้วยเสียงสังเคราะห์พื้นฐานจนกว่าคุณจะดาวน์โหลด</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <source>There is not enough free disk space for these sounds: {needed} needed, {free} free. Uncheck some or install without sounds.</source>
+        <translation>พื้นที่ดิสก์ว่างไม่พอสำหรับเสียงเหล่านี้: ต้องการ {needed} เหลือว่าง {free} ยกเลิกการเลือกบางรายการ หรือติดตั้งโดยไม่มีเสียง</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="289"/>
+        <source>{size} selected</source>
+        <translation>เลือกแล้ว {size}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="291"/>
+        <source>Nothing selected</source>
+        <translation>ยังไม่ได้เลือกอะไร</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="361"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio จะดาวน์โหลดสิ่งที่ยังขาดอยู่ เพื่อให้เพลงแรกของคุณเริ่มได้ทันที: ต้องดาวน์โหลด {download}, ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="364"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio จะอัปเดตเอนจิน AI สำหรับเวอร์ชันนี้ โดยไม่ต้องดาวน์โหลดอะไร</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="366"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio จะอัปเดตเอนจิน AI สำหรับเวอร์ชันนี้: ต้องดาวน์โหลด {download}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="369"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio ดาวน์โหลดเอนจิน AI สำหรับโปรเซสเซอร์: ดาวน์โหลด {download} ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>พบ {gpu} ของคุณ Zapada Studio ดาวน์โหลดเอนจิน AI: ดาวน์โหลด {download} ใช้พื้นที่ดิสก์ {disk}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="384"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>พื้นที่ดิสก์ว่างไม่เพียงพอ: ต้องการ {needed} ว่าง {free} เพิ่มพื้นที่ว่างแล้วเปิด Zapada Studio ใหม่</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="395"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>เตรียมการดาวน์โหลดเอนจิน AI ไม่ได้: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>ไดรเวอร์เก่าเกินไป อัปเดตไดรเวอร์เพื่อใช้การ์ดนี้</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>it is too old for PyTorch</source>
         <translation>เก่าเกินไปสำหรับ PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="402"/>
         <source>your user is not in the render group</source>
         <translation>ผู้ใช้ของคุณไม่ได้อยู่ในกลุ่ม render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="403"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch ไม่มีเอนจินสำหรับ AMD ตระกูลนี้</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="404"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch รองรับเฉพาะกราฟิก Intel Arc</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="405"/>
         <source>it did not answer the test</source>
         <translation>ไม่ตอบสนองต่อการทดสอบ</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="423"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>ใช้การ์ดจอ {gpu} ของคุณไม่ได้ ({reason}) คุณภาพการแยกตอนนี้เป็นแบบเร็ว เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="451"/>
         <source>Update the AI engine</source>
         <translation>อัปเดตเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="453"/>
         <source>Install the AI engine</source>
         <translation>ติดตั้งเอนจิน AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="552"/>
+        <source>These instrument sounds could not be downloaded; you can download them again from Settings: {names}.</source>
+        <translation>ดาวน์โหลดเสียงเครื่องดนตรีเหล่านี้ไม่สำเร็จ คุณดาวน์โหลดอีกครั้งได้จากการตั้งค่า: {names}</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="449"/>
         <source>Download the missing models</source>
         <translation>ดาวน์โหลดโมเดลที่ยังขาด</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="496"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} และอีก %n</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="513"/>
         <source>The AI engine is ready.</source>
         <translation>เอนจิน AI พร้อมใช้งานแล้ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="549"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>ดาวน์โหลดไม่สำเร็จ และจะลองใหม่เมื่อเปิด Zapada Studio ครั้งถัดไป: {names}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="520"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>ติดตั้งเอนจิน AI ไม่สำเร็จ: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="523"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>บันทึกของความพยายามนี้ถูกจัดเก็บไว้ที่ {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>เอนจินจะทำงานบนโปรเซสเซอร์ ซึ่งช้ากว่าการ์ดจอมาก การแยกเพลงหนึ่งเพลงอาจใช้เวลาหลายนาที</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="155"/>
         <source>Use Fast separation quality</source>
         <translation>ใช้คุณภาพการแยกแบบเร็ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>แยกด้วยการประมวลผลรอบเดียวต่อโมเดล เร็วกว่ามากแต่ละเอียดน้อยลงเล็กน้อย เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="415"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>ใช้การ์ดจอ {gpu} ของคุณไม่ได้ ({reason}) เอนจินจะทำงานบนโปรเซสเซอร์ ซึ่งช้ากว่าการ์ดจอมาก การแยกเพลงหนึ่งเพลงอาจใช้เวลาหลายนาที</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="421"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>คุณภาพการแยกตอนนี้เป็นแบบเร็ว เปลี่ยนได้ในการตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>Advanced</source>
         <translation>ขั้นสูง</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="308"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>เลือกที่เก็บโปรเจกต์และไฟล์ชั่วคราวของคุณ</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="314"/>
         <source>Projects folder</source>
         <translation>โฟลเดอร์โปรเจกต์</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="316"/>
         <source>Temporary files folder</source>
         <translation>โฟลเดอร์ไฟล์ชั่วคราว</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Choose...</source>
         <translation>เลือก...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="340"/>
         <source>Choose the projects folder</source>
         <translation>เลือกโฟลเดอร์โปรเจกต์</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="347"/>
         <source>Choose the temporary files folder</source>
         <translation>เลือกโฟลเดอร์ไฟล์ชั่วคราว</translation>
     </message>
@@ -5519,7 +5564,6 @@
         <translation>เหลืออีก {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="372"/>
         <source>Instrument sounds</source>
         <translation>เสียงเครื่องดนตรี</translation>
@@ -5530,12 +5574,17 @@
         <translation>ดาวน์โหลดเสียงเครื่องดนตรี: {pack}</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="78"/>
+        <location filename="../tasks/sound_packs.py" line="75"/>
+        <source>Download instrument sounds</source>
+        <translation>ดาวน์โหลดเสียงเครื่องดนตรี</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="91"/>
         <source>Not downloaded yet: {pack} ({size}). Until then it sounds as General MIDI.</source>
         <translation>ยังไม่ได้ดาวน์โหลด: {pack} ({size}) ระหว่างนี้จะเล่นด้วยเสียง General MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="81"/>
+        <location filename="../tasks/sound_packs.py" line="94"/>
         <source>Download</source>
         <translation>ดาวน์โหลด</translation>
     </message>
@@ -11554,34 +11603,45 @@ Existing works are not moved.</source>
 <context>
     <name>SoundPacks</name>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="36"/>
+        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="91"/>
         <source>Downloading...</source>
         <translation>กำลังดาวน์โหลด...</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="40"/>
         <source>Downloaded</source>
         <translation>ดาวน์โหลดแล้ว</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="40"/>
+        <location filename="../dialogs/sound_packs_section.py" line="42"/>
         <source>Not downloaded</source>
         <translation>ยังไม่ได้ดาวน์โหลด</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="42"/>
+        <location filename="../dialogs/sound_packs_section.py" line="44"/>
         <source>Remove</source>
         <translation>ลบ</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="43"/>
+        <location filename="../dialogs/sound_packs_section.py" line="45"/>
         <source>Download</source>
         <translation>ดาวน์โหลด</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="63"/>
+        <location filename="../dialogs/sound_packs_section.py" line="70"/>
         <source>Without a pack, the notes sound with the General MIDI instruments.</source>
         <translation>หากไม่มีชุดเสียง โน้ตจะเล่นด้วยเครื่องดนตรี General MIDI</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="89"/>
+        <source>Download all missing ({size})</source>
+        <translation>ดาวน์โหลดทั้งหมดที่ขาด ({size})</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="93"/>
+        <source>All sounds are installed</source>
+        <translation>ติดตั้งเสียงทั้งหมดแล้ว</translation>
     </message>
     <message>
         <location filename="../tasks/sound_packs.py" line="22"/>

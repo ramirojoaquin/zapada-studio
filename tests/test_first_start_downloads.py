@@ -10,7 +10,7 @@ import pytest
 from zapada.errors import CodedError
 from zapada.lyrics import align_models
 from zapada.progress import PREFIX, ProgressReporter
-from zapada.runtime import addons, engine_setup, first_start_downloads, model_downloads, whisper_model
+from zapada.runtime import addons, engine_setup, first_start_downloads, model_downloads, sound_downloads, whisper_model
 from zapada.runtime.first_start_downloads import ADDON, ALIGN, MODEL, SOUND, WHISPER, PendingDownload
 
 
@@ -96,7 +96,7 @@ def test_an_add_on_without_a_package_for_this_system_is_left_out(environ, monkey
 
 
 def test_the_pending_set_lists_the_required_items_before_the_optional_ones(environ):
-    kinds = [item.kind for item in first_start_downloads.pending_downloads(["es"], environ)]
+    kinds = [item.kind for item in first_start_downloads.pending_downloads(["es"], environ, sounds=["woodwinds"])]
     assert kinds == sorted(kinds, key=[MODEL, WHISPER, ALIGN, ADDON, SOUND].index)
     assert {MODEL, WHISPER, ALIGN, ADDON, SOUND} == set(kinds)
 
@@ -151,6 +151,22 @@ def test_the_top_up_plan_counts_everything_pending_and_the_space(environ, monkey
     assert plan.to_payload()["disk_bytes"] == 2000 + expected
     monkeypatch.setattr(engine_setup, "free_space", lambda environ=None: expected)
     assert not engine_setup.make_top_up_plan(["es"], environ).has_space
+
+
+def test_the_chosen_sound_packs_enter_the_plan_and_the_install_refuses_an_unknown_one(environ, monkeypatch, capsys):
+    monkeypatch.setattr(engine_setup, "free_space", lambda environ=None: 10**12)
+    packs = sound_downloads.load_packs()
+    without = engine_setup.make_top_up_plan(["es"], environ)
+    chosen = engine_setup.make_top_up_plan(["es"], environ, sounds=["drums", "synth"])
+    assert chosen.download_bytes - without.download_bytes == packs["drums"].size + packs["synth"].size
+    assert [item.name for item in chosen.downloads if item.kind == SOUND] == ["drums", "synth"]
+    monkeypatch.setattr(engine_setup, "free_space", lambda environ=None: without.needed_bytes + packs["drums"].size)
+    assert engine_setup.make_top_up_plan(["es"], environ, sounds=["drums"]).has_space
+    assert not engine_setup.make_top_up_plan(["es"], environ, sounds=["drums", "synth"]).has_space
+    assert not [item for item in without.downloads if item.kind == SOUND]
+    with pytest.raises(SystemExit):
+        engine_setup.run_install_engines(["--plan", "--top-up", "--sounds", "drums,nothing"])
+    assert "unknown sound pack 'nothing'" in capsys.readouterr().err
 
 
 def test_the_top_up_downloads_only_the_set_and_records_what_failed(environ, monkeypatch, capsys):

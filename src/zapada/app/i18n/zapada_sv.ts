@@ -2871,137 +2871,182 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="131"/>
         <source>AI engine</source>
         <translation>AI-motor</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="140"/>
         <source>Checking the installed AI engine...</source>
         <translation>Kontrollerar den installerade AI-motorn...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="141"/>
         <source>Looking at your computer...</source>
         <translation>Tittar på din dator...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="169"/>
         <source>Later</source>
         <translation>Senare</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="170"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Stoppa nedladdningen: den fortsätter nästa gång Zapada Studio startar</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="172"/>
+        <source>Install</source>
+        <translation>Installera</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="177"/>
+        <source>Install without sounds</source>
+        <translation>Installera utan ljud</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="180"/>
+        <source>Install only the AI engine: you can download the sounds later from Settings or when a track needs one</source>
+        <translation>Installera bara AI-motorn: du kan ladda ner ljuden senare i Inställningar eller när ett spår behöver dem</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="183"/>
         <source>Hide</source>
         <translation>Dölj</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="184"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Fortsätt ladda ner i panelen Jobb</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="186"/>
         <source>Try again</source>
         <translation>Försök igen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="229"/>
+        <source>Instrument sounds</source>
+        <translation>Instrumentljud</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <source>Real recorded instruments so every track can sound with its own instrument when you listen to it as MIDI, play along, or solo a percussion instrument. Without them, tracks play with a basic synthesized sound until you download them.</source>
+        <translation>Riktiga inspelade instrument, så att varje spår låter med sitt eget instrument när du lyssnar på det som MIDI, spelar med eller solar ett slagverksinstrument. Utan dem spelar spåren med ett enkelt syntetiskt ljud tills du laddar ner dem.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <source>There is not enough free disk space for these sounds: {needed} needed, {free} free. Uncheck some or install without sounds.</source>
+        <translation>Det finns inte tillräckligt med ledigt diskutrymme för dessa ljud: {needed} behövs, {free} är lediga. Avmarkera några eller installera utan ljud.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="289"/>
+        <source>{size} selected</source>
+        <translation>{size} valda</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="291"/>
+        <source>Nothing selected</source>
+        <translation>Inget valt</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="361"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio laddar ner det som fortfarande saknas så att din första låt startar direkt: {download} att ladda ner, {disk} på disk.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="364"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio uppdaterar AI-motorn för den här versionen, utan något att ladda ner.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="366"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio uppdaterar AI-motorn för den här versionen: {download} att ladda ner.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="369"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio laddar ner sin AI-motor för processorn: {download} att ladda ner, {disk} på disk.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Vi hittade din {gpu}. Zapada Studio laddar ner sin AI-motor: {download} att ladda ner, {disk} på disk.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="384"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Det finns inte tillräckligt med ledigt diskutrymme: {needed} behövs, {free} är lediga. Frigör utrymme och starta Zapada Studio igen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="395"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Det gick inte att förbereda nedladdningen av AI-motorn: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>drivrutinen är för gammal; uppdatera den för att kunna använda kortet</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
         <source>it is too old for PyTorch</source>
         <translation>det är för gammalt för PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="402"/>
         <source>your user is not in the render group</source>
         <translation>din användare tillhör inte gruppen render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="403"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch har ingen motor för den här AMD-familjen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="404"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch stöder bara Intel Arc-grafik</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="405"/>
         <source>it did not answer the test</source>
         <translation>det svarade inte på testet</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="423"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Vi kunde inte använda ditt grafikkort {gpu} ({reason}). Separeringskvaliteten är nu Snabb. Du kan ändra den i Inställningar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="451"/>
         <source>Update the AI engine</source>
         <translation>Uppdatera AI-motorn</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="453"/>
         <source>Install the AI engine</source>
         <translation>Installera AI-motorn</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="552"/>
+        <source>These instrument sounds could not be downloaded; you can download them again from Settings: {names}.</source>
+        <translation>Dessa instrumentljud kunde inte laddas ner; du kan ladda ner dem igen i Inställningar: {names}.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/engine_setup_dialog.py" line="449"/>
         <source>Download the missing models</source>
         <translation>Ladda ner de modeller som saknas</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/engine_setup_dialog.py" line="372"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="496"/>
         <source>{name} and %n more</source>
         <translation>
             <numerusform>{name} och %n till</numerusform>
@@ -3009,82 +3054,82 @@
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="389"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="513"/>
         <source>The AI engine is ready.</source>
         <translation>AI-motorn är klar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="394"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="549"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Kunde inte laddas ner och försöks igen nästa gång Zapada Studio startar: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="398"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="520"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>AI-motorn kunde inte installeras: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="401"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="523"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Loggen för det här försöket sparades i {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Motorerna körs på processorn, som är mycket långsammare än ett grafikkort: att separera en låt kan ta många minuter.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="155"/>
         <source>Use Fast separation quality</source>
         <translation>Använd separeringskvaliteten Snabb</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Separerar med ett enda pass per modell: mycket snabbare, lite mindre noggrant. Du kan ändra det i Inställningar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="415"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Vi kunde inte använda ditt grafikkort {gpu} ({reason}). Motorerna körs på processorn, som är mycket långsammare än ett grafikkort: att separera en låt kan ta många minuter.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="421"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Separeringskvaliteten är nu Snabb. Du kan ändra den i Inställningar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
         <source>Advanced</source>
         <translation>Avancerat</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="308"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Välj var dina projekt och de tillfälliga filerna hamnar</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="314"/>
         <source>Projects folder</source>
         <translation>Projektmapp</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="316"/>
         <source>Temporary files folder</source>
         <translation>Mapp för tillfälliga filer</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Choose...</source>
         <translation>Välj...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="340"/>
         <source>Choose the projects folder</source>
         <translation>Välj projektmapp</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="347"/>
         <source>Choose the temporary files folder</source>
         <translation>Välj mapp för tillfälliga filer</translation>
     </message>
@@ -5533,7 +5578,6 @@
         <translation>{time} kvar</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
         <location filename="../tasks/step_labels.py" line="372"/>
         <source>Instrument sounds</source>
         <translation>Instrumentljud</translation>
@@ -5544,12 +5588,17 @@
         <translation>Ladda ner instrumentljud: {pack}</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="78"/>
+        <location filename="../tasks/sound_packs.py" line="75"/>
+        <source>Download instrument sounds</source>
+        <translation>Ladda ner instrumentljud</translation>
+    </message>
+    <message>
+        <location filename="../tasks/sound_packs.py" line="91"/>
         <source>Not downloaded yet: {pack} ({size}). Until then it sounds as General MIDI.</source>
         <translation>Inte nedladdat än: {pack} ({size}). Tills vidare låter det som General MIDI.</translation>
     </message>
     <message>
-        <location filename="../tasks/sound_packs.py" line="81"/>
+        <location filename="../tasks/sound_packs.py" line="94"/>
         <source>Download</source>
         <translation>Ladda ner</translation>
     </message>
@@ -11580,34 +11629,45 @@ Befintliga verk flyttas inte.</translation>
 <context>
     <name>SoundPacks</name>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="36"/>
+        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="91"/>
         <source>Downloading...</source>
         <translation>Laddar ner...</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="38"/>
+        <location filename="../dialogs/sound_packs_section.py" line="40"/>
         <source>Downloaded</source>
         <translation>Nedladdat</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="40"/>
+        <location filename="../dialogs/sound_packs_section.py" line="42"/>
         <source>Not downloaded</source>
         <translation>Inte nedladdat</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="42"/>
+        <location filename="../dialogs/sound_packs_section.py" line="44"/>
         <source>Remove</source>
         <translation>Ta bort</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="43"/>
+        <location filename="../dialogs/sound_packs_section.py" line="45"/>
         <source>Download</source>
         <translation>Ladda ner</translation>
     </message>
     <message>
-        <location filename="../dialogs/sound_packs_section.py" line="63"/>
+        <location filename="../dialogs/sound_packs_section.py" line="70"/>
         <source>Without a pack, the notes sound with the General MIDI instruments.</source>
         <translation>Utan ett paket låter noterna med General MIDI-instrumenten.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="89"/>
+        <source>Download all missing ({size})</source>
+        <translation>Ladda ner allt som saknas ({size})</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/sound_packs_section.py" line="93"/>
+        <source>All sounds are installed</source>
+        <translation>Alla ljud är installerade</translation>
     </message>
     <message>
         <location filename="../tasks/sound_packs.py" line="22"/>

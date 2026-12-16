@@ -6,6 +6,12 @@ after an update it says it updates the engine and how much the wheels that chang
 always worked out in the background: when the installed engine has to be read package by package (the first update
 from 0.3.3 or before) the window says it is checking it meanwhile, and closes by itself if nothing is to do.
 
+On a first install the window also offers the instrument sound packs (`sound_packs` of the plan): what they are for,
+one checkbox per pack with its name and size, all checked, and the total selected. The download waits for the person:
+"Install" downloads the engine and then the checked packs in the same job (`--sounds`), "Install without sounds"
+downloads only the engine (the packs keep their on-demand offers and Settings).
+An update or a top-up does not offer them again.
+
 Under the bar it says which step runs ("Download the AI engine") and, under it, the amount downloaded of the step's
 total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"), and under them the file
 being downloaded now: the largest of those in flight and how many more ("torch.whl and 2 more"). The names of all of
@@ -14,8 +20,9 @@ with these lines and shrinks back (`ContentHeight`), so no line is cut at any sc
 
 "Later" stops the download (what was downloaded stays and the next start resumes it); "Hide" closes the window and the
 job goes on in the Jobs panel. Without disk space it says so and does not start. When the job ends the window closes by
-itself, unless there is something to tell: the engine fell back to the processor, or an alignment model or an add-on
-could not be downloaded (the engine works and the next start tries again). A failure shows the error with "Try again".
+itself, unless there is something to tell: the engine fell back to the processor, or an alignment model, an add-on
+or a sound pack could not be downloaded (the engine works; the next start tries again, except the sounds, which Settings
+downloads). A failure shows the error with "Try again".
 The app is usable behind it: playback, MIDI and digital scores need no engine.
 """
 from __future__ import annotations
@@ -24,8 +31,9 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QLocale, Qt, Signal
+from PySide6.QtCore import QLocale, Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
@@ -41,6 +49,7 @@ from zapada.app import i18n
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus, StepProgress
+from zapada.app.tasks.sound_packs import pack_name
 from zapada.app.tasks.step_labels import format_download_progress, format_remaining, step_label
 from zapada.app.ui import theme
 from zapada.app.ui.content_height import ContentHeight
@@ -53,6 +62,7 @@ from zapada.runtime import (
     engine_setup,
     first_start_downloads,
     locations,
+    sound_downloads,
 )
 
 INSTALL_STAGE = "install-engines"
@@ -78,8 +88,18 @@ def read_plan(languages: Sequence[str] = ()) -> dict | None:
     if mode is None:
         return None
     if mode == engine_setup.INSTALL_MODE:
-        return engine_setup.make_plan(languages=languages).to_payload()
+        plan = engine_setup.make_plan(languages=languages).to_payload()
+        if not plan.get("is_update"):
+            plan["sound_packs"] = missing_sound_packs()
+        return plan
     return engine_setup.make_top_up_plan(languages).to_payload()
+
+
+def missing_sound_packs() -> list[dict]:
+    """The sound packs the window offers on a first install: each with its id and the bytes still to download."""
+    packs = sound_downloads.load_packs().values()
+    return [{"id": pack.id, "size": sum(item.size for item in missing)}
+            for pack in packs if (missing := sound_downloads.missing_files(pack))]
 
 
 def interface_languages(setting: str) -> list[str]:
@@ -137,6 +157,7 @@ class EngineSetupDialog(QDialog):
                                             "careful. You can change it in Settings."))
         self.fast_button.clicked.connect(self.use_fast_quality)
         self.fast_button.hide()
+        self._build_sound_controls()
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.setTextVisible(False)
@@ -148,6 +169,17 @@ class EngineSetupDialog(QDialog):
         self.later_button = QPushButton(self.tr("Later"))
         self.later_button.setToolTip(self.tr("Stop the download: it resumes the next time Zapada Studio starts"))
         self.later_button.clicked.connect(self.stop_for_later)
+        self.install_button = QPushButton(self.tr("Install"))
+        self.install_button.setObjectName("EngineSetupInstall")
+        self.install_button.setDefault(True)
+        self.install_button.clicked.connect(self.start_install)
+        self.install_button.hide()
+        self.install_without_sounds_button = QPushButton(self.tr("Install without sounds"))
+        self.install_without_sounds_button.setObjectName("EngineSetupInstallWithoutSounds")
+        self.install_without_sounds_button.setToolTip(self.tr(
+            "Install only the AI engine: you can download the sounds later from Settings or when a track needs one"))
+        self.install_without_sounds_button.clicked.connect(self.install_without_sounds)
+        self.install_without_sounds_button.hide()
         self.hide_button = QPushButton(self.tr("Hide"))
         self.hide_button.setToolTip(self.tr("Keep downloading in the Jobs panel"))
         self.hide_button.clicked.connect(self.accept)
@@ -160,7 +192,8 @@ class EngineSetupDialog(QDialog):
         self._build_folder_controls(data_folders.is_chosen() is False if offers_folders is None else offers_folders)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
-        for button in (self.later_button, self.retry_button, self.hide_button, self.close_button):
+        for button in (self.later_button, self.install_without_sounds_button, self.install_button, self.retry_button,
+                       self.hide_button, self.close_button):
             buttons.addWidget(button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_5, theme.SPACE_5, theme.SPACE_5, theme.SPACE_4)
@@ -169,6 +202,7 @@ class EngineSetupDialog(QDialog):
         layout.addWidget(self.notice)
         layout.addWidget(self.slow_notice)
         layout.addWidget(self.fast_button, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.sounds_panel)
         layout.addWidget(self.progress)
         layout.addWidget(self.detail)
         layout.addWidget(self.advanced_button)
@@ -181,6 +215,87 @@ class EngineSetupDialog(QDialog):
         self.plan_task.finished.connect(self._on_plan)
         self.plan_task.failed.connect(self._on_plan_failed)
         self.plan_task.start(plan_reader or partial(read_plan, self.languages))
+
+    def _build_sound_controls(self) -> None:
+        """"Instrument sounds": what the packs are for, a checkbox per pack and the total selected. Hidden until the
+        plan says the packs are offered (a first install)."""
+        self.sound_boxes: dict[str, QCheckBox] = {}
+        self.sound_sizes: dict[str, int] = {}
+        self.sounds_panel = QWidget()
+        self.sounds_panel.setObjectName("EngineSetupSounds")
+        panel = QVBoxLayout(self.sounds_panel)
+        panel.setContentsMargins(0, 0, 0, 0)
+        panel.setSpacing(theme.SPACE_2)
+        heading = QLabel(self.tr("Instrument sounds"))
+        heading.setObjectName("Caption")
+        explanation = QLabel(self.tr("Real recorded instruments so every track can sound with its own instrument "
+                                     "when you listen to it as MIDI, play along, or solo a percussion instrument. "
+                                     "Without them, tracks play with a basic synthesized sound until you download "
+                                     "them."))
+        explanation.setWordWrap(True)
+        explanation.setObjectName("EngineSetupSoundsExplanation")
+        panel.addWidget(heading)
+        panel.addWidget(explanation)
+        self.sounds_list = QVBoxLayout()
+        self.sounds_list.setSpacing(theme.SPACE_1)
+        panel.addLayout(self.sounds_list)
+        self.sounds_total = QLabel()
+        self.sounds_total.setObjectName("EngineSetupSoundsTotal")
+        self.sounds_total.setWordWrap(True)
+        panel.addWidget(self.sounds_total)
+        self.sounds_panel.hide()
+
+    def _offer_sounds(self, packs: Sequence[dict]) -> None:
+        """Shows one checked box per pack (the plan's `sound_packs`) and waits for "Install" or "Install without
+        sounds"."""
+        for pack in packs:
+            box = QCheckBox(f"{pack_name(pack['id'])} ({format_size(pack['size'])})")
+            box.setObjectName(f"EngineSetupSound-{pack['id']}")
+            box.setChecked(True)
+            box.toggled.connect(self._refresh_sounds_total)
+            self.sound_boxes[pack["id"]] = box
+            self.sound_sizes[pack["id"]] = pack["size"]
+            self.sounds_list.addWidget(box)
+        self._refresh_sounds_total()
+        self.sounds_panel.show()
+        self.progress.hide()
+        self.later_button.hide()
+        self.hide_button.hide()
+        self.install_without_sounds_button.show()
+        self.install_button.show()
+
+    def selected_sound_packs(self) -> list[str]:
+        return [pack_id for pack_id, box in self.sound_boxes.items() if box.isChecked()]
+
+    def selected_sounds_bytes(self) -> int:
+        return sum(self.sound_sizes[pack_id] for pack_id in self.selected_sound_packs())
+
+    def has_space_for_selection(self) -> bool:
+        """Whether the disk holds what the plan needs plus the packs that are checked."""
+        return self.plan["free_bytes"] >= self.needed_bytes() + self.selected_sounds_bytes()
+
+    def needed_bytes(self) -> int:
+        """What the engine needs on disk (the same sum as `engine_setup.Plan.needed_bytes`), without the sounds."""
+        return self.plan["download_bytes"] + self.plan["installed_bytes"] + engine_setup.FREE_SPACE_MARGIN_BYTES
+
+    def _refresh_sounds_total(self) -> None:
+        size = self.selected_sounds_bytes()
+        if not self.has_space_for_selection():
+            needed = self.needed_bytes() + size
+            text = self.tr("There is not enough free disk space for these sounds: {needed} needed, {free} free. "
+                           "Uncheck some or install without sounds.").format(
+                needed=format_size(needed), free=format_size(self.plan["free_bytes"]))
+        elif size:
+            text = self.tr("{size} selected").format(size=format_size(size))
+        else:
+            text = self.tr("Nothing selected")
+        self.sounds_total.setText(text)
+        self.install_button.setEnabled(self.has_space_for_selection())
+
+    def install_without_sounds(self) -> None:
+        for box in self.sound_boxes.values():
+            box.setChecked(False)
+        self.start_install()
 
     def _build_folder_controls(self, is_offered: bool) -> None:
         """"Advanced": the library folder and the temporary files folder, hidden so the default path stays one click.
@@ -271,6 +386,9 @@ class EngineSetupDialog(QDialog):
                 needed=format_size(needed), free=format_size(plan["free_bytes"])))
             self._show_final_buttons()
             return
+        if plan.get("sound_packs"):
+            self._offer_sounds(plan["sound_packs"])
+            return
         self.start_install()
 
     def _on_plan_failed(self, message: str) -> None:
@@ -311,13 +429,19 @@ class EngineSetupDialog(QDialog):
             arguments = ["--top-up"]
         else:
             arguments = ["--variant", self.plan["variant"] if self.plan else "auto"]
-        return [INSTALL_STAGE, *arguments, *(["--languages", ",".join(self.languages)] if self.languages else [])]
+        sounds = self.selected_sound_packs()
+        return [INSTALL_STAGE, *arguments, *(["--languages", ",".join(self.languages)] if self.languages else []),
+                *(["--sounds", ",".join(sounds)] if sounds else [])]
 
     def start_install(self) -> None:
         self.retry_button.hide()
         self.close_button.hide()
+        self.install_button.hide()
+        self.install_without_sounds_button.hide()
+        self.sounds_panel.hide()
         self.later_button.show()
         self.hide_button.show()
+        self.progress.show()
         self.progress.setRange(0, PROGRESS_STEPS)
         self.progress.setValue(0)
         is_top_up = bool(self.plan) and self.plan.get("mode") == engine_setup.TOP_UP_MODE
@@ -390,9 +514,7 @@ class EngineSetupDialog(QDialog):
             if fallback_reason and self.fallback is None:
                 self.fallback = (fallback_reason, state.get("gpu_name", ""))
                 self._show_slow_notice()
-            if failed:
-                self._show_notice(self.tr("These could not be downloaded and will be tried again the next time "
-                                          "Zapada Studio starts: {names}.").format(names=", ".join(failed)))
+            self._show_failed_downloads(state.get("failed_downloads", []))
             self._show_final_buttons()
         elif job.status == JobStatus.FAILED:
             self.message.setText(self.tr("The AI engine could not be installed: {error}").format(
@@ -404,16 +526,33 @@ class EngineSetupDialog(QDialog):
 
     @staticmethod
     def failed_download_names(state: dict) -> list[str]:
-        """The optional downloads that failed, as the person knows them: the program or the language."""
+        """The optional downloads that failed, as the person knows them: the program, the language or the sound pack."""
         names = []
         for failure in state.get("failed_downloads", []):
             if failure.get("kind") == first_start_downloads.ADDON:
                 names.append(addons.DISPLAY_NAMES.get(failure["name"], failure["name"]))
             elif failure.get("kind") == first_start_downloads.SOUND:
-                names.append(QCoreApplication.translate("Jobs", "Instrument sounds"))
+                names.append(pack_name(failure["name"]))
             else:
                 names.append(i18n.language_name(failure["name"]))
         return names
+
+    def _show_failed_downloads(self, failures: Sequence[dict]) -> None:
+        """Names what could not be downloaded: the engine's add-ons and languages are tried again by the next start,
+        the sound packs are downloaded again from Settings."""
+        retried = self.failed_download_names({"failed_downloads": [
+            failure for failure in failures if failure.get("kind") != first_start_downloads.SOUND]})
+        sounds = self.failed_download_names({"failed_downloads": [
+            failure for failure in failures if failure.get("kind") == first_start_downloads.SOUND]})
+        notices = []
+        if retried:
+            notices.append(self.tr("These could not be downloaded and will be tried again the next time "
+                                   "Zapada Studio starts: {names}.").format(names=", ".join(retried)))
+        if sounds:
+            notices.append(self.tr("These instrument sounds could not be downloaded; you can download them again "
+                                   "from Settings: {names}.").format(names=", ".join(sounds)))
+        if notices:
+            self._show_notice("\n".join(notices))
 
     def _show_slow_notice(self) -> None:
         """Says once that everything will be slow on the processor and offers the fast quality right there (unless it

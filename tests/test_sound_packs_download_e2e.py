@@ -44,7 +44,7 @@ def test_settings_downloads_verifies_and_removes_a_pack_from_a_fake_server(qtbot
                        (f"{fake_server}/kit.sfz",)),
              ModelFile("drums/fake-kit/Samples/note.flac", hashlib.sha256(SAMPLE).hexdigest(), len(SAMPLE),
                        (f"{fake_server}/Samples/note.flac",)))
-    pack = sound_downloads.SoundPack("fake-kit", "Fake kit", False, ("fake-kit",), files)
+    pack = sound_downloads.SoundPack("fake-kit", "Fake kit", ("fake-kit",), files)
     monkeypatch.setattr(sound_downloads, "load_packs", lambda: {"fake-kit": pack})
     dialog = SettingsDialog(window.settings, window, sound_packs=window.sound_packs)
     qtbot.addWidget(dialog)
@@ -72,7 +72,52 @@ def test_a_file_the_server_changed_is_refused_and_nothing_is_left_installed(tmp_
     monkeypatch.setenv("ZAPADA_SOUNDS_DIR", str(tmp_path / "sounds"))
     wrong = ModelFile("drums/fake-kit/kit.sfz", hashlib.sha256(b"another").hexdigest(), len(SFZ),
                       (f"{fake_server}/kit.sfz",))
-    pack = sound_downloads.SoundPack("fake-kit", "Fake kit", False, ("fake-kit",), (wrong,))
+    pack = sound_downloads.SoundPack("fake-kit", "Fake kit", ("fake-kit",), (wrong,))
     monkeypatch.setattr(sound_downloads, "load_packs", lambda: {"fake-kit": pack})
     assert sound_downloads.run_install_sounds(["fake-kit"]) != 0
     assert not sound_downloads.is_installed(pack)
+
+
+def test_settings_downloads_every_missing_pack_in_one_job_with_the_size_of_what_is_missing(qtbot, window, tmp_path,
+                                                                                         monkeypatch):
+    monkeypatch.setenv("ZAPADA_SOUNDS_DIR", str(tmp_path / "sounds"))
+    monkeypatch.setattr(window.queue, "_schedule", lambda: None)
+    packs = {}
+    for name, content in (("kit", b"k" * 3_000_000), ("lead", b"l" * 2_000_000), ("pad", b"p" * 1_000_000)):
+        files = (ModelFile(f"{name}/x.sfz", hashlib.sha256(content).hexdigest(), len(content), ("file:///unused",)),)
+        packs[name] = sound_downloads.SoundPack(name, name, (name,), files)
+    installed = tmp_path / "sounds" / "pad"
+    installed.mkdir(parents=True)
+    (installed / "x.sfz").write_bytes(b"p" * 1_000_000)
+    monkeypatch.setattr(sound_downloads, "load_packs", lambda: packs)
+    dialog = SettingsDialog(window.settings, window, sound_packs=window.sound_packs)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    button = dialog.sound_packs_section.download_all_button
+    assert button.text() == "Download all missing (5 MB)" and button.isEnabled()
+    assert [row.name_label.text() for row in dialog.sound_packs_section.rows] == [
+        "kit (3 MB)", "lead (2 MB)", "pad (1 MB)"]
+
+    click(button)
+    jobs = [job for job in window.queue.jobs if job.stage == "install-sounds"]
+    assert [job.arguments for job in jobs] == [["install-sounds", "kit", "lead"]]
+    assert [row.status_label.text() for row in dialog.sound_packs_section.rows] == [
+        "Downloading...", "Downloading...", "Downloaded"]
+    assert not button.isEnabled() and button.text() == "Downloading..."
+    assert window.sound_packs.install_missing() is None
+
+
+def test_settings_says_all_sounds_are_installed_instead_of_a_zero_size_when_nothing_is_missing(qtbot, window, tmp_path,
+                                                                                            monkeypatch):
+    monkeypatch.setenv("ZAPADA_SOUNDS_DIR", str(tmp_path / "sounds"))
+    content = b"p" * 1_000_000
+    files = (ModelFile("pad/x.sfz", hashlib.sha256(content).hexdigest(), len(content), ("file:///unused",)),)
+    monkeypatch.setattr(sound_downloads, "load_packs", lambda: {"pad": sound_downloads.SoundPack("pad", "pad", ("pad",),
+                                                                                              files)})
+    (tmp_path / "sounds" / "pad").mkdir(parents=True)
+    (tmp_path / "sounds" / "pad" / "x.sfz").write_bytes(content)
+    dialog = SettingsDialog(window.settings, window, sound_packs=window.sound_packs)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    button = dialog.sound_packs_section.download_all_button
+    assert button.text() == "All sounds are installed" and "MB" not in button.text() and not button.isEnabled()

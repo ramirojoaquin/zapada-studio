@@ -51,7 +51,7 @@ class SoundPackInstaller(QObject):
         queue.job_finished.connect(self._on_job_finished)
 
     def is_installing(self, pack_id: str) -> bool:
-        return any(job.is_active and job.stage == INSTALL_STAGE and job.arguments[-1] == pack_id
+        return any(job.is_active and job.stage == INSTALL_STAGE and pack_id in job.arguments[1:]
                    for job in self.queue.jobs)
 
     def install(self, pack_id: str) -> Job | None:
@@ -61,6 +61,19 @@ class SoundPackInstaller(QObject):
             return None
         label = translate("Jobs", "Download instrument sounds: {pack}").format(pack=pack_name(pack_id))
         return self.queue.enqueue(label, [INSTALL_STAGE, pack_id], stage=INSTALL_STAGE)
+
+    def missing_pack_ids(self) -> list[str]:
+        """The packs that are neither downloaded nor coming down."""
+        return [pack_id for pack_id, pack in sound_downloads.load_packs().items()
+                if not sound_downloads.is_installed(pack) and not self.is_installing(pack_id)]
+
+    def install_missing(self) -> Job | None:
+        """Queues the download of every missing pack as one job; None if there is none."""
+        pack_ids = self.missing_pack_ids()
+        if not pack_ids:
+            return None
+        label = translate("Jobs", "Download instrument sounds")
+        return self.queue.enqueue(label, [INSTALL_STAGE, *pack_ids], stage=INSTALL_STAGE)
 
     def remove(self, pack_id: str) -> None:
         sound_downloads.remove_pack(pack_id)

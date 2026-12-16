@@ -54,10 +54,12 @@ def test_each_mapped_sfz_of_a_downloadable_library_is_in_the_pack_of_its_family(
         assert sound.sampled in {model_file.name for model_file in pack.files}, instrument_id
 
 
-def test_the_first_start_lists_only_the_woodwinds_pack_until_it_is_installed(environ):
-    pending = first_start_downloads.sounds_pending(environ)
-    assert [(item.kind, item.name) for item in pending] == [(first_start_downloads.SOUND, "woodwinds")]
-    assert pending[0].is_optional
+def test_the_first_start_lists_only_the_packs_that_were_chosen_until_they_are_installed(environ):
+    assert first_start_downloads.sounds_pending((), environ) == []
+    pending = first_start_downloads.sounds_pending(["drums", "woodwinds"], environ)
+    assert [(item.kind, item.name) for item in pending] == [(first_start_downloads.SOUND, "woodwinds"),
+                                                           (first_start_downloads.SOUND, "drums")]
+    assert all(item.is_optional for item in pending)
     pack = sound_downloads.load_packs()["woodwinds"]
     assert pending[0].size == pack.size
     directory = sound_downloads.locations.sounds_dir(environ)
@@ -65,7 +67,7 @@ def test_the_first_start_lists_only_the_woodwinds_pack_until_it_is_installed(env
         target = directory / model_file.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b"")
-    assert first_start_downloads.sounds_pending(environ) == []
+    assert [item.name for item in first_start_downloads.sounds_pending(["woodwinds", "drums"], environ)] == ["drums"]
 
 
 def fake_pack(tmp_path, monkeypatch, content=b"sample data"):
@@ -73,7 +75,7 @@ def fake_pack(tmp_path, monkeypatch, content=b"sample data"):
     source.parent.mkdir()
     source.write_bytes(content)
     model_file = ModelFile("lib/Folder/x.wav", hashlib.sha256(content).hexdigest(), len(content), (source.as_uri(),))
-    pack = sound_downloads.SoundPack("test", "Test", False, (), (model_file,))
+    pack = sound_downloads.SoundPack("test", "Test", (), (model_file,))
     monkeypatch.setattr(sound_downloads, "load_packs", lambda: {"test": pack})
     return model_file
 

@@ -4,8 +4,8 @@
 - Whisper large-v3 as the lyrics engine loads it (`zapada.runtime.whisper_model`);
 - the lyrics alignment models of the interface language and English (any other language downloads on its first use);
 - the MuseScore and Audiveris add-ons of this system, installed as the one-click install does;
-- the sound packs marked for the first start (`sound_downloads`: the woodwinds' SFZ libraries), so every instrument
-  sounds as itself and not as General MIDI.
+- the sound packs the person chose in the first start window (`sound_downloads`), so every instrument sounds as itself
+  and not as General MIDI; with none chosen the packs come down on demand.
 
 The models and Whisper are required: without them the first import would download. The alignment models, the add-ons
 and the sound packs are optional: a failure of theirs is recorded and reported, the engine stays usable, and the next
@@ -115,10 +115,12 @@ def addons_pending(platform: str | None = None, environ: Mapping[str, str] | Non
     return pending
 
 
-def sounds_pending(environ: Mapping[str, str] | None = None) -> list[PendingDownload]:
+def sounds_pending(pack_ids: Iterable[str] = (), environ: Mapping[str, str] | None = None) -> list[PendingDownload]:
+    """The chosen sound packs that are not complete yet, in the order of the manifest."""
+    chosen = set(pack_ids)
     pending = []
     for pack in sound_downloads.load_packs().values():
-        missing = sound_downloads.missing_files(pack, environ) if pack.is_first_start else []
+        missing = sound_downloads.missing_files(pack, environ) if pack.id in chosen else []
         if missing:
             pending.append(PendingDownload(SOUND, pack.id, sum(file.size for file in missing),
                                            lambda on_bytes, pack=pack: sound_downloads.ensure_pack(
@@ -127,11 +129,11 @@ def sounds_pending(environ: Mapping[str, str] | None = None) -> list[PendingDown
 
 
 def pending_downloads(languages: Iterable[str] = (), environ: Mapping[str, str] | None = None,
-                      platform: str | None = None) -> list[PendingDownload]:
+                      platform: str | None = None, sounds: Iterable[str] = ()) -> list[PendingDownload]:
     """What is still missing of the whole set, required items first. `languages` are the interface languages (or
-    system ones) whose alignment model is wanted besides English's."""
+    system ones) whose alignment model is wanted besides English's; `sounds` the ids of the sound packs chosen."""
     return [*model_downloads_pending(environ), *whisper_pending(environ), *align_pending(languages, environ),
-            *addons_pending(platform, environ), *sounds_pending(environ)]
+            *addons_pending(platform, environ), *sounds_pending(sounds, environ)]
 
 
 def download_all(items: Sequence[PendingDownload], on_bytes: ByteCallback,

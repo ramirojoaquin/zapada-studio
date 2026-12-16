@@ -8,10 +8,11 @@ import time
 from datetime import datetime
 from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from job_queue_double import idle_queue
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtTest import QTest
 
 from zapada.app.dialogs import engine_setup_dialog
@@ -19,7 +20,7 @@ from zapada.app.dialogs.engine_setup_dialog import EngineSetupDialog, format_siz
 from zapada.app.tasks.job_log import JobLogFile
 from zapada.app.tasks.jobs import JobQueue, JobStatus
 from zapada.progress import PREFIX
-from zapada.runtime import engine_delta, engine_setup, first_start_downloads, gpu_probe, locations
+from zapada.runtime import engine_delta, engine_setup, first_start_downloads, gpu_probe, locations, sound_downloads
 
 GB = 1_000_000_000
 NVIDIA_PLAN = {"variant": "cuda", "backend": "cuda", "gpu_name": "NVIDIA GeForce RTX 3070", "driver": "620.73",
@@ -442,3 +443,127 @@ def test_an_update_on_a_card_the_install_already_told_about_closes_by_itself(qtb
     assert not dialog.slow_notice.isVisible() and not dialog.notice.isVisible()
     queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
     assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Accepted
+
+
+def offered_sound_plan(plan=NVIDIA_PLAN) -> dict:
+    """The plan of a first install that offers every sound pack of the manifest (sizes as the manifest says)."""
+    return {**plan, "sound_packs": [{"id": pack.id, "size": pack.size}
+                                    for pack in sound_downloads.load_packs().values()]}
+
+
+def test_the_sounds_are_offered_checked_with_their_size_and_the_total_and_wait_for_the_person(qtbot, queue):
+    plan = offered_sound_plan()
+    dialog = open_dialog(qtbot, queue, plan)
+    packs = sound_downloads.load_packs()
+    assert dialog.job is None and dialog.sounds_panel.isVisibleTo(dialog)
+    assert set(dialog.sound_boxes) == set(packs) and all(box.isChecked() for box in dialog.sound_boxes.values())
+    woodwinds = dialog.sound_boxes["woodwinds"]
+    assert woodwinds.text() == f"Woodwinds ({format_size(packs['woodwinds'].size)})"
+    assert dialog.sounds_total.text() == f"{format_size(sum(pack.size for pack in packs.values()))} selected"
+    assert "Real recorded instruments" in dialog.findChild(type(dialog.sounds_total),
+                                                           "EngineSetupSoundsExplanation").text()
+    assert not dialog.progress.isVisibleTo(dialog) and not dialog.later_button.isVisibleTo(dialog)
+
+
+def test_the_selection_and_its_total_follow_the_checkboxes(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, offered_sound_plan())
+    packs = sound_downloads.load_packs()
+    for pack_id in ("guitar", "synth"):
+        dialog.sound_boxes[pack_id].setChecked(False)
+    assert dialog.selected_sound_packs() == [pack_id for pack_id in packs if pack_id not in ("guitar", "synth")]
+    assert dialog.selected_sounds_bytes() == sum(pack.size for pack_id, pack in packs.items()
+                                                 if pack_id not in ("guitar", "synth"))
+    for box in dialog.sound_boxes.values():
+        box.setChecked(False)
+    assert dialog.selected_sound_packs() == [] and dialog.sounds_total.text() == "Nothing selected"
+
+
+def test_install_downloads_the_engine_and_exactly_the_checked_packs_in_one_job(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, offered_sound_plan(), languages=["es"])
+    for pack_id in ("brass", "double-bass"):
+        QTest.mouseClick(dialog.sound_boxes[pack_id], Qt.MouseButton.LeftButton, pos=dialog.sound_boxes[pack_id].rect()
+                         .topLeft() + QPoint(6, 6))
+    assert not dialog.sound_boxes["brass"].isChecked() and "9" not in dialog.sounds_total.text()
+    QTest.mouseClick(dialog.install_button, Qt.MouseButton.LeftButton)
+    expected = [pack_id for pack_id in sound_downloads.load_packs() if pack_id not in ("brass", "double-bass")]
+    assert len(expected) == 7
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda", "--languages", "es",
+                                    "--sounds", ",".join(expected)]
+    assert dialog.job.stage == "install-engines" and not dialog.sounds_panel.isVisible()
+    assert dialog.progress.isVisible() and dialog.later_button.isVisible() and dialog.hide_button.isVisible()
+    assert not dialog.install_button.isVisible() and not dialog.install_without_sounds_button.isVisible()
+
+
+def test_install_without_sounds_installs_only_the_engine(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, offered_sound_plan())
+    QTest.mouseClick(dialog.install_without_sounds_button, Qt.MouseButton.LeftButton)
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda"]
+    assert dialog.selected_sound_packs() == [] and dialog.progress.isVisible()
+
+
+def test_install_with_every_box_unchecked_does_the_same_as_install_without_sounds(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, offered_sound_plan())
+    for box in dialog.sound_boxes.values():
+        box.setChecked(False)
+    QTest.mouseClick(dialog.install_button, Qt.MouseButton.LeftButton)
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda"]
+
+
+def test_the_disk_check_counts_the_checked_packs_and_the_total_says_so(qtbot, queue):
+    packs = sound_downloads.load_packs()
+    everything = sum(pack.size for pack in packs.values())
+    engine_needed = (NVIDIA_PLAN["download_bytes"] + NVIDIA_PLAN["installed_bytes"]
+                     + engine_setup.FREE_SPACE_MARGIN_BYTES)
+    plan = offered_sound_plan({**NVIDIA_PLAN, "free_bytes": engine_needed + everything - 1})
+    dialog = open_dialog(qtbot, queue, plan)
+    assert not dialog.has_space_for_selection() and not dialog.install_button.isEnabled()
+    assert dialog.sounds_total.text().startswith("There is not enough free disk space for these sounds")
+    assert format_size(engine_needed + everything) in dialog.sounds_total.text()
+    dialog.sound_boxes["drums"].setChecked(False)
+    assert dialog.has_space_for_selection() and dialog.install_button.isEnabled()
+    assert dialog.sounds_total.text().endswith("selected")
+    dialog.sound_boxes["drums"].setChecked(True)
+    QTest.mouseClick(dialog.install_without_sounds_button, Qt.MouseButton.LeftButton)
+    assert dialog.job.arguments == ["install-engines", "--variant", "cuda"]
+
+
+def test_a_sound_pack_that_failed_is_named_and_points_to_settings(qtbot, queue, monkeypatch):
+    monkeypatch.setattr(engine_setup_dialog.engine_environment, "activate", lambda: None)
+    failed = [{"kind": "sound", "name": "drums", "code": "model-download"},
+              {"kind": "addon", "name": "musescore", "code": "model-download"}]
+    dialog = open_dialog(qtbot, queue, offered_sound_plan(), state={"variant": "cuda", "backend": "cuda",
+                                                                    "fallback_reason": "", "failed_downloads": failed})
+    QTest.mouseClick(dialog.install_button, Qt.MouseButton.LeftButton)
+    queue._finish(dialog.job, JobStatus.DONE, exit_code=0)
+    lines = dialog.notice.text().splitlines()
+    assert len(lines) == 2 and "MuseScore" in lines[0] and "Drums and percussion" in lines[1]
+    assert "Settings" in lines[1] and dialog.isVisible()
+
+
+def test_the_retry_after_a_failure_keeps_the_chosen_packs(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, offered_sound_plan())
+    dialog.sound_boxes["synth"].setChecked(False)
+    QTest.mouseClick(dialog.install_button, Qt.MouseButton.LeftButton)
+    first = dialog.job.arguments
+    queue._finish(dialog.job, JobStatus.FAILED, exit_code=1)
+    QTest.mouseClick(dialog.retry_button, Qt.MouseButton.LeftButton)
+    assert dialog.job.arguments == first and "synth" not in first[-1]
+
+
+def test_an_update_or_a_top_up_does_not_offer_the_sounds(qtbot, queue):
+    dialog = open_dialog(qtbot, queue, TOP_UP_PLAN)
+    assert dialog.job is not None and not dialog.sounds_panel.isVisibleTo(dialog)
+    assert "--sounds" not in dialog.job.arguments
+
+
+def test_the_plan_offers_the_packs_still_missing_of_a_first_install_only(monkeypatch, tmp_path):
+    monkeypatch.setenv("ZAPADA_SOUNDS_DIR", str(tmp_path / "sounds"))
+    monkeypatch.setattr(engine_setup, "setup_mode", lambda languages=(): engine_setup.INSTALL_MODE)
+    install = {**NVIDIA_PLAN, "is_update": False}
+    monkeypatch.setattr(engine_setup, "make_plan",
+                        lambda languages=(): SimpleNamespace(to_payload=lambda: dict(install)))
+    plan = engine_setup_dialog.read_plan()
+    assert [pack["id"] for pack in plan["sound_packs"]] == list(sound_downloads.load_packs())
+    assert all(pack["size"] > 0 for pack in plan["sound_packs"])
+    install["is_update"] = True
+    assert "sound_packs" not in engine_setup_dialog.read_plan()
