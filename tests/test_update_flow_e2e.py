@@ -12,7 +12,7 @@ import pytest
 from test_installed_app_e2e import make_window
 from ui_clicks import click
 
-from zapada.app import main_window, update_controller
+from zapada.app import i18n, main_window, update_controller
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.ui.workers import wait_for_background_work
 from zapada.app.update_state import UpdateState
@@ -63,7 +63,8 @@ def wait_for(qtbot, condition, timeout: int = 5000) -> None:
 
 def update_window(qtbot, tmp_path, monkeypatch, *, is_authentic: bool = True, notes: str = "### Fixed\n\n- A fix.",
                   is_check_automatic: bool = True, is_install_automatic: bool = False, skipped: str = "",
-                  is_slow: bool = False, version: str = "9.0.0"):
+                  is_slow: bool = False, version: str = "9.0.0",
+                  notes_by_language: dict[str, str] | None = None):
     """A bundled app that finds `version` whose download and installation are replaced. A slow download reports its
     progress and waits until it is cancelled or released."""
     monkeypatch.delenv(updates.NO_UPDATE_CHECK_ENV, raising=False)
@@ -71,7 +72,7 @@ def update_window(qtbot, tmp_path, monkeypatch, *, is_authentic: bool = True, no
     fakes.is_slow = is_slow
     package = tmp_path / "Zapada-Studio-9.0.0-x86_64.AppImage"
     update = updates.Update(version, PAGE, "https://example.invalid/" + package.name, len(PACKAGE),
-                            hashlib.sha256(PACKAGE).hexdigest(), is_authentic, notes)
+                            hashlib.sha256(PACKAGE).hexdigest(), is_authentic, notes, notes_by_language or {})
 
     def check():
         fakes.checks += 1
@@ -464,4 +465,28 @@ def test_the_command_palette_entry_checks_and_shows_the_card(qtbot, tmp_path, mo
     panel = card_of(qtbot, window)
     wait_for(qtbot, lambda: panel.install_button.isVisible())
     assert fakes.checks == 1
+    finish(window, fakes)
+
+
+@pytest.fixture
+def english_again():
+    yield
+    i18n.install_language("en")
+
+
+def test_the_notice_shows_the_notes_in_the_language_of_the_app_and_english_without_them(
+        qtbot, tmp_path, monkeypatch, english_again):
+    translated = {"es": "### Corregido\n\n- Un arreglo."}
+    window, fakes = update_window(qtbot, tmp_path, monkeypatch, notes_by_language=translated)
+    assert i18n.install_language("es")
+    window.update_controller.check()
+    panel = card_of(qtbot, window)
+    wait_for(qtbot, lambda: panel.install_button.isVisible())
+    assert "Un arreglo." in panel.notes_view.toPlainText() and "A fix." not in panel.notes_view.toPlainText()
+    assert i18n.install_language("de")
+    wait_for(qtbot, lambda: "A fix." in panel.notes_view.toPlainText())
+    assert "Un arreglo." not in panel.notes_view.toPlainText()
+    assert i18n.install_language("es")
+    wait_for(qtbot, lambda: "Un arreglo." in panel.notes_view.toPlainText())
+    assert panel.install_button.isVisible() and fakes.downloads == []
     finish(window, fakes)

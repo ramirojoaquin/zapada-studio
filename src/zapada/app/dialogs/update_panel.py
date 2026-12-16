@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada import project
+from zapada.app import i18n
 from zapada.app.dialogs.about_dialog import link_html, make_link_label
 from zapada.app.tasks.step_labels import format_download_progress, format_remaining
 from zapada.app.ui import theme
@@ -148,7 +149,8 @@ class UpdatePanel(QFrame):
         update = controller.update
         version = update.version if update is not None else ""
         visible: set[QWidget] = set()
-        notes = update.notes if update is not None and state == UpdateState.AVAILABLE else ""
+        is_announced = update is not None and state == UpdateState.AVAILABLE
+        notes = update.notes_for(i18n.installed_language) if is_announced else ""
         is_progress = state in (UpdateState.CHECKING, UpdateState.DOWNLOADING)
         icon_name, color = "ph.arrow-circle-up", theme.ACCENT_TEXT
         if state == UpdateState.CHECKING:

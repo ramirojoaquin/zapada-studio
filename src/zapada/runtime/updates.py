@@ -4,8 +4,12 @@ system's installer. Nothing is downloaded without the person's choice, except wh
 automatically" (`decide`).
 
 `latest.json` (written by the release workflow, format in docs/formats.md):
-`{"version": "1.2.0", "page": "<release page>", "notes": "<what changed, Markdown>",
+`{"version": "1.2.0", "page": "<release page>", "notes": "<what changed in English, Markdown>",
+"notes_by_language": {"es": "<translated>", ...},
 "assets": {"linux-x86_64": {"url", "sha256", "size"}, ...}}`.
+`notes` is English; `notes_by_language` has the translated notes of every other interface language (the repository's
+`release-notes/<version>/<code>.md`, `zapada.runtime.release_notes`). `Update.notes_for` picks the ones of the
+interface language: its code, else its base language ("pt" for "pt_BR"), else `notes`.
 Next to it the release publishes `latest.json.sig`, the Ed25519 signature of its exact bytes. An update is
 `is_authentic` only if that signature checks against the public key embedded in the app (`project.UPDATE_PUBLIC_KEY`);
 only an authentic update is ever downloaded and installed by the app itself (`zapada.runtime.update_install`).
@@ -23,7 +27,7 @@ import re
 import sys
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from zapada import project
@@ -55,6 +59,10 @@ class Update:
     sha256: str = ""
     is_authentic: bool = False
     notes: str = ""
+    notes_by_language: dict[str, str] = field(default_factory=dict)
+
+    def notes_for(self, language: str) -> str:
+        return pick_notes(self.notes, self.notes_by_language, language)
 
 
 @dataclass(frozen=True)
@@ -63,6 +71,16 @@ class Release:
 
     document: dict
     is_authentic: bool
+
+
+def pick_notes(notes: str, notes_by_language: dict[str, str], language: str) -> str:
+    """The notes in `language` ("pt_BR", "es-AR"), else in its base language ("pt"), else the English `notes`."""
+    code = language.replace("-", "_")
+    for candidate in (code, code.split("_")[0]):
+        text = notes_by_language.get(candidate)
+        if text:
+            return text
+    return notes
 
 
 def version_key(text: str) -> tuple[tuple[int, ...], int]:
@@ -118,6 +136,13 @@ def read_release(url: str = project.LATEST_RELEASE_URL, signature_url: str = pro
     return Release(document, is_signature_valid(content, signature_text))
 
 
+def _read_notes_by_language(document: dict) -> dict[str, str]:
+    notes = document.get("notes_by_language")
+    if not isinstance(notes, dict):
+        return {}
+    return {code: text.strip() for code, text in notes.items() if isinstance(text, str) and text.strip()}
+
+
 def find_update(current: str, document: dict, key: str, is_authentic: bool = False) -> Update | None:
     """The newer release in `document` for the asset `key`, or None if it is not newer or brings nothing for it."""
     if version_key(document["version"]) <= version_key(current):
@@ -128,7 +153,7 @@ def find_update(current: str, document: dict, key: str, is_authentic: bool = Fal
     page = document.get("page") or f"{project.RELEASES_URL}/tag/v{document['version']}"
     return Update(document["version"], page, asset["url"], int(asset.get("size") or 0),
                   str(asset.get("sha256") or "").lower(), is_authentic,
-                  str(document.get("notes") or "").strip())
+                  str(document.get("notes") or "").strip(), _read_notes_by_language(document))
 
 
 def is_update_check_allowed() -> bool:

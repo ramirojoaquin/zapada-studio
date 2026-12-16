@@ -131,3 +131,37 @@ def test_without_an_embedded_key_nothing_is_authentic():
     assert project.UPDATE_PUBLIC_KEY == "" or len(base64.b64decode(project.UPDATE_PUBLIC_KEY)) == 32
     content = json.dumps(LATEST).encode()
     assert not updates.is_signature_valid(content, sign_text(content), "")
+
+
+NOTES_BY_LANGUAGE = {"es": "### Corregido\n\n- Una cosa.", "pt_BR": "### Corrigido\n\n- Uma coisa.",
+                     "pt": "### Corrigido PT\n\n- Uma coisa.", "zh_CN": "### 修复\n\n- 一件事。"}
+
+
+def test_the_notes_of_each_language_travel_with_the_update():
+    document = {**LATEST, "notes": "English.", "notes_by_language": {**NOTES_BY_LANGUAGE, "de": "  ", "fr": 3, "x": ""}}
+    update = updates.find_update("1.0.0", document, "linux-x86_64")
+    assert update.notes_by_language == NOTES_BY_LANGUAGE
+    assert updates.find_update("1.0.0", LATEST, "linux-x86_64").notes_by_language == {}
+
+
+@pytest.mark.parametrize(("language", "expected"), [
+    ("es", NOTES_BY_LANGUAGE["es"]),
+    ("pt_BR", NOTES_BY_LANGUAGE["pt_BR"]),
+    ("pt-BR", NOTES_BY_LANGUAGE["pt_BR"]),
+    ("es_AR", NOTES_BY_LANGUAGE["es"]),
+    ("es-AR", NOTES_BY_LANGUAGE["es"]),
+    ("zh_TW", "English."),
+    ("fr", "English."),
+    ("en", "English."),
+    ("", "English."),
+])
+def test_the_notes_come_in_the_language_then_its_base_language_then_english(language, expected):
+    assert updates.pick_notes("English.", NOTES_BY_LANGUAGE, language) == expected
+
+
+def test_an_update_without_translated_notes_shows_the_english_ones():
+    update = updates.find_update("1.0.0", {**LATEST, "notes": "English."}, "linux-x86_64")
+    assert update.notes_for("es") == "English."
+    translated = updates.find_update("1.0.0", {**LATEST, "notes": "English.", "notes_by_language": NOTES_BY_LANGUAGE},
+                                     "linux-x86_64")
+    assert translated.notes_for("es") == NOTES_BY_LANGUAGE["es"] and translated.notes_for("it") == "English."

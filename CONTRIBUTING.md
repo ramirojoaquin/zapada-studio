@@ -120,6 +120,14 @@ manifests and unpacks a synthetic `.deb`. With `--unpack-sample <installer>` it 
 the add-on installer's unpacker for its kind (`msiexec /a`, `hdiutil` and `ditto`, or the AppImage's extraction);
 the release workflow passes it on the 3 systems.
 
+Release notes in every language: the English notes of a version are its `## [x.y.z]` section of `CHANGELOG.md`. Before
+tagging, translate that section into the 31 languages of `src/zapada/runtime/translation_languages.py` and save each one
+as `release-notes/x.y.z/<code>.md` (`es.md`, `pt_BR.md`, `zh_CN.md`...; see `release-notes/0.3.7/` for the format). Keep
+the `### Added`, `### Changed` and `### Fixed` headings (translated), the bullets in the same order, "Zapada Studio" and
+model names untranslated, the terms of the interface in each language as its `.ts` catalog has them, numbers as digits
+and no em or en dashes. The tag build and `scripts/write-latest-json.py` fail while any language lacks its file, and the
+update card shows each person the notes of their interface language.
+
 Installer languages: every text of the installers comes from the tables of `scripts/installer_texts.py` (one translation
 per app language, plus the Windows cultures). `scripts/generate-installer-texts.py` writes from them the MSI's
 `packaging/windows/loc/zapada.<culture>.wxl` and `cultures.json`, the translated keys of the `.desktop` and the

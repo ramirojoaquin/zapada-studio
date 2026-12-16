@@ -370,6 +370,8 @@ jobs:
           cp packaging/install/install-linux.sh packaging/install/install-macos.sh release/
           # The notes of this version from CHANGELOG.md: the body of the GitHub release and the `notes` of latest.json
           # (so the signature covers them). Without its section the release fails here, before publishing anything.
+          # write-latest-json.py adds the translated notes of release-notes/<version>/ as `notes_by_language` and fails,
+          # writing nothing, when any language of the interface lacks its file.
           uv run --no-project python scripts/extract-release-notes.py "${GITHUB_REF_NAME}" --output "$RUNNER_TEMP/notes.md"
           cd release
           uv run --no-project python ../scripts/write-latest-json.py latest.json --version "${GITHUB_REF_NAME}" \
