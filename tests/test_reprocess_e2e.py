@@ -31,12 +31,13 @@ pytestmark = [pytest.mark.usefixtures("english"),
               pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")]
 
 DONE, MISSING, OUTDATED = StageStatus.DONE, StageStatus.MISSING, StageStatus.OUTDATED
-# A work made before 0.3.0, as the QA run found it: older tracks, steps of older versions, steps it never ran.
+# A work made before 0.3.0, as the QA run found it: older tracks, steps of older versions, steps it never ran. Its
+# `structure` is done and reads `chords`: it is redone only because what it reads changed.
 WORK_BEFORE_0_3_0 = {"separate-stems": (OUTDATED, "input-changed"), "analyze": (OUTDATED, OUTDATED_STEP_VERSION),
                      "beats": (OUTDATED, OUTDATED_STEP_VERSION), "curate-stems": (OUTDATED, OUTDATED_FORMAT),
                      "separate-vocals": (OUTDATED, "input-changed"), "separate-drums": (MISSING, ""),
                      "separate-others": (OUTDATED, OUTDATED_FORMAT), "analyze-tracks": (MISSING, ""),
-                     "transcribe-tracks": (MISSING, ""), "chords": (MISSING, ""), "structure": (MISSING, ""),
+                     "transcribe-tracks": (MISSING, ""), "chords": (MISSING, ""),
                      "lyrics": (StageStatus.NOT_APPLICABLE, ""),
                      "transcribe-piano-stem": (StageStatus.NOT_APPLICABLE, "")}
 
@@ -68,11 +69,9 @@ class FakeWork:
                 for state in states if state.status != StageStatus.NOT_APPLICABLE]
 
     def run(self, stage: str) -> str:
-        """What a real run leaves: its step done, and the done steps that read it older than their new input."""
+        """What a real run leaves: its step done. The done steps that read it stay done: whether they are redone is
+        decided from what they read (`input_fingerprints.has_changed_inputs`), never from the order the steps ended."""
         self.states[stage] = StageState(stage, DONE, datetime.now())
-        for later in pipeline.downstream_stages(stage):
-            if self.states[later].status == DONE and not pipeline.STAGES_BY_ID[later].is_on_demand:
-                self.states[later] = StageState(later, OUTDATED, datetime.now(), outdated_reason="input-changed")
         device = "gpu" if pipeline.STAGES_BY_ID[stage].resource == Resource.GPU else "cpu"
         self.devices[stage] = device
         return device

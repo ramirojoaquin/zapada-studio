@@ -26,11 +26,13 @@ AUDIT_SECONDS = 600
 
 
 def run_audit(scale: float, folder: Path) -> dict[str, dict[str, list[str]]]:
+    # The platform argument is split at its colons, so it names the screen file relative to the folder the audit runs
+    # in (`cwd`): a Windows path with a drive letter would cut it.
     screen = folder / "screen.json"
     screen.write_text(json.dumps(LAPTOP_SCREEN), encoding="utf-8")
     environment = {name: value for name, value in os.environ.items()
                    if name not in {location.variable for location in locations.LOCATIONS}}
-    environment |= {"QT_SCALE_FACTOR": str(scale), "QT_QPA_PLATFORM": f"offscreen:configfile={screen}",
+    environment |= {"QT_SCALE_FACTOR": str(scale), "QT_QPA_PLATFORM": f"offscreen:configfile={screen.name}",
                     locations.CONFIG_DIR_VARIABLE: str(folder / "config"),
                     "PYTHONPATH": os.pathsep.join([str(TESTS_DIR.parent / "src"), str(TESTS_DIR)])}
     result = subprocess.run([sys.executable, str(TESTS_DIR / "dialog_fit_cases.py")], cwd=folder, env=environment,

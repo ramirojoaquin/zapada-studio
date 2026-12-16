@@ -231,6 +231,7 @@ def test_the_gpu_name_of_each_brand_comes_from_its_tool(monkeypatch):
     intel = json.dumps({"device_list": [{"device_name": "Intel(R) Arc(TM) A770", "driver_version": "1.3"}]})
     monkeypatch.setattr(device, "run_tool", tool_output({"nvidia-smi": nvidia, "rocm-smi": amd, "xpu-smi": intel,
                                                          "sysctl": "Apple M2\n"}))
+    monkeypatch.setattr(device.sys, "platform", "linux")  # rocm-smi: Windows asks the video controller
     assert device.read_gpu("2.14.1+cu126") == {"backend": "cuda", "name": "NVIDIA GeForce GPU NVIDIA de 8 GB",
                                                "driver": "595.71"}
     assert device.read_gpu("2.14.1+rocm7.14") == {"backend": "rocm", "name": "AMD Radeon RX 7900 XTX", "driver": "6.12"}

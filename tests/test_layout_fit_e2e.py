@@ -117,7 +117,12 @@ def choose_viewer(qtbot, window, viewer: str) -> None:
     qtbot.waitUntil(menu.isVisible)
     action = menu.action_for(viewer)
     assert action.isEnabled(), (viewer, action.text())
-    click(menu, menu.actionGeometry(action).center())
+    # A menu activates on release only the option the pointer is on (its current one), as a person's pointer arrives
+    # there first: the pointer goes to the option, and the click comes once the menu has it as the current one.
+    center = menu.actionGeometry(action).center()
+    QTest.mouseMove(menu, center)
+    qtbot.waitUntil(lambda: menu.activeAction() is action)
+    click(menu, center)
     qtbot.waitUntil(lambda: window.work_view.stage.shown_viewers()[0] == viewer, timeout=5000)
 
 

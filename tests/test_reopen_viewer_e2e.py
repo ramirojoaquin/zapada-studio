@@ -17,6 +17,7 @@ from test_multitrack_e2e import (
     open_band_work,
     window,  # noqa: F401  (fixture)
 )
+from ui_clicks import reveal
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
@@ -37,7 +38,9 @@ def leave_the_bass_viewer_with_note_labels(qtbot, window, root) -> None:
     QTest.mouseDClick(multitrack(window).canvas, LEFT, NO_MODIFIER, lane_point(window, "bass", 5.0))
     assert window.work_view.stage.shown_viewers()[0] == BASS_VIEWER
     options = window.work_view.stage.strings.option_widgets[BASS_VIEWER]
-    click(options.labels_control.button("notes"))
+    notes = options.labels_control.button("notes")
+    reveal(notes)
+    click(notes)
     qtbot.waitUntil(lambda: saved_labels(root) == "notes", timeout=3000)
     window.show_library()
     assert not window.work_view.isVisible()

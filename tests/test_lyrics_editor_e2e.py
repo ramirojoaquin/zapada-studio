@@ -430,8 +430,9 @@ def test_an_unchanged_line_is_not_saved_and_the_edit_tells_the_work_view(karaoke
     assert changes == [True]
 
 
-def test_two_quick_corrections_on_the_karaoke_queue_one_realign_job_for_both_verses(karaoke):
-    karaoke.view.lyrics_realign._timer.setInterval(150)
+def test_two_quick_corrections_on_the_karaoke_queue_one_realign_job_for_both_verses(qtbot, karaoke):
+    # A quiet period longer than the slowest runner takes for both corrections, so the order is the same everywhere.
+    karaoke.view.lyrics_realign._timer.setInterval(3000)
     overlay = karaoke.line_editor
     for index, text in ((1, "Sing the voice of the wind"), (2, "Everything begins anew")):
         karaoke.clock.jump(VERSE_STARTS[index] + 1.0)
@@ -443,6 +444,6 @@ def test_two_quick_corrections_on_the_karaoke_queue_one_realign_job_for_both_ver
         QTest.keyClicks(overlay.editor, text)
         QTest.keyClick(overlay.editor, Qt.Key.Key_Return)
     assert karaoke.enqueued.calls == []
-    QTest.qWait(600)
+    qtbot.waitUntil(lambda: bool(karaoke.enqueued.calls), timeout=8000)
     assert [arguments for stage, arguments in karaoke.enqueued.calls if stage == "lyrics"] == [
         ("--realign-verse", "1", "--realign-verse", "2")]

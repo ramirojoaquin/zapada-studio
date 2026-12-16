@@ -78,6 +78,7 @@ def test_the_diagnostic_states_the_backend_and_the_card_name_of_each_brand(
         monkeypatch, build, tool_output, expected_backend):
     monkeypatch.setattr(problem_report.device, "read_torch_build", lambda: build)
     monkeypatch.setattr(problem_report.device, "run_tool", lambda command: tool_output)
+    monkeypatch.setattr(problem_report.device.sys, "platform", "linux")  # the tools of the 3 brands as Linux runs them
     gpu = problem_report.collect_diagnostics()["gpu"]
     assert gpu["backend"] == expected_backend
     assert gpu["name"]

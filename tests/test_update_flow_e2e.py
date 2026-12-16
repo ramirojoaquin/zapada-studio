@@ -57,7 +57,7 @@ def release_slow_downloads(qtbot):
         fakes.hold.set()
 
 
-def wait_for(qtbot, condition, timeout: int = 5000) -> None:
+def wait_for(qtbot, condition, timeout: int = 15000) -> None:
     qtbot.waitUntil(condition, timeout=timeout)
 
 

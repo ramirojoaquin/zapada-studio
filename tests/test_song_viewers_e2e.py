@@ -267,14 +267,21 @@ def test_the_voice_keyboard_lights_the_key_of_the_sounding_note(qtbot, window, t
     open_voice(qtbot, window, make_song_work(tmp_path / "band"))
     view, voice = window.work_view, window.work_view.stage.voice
     key_x = 10
-    white_key = round(voice.pitch_y(64))  # E: white key
+    # The rows of the E key (a white one). A row is a few pixels tall and its last pixel is the separator, so the key is
+    # read on every pixel of its row, not on the one the rounding of its center happens to pick.
+    half_row = voice.row_height() / 2
+    key_rows = range(int(voice.pitch_y(64) - half_row), int(voice.pitch_y(64) + half_row) + 1)
+
+    def key_colors() -> set[str]:
+        image = scene_image(voice)
+        return {image.pixelColor(key_x, y).name() for y in key_rows}
+
     view.controller.seek(1.9)
-    assert scene_image(voice).pixelColor(key_x, white_key) == theme.KEY_WHITE
+    assert theme.KEY_WHITE.name() in key_colors() and voice.note_color.name() not in key_colors()
     view.controller.seek(2.3)
-    lit = scene_image(voice).pixelColor(key_x, white_key)
-    assert lit == voice.note_color
+    assert voice.note_color.name() in key_colors()
     view.controller.seek(2.9)
-    assert scene_image(voice).pixelColor(key_x, white_key) == theme.KEY_WHITE
+    assert theme.KEY_WHITE.name() in key_colors() and voice.note_color.name() not in key_colors()
     # The C is labeled on its key: there is dark ink on the white key of a grid C.
     do_row = round(voice.pitch_y(60))
     inked = [scene_image(voice).pixelColor(x, y) for x in range(6, 30) for y in range(do_row - 5, do_row + 5)]
@@ -466,6 +473,7 @@ def test_the_alto_sax_reads_at_written_or_concert_pitch(qtbot, window, tmp_path)
     qtbot.waitUntil(lambda: options.pitch_control.button("written").isEnabled(), timeout=15000)
     assert options.pitch_control.current() == "written"
     assert stage.score_view.notes_view._transpose == 9
+    reveal(options.pitch_control.button("concert"))
     click(options.pitch_control.button("concert"))
     assert stage.score_view.notes_view._transpose == 0
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["staff"] == {"pitch": "concert"}

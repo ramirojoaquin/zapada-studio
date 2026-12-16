@@ -20,7 +20,7 @@ from test_stage_e2e import (  # noqa: F401
     open_work_in_part,
     window,
 )
-from ui_clicks import right_click
+from ui_clicks import reveal, right_click
 
 from zapada.app.viewers.winds.fingering_lines import HARMONICS_ON, OPTION_HARMONICS
 from zapada.works.view_state import NOTES_OPTION, VIEW_FILE_NAME, read_view_file
@@ -83,15 +83,26 @@ def test_the_roll_shows_the_hint_and_the_tooltip_and_switches_to_compact(qtbot, 
     qtbot.waitUntil(lambda: NOTES_OPTION not in saved_valves(root), timeout=5000)
 
 
+def close_the_open_panel(qtbot) -> None:
+    """The panel a fold chip opened closes with Escape, as a person closes it, and leaves the pointer to the roll."""
+    panel = QApplication.activePopupWidget()
+    if panel is not None:
+        QTest.keyClick(panel, Qt.Key.Key_Escape)
+        qtbot.waitUntil(lambda: QApplication.activePopupWidget() is None, timeout=2000)
+
+
 def test_the_harmonics_chip_writes_the_harmonic_and_is_saved(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "band")
     view, _stage, canvas = open_valves(qtbot, window, root)
     chip = view.fingering.option_widgets["valves"].harmonics_chip
-    assert chip is not None and chip.isVisible() and not chip.isChecked()
+    assert chip is not None
+    reveal(chip)
+    assert not chip.isChecked()
     assert not canvas.roll_lane.show_harmonics
     click(chip)
     assert chip.isChecked() and canvas.roll_lane.show_harmonics
     qtbot.waitUntil(lambda: saved_valves(root).get(OPTION_HARMONICS) == HARMONICS_ON, timeout=5000)
+    close_the_open_panel(qtbot)
     QTest.mouseMove(canvas, QPoint(2, 2))
     QTest.mouseMove(canvas, first_block_center(canvas))
     assert any(line.startswith("Harmonic ") for line in QToolTip.text().split("\n"))

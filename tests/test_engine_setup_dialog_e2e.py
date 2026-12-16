@@ -236,10 +236,10 @@ def test_the_window_names_the_largest_file_in_flight_and_how_many_more_as_the_fi
           "rate": 50_000_000.0, "remaining": 60.0})
     qtbot.waitUntil(lambda: dialog.detail.text().count("\n") == 2)
     assert dialog.detail.text().splitlines()[2] == "torch.whl and 2 more"
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
     feed(queue, job, {"event": "subject", "step": "download-engine", "kind": "downloads", "items": [long_name]})
     qtbot.waitUntil(lambda: dialog.detail.text().splitlines()[2:] == [long_name])
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
     feed(queue, job, {"event": "subject", "step": "download-engine", "kind": "downloads", "items": []})
     qtbot.waitUntil(lambda: dialog.detail.text().count("\n") == 1)
 
@@ -256,22 +256,23 @@ def test_the_window_grows_with_its_lines_and_shrinks_back(qtbot, queue):
          {"event": "progress", "step": "download-engine", "done": 1.2 * GB, "total": 3.3 * GB, "unit": "bytes",
           "rate": 4_800_000.0, "remaining": 437.0})
     qtbot.waitUntil(lambda: dialog.height() > start_height)
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
     with_detail = dialog.height()
     QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(lambda: dialog.height() > with_detail)
     assert dialog.advanced_panel.isVisible()
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
     QTest.mouseClick(dialog.advanced_button, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(lambda: dialog.height() == with_detail)
     dialog.resize(dialog.minimumWidth() + 400, dialog.height())
     qtbot.waitUntil(lambda: dialog.height() < with_detail)
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
 
 
-def assert_every_line_shows(dialog) -> None:
-    for label in (dialog.message, dialog.detail):
-        assert label.heightForWidth(label.width()) <= label.height()
+def assert_every_line_shows(qtbot, dialog) -> None:
+    """The window fits itself on the layout request a new text posts, so it is awaited, not read right away."""
+    qtbot.waitUntil(lambda: all(label.heightForWidth(label.width()) <= label.height()
+                                for label in (dialog.message, dialog.detail)), timeout=2000)
     assert dialog.rect().contains(dialog.later_button.geometry())
 
 
@@ -379,7 +380,7 @@ def write_old_engine(tmp_path: Path, monkeypatch) -> None:
         filename = f"{name}-1.0-py3-none-any.whl"
         dist_info = site_packages / f"{name}-1.0.dist-info"
         dist_info.mkdir(parents=True)
-        (site_packages / f"{name}.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (site_packages / f"{name}.py").write_bytes(b"VALUE = 1\n")  # 10 bytes, as its RECORD says, on Windows too
         (dist_info / "direct_url.json").write_text(json.dumps({"url": f"file:///w/{filename}"}), encoding="utf-8")
         (dist_info / "RECORD").write_text(f"{name}.py,,10\n", encoding="utf-8")
         wheels.append({"name": name, "version": "1.0", "filename": filename, "sha256": sha256, "size": 3_000_000,

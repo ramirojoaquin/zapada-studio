@@ -264,7 +264,7 @@ def test_the_change_sound_button_of_a_strip_shows_the_current_sound_elided_to_th
     dock.show()
     strip = dock.strips["bass"]
     dock.set_lane_mix("bass", False, False, 100.0, 0, False, source=TrackSource.MIDI)
-    assert strip.sound_button.text().startswith("Concert")
+    assert strip.sound_button.text().startswith("Conc")  # the strip is narrow: how much of the name fits is the font's
     dock.set_sound_choices(lambda track: [], lambda track: "")
     dock.set_lane_mix("bass", False, False, 100.0, 0, False, source=TrackSource.MIDI)
     assert strip.sound_button.text().startswith("Default")
@@ -273,6 +273,6 @@ def test_the_change_sound_button_of_a_strip_shows_the_current_sound_elided_to_th
     current[0] = "no-catalog-harp"
     dock.set_lane_mix("bass", False, False, 100.0, 0, False, source=TrackSource.MIDI)
     text = strip.sound_button.text()
-    assert text.startswith("Concert") and "long name" not in text and "…" in text and text.endswith("▾")
+    assert text.startswith("Conc") and "long name" not in text and "…" in text and text.endswith("▾")
     assert "Concert harp of the orchestra with a long name" in strip.sound_button.toolTip()
     assert strip.sound_button.width() <= dock.width()

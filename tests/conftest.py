@@ -253,6 +253,18 @@ def main_thread_collector(qapp):
     return install_main_thread_collector(qapp)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def application_look_of_the_app(qapp):
+    """The shared QApplication has the style and the typeface the app sets at start (theme.apply_theme: Fusion and the
+    bundled Inter): without them every control is measured and clicked with what the platform has as its default (the
+    Windows style, whatever font the machine has), and a label that fits on a developer's machine is cut or wrapped on
+    a runner, or a popup behaves otherwise."""
+    from zapada.app.ui import theme
+
+    qapp.setStyle("Fusion")
+    qapp.setFont(theme.ui_font())
+
+
 # Modules that run against what a CI server lacks: installed engines, GPU, mpv, sfizz or Audiveris. They are marked
 # here, in a single place, and `pytest -m "not needs_media"` skips them.
 MEDIA_MODULES = frozenset({

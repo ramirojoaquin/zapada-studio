@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QSettings, Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 from work_factory import create_work
 
@@ -34,7 +35,8 @@ def choose(qtbot, view, sort_key: str) -> None:
     QTest.mouseClick(combo, Qt.MouseButton.LeftButton)
     popup = combo.view()
     qtbot.waitUntil(popup.isVisible, timeout=2000)
-    qtbot.wait(400)  # the popup ignores a click that comes right after it opens
+    # The popup ignores a click within the double-click interval of its opening (400 ms on Linux, 500 on Windows).
+    qtbot.wait(QGuiApplication.styleHints().mouseDoubleClickInterval() + 100)
     index = combo.findData(sort_key)
     QTest.mouseClick(popup.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                      popup.visualRect(popup.model().index(index, 0)).center())
