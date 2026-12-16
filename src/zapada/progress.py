@@ -259,11 +259,19 @@ class ProgressReporter:
         """Job milestone: what other steps were waiting for (for example, "audio") is already on disk."""
         self._write({"event": "ready", "milestone": milestone})
 
-    def device(self, step: str, device: str) -> None:
-        """Processor the step runs on (`gpu` or `cpu`): the interface shows it next to the progress."""
+    def device(self, step: str, device: str, is_fallback: bool = False) -> None:
+        """Processor the step runs on (`gpu` or `cpu`): the interface shows it next to the progress. `is_fallback`
+        says that the step would run on the graphics card and runs on the processor instead (no usable GPU, "CPU only"
+        chosen, or the retry after running out of GPU memory); the interface then adds that it is slower. A step that
+        runs on the processor by design does not set it."""
         if device not in DEVICES:
             raise ProtocolError(f"Unknown processor: {device}")
-        self._write({"event": "device", "step": step, "device": device})
+        if is_fallback and device != CPU_DEVICE:
+            raise ProtocolError("Only a step on the processor can be a fallback")
+        event = {"event": "device", "step": step, "device": device}
+        if is_fallback:
+            event["fallback"] = True
+        self._write(event)
 
     def subject(self, step: str, kind: str, items: Sequence[str], pass_number: int | None = None,
                 passes: int | None = None, engine: str = "", unit: dict[str, str] | None = None) -> None:
@@ -389,7 +397,8 @@ def parse_line(line: str) -> dict | None:
     if event["event"] == "phase" and (
             event.get("phase") not in PHASES or not isinstance(event.get("detail", {}), dict)):
         raise ProtocolError(f"Invalid phase: {line[len(PREFIX):][:80]}")
-    if event["event"] == "device" and event.get("device") not in DEVICES:
+    if event["event"] == "device" and (
+            event.get("device") not in DEVICES or not isinstance(event.get("fallback", False), bool)):
         raise ProtocolError(f"Invalid processor: {line[len(PREFIX):][:80]}")
     if event["event"] == "progress" and (
             event.get("unit") not in UNITS or not isinstance(event.get("done"), (int, float))):

@@ -490,7 +490,7 @@ def test_the_device_event_stays_in_the_step_and_is_shown(qapp):
     job = Job(1, "Transcribe", ["transcribe-piano-stem"], status=JobStatus.RUNNING)
     apply_event(job, event(event="plan", steps=[{"id": "load-model", "group": "transcribe-piano-stem"},
                                                  {"id": "transcribe", "group": "transcribe-piano-stem"}]), 0.0)
-    apply_event(job, event(event="device", step="transcribe", device="cpu"), 1.0)
+    apply_event(job, event(event="device", step="transcribe", device="cpu", fallback=True), 1.0)
     apply_event(job, event(event="start", step="transcribe"), 2.0)
     apply_event(job, event(event="progress", step="transcribe", done=3, total=10, unit="segments", rate=None,
                            remaining=None), 3.0)

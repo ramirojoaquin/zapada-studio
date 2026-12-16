@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Transcribing the piano</source>
         <translation>A zongora átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Egy sáv spektrogramjának kiszámítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Generating the score</source>
         <translation>A kotta létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Importing the score</source>
         <translation>A kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Transcribing the lyrics</source>
         <translation>A szöveg átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Optimizing the mix</source>
         <translation>A keverés optimalizálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Downloading</source>
         <translation>Letöltés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>General separation</source>
         <translation>Általános szétválasztás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Recognizing the instruments</source>
         <translation>A hangszerek felismerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>A keverés spektrogramjának számítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>A sávok spektrogramjainak számítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Working out the chords</source>
         <translation>Az akkordok kitalálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Finding verses and choruses</source>
         <translation>Versszakok és refrének keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Finding the beat</source>
         <translation>Az ütem keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Fine separation of the vocals</source>
         <translation>Az ének finom szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Fine separation of the drums</source>
         <translation>A dobok finom szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Fine separation of the rest</source>
         <translation>A többi finom szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Transcribing the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Exporting the video</source>
         <translation>A videó exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the audio</source>
         <translation>A hang exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the work</source>
         <translation>A mű exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Exporting the score</source>
         <translation>A kotta exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Installing the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Installing a program</source>
         <translation>Program telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Downloading instrument sounds</source>
         <translation>Hangszerhangok letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>A szintetikus hang énekli a dalszöveget</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Fine separation of the drum kit</source>
         <translation>A dobfelszerelés finom szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Fine separation of the percussion</source>
         <translation>Az ütőhangszerek finom szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="340"/>
+        <location filename="../tasks/step_labels.py" line="341"/>
         <source>Transcribing {part}</source>
         <translation>{part} átírása</translation>
     </message>
@@ -5160,22 +5160,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Download</source>
         <translation>Letöltés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Read the file</source>
         <translation>A fájl beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the score</source>
         <translation>A kotta beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Prepare the video</source>
         <translation>A videó előkészítése</translation>
     </message>
@@ -5339,244 +5339,249 @@
 <context>
     <name>Jobs</name>
     <message>
-        <location filename="../tasks/job_widgets.py" line="68"/>
-        <location filename="../tasks/job_widgets.py" line="110"/>
+        <location filename="../tasks/job_widgets.py" line="69"/>
+        <location filename="../tasks/job_widgets.py" line="111"/>
         <source>Already done</source>
         <translation>Már kész</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="70"/>
-        <location filename="../tasks/job_widgets.py" line="112"/>
+        <location filename="../tasks/job_widgets.py" line="71"/>
+        <location filename="../tasks/job_widgets.py" line="113"/>
         <source>Not run</source>
         <translation>Nem futott le</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="76"/>
+        <location filename="../tasks/job_widgets.py" line="77"/>
         <source>Done earlier</source>
         <translation>Korábban elkészült</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="261"/>
+        <location filename="../tasks/job_widgets.py" line="262"/>
         <source>Waiting to start</source>
         <translation>Indulásra vár</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="262"/>
+        <location filename="../tasks/job_widgets.py" line="263"/>
         <source>Waiting for the step plan...</source>
         <translation>Várakozás a lépéstervre...</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="280"/>
-        <location filename="../tasks/job_widgets.py" line="328"/>
-        <location filename="../tasks/job_widgets.py" line="337"/>
+        <location filename="../tasks/job_widgets.py" line="281"/>
+        <location filename="../tasks/job_widgets.py" line="329"/>
+        <location filename="../tasks/job_widgets.py" line="338"/>
         <source>Download log</source>
         <translation>Napló letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="338"/>
+        <location filename="../tasks/job_widgets.py" line="339"/>
         <source>Could not save the log:
 {error}</source>
         <translation>Nem sikerült elmenteni a naplót:
 {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="344"/>
+        <location filename="../tasks/job_widgets.py" line="345"/>
         <source>Hide log</source>
         <translation>Napló elrejtése</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="344"/>
+        <location filename="../tasks/job_widgets.py" line="345"/>
         <source>Show log</source>
         <translation>Napló mutatása</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="348"/>
+        <location filename="../tasks/job_widgets.py" line="349"/>
         <source>The program has not written anything yet</source>
         <translation>A program még nem írt semmit</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="702"/>
+        <location filename="../tasks/jobs.py" line="705"/>
         <source>Transcribe the part: {part}</source>
         <translation>A szólam átírása: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="395"/>
+        <location filename="../tasks/step_labels.py" line="396"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>{pass_number}. menet a(z) {passes} közül</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
-        <location filename="../tasks/step_labels.py" line="427"/>
+        <location filename="../tasks/step_labels.py" line="407"/>
+        <location filename="../tasks/step_labels.py" line="428"/>
         <source>Found: {names}</source>
         <translation>Megtalálva: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="409"/>
         <source>No other instruments found</source>
         <translation>Nem található más hangszer</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="411"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>Semmi új a(z) {pass_number}. menetben</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="423"/>
+        <location filename="../tasks/step_labels.py" line="424"/>
         <source>No percussion instruments found</source>
         <translation>Nem található ütőhangszer</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="441"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Dalszöveg-igazítás ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>drum hits</source>
         <translation>dobütések</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>percussion hits</source>
         <translation>ütőhangszer-ütések</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="507"/>
+        <location filename="../tasks/step_labels.py" line="508"/>
         <source>Downloading {amount}</source>
         <translation>{amount} letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="512"/>
+        <location filename="../tasks/step_labels.py" line="513"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} / {total} {unit} letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Frame {done} of {total}</source>
         <translation>{done}. képkocka / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Frame {done}</source>
         <translation>{done}. képkocka</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Segment {done} of {total}</source>
         <translation>{done}. szegmens / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done}</source>
         <translation>{done}. szegmens</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Block {done} of {total}</source>
         <translation>{done}. blokk / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Block {done}</source>
         <translation>{done}. blokk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Tile {done} of {total}</source>
         <translation>{done}. csempe / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Tile {done}</source>
         <translation>{done}. csempe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sheet {done} of {total}</source>
         <translation>{done}. lap / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sheet {done}</source>
         <translation>{done}. lap</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Track {done} of {total}</source>
         <translation>{done}. sáv / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Track {done}</source>
         <translation>{done}. sáv</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Sound {done} of {total}</source>
         <translation>Hang: {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Sound {done}</source>
         <translation>Hang: {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>File {done} of {total}</source>
         <translation>{done}. fájl / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>File {done}</source>
         <translation>{done}. fájl</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Package {done} of {total}</source>
         <translation>{done}. csomag / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done}</source>
         <translation>{done}. csomag</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Module {done} of {total}</source>
         <translation>{done}. modul / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Module {done}</source>
         <translation>{done}. modul</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="553"/>
+        <location filename="../tasks/step_labels.py" line="554"/>
         <source>{rate} fps</source>
         <translation>{rate} kép/mp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="560"/>
+        <location filename="../tasks/step_labels.py" line="562"/>
         <source>on GPU</source>
         <translation>GPU-n</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="564"/>
         <source>on CPU (slower)</source>
         <translation>CPU-n (lassabb)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="570"/>
+        <location filename="../tasks/step_labels.py" line="564"/>
+        <source>on CPU</source>
+        <translation>CPU-n</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="578"/>
         <source>almost done</source>
         <translation>mindjárt kész</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="571"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>{time} left</source>
         <translation>{time} van hátra</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Instrument sounds</source>
         <translation>Hangszerhangok</translation>
     </message>
@@ -8443,147 +8448,147 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Transcribe the separated piano</source>
         <translation>A szétválasztott zongora átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of the full mix</source>
         <translation>A teljes keverék spektrogramja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Spectrogram of a track</source>
         <translation>Egy sáv spektrogramja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Spectrogram of the separated tracks</source>
         <translation>A szétválasztott sávok spektrogramja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Import score</source>
         <translation>Kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Transcribe the lyrics</source>
         <translation>A szöveg átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Optimize the mix</source>
         <translation>A keverés optimalizálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Download</source>
         <translation>Letöltés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>General separation</source>
         <translation>Általános szétválasztás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Recognize the instruments</source>
         <translation>A hangszerek felismerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Work out the chords</source>
         <translation>Az akkordok kitalálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Find verses and choruses</source>
         <translation>Versszakok és refrének keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Find the beat</source>
         <translation>Az ütem keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Score</source>
         <translation>Kotta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Fine separation: vocals</source>
         <translation>Finom szétválasztás: ének</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Fine separation: drums</source>
         <translation>Finom szétválasztás: dobok</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Fine separation: the rest</source>
         <translation>Finom szétválasztás: a többi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Transcribe a part</source>
         <translation>Egy szólam átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Transcribe the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Export video</source>
         <translation>Videó exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Export audio</source>
         <translation>Hang exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="46"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Export the work</source>
         <translation>A mű exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Export the score</source>
         <translation>A kotta exportálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Install the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Install a program</source>
         <translation>Program telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Download instrument sounds</source>
         <translation>Hangszerhangok letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Sing the lyrics with the synthetic voice</source>
         <translation>Dalszöveg éneklése a szintetikus hanggal</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Fine separation: drum kit</source>
         <translation>Finom szétválasztás: dobfelszerelés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Fine separation: percussion</source>
         <translation>Finom szétválasztás: ütőhangszerek</translation>
     </message>
@@ -8596,27 +8601,27 @@
         <translation>A korábbi eredmények ide másolva: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Complete missing steps</source>
         <translation>A hiányzó lépések befejezése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Reprocess steps</source>
         <translation>A lépések újrafeldolgozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Import work</source>
         <translation>Mű importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Separate instruments</source>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Generate score</source>
         <translation>Kotta létrehozása</translation>
     </message>
@@ -12113,92 +12118,92 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Each piece of the kit in its own track</source>
         <translation>A dobfelszerelés minden darabja külön sávon</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Each percussion instrument in its own track</source>
         <translation>Minden ütőhangszer külön sávon</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="251"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>The audio and video of the work</source>
         <translation>A mű hangja és videója</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Hogy bármilyen sebességnél simán játsszon</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Az ének, a dobok és a hangszerek minden csoportja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>What plays in each track</source>
         <translation>Mi szól az egyes sávokban</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>A főének és a kórus külön</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>A dobfelszerelés minden része vagy minden ütőhangszer külön sávban</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Fúvósok, billentyűsök, harmonika és más, mind külön sávban</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>The frequencies of the whole song</source>
         <translation>A teljes dal frekvenciái</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>They appear as each track is separated</source>
         <translation>Megjelennek, ahogy az egyes sávok szétválnak</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempó és ütemek a metronómhoz</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>The chords of the whole song</source>
         <translation>A teljes dal akkordjai</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The parts of the song</source>
         <translation>A dal részei</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>What each instrument plays</source>
         <translation>Mit játszik az egyes hangszer</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>Synchronized word by word</source>
         <translation>Szóról szóra szinkronizálva</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Igény szerint készül, exportáláskor vagy megnyitáskor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>A fő ének dallama a dalszöveggel, CHiAKi hangján énekelve</translation>
     </message>
@@ -12206,22 +12211,22 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Prepare</source>
         <translation>Előkészítés</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Separate</source>
         <translation>Szétválasztás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Listen</source>
         <translation>Hallgatás</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Transcribe</source>
         <translation>Átírás</translation>
     </message>
@@ -12464,72 +12469,72 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>Szétválasztja a 6 hangszert az aktuális modellel.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
         <translation>Felismeri a latin, a zenekari és a kézi ütőhangszereket is az akusztikus és elektronikus dobfelszerelések mellett.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>Szétválasztja a főéneket és a kórust.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Splits percussion into its instruments too, each named by its sound.</source>
         <translation>Az ütőhangszereket is hangszereikre bontja, mindegyiket a hangja alapján nevezi el.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
         <translation>Saját osztályozónk dönti el a hangszert, ha több szétválasztott sáv ugyanazt a hangot tartalmazza, és ha nem biztos, a hangszercsaládra kérdez rá.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>Megrajzolja minden szétválasztott sáv spektrogramját.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>Megrajzolja a spektrogramot az aktuális felbontással.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Steadier bars: syncopated accents and off-beats no longer count as beats.</source>
         <translation>Egyenletesebb ütemek: a szinkópás hangsúlyok és az ütemek közti ütések már nem számítanak ütésnek.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>Átírja a szöveget szavakkal és szótagokkal.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>Minden sávot a hozzá illő motorral ír át.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Keeps one meter for the whole song and names each percussion staff.</source>
         <translation>Az egész dalban egyetlen ütemmutatót tart, és minden ütőhangszeres kottasort megnevez.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>Kiolvassa az általános akkordokat és bővített színeiket a hangból, valamint a kíséret és a basszus hangjegyeiből.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Finds the sections of the song.</source>
         <translation>Megtalálja a dal részeit.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>A dalszöveget a fő ének hangjegyeire énekli CHiAKi hangján.</translation>
     </message>
@@ -12537,417 +12542,417 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Read the video information</source>
         <translation>A videó adatainak beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Download the video</source>
         <translation>A videó letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the audio</source>
         <translation>A hang letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Merge video and audio</source>
         <translation>A videó és a hang egyesítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Read the file</source>
         <translation>A fájl beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Copy the file into the work</source>
         <translation>A fájl átmásolása a műbe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Read the MIDI notes</source>
         <translation>A MIDI-hangok beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Write the work package</source>
         <translation>A műcsomag megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Render the MIDI to audio</source>
         <translation>A MIDI megjelenítése hangként</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Read the Spotify track</source>
         <translation>A Spotify-szám beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Find the song on YouTube</source>
         <translation>A dal keresése a YouTube-on</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Copy the video into the work</source>
         <translation>A videó átmásolása a műbe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Create the playback proxy</source>
         <translation>A lejátszási proxy létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Extract the audio</source>
         <translation>A hang kinyerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Make the thumbnail</source>
         <translation>Az előnézeti kép elkészítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Save the work file</source>
         <translation>A műfájl mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Load the model</source>
         <translation>A modell betöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Read the audio</source>
         <translation>A hang beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Transcribe the notes</source>
         <translation>A hangok átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Save the notes</source>
         <translation>A hangok mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the MIDI</source>
         <translation>A MIDI mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Save the score</source>
         <translation>A kotta mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Download the AI engine</source>
         <translation>Az MI-motor letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Prepare the new AI engine</source>
         <translation>Az új MI-motor előkészítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Install the AI engine</source>
         <translation>Az MI-motor telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Check the AI engine</source>
         <translation>Az MI-motor ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Download the models and programs</source>
         <translation>A modellek és a programok letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download the program</source>
         <translation>A program letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Install the program</source>
         <translation>A program telepítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Download instrument sounds</source>
         <translation>Hangszerhangok letöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Compute the spectrogram</source>
         <translation>A spektrogram kiszámítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Save the spectrogram tiles</source>
         <translation>A spektrogramcsempék mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Read the notes</source>
         <translation>A hangok beolvasása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Build the tempo map</source>
         <translation>A tempótérkép felépítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Quantize the notes</source>
         <translation>A hangok kvantálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Build the score</source>
         <translation>A kotta felépítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Save the MusicXML</source>
         <translation>A MusicXML mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>A PDF szedése (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Read the score (Audiveris)</source>
         <translation>A kotta beolvasása (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Extract the MusicXML</source>
         <translation>A MusicXML kinyerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Repair the MusicXML</source>
         <translation>A MusicXML javítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Convert the score to MusicXML</source>
         <translation>A kotta átalakítása MusicXML-lé</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Listen to the audio</source>
         <translation>A hang meghallgatása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Check the piano in a short excerpt</source>
         <translation>A zongora ellenőrzése egy rövid részleten</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Decide the kind of work</source>
         <translation>A mű típusának eldöntése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Check the graphics memory</source>
         <translation>A grafikus memória ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Separate the instruments</source>
         <translation>A hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the lead and backing vocals</source>
         <translation>A fő- és kísérőének szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Separate the drum kit</source>
         <translation>A dobfelszerelés szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Separate the percussion instruments</source>
         <translation>Az ütőhangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Name each percussion track by its sound</source>
         <translation>Minden ütőhangszersáv elnevezése a hangja alapján</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Save the stems</source>
         <translation>A sávok mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Download the model (first time only)</source>
         <translation>A modell letöltése (csak első alkalommal)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Separate the instruments of the background mix</source>
         <translation>A mix hátterében lévő hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Sort and save the found instruments</source>
         <translation>A talált hangszerek rendezése és mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Measure each track against the mix</source>
         <translation>Minden sáv mérése a keveréshez képest</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Dobfelszerelés megkülönböztetése az ütőhangszerektől, a stílusukkal együtt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Load the lyrics models</source>
         <translation>A szövegmodellek betöltése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Transcribe the vocals</source>
         <translation>Az ének átírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Align the words and syllables</source>
         <translation>A szavak és szótagok igazítása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Write the lyrics file</source>
         <translation>A szövegfájl megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Render the mix</source>
         <translation>A keverés megjelenítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Check the track and the instrument</source>
         <translation>A sáv és a hangszer ellenőrzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Find the notes</source>
         <translation>A hangok keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Szellemhangok elhagyása (csend, átszivárgás és zaj)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Detect the drum hits</source>
         <translation>A dobütések felismerése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Minden ütőhangszer-hang és ütéseinek megkeresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>A megjelenítők és a kódoló előkészítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Render the audio of the video</source>
         <translation>A videó hangjának megjelenítése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Write the audio files</source>
         <translation>A hangfájlok megírása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Draw and encode the frames</source>
         <translation>A képkockák megrajzolása és kódolása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Join the image and the audio</source>
         <translation>A kép és a hang összefűzése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>A harmónia beolvasása (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Choose the chords</source>
         <translation>Az akkordok kiválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Measure the sound of each bar</source>
         <translation>Az egyes ütemek hangjának mérése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Find where the sections change</source>
         <translation>A szakaszváltások keresése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Name the sections by their repetitions</source>
         <translation>A szakaszok elnevezése az ismétlődéseik alapján</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Find the beats (Beat This)</source>
         <translation>Lüktetés keresése (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Save the beats</source>
         <translation>Lüktetés mentése</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Szótagok illesztése a fő ének hangjegyeihez</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>A dalszöveg felolvasása úgy, ahogy a hang ejti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Dalszöveg éneklése (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Save the sung track</source>
         <translation>Az énekelt sáv mentése</translation>
     </message>
@@ -13645,22 +13650,22 @@ Részletek: {error}</translation>
         <translation>Hangszerek szétválasztása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="479"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Redoing: {step}</source>
         <translation>Újra: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Generating score</source>
         <translation>Kotta létrehozása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="484"/>
         <source>Importing score</source>
         <translation>Kotta importálása</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Running: {step}</source>
         <translation>Fut: {step}</translation>
     </message>
@@ -13671,13 +13676,13 @@ Részletek: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
-        <location filename="../tasks/step_labels.py" line="576"/>
+        <location filename="../tasks/step_labels.py" line="584"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Várjuk a válaszodat: dobfelszerelés vagy ütőhangszer?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="586"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Kihagyva: a dobsáv az Elvetettek között van</translation>
     </message>

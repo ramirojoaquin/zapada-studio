@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from zapada.runtime.device import progress_device, select_device
+from zapada.runtime.device import is_gpu_device, progress_device, select_device
 from zapada.runtime.model_downloads import BEAT_MODEL_ID, ensure_model_files, load_models, model_directory
 from zapada.score.beat_decoding import decode_beats
 from zapada.score.beat_map import read_beats_file, write_beats_file
@@ -16,10 +16,11 @@ from zapada.score.beat_map import read_beats_file, write_beats_file
 MODEL_ID = BEAT_MODEL_ID
 
 
-def load_frame_tracker(on_device: Callable[[str], None] = lambda _device: None) -> Any:
+def load_frame_tracker(on_device: Callable[[str, bool], None] = lambda _device, _is_fallback: None) -> Any:
     """Beat This without its post-processing (`Audio2Frames`). Runs on the GPU if there is one and the app did not
     ask for CPU only (ZAPADA_DEVICE, see zapada.runtime.device); on CPU it uses the measured threads and lowers the
-    process priority. `on_device` hears the processor it runs on (a value of `zapada.progress.DEVICES`)."""
+    process priority. `on_device` hears the processor it runs on (a value of `zapada.progress.DEVICES`) and whether
+    that is a fallback from the graphics card."""
     import torch
     from beat_this.inference import Audio2Frames
 
@@ -27,7 +28,7 @@ def load_frame_tracker(on_device: Callable[[str], None] = lambda _device: None) 
     model = load_models()[MODEL_ID]
     checkpoint, = ensure_model_files(list(model.files), model_directory(MODEL_ID))
     torch_device = select_device(torch)
-    on_device(progress_device(torch_device))
+    on_device(progress_device(torch_device), not is_gpu_device(torch_device))
     return Audio2Frames(checkpoint_path=str(checkpoint), device=torch_device)
 
 
@@ -40,7 +41,7 @@ def beat_activations(tracker: Any, audio_path: Path) -> tuple[np.ndarray, np.nda
     return beat_logits.cpu().numpy(), downbeat_logits.cpu().numpy()
 
 
-def track_beats(audio_path: Path, on_device: Callable[[str], None] = lambda _device: None,
+def track_beats(audio_path: Path, on_device: Callable[[str, bool], None] = lambda _device, _is_fallback: None,
                 ) -> tuple[list[float], list[float]]:
     """Beats and downbeats in seconds: the activations of Beat This decoded with a bar pointer model."""
     beat_logits, downbeat_logits = beat_activations(load_frame_tracker(on_device), audio_path)

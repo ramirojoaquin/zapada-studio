@@ -704,7 +704,7 @@ def test_the_real_transkun_engine_finds_a_plucked_string(tmp_path, monkeypatch):
     assert payload["engine"] == "transkun" and payload["engine_version"] == "2.0.1"
     assert (45, 0.2) in [(event["pitch"], round(event["start"], 1)) for event in payload["events"]]
     assert all(0 < event["amplitude"] <= 1 for event in payload["events"])
-    assert {"event": "device", "step": "transcribe", "device": "cpu"} in events_of(stream)
+    assert {"event": "device", "step": "transcribe", "device": "cpu", "fallback": True} in events_of(stream)
     assert [event["step"] for event in events_of(stream) if event["event"] == "done"] == [
         "load-model", "read-audio", "transcribe", "find-notes"]
 

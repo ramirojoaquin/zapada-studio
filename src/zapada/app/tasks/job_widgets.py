@@ -30,6 +30,7 @@ from zapada.app.tasks.step_labels import (
     byte_scale,
     format_bytes,
     format_device,
+    format_first_device,
     format_progress_detail,
     format_remaining,
     format_subject,
@@ -61,7 +62,7 @@ def step_detail(step: StepProgress, now: float) -> str:
     if step.status == StepStatus.RUNNING:
         detail = format_progress_detail(step.done, step.total, step.unit, step.rate, True)
         remaining = format_remaining(step.remaining_at(now))
-        return "  ·  ".join(part for part in (detail, format_device(step.device), remaining) if part)
+        return "  ·  ".join(part for part in (detail, format_device(step.device, step.is_fallback), remaining) if part)
     if step.status == StepStatus.DONE and step.unit == "bytes" and step.total:
         return format_bytes(step.total, byte_scale(step.total))
     if step.status == StepStatus.SKIPPED:
@@ -100,7 +101,7 @@ def group_progress_detail(group: StepGroup, now: float) -> str:
             detail = format_progress_detail(current.done, current.total, current.unit, current.rate, True)
         else:
             detail = ""
-        device = format_device(next((step.device for step in group.steps if step.device), ""))
+        device = format_first_device(group.steps)
         remaining = format_remaining(group.remaining_at(now))
         return "  ·  ".join(part for part in (detail, device, remaining) if part)
     skipped_because = group_skip_reason(group)

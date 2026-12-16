@@ -59,6 +59,7 @@ from zapada.runtime.device import (
     empty_cache,
     progress_device,
     read_preference,
+    report_device,
     resolve_backend,
     select_device,
     torch_device_name,
@@ -377,7 +378,7 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
     reporter = ProgressReporter()
     reporter.plan(MIX_PLAN)
     download_models(reporter, [MODEL_IDS[MIX_MODEL]])
-    reporter.device("separate-mix", progress_device(gpu_backend()))
+    report_device(reporter, "separate-mix", gpu_backend())
     reporter.subject("separate-mix", "tracks", STEMS_FROM_MIX)
     with reporter.step("check-memory"):
         fit = fit_gpu_memory("separate-stems", announce_memory_wait(reporter, "check-memory"))
@@ -430,7 +431,7 @@ def run_split(stems_dir: Path, source: str) -> int:
         if not skip_reason:
             download_models(reporter, [MODEL_IDS[split.model], *([percussion_classifier.MODEL_ID] if is_percussion
                                                                    else [])])
-            reporter.device(model_step, progress_device(gpu_backend()))
+            report_device(reporter, model_step, gpu_backend())
             with reporter.step("check-memory"):
                 fit = fit_gpu_memory(split.stage, announce_memory_wait(reporter, "check-memory"))
             with VramPeak() as vram:
@@ -842,7 +843,7 @@ def run_others(stems_dir: Path, extra_sources: dict[str, Path] | None = None) ->
         pass_size = pick_pass_size(others_audio, ram_limit)
     from mega_model import MegaModel, read_head_names
     head_names = read_head_names(config_path)
-    reporter.device("separate-others", progress_device(gpu_backend()))
+    report_device(reporter, "separate-others", gpu_backend())
     sources = {OTHERS_STEM: (stems_dir / f"{OTHERS_STEM}.{STEM_FORMAT}", head_names)}
     for stem, path in (extra_sources or {}).items():
         sources[stem] = (path, list(DEV_SOURCE_HEADS))

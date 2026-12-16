@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Transcribing the piano</source>
         <translation>Đang chuyển đàn piano thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Đang tính phổ âm của một track</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Generating the score</source>
         <translation>Đang tạo bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Importing the score</source>
         <translation>Đang nhập bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Transcribing the lyrics</source>
         <translation>Đang chuyển lời bài hát thành văn bản</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Optimizing the mix</source>
         <translation>Đang tối ưu bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Downloading</source>
         <translation>Đang tải xuống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>General separation</source>
         <translation>Tách tổng thể</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Recognizing the instruments</source>
         <translation>Đang nhận diện nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Đang tính phổ của bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Đang tính phổ của các track</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Working out the chords</source>
         <translation>Đang tìm hợp âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Finding verses and choruses</source>
         <translation>Đang tìm đoạn verse và điệp khúc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Finding the beat</source>
         <translation>Đang tìm nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Fine separation of the vocals</source>
         <translation>Tách kỹ giọng hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Fine separation of the drums</source>
         <translation>Tách kỹ trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Fine separation of the rest</source>
         <translation>Tách kỹ phần còn lại</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Transcribing the notes</source>
         <translation>Đang chuyển thành nốt nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Exporting the video</source>
         <translation>Đang xuất video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the audio</source>
         <translation>Đang xuất âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the work</source>
         <translation>Đang xuất bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Exporting the score</source>
         <translation>Đang xuất bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Installing the AI engine</source>
         <translation>Đang cài đặt công cụ AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Installing a program</source>
         <translation>Đang cài đặt một chương trình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Downloading instrument sounds</source>
         <translation>Đang tải âm thanh nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>Đang hát lời bằng giọng tổng hợp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Fine separation of the drum kit</source>
         <translation>Tách kỹ bộ trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Fine separation of the percussion</source>
         <translation>Tách kỹ bộ gõ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="340"/>
+        <location filename="../tasks/step_labels.py" line="341"/>
         <source>Transcribing {part}</source>
         <translation>Đang chuyển {part} thành nốt</translation>
     </message>
@@ -5160,22 +5160,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Download</source>
         <translation>Tải xuống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Read the file</source>
         <translation>Đọc tệp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the score</source>
         <translation>Đọc bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Prepare the video</source>
         <translation>Chuẩn bị video</translation>
     </message>
@@ -5339,244 +5339,249 @@
 <context>
     <name>Jobs</name>
     <message>
-        <location filename="../tasks/job_widgets.py" line="68"/>
-        <location filename="../tasks/job_widgets.py" line="110"/>
+        <location filename="../tasks/job_widgets.py" line="69"/>
+        <location filename="../tasks/job_widgets.py" line="111"/>
         <source>Already done</source>
         <translation>Đã xong</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="70"/>
-        <location filename="../tasks/job_widgets.py" line="112"/>
+        <location filename="../tasks/job_widgets.py" line="71"/>
+        <location filename="../tasks/job_widgets.py" line="113"/>
         <source>Not run</source>
         <translation>Không chạy</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="76"/>
+        <location filename="../tasks/job_widgets.py" line="77"/>
         <source>Done earlier</source>
         <translation>Đã xong trước đó</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="261"/>
+        <location filename="../tasks/job_widgets.py" line="262"/>
         <source>Waiting to start</source>
         <translation>Đang chờ bắt đầu</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="262"/>
+        <location filename="../tasks/job_widgets.py" line="263"/>
         <source>Waiting for the step plan...</source>
         <translation>Đang chờ kế hoạch các bước...</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="280"/>
-        <location filename="../tasks/job_widgets.py" line="328"/>
-        <location filename="../tasks/job_widgets.py" line="337"/>
+        <location filename="../tasks/job_widgets.py" line="281"/>
+        <location filename="../tasks/job_widgets.py" line="329"/>
+        <location filename="../tasks/job_widgets.py" line="338"/>
         <source>Download log</source>
         <translation>Tải nhật ký</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="338"/>
+        <location filename="../tasks/job_widgets.py" line="339"/>
         <source>Could not save the log:
 {error}</source>
         <translation>Không lưu được nhật ký:
 {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="344"/>
+        <location filename="../tasks/job_widgets.py" line="345"/>
         <source>Hide log</source>
         <translation>Ẩn nhật ký</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="344"/>
+        <location filename="../tasks/job_widgets.py" line="345"/>
         <source>Show log</source>
         <translation>Hiện nhật ký</translation>
     </message>
     <message>
-        <location filename="../tasks/job_widgets.py" line="348"/>
+        <location filename="../tasks/job_widgets.py" line="349"/>
         <source>The program has not written anything yet</source>
         <translation>Chương trình chưa ghi gì</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="702"/>
+        <location filename="../tasks/jobs.py" line="705"/>
         <source>Transcribe the part: {part}</source>
         <translation>Chuyển phần này thành nốt: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="395"/>
+        <location filename="../tasks/step_labels.py" line="396"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>Lượt {pass_number} trên {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
-        <location filename="../tasks/step_labels.py" line="427"/>
+        <location filename="../tasks/step_labels.py" line="407"/>
+        <location filename="../tasks/step_labels.py" line="428"/>
         <source>Found: {names}</source>
         <translation>Đã tìm thấy: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="409"/>
         <source>No other instruments found</source>
         <translation>Không tìm thấy nhạc cụ nào khác</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="411"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>Không có gì mới ở lượt {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="423"/>
+        <location filename="../tasks/step_labels.py" line="424"/>
         <source>No percussion instruments found</source>
         <translation>Không tìm thấy nhạc cụ gõ nào</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="441"/>
+        <location filename="../tasks/step_labels.py" line="442"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Căn lời bài hát ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>drum hits</source>
         <translation>nhịp đánh trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="468"/>
         <source>percussion hits</source>
         <translation>nhịp gõ bộ gõ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="507"/>
+        <location filename="../tasks/step_labels.py" line="508"/>
         <source>Downloading {amount}</source>
         <translation>Đang tải xuống {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="512"/>
+        <location filename="../tasks/step_labels.py" line="513"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Đang tải xuống {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Frame {done} of {total}</source>
         <translation>Khung hình {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Frame {done}</source>
         <translation>Khung hình {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Segment {done} of {total}</source>
         <translation>Đoạn {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done}</source>
         <translation>Đoạn {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Block {done} of {total}</source>
         <translation>Khối {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Block {done}</source>
         <translation>Khối {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Tile {done} of {total}</source>
         <translation>Ô {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Tile {done}</source>
         <translation>Ô {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sheet {done} of {total}</source>
         <translation>Trang {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sheet {done}</source>
         <translation>Trang {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Track {done} of {total}</source>
         <translation>Track {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Track {done}</source>
         <translation>Track {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Sound {done} of {total}</source>
         <translation>Âm thanh {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Sound {done}</source>
         <translation>Âm thanh {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>File {done} of {total}</source>
         <translation>Tệp {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>File {done}</source>
         <translation>Tệp {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Package {done} of {total}</source>
         <translation>Gói {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done}</source>
         <translation>Gói {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Module {done} of {total}</source>
         <translation>Mô-đun {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Module {done}</source>
         <translation>Mô-đun {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="553"/>
+        <location filename="../tasks/step_labels.py" line="554"/>
         <source>{rate} fps</source>
         <translation>{rate} khung hình/giây</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="560"/>
+        <location filename="../tasks/step_labels.py" line="562"/>
         <source>on GPU</source>
         <translation>trên GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="564"/>
         <source>on CPU (slower)</source>
         <translation>trên CPU (chậm hơn)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="570"/>
+        <location filename="../tasks/step_labels.py" line="564"/>
+        <source>on CPU</source>
+        <translation>trên CPU</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="578"/>
         <source>almost done</source>
         <translation>sắp xong</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="571"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>{time} left</source>
         <translation>còn {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="445"/>
+        <location filename="../tasks/step_labels.py" line="446"/>
         <source>Instrument sounds</source>
         <translation>Âm thanh nhạc cụ</translation>
     </message>
@@ -8443,147 +8448,147 @@
 <context>
     <name>Pipeline</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="28"/>
+        <location filename="../tasks/step_labels.py" line="29"/>
         <source>Transcribe the separated piano</source>
         <translation>Chuyển piano đã tách thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
+        <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of the full mix</source>
         <translation>Phổ đồ của bản phối đầy đủ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="30"/>
+        <location filename="../tasks/step_labels.py" line="31"/>
         <source>Spectrogram of a track</source>
         <translation>Phổ âm của một track</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
+        <location filename="../tasks/step_labels.py" line="32"/>
         <source>Spectrogram of the separated tracks</source>
         <translation>Phổ đồ của các track đã tách</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="36"/>
+        <location filename="../tasks/step_labels.py" line="37"/>
         <source>Import score</source>
         <translation>Nhập bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="38"/>
+        <location filename="../tasks/step_labels.py" line="39"/>
         <source>Transcribe the lyrics</source>
         <translation>Chuyển lời bài hát thành văn bản</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="40"/>
+        <location filename="../tasks/step_labels.py" line="41"/>
         <source>Optimize the mix</source>
         <translation>Tối ưu bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="25"/>
+        <location filename="../tasks/step_labels.py" line="26"/>
         <source>Download</source>
         <translation>Tải xuống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="26"/>
+        <location filename="../tasks/step_labels.py" line="27"/>
         <source>General separation</source>
         <translation>Tách tổng thể</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="27"/>
+        <location filename="../tasks/step_labels.py" line="28"/>
         <source>Recognize the instruments</source>
         <translation>Nhận diện nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="32"/>
+        <location filename="../tasks/step_labels.py" line="33"/>
         <source>Work out the chords</source>
         <translation>Tìm hợp âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="33"/>
+        <location filename="../tasks/step_labels.py" line="34"/>
         <source>Find verses and choruses</source>
         <translation>Tìm đoạn verse và điệp khúc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="34"/>
+        <location filename="../tasks/step_labels.py" line="35"/>
         <source>Find the beat</source>
         <translation>Tìm nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="35"/>
+        <location filename="../tasks/step_labels.py" line="36"/>
         <source>Score</source>
         <translation>Bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="37"/>
+        <location filename="../tasks/step_labels.py" line="38"/>
         <source>Fine separation: vocals</source>
         <translation>Tách kỹ: giọng hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="39"/>
+        <location filename="../tasks/step_labels.py" line="40"/>
         <source>Fine separation: drums</source>
         <translation>Tách kỹ: trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="41"/>
+        <location filename="../tasks/step_labels.py" line="42"/>
         <source>Fine separation: the rest</source>
         <translation>Tách kỹ: phần còn lại</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="42"/>
+        <location filename="../tasks/step_labels.py" line="43"/>
         <source>Transcribe a part</source>
         <translation>Chuyển một phần thành nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="43"/>
+        <location filename="../tasks/step_labels.py" line="44"/>
         <source>Transcribe the notes</source>
         <translation>Chuyển thành nốt nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="44"/>
+        <location filename="../tasks/step_labels.py" line="45"/>
         <source>Export video</source>
         <translation>Xuất video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="45"/>
+        <location filename="../tasks/step_labels.py" line="46"/>
         <source>Export audio</source>
         <translation>Xuất âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="46"/>
+        <location filename="../tasks/step_labels.py" line="47"/>
         <source>Export the work</source>
         <translation>Xuất bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="47"/>
+        <location filename="../tasks/step_labels.py" line="48"/>
         <source>Export the score</source>
         <translation>Xuất bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="48"/>
+        <location filename="../tasks/step_labels.py" line="49"/>
         <source>Install the AI engine</source>
         <translation>Cài đặt công cụ AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="49"/>
+        <location filename="../tasks/step_labels.py" line="50"/>
         <source>Install a program</source>
         <translation>Cài đặt một chương trình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="50"/>
+        <location filename="../tasks/step_labels.py" line="51"/>
         <source>Download instrument sounds</source>
         <translation>Tải âm thanh nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="51"/>
+        <location filename="../tasks/step_labels.py" line="52"/>
         <source>Sing the lyrics with the synthetic voice</source>
         <translation>Hát lời bằng giọng tổng hợp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Fine separation: drum kit</source>
         <translation>Tách kỹ: bộ trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Fine separation: percussion</source>
         <translation>Tách kỹ: bộ gõ</translation>
     </message>
@@ -8596,27 +8601,27 @@
         <translation>Các kết quả trước đó đã được sao chép vào {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Complete missing steps</source>
         <translation>Hoàn tất các bước còn thiếu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Reprocess steps</source>
         <translation>Xử lý lại các bước</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Import work</source>
         <translation>Nhập bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Separate instruments</source>
         <translation>Tách nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Generate score</source>
         <translation>Tạo bản nhạc</translation>
     </message>
@@ -12113,92 +12118,92 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Each piece of the kit in its own track</source>
         <translation>Mỗi bộ phận của bộ trống trên một track riêng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Each percussion instrument in its own track</source>
         <translation>Mỗi nhạc cụ gõ trên một track riêng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="251"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>The audio and video of the work</source>
         <translation>Âm thanh và video của bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Để phát mượt ở mọi tốc độ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Giọng hát, trống và từng nhóm nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>What plays in each track</source>
         <translation>Những gì phát trong mỗi track</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Giọng chính và giọng bè riêng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>Từng phần của bộ trống, hoặc từng nhạc cụ gõ, trong một track riêng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Kèn, phím, accordion và hơn nữa, mỗi loại một track riêng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>The frequencies of the whole song</source>
         <translation>Các tần số của cả bài hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>They appear as each track is separated</source>
         <translation>Chúng hiện ra khi từng track được tách</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo và ô nhịp, cho máy đánh nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>The chords of the whole song</source>
         <translation>Các hợp âm của cả bài hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The parts of the song</source>
         <translation>Các đoạn của bài hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>What each instrument plays</source>
         <translation>Những gì mỗi nhạc cụ chơi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>Synchronized word by word</source>
         <translation>Đồng bộ từng từ một</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Được tạo khi cần, lúc xuất hoặc mở</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>Giai điệu giọng chính kèm lời, do giọng CHiAKi hát</translation>
     </message>
@@ -12206,22 +12211,22 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Prepare</source>
         <translation>Chuẩn bị</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Separate</source>
         <translation>Tách</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Listen</source>
         <translation>Nghe</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Transcribe</source>
         <translation>Chép nhạc</translation>
     </message>
@@ -12464,72 +12469,72 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>StepImprovements</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="57"/>
+        <location filename="../tasks/step_labels.py" line="58"/>
         <source>Separates the 6 instruments with the current model.</source>
         <translation>Tách 6 nhạc cụ bằng mô hình hiện tại.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
         <translation>Nhận diện bộ gõ Latin, bộ gõ dàn nhạc và bộ gõ tay bên cạnh bộ trống acoustic và điện tử.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Splits the lead and backing vocals.</source>
         <translation>Tách giọng chính và giọng bè.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Splits percussion into its instruments too, each named by its sound.</source>
         <translation>Cũng tách bộ gõ thành từng nhạc cụ, mỗi nhạc cụ được đặt tên theo âm thanh của nó.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
         <translation>Bộ phân loại của chúng tôi quyết định nhạc cụ khi nhiều bản tách có cùng âm thanh, và hỏi theo họ nhạc cụ khi không chắc chắn.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>Vẽ phổ của từng track đã tách.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>Vẽ phổ với độ phân giải hiện tại.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Steadier bars: syncopated accents and off-beats no longer count as beats.</source>
         <translation>Ô nhịp ổn định hơn: các trọng âm đảo phách và nhịp nghịch không còn bị tính là phách.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="71"/>
+        <location filename="../tasks/step_labels.py" line="72"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>Chép lời với từng từ và âm tiết.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="72"/>
+        <location filename="../tasks/step_labels.py" line="73"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>Chép từng track bằng công cụ phù hợp.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Keeps one meter for the whole song and names each percussion staff.</source>
         <translation>Giữ một nhịp cho cả bài hát và đặt tên cho từng khuông nhạc bộ gõ.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>Đọc các hợp âm chung và màu sắc mở rộng của chúng từ âm thanh và từ các nốt của phần đệm và bè trầm.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Finds the sections of the song.</source>
         <translation>Tìm các đoạn của bài hát.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>Hát lời trên các nốt của giọng chính bằng giọng CHiAKi.</translation>
     </message>
@@ -12537,417 +12542,417 @@ Các bài có sẵn không bị di chuyển.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Read the video information</source>
         <translation>Đọc thông tin video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Download the video</source>
         <translation>Tải video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the audio</source>
         <translation>Tải âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Merge video and audio</source>
         <translation>Ghép video và âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Read the file</source>
         <translation>Đọc tệp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Copy the file into the work</source>
         <translation>Sao chép tệp vào bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Read the MIDI notes</source>
         <translation>Đọc các nốt MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Write the work package</source>
         <translation>Ghi gói bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Render the MIDI to audio</source>
         <translation>Dựng MIDI thành âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Read the Spotify track</source>
         <translation>Đọc bài hát trên Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Find the song on YouTube</source>
         <translation>Tìm bài hát trên YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Copy the video into the work</source>
         <translation>Sao chép video vào bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Create the playback proxy</source>
         <translation>Tạo bản proxy để phát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Extract the audio</source>
         <translation>Trích xuất âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Make the thumbnail</source>
         <translation>Tạo ảnh thu nhỏ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Save the work file</source>
         <translation>Lưu tệp bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Load the model</source>
         <translation>Tải mô hình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Read the audio</source>
         <translation>Đọc âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Transcribe the notes</source>
         <translation>Chuyển thành nốt nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Save the notes</source>
         <translation>Lưu các nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the MIDI</source>
         <translation>Lưu MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Save the score</source>
         <translation>Lưu bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Download the AI engine</source>
         <translation>Tải công cụ AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Prepare the new AI engine</source>
         <translation>Chuẩn bị công cụ AI mới</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Install the AI engine</source>
         <translation>Cài đặt công cụ AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Check the AI engine</source>
         <translation>Kiểm tra công cụ AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Download the models and programs</source>
         <translation>Tải các mô hình và chương trình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download the program</source>
         <translation>Tải chương trình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Install the program</source>
         <translation>Cài đặt chương trình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Download instrument sounds</source>
         <translation>Tải âm thanh nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Compute the spectrogram</source>
         <translation>Tính phổ âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Save the spectrogram tiles</source>
         <translation>Lưu các ô phổ âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Read the notes</source>
         <translation>Đọc các nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Build the tempo map</source>
         <translation>Dựng bản đồ nhịp độ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Quantize the notes</source>
         <translation>Lượng tử hóa các nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Build the score</source>
         <translation>Dựng bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Save the MusicXML</source>
         <translation>Lưu MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Dàn trang PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Read the score (Audiveris)</source>
         <translation>Đọc bản nhạc (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Extract the MusicXML</source>
         <translation>Trích xuất MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Repair the MusicXML</source>
         <translation>Sửa MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Convert the score to MusicXML</source>
         <translation>Chuyển bản nhạc sang MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Listen to the audio</source>
         <translation>Nghe âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Kiểm tra piano trong một đoạn ngắn</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Decide the kind of work</source>
         <translation>Quyết định loại bài</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Check the graphics memory</source>
         <translation>Kiểm tra bộ nhớ đồ họa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Separate the instruments</source>
         <translation>Tách nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Tách giọng hát chính và bè</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Separate the drum kit</source>
         <translation>Tách bộ trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Separate the percussion instruments</source>
         <translation>Tách các nhạc cụ gõ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Name each percussion track by its sound</source>
         <translation>Đặt tên cho từng track bộ gõ theo âm thanh của nó</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Save the stems</source>
         <translation>Lưu các stem</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Download the model (first time only)</source>
         <translation>Tải mô hình (chỉ lần đầu)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Separate the instruments of the background mix</source>
         <translation>Tách các nhạc cụ của nền bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Sort and save the found instruments</source>
         <translation>Sắp xếp và lưu các nhạc cụ tìm thấy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Measure each track against the mix</source>
         <translation>Đo từng track so với bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Phân biệt bộ trống với bộ gõ, và phong cách của nó</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Load the lyrics models</source>
         <translation>Tải các mô hình lời bài hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Transcribe the vocals</source>
         <translation>Chuyển giọng hát thành văn bản</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Align the words and syllables</source>
         <translation>Căn các từ và âm tiết</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Write the lyrics file</source>
         <translation>Ghi tệp lời bài hát</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Render the mix</source>
         <translation>Dựng bản mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Check the track and the instrument</source>
         <translation>Kiểm tra track và nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Find the notes</source>
         <translation>Tìm các nốt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Loại bỏ nốt ma (im lặng, âm lọt và tiếng ồn)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Detect the drum hits</source>
         <translation>Dò các nhịp đánh trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Tìm từng âm thanh bộ gõ và các nhịp gõ của nó</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Chuẩn bị các trình hiển thị và bộ mã hóa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Render the audio of the video</source>
         <translation>Dựng âm thanh của video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Write the audio files</source>
         <translation>Ghi các tệp âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Draw and encode the frames</source>
         <translation>Vẽ và mã hóa các khung hình</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Join the image and the audio</source>
         <translation>Ghép hình và âm thanh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Đọc hòa âm (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Choose the chords</source>
         <translation>Chọn các hợp âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Measure the sound of each bar</source>
         <translation>Đo âm thanh của từng ô nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Find where the sections change</source>
         <translation>Tìm nơi các đoạn thay đổi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Name the sections by their repetitions</source>
         <translation>Đặt tên các đoạn theo sự lặp lại của chúng</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Find the beats (Beat This)</source>
         <translation>Tìm nhịp (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Save the beats</source>
         <translation>Lưu nhịp</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Khớp âm tiết với nốt của giọng chính</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>Đọc lời theo cách giọng hát phát âm</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Hát lời (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Save the sung track</source>
         <translation>Lưu bản nhạc đã hát</translation>
     </message>
@@ -13645,22 +13650,22 @@ Chi tiết: {error}</translation>
         <translation>Đang tách nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="479"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Redoing: {step}</source>
         <translation>Đang làm lại: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Generating score</source>
         <translation>Đang tạo bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="484"/>
         <source>Importing score</source>
         <translation>Đang nhập bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Running: {step}</source>
         <translation>Đang chạy: {step}</translation>
     </message>
@@ -13671,13 +13676,13 @@ Chi tiết: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
-        <location filename="../tasks/step_labels.py" line="576"/>
+        <location filename="../tasks/step_labels.py" line="584"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Đang chờ câu trả lời của bạn: bộ trống hay bộ gõ?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="586"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Đã bỏ qua: rãnh trống nằm trong mục Đã loại bỏ</translation>
     </message>

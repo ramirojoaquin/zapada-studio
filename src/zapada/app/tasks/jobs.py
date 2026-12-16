@@ -142,6 +142,8 @@ class StepProgress:
     started_at: float | None = None
     finished_at: float | None = None
     device: str = ""
+    # It would run on the graphics card and runs on the processor instead (the `fallback` of the `device` event).
+    is_fallback: bool = False
     # Last `subject` event of the step without `event` or `step`: which instruments or heads it extracts, or which
     # instrument it reads.
     subject: dict = field(default_factory=dict)
@@ -404,6 +406,7 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         job.steps.append(step)
     if kind == "device":
         step.device = str(event["device"])
+        step.is_fallback = bool(event.get("fallback", False))
         return
     if kind == "subject":
         subject = {key: value for key, value in event.items() if key not in ("event", "step")}

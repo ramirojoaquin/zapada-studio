@@ -21,7 +21,7 @@ from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.stall_reasons import describe_reason
 from zapada.app.tasks.step_labels import (
     REMAINING_STEPS_LABEL,
-    format_device,
+    format_first_device,
     format_remaining,
     stage_label,
     work_stage_label,
@@ -186,7 +186,7 @@ def describe_running(job: Job, now: float, has_stall: bool = True) -> str:
         text = translate("PipelineView", "Running")
     else:
         text = translate("PipelineView", "Running {percent}").format(percent=format_percent(fraction))
-    device = format_device(next((step.device for step in job.steps if step.device), ""))
+    device = format_first_device(job.steps)
     remaining = format_remaining(job.remaining(now))
     stall = describe_stall(job, now) if has_stall else ""
     return "  ·  ".join(part for part in (text, device, remaining, stall) if part)

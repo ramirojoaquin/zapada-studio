@@ -26,7 +26,7 @@ import torch
 
 from zapada.errors import run_cli
 from zapada.progress import PHASE_LOADING_MODEL, PlannedStep, ProgressReporter
-from zapada.runtime.device import peak_memory_mb, progress_device, select_device
+from zapada.runtime.device import peak_memory_mb, progress_device, report_device, select_device
 from zapada.transcription.notes_io import write_text_atomically
 
 PEDAL_CONTROLLER = 64
@@ -119,7 +119,7 @@ def main() -> int:
     reporter = ProgressReporter()
     reporter.plan(build_plan())
     device = select_device(torch)
-    reporter.device("transcribe", progress_device(device))
+    report_device(reporter, "transcribe", device)
     torch.set_grad_enabled(False)
     started = time.perf_counter()
     with reporter.step("load-model"):

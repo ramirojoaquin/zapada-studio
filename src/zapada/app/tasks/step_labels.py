@@ -3,6 +3,7 @@ progress (bytes, seconds, frames, segments) is formatted in the interface langua
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
@@ -554,13 +555,20 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
     return text
 
 
-def format_device(device: str) -> str:
-    """Which processor a step runs on, for the detail next to the progress; empty if the step did not report it."""
+def format_device(device: str, is_fallback: bool = False) -> str:
+    """Which processor a step runs on, for the detail next to the progress; empty if the step did not report it. Only
+    a step that would use the graphics card and runs on the processor instead says it is slower."""
     if device == "gpu":
         return translate("Jobs", "on GPU")
     if device == "cpu":
-        return translate("Jobs", "on CPU (slower)")
+        return translate("Jobs", "on CPU (slower)") if is_fallback else translate("Jobs", "on CPU")
     return ""
+
+
+def format_first_device(steps: Iterable) -> str:
+    """The processor of the first step that reported one (steps of a job or of a group), as `format_device` says it."""
+    reporting = next((step for step in steps if step.device), None)
+    return "" if reporting is None else format_device(reporting.device, reporting.is_fallback)
 
 
 def format_remaining(seconds: float | None) -> str:

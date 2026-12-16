@@ -117,6 +117,13 @@ def progress_device(torch_device: str) -> str:
     return "gpu" if is_gpu_device(torch_device) else "cpu"
 
 
+def report_device(reporter: Any, step: str, torch_device: str, is_fallback: bool | None = None) -> None:
+    """Tells the progress protocol where a step that can use the graphics card runs. On the processor it is a fallback
+    (the row says it is slower) unless `is_fallback` says the processor is how that step works on this machine."""
+    reporter.device(step, progress_device(torch_device), is_fallback=not is_gpu_device(torch_device)
+                    if is_fallback is None else is_fallback)
+
+
 def read_torch_build() -> str | None:
     """The installed torch version with its local suffix (`2.14.1+rocm7.14`), without importing it; None if it is not
     there."""

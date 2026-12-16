@@ -26,7 +26,7 @@ from yourmt3_model import load_model, read_audio, slice_segments, transcribe_seg
 
 from zapada.errors import run_cli
 from zapada.progress import PHASE_LOADING_MODEL, ProgressReporter
-from zapada.runtime.device import peak_memory_mb, progress_device, select_device
+from zapada.runtime.device import peak_memory_mb, progress_device, report_device, select_device
 from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import ensure_model_files, load_models, models_directory
 from zapada.transcription.notes_io import write_text_atomically
@@ -54,7 +54,7 @@ def load_model_once(device, reporter: ProgressReporter):
 
 def transcribe(audio_path: Path, output_path: Path, reporter: ProgressReporter) -> None:
     device = select_device(torch)
-    reporter.device("transcribe", progress_device(device))
+    report_device(reporter, "transcribe", device)
     started = time.perf_counter()
     with reporter.step("load-model"):
         reporter.phase("load-model", PHASE_LOADING_MODEL, model=f"model:{MODEL_ID}", device=progress_device(device))

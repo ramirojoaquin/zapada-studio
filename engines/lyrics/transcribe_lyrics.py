@@ -54,6 +54,7 @@ from zapada.runtime.device import (
     empty_cache,
     progress_device,
     read_preference,
+    report_device,
     resolve_backend,
     select_device,
 )
@@ -310,7 +311,9 @@ def transcribe_and_write(audio, document: dict, reporter: ProgressReporter, outp
     with reporter.step("check-memory"):
         if is_transcribing_on_gpu:
             batch_size = fit_whisper_memory(align_device, reporter)
-    reporter.device("load-models", progress_device(transcribe_device))
+    # Whisper runs on the processor by design where it cannot use the card (AMD, Intel): only without a usable GPU is
+    # that a fallback.
+    report_device(reporter, "load-models", transcribe_device, is_fallback=align_device == CPU)
     started = time.perf_counter()
     with reporter.step("load-models"):
         reporter.phase("load-models", PHASE_LOADING_MODEL, model=f"whisper:{MODEL_NAME}",
@@ -337,7 +340,7 @@ def transcribe_and_write(audio, document: dict, reporter: ProgressReporter, outp
         lyrics = build_verse_lyrics_document(transcription["segments"], header)
     else:
         if is_transcribing_on_gpu != (align_device != CPU):
-            reporter.device("align-words", progress_device(align_device))
+            report_device(reporter, "align-words", align_device)
         aligned = align_segments(transcription["segments"], audio, language, align_model, align_device, reporter)
         lyrics = build_lyrics_document(words_from_alignment(aligned), header, align_model.repository)
     aligned_at = time.perf_counter()
