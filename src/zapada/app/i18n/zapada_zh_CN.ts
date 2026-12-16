@@ -2802,212 +2802,219 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
         <source>AI engine</source>
         <translation>AI 引擎</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Checking the installed AI engine...</source>
         <translation>正在检查已安装的 AI 引擎...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>Looking at your computer...</source>
         <translation>正在检查你的电脑...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Later</source>
         <translation>稍后</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>停止下载:下次启动 Zapada Studio 时会继续</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Hide</source>
         <translation>隐藏</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>在“任务”面板中继续下载</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
         <source>Try again</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio 会下载仍缺少的内容，让你的第一首歌立即开始：需下载 {download}，占用磁盘 {disk}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio 正在为此版本更新 AI 引擎，无需下载任何内容。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio 正在为此版本更新 AI 引擎：需下载 {download}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio 将下载适用于处理器的 AI 引擎:需下载 {download},占用磁盘 {disk}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>检测到你的 {gpu}。Zapada Studio 将下载其 AI 引擎:需下载 {download},占用磁盘 {disk}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>可用磁盘空间不足:需要 {needed},仅剩 {free}。请释放一些空间后重新启动 Zapada Studio。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>无法准备 AI 引擎的下载:{error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>其驱动程序过旧;请更新驱动后再使用该显卡</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>it is too old for PyTorch</source>
         <translation>它对 PyTorch 来说太旧了</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>your user is not in the render group</source>
         <translation>你的用户不在 render 组中</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch 没有适用于此 AMD 系列的引擎</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch 仅支持 Intel Arc 显卡</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
         <source>it did not answer the test</source>
         <translation>它没有响应测试</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>无法使用你的显卡 {gpu}({reason})。分离质量现为快速。可在设置中更改。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
         <source>Update the AI engine</source>
         <translation>更新 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Install the AI engine</source>
         <translation>安装 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
         <source>Download the missing models</source>
         <translation>下载缺少的模型</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <source>{name} and %n more</source>
+        <translation>
+            <numerusform>{name} 等另外 %n 个</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The AI engine is ready.</source>
         <translation>AI 引擎已就绪。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>无法下载，将在下次启动 Zapada Studio 时重试：{names}。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>无法安装 AI 引擎:{error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>本次尝试的日志已保存到 {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>引擎将在处理器上运行,比显卡慢得多:分离一首歌可能需要很多分钟。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Use Fast separation quality</source>
         <translation>使用快速分离质量</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>每个模型只做一遍:快得多,但稍欠细致。可在设置中更改。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>无法使用你的显卡 {gpu}({reason})。引擎将在处理器上运行,比显卡慢得多:分离一首歌可能需要很多分钟。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>分离质量现为快速。可在设置中更改。</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Advanced</source>
         <translation>高级</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>选择项目和临时文件的存放位置</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
         <source>Projects folder</source>
         <translation>项目文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
         <source>Temporary files folder</source>
         <translation>临时文件文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
         <source>Choose...</source>
         <translation>选择...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
         <source>Choose the projects folder</source>
         <translation>选择项目文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
         <source>Choose the temporary files folder</source>
         <translation>选择临时文件文件夹</translation>
     </message>
@@ -5408,7 +5415,7 @@
         <translation>剩余 {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>乐器音色</translation>

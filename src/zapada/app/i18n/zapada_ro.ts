@@ -2812,212 +2812,221 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
         <source>AI engine</source>
         <translation>Motor AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Checking the installed AI engine...</source>
         <translation>Se verifică motorul AI instalat...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>Looking at your computer...</source>
         <translation>Se examinează calculatorul tău...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Later</source>
         <translation>Mai târziu</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Oprește descărcarea: se reia la următoarea pornire a Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Hide</source>
         <translation>Ascunde</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Continuă descărcarea în panoul Sarcini</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
         <source>Try again</source>
         <translation>Încearcă din nou</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
         <source>Close</source>
         <translation>Închide</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio descarcă ce mai lipsește ca prima ta melodie să înceapă imediat: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio actualizează motorul AI pentru această versiune, fără nimic de descărcat.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio actualizează motorul AI pentru această versiune: {download} de descărcat.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio descarcă motorul AI pentru procesor: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>Am găsit {gpu}. Zapada Studio descarcă motorul AI: {download} de descărcat, {disk} pe disc.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Nu există suficient spațiu liber pe disc: sunt necesare {needed}, sunt libere {free}. Eliberează puțin spațiu și pornește din nou Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Nu s-a putut pregăti descărcarea motorului AI: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>driverul este prea vechi; actualizează-l ca să folosești placa</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>it is too old for PyTorch</source>
         <translation>este prea veche pentru PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>your user is not in the render group</source>
         <translation>utilizatorul tău nu face parte din grupul render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch nu are motor pentru această familie AMD</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch acceptă doar plăcile grafice Intel Arc</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
         <source>it did not answer the test</source>
         <translation>nu a răspuns la test</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Nu am putut folosi placa ta video {gpu} ({reason}). Calitatea separării este acum Rapidă. Poți schimba în Setări.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
         <source>Update the AI engine</source>
         <translation>Actualizează motorul AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Install the AI engine</source>
         <translation>Instalează motorul AI</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
         <source>Download the missing models</source>
         <translation>Descarcă modelele lipsă</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <source>{name} and %n more</source>
+        <translation>
+            <numerusform>{name} și încă %n</numerusform>
+            <numerusform>{name} și încă %n</numerusform>
+            <numerusform>{name} și încă %n</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The AI engine is ready.</source>
         <translation>Motorul AI este gata.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Nu s-au putut descărca și vor fi încercate din nou la următoarea pornire a Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>Motorul AI nu a putut fi instalat: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Jurnalul acestei încercări este salvat în {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Motoarele vor rula pe procesor, care este mult mai lent decât o placă video: separarea unei melodii poate dura multe minute.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Use Fast separation quality</source>
         <translation>Folosește calitatea de separare Rapidă</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Separă cu o singură trecere pe model: mult mai rapid, ceva mai puțin atent. Poți schimba în Setări.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Nu am putut folosi placa ta video {gpu} ({reason}). Motoarele vor rula pe procesor, care este mult mai lent decât o placă video: separarea unei melodii poate dura multe minute.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Calitatea separării este acum Rapidă. Poți schimba în Setări.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Advanced</source>
         <translation>Avansat</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Alege unde merg proiectele tale și fișierele temporare</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
         <source>Projects folder</source>
         <translation>Dosarul proiectelor</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
         <source>Temporary files folder</source>
         <translation>Dosarul fișierelor temporare</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
         <source>Choose...</source>
         <translation>Alege...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
         <source>Choose the projects folder</source>
         <translation>Alege dosarul proiectelor</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
         <source>Choose the temporary files folder</source>
         <translation>Alege dosarul fișierelor temporare</translation>
     </message>
@@ -5434,7 +5443,7 @@
         <translation>{time} rămase</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>Sunete de instrumente</translation>

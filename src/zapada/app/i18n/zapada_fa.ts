@@ -2802,212 +2802,219 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
         <source>AI engine</source>
         <translation>موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Checking the installed AI engine...</source>
         <translation>در حال بررسی موتور هوش مصنوعی نصب‌شده...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>Looking at your computer...</source>
         <translation>در حال بررسی رایانهٔ شما...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Later</source>
         <translation>بعداً</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>توقف دانلود: دفعهٔ بعد که Zapada Studio اجرا شود ادامه می‌یابد</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Hide</source>
         <translation>پنهان کردن</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>ادامهٔ دانلود در پانل کارها</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
         <source>Try again</source>
         <translation>تلاش دوباره</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
         <source>Close</source>
         <translation>بستن</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio آنچه هنوز کم است را دانلود می‌کند تا اولین آهنگ شما بلافاصله شروع شود: {download} برای دانلود، {disk} روی دیسک.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio موتور هوش مصنوعی را برای این نسخه به‌روز می‌کند، بدون نیاز به دانلود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio موتور هوش مصنوعی را برای این نسخه به‌روز می‌کند: {download} برای دانلود.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio موتور هوش مصنوعی خود را برای پردازنده دانلود می‌کند: {download} دانلود، {disk} روی دیسک.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>{gpu} شما پیدا شد. Zapada Studio موتور هوش مصنوعی خود را دانلود می‌کند: {download} دانلود، {disk} روی دیسک.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>فضای خالی دیسک کافی نیست: {needed} لازم است، {free} خالی است. کمی فضا آزاد کنید و Zapada Studio را دوباره اجرا کنید.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>آماده‌سازی دانلود موتور هوش مصنوعی ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>درایورش خیلی قدیمی است؛ برای استفاده از کارت، آن را به‌روزرسانی کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>it is too old for PyTorch</source>
         <translation>برای PyTorch خیلی قدیمی است</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>your user is not in the render group</source>
         <translation>کاربر شما در گروه render نیست</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch برای این خانوادهٔ AMD موتوری ندارد</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch فقط از گرافیک Intel Arc پشتیبانی می‌کند</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
         <source>it did not answer the test</source>
         <translation>به آزمون پاسخ نداد</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>نتوانستیم از کارت گرافیک {gpu} شما استفاده کنیم ({reason}). کیفیت جداسازی اکنون سریع است. می‌توانید آن را در تنظیمات تغییر دهید.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
         <source>Update the AI engine</source>
         <translation>به‌روزرسانی موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Install the AI engine</source>
         <translation>نصب موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
         <source>Download the missing models</source>
         <translation>دانلود مدل‌های ناقص</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <source>{name} and %n more</source>
+        <translation>
+            <numerusform>{name} و %n مورد دیگر</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The AI engine is ready.</source>
         <translation>موتور هوش مصنوعی آماده است.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>دانلود نشد و دفعه بعد که Zapada Studio شروع شود دوباره تلاش می‌شود: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>نصب موتور هوش مصنوعی ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>گزارش این تلاش در {path} ذخیره شد</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>موتورها روی پردازنده اجرا می‌شوند که بسیار کندتر از کارت گرافیک است: جداسازی یک آهنگ ممکن است دقیقه‌های زیادی طول بکشد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Use Fast separation quality</source>
         <translation>استفاده از کیفیت جداسازی سریع</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>با یک گذر برای هر مدل جدا می‌کند: بسیار سریع‌تر، کمی کم‌دقت‌تر. می‌توانید آن را در تنظیمات تغییر دهید.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>نتوانستیم از کارت گرافیک {gpu} شما استفاده کنیم ({reason}). موتورها روی پردازنده اجرا می‌شوند که بسیار کندتر از کارت گرافیک است: جداسازی یک آهنگ ممکن است دقیقه‌های زیادی طول بکشد.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>کیفیت جداسازی اکنون سریع است. می‌توانید آن را در تنظیمات تغییر دهید.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Advanced</source>
         <translation>پیشرفته</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>انتخاب کنید پروژه‌ها و فایل‌های موقت شما کجا ذخیره شوند</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
         <source>Projects folder</source>
         <translation>پوشه پروژه‌ها</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
         <source>Temporary files folder</source>
         <translation>پوشه فایل‌های موقت</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
         <source>Choose...</source>
         <translation>انتخاب...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
         <source>Choose the projects folder</source>
         <translation>پوشه پروژه‌ها را انتخاب کنید</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
         <source>Choose the temporary files folder</source>
         <translation>پوشه فایل‌های موقت را انتخاب کنید</translation>
     </message>
@@ -5408,7 +5415,7 @@
         <translation>{time} باقی مانده</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>صدای سازها</translation>

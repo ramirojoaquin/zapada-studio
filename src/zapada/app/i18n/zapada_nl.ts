@@ -2807,212 +2807,220 @@
 <context>
     <name>EngineSetupDialog</name>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="110"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="111"/>
         <source>AI engine</source>
         <translation>AI-engine</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="119"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
         <source>Checking the installed AI engine...</source>
         <translation>De geïnstalleerde AI-engine wordt gecontroleerd...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="120"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="121"/>
         <source>Looking at your computer...</source>
         <translation>Je computer bekijken...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="147"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
         <source>Later</source>
         <translation>Later</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="148"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="149"/>
         <source>Stop the download: it resumes the next time Zapada Studio starts</source>
         <translation>Stop de download: die gaat verder als Zapada Studio de volgende keer start</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="150"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
         <source>Hide</source>
         <translation>Verbergen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="151"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="152"/>
         <source>Keep downloading in the Jobs panel</source>
         <translation>Blijf downloaden in het paneel Taken</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="153"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="154"/>
         <source>Try again</source>
         <translation>Opnieuw proberen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="156"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="157"/>
         <source>Close</source>
         <translation>Sluiten</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="245"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="246"/>
         <source>Zapada Studio downloads what is still missing so your first song starts right away: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio downloadt wat nog ontbreekt zodat je eerste nummer meteen start: {download} te downloaden, {disk} op schijf.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="248"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="249"/>
         <source>Zapada Studio updates its AI engine for this version, with nothing to download.</source>
         <translation>Zapada Studio werkt zijn AI-engine bij voor deze versie, zonder iets te downloaden.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="250"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="251"/>
         <source>Zapada Studio updates its AI engine for this version: {download} to download.</source>
         <translation>Zapada Studio werkt zijn AI-engine bij voor deze versie: {download} te downloaden.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="253"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="254"/>
         <source>Zapada Studio downloads its AI engine for the processor: {download} to download, {disk} on disk.</source>
         <translation>Zapada Studio downloadt zijn AI-engine voor de processor: {download} te downloaden, {disk} op schijf.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="256"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="257"/>
         <source>We found your {gpu}. Zapada Studio downloads its AI engine: {download} to download, {disk} on disk.</source>
         <translation>We hebben je {gpu} gevonden. Zapada Studio downloadt zijn AI-engine: {download} te downloaden, {disk} op schijf.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="268"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="269"/>
         <source>There is not enough free disk space: {needed} needed, {free} free. Free some space and start Zapada Studio again.</source>
         <translation>Er is niet genoeg vrije schijfruimte: {needed} nodig, {free} vrij. Maak ruimte vrij en start Zapada Studio opnieuw.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="276"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="277"/>
         <source>Could not prepare the AI engine download: {error}</source>
         <translation>Kon de download van de AI-engine niet voorbereiden: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="281"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
         <source>its driver is too old; update it to use the card</source>
         <translation>het stuurprogramma is te oud; werk het bij om de kaart te gebruiken</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="282"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
         <source>it is too old for PyTorch</source>
         <translation>hij is te oud voor PyTorch</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="283"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
         <source>your user is not in the render group</source>
         <translation>je gebruiker zit niet in de groep render</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="284"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
         <source>PyTorch has no engine for this AMD family</source>
         <translation>PyTorch heeft geen engine voor deze AMD-familie</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="285"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
         <source>PyTorch supports only Intel Arc graphics</source>
         <translation>PyTorch ondersteunt alleen Intel Arc-graphics</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="286"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="287"/>
         <source>it did not answer the test</source>
         <translation>hij reageerde niet op de test</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="304"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="305"/>
         <source>We could not use your graphics card {gpu} ({reason}). Separation quality is now Fast. You can change it in Settings.</source>
         <translation>We konden je videokaart {gpu} niet gebruiken ({reason}). De scheidingskwaliteit is nu Snel. Je kunt dit wijzigen in Instellingen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="326"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="327"/>
         <source>Update the AI engine</source>
         <translation>De AI-engine bijwerken</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="328"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="329"/>
         <source>Install the AI engine</source>
         <translation>De AI-engine installeren</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="324"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="325"/>
         <source>Download the missing models</source>
         <translation>De ontbrekende modellen downloaden</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../dialogs/engine_setup_dialog.py" line="371"/>
+        <source>{name} and %n more</source>
+        <translation>
+            <numerusform>{name} en %n meer</numerusform>
+            <numerusform>{name} en %n meer</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="376"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
         <source>The AI engine is ready.</source>
         <translation>De AI-engine is klaar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="381"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="393"/>
         <source>These could not be downloaded and will be tried again the next time Zapada Studio starts: {names}.</source>
         <translation>Dit kon niet worden gedownload en wordt opnieuw geprobeerd bij de volgende start van Zapada Studio: {names}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="385"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="397"/>
         <source>The AI engine could not be installed: {error}</source>
         <translation>De AI-engine kon niet worden geïnstalleerd: {error}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="388"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
         <source>The log of this attempt is saved in {path}</source>
         <translation>Het logboek van deze poging is opgeslagen in {path}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="293"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="294"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>De engines draaien op de processor, die veel trager is dan een videokaart: een nummer scheiden kan vele minuten duren.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="134"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
         <source>Use Fast separation quality</source>
         <translation>Scheidingskwaliteit Snel gebruiken</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="135"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="136"/>
         <source>Separate with a single pass of each model: much quicker, a little less careful. You can change it in Settings.</source>
         <translation>Scheidt met één doorgang per model: veel sneller, iets minder zorgvuldig. Je kunt dit wijzigen in Instellingen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="296"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="297"/>
         <source>We could not use your graphics card {gpu} ({reason}). The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>We konden je videokaart {gpu} niet gebruiken ({reason}). De engines draaien op de processor, die veel trager is dan een videokaart: een nummer scheiden kan vele minuten duren.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="302"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="303"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>De scheidingskwaliteit is nu Snel. Je kunt dit wijzigen in Instellingen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="188"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="189"/>
         <source>Advanced</source>
         <translation>Geavanceerd</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="192"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="193"/>
         <source>Choose where your projects and the temporary files go</source>
         <translation>Kies waar je projecten en de tijdelijke bestanden komen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="198"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="199"/>
         <source>Projects folder</source>
         <translation>Projectenmap</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="200"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="201"/>
         <source>Temporary files folder</source>
         <translation>Map voor tijdelijke bestanden</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="213"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="214"/>
         <source>Choose...</source>
         <translation>Kiezen...</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="224"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="225"/>
         <source>Choose the projects folder</source>
         <translation>De projectenmap kiezen</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="231"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="232"/>
         <source>Choose the temporary files folder</source>
         <translation>De map voor tijdelijke bestanden kiezen</translation>
     </message>
@@ -5421,7 +5429,7 @@
         <translation>nog {time}</translation>
     </message>
     <message>
-        <location filename="../dialogs/engine_setup_dialog.py" line="400"/>
+        <location filename="../dialogs/engine_setup_dialog.py" line="412"/>
         <location filename="../tasks/step_labels.py" line="355"/>
         <source>Instrument sounds</source>
         <translation>Instrumentgeluiden</translation>

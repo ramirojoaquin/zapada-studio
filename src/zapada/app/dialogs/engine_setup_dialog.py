@@ -7,8 +7,9 @@ always worked out in the background: when the installed engine has to be read pa
 from 0.3.3 or before) the window says it is checking it meanwhile, and closes by itself if nothing is to do.
 
 Under the bar it says which step runs ("Download the AI engine") and, under it, the amount downloaded of the step's
-total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"). The names of the packages
-go only to the readable log the job keeps on disk (`<data>/logs`), and a failure shows where it is. The window grows
+total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"), and under them the file
+being downloaded now: the largest of those in flight and how many more ("torch.whl and 2 more"). The names of all of
+them go to the readable log the job keeps on disk (`<data>/logs`), and a failure shows where it is. The window grows
 with these lines and shrinks back (`ContentHeight`), so no line is cut at any scale or in any language.
 
 "Later" stops the download (what was downloaded stays and the next start resumes it); "Hide" closes the window and the
@@ -342,7 +343,7 @@ class EngineSetupDialog(QDialog):
         self._show_detail(job)
 
     def _show_detail(self, job: Job) -> None:
-        """What the job is doing now, in 2 lines: the step and its figures."""
+        """What the job is doing now, in up to 3 lines: the step, its figures and the file in flight."""
         step = job.current_step
         if step is None or not job.is_active:
             self.detail.hide()
@@ -351,12 +352,24 @@ class EngineSetupDialog(QDialog):
         self.detail.show()
 
     def detail_text(self, step: StepProgress, job_remaining: float | None) -> str:
-        """'Download the AI engine' over 'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left'. The names of the
-        packages in flight go only to the job log."""
+        """'Download the AI engine' over 'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left', then the file in
+        flight."""
         remaining = job_remaining if job_remaining is not None else step.remaining_at(self.queue.clock())
         figures = [format_download_progress(step.done, step.total, step.rate)
                    if step.unit == "bytes" and step.done is not None else "", format_remaining(remaining)]
-        return "\n".join(line for line in (step_label(step.id), "  ·  ".join(part for part in figures if part)) if line)
+        lines = (step_label(step.id), "  ·  ".join(part for part in figures if part), self.file_in_flight_text(step))
+        return "\n".join(line for line in lines if line)
+
+    def file_in_flight_text(self, step: StepProgress) -> str:
+        """The largest file the download step has in flight and how many more: 'torch.whl and 2 more'."""
+        if step.subject.get("kind") != engine_setup.DOWNLOADS_SUBJECT:
+            return ""
+        names = engine_setup.subject_file_names(step.subject.get("items", []))
+        if not names:
+            return ""
+        if len(names) == 1:
+            return names[0]
+        return self.tr("{name} and %n more", "", len(names) - 1).format(name=names[0])
 
     def _on_job_finished(self, job: Job) -> None:
         if job is not self.job:

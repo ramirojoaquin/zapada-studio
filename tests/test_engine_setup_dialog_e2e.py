@@ -200,7 +200,7 @@ def test_without_disk_space_it_does_not_start(qtbot, queue):
     assert dialog.close_button.isVisible() and not dialog.later_button.isVisible()
 
 
-def test_the_window_says_the_step_the_bytes_the_speed_and_the_time_left_and_the_packages_go_to_the_log(
+def test_the_window_says_the_step_the_bytes_the_speed_the_time_left_and_the_file_in_flight_and_logs_the_packages(
         qtbot, queue, tmp_path):
     dialog = open_dialog(qtbot, queue)
     job = dialog.job
@@ -215,10 +215,32 @@ def test_the_window_says_the_step_the_bytes_the_speed_and_the_time_left_and_the_
           "rate": 50_000_000.0, "remaining": 40.0})
     assert dialog.detail.isVisible()
     assert dialog.detail.text().splitlines() == ["Download the AI engine",
-                                                 "Downloading 2.0 of 4.0 GB  ·  50.0 MB/s  ·  0:40 left"]
+                                                 "Downloading 2.0 of 4.0 GB  ·  50.0 MB/s  ·  0:40 left",
+                                                 "torch-2.9.0-cp312-linux_x86_64.whl and 1 more"]
     assert "torch" in job.log_file.path.read_text(encoding="utf-8")
     feed(queue, job, {"event": "done", "step": "download-engine"}, {"event": "start", "step": "install-engine"})
     assert "Install" in dialog.detail.text()
+
+
+def test_the_window_names_the_largest_file_in_flight_and_how_many_more_as_the_files_change(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    long_name = "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+    steps = [{"id": "download-engine", "weight": 1}]
+    feed(queue, job, {"event": "plan", "steps": steps}, {"event": "start", "step": "download-engine"},
+         {"event": "subject", "step": "download-engine", "kind": "downloads",
+          "items": ["model:torch.whl", long_name, "sound:piano.sf2"]},
+         {"event": "progress", "step": "download-engine", "done": 1 * GB, "total": 4 * GB, "unit": "bytes",
+          "rate": 50_000_000.0, "remaining": 60.0})
+    qtbot.waitUntil(lambda: dialog.detail.text().count("\n") == 2)
+    assert dialog.detail.text().splitlines()[2] == "torch.whl and 2 more"
+    assert_every_line_shows(dialog)
+    feed(queue, job, {"event": "subject", "step": "download-engine", "kind": "downloads", "items": [long_name]})
+    qtbot.waitUntil(lambda: dialog.detail.text().splitlines()[2:] == [long_name])
+    assert_every_line_shows(dialog)
+    feed(queue, job, {"event": "subject", "step": "download-engine", "kind": "downloads", "items": []})
+    qtbot.waitUntil(lambda: dialog.detail.text().count("\n") == 1)
 
 
 def test_the_window_grows_with_its_lines_and_shrinks_back(qtbot, queue):

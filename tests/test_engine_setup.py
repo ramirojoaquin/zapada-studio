@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import io
 import json
 import os
 import sys
@@ -16,8 +17,9 @@ import pytest
 from fake_interpreter import write_fake_interpreter
 
 from zapada.errors import CodedError
-from zapada.progress import PREFIX
+from zapada.progress import PREFIX, ProgressReporter
 from zapada.runtime import engine_environment, engine_setup, first_start_downloads, gpu_probe
+from zapada.runtime.first_start_downloads import PendingDownload
 
 
 def make_wheel(folder: Path, name: str, version: str, code: str) -> Path:
@@ -328,3 +330,22 @@ def test_a_card_that_stops_answering_falls_back_downloading_only_the_cpu_wheels(
     assert (site_packages / "engine_cpu.py").is_file() and not (site_packages / "engine_gpu.py").exists()
     assert [entry["filename"] for entry in state["wheels"]] == ["engine_cpu-1.0-py3-none-any.whl",
                                                                 "engine_common-2.0-py3-none-any.whl"]
+
+
+def test_the_subject_names_are_the_files_without_their_kind():
+    assert engine_setup.subject_file_names(["model:torch.whl", "sound:piano.sf2", "plain.bin"]) == [
+        "torch.whl", "piano.sf2", "plain.bin"]
+
+
+def test_the_models_download_starts_the_largest_file_first(monkeypatch):
+    started: list[str] = []
+
+    def fake_download_all(items, on_bytes, on_active=None):
+        started.extend(item.name for item in items)
+        return []
+
+    monkeypatch.setattr(first_start_downloads, "download_all", fake_download_all)
+    downloads = [PendingDownload("model", name, size, lambda on_bytes: None)
+                 for name, size in (("small", 10), ("big", 300), ("middle", 100))]
+    engine_setup.download_set(downloads, ProgressReporter(stream=io.StringIO()))
+    assert started == ["big", "middle", "small"]

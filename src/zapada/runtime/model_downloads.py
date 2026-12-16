@@ -370,7 +370,8 @@ def download_model_files(files: Sequence[ModelFile], directory: Path, on_bytes: 
     """Downloads `files` into `directory` `parallel_files` at a time, the largest first so the last ones do not leave
     the connections idle. Each file keeps its own `.part`, resume and sha256 check (`download_model_file`).
     `on_bytes(done, total)` counts the bytes of all of them; `on_active` gets the names of the files being downloaded
-    each time one starts or ends. The first failure stops the files that have not started."""
+    each time one starts or ends, in the order they started (the largest first, so the first name is the largest in
+    flight). The first failure stops the files that have not started."""
     ordered = sorted(files, key=lambda model_file: model_file.size, reverse=True)
     total = sum(model_file.size for model_file in ordered)
     lock = threading.Lock()

@@ -490,13 +490,21 @@ def planned_steps(plan: Plan) -> list[PlannedStep]:
     return [PlannedStep(step, weight) for step, weight in weights]
 
 
+def subject_file_names(labels: Sequence[str]) -> list[str]:
+    """The file names of the `downloads` subject of a step: the labels are `kind:name` (a model, a sound pack...), in
+    the order their downloads started, so the first one is the largest file in flight (`model_downloads`)."""
+    return [label.split(":", 1)[-1] for label in labels]
+
+
 def download_set(downloads: Sequence[PendingDownload], reporter: ProgressReporter) -> list[dict]:
-    """The MODELS_STEP: downloads everything pending of the set; returns the optional items that failed, as the state
-    records them. A required item that fails fails the step."""
+    """The MODELS_STEP: downloads everything pending of the set, the largest first so the interface names the largest
+    file in flight; returns the optional items that failed, as the state records them. A required item that fails fails
+    the step."""
     total = sum(item.size for item in downloads)
     with reporter.step(MODELS_STEP):
         failed = first_start_downloads.download_all(
-            downloads, lambda done, _total: reporter.update(MODELS_STEP, done, total, "bytes"),
+            sorted(downloads, key=lambda item: item.size, reverse=True),
+            lambda done, _total: reporter.update(MODELS_STEP, done, total, "bytes"),
             lambda names: reporter.subject(MODELS_STEP, DOWNLOADS_SUBJECT, names))
     return [item.to_payload() for item in failed]
 
