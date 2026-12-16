@@ -73,9 +73,11 @@ STEP_VERSIONS: dict[str, StepVersion] = {
     # (`pipeline.is_split_from_older_version`), so raising the version would redo the split of every drum kit.
     SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep",
                                       "Splits percussion into its instruments too, each named by its sound."),
-    SEPARATE_OTHERS_STAGE: StepVersion(2, "MVSep Mega 53",
-                                       "Groups of instruments are built as a tree and split by themselves, and our "
-                                       "own classifier suggests what instrument each separated track is."),
+    # Version 3 changed only the curation (the classifier's evidence among overlapping heads): a work with current
+    # heads curates again in seconds instead of separating again (`runtime.engines.recurates_instead`).
+    SEPARATE_OTHERS_STAGE: StepVersion(3, "MVSep Mega 53",
+                                       "Our own classifier decides the instrument when several separated tracks "
+                                       "hold the same sound, and asks by family when it is not sure."),
     TRACKS_ANALYSIS_STAGE: StepVersion(1, "", "Draws the spectrogram of each separated track."),
     ANALYZE_STAGE: StepVersion(1, "", "Draws the spectrogram with the current resolution."),
     BEATS_STAGE: StepVersion(1, "Beat This!", "Detects the beats and downbeats of the song."),

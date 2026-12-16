@@ -12339,8 +12339,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>乐器组以树状结构构建并自动拆分，我们自己的分类器还会建议每条分离音轨是什么乐器。</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>当多条分离音轨包含相同的声音时，由我们自己的分类器判定乐器；不确定时按乐器族询问。</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

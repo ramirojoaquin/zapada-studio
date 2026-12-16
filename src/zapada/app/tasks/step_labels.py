@@ -62,8 +62,8 @@ STEP_IMPROVEMENTS = {
     "separate-drums": QT_TRANSLATE_NOOP("StepImprovements",
                                         "Splits percussion into its instruments too, each named by its sound."),
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
-                                         "Groups of instruments are built as a tree and split by themselves, and our "
-                                         "own classifier suggests what instrument each separated track is."),
+                                         "Our own classifier decides the instrument when several separated tracks "
+                                         "hold the same sound, and asks by family when it is not sure."),
     "analyze-tracks": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram of each separated track."),
     "analyze": QT_TRANSLATE_NOOP("StepImprovements", "Draws the spectrogram with the current resolution."),
     "beats": QT_TRANSLATE_NOOP("StepImprovements", "Detects the beats and downbeats of the song."),

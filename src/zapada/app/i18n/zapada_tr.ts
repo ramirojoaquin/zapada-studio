@@ -12339,8 +12339,8 @@ Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Enstrüman grupları bir ağaç olarak kurulur ve kendiliğinden ayrılır, kendi sınıflandırıcımız da ayrılan her pistin hangi enstrüman olduğunu önerir.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Kendi sınıflandırıcımız, birkaç ayrılmış parça aynı sesi içerdiğinde enstrümanı belirler ve emin olmadığında aileye göre sorar.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

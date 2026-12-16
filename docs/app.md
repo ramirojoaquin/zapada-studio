@@ -1562,6 +1562,39 @@ Each new track of Other is named after the head of the Mega 53 it came from ("Wi
 - **Cost:** a 3 MB model in NumPy on the CPU, 0.1 s to load and 4.9 s for the 20 saved heads of a 30 s mix (0.25 s per head, 290 MB of RAM), inside the step that already runs the Mega. Training (`scripts/train-track-classifier.py`, 8,000 steps of 128 windows, 8 workers making the examples and the RTX 3070 alone): 45 min.
 - **Limits:** the band mixes are rendered at 22,050 Hz and the URMP pieces are classical chamber music; no real pop or rock multitrack with a compatible license was measured. Instruments without a class (mandolin, banjo, ukulele, sitar, mallets) and voices get no name.
 
+### Choosing among heads that hold the same sound
+
+The Mega names a head after the mask that made it, and a mask often catches another instrument: on real mixes its harmonica head holds a flute, an oboe or a clarinet more often than a harmonica, and its Keyboards head can hold an accordion. When several heads hold the same sound, the curation keeps one and names the unit after it; it uses what the classifier heard in each head (`naming` in curation.json) to choose, through `zapada.separation.head_evidence.HeadEvidence`. Without `naming` (a work separated before the classifier, or a model that could not be downloaded) the curation is the same as before. The rules (`curation.py`):
+
+- **Relative, between the heads at stake.** Two heads that are not kin are compared on the same audio by the classes only one of them is (`distinct_support`: a flute is also Woodwinds and Winds, a harmonica only itself); the classes both are do not count. An absolute rule ("any class above the head's own") was measured too noisy: it flagged 6 to 20 % of the heads that named their instrument right.
+- **Leak** (`find_shadow`): a head the classifier names as its own instrument or its family (only when sure, `track_classifier.name_track`) is never the leak of a louder head whose audio it hears as this head's instrument rather than that head's own: a flute named Woodwinds is no leak of a harmonica head that sounds like a flute. A head whose instrument it does not hear at all (`rejects`, under 0.02 where an instrument sounds) is a leak from a containment of 0.8 instead of the sensitivity's 0.9: most of its energy inside a louder head is enough.
+- **Cluster name** (`name_cluster`): a member is outvoted when the classifier prefers another, unrelated member on the cluster's audio, and an outvoted member neither names the cluster nor makes it mixed. An instrument names it only if it is the first instrument of its family there (no other instrument of that family scores higher) and, when a family head is in the cluster, if the classifier does not reject it; otherwise the family names it. The family of a cluster must be one its name belongs to: an accordion head that sounds the same as the Keyboards head is an accordion, not a keyboard, and no keyboard child can take its place.
+- **Family children** (`family_unit`): a child the classifier names as something that is no kin of it or of the family (a Saxophone head of the Woodwinds heard as bowed strings), or whose instrument it rejects, is no child: it goes to Discarded as redundant into the family. A family takes the place of its only child only if the classifier hears that child as the family's first instrument on the family's audio; otherwise the family stays one track and the child is redundant into it (a Keyboards head is not a harpsichord because a harpsichord head lies inside it).
+- **Question** (`assess_doubt`): a unit is never named after an instrument the classifier rejects on its audio. It is asked at the level of the head's family (or, with none, of the family the classifier hears most), and the instruments the classifier hears there (at least 0.1, up to 3, the most likely first) are candidates after the family: a harmonica head that sounds like a flute is "Winds (doubtful)" with Winds and Flute. The unit's `head` is then that family (docs/formats.md, `units`).
+- What does not change: the empty thresholds, the similarity that makes a cluster (0.85), the split threshold, Brass and Woodwinds as separate families, and the names any unit can take (no list of forbidden names).
+
+**Measured** on the same 40 band mixes of held-out sound sources as above (153 true instruments), with the heads, envelopes and classifier scores already stored, curating without and with the evidence. A leaf is right when its head is kin of an instrument of the mix (an instrument or a family that holds it), asked right when it is doubtful and a candidate is:
+
+| Leaves of the curated tree | Without the evidence | With the evidence |
+| --- | --- | --- |
+| Right | 78 | 85 |
+| Asked right | 6 | 4 |
+| Wrong | 68 | 55 |
+| True instruments found | 79 of 153 | 85 of 153 |
+
+On a band work the Winds keep Trumpet and Woodwinds and lose a Trombone the classifier gave 0.000 (true trombones of the held-out mixes score 0.75 and 0.84).
+
+**What the classifier knows of these instruments** (scores of the instrument's own class, mean of phrases built from 24 isolated notes, and of separated heads):
+
+| Instrument | Isolated notes | Separated heads |
+| --- | --- | --- |
+| Accordion | 0.93, 8 of 8 named (TinySOL, notes kept out of training) | 0.20 on 4 held-out heads, none named (heard as keyboards) |
+| Flute | 0.87, 8 of 8 named (TinySOL, kept out of training) | 0.41 on 25 heads, 22 named right |
+| Harmonica | 0.54 to 0.58, 5 of 16 named (VCSL, in training) | 0.01 on 2 held-out heads (one heard as Woodwinds 0.63) |
+| Bandoneon | no class and no training sound | |
+
+Its accordion is the concert accordion of TinySOL and the General MIDI accordions of 2 soundfonts: no single-reed (musette) accordion and no bandoneon was in training, and the accordions it hears in separated heads score low. That is why an accordion unit stays a question (Accordion or bandoneon) and why a rejected head is asked at its family's level instead of taking another name.
+
 ### View
 
 | Action | Name in the interface | Key |

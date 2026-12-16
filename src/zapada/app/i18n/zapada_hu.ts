@@ -12339,8 +12339,8 @@ A meglévő művek nem kerülnek áthelyezésre.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>A hangszercsoportok faként épülnek fel és maguktól bomlanak, saját osztályozónk pedig javasolja, melyik hangszer szól az egyes szétválasztott sávokon.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Saját osztályozónk dönti el a hangszert, ha több szétválasztott sáv ugyanazt a hangot tartalmazza, és ha nem biztos, a hangszercsaládra kérdez rá.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

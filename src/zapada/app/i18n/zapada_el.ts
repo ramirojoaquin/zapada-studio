@@ -12369,8 +12369,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Οι ομάδες οργάνων χτίζονται ως δέντρο και χωρίζονται μόνες τους, και ο δικός μας ταξινομητής προτείνει ποιο όργανο είναι κάθε διαχωρισμένο κομμάτι.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Ο δικός μας ταξινομητής αποφασίζει το όργανο όταν πολλά διαχωρισμένα κομμάτια έχουν τον ίδιο ήχο, και ρωτά ανά οικογένεια όταν δεν είναι σίγουρος.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

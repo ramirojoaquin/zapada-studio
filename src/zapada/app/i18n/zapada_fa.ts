@@ -12339,8 +12339,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>گروه‌های ساز به شکل درخت ساخته می‌شوند و خودشان تقسیم می‌شوند، و طبقه‌بند خودمان پیشنهاد می‌دهد هر تراک جداشده چه سازی است.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>دسته‌بند خود ما وقتی چند ترک جداشده صدای یکسانی دارند ساز را تعیین می‌کند و وقتی مطمئن نیست بر اساس خانواده می‌پرسد.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

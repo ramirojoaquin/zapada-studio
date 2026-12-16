@@ -21,6 +21,7 @@ from zapada.errors import CodedError
 from zapada.files import atomic_destination, file_lock, write_json_atomically
 from zapada.formats import CURATION_VERSION, check_format, is_outdated_format
 from zapada.separation import curation, track_naming
+from zapada.separation.head_evidence import HeadEvidence
 from zapada.separation.stem_curation import (
     DEFAULT_SENSITIVITY,
     DRUMS_EMPTY_LEVEL_DB,
@@ -212,7 +213,8 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
     if "heads" not in payload:
         return payload
     heads = mega_heads(payload, head_features, th)
-    result = curation.curate(heads, th, covered_by_kept_stems(stem_curation_from_payload(payload)))
+    result = curation.curate(heads, th, covered_by_kept_stems(stem_curation_from_payload(payload)),
+                             HeadEvidence.from_naming(payload.get("naming")))
     drop_extra_source_units(result, list(payload["source"].get("extra_stems", [])))
     track_naming.attach_suggestions(result["units"], payload.get("naming"))
     discarded_keys = {entry["key"] for entry in result["discarded"]}

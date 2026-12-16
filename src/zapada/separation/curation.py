@@ -8,11 +8,15 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from zapada.separation.stem_curation import Thresholds
 from zapada.separation.stems import OTHERS_STEM, SILENCE_DBFS
+
+if TYPE_CHECKING:
+    from zapada.separation.head_evidence import HeadEvidence
 
 # Similarity of each pair of heads, in both orders.
 SimilarityMatrix = dict[tuple[str, str], float]
@@ -266,16 +270,40 @@ def is_related(first: str, second: str) -> bool:
     return first == second or is_descendant(first, second) or is_descendant(second, first)
 
 
-def name_cluster(members: list[str], heads: dict[str, Head], matrix: SimilarityMatrix) -> str:
+def outvoted_heads(members: list[str], heads: dict[str, Head], evidence: HeadEvidence | None) -> set[str]:
+    """The members of a cluster that the classifier, on the cluster's audio, hears as another member that is not of
+    their kin (the harmonica head of a cluster that sounds like the Woodwinds head): they cannot name it. None without
+    evidence."""
+    if evidence is None:
+        return set()
+    return {key for key in members
+            if any(not is_related(heads[key].head, heads[other].head)
+                   and evidence.prefers(members, heads[other].head, heads[key].head) for other in members)}
+
+
+def name_cluster(members: list[str], heads: dict[str, Head], matrix: SimilarityMatrix,
+                 evidence: HeadEvidence | None = None) -> str:
     """The most specific head that explains the group: a non family head with the highest mean similarity; otherwise
-    the deepest family."""
-    specific = [key for key in members if not TAXONOMY[heads[key].head].is_family]
+    the deepest family. With the classifier's evidence, only among the members it does not outvote
+    (`outvoted_heads`), and an instrument names a cluster that holds its family only if the classifier hears it as
+    the first instrument of that family there and does not reject it (otherwise the family names it: the classifier
+    is not sure which)."""
+    outvoted = outvoted_heads(members, heads, evidence)
+    standing = [key for key in members if key not in outvoted] or members
+    specific = [key for key in standing if not TAXONOMY[heads[key].head].is_family]
+    if evidence is not None:
+        families = [heads[key].head for key in standing if TAXONOMY[heads[key].head].is_family]
+        specific = [key for key in specific
+                    if (not families or not evidence.rejects(members, heads[key].head))
+                    and all(evidence.is_first_of_family(members, heads[key].head, family)
+                            for family in families if is_descendant(heads[key].head, family))]
     if specific:
         def score(key):
             others = [pair_similarity(matrix, key, other) for other in members if other != key]
             return (round(float(np.mean(others)), 2) if others else 1.0, heads[key].level_db)
         return max(specific, key=score)
-    return max(members, key=lambda key: (depth(heads[key].head), heads[key].level_db))
+    families = [key for key in standing if TAXONOMY[heads[key].head].is_family] or standing
+    return max(families, key=lambda key: (depth(heads[key].head), heads[key].level_db))
 
 
 # Kind of a unit of curation.json: one track, or a group of 2 or more children (a family: Winds, Brass, Strings).
@@ -327,29 +355,39 @@ def parse_question(raw: dict | None) -> DoubtQuestion | None:
     return DoubtQuestion(kind, str(raw["head"]), tuple(str(head) for head in raw.get("mixed_with") or ()))
 
 
-def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head]) -> dict | None:
+def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head],
+                 evidence: HeadEvidence | None = None) -> dict | None:
     """Asks the user when the head is ambiguous or the group mixes instruments of different families. The question is
-    a DoubtQuestion; the candidates and the stored name are catalog names."""
+    a DoubtQuestion; the candidates and the stored name are catalog names. With the classifier's evidence, a member it
+    outvotes does not make the group mixed, and the instruments it hears there are candidates too (the most likely
+    first, after the head's own)."""
     name_head = heads[name_key].head
-    others = [heads[key].head for key in members if key != name_key]
+    outvoted = outvoted_heads(members, heads, evidence)
+    others = [heads[key].head for key in members if key != name_key and key not in outvoted]
     mixed = [head for head in others if not is_related(head, name_head)
              and TAXONOMY[head].group != TAXONOMY[name_head].group and not TAXONOMY[head].is_family]
-    ambiguity = AMBIGUOUS.get(name_head)
-    if ambiguity is None and not mixed:
+    asked_head = name_head
+    if evidence is not None and evidence.rejects(members, name_head):
+        # Never named after an instrument the classifier does not hear: asked at its family's level.
+        asked_head = next(iter(ancestors(name_head)), None) or evidence.top_family(members) or name_head
+    ambiguity = AMBIGUOUS.get(asked_head)
+    if ambiguity is None and not mixed and asked_head == name_head:
         return None
     mixed = list(dict.fromkeys(mixed))
     if ambiguity:
         candidates = list(ambiguity["candidates"])
         kind, name = QUESTION_AMBIGUOUS, ambiguity["name"]
     else:
-        candidates = [TAXONOMY[name_head].name]
-        kind, name = QUESTION_INDISTINGUISHABLE, f"{TAXONOMY[name_head].name} (doubtful)"
-    for head in mixed:
+        candidates = [TAXONOMY[asked_head].name]
+        kind, name = QUESTION_INDISTINGUISHABLE, f"{TAXONOMY[asked_head].name} (doubtful)"
+    heard = [] if evidence is None else [head for head in evidence.candidates(members)
+                                         if head != asked_head and head not in ancestors(asked_head)]
+    for head in [*mixed, *heard]:
         label = TAXONOMY[head].name
         if label not in candidates:
             candidates.append(label)
-    return {"name": name, "question": DoubtQuestion(kind, name_head, tuple(mixed)), "candidates": candidates,
-            "mixed_with": mixed}
+    return {"name": name, "head": asked_head, "question": DoubtQuestion(kind, asked_head, tuple(mixed)),
+            "candidates": candidates, "mixed_with": mixed}
 
 
 # ---------------------------------------------------------------- subdivision
@@ -376,19 +414,36 @@ def containment(weak: np.ndarray, strong: np.ndarray) -> float:
     return float(np.minimum(weak[:frames], strong[:frames]).sum() / weak[:frames].sum())
 
 
+# Containment from which a head the classifier does not hear (`HeadEvidence.rejects`) is a leak of a louder head: the
+# usual one (`Thresholds.shadow_containment`) guards a real instrument that shares much of its sound with a louder one;
+# when the classifier hears no such instrument, most of its energy inside the louder head is enough.
+REJECTED_SHADOW_CONTAINMENT = 0.8
+
+
 def find_shadow(key: str, heads: dict[str, Head], thresholds: Thresholds,
-                related: Callable[[str, str], bool] | None = None) -> dict | None:
+                related: Callable[[str, str], bool] | None = None,
+                evidence: HeadEvidence | None = None) -> dict | None:
     """The louder head of the same stem, with no taxonomic kinship, this one is a leak of; None if there is none.
-    `related` says which heads are kin (the taxonomy by default; the SW tracks are only kin of themselves)."""
+    `related` says which heads are kin (the taxonomy by default; the SW tracks are only kin of themselves). With the
+    classifier's evidence, a head it names as its own instrument (or its family) is never the leak of a louder head
+    whose own audio it hears as this one's instrument rather than that head's (a flute named Woodwinds is no leak of
+    a harmonica head that sounds like a flute); and a head whose instrument it does not hear at all
+    (`HeadEvidence.rejects`) is a leak from REJECTED_SHADOW_CONTAINMENT."""
     related = related or is_related
     weak = heads[key]
+    minimum = thresholds.shadow_containment
+    if evidence is not None and evidence.rejects([key], weak.head):
+        minimum = min(minimum, REJECTED_SHADOW_CONTAINMENT)
     best = None
     for other_key, other in heads.items():
         gap = other.level_db - weak.level_db
         if other.stem != weak.stem or gap < thresholds.shadow_gap_db or related(weak.head, other.head):
             continue
+        if (evidence is not None and evidence.names_as(key, weak.head)
+                and evidence.prefers([other_key], weak.head, other.head)):
+            continue
         value = containment(weak.band, other.band)
-        if value >= thresholds.shadow_containment and (best is None or value > best["containment"]):
+        if value >= minimum and (best is None or value > best["containment"]):
             best = {"of": other_key, "containment": value, "gap_db": gap,
                     "similarity": band_similarity(weak.band, other.band)}
     return best
@@ -472,11 +527,14 @@ def propose_subdivision(family: Head, family_band: np.ndarray, candidates: list[
 # ---------------------------------------------------------------- curado completo
 
 def track_dict(cluster: Cluster, heads: dict[str, Head], doubt: dict | None) -> dict:
+    """A node of the unit tree for a cluster: its key is the head that names it, and its head too, unless the doubt
+    asks it at another head's level (an instrument the classifier does not hear is asked as its family)."""
     head = heads[cluster.name_key]
-    entry = TAXONOMY[head.head]
+    named_head = doubt["head"] if doubt else head.head
+    entry = TAXONOMY[named_head]
     return {
         "key": cluster.name_key,
-        "head": head.head,
+        "head": named_head,
         "stem": head.stem,
         "name": doubt["name"] if doubt else entry.name,
         "catalog": entry.catalog,
@@ -530,21 +588,23 @@ def discarded_head(key: str, head: Head, kind: str, reason: str, **details: obje
 
 
 def curate(heads: dict[str, Head], thresholds: Thresholds = Thresholds(),
-           covered: dict[str, dict] | None = None) -> dict:
+           covered: dict[str, dict] | None = None, evidence: HeadEvidence | None = None) -> dict:
     """The tree of units (a track, or a family with its children, nested by the taxonomy: Strings > Bowed strings >
     Violin), the discarded heads with their reason and the content to fold into the SW stems.
 
     `covered` are the heads that an audible SW stem already covers. The ones of "other" that are not empty are not
-    shown as a new track: they are folded into that stem (folds), once per group of aliases.
+    shown as a new track: they are folded into that stem (folds), once per group of aliases. `evidence` is what the
+    track classifier heard in the heads (`head_evidence`): with it, the choice among heads that hold the same sound
+    (a leak and its louder head, the members of a cluster, a family and its only child) follows what it hears.
     """
     discarded: list[dict] = []
     kept, references = split_empty_heads(heads, covered or {}, thresholds, discarded)
-    kept = drop_leaks(kept, thresholds, discarded)
+    kept = drop_leaks(kept, thresholds, discarded, evidence)
     pool = {**kept, **references}
     order = sorted(pool, key=lambda key: -pool[key].level_db)
     matrix = similarity_matrix(order, {key: pool[key].band for key in order})
-    clusters, folds = group_heads(order, pool, kept, references, matrix, covered or {}, thresholds)
-    units = build_units(clusters, kept, matrix, discarded, thresholds)
+    clusters, folds = group_heads(order, pool, kept, references, matrix, covered or {}, thresholds, evidence)
+    units = build_units(clusters, kept, matrix, discarded, thresholds, evidence)
     discard_redundant_aliases(units, discarded)
     mark_same_instrument(units)
     units.sort(key=lambda unit: -unit["level_db"])
@@ -581,12 +641,13 @@ def split_empty_heads(heads: dict[str, Head], covered: dict[str, dict], threshol
     return kept, references
 
 
-def drop_leaks(kept: dict[str, Head], thresholds: Thresholds, discarded: list[dict]) -> dict[str, Head]:
+def drop_leaks(kept: dict[str, Head], thresholds: Thresholds, discarded: list[dict],
+               evidence: HeadEvidence | None = None) -> dict[str, Head]:
     """Discards each kept head that is a leak (shadow) of a louder unrelated head of its stem; every head is judged
     against all the kept ones, leaks included."""
     leaks = set()
     for key, head in kept.items():
-        shadow = find_shadow(key, kept, thresholds)
+        shadow = find_shadow(key, kept, thresholds, evidence=evidence)
         if shadow:
             leaks.add(key)
             reason = (f"leak of {TAXONOMY[kept[shadow['of']].head].name}: containment "
@@ -598,10 +659,12 @@ def drop_leaks(kept: dict[str, Head], thresholds: Thresholds, discarded: list[di
 
 
 def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], references: dict[str, Head],
-                matrix: SimilarityMatrix, covered: dict[str, dict],
-                thresholds: Thresholds) -> tuple[list[Cluster], list[dict]]:
+                matrix: SimilarityMatrix, covered: dict[str, dict], thresholds: Thresholds,
+                evidence: HeadEvidence | None = None) -> tuple[list[Cluster], list[dict]]:
     """Groups the heads of each stem by similarity: a group with a covered head is folded into its SW stem, any other
-    becomes a cluster named by its most specific head."""
+    becomes a cluster named by its most specific head (`name_cluster`). With the classifier's evidence, the family of
+    a cluster is one its name belongs to, and not one the classifier outvotes: an accordion head that sounds the same
+    as the Keyboards head is an accordion, not a keyboard."""
     clusters, folds = [], []
     stems = sorted({pool[key].stem for key in order})
     groups = [members for stem in stems
@@ -612,8 +675,13 @@ def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], 
         if twins:
             folds.append(fold_dict(members, twins, pool, matrix, covered))
             continue
-        name_key = name_cluster(members, kept, matrix)
+        name_key = name_cluster(members, kept, matrix, evidence)
         families = [key for key in members if TAXONOMY[kept[key].head].is_family]
+        if evidence is not None:
+            outvoted = outvoted_heads(members, kept, evidence)
+            name_head = kept[name_key].head
+            families = [key for key in families if key not in outvoted
+                        and (key == name_key or is_descendant(name_head, kept[key].head))]
         # Winds sounding the same as Brass (or Woodwinds) is that family: it never stands for both.
         families = [key for key in families if kept[key].head not in SPLIT_FAMILY_HEADS] or families
         family_key = max(families, key=lambda key: kept[key].level_db) if families else None
@@ -622,7 +690,7 @@ def group_heads(order: list[str], pool: dict[str, Head], kept: dict[str, Head], 
 
 
 def build_units(clusters: list[Cluster], kept: dict[str, Head], matrix: SimilarityMatrix, discarded: list[dict],
-                thresholds: Thresholds) -> list[dict]:
+                thresholds: Thresholds, evidence: HeadEvidence | None = None) -> list[dict]:
     """One unit per cluster, the broadest families first: a family takes the clusters of its descendants as its
     children, nested by the taxonomy (`family_unit`)."""
     units: list[dict] = []
@@ -634,9 +702,10 @@ def build_units(clusters: list[Cluster], kept: dict[str, Head], matrix: Similari
             continue
         absorbed.add(id(cluster))
         if cluster.family_key is None:
-            units.append(leaf_unit(track_dict(cluster, kept, assess_doubt(cluster.members, cluster.name_key, kept))))
+            units.append(leaf_unit(track_dict(cluster, kept, assess_doubt(cluster.members, cluster.name_key, kept,
+                                                                          evidence))))
         else:
-            units.append(family_unit(cluster, clusters, absorbed, kept, matrix, discarded, thresholds))
+            units.append(family_unit(cluster, clusters, absorbed, kept, matrix, discarded, thresholds, evidence))
     return units
 
 
@@ -684,7 +753,8 @@ def direct_descendants(family_head: str, candidates: list[Cluster], kept: dict[s
 
 
 def family_unit(cluster: Cluster, pool: list[Cluster], absorbed: set[int], kept: dict[str, Head],
-                matrix: SimilarityMatrix, discarded: list[dict], thresholds: Thresholds) -> dict:
+                matrix: SimilarityMatrix, discarded: list[dict], thresholds: Thresholds,
+                evidence: HeadEvidence | None = None) -> dict:
     """The unit of a cluster with a family head, nested and disjoint (docs/formats.md, "Curation"): its children are
     the clusters of its descendants in `pool` that hang right under it, each built the same way one level down
     (Strings > Bowed strings > Violin), plus the cluster's own specific head when it has one. Children carrying too
@@ -693,29 +763,44 @@ def family_unit(cluster: Cluster, pool: list[Cluster], absorbed: set[int], kept:
     that child takes the family's place (the family head goes to Discarded as redundant, or is its
     `alternative_family` when the child is the cluster's own specific head); with none, the family is one track. A
     family of SPLIT_FAMILY_HEADS (Winds) keeps every child, however few and however little of it they carry, as a
-    group even with one child: the reading replaces it by them or keeps it as one track (`curated_tracks`)."""
+    group even with one child: the reading replaces it by them or keeps it as one track (`curated_tracks`).
+
+    With the classifier's evidence, an instrument child that it hears, on the child's own audio, as another
+    instrument of this family is no child (`redundant` into the family: a saxophone head that sounds like the flute's
+    leak), and the family takes its only child's place only if it hears that child as the family's first instrument
+    on the family's audio; otherwise the family stays one track named by the family, its only child redundant into
+    it (a Keyboards head is not a harpsichord because a harpsichord head lies inside it)."""
     family = kept[cluster.family_key]
     family_name = TAXONOMY[family.head].name
     is_self_specific = not TAXONOMY[kept[cluster.name_key].head].is_family
     family_cluster = Cluster(cluster.members, cluster.family_key, cluster.family_key,
                              build_aliases(cluster.members, cluster.family_key, kept, matrix))
-    family_track = track_dict(family_cluster, kept, assess_doubt(cluster.members, cluster.family_key, kept))
+    family_track = track_dict(family_cluster, kept, assess_doubt(cluster.members, cluster.family_key, kept, evidence))
     own_specific = Cluster(cluster.members, cluster.name_key, None, cluster.aliases) if is_self_specific else None
     local_pool = [*pool, *((own_specific,) if own_specific is not None else ())]
     descendants = [other for other in local_pool if other is not cluster and id(other) not in absorbed
                    and kept[other.name_key].stem == family.stem
                    and is_descendant(taxonomy_position(other, kept), family.head)]
     direct = direct_descendants(family.head, descendants, kept)
-    if not direct:
-        return leaf_unit(family_track)
     for child in direct:
         absorbed.add(id(child))
+    if evidence is not None:
+        heard_elsewhere = {id(child) for child in direct if child.family_key is None and child is not own_specific
+                           and (evidence.names_apart(child.name_key, (kept[child.name_key].head, family.head))
+                                or evidence.rejects(child.members, kept[child.name_key].head))}
+        discarded.extend(discarded_head(key, kept[key], "redundant", f"heard as no instrument of {family_name}",
+                                        into=cluster.family_key)
+                         for child in direct if id(child) in heard_elsewhere for key in child.members)
+        direct = [child for child in direct if id(child) not in heard_elsewhere]
+    if not direct:
+        return leaf_unit(family_track)
     nodes = []
     for child in direct:
         if child.family_key is not None:
-            nodes.append(family_unit(child, local_pool, absorbed, kept, matrix, discarded, thresholds))
+            nodes.append(family_unit(child, local_pool, absorbed, kept, matrix, discarded, thresholds, evidence))
         else:
-            nodes.append(leaf_unit(track_dict(child, kept, assess_doubt(child.members, child.name_key, kept))))
+            nodes.append(leaf_unit(track_dict(child, kept, assess_doubt(child.members, child.name_key, kept,
+                                                                        evidence))))
     by_key = {node["key"]: node for node in nodes}
     verdict = propose_subdivision(family, family.band, [(key, kept[key].band) for key in by_key], thresholds)
     is_split_family = family.head in SPLIT_FAMILY_HEADS
@@ -733,6 +818,14 @@ def family_unit(cluster: Cluster, pool: list[Cluster], absorbed: set[int], kept:
     (only,) = children
     if own_specific is not None and only["key"] == cluster.name_key:
         return {**only, "alternative_family": family_name, "subdivision": subdivision}
+    if evidence is not None and not evidence.is_first_of_family(cluster.members, only["head"], family.head):
+        discarded.extend(discarded_head(node["key"], kept[node["key"]], "redundant",
+                                        f"heard as another instrument of {family_name}", into=cluster.family_key)
+                         for node in iterate_tracks([only]))
+        discarded.extend(discarded_head(alias["key"], kept[alias["key"]], "redundant", f"redundant with {family_name}",
+                                        into=cluster.family_key)
+                         for node in iterate_tracks([only]) for alias in node["aliases"])
+        return leaf_unit(family_track)
     discarded.extend(discarded_head(key, kept[key], "redundant", f"holds only {only['name']}", into=only["key"])
                      for key in [cluster.family_key, *(alias["key"] for alias in family_track["aliases"])])
     return only

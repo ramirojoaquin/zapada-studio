@@ -12369,8 +12369,8 @@ Olemassa olevia teoksia ei siirretä.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Soitinryhmät rakennetaan puuksi ja jakautuvat itsestään, ja oma luokittimemme ehdottaa, mikä soitin kukin erotettu raita on.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Oma luokittelijamme päättää soittimen, kun useassa erotellussa raidassa on sama ääni, ja kysyy soitinperhettä, kun se ei ole varma.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

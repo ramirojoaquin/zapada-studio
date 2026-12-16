@@ -12399,8 +12399,8 @@ Stávající díla se nepřesouvají.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Skupiny nástrojů se staví jako strom a dělí se samy a náš vlastní klasifikátor navrhuje, jaký nástroj je každá oddělená stopa.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Náš vlastní klasifikátor určí nástroj, když několik oddělených stop obsahuje stejný zvuk, a když si není jistý, zeptá se na rodinu.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

@@ -12399,8 +12399,8 @@ Lucrările existente nu se mută.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Grupurile de instrumente se construiesc ca un arbore și se împart singure, iar propriul nostru clasificator sugerează ce instrument este fiecare pistă separată.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Propriul nostru clasificator decide instrumentul când mai multe piste separate au același sunet și întreabă după familie când nu este sigur.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

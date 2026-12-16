@@ -12339,8 +12339,8 @@ Các bài có sẵn không bị di chuyển.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Các nhóm nhạc cụ được dựng thành cây và tự chia, và bộ phân loại riêng của chúng tôi gợi ý mỗi track đã tách là nhạc cụ gì.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Bộ phân loại của chúng tôi quyết định nhạc cụ khi nhiều bản tách có cùng âm thanh, và hỏi theo họ nhạc cụ khi không chắc chắn.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>

@@ -12339,8 +12339,8 @@ Karya yang sudah ada tidak dipindahkan.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="64"/>
-        <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
-        <translation>Grup instrumen dibangun sebagai pohon dan terbagi sendiri, dan pengklasifikasi kami sendiri menyarankan instrumen apa setiap trek yang dipisahkan.</translation>
+        <source>Our own classifier decides the instrument when several separated tracks hold the same sound, and asks by family when it is not sure.</source>
+        <translation>Pengklasifikasi kami sendiri menentukan instrumen ketika beberapa trek terpisah berisi suara yang sama, dan menanyakan per keluarga ketika tidak yakin.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="67"/>
