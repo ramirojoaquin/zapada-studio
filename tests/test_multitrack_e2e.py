@@ -31,6 +31,7 @@ from zapada.app.mixer.multitrack_lanes import PERCUSSION_ROW_HEIGHT, lane_state_
 from zapada.app.settings import AppSettings
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
+from zapada.app.ui import theme
 from zapada.app.ui.gpu import COLOR0, CORNER_RADIUS, QuadBatch, premultiplied
 from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.app.work import work_view as work_view_module
@@ -935,6 +936,16 @@ def test_a_percussion_set_lane_has_a_row_per_instrument_and_draws_every_hit(qtbo
     inside = (rows[:, 1] >= top) & (rows[:, 1] < top + canvas.height_of(position))
     is_dot = inside & (rows[:, CORNER_RADIUS] > 0) & (rows[:, 2] == rows[:, 3])
     assert int(np.sum(is_dot)) == len(hits)
+    # Each row's label sits in a band of its own above its hits: no label chip covers a hit.
+    chip_color = premultiplied(theme.DRUM_LABEL_BACKGROUND)
+    is_chip = inside & np.all(np.isclose(rows[:, COLOR0], chip_color, atol=0.01), axis=1)
+    chips, dots = rows[is_chip, :4], rows[is_dot, :4]
+    assert len(chips) == 6
+    overlaps = ((dots[:, None, 0] < chips[None, :, 0] + chips[None, :, 2])
+                & (chips[None, :, 0] < dots[:, None, 0] + dots[:, None, 2])
+                & (dots[:, None, 1] < chips[None, :, 1] + chips[None, :, 3])
+                & (chips[None, :, 1] < dots[:, None, 1] + dots[:, None, 3]))
+    assert not overlaps.any()
     # The lane is as tall as its 6 rows need (a line of label each), its header follows it and the next lane starts
     # right below, so the rows never squeeze into the shared height.
     assert canvas.height_of(position) >= 6 * PERCUSSION_ROW_HEIGHT

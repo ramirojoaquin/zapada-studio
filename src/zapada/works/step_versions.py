@@ -19,7 +19,7 @@ from zapada.files import write_json_atomically
 from zapada.progress import DEVICES
 from zapada.works import input_fingerprints, pipeline
 from zapada.works.media import MediaKind
-from zapada.works.pipeline import StageState, StageStatus
+from zapada.works.pipeline import OUTDATED_STEP_VERSION, StageState, StageStatus
 from zapada.works.stages import (
     ANALYZE_STAGE,
     BEATS_STAGE,
@@ -43,9 +43,6 @@ RECORD_VERSION_KEY = "version"
 RECORD_ENGINE_KEY = "engine"
 RECORD_FINISHED_KEY = "finished_at"
 RECORD_DEVICES_KEY = "devices"
-# Why a done step is outdated besides what `pipeline` already says: its output was made by an older version of the step
-# (or by one that left no record).
-OUTDATED_STEP_VERSION = "step-version-changed"
 # Tolerance when comparing the date of an output with the start of the step: file systems round the dates.
 FILE_DATE_TOLERANCE_SECONDS = 2.0
 
@@ -70,7 +67,10 @@ STEP_VERSIONS: dict[str, StepVersion] = {
                                     "Recognizes Latin, orchestral and hand percussion besides acoustic and electronic "
                                     "drum kits."),
     SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
-    SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep", "Splits the drum kit into its 6 pieces."),
+    # Still 1: a drum kit is split as before. The percussion 0.3.6 left whole is outdated by its skip reason
+    # (`pipeline.is_split_from_older_version`), so raising the version would redo the split of every drum kit.
+    SEPARATE_DRUMS_STAGE: StepVersion(1, "MDX23C DrumSep",
+                                      "Splits percussion into its instruments too, each named by its sound."),
     SEPARATE_OTHERS_STAGE: StepVersion(2, "MVSep Mega 53",
                                        "Groups of instruments are built as a tree and split by themselves, and our "
                                        "own classifier suggests what instrument each separated track is."),

@@ -17,6 +17,7 @@ from pathlib import Path
 from zapada.errors import CodedError
 from zapada.files import file_lock, write_json_atomically
 from zapada.runtime import locations
+from zapada.separation.percussion_tracks import PERCUSSION_TRACKS_FILE_NAME
 from zapada.works.media import MediaKind, work_kind
 
 logger = logging.getLogger(__name__)
@@ -185,6 +186,11 @@ class WorkPaths:
     def stems_manifest_file(self) -> Path:
         """Manifest of the instrument separation: models, files, levels and times (docs/formats.md)."""
         return self.stems_dir / "stems.json"
+
+    @property
+    def percussion_tracks_file(self) -> Path:
+        """The DrumSep tracks of percussion drums and the lanes each one holds (docs/formats.md)."""
+        return self.stems_dir / PERCUSSION_TRACKS_FILE_NAME
 
     def stem_file(self, stem: str) -> Path:
         return self.stems_dir / f"{stem}.flac"

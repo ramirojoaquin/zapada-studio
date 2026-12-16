@@ -152,6 +152,22 @@ def unknown_lane_note(number: int) -> int:
     return UNKNOWN_FIRST_NOTE + number - 1
 
 
+def lane_notes(lane_id: str) -> tuple[int, ...]:
+    """The notes the hits of a whole track of one lane are written with, the highest drum first: one per drum of the
+    lane's sound with most drums (the open conga strokes, 2 drums), the family's note for the lane of a family and the
+    numbered note of an unnamed lane. Raises KeyError for a lane the table does not know."""
+    if lane_id.startswith(UNKNOWN_LANE_PREFIX):
+        return (unknown_lane_note(int(lane_id.removeprefix(UNKNOWN_LANE_PREFIX))),)
+    family = next((family for family in load_families() if family.id == lane_id), None)
+    if family is not None:
+        return (family.gm_note,)
+    classes = list(dict.fromkeys(sound.class_name for sound in load_sounds() if sound.lane == lane_id))
+    if not classes:
+        raise KeyError(f"unknown percussion lane {lane_id!r}")
+    widest = max(classes, key=drum_count)
+    return tuple(sound_for(widest, drum).gm_note for drum in range(1, drum_count(widest) + 1))
+
+
 def sound_of_note(note: int) -> PercussionSound | None:
     """The sound of a note (the first of the table with that note); None for an unnamed lane or a foreign note."""
     return next((sound for sound in load_sounds() if sound.gm_note == note), None)

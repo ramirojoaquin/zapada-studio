@@ -46,8 +46,11 @@ BUTTON_PADDING = 10.0
 PITCH_CURVE_ALPHA = 0.75
 # A percussion hit is drawn with at least this share of its brightness, the rest follows its velocity.
 PERCUSSION_MIN_BRIGHTNESS = 0.4
-# A percussion lane with several instruments grows so each row has a line for its label.
-PERCUSSION_ROW_HEIGHT = 16
+# A percussion row keeps a band of this height at its top for its label, and its hits below it: the label never covers
+# a hit.
+PERCUSSION_LABEL_BAND = 12.0
+# A percussion lane with several instruments grows so each row has its label band and room for its hits.
+PERCUSSION_ROW_HEIGHT = 26
 PERCUSSION_ROWS_PADDING = 20
 PERCUSSION_FULL_VELOCITY = 110
 DRUM_ROW_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare",
@@ -390,23 +393,29 @@ class LanePaintingMixin:
         row_colors = np.array([with_opacity(theme.TRACK_COLORS[DRUM_ROW_TRACKS[name]], opacity) for name in DRUM_LANES],
                               dtype=np.float32)
         self._add_hit_rows(batch, rect, now, is_big, hits.starts, hits.lanes, hits.velocities, row_colors,
-                           [lane_label(name) for name in DRUM_LANES], DRUM_LABEL_PRIORITY, opacity, False)
+                           [lane_label(name) for name in DRUM_LANES], DRUM_LABEL_PRIORITY, opacity, False, 0.0)
 
     def _add_percussion_rows(self, batch: QuadBatch, lane: LaneContent, rect: QRectF, now: float, is_big: bool,
                              opacity: float) -> None:
-        """One row per percussion instrument the part has, every hit on its row, brighter the harder it was hit."""
+        """One row per percussion instrument the part has, every hit on its row, brighter the harder it was hit, and the
+        row's name in a band of its own above its hits."""
         hits = lane.percussion_hits
         row_colors = np.tile(np.array(with_opacity(lane.color, opacity), dtype=np.float32), (len(hits.lane_list), 1))
         self._add_hit_rows(batch, rect, now, is_big, hits.starts, hits.lanes, hits.velocities, row_colors,
-                           [percussion_lane_name(known) for known in hits.lane_list], (), opacity, True)
+                           [percussion_lane_name(known) for known in hits.lane_list], (), opacity, True,
+                           PERCUSSION_LABEL_BAND)
 
     def _add_hit_rows(self, batch: QuadBatch, rect: QRectF, now: float, is_big: bool, starts: np.ndarray,
                       rows: np.ndarray, velocities: np.ndarray, row_colors: np.ndarray, labels: Sequence[str],
-                      label_priority: Sequence[int], opacity: float, is_bright_by_velocity: bool) -> None:
-        """Rows of hits (drums, percussion): a dot per hit on its row, larger with its velocity, lit as it strikes."""
+                      label_priority: Sequence[int], opacity: float, is_bright_by_velocity: bool,
+                      label_band: float) -> None:
+        """Rows of hits (drums, percussion): a dot per hit on its row, larger with its velocity, lit as it strikes.
+        With a `label_band`, each row's label sits in a band of that height at its top and the hits below it (when the
+        row has room for both); without one, the labels sit on the middle of the rows that `labeled_rows` keeps."""
         count = len(labels)
         pad = 10.0 if is_big else 3.0
         row_height = (rect.height() - pad * 2) / count
+        band = label_band if label_band and row_height >= label_band + 6.0 else 0.0
         separators = np.array([[rect.x(), rect.y() + pad + row * row_height, rect.width(), 1.0]
                                for row in range(1, count)]).reshape(-1, 4)
         batch.add_shapes(separators, premultiplied(theme.GRID_FAINT))
@@ -416,10 +425,10 @@ class LanePaintingMixin:
         times = starts[first:last]
         rows_of_hits = rows[first:last].astype(np.int64)
         strengths = np.minimum(1.0, velocities[first:last].astype(np.float64) / DRUM_FULL_VELOCITY)
-        largest = min(row_height * 0.48, 9.0 if is_big else 4.0)
+        largest = min((row_height - band) * 0.48, 9.0 if is_big else 4.0)
         radii = np.maximum(1.0, largest * (0.35 + 0.65 * strengths))
         xs = (times - self.time_view.start) / self.time_view.shown_seconds() * rect.width()
-        ys = rect.y() + pad + rows_of_hits * row_height + row_height / 2
+        ys = rect.y() + pad + rows_of_hits * row_height + band + (row_height - band) / 2
         dots = np.column_stack([xs - radii, ys - radii, radii * 2, radii * 2])
         colors = row_colors[rows_of_hits] if len(rows_of_hits) else np.zeros((0, 4), dtype=np.float32)
         if is_bright_by_velocity:
@@ -429,7 +438,15 @@ class LanePaintingMixin:
         colors[is_lit] = with_opacity(theme.NOTE_GLOW, opacity)
         if len(dots):
             batch.add_shapes(dots, colors, radius=radii)
-        if row_height < 7:
+        if band:
+            for row in range(count):
+                top = rect.y() + pad + row * row_height + 1.0
+                batch.add_rect(rect.x(), top, self._text_width(self._small, labels[row]) + 12.0, band - 1.0,
+                               theme.DRUM_LABEL_BACKGROUND)
+                self._text(self._small, labels[row], rect.x() + 5.0,
+                           self._centered_baseline(self._small, top + band / 2), theme.TEXT_FAINT)
+            return
+        if row_height < 7 or label_band:
             return
         label_height = min(row_height, 14.0)
         for row in labeled_rows(count, row_height, label_priority):

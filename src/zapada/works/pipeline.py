@@ -18,7 +18,7 @@ from urllib.request import url2pathname
 from zapada import formats
 from zapada.errors import CodedError
 from zapada.lyrics.document import LYRICS_LANGUAGE_KEY, read_fixed_language, read_lyrics_language
-from zapada.separation import stem_curation, stems
+from zapada.separation import percussion_tracks, stem_curation, stems
 from zapada.works import input_fingerprints
 from zapada.works.media import MediaKind
 from zapada.works.stages import (
@@ -75,6 +75,10 @@ OUTDATED_LYRICS_LANGUAGE = "lyrics-language-changed"
 # Why a done step is outdated without any input file changing: an output of it has a format this version no longer
 # reads (docs/formats.md, "Format versions"). The step writes it again from its inputs.
 OUTDATED_FORMAT = "format-changed"
+# Why a done step is outdated without any input file changing: its output was made by an older version of the step (or
+# by one that left no record, `zapada.works.step_versions`), or a split skipped its model for a reason this version
+# no longer has (the drums of 0.3.6 and before were not split as percussion: `is_split_from_older_version`).
+OUTDATED_STEP_VERSION = "step-version-changed"
 
 
 @dataclass(frozen=True)
@@ -313,7 +317,7 @@ def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[
 
 def held_after_separation(paths: WorkPaths) -> dict[str, str]:
     """The steps `steps_after_separation` leaves out that the person must still see, with the reason: the split of the
-    drums (DrumSep) when the drums are in Discarded, are percussion or wait for the answer "drum kit or percussion?".
+    drums (DrumSep) when the drums are in Discarded or wait for the answer "drum kit or percussion?".
     A step that vanished from the import dialog without a word looked like a bug."""
     snapshot = read_work_snapshot(paths)
     state = derive_stage_state(paths, SEPARATE_DRUMS_STAGE, snapshot=snapshot)
@@ -346,6 +350,8 @@ class WorkSnapshot:
     manifest: stems.StemsManifest | None
     stem_curation: stem_curation.StemCuration | None = None
     has_others_curation: bool = False
+    # The DrumSep tracks of percussion drums (percussion.json): None when the drums were not split as percussion.
+    percussion_tracks: percussion_tracks.PercussionTracks | None = None
 
 
 def read_work_snapshot(paths: WorkPaths) -> WorkSnapshot:
@@ -353,7 +359,8 @@ def read_work_snapshot(paths: WorkPaths) -> WorkSnapshot:
     curation_document = stem_curation.read_curation_document_or_none(paths.curation_file)
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
     return WorkSnapshot(document, manifest, stem_curation.read_stem_curation_or_none(paths.curation_file),
-                        curation_document is not None and "heads" in curation_document)
+                        curation_document is not None and "heads" in curation_document,
+                        percussion_tracks.read_percussion_tracks_or_none(paths.percussion_tracks_file))
 
 
 def pending_separation_stages(paths: WorkPaths, snapshot: WorkSnapshot | None = None) -> set[str]:
@@ -446,6 +453,9 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
 
 def versioned_outputs(paths: WorkPaths, stage: str, outputs: list[Path]) -> list[tuple[Path, int]]:
     """The outputs of a step whose format is versioned, with the version this version of Zapada Studio reads."""
+    if stage == SEPARATE_DRUMS_STAGE:
+        return [(paths.stems_manifest_file, formats.STEMS_MANIFEST_VERSION),
+                (paths.percussion_tracks_file, formats.PERCUSSION_TRACKS_VERSION)]
     if stage in (SEPARATE_STEMS_STAGE, *SPLIT_STAGES):
         return [(paths.stems_manifest_file, formats.STEMS_MANIFEST_VERSION)]
     if stage in (CURATE_STEMS_STAGE, SEPARATE_OTHERS_STAGE):
@@ -516,7 +526,6 @@ REASON_NOT_AUDIO = "not-audio"
 REASON_PIANO_DISCARDED = "piano-discarded"
 REASON_OTHER_DISCARDED = "other-discarded"
 REASON_VOCALS_DISCARDED = "vocals-discarded"
-REASON_DRUMS_NOT_SPLIT = "drums-not-split"
 REASON_DRUMS_DISCARDED = "drums-discarded"
 REASON_DRUMS_DOUBTFUL = "drums-doubtful"
 REASON_NO_LEAD_VOCALS = "no-lead-vocals"
@@ -532,10 +541,9 @@ SPLIT_STAGES = {SEPARATE_VOCALS_STAGE: stems.VOCALS_STEM, SEPARATE_DRUMS_STAGE: 
 SPLIT_SKIP_REASONS = {
     stem_curation.SKIP_DISCARDED_VOCALS: REASON_VOCALS_DISCARDED,
     stem_curation.SKIP_DISCARDED_DRUMS: REASON_DRUMS_DISCARDED,
-    stem_curation.SKIP_PERCUSSION: REASON_DRUMS_NOT_SPLIT,
     stem_curation.SKIP_DOUBTFUL_DRUMS: REASON_DRUMS_DOUBTFUL,
 }
-HELD_DRUMS_REASONS = (REASON_DRUMS_NOT_SPLIT, REASON_DRUMS_DISCARDED, REASON_DRUMS_DOUBTFUL)
+HELD_DRUMS_REASONS = (REASON_DRUMS_DISCARDED, REASON_DRUMS_DOUBTFUL)
 # Steps that read the tracks of a separated work: without any audible track there is nothing for them to do.
 TRACK_STAGES = (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE)
 # Steps that transcribe notes: a MIDI or a score work brings its notes from its file instead.
@@ -558,7 +566,7 @@ def not_applicable_reason(paths: WorkPaths, stage: str, kind: MediaKind, snapsho
 
 def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> str:
     """A SW track the curation sent to Discarded (or that the separation did not give) has nothing to split,
-    transcribe, curate or sing, and orchestral percussion is not split into drum pieces. Before curate-stems nothing
+    transcribe, curate or sing, and doubtful drums wait for their answer before DrumSep. Before curate-stems nothing
     is known yet: the steps wait for it."""
     curation, manifest = snapshot.stem_curation, snapshot.manifest
     if stage == LYRICS_STAGE:
@@ -631,6 +639,10 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
         return StageState(stage, StageStatus.OUTDATED,
                           produced_at=datetime.fromtimestamp(min(path.stat().st_mtime for path in required_outputs)),
                           outputs=existing, note_source=source, outdated_reason=OUTDATED_FORMAT)
+    if has_output and stage in SPLIT_STAGES and is_split_from_older_version(snapshot, SPLIT_STAGES[stage]):
+        return StageState(stage, StageStatus.OUTDATED,
+                          produced_at=datetime.fromtimestamp(min(path.stat().st_mtime for path in required_outputs)),
+                          outputs=existing, note_source=source, outdated_reason=OUTDATED_STEP_VERSION)
     if has_output and stage in SPLIT_STAGES:
         has_output = is_split_done(snapshot, SPLIT_STAGES[stage])
     if has_output and stage == SEPARATE_OTHERS_STAGE:
@@ -697,12 +709,27 @@ def needs_follow_up(paths: WorkPaths, stage: str) -> bool:
 
 def is_split_done(snapshot: WorkSnapshot, source: str) -> bool:
     """separate-vocals or separate-drums already passed over `source`, and if it skipped its model the reason still
-    holds: a track the user recovered, or drums answered as a drum kit, has to be split now."""
+    holds: a track the user recovered, or doubtful drums once answered, has to be split now. Drums split as a kit and
+    now taken for percussion (or the other way round) have to be split again: their tracks are named differently."""
     manifest = snapshot.manifest
     if manifest is None or not manifest.is_split(source):
         return False
     model = stems.SPLIT_MODEL_FILES[source]
-    return model not in manifest.skipped_models or bool(stem_curation.split_skip_reason(snapshot.stem_curation, source))
+    if model in manifest.skipped_models:
+        return bool(stem_curation.split_skip_reason(snapshot.stem_curation, source))
+    curation = snapshot.stem_curation
+    return (source != stems.DRUMS_STEM or curation is None
+            or (snapshot.percussion_tracks is not None) == curation.is_percussion)
+
+
+def is_split_from_older_version(snapshot: WorkSnapshot, source: str) -> bool:
+    """The split of `source` skipped its model for a reason this version no longer has: the percussion that 0.3.6 and
+    before left whole. Only that split is redone (with DrumSep); every other step of the work stays as it is."""
+    manifest = snapshot.manifest
+    if manifest is None or not manifest.is_split(source):
+        return False
+    reason = manifest.skipped_models.get(stems.SPLIT_MODEL_FILES[source])
+    return reason is not None and reason not in stem_curation.SKIP_REASONS
 
 
 def expected_output_count(stage: str, outputs: list[Path]) -> int:

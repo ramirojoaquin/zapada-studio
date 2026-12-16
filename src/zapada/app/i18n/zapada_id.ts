@@ -62,132 +62,132 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Transcribing the piano</source>
         <translation>Mentranskripsi piano</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Menghitung spektrogram sebuah trek</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="84"/>
+        <location filename="../tasks/step_labels.py" line="85"/>
         <source>Generating the score</source>
         <translation>Membuat partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Importing the score</source>
         <translation>Mengimpor partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Transcribing the lyrics</source>
         <translation>Mentranskripsi lirik</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Optimizing the mix</source>
         <translation>Mengoptimalkan campuran</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="74"/>
+        <location filename="../tasks/step_labels.py" line="75"/>
         <source>Downloading</source>
         <translation>Mengunduh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>General separation</source>
         <translation>Pemisahan umum</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="76"/>
+        <location filename="../tasks/step_labels.py" line="77"/>
         <source>Recognizing the instruments</source>
         <translation>Mengenali instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Menghitung spektrogram mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Menghitung spektrogram trek</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Working out the chords</source>
         <translation>Menganalisis akor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="82"/>
+        <location filename="../tasks/step_labels.py" line="83"/>
         <source>Finding verses and choruses</source>
         <translation>Mencari bait dan refrain</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="83"/>
+        <location filename="../tasks/step_labels.py" line="84"/>
         <source>Finding the beat</source>
         <translation>Mencari ketukan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>Fine separation of the vocals</source>
         <translation>Pemisahan halus vokal</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Fine separation of the drums</source>
         <translation>Pemisahan halus drum</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Fine separation of the rest</source>
         <translation>Pemisahan halus sisanya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Transcribing the notes</source>
         <translation>Mentranskripsi not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Exporting the video</source>
         <translation>Mengekspor video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Exporting the audio</source>
         <translation>Mengekspor audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Exporting the work</source>
         <translation>Mengekspor karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Exporting the score</source>
         <translation>Mengekspor partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Installing the AI engine</source>
         <translation>Memasang mesin AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Installing a program</source>
         <translation>Memasang program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Downloading instrument sounds</source>
         <translation>Mengunduh suara instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Transcribing {part}</source>
         <translation>Mentranskripsi {part}</translation>
     </message>
@@ -2364,242 +2364,257 @@
         <translation>Instrumen tidak dikenali</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="371"/>
+        <location filename="../ui/data_names.py" line="351"/>
+        <source>Unidentified percussion</source>
+        <translation>Perkusi tidak dikenali</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="352"/>
+        <source>Unidentified percussion {number}</source>
+        <translation>Perkusi tidak dikenali {number}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="354"/>
+        <source>{first} and {second}</source>
+        <translation>{first} dan {second}</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="376"/>
         <source>Separated piano</source>
         <translation>Piano hasil pemisahan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="372"/>
+        <location filename="../ui/data_names.py" line="377"/>
         <source>Score (notation)</source>
         <translation>Partitur (notasi)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="373"/>
+        <location filename="../ui/data_names.py" line="378"/>
         <source>Score (OMR)</source>
         <translation>Partitur (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="374"/>
+        <location filename="../ui/data_names.py" line="379"/>
         <source>MIDI file</source>
         <translation>Berkas MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="484"/>
+        <location filename="../ui/data_names.py" line="496"/>
         <source>E with the right little finger</source>
         <translation>E dengan kelingking kanan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="485"/>
+        <location filename="../ui/data_names.py" line="497"/>
         <source>F with the left little finger</source>
         <translation>F dengan kelingking kiri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="486"/>
+        <location filename="../ui/data_names.py" line="498"/>
         <source>Forked Eb</source>
         <translation>Eb garpu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="487"/>
+        <location filename="../ui/data_names.py" line="499"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb tenggorokan dengan kunci samping</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="488"/>
+        <location filename="../ui/data_names.py" line="500"/>
         <source>Bb one and one</source>
         <translation>Bb satu dan satu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="489"/>
+        <location filename="../ui/data_names.py" line="501"/>
         <source>Lever Bb</source>
         <translation>Bb tuas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="490"/>
+        <location filename="../ui/data_names.py" line="502"/>
         <source>Left Eb</source>
         <translation>Eb kiri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="491"/>
+        <location filename="../ui/data_names.py" line="503"/>
         <source>Forked F</source>
         <translation>F garpu</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="492"/>
+        <location filename="../ui/data_names.py" line="504"/>
         <source>Left F</source>
         <translation>F kiri</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="493"/>
+        <location filename="../ui/data_names.py" line="505"/>
         <source>Side Bb</source>
         <translation>Bb samping</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="494"/>
+        <location filename="../ui/data_names.py" line="506"/>
         <source>Side C</source>
         <translation>C samping</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="495"/>
+        <location filename="../ui/data_names.py" line="507"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>Kunci Eb rendah ditekan dengan ibu jari kanan atau kelingking, tergantung modelnya.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="497"/>
+        <location filename="../ui/data_names.py" line="509"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>Kunci rendah ibu jari kiri mana yang ditahan bersamaan tergantung bassoon-nya.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="498"/>
+        <location filename="../ui/data_names.py" line="510"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>Jari mana yang menekan kunci C# masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="499"/>
+        <location filename="../ui/data_names.py" line="511"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Jari mana yang menekan kunci Eb masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="500"/>
+        <location filename="../ui/data_names.py" line="512"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>Kunci dan jarinya masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="501"/>
+        <location filename="../ui/data_names.py" line="513"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>Tangan kiri terbuka dan tangan kanan tertutup, masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="502"/>
+        <location filename="../ui/data_names.py" line="514"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>Kunci A tinggi ditekan saat serangan nada; masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="503"/>
+        <location filename="../ui/data_names.py" line="515"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>Apakah ada kunci tambahan saat serangan nada masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="504"/>
+        <location filename="../ui/data_names.py" line="516"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>Kunci saat serangan nada masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="505"/>
+        <location filename="../ui/data_names.py" line="517"/>
         <source>Still to be confirmed.</source>
         <translation>Masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="506"/>
+        <location filename="../ui/data_names.py" line="518"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>Tidak semua klarinet Boehm punya kunci F/C untuk kelingking kiri.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="507"/>
+        <location filename="../ui/data_names.py" line="519"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>Garpu dengan jari tengah kanan; beberapa tabel memberi kunci samping.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="508"/>
+        <location filename="../ui/data_names.py" line="520"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>Letak kunci C#/G# berbeda tergantung modelnya.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="509"/>
+        <location filename="../ui/data_names.py" line="521"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>Kunci samping mana yang ditambahkan tergantung alirannya.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="510"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>Beberapa tabel memberi kombinasi tangan kiri yang lain.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="511"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>Kelingking ke C rendah atau ke C#, tergantung flutnya.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="512"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>Penjarian di puncak wilayah nada, masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F garpu: dengan kunci resonansi F, Eb kanan tidak diperlukan.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F kiri: jari tangan kanan mana yang turun masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>Apakah dengan jari manis kanan atau jari tengah kanan masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>Beberapa obo punya kunci Bb sendiri; penjarian yang biasa masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>Jari tangan kiri mana yang turun masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>Masih perlu dikonfirmasi; beberapa obo menambahkan kunci resonansi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 piccolo: tanpa kaki C, kelingking tetap di Eb; penjarian tinggi berbeda antarmodel.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="534"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>Bisa juga dengan garpu (ibu jari, jari tengah, dan jari manis kiri).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>Banyak pemain quena memakai penjarian G4 dan meniup lebih kuat.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>Register tinggi (harmonik keempat G4), masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="525"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>Register tinggi (harmonik keempat G#4), masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>Register tinggi (harmonik keempat A4), masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>Beberapa tabel menambahkan telunjuk dan jari tengah kanan untuk menyetem.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>Apakah kelingking kanan ditambahkan masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>Penjarian garpu tinggi, masih perlu dikonfirmasi.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>Beberapa model juga perlu E samping; banyak sopran tidak punya kunci F# tinggi.</translation>
     </message>
@@ -5055,22 +5070,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Download</source>
         <translation>Unduh</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Read the file</source>
         <translation>Baca berkas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Read the score</source>
         <translation>Baca partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Prepare the video</source>
         <translation>Menyiapkan video</translation>
     </message>
@@ -5290,133 +5305,133 @@
         <translation>Transkripsikan bagian: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="328"/>
+        <location filename="../tasks/step_labels.py" line="332"/>
         <source>{names} (pass {pass_number} of {passes})</source>
         <translation>{names} (tahap {pass_number} dari {passes})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="351"/>
+        <location filename="../tasks/step_labels.py" line="355"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Penyelarasan lirik ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="375"/>
+        <location filename="../tasks/step_labels.py" line="379"/>
         <source>drum hits</source>
         <translation>ketukan drum</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="377"/>
+        <location filename="../tasks/step_labels.py" line="381"/>
         <source>percussion hits</source>
         <translation>pukulan perkusi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="417"/>
+        <location filename="../tasks/step_labels.py" line="421"/>
         <source>Downloading {amount}</source>
         <translation>Mengunduh {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="422"/>
+        <location filename="../tasks/step_labels.py" line="426"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Mengunduh {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="447"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Frame {done} of {total}</source>
         <translation>Frame {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="447"/>
+        <location filename="../tasks/step_labels.py" line="451"/>
         <source>Frame {done}</source>
         <translation>Frame {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="448"/>
+        <location filename="../tasks/step_labels.py" line="452"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmen {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="449"/>
+        <location filename="../tasks/step_labels.py" line="453"/>
         <source>Segment {done}</source>
         <translation>Segmen {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="454"/>
         <source>Block {done} of {total}</source>
         <translation>Blok {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="450"/>
+        <location filename="../tasks/step_labels.py" line="454"/>
         <source>Block {done}</source>
         <translation>Blok {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="455"/>
         <source>Tile {done} of {total}</source>
         <translation>Ubin {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="451"/>
+        <location filename="../tasks/step_labels.py" line="455"/>
         <source>Tile {done}</source>
         <translation>Ubin {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="456"/>
         <source>Sheet {done} of {total}</source>
         <translation>Lembar {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="452"/>
+        <location filename="../tasks/step_labels.py" line="456"/>
         <source>Sheet {done}</source>
         <translation>Lembar {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="453"/>
+        <location filename="../tasks/step_labels.py" line="457"/>
         <source>Track {done} of {total}</source>
         <translation>Trek {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="453"/>
+        <location filename="../tasks/step_labels.py" line="457"/>
         <source>Track {done}</source>
         <translation>Trek {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="454"/>
+        <location filename="../tasks/step_labels.py" line="458"/>
         <source>Sound {done} of {total}</source>
         <translation>Suara {done} dari {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="454"/>
+        <location filename="../tasks/step_labels.py" line="458"/>
         <source>Sound {done}</source>
         <translation>Suara {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="459"/>
+        <location filename="../tasks/step_labels.py" line="463"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="470"/>
         <source>on GPU</source>
         <translation>di GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="472"/>
         <source>on CPU (slower)</source>
         <translation>di CPU (lebih lambat)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="476"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>almost done</source>
         <translation>hampir selesai</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="477"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>{time} left</source>
         <translation>{time} lagi</translation>
     </message>
     <message>
         <location filename="../dialogs/engine_setup_dialog.py" line="413"/>
-        <location filename="../tasks/step_labels.py" line="355"/>
+        <location filename="../tasks/step_labels.py" line="359"/>
         <source>Instrument sounds</source>
         <translation>Suara instrumen</translation>
     </message>
@@ -7297,42 +7312,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="424"/>
+        <location filename="../mixer/mix_view.py" line="426"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>Karya ini hanya memiliki satu trek: Pisahkan instrumen di panel Karya untuk mendapatkan mixer dan Main bersama.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="449"/>
+        <location filename="../mixer/mix_view.py" line="451"/>
         <source>Choose your part first.</source>
         <translation>Pilih bagian Anda terlebih dahulu.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="500"/>
+        <location filename="../mixer/mix_view.py" line="502"/>
         <source>Mixer change undone</source>
         <translation>Perubahan mixer diurungkan</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="506"/>
+        <location filename="../mixer/mix_view.py" line="508"/>
         <source>Mixer change redone</source>
         <translation>Perubahan mixer diulang</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="527"/>
+        <location filename="../mixer/mix_view.py" line="529"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>Optimalkan bekerja dengan trek yang direkam: beralih ke Asli untuk menggunakannya.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="530"/>
+        <location filename="../mixer/mix_view.py" line="532"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>Tidak ada yang dioptimalkan: rekaman asli sedang diputar.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="532"/>
+        <location filename="../mixer/mix_view.py" line="534"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>Trek masih dimuat: coba Optimalkan lagi sebentar lagi.</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="538"/>
+        <location filename="../mixer/mix_view.py" line="540"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>Campuran berubah: berkas yang dioptimalkan tidak lagi cocok.</translation>
     </message>
@@ -7561,42 +7576,42 @@
         <translation>Tambah anotasi di sini</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="159"/>
+        <location filename="../mixer/multitrack_lanes.py" line="162"/>
         <source>Queued for transcription</source>
         <translation>Antre untuk transkripsi</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="161"/>
+        <location filename="../mixer/multitrack_lanes.py" line="164"/>
         <source>Transcribing... {percent}</source>
         <translation>Mentranskripsi... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="164"/>
+        <location filename="../mixer/multitrack_lanes.py" line="167"/>
         <source>Could not transcribe</source>
         <translation>Tidak dapat mentranskripsi</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="168"/>
         <source>No notes yet</source>
         <translation>Belum ada not</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="172"/>
+        <location filename="../mixer/multitrack_lanes.py" line="175"/>
         <source>Retry</source>
         <translation>Coba lagi</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="174"/>
+        <location filename="../mixer/multitrack_lanes.py" line="177"/>
         <source>Transcribe</source>
         <translation>Transkripsikan</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="181"/>
+        <location filename="../mixer/multitrack_lanes.py" line="184"/>
         <source>Muted: you play it</source>
         <translation>Dibisukan: Anda yang memainkannya</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="182"/>
+        <location filename="../mixer/multitrack_lanes.py" line="185"/>
         <source>Guide, {percent} %</source>
         <translation>Panduan, {percent} %</translation>
     </message>
@@ -8282,27 +8297,27 @@
         <translation>Hasil sebelumnya disalin ke {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="244"/>
+        <location filename="../tasks/step_labels.py" line="248"/>
         <source>Complete missing steps</source>
         <translation>Lengkapi langkah yang hilang</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="245"/>
+        <location filename="../tasks/step_labels.py" line="249"/>
         <source>Reprocess steps</source>
         <translation>Proses ulang langkah</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="246"/>
+        <location filename="../tasks/step_labels.py" line="250"/>
         <source>Import work</source>
         <translation>Impor karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="247"/>
+        <location filename="../tasks/step_labels.py" line="251"/>
         <source>Separate instruments</source>
         <translation>Pisahkan instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="248"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>Generate score</source>
         <translation>Buat partitur</translation>
     </message>
@@ -8386,278 +8401,268 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="100"/>
-        <source>The drums are not split into pieces</source>
-        <translation>Drum tidak dipecah menjadi bagian-bagian</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="101"/>
-        <source>The drums track holds orchestral percussion, which stays whole</source>
-        <translation>Trek drum berisi perkusi orkestra, yang dibiarkan utuh</translation>
-    </message>
-    <message>
-        <location filename="../tasks/pipeline_view.py" line="103"/>
         <source>The drums track is in Discarded</source>
         <translation>Trek drum ada di Dibuang</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="104"/>
+        <location filename="../tasks/pipeline_view.py" line="101"/>
         <source>There are no drums to split in this recording. Recover the track in the Tracks panel if it has some</source>
         <translation>Tidak ada drum yang bisa dipisahkan dalam rekaman ini. Pulihkan trek di panel Trek jika ada</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="107"/>
+        <location filename="../tasks/pipeline_view.py" line="104"/>
         <source>Waiting for your answer about the drums</source>
         <translation>Menunggu jawabanmu tentang drum</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="108"/>
-        <source>Answer in the Tracks panel whether the drums are a drum kit or percussion: a drum kit is split into its pieces</source>
-        <translation>Jawab di panel Trek apakah drum ini drum set atau perkusi: drum set dipisahkan menjadi bagian-bagiannya</translation>
+        <location filename="../tasks/pipeline_view.py" line="105"/>
+        <source>Answer in the Tracks panel whether the drums are a drum kit or percussion: a drum kit is split into its pieces, percussion into its instruments</source>
+        <translation>Jawab di panel Trek apakah drum ini drum set atau perkusi: drum set dipisahkan menjadi bagian-bagiannya, perkusi menjadi instrumen-instrumennya</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="111"/>
+        <location filename="../tasks/pipeline_view.py" line="108"/>
         <source>This work has no lead vocals track</source>
         <translation>Karya ini tidak memiliki trek vokal utama</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="112"/>
+        <location filename="../tasks/pipeline_view.py" line="109"/>
         <source>Separate the lead and backing vocals first to get the lead vocals</source>
         <translation>Pisahkan vokal utama dan vokal latar terlebih dahulu untuk mendapatkan vokal utama</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="114"/>
+        <location filename="../tasks/pipeline_view.py" line="111"/>
         <source>No separated track has sound</source>
         <translation>Tidak ada trek hasil pemisahan yang bersuara</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="115"/>
+        <location filename="../tasks/pipeline_view.py" line="112"/>
         <source>There are no notes to read in the separated tracks of this recording</source>
         <translation>Tidak ada not untuk dibaca pada trek hasil pemisahan rekaman ini</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="117"/>
+        <location filename="../tasks/pipeline_view.py" line="114"/>
         <source>The lead vocals are silent</source>
         <translation>Vokal utama senyap</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="118"/>
+        <location filename="../tasks/pipeline_view.py" line="115"/>
         <source>There are no lyrics to transcribe in this recording</source>
         <translation>Tidak ada lirik untuk ditranskripsi dalam rekaman ini</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="119"/>
+        <location filename="../tasks/pipeline_view.py" line="116"/>
         <source>The notes come from the MIDI file</source>
         <translation>Not berasal dari berkas MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="120"/>
+        <location filename="../tasks/pipeline_view.py" line="117"/>
         <source>A MIDI work already has its notes: there is nothing to transcribe</source>
         <translation>Karya MIDI sudah memiliki notnya: tidak ada yang perlu ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="125"/>
+        <location filename="../tasks/pipeline_view.py" line="122"/>
         <source>by verse</source>
         <translation>per bait</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="126"/>
+        <location filename="../tasks/pipeline_view.py" line="123"/>
         <source>There is no word timing model with a free license for this language: the lyrics follow the verse times of Whisper, without the time of each word</source>
         <translation>Tidak ada model waktu kata berlisensi bebas untuk bahasa ini: lirik mengikuti waktu bait dari Whisper, tanpa waktu setiap kata</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="132"/>
+        <location filename="../tasks/pipeline_view.py" line="129"/>
         <source>Needs {steps} first</source>
         <translation>Memerlukan {steps} terlebih dahulu</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="139"/>
+        <location filename="../tasks/pipeline_view.py" line="136"/>
         <source>Replaces {files}. A copy goes to Transcription/backups first.</source>
         <translation>Menggantikan {files}. Salinan masuk ke Transcription/backups terlebih dahulu.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="142"/>
+        <location filename="../tasks/pipeline_view.py" line="139"/>
         <source>{files} are made again from the source, without a copy.</source>
         <translation>{files} dibuat lagi dari sumber, tanpa salinan.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="144"/>
+        <location filename="../tasks/pipeline_view.py" line="141"/>
         <source>There is nothing to replace.</source>
         <translation>Tidak ada yang perlu diganti.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="164"/>
+        <location filename="../tasks/pipeline_view.py" line="161"/>
         <source>Done {when}</source>
         <translation>Selesai {when}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="167"/>
+        <location filename="../tasks/pipeline_view.py" line="164"/>
         <source>in {duration}</source>
         <translation>dalam {duration}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="169"/>
+        <location filename="../tasks/pipeline_view.py" line="166"/>
         <source>from the {source} notes</source>
         <translation>dari not {source}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="178"/>
+        <location filename="../tasks/pipeline_view.py" line="175"/>
         <source>Cancelling...</source>
         <translation>Membatalkan...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="180"/>
+        <location filename="../tasks/pipeline_view.py" line="177"/>
         <source>Running</source>
         <translation>Berjalan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="182"/>
+        <location filename="../tasks/pipeline_view.py" line="179"/>
         <source>Running {percent}</source>
         <translation>Berjalan {percent}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="196"/>
+        <location filename="../tasks/pipeline_view.py" line="193"/>
         <source>Still working, no news for {duration}.</source>
         <translation>Masih bekerja, tidak ada kabar selama {duration}.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="197"/>
+        <location filename="../tasks/pipeline_view.py" line="194"/>
         <source>Some steps go quiet for minutes, wait or report it</source>
         <translation>Beberapa langkah diam selama beberapa menit: tunggu atau laporkan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="208"/>
+        <location filename="../tasks/pipeline_view.py" line="205"/>
         <source>Failed: {error}</source>
         <translation>Gagal: {error}</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="209"/>
+        <location filename="../tasks/pipeline_view.py" line="206"/>
         <source>Failed</source>
         <translation>Gagal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="241"/>
-        <location filename="../tasks/pipeline_view.py" line="408"/>
-        <location filename="../tasks/pipeline_view.py" line="546"/>
+        <location filename="../tasks/pipeline_view.py" line="238"/>
+        <location filename="../tasks/pipeline_view.py" line="405"/>
+        <location filename="../tasks/pipeline_view.py" line="543"/>
         <source>Run</source>
         <translation>Jalankan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="244"/>
+        <location filename="../tasks/pipeline_view.py" line="241"/>
         <source>Show what the last run did</source>
         <translation>Tampilkan apa yang dilakukan proses terakhir</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="267"/>
+        <location filename="../tasks/pipeline_view.py" line="264"/>
         <source>Run this step on the CPU (slower)</source>
         <translation>Jalankan langkah ini di CPU (lebih lambat)</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="269"/>
+        <location filename="../tasks/pipeline_view.py" line="266"/>
         <source>Use Fast quality and retry</source>
         <translation>Gunakan kualitas Cepat dan coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="271"/>
+        <location filename="../tasks/pipeline_view.py" line="268"/>
         <source>Report a problem</source>
         <translation>Laporkan masalah</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="294"/>
+        <location filename="../tasks/pipeline_view.py" line="291"/>
         <source>This step has not run since the app opened.</source>
         <translation>Langkah ini belum berjalan sejak aplikasi dibuka.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="310"/>
+        <location filename="../tasks/pipeline_view.py" line="307"/>
         <source>Keep</source>
         <translation>Pertahankan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="311"/>
-        <location filename="../tasks/pipeline_view.py" line="404"/>
-        <location filename="../tasks/pipeline_view.py" line="541"/>
+        <location filename="../tasks/pipeline_view.py" line="308"/>
+        <location filename="../tasks/pipeline_view.py" line="401"/>
+        <location filename="../tasks/pipeline_view.py" line="538"/>
         <source>Redo</source>
         <translation>Ulangi</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="404"/>
-        <location filename="../tasks/pipeline_view.py" line="546"/>
+        <location filename="../tasks/pipeline_view.py" line="401"/>
+        <location filename="../tasks/pipeline_view.py" line="543"/>
         <source>Run...</source>
         <translation>Jalankan...</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="405"/>
-        <location filename="../tasks/pipeline_view.py" line="538"/>
+        <location filename="../tasks/pipeline_view.py" line="402"/>
+        <location filename="../tasks/pipeline_view.py" line="535"/>
         <source>Retry</source>
         <translation>Coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="405"/>
-        <location filename="../tasks/pipeline_view.py" line="531"/>
+        <location filename="../tasks/pipeline_view.py" line="402"/>
+        <location filename="../tasks/pipeline_view.py" line="528"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="476"/>
+        <location filename="../tasks/pipeline_view.py" line="473"/>
         <source>Waiting for memory</source>
         <translation>Menunggu memori</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="477"/>
+        <location filename="../tasks/pipeline_view.py" line="474"/>
         <source>It ran out of memory. It starts again on its own as soon as the computer has enough free memory.</source>
         <translation>Memori habis. Proses akan dimulai ulang sendiri saat komputer punya cukup memori kosong.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="481"/>
+        <location filename="../tasks/pipeline_view.py" line="478"/>
         <source>Queued</source>
         <translation>Antre</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="510"/>
+        <location filename="../tasks/pipeline_view.py" line="507"/>
         <source>Outdated: the lyrics language changed</source>
         <translation>Usang: bahasa lirik berubah</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="512"/>
+        <location filename="../tasks/pipeline_view.py" line="509"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>Usang: dibuat dengan versi aplikasi yang lebih lama</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="515"/>
+        <location filename="../tasks/pipeline_view.py" line="512"/>
         <source>Outdated: {file} changed after it</source>
         <translation>Usang: {file} berubah setelahnya</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="519"/>
+        <location filename="../tasks/pipeline_view.py" line="516"/>
         <source>Not run</source>
         <translation>Tidak dijalankan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="555"/>
+        <location filename="../tasks/pipeline_view.py" line="552"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>Menjalankannya lagi; Anda mengonfirmasi dulu apa yang akan diganti</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="605"/>
+        <location filename="../tasks/pipeline_view.py" line="602"/>
         <source>Steps of this work</source>
         <translation>Langkah karya ini</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="609"/>
+        <location filename="../tasks/pipeline_view.py" line="606"/>
         <source>Show progress</source>
         <translation>Tampilkan kemajuan</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="651"/>
+        <location filename="../tasks/pipeline_view.py" line="648"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>Buka sebuah karya, atau pilih &quot;Tampilkan langkah&quot; pada karya di pustaka, untuk melihat langkahnya di sini.</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="704"/>
+        <location filename="../tasks/pipeline_view.py" line="701"/>
         <source>The work does not say where its video came from</source>
         <translation>Karya tidak menyebutkan dari mana videonya berasal</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="711"/>
+        <location filename="../tasks/pipeline_view.py" line="708"/>
         <source>Runs in order: {steps}</source>
         <translation>Berjalan berurutan: {steps}</translation>
     </message>
@@ -8848,7 +8853,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1050"/>
+        <location filename="../player/mix_control.py" line="1052"/>
         <source>Could not seek: {error}</source>
         <translation>Tidak dapat mencari: {error}</translation>
     </message>
@@ -11621,77 +11626,77 @@ Karya yang sudah ada tidak dipindahkan.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>The audio and video of the work</source>
         <translation>Audio dan video karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Agar terputar mulus pada kecepatan apa pun</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="216"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Vokal, drum, dan tiap kelompok instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>What plays in each track</source>
         <translation>Apa yang dimainkan di tiap trek</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Vokal utama dan paduan suara terpisah</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
-        <source>Each piece of the kit in its own track</source>
-        <translation>Tiap bagian drum dalam trek sendiri</translation>
+        <location filename="../tasks/step_labels.py" line="222"/>
+        <source>Each piece of the kit, or each percussion instrument, in its own track</source>
+        <translation>Tiap bagian drum, atau tiap instrumen perkusi, dalam trek sendiri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Alat tiup, keyboard, akordeon, dan lainnya, masing-masing dalam trek sendiri</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>The frequencies of the whole song</source>
         <translation>Frekuensi seluruh lagu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>They appear as each track is separated</source>
         <translation>Muncul seiring tiap trek dipisahkan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo dan birama, untuk metronom</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>The chords of the whole song</source>
         <translation>Akor seluruh lagu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>The parts of the song</source>
         <translation>Bagian-bagian lagu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>What each instrument plays</source>
         <translation>Apa yang dimainkan tiap instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Synchronized word by word</source>
         <translation>Disinkronkan kata demi kata</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="233"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Dibuat sesuai kebutuhan saat Anda mengekspor atau membukanya</translation>
     </message>
@@ -11699,22 +11704,22 @@ Karya yang sudah ada tidak dipindahkan.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Prepare</source>
         <translation>Persiapan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Separate</source>
         <translation>Pemisahan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Listen</source>
         <translation>Mendengar</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Transcribe</source>
         <translation>Transkripsi</translation>
     </message>
@@ -11943,51 +11948,51 @@ Karya yang sudah ada tidak dipindahkan.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="57"/>
-        <source>Splits the drum kit into its 6 pieces.</source>
-        <translation>Membagi drum menjadi 6 bagiannya.</translation>
+        <source>Splits percussion into its instruments too, each named by its sound.</source>
+        <translation>Juga memisahkan perkusi menjadi instrumen-instrumennya, masing-masing dinamai menurut bunyinya.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="58"/>
+        <location filename="../tasks/step_labels.py" line="59"/>
         <source>Groups of instruments are built as a tree and split by themselves, and our own classifier suggests what instrument each separated track is.</source>
         <translation>Grup instrumen dibangun sebagai pohon dan terbagi sendiri, dan pengklasifikasi kami sendiri menyarankan instrumen apa setiap trek yang dipisahkan.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="61"/>
+        <location filename="../tasks/step_labels.py" line="62"/>
         <source>Draws the spectrogram of each separated track.</source>
         <translation>Menggambar spektrogram tiap trek terpisah.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="62"/>
+        <location filename="../tasks/step_labels.py" line="63"/>
         <source>Draws the spectrogram with the current resolution.</source>
         <translation>Menggambar spektrogram dengan resolusi saat ini.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="63"/>
+        <location filename="../tasks/step_labels.py" line="64"/>
         <source>Detects the beats and downbeats of the song.</source>
         <translation>Mencari ketukan dan ketukan pertama lagu.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="64"/>
+        <location filename="../tasks/step_labels.py" line="65"/>
         <source>Transcribes the lyrics with their words and syllables.</source>
         <translation>Mentranskripsi lirik dengan kata dan suku katanya.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="65"/>
+        <location filename="../tasks/step_labels.py" line="66"/>
         <source>Transcribes each track with the engine that suits it.</source>
         <translation>Mentranskripsi tiap trek dengan mesin yang sesuai.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="67"/>
+        <location filename="../tasks/step_labels.py" line="68"/>
         <source>Builds the score draft from the notes.</source>
         <translation>Menyusun draf partitur dari not.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="68"/>
+        <location filename="../tasks/step_labels.py" line="69"/>
         <source>Reads the chords of the song from the audio.</source>
         <translation>Membaca akor lagu dari audio.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="69"/>
+        <location filename="../tasks/step_labels.py" line="70"/>
         <source>Finds the sections of the song.</source>
         <translation>Mencari bagian-bagian lagu.</translation>
     </message>
@@ -11995,382 +12000,392 @@ Karya yang sudah ada tidak dipindahkan.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Read the video information</source>
         <translation>Baca informasi video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Download the video</source>
         <translation>Unduh video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Download the audio</source>
         <translation>Unduh audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Merge video and audio</source>
         <translation>Gabungkan video dan audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Read the file</source>
         <translation>Baca berkas</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Copy the file into the work</source>
         <translation>Salin berkas ke dalam karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Read the MIDI notes</source>
         <translation>Baca not MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Write the work package</source>
         <translation>Tulis paket karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Render the MIDI to audio</source>
         <translation>Render MIDI menjadi audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Read the Spotify track</source>
         <translation>Baca lagu Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Find the song on YouTube</source>
         <translation>Cari lagu di YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="113"/>
+        <location filename="../tasks/step_labels.py" line="114"/>
         <source>Copy the video into the work</source>
         <translation>Salin video ke dalam karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="114"/>
+        <location filename="../tasks/step_labels.py" line="115"/>
         <source>Create the playback proxy</source>
         <translation>Buat proxy pemutaran</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="115"/>
+        <location filename="../tasks/step_labels.py" line="116"/>
         <source>Extract the audio</source>
         <translation>Ekstrak audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="116"/>
+        <location filename="../tasks/step_labels.py" line="117"/>
         <source>Make the thumbnail</source>
         <translation>Buat gambar mini</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Save the work file</source>
         <translation>Simpan berkas karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Load the model</source>
         <translation>Muat model</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Read the audio</source>
         <translation>Baca audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Transcribe the notes</source>
         <translation>Transkripsikan not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Save the notes</source>
         <translation>Simpan not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Save the MIDI</source>
         <translation>Simpan MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Save the score</source>
         <translation>Simpan partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Download the AI engine</source>
         <translation>Unduh mesin AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Install the AI engine</source>
         <translation>Pasang mesin AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Check the AI engine</source>
         <translation>Periksa mesin AI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Download the models and programs</source>
         <translation>Unduh model dan program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Download the program</source>
         <translation>Unduh program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="129"/>
+        <location filename="../tasks/step_labels.py" line="130"/>
         <source>Install the program</source>
         <translation>Pasang program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Download instrument sounds</source>
         <translation>Unduh suara instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Compute the spectrogram</source>
         <translation>Hitung spektrogram</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Save the spectrogram tiles</source>
         <translation>Simpan ubin spektrogram</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Read the notes</source>
         <translation>Baca not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Build the tempo map</source>
         <translation>Bangun peta tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Quantize the notes</source>
         <translation>Kuantisasi not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Build the score</source>
         <translation>Bangun partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Save the MusicXML</source>
         <translation>Simpan MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Cetak PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Read the score (Audiveris)</source>
         <translation>Baca partitur (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Extract the MusicXML</source>
         <translation>Ekstrak MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Repair the MusicXML</source>
         <translation>Perbaiki MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Convert the score to MusicXML</source>
         <translation>Ubah partitur menjadi MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Listen to the audio</source>
         <translation>Dengarkan audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Periksa piano pada cuplikan singkat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Decide the kind of work</source>
         <translation>Tentukan jenis karya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Check the graphics memory</source>
         <translation>Periksa memori grafis</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Separate the instruments</source>
         <translation>Pisahkan instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Pisahkan vokal utama dan vokal latar</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Separate the drum kit</source>
         <translation>Pisahkan perangkat drum</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
+        <source>Separate the percussion instruments</source>
+        <translation>Pisahkan instrumen perkusi</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="152"/>
+        <source>Name each percussion track by its sound</source>
+        <translation>Namai tiap trek perkusi menurut bunyinya</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Save the stems</source>
         <translation>Simpan stem</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Download the model (first time only)</source>
         <translation>Unduh model (hanya pertama kali)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Separate the instruments of the background mix</source>
         <translation>Pisahkan instrumen latar belakang mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Sort and save the found instruments</source>
         <translation>Urutkan dan simpan instrumen yang ditemukan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Measure each track against the mix</source>
         <translation>Ukur setiap trek terhadap campuran</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Membedakan drum set dari perkusi, beserta gayanya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Load the lyrics models</source>
         <translation>Muat model lirik</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Transcribe the vocals</source>
         <translation>Transkripsikan vokal</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Align the words and syllables</source>
         <translation>Selaraskan kata dan suku kata</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Write the lyrics file</source>
         <translation>Tulis berkas lirik</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Render the mix</source>
         <translation>Render campuran</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Check the track and the instrument</source>
         <translation>Periksa trek dan instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Find the notes</source>
         <translation>Cari not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Buang not hantu (senyap, bocoran, dan derau)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Detect the drum hits</source>
         <translation>Deteksi ketukan drum</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Menemukan setiap suara perkusi dan pukulannya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Siapkan penampil dan encoder</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Render the audio of the video</source>
         <translation>Render audio video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Write the audio files</source>
         <translation>Tulis berkas audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Draw and encode the frames</source>
         <translation>Gambar dan encode frame</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Join the image and the audio</source>
         <translation>Gabungkan gambar dan audio</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Baca harmoni (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Choose the chords</source>
         <translation>Pilih akor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Measure the sound of each bar</source>
         <translation>Ukur bunyi setiap birama</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Find where the sections change</source>
         <translation>Cari tempat bagian-bagian berganti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Name the sections by their repetitions</source>
         <translation>Namai bagian berdasarkan pengulangannya</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Find the beats (Beat This)</source>
         <translation>Temukan ketukan (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Save the beats</source>
         <translation>Simpan ketukan</translation>
     </message>
@@ -13025,12 +13040,12 @@ Rincian: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="67"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Importing work</source>
         <translation>Mengimpor karya</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="74"/>
+        <location filename="../tasks/import_session.py" line="63"/>
         <source>Open work</source>
         <translation>Buka karya</translation>
     </message>
@@ -13050,54 +13065,34 @@ Rincian: {error}</translation>
         <translation>Memisahkan instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="389"/>
+        <location filename="../tasks/step_labels.py" line="393"/>
         <source>Redoing: {step}</source>
         <translation>Mengulang: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="391"/>
+        <location filename="../tasks/step_labels.py" line="395"/>
         <source>Generating score</source>
         <translation>Membuat partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="393"/>
+        <location filename="../tasks/step_labels.py" line="397"/>
         <source>Importing score</source>
         <translation>Mengimpor partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="394"/>
+        <location filename="../tasks/step_labels.py" line="398"/>
         <source>Running: {step}</source>
         <translation>Berjalan: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Menunggu jawabanmu: drum set atau perkusi?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Dilewati: trek drum ada di Dibuang</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
-        <source>Skipped: the drums are percussion, not a drum kit</source>
-        <translation>Dilewati: drum ini perkusi, bukan drum set</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="492"/>
-        <source>Skipped: the drums are Latin percussion; each sound gets its own lane</source>
-        <translation>Dilewati: drum ini perkusi Latin; setiap suara punya barisnya sendiri</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="493"/>
-        <source>Skipped: the drums are orchestral percussion; each sound gets its own lane</source>
-        <translation>Dilewati: drum ini perkusi orkestra; setiap suara punya barisnya sendiri</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="495"/>
-        <source>Skipped: the drums are hand percussion; each sound gets its own lane</source>
-        <translation>Dilewati: drum ini perkusi tangan; setiap suara punya barisnya sendiri</translation>
     </message>
     <message>
         <location filename="../tasks/task_progress.py" line="138"/>
@@ -14720,34 +14715,34 @@ Klik untuk mencoba lagi.</translation>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="160"/>
+        <location filename="../mixer/mix_view.py" line="161"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n trek</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="163"/>
+        <location filename="../mixer/mix_view.py" line="164"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>Rekaman tanpa pemisahan: Pisahkan instrumen di panel Karya</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="165"/>
+        <location filename="../mixer/mix_view.py" line="166"/>
         <source>Notes: {parts}</source>
         <translation>Not: {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="166"/>
+        <location filename="../mixer/mix_view.py" line="167"/>
         <source>Tracks with transcribed notes</source>
         <translation>Trek dengan not hasil transkripsi</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="167"/>
+        <location filename="../mixer/mix_view.py" line="168"/>
         <source>Score</source>
         <translation>Partitur</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="168"/>
+        <location filename="../mixer/mix_view.py" line="169"/>
         <source>Show the staff</source>
         <translation>Tampilkan paranada</translation>
     </message>

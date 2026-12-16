@@ -2,7 +2,10 @@
 seconds per song on the CPU (numpy and librosa).
 
 1. Onsets: peaks of the spectral flux of the track (librosa), with a low threshold so that soft sounds under loud ones
-   are not lost; those 40 dB below the strong ones are noise.
+   are not lost; those 40 dB below the strong ones are noise, and so is an onset whose peak is under a floor: the
+   absolute one of the drum hits (-60 dBFS) or, for a track split from the drums, one relative to the whole drums
+   (`drum_hits.parent_floor`). Without it a nearly empty track, measured only against itself, gives hundreds of
+   hits from its echo.
 2. What sounds at each onset: the sound classifier (`percussion_classifier`) hears its patch of the mel spectrum and
    says which classes start there (several at once: a conga under a cowbell), whether any percussion starts there
    (pitched leakage of a separated track does not) and an embedding of the sound.
@@ -137,13 +140,31 @@ def onset_patches(mel: np.ndarray, frames: np.ndarray) -> np.ndarray:
     return np.stack([level, rise], axis=1).astype(np.float32)
 
 
-def find_onsets(mel: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def find_onsets(mel: np.ndarray, samples: np.ndarray | None = None,
+                floor_dbfs: float = drum_hits.FLOOR_DBFS) -> tuple[np.ndarray, np.ndarray]:
     """The onset frames that pass the gate (`gate_onsets`) and the strength of each one: what starts there, summed
-    over the bands."""
+    over the bands. With the track's `samples`, an onset whose peak is under `floor_dbfs` is dropped too."""
     frames = detect_onsets(mel)
     vectors = onset_vectors(positive_flux(mel), frames)
     kept = gate_onsets(vectors)
+    if samples is not None:
+        kept &= onset_peaks(samples, frames) >= floor_dbfs
     return frames[kept], vectors[kept].sum(axis=1)
+
+
+def onset_peaks(samples: np.ndarray, frames: np.ndarray) -> np.ndarray:
+    """The peak of each onset in dBFS, from drum_hits.PEAK_BEFORE_SECONDS before it to PEAK_AFTER_SECONDS after, like
+    the drum hits."""
+    before = int(drum_hits.PEAK_BEFORE_SECONDS * SAMPLE_RATE)
+    after = int(drum_hits.PEAK_AFTER_SECONDS * SAMPLE_RATE)
+    peaks = np.full(len(frames), drum_hits.SILENCE_DBFS)
+    for index, frame in enumerate(frames):
+        start = int(frame) * HOP_LENGTH
+        window = samples[max(0, start - before):start + after]
+        peak = float(np.max(np.abs(window))) if window.size else 0.0
+        if peak > 0:
+            peaks[index] = 20 * np.log10(peak)
+    return peaks
 
 
 def onset_vectors(flux: np.ndarray, frames: np.ndarray) -> np.ndarray:
@@ -194,14 +215,15 @@ def ignore_count(done: int, total: int) -> None:
 
 
 def transcribe_percussion(samples: np.ndarray, sample_rate: int, classifier: SoundClassifier,
-                          on_count: Callable[[int, int], None] = ignore_count) -> PercussionLanes:
-    """Every sound of a mono track in its lane: named by `classifier` or numbered when it does not know it.
-    `on_count(done, total)` hears how many onsets it has heard."""
+                          on_count: Callable[[int, int], None] = ignore_count,
+                          floor_dbfs: float = drum_hits.FLOOR_DBFS) -> PercussionLanes:
+    """Every sound of a mono track in its lane: named by `classifier` or numbered when it does not know it. Onsets
+    whose peak is under `floor_dbfs` are noise. `on_count(done, total)` hears how many onsets it has heard."""
     if sample_rate != SAMPLE_RATE:
         samples = librosa.resample(samples, orig_sr=sample_rate, target_sr=SAMPLE_RATE)
     samples = np.asarray(samples, dtype=np.float32)
     mel = mel_power(samples)
-    frames, strengths = find_onsets(mel)
+    frames, strengths = find_onsets(mel, samples, max(floor_dbfs, drum_hits.FLOOR_DBFS))
     times = librosa.frames_to_time(frames, sr=SAMPLE_RATE, hop_length=HOP_LENGTH)
     judgement = judge_onsets(classifier, onset_patches(mel, frames), on_count)
     named, unnamed_lanes = name_onsets(classifier, judgement, strengths)

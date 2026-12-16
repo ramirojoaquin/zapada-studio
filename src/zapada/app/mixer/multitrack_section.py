@@ -382,7 +382,7 @@ class MultitrackSection(QObject):
     def _color_source(self, node: TrackNode) -> TrackNode:
         """The node whose color a derived percussion instrument takes: its parent's (the drums), as it has no
         catalog family of its own."""
-        parent = find_node(self.mix.tree, node.parent) if node.parent is not None and node.lane else None
+        parent = find_node(self.mix.tree, node.parent) if node.parent is not None and node.lanes else None
         return parent or node
 
     # Tiempo ----------------------------------------------------------------------------------------------------

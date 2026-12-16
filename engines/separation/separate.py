@@ -9,8 +9,9 @@ Five commands:
   vocals <stems-folder>              Karaoke over the vocals (lead and backing); adds its tracks to stems.json
                                      (separate-vocals stage). It does not run if the vocals went to Discarded.
   drums <stems-folder>               DrumSep over the drums (kick, snare, toms, hi-hat, ride, crash); adds its
-                                     tracks to stems.json (separate-drums stage). It does not run if the drums went to
-                                     Discarded or are orchestral percussion (or still a question).
+                                     tracks to stems.json (separate-drums stage). Percussion keeps its tracks that are
+                                     not near empty, named by their sound. It does not run if the drums went to
+                                     Discarded or are still a question.
   others <stems-folder>              53-head Mega over "others" (fp16, passes of 8, GPU emptied between passes);
                                      writes the heads above -30 dB, their envelopes and the curation into
                                      curation.json (separate-others stage). --extra-source is for development only.
@@ -71,6 +72,7 @@ from zapada.runtime.model_downloads import (
 )
 from zapada.runtime.resource_budget import vram_needed_mb
 from zapada.separation import curation, recuration
+from zapada.separation.percussion_tracks import PERCUSSION_TRACKS_FILE_NAME, write_percussion_tracks
 from zapada.separation.recuration import (
     HEADS_DIR_NAME,
     head_features_file,
@@ -95,6 +97,8 @@ from zapada.separation.stems import (
     read_manifest,
     write_manifest,
 )
+from zapada.transcription import percussion_classifier, percussion_outputs
+from zapada.transcription.drum_hits import read_mono
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drums_kind
@@ -154,6 +158,14 @@ SPLIT_MODELS = {
     "vocals": SplitModel("separate-vocals", VOCALS_MODEL, "vocals", VOCALS_STEM_NAMES, 10),
     "drums": SplitModel("separate-drums", DRUMS_MODEL, "drums", DRUMS_STEM_NAMES, 5),
 }
+# Percussion drums: DrumSep under its own step, then the vote that names its tracks (CPU, about 2 s per minute of each
+# kept track, docs/app.md "Percussion split into tracks").
+PERCUSSION_STEP = "separate-percussion"
+NAME_PERCUSSION_STEP = "name-percussion"
+PERCUSSION_PLAN = (PlannedStep("download-model", 2, "separate-drums"), PlannedStep("check-memory", 1, "separate-drums"),
+                   PlannedStep(PERCUSSION_STEP, 5, "separate-drums"), PlannedStep(NAME_PERCUSSION_STEP, 2,
+                                                                                  "separate-drums"),
+                   PlannedStep("write-stems", 1, "separate-drums"))
 
 
 OTHERS_GROUP = "separate-others"
@@ -379,44 +391,59 @@ def run_mix(audio: Path, stems_dir: Path) -> int:
 
 def run_split(stems_dir: Path, source: str) -> int:
     """Karaoke over the vocals or DrumSep over the drums of an already separated work, and adds their tracks to
-    stems.json. If the curation sent the parent track to Discarded, or the drums are orchestral percussion (or still a
-    question), the model does not run: it is recorded in `skipped_models` with the reason. In both cases the parent
-    ends up in `split` (the step is done)."""
+    stems.json. If the curation sent the parent track to Discarded, or the drums are still the question "drum kit or
+    percussion?", the model does not run: it is recorded in `skipped_models` with the reason. Percussion goes through
+    DrumSep too: its near-empty tracks go and the others are named by their sound (`split_percussion`). In every case
+    the parent ends up in `split` (the step is done)."""
     split = SPLIT_MODELS[source]
     manifest_path = stems_dir / "stems.json"
+    verdict = read_stem_curation(stems_dir / curation.CURATION_FILE_NAME)
+    skip_reason = split_skip_reason(verdict, source)
+    is_percussion = not skip_reason and source == DRUMS_STEM and verdict is not None and verdict.is_percussion
+    plan = PERCUSSION_PLAN if is_percussion else split.plan
+    model_step = PERCUSSION_STEP if is_percussion else split.stage
     reporter = ProgressReporter()
-    reporter.plan(split.plan)
-    reporter.subject(split.stage, "tracks", STEM_CHILDREN[source])
-    skip_reason = split_skip_reason(read_stem_curation(stems_dir / curation.CURATION_FILE_NAME), source)
-    produced: list[tuple[dict[str, Path], str]] = []
+    reporter.plan(plan)
+    reporter.subject(model_step, "tracks", STEM_CHILDREN[source])
+    produced: dict[str, Path] = {}
+    percussion_lanes: dict[str, tuple[str, ...]] | None = None
     timings: dict[str, float] = {}
     peak = 0.0
     started = time.perf_counter()
     work_dir = Path(tempfile.mkdtemp(prefix=f".{split.stage}-", dir=stems_dir))
     try:
         if not skip_reason:
-            download_models(reporter, [MODEL_IDS[split.model]])
-            reporter.device(split.stage, progress_device(gpu_backend()))
+            download_models(reporter, [MODEL_IDS[split.model], *([percussion_classifier.MODEL_ID] if is_percussion
+                                                                   else [])])
+            reporter.device(model_step, progress_device(gpu_backend()))
             with reporter.step("check-memory"):
                 fit = fit_gpu_memory(split.stage, announce_memory_wait(reporter, "check-memory"))
             with VramPeak() as vram:
-                produced.append((run_model(reporter, split.stage, split.model, stems_dir / f"{source}.{STEM_FORMAT}",
-                                           work_dir, split.names, timings, pass_count(split.model),
-                                           fit.is_reduced), split.model))
+                produced = run_model(reporter, model_step, split.model, stems_dir / f"{source}.{STEM_FORMAT}",
+                                     work_dir, split.names, timings, pass_count(split.model), fit.is_reduced)
                 peak = float(vram.peak)
+            if is_percussion:
+                produced, percussion_lanes = split_percussion(reporter, stems_dir / f"{source}.{STEM_FORMAT}",
+                                                              produced, timings)
         else:
-            for planned in split.plan[:-1]:
+            for planned in plan[:-1]:
                 reporter.skip(planned.id)
         with reporter.step("write-stems"):
             # Read again: the other separation (vocals or drums) may have written the manifest while this model ran.
             manifest = read_manifest(manifest_path)
             replaced = set(STEM_CHILDREN[source])
             manifest.stems = [stem for stem in manifest.stems if stem.name not in replaced]
+            for stale in replaced - set(produced):
+                (stems_dir / f"{stale}.{STEM_FORMAT}").unlink(missing_ok=True)
+            if source == DRUMS_STEM and percussion_lanes is not None:
+                write_percussion_tracks(stems_dir / PERCUSSION_TRACKS_FILE_NAME, percussion_lanes)
+            elif source == DRUMS_STEM:
+                (stems_dir / PERCUSSION_TRACKS_FILE_NAME).unlink(missing_ok=True)
             if not skip_reason:
                 manifest.skipped_models.pop(split.model, None)
                 manifest.timings_seconds.update(timings)
                 manifest.peak_vram_mb = max(manifest.peak_vram_mb, peak)
-                add_stems(manifest, stems_dir, produced)
+                add_stems(manifest, stems_dir, [(produced, split.model)])
             else:
                 manifest.skipped_models[split.model] = skip_reason
             manifest.mark_split(source)
@@ -424,8 +451,27 @@ def run_split(stems_dir: Path, source: str) -> int:
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
     print(f"{split.stage}: {time.perf_counter() - started:.1f} s, skipped {manifest.skipped_models}, "
-          f"GPU peak {peak} MB, RAM peak {resource_budget.read_peak_resident_mb()} MB", file=sys.stderr)
+          f"percussion {percussion_lanes}, GPU peak {peak} MB, RAM peak {resource_budget.read_peak_resident_mb()} MB",
+          file=sys.stderr)
     return 0
+
+
+def split_percussion(reporter: ProgressReporter, parent: Path, produced: dict[str, Path],
+                     timings: dict[str, float]) -> tuple[dict[str, Path], dict[str, tuple[str, ...]]]:
+    """The DrumSep tracks of percussion that stay (not near empty against the whole drums) and the lanes each one is
+    named after, by the vote of the percussion classifier (zapada.transcription.percussion_outputs). On the CPU."""
+    reporter.device(NAME_PERCUSSION_STEP, CPU_DEVICE)
+    with reporter.step(NAME_PERCUSSION_STEP):
+        started = time.perf_counter()
+        levels = {track: rms_dbfs(path) for track, path in produced.items()}
+        kept = percussion_outputs.kept_outputs(levels, rms_dbfs(parent))
+        outputs = {track: read_mono(produced[track]) for track in kept}
+        lanes = percussion_outputs.name_outputs(
+            outputs, read_mono(parent), percussion_classifier.load_classifier(),
+            lambda done, total: reporter.update(NAME_PERCUSSION_STEP, done, total, "tracks"))
+        timings[NAME_PERCUSSION_STEP] = round(time.perf_counter() - started, 1)
+    print(f"Percussion tracks: levels {levels}, kept {kept}, lanes {lanes}", file=sys.stderr)
+    return {track: produced[track] for track in kept}, lanes
 
 
 def run_curate(audio: Path, stems_dir: Path) -> int:

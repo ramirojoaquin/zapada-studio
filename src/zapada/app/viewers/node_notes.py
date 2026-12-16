@@ -59,10 +59,11 @@ def is_beside_kit(node: TrackNode) -> bool:
     return PERCUSSION_SET_TRACK in (node.id, *node.ancestors)
 
 
-def derive_index(drums: HandNoteIndex, track: str, beside_kit: bool) -> HandNoteIndex:
-    """The notes of `track` among the drums' ones: the rule is the one of the notes themselves, asked once per pitch."""
+def derive_index(drums: HandNoteIndex, track: str, beside_kit: bool, lanes: tuple[str, ...] = ()) -> HandNoteIndex:
+    """The notes of `track` (holding `lanes`, if it holds any) among the drums' ones: the rule is the one of the notes
+    themselves, asked once per pitch."""
     pitches = np.unique(drums.pitches)
-    kept = [int(pitch) for pitch in pitches if derived_notes([{"pitch": int(pitch)}], track, beside_kit)]
+    kept = [int(pitch) for pitch in pitches if derived_notes([{"pitch": int(pitch)}], track, beside_kit, lanes)]
     mask = np.isin(drums.pitches, kept)
     return HandNoteIndex.from_arrays(NoteArrays(drums.starts[mask], drums.ends[mask], drums.pitches[mask],
                                                 drums.velocities[mask], drums.hands[mask]))
@@ -88,9 +89,9 @@ def read_node_notes(part: Part, lookup: SourceLookup) -> NodeNotes:
         if drums is None:
             return NodeNotes(None, tuple((leaf, None) for leaf in node.leaves()))
         beside_kit = is_beside_kit(node)
-        whole = drums if node.id == DRUM_TRACK else derive_index(drums, node.id, beside_kit)
-        leaves = tuple((leaf, derive_index(drums, leaf.id, is_beside_kit(leaf)) if is_derived_track(leaf.id) else None)
-                       for leaf in node.leaves())
+        whole = drums if node.id == DRUM_TRACK else derive_index(drums, node.id, beside_kit, node.lanes)
+        leaves = tuple((leaf, derive_index(drums, leaf.id, is_beside_kit(leaf), leaf.lanes)
+                        if is_derived_track(leaf.id) else None) for leaf in node.leaves())
         return NodeNotes(whole, leaves)
     leaves = tuple((leaf, lookup(track_source(leaf.id))) for leaf in node.leaves())
     return NodeNotes(join_indexes([index for _, index in leaves if index is not None]), leaves)

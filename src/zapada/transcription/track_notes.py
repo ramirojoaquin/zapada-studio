@@ -78,18 +78,21 @@ ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
 
 # Where a transcribed track's audio comes from (`origin.kind` in tracks.json): a stems.json track, the drums' 6 pieces,
-# a curated unit of Others, whose key carries a slash ("other/saxophone"), or the original mix of a solo instrument
-# (zapada.works.parts.solo_part).
+# the DrumSep tracks of percussion, a curated unit of Others, whose key carries a slash ("other/saxophone"), or the
+# original mix of a solo instrument (zapada.works.parts.solo_part).
 ORIGIN_STEM = "stem"
 ORIGIN_MIX = "mix"
 ORIGIN_DRUM_PIECES = "drum-pieces"
 ORIGIN_CURATED_UNIT = "curated-unit"
+# The kept DrumSep tracks of percussion drums, each transcribed on its own, and the whole drums track.
+ORIGIN_PERCUSSION_TRACKS = "percussion-tracks"
 UNIT_SEPARATOR = "/"
 
 
 # A percussion instrument of the drums track is a node named `drums/<lane>` ("drums/congas"); the percussion beside a
 # drum kit, grouped, is `drums/percussion`. Neither has a file of its own: their notes are the drums' notes of their
-# lane (`derived_notes`).
+# lane (`derived_notes`). The DrumSep tracks of percussion drums keep their own ids and files ("toms") and hold the
+# lane they were named after: their notes are the drums' notes of that lane too.
 PERCUSSION_PREFIX = f"{DRUM_TRACK}{UNIT_SEPARATOR}"
 # A track whose instrument is unknown (the `other` track with no units, a unit whose head names no sheet) is
 # transcribed with the profile of the generic sheet (no range, no family engine) and records no instrument
@@ -122,24 +125,27 @@ def is_curated_unit(track: str) -> bool:
     return UNIT_SEPARATOR in track and "~" not in track and not is_percussion_child(track)
 
 
-def derived_notes(drum_notes: list[dict], track: str, beside_kit: bool = False) -> list[dict]:
-    """The notes of a node derived from the drums' notes: a DrumSep piece keeps the hits of its kit lane; a percussion
-    instrument (`drums/<lane>`), the notes of its lane (`percussion_sounds.lane_of_note`), and beside a drum kit only
-    those that are no kit piece; `drums/percussion` (the percussion beside a kit), every note that is no kit piece.
-    Raises ValueError for a track that is not derived."""
+def derived_notes(drum_notes: list[dict], track: str, beside_kit: bool = False,
+                  lanes: tuple[str, ...] = ()) -> list[dict]:
+    """The notes of a node derived from the drums' notes: a node that holds percussion lanes (`lanes`: a DrumSep track
+    of percussion drums, named by 1 or 2 lanes, or a percussion instrument `drums/<lane>`) keeps the notes of them
+    (`percussion_sounds.lane_of_note`), and beside a drum kit only those that are no kit piece; a DrumSep piece of a
+    kit keeps the hits of its kit lane; `drums/percussion` (the percussion beside a kit), every note that is no kit
+    piece. Raises ValueError for a track that is not derived."""
     def is_kit(note: dict) -> bool:
         return piece_for_gm_note(int(note["pitch"])) is not None
 
+    if is_percussion_child(track) and not lanes and track != PERCUSSION_SET_TRACK:
+        lanes = (track.removeprefix(PERCUSSION_PREFIX),)
+    if lanes and is_derived_track(track):
+        return [note for note in drum_notes if (not beside_kit or not is_kit(note))
+                and (found := lane_of_note(int(note["pitch"]))) is not None and found.id in lanes]
     if track in PIECE_LANES:
         lane = PIECE_LANES[track]
         return [note for note in drum_notes
                 if (piece := piece_for_gm_note(int(note["pitch"]))) is not None and piece.lane == lane]
     if track == PERCUSSION_SET_TRACK:
         return [note for note in drum_notes if not is_kit(note)]
-    if is_percussion_child(track):
-        lane_id = track.removeprefix(PERCUSSION_PREFIX)
-        return [note for note in drum_notes if (not beside_kit or not is_kit(note))
-                and (lane := lane_of_note(int(note["pitch"]))) is not None and lane.id == lane_id]
     raise ValueError(f"the notes of {track!r} are not derived from the drums")
 
 

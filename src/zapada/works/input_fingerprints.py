@@ -64,13 +64,19 @@ def _stem_curation(paths: WorkPaths):
 
 
 def _split_verdict(paths: WorkPaths, stem: str) -> dict | None:
-    """What a split step (vocals, drums) reads from the curation: whether its track stays and why it is not split."""
+    """What a split step (vocals, drums) reads from the curation: whether its track stays, why it is not split and,
+    for the drums, whether they are percussion (their tracks are then named by their sound)."""
     from zapada.separation.stem_curation import split_skip_reason
+    from zapada.separation.stems import DRUMS_STEM
 
     curation = _stem_curation(paths)
     if curation is None:
         return None
-    return {"is_kept": curation.is_kept(stem), "skip_reason": split_skip_reason(curation, stem)}
+    verdict = {"is_kept": curation.is_kept(stem), "skip_reason": split_skip_reason(curation, stem)}
+    # Only when they are: the fingerprint of a drum kit stays the one 0.3.6 recorded.
+    if stem == DRUMS_STEM and curation.is_percussion:
+        verdict["is_percussion"] = True
+    return verdict
 
 
 def _vocals_inputs(paths: WorkPaths) -> object:

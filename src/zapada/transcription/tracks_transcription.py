@@ -38,11 +38,13 @@ from zapada.progress import PlannedStep, ProgressReporter, parse_line
 from zapada.runtime import engines
 from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
+from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.stems import PIANO_STEM
 from zapada.transcription.engine_workers import EngineWorkers
 from zapada.transcription.track_notes import (
     DRUM_HITS,
     HITS_MODES,
+    PERCUSSION_HITS,
     TRANSKUN,
     track_midi_file,
     track_notes_file,
@@ -185,15 +187,21 @@ def select_ready_jobs(paths: WorkPaths) -> list[TrackJob]:
 
 def job_audio_files(paths: WorkPaths, manifest: stems.StemsManifest | None, job: TrackJob) -> list[Path]:
     """The audio the part's notes are read from (zapada.transcription.track_transcription.check_track): the mix for
-    the solo part, the unit's file, the 6 pieces for a drum kit and the track's own file otherwise."""
+    the solo part, the unit's file, the 6 pieces for a drum kit, the kept DrumSep tracks and the drums for split
+    percussion and the track's own file otherwise."""
     if job.part.is_solo:
         return [paths.audio_file]
     if job.part.unit is not None:
         return [paths.stems_dir / job.part.unit.file]
     if manifest is None:
         return []
-    names = ((*stems.STEMS_FROM_DRUMS, *((job.key,) if job.key == stems.DRUMS_STEM else ()))
-             if job.engine == DRUM_HITS else (job.key,))
+    if job.engine == DRUM_HITS:
+        names = (*stems.STEMS_FROM_DRUMS, *((job.key,) if job.key == stems.DRUMS_STEM else ()))
+    elif job.engine == PERCUSSION_HITS and job.key == stems.DRUMS_STEM and (
+            split := read_percussion_tracks_or_none(paths.percussion_tracks_file)):
+        names = (*split, job.key)
+    else:
+        names = (job.key,)
     entries = [manifest.entry(name) for name in names]
     return [paths.stems_dir / entry.file for entry in entries if entry is not None]
 

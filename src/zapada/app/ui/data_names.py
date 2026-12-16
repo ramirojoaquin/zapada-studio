@@ -347,6 +347,11 @@ TRACK_NAMES = {**STEM_NAMES, **DRUM_PIECE_NAMES, PERCUSSION_NAME_KEY: GROUP_KIND
 # sentences ("Sounds inside the background mix"), and when it holds no instrument at all it is one track of this name.
 BACKGROUND_MIX_NAME = QT_TRANSLATE_NOOP("DataNames", "the background mix")
 UNIDENTIFIED_NAME = QT_TRANSLATE_NOOP("DataNames", "Unidentified instruments")
+# A DrumSep track of percussion drums that no instrument names, alone or numbered among several.
+UNIDENTIFIED_PERCUSSION = QT_TRANSLATE_NOOP("DataNames", "Unidentified percussion")
+UNIDENTIFIED_PERCUSSION_NUMBERED = QT_TRANSLATE_NOOP("DataNames", "Unidentified percussion {number}")
+# A DrumSep track of percussion drums named after 2 instruments: "Cowbell or agogo and Snare".
+PERCUSSION_PAIR = QT_TRANSLATE_NOOP("DataNames", "{first} and {second}")
 
 
 def track_name(track: str) -> str:
@@ -438,6 +443,13 @@ def name_text(name: NodeName) -> str:
         return f"{section} {name.number}"
     if kind == NameKind.PERCUSSION_LANE:
         return percussion_lane_text(name.key, name.text, name.number)
+    if kind == NameKind.PERCUSSION_PAIR:
+        first, second = (name_text(part) for part in name.parts)
+        return _translate(PERCUSSION_PAIR).format(first=first, second=second)
+    if kind == NameKind.UNIDENTIFIED_PERCUSSION:
+        if name.number:
+            return _translate(UNIDENTIFIED_PERCUSSION_NUMBERED).format(number=name.number)
+        return _translate(UNIDENTIFIED_PERCUSSION)
     if kind == NameKind.GROUP_KIND:
         return group_kind_text(name.key)
     return _translate(UNIDENTIFIED_NAME)

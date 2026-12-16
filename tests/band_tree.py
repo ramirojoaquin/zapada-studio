@@ -1,6 +1,6 @@
 """A band's track tree without a work folder: vocals with their lead and backing, drums read as percussion with 6
-instruments, bass, guitar, piano, and Brass and Woodwinds as two families of the background mix. For the tests and
-the screenshots of the Tracks panel."""
+instruments (or split by DrumSep into 3 tracks, `split_band_tree`), bass, guitar, piano, and Brass and Woodwinds as two
+families of the background mix. For the tests and the screenshots of the Tracks panel."""
 from __future__ import annotations
 
 from curated_work import curation_payload, stem_curation_part
@@ -15,6 +15,10 @@ MANIFEST = StemsManifest(44100, [StemEntry(name, f"{name}.flac", "test", -20.0) 
 LEVELS = {name: -6.0 for name in ("vocals", "drums", "bass", "guitar", "piano", "other")}
 PERCUSSION_LANES = {"shakers": 390, "cowbell-agogo": 402, "hand-drums": 369, "claves-wood-block": 120,
                     "congas": 80, "timbales": 60}
+# The drums split by DrumSep as percussion: the kept tracks, each named by the lane its hits voted (percussion.json).
+SPLIT_PERCUSSION = {"toms": ("hand-drums",), "snare": ("cowbell-agogo",), "hi_hat": ("shakers",)}
+SPLIT_MANIFEST = StemsManifest(44100, [entry for entry in MANIFEST.stems
+                                       if entry.name not in ("kick", "ride", "crash")], split_sources=["drums"])
 
 
 def band_payload(verdict: str = "percussion", *decisions: dict) -> dict:
@@ -43,3 +47,10 @@ def band_tree(verdict: str = "percussion", *decisions: dict, grouping: GroupingS
     curated = band_curated(verdict, *decisions, grouping=grouping)
     return build_track_tree(MANIFEST, frozenset(), curated, percussion_lanes=PERCUSSION_LANES if lanes is None
                             else lanes)
+
+
+def split_band_tree(*decisions: dict) -> tuple[TrackNode, ...]:
+    """The band's tree with its percussion split by DrumSep: Hand drums, Cowbell or agogo and Shakers or tambourine
+    as tracks of their own inside the drums."""
+    return build_track_tree(SPLIT_MANIFEST, frozenset(), band_curated("percussion", *decisions),
+                            percussion_lanes=PERCUSSION_LANES, percussion_tracks=SPLIT_PERCUSSION)

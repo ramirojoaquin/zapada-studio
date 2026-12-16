@@ -36,6 +36,7 @@ BEATS_VERSION = 1               # analysis/beats.json
 LYRICS_FORMAT_VERSION = 1       # lyrics/lyrics.json
 CHORDS_VERSION = 1              # analysis/chords.json
 STRUCTURE_VERSION = 1           # analysis/structure.json
+PERCUSSION_TRACKS_VERSION = 1   # stems/percussion.json
 
 
 def outdated_format_error(path: Path, found: object) -> CodedError:

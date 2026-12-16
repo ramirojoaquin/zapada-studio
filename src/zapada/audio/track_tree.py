@@ -15,9 +15,12 @@ kit, percussion set, family, section) with its own controls and the union of its
   (`curated_tracks`).
 - R4. A family shows as its instruments by the grouping settings (`zapada.separation.grouping`).
 - R5. A section shows as its lines when they are all clean (or the person split it).
-- R6. Drums: a drum kit groups its DrumSep pieces (and the percussion beside it); percussion groups the instruments its
-  transcription found (`lanes` of tracks.json with at least MIN_PERCUSSION_CHILD_HITS hits), whose sound is inside the
-  drums file (`AudioKind.SHARED`). Before the transcription the drums are one leaf named by the verdict.
+- R6. Drums: a drum kit groups its DrumSep pieces (and the percussion beside it); percussion split by DrumSep groups
+  its kept tracks (percussion.json), each with its own audio and named by the 1 or 2 lanes it holds, or
+  "Unidentified percussion" when it holds no clear one. Percussion not
+  split (before separate-drums, or when every track was near empty) groups the instruments its transcription found
+  (`lanes` of tracks.json with at least MIN_PERCUSSION_CHILD_HITS hits), whose sound is inside the drums file
+  (`AudioKind.SHARED`). Before the transcription the drums are one leaf named by the verdict.
 - R7. Top-level order: vocals, drums, bass, guitar, piano, then the units of "other" in curation order.
 - R8. `other` with no units is one leaf, "Unidentified instruments".
 
@@ -41,6 +44,12 @@ from zapada.separation.grouping import (
     are_lines_split,
     is_family_split,
     read_grouping_settings,
+)
+from zapada.separation.percussion_tracks import (
+    PercussionTracks,
+    held_lanes,
+    read_percussion_tracks_or_none,
+    unidentified_count,
 )
 from zapada.separation.stem_curation import DRUMS_DOUBT_NAME
 from zapada.separation.stems import (
@@ -106,6 +115,11 @@ DRUMS_DOUBTFUL_NAME_KEY = "drums-doubtful"
 GROUP_KIND_NAMES = {DRUM_KIT_NAME_KEY: "Drum kit", PERCUSSION_NAME_KEY: "Percussion",
                     DRUMS_DOUBTFUL_NAME_KEY: DRUMS_DOUBT_NAME}
 UNIDENTIFIED_NAME = "Unidentified instruments"
+# A DrumSep track of percussion drums that no lane names (R6), and its numbered form when there are several.
+UNIDENTIFIED_PERCUSSION_KEY = "unidentified-percussion"
+UNIDENTIFIED_PERCUSSION_NAME = "Unidentified percussion"
+# A DrumSep track of percussion drums named after 2 lanes: the English pattern of `NameKind.PERCUSSION_PAIR`.
+PERCUSSION_PAIR_PATTERN = "{first} and {second}"
 
 
 class NodeKind(StrEnum):
@@ -122,8 +136,9 @@ class GroupKind(StrEnum):
 
 
 class AudioKind(StrEnum):
-    """`own`: the node has a file (a SW stem, a DrumSep piece, a Mega head, a line mask). `shared`: its sound is inside
-    its parent's file and cannot be isolated (each percussion instrument, the percussion beside a drum kit)."""
+    """`own`: the node has a file (a SW stem, a DrumSep track, a Mega head, a line mask). `shared`: its sound is inside
+    its parent's file and cannot be isolated (each percussion instrument the transcription of percussion that was not
+    split found, the percussion beside a drum kit)."""
 
     OWN = "own"
     SHARED = "shared"
@@ -132,8 +147,10 @@ class AudioKind(StrEnum):
 class NameKind(StrEnum):
     """Where a node's name comes from: a SW stem (`stem`), a Mega head of the taxonomy or a stored doubt name
     (`head`), a catalog sheet the person chose (`catalog`) or an answer with no sheet (`answer`), a line of a section
-    (`line`), a percussion instrument (`percussion-lane`), a DrumSep piece (`drum-piece`), the drums verdict
-    (`group-kind`: drum kit, percussion or doubtful) or the `other` stem with no units (`unidentified`)."""
+    (`line`), a percussion instrument (`percussion-lane`), a DrumSep track of percussion holding 2 of them
+    (`percussion-pair`, whose `parts` are their names) or none clearly (`unidentified-percussion`), a DrumSep piece
+    (`drum-piece`), the drums verdict (`group-kind`: drum kit, percussion or doubtful) or the `other` stem with no
+    units (`unidentified`)."""
 
     STEM = "stem"
     HEAD = "head"
@@ -141,6 +158,8 @@ class NameKind(StrEnum):
     ANSWER = "answer"
     LINE = "line"
     PERCUSSION_LANE = "percussion-lane"
+    PERCUSSION_PAIR = "percussion-pair"
+    UNIDENTIFIED_PERCUSSION = "unidentified-percussion"
     DRUM_PIECE = "drum-piece"
     GROUP_KIND = "group-kind"
     UNIDENTIFIED = "unidentified"
@@ -149,8 +168,9 @@ class NameKind(StrEnum):
 @dataclass(frozen=True)
 class NodeName:
     """A node's name as data: `kind`, the id the app translates it from (`key`: the stem, head, catalog sheet, lane,
-    piece or verdict id), its English text (`text`, as stored or as the English table gives it) and, for a line or an
-    unnamed percussion instrument, its number. A line also carries its section's name. The English label is
+    piece or verdict id), its English text (`text`, as stored or as the English table gives it) and, for a line, an
+    unnamed percussion instrument or one of several unidentified percussion tracks, its number. A line also carries
+    its section's name, a pair of percussion instruments their 2 names (`parts`). The English label is
     `english`; the app's `track_visuals.track_label` gives it in the person's language."""
 
     kind: NameKind
@@ -158,11 +178,17 @@ class NodeName:
     text: str
     number: int = 0
     section: NodeName | None = None
+    parts: tuple[NodeName, ...] = ()
 
     @property
     def english(self) -> str:
         if self.kind == NameKind.LINE and self.section is not None:
             return f"{self.section.english} {self.number}"
+        if self.kind == NameKind.PERCUSSION_PAIR:
+            first, second = self.parts
+            return PERCUSSION_PAIR_PATTERN.format(first=first.english, second=second.english)
+        if self.kind == NameKind.UNIDENTIFIED_PERCUSSION and self.number:
+            return f"{self.text} {self.number}"
         return self.text
 
 
@@ -171,9 +197,10 @@ class TrackNode:
     """A node of the tree: its id (a stem, a DrumSep piece, a curated unit "other/saxophone", a line "vocals~2" or a
     percussion instrument "drums/congas"), whether it has transcribed notes, its children, its parent and all its
     ancestors (from the nearest to the top-level one), its name (`name_of`), the group kind of a group, whether its
-    audio is its own or inside its parent's file, and the percussion lane it holds (`lane`, a percussion instrument
-    or a drums node promoted from a single one). A curated unit carries `unit`; a line, its number in `line` and its
-    section's unit. `is_percussion` marks the drums the curation took for percussion."""
+    audio is its own or inside its parent's file, and the percussion lanes it holds (`lanes`: the one of a percussion
+    instrument, the 1 or 2 of a DrumSep track of percussion drums or of a drums node promoted from a single one). A
+    curated unit carries `unit`; a line, its number in `line` and its section's unit. `is_percussion` marks the drums
+    the curation took for percussion and their DrumSep tracks."""
 
     id: str
     has_notes: bool = False
@@ -187,7 +214,7 @@ class TrackNode:
     name: NodeName | None = None
     group_kind: GroupKind | None = None
     audio_kind: AudioKind = AudioKind.OWN
-    lane: str = ""
+    lanes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.parent is not None and not self.ancestors:
@@ -255,6 +282,19 @@ def lane_name(lane: PercussionLane) -> NodeName:
     return NodeName(NameKind.PERCUSSION_LANE, lane.id, lane.name, lane.number)
 
 
+def percussion_track_name(lanes: tuple[PercussionLane, ...], number: int) -> NodeName:
+    """The name of a DrumSep track of percussion drums from the lanes it was named after: its lane, "Cowbell or agogo
+    and Snare" for 2, or "Unidentified percussion" for none (`number` when there are several, 0 otherwise)."""
+    if not lanes:
+        return NodeName(NameKind.UNIDENTIFIED_PERCUSSION, UNIDENTIFIED_PERCUSSION_KEY, UNIDENTIFIED_PERCUSSION_NAME,
+                        number)
+    if len(lanes) == 1:
+        return lane_name(lanes[0])
+    parts = tuple(lane_name(lane) for lane in lanes)
+    return NodeName(NameKind.PERCUSSION_PAIR, "+".join(lane.id for lane in lanes),
+                    PERCUSSION_PAIR_PATTERN.format(first=parts[0].english, second=parts[1].english), parts=parts)
+
+
 def drums_name(curated: CuratedTracks | None) -> NodeName:
     """The drums node is named by the verdict: drum kit, percussion or doubtful; without a curation, "Drums"."""
     stems = None if curated is None else curated.stems
@@ -288,13 +328,16 @@ class PartChoice:
 
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
                      curated: CuratedTracks | None = None, lines: dict[str, str] | None = None,
-                     percussion_lanes: Mapping[str, int] | None = None) -> tuple[TrackNode, ...]:
+                     percussion_lanes: Mapping[str, int] | None = None,
+                     percussion_tracks: PercussionTracks | None = None) -> tuple[TrackNode, ...]:
     """The work's tracks in their order (R7); empty if the work was not separated. `lines` are the lines shown as
-    tracks (line to section, see `shown_lines`) and `percussion_lanes` the hits of each instrument the drums
-    transcription found (`lanes` of the drums entry of tracks.json; None before it)."""
+    tracks (line to section, see `shown_lines`), `percussion_lanes` the hits of each instrument the drums
+    transcription found (`lanes` of the drums entry of tracks.json; None before it) and `percussion_tracks` the
+    DrumSep tracks of percussion drums with their lanes (percussion.json; None when they were not split)."""
     if manifest is None:
         return ()
-    builder = _TreeBuilder(manifest, parts_with_notes, curated, lines or {}, percussion_lanes or {})
+    builder = _TreeBuilder(manifest, parts_with_notes, curated, lines or {}, percussion_lanes or {},
+                           percussion_tracks or {})
     return builder.build()
 
 
@@ -305,6 +348,7 @@ class _TreeBuilder:
     curated: CuratedTracks | None
     lines: dict[str, str]
     percussion_lanes: Mapping[str, int]
+    percussion_tracks: PercussionTracks
 
     def __post_init__(self) -> None:
         # R1: a parent whose children were separated is a node even without a file of its own (DrumSep pieces of a
@@ -355,6 +399,8 @@ class _TreeBuilder:
         if self.curated is not None and self.curated.stems is not None and self.curated.stems.is_drums_doubtful:
             return drums
         has_notes = drums.has_notes
+        if is_percussion and self.percussion_tracks:
+            return self._percussion_tracks_node(drums)
         if is_percussion:
             return _group(drums, self._lane_nodes(has_notes, beside_kit=False), GroupKind.PERCUSSION_SET)
         pieces = tuple(TrackNode(piece, has_notes or piece in self.parts_with_notes,
@@ -370,6 +416,30 @@ class _TreeBuilder:
             lanes = (_group(percussion, lanes, GroupKind.PERCUSSION_SET),)
         return _group(drums, (*pieces, *lanes), GroupKind.DRUM_KIT)
 
+    def _percussion_tracks_node(self, drums: TrackNode) -> TrackNode:
+        """Percussion split by DrumSep: one child per kept track (`own` audio), named after the lanes it holds
+        (percussion.json), in the order of the table and the unidentified ones last. A single one names the drums
+        instead (the drums file holds all of it)."""
+        known = {lane.id: lane for lane in load_lanes()}
+        held = held_lanes(self.percussion_tracks)
+        is_numbered = unidentified_count(self.percussion_tracks) > 1
+        children = []
+        unnamed = 0
+        for track, lane_ids in self.percussion_tracks.items():
+            unnamed += not lane_ids
+            if track not in self.present:
+                continue
+            lanes = tuple(known[lane_id] for lane_id in lane_ids)
+            name = percussion_track_name(lanes, unnamed if is_numbered else 0)
+            order = lane_order(lanes[0]) if lanes else len(known) + unnamed
+            children.append((order, TrackNode(track, drums.has_notes or track in self.parts_with_notes, name=name,
+                                              is_percussion=True, lanes=held[track])))
+        children.sort(key=lambda pair: pair[0])
+        if len(children) == 1:
+            (_, child), = children
+            return replace(drums, name=child.name, lanes=child.lanes)
+        return _group(drums, tuple(child for _, child in children), GroupKind.PERCUSSION_SET)
+
     def _lane_nodes(self, has_notes: bool, beside_kit: bool) -> tuple[TrackNode, ...]:
         """The percussion instruments the drums transcription found with enough hits, in the order of the table; beside
         a drum kit, without those that are a kit piece (their hits are the piece's)."""
@@ -383,7 +453,7 @@ class _TreeBuilder:
                 continue
             lanes.append(lane)
         return tuple(TrackNode(percussion_child(lane.id), has_notes, name=lane_name(lane),
-                               audio_kind=AudioKind.SHARED, lane=lane.id)
+                               audio_kind=AudioKind.SHARED, lanes=(lane.id,))
                      for lane in sorted(lanes, key=lane_order))
 
     def _other_nodes(self) -> tuple[TrackNode, ...]:
@@ -408,7 +478,7 @@ def _group(node: TrackNode, children: tuple[TrackNode, ...], kind: GroupKind) ->
     if len(children) == 1:
         (child,) = children
         if child.is_shared:
-            return replace(node, name=child.name, lane=child.lane, has_notes=node.has_notes or child.has_notes)
+            return replace(node, name=child.name, lanes=child.lanes, has_notes=node.has_notes or child.has_notes)
         return child
     return replace(node, children=children, group_kind=kind,
                    has_notes=node.has_notes or any(child.has_notes for child in children))
@@ -496,7 +566,8 @@ def read_work_tracks(work_root: Path, grouping: GroupingSettings | None = None,
     if parts_with_notes is None:
         parts_with_notes = frozenset(track for track in tracks_manifest["tracks"]
                                      if track_notes_file(paths, track).is_file())
-    tree = build_track_tree(manifest, parts_with_notes, curated, lines, drum_lanes(tracks_manifest))
+    tree = build_track_tree(manifest, parts_with_notes, curated, lines, drum_lanes(tracks_manifest),
+                            read_percussion_tracks_or_none(paths.percussion_tracks_file))
     return WorkTracks(tree, curated, lines, dirty)
 
 
@@ -509,16 +580,17 @@ def is_drum_kit(tree: tuple[TrackNode, ...]) -> bool:
     return drums is not None and drums.group_kind == GroupKind.DRUM_KIT
 
 
-def read_leaf_notes(paths: WorkPaths, track: str, beside_kit: bool = False) -> list[dict]:
+def read_leaf_notes(paths: WorkPaths, track: str, beside_kit: bool = False,
+                    lanes: tuple[str, ...] = ()) -> list[dict]:
     """The notes of one track: its notes file, or for a drum piece or a percussion instrument the drums' notes of its
-    lane (`track_notes.derived_notes`; `beside_kit` when the drums are a drum kit). Empty while it has none. Raises
-    CodedError if the file is broken."""
+    lanes (`track_notes.derived_notes`; `beside_kit` when the drums are a drum kit, `lanes` those a node holds). Empty
+    while it has none. Raises CodedError if the file is broken."""
     source = DRUM_TRACK if is_derived_track(track) else track
     path = track_notes_file(paths, source)
     if not path.is_file():
         return []
     notes, _pedal = read_notes_file(path)
-    return derived_notes(notes, track, beside_kit) if is_derived_track(track) else notes
+    return derived_notes(notes, track, beside_kit, lanes) if is_derived_track(track) else notes
 
 
 def read_node_notes(paths: WorkPaths, node: TrackNode, tree: tuple[TrackNode, ...]) -> list[dict]:
@@ -528,15 +600,15 @@ def read_node_notes(paths: WorkPaths, node: TrackNode, tree: tuple[TrackNode, ..
     hits than MIN_PERCUSSION_CHILD_HITS)."""
     beside_kit = is_drum_kit(tree)
     if not node.children:
-        return read_leaf_notes(paths, node.id, beside_kit)
+        return read_leaf_notes(paths, node.id, beside_kit, node.lanes)
     leaves = node.leaves()
     if not track_notes_file(paths, node.id).is_file() or not all(is_derived_track(leaf.id) for leaf in leaves):
         return [{**note, LEAF_FIELD: leaf.id} for leaf in leaves
-                for note in read_leaf_notes(paths, leaf.id, beside_kit)]
-    own = read_leaf_notes(paths, node.id, beside_kit)
+                for note in read_leaf_notes(paths, leaf.id, beside_kit, leaf.lanes)]
+    own = read_leaf_notes(paths, node.id, beside_kit, node.lanes)
     owners = {}
     for leaf in leaves:
-        owners.update({id(note): leaf.id for note in derived_notes(own, leaf.id, beside_kit)})
+        owners.update({id(note): leaf.id for note in derived_notes(own, leaf.id, beside_kit, leaf.lanes)})
     return [{**note, LEAF_FIELD: owners.get(id(note), node.id)} for note in own]
 
 

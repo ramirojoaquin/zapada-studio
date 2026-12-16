@@ -23,6 +23,7 @@ from zapada.files import file_lock, write_json_atomically
 from zapada.formats import CURATION_VERSION
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.separation import curation, recuration
+from zapada.separation.percussion_tracks import PERCUSSION_TRACKS_FILE_NAME, write_percussion_tracks
 from zapada.separation.stem_curation import read_stem_curation, split_skip_reason, stem_key
 from zapada.separation.stems import (
     OTHERS_STEM,
@@ -35,6 +36,7 @@ from zapada.separation.stems import (
     read_manifest,
     write_manifest,
 )
+from zapada.transcription import percussion_outputs
 
 SAMPLE_RATE = 44100
 SECONDS = 1.0
@@ -79,6 +81,19 @@ def split_plan(stage: str) -> tuple[PlannedStep, ...]:
             PlannedStep(stage, 10, stage), PlannedStep("write-stems", 1, stage))
 
 
+# Percussion drums: the steps of the real engine, and the hits per lane its classifier "votes" for each DrumSep track
+# (the real rule names them, zapada.transcription.percussion_outputs): the snare holds 2 lanes, the ride only lanes the
+# hi-hat already names.
+PERCUSSION_PLAN = (PlannedStep("download-model", 2, "separate-drums"), PlannedStep("check-memory", 1, "separate-drums"),
+                   PlannedStep("separate-percussion", 5, "separate-drums"),
+                   PlannedStep("name-percussion", 2, "separate-drums"), PlannedStep("write-stems", 1, "separate-drums"))
+PERCUSSION_VOTES = {"toms": {"hand-drums": 30, "kick-low-tom": 5}, "hi_hat": {"shakers": 30},
+                    "snare": {"claves-wood-block": 20, "cowbell-agogo": 15}, "kick": {"kick-low-tom": 30},
+                    "ride": {"shakers": 20, "percussion-1": 10}, "crash": {}}
+# Level of each DrumSep track (FAKE_SEPARATOR_<TRACK>_DBFS changes it): kick and crash near empty against the drums.
+DRUM_PIECE_DBFS = {"kick": -60.0, "snare": -36.0, "toms": -33.0, "hi_hat": -38.0, "ride": -40.0, "crash": -70.0}
+
+
 def write_tone(path: Path, level_dbfs: float, frequency: float = 440.0) -> None:
     amplitude = 10 ** (level_dbfs / 20) * 2 ** 0.5
     time_axis = np.arange(int(SAMPLE_RATE * SECONDS)) / SAMPLE_RATE
@@ -95,6 +110,11 @@ def check_memory(reporter: ProgressReporter) -> None:
 def level_of(name: str) -> float:
     """Level of each track: the one in the FAKE_SEPARATOR_<TRACK>_DBFS variable (piano, vocals, drums) or -30."""
     return float(os.environ.get(f"FAKE_SEPARATOR_{name.upper()}_DBFS", "-28" if name == "piano" else "-30"))
+
+
+def piece_level(name: str) -> float:
+    """Level of a DrumSep track of percussion: FAKE_SEPARATOR_<TRACK>_DBFS or DRUM_PIECE_DBFS."""
+    return float(os.environ.get(f"FAKE_SEPARATOR_{name.upper()}_DBFS", DRUM_PIECE_DBFS[name]))
 
 
 def run_mix(stems_dir: Path) -> int:
@@ -147,25 +167,41 @@ def run_curate(stems_dir: Path) -> int:
 
 def run_split(stems_dir: Path, source: str) -> int:
     stage, model, names = SPLIT_MODELS[source]
+    verdict = read_stem_curation(stems_dir / curation.CURATION_FILE_NAME)
+    reason = split_skip_reason(verdict, source)
+    is_percussion = not reason and source == "drums" and verdict is not None and verdict.is_percussion
+    model_step = "separate-percussion" if is_percussion else stage
     reporter = ProgressReporter()
-    reporter.plan(split_plan(stage))
-    reporter.subject(stage, "tracks", names)
+    reporter.plan(PERCUSSION_PLAN if is_percussion else split_plan(stage))
+    reporter.subject(model_step, "tracks", names)
     reporter.skip("download-model")
     check_memory(reporter)
     manifest = read_manifest(stems_dir / "stems.json")
     manifest.stems = [stem for stem in manifest.stems if stem.name not in names]
-    reason = split_skip_reason(read_stem_curation(stems_dir / curation.CURATION_FILE_NAME), source)
+    percussion_file = stems_dir / PERCUSSION_TRACKS_FILE_NAME
+    if source == "drums":
+        percussion_file.unlink(missing_ok=True)
     if not reason:
-        with reporter.step(stage):
+        with reporter.step(model_step):
             manifest.skipped_models.pop(model, None)
             manifest.models[model] = ",".join(names)
-            for name in names:
-                write_tone(stems_dir / f"{name}.flac", -35.0)
-                manifest.stems.append(StemEntry(name, f"{name}.flac", model, -35.0))
+            levels = {name: piece_level(name) if is_percussion else -35.0 for name in names}
+        kept = list(names)
+        if is_percussion:
+            with reporter.step("name-percussion"):
+                kept = percussion_outputs.kept_outputs(levels, level_of("drums"))
+                write_percussion_tracks(percussion_file, percussion_outputs.assign_lanes(
+                    {name: PERCUSSION_VOTES[name] for name in kept}))
+        for name in kept:
+            write_tone(stems_dir / f"{name}.flac", levels[name])
+            manifest.stems.append(StemEntry(name, f"{name}.flac", model, levels[name]))
     else:
         manifest.skipped_models[model] = reason
         reporter.skip(stage)
     with reporter.step("write-stems"):
+        written = {stem.name for stem in manifest.stems}
+        for stale in set(names) - written:
+            (stems_dir / f"{stale}.flac").unlink(missing_ok=True)
         manifest.mark_split(source)
         write_manifest(stems_dir / "stems.json", manifest)
     return 0

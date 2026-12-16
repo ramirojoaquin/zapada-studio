@@ -128,8 +128,6 @@ class TaskSession(QObject):
         # Steps that will not be queued, with why (pipeline.held_after_separation): they stay in the list as skipped,
         # or waiting for an answer, so a step the import announced never vanishes.
         self.held_stages: dict[str, str] = {}
-        # The style of the drums the curation heard (stem_curation.StemCuration.drums_style), for the held rows.
-        self.drums_style = ""
         self.error = NO_ERROR
         self.final_label: Text | None = None
         self.on_finish: Callable[[], None] | None = None
@@ -348,7 +346,7 @@ class TaskSession(QObject):
     def _held_row(self, stage: str, reason: str) -> TaskRow:
         answers = held_answers(reason)
         return TaskRow(f"held:{stage}", stage_row_label(stage), StepStatus.WAITING if answers else StepStatus.SKIPPED,
-                       note=held_note(reason, self.drums_style), answers=answers)
+                       note=held_note(reason), answers=answers)
 
     def answer_held(self, stage: str, choice: str) -> None:
         """The person answered the question a held step waits on; only an import holds steps."""

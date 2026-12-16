@@ -38,6 +38,7 @@ from zapada.audio.track_tree import (
     track_ids,
 )
 from zapada.separation.curated_tracks import CuratedTracks, instrument_for_choice
+from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.stems import read_manifest_or_none
 from zapada.works.work import WorkPaths
 
@@ -298,7 +299,8 @@ class MixSection(QObject):
             manifest = dataclasses.replace(manifest, stems=[stem for stem in manifest.stems if stem.name in loaded])
         self._parts_with_notes, self._has_score = parts_with_notes, has_score
         self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks(),
-                                     self.player.section_lines(), self.player.percussion_lanes())
+                                     self.player.section_lines(), self.player.percussion_lanes(),
+                                     read_percussion_tracks_or_none(paths.percussion_tracks_file))
         # The vocals and the drums are transcribed in their children (lead vocals, pieces): the chip names the parent
         # track.
         notes = tuple(part for part in TOP_LEVEL_ORDER

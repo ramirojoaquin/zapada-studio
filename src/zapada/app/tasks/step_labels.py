@@ -54,7 +54,8 @@ STEP_IMPROVEMENTS = {
                                       "Recognizes Latin, orchestral and hand percussion besides acoustic and "
                                       "electronic drum kits."),
     "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
-    "separate-drums": QT_TRANSLATE_NOOP("StepImprovements", "Splits the drum kit into its 6 pieces."),
+    "separate-drums": QT_TRANSLATE_NOOP("StepImprovements",
+                                        "Splits percussion into its instruments too, each named by its sound."),
     "separate-others": QT_TRANSLATE_NOOP("StepImprovements",
                                          "Groups of instruments are built as a tree and split by themselves, and our "
                                          "own classifier suggests what instrument each separated track is."),
@@ -147,6 +148,8 @@ STEP_LABELS = {
     "separate-mix": QT_TRANSLATE_NOOP("Steps", "Separate the instruments"),
     "separate-vocals": QT_TRANSLATE_NOOP("Steps", "Separate the lead and backing vocals"),
     "separate-drums": QT_TRANSLATE_NOOP("Steps", "Separate the drum kit"),
+    "separate-percussion": QT_TRANSLATE_NOOP("Steps", "Separate the percussion instruments"),
+    "name-percussion": QT_TRANSLATE_NOOP("Steps", "Name each percussion track by its sound"),
     "write-stems": QT_TRANSLATE_NOOP("Steps", "Save the stems"),
     "download-model": QT_TRANSLATE_NOOP("Steps", "Download the model (first time only)"),
     "separate-others": QT_TRANSLATE_NOOP("Steps", "Separate the instruments of the background mix"),
@@ -216,7 +219,8 @@ STAGE_DESCRIPTIONS = {
     "separate-stems": QT_TRANSLATE_NOOP("StageDescriptions", "The vocals, the drums and each group of instruments"),
     "curate-stems": QT_TRANSLATE_NOOP("StageDescriptions", "What plays in each track"),
     "separate-vocals": QT_TRANSLATE_NOOP("StageDescriptions", "Lead vocals and backing vocals apart"),
-    "separate-drums": QT_TRANSLATE_NOOP("StageDescriptions", "Each piece of the kit in its own track"),
+    "separate-drums": QT_TRANSLATE_NOOP("StageDescriptions",
+                                        "Each piece of the kit, or each percussion instrument, in its own track"),
     "separate-others": QT_TRANSLATE_NOOP("StageDescriptions",
                                          "Winds, keys, accordion and more, each in its own track"),
     "analyze": QT_TRANSLATE_NOOP("StageDescriptions", "The frequencies of the whole song"),
@@ -482,24 +486,11 @@ HELD_NOTES = {
     pipeline.REASON_DRUMS_DOUBTFUL: QT_TRANSLATE_NOOP("TaskProgress",
                                                       "Waiting for your answer: drum kit or percussion?"),
     pipeline.REASON_DRUMS_DISCARDED: QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums track is in Discarded"),
-    pipeline.REASON_DRUMS_NOT_SPLIT: QT_TRANSLATE_NOOP("TaskProgress",
-                                                       "Skipped: the drums are percussion, not a drum kit"),
 }
 
 
-# The drums that are not split, by the style the curation heard (stem_curation.StemCuration.drums_style).
-PERCUSSION_HELD_NOTES = {
-    "latin": QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums are Latin percussion; each sound gets its own lane"),
-    "orchestral": QT_TRANSLATE_NOOP("TaskProgress",
-                                    "Skipped: the drums are orchestral percussion; each sound gets its own lane"),
-    "hand": QT_TRANSLATE_NOOP("TaskProgress", "Skipped: the drums are hand percussion; each sound gets its own lane"),
-}
-
-
-def held_note(reason: str, drums_style: str = "") -> str:
-    """What a held step says; the drums not split name their style if the curation heard one."""
-    if reason == pipeline.REASON_DRUMS_NOT_SPLIT and drums_style in PERCUSSION_HELD_NOTES:
-        return QCoreApplication.translate("TaskProgress", PERCUSSION_HELD_NOTES[drums_style])
+def held_note(reason: str) -> str:
+    """What a held step says."""
     return QCoreApplication.translate("TaskProgress", HELD_NOTES[reason]) if reason in HELD_NOTES else ""
 
 

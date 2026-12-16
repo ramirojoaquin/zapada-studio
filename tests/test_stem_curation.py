@@ -28,7 +28,6 @@ from zapada.separation.stem_curation import (
     SENSITIVITIES,
     SKIP_DISCARDED_DRUMS,
     SKIP_DOUBTFUL_DRUMS,
-    SKIP_PERCUSSION,
     STEM_LEAK_CEILING_DB,
     Thresholds,
     classify_drums,
@@ -263,7 +262,8 @@ def test_the_style_follows_the_answer_to_the_drums_question():
 def test_the_split_of_the_drums_follows_the_verdict_and_the_answer():
     levels = {"vocals": -3.0, "drums": -6.0}
     payload = {"user_decisions": [], **_stem_part(levels, (), "percussion")}
-    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == SKIP_PERCUSSION
+    # Percussion goes through DrumSep too: its tracks are named by their sound afterwards.
+    assert split_skip_reason(stem_curation_from_payload(payload), "drums") == ""
     payload = {"user_decisions": [], **_stem_part(levels, (), "doubtful")}
     assert split_skip_reason(stem_curation_from_payload(payload), "drums") == SKIP_DOUBTFUL_DRUMS
     payload["user_decisions"].append({"key": "mix/drums", "action": "answer", "choice": "Drum kit"})

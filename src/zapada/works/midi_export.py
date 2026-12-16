@@ -101,7 +101,7 @@ def collect_part_notes(work_root: Path, part_names: dict[str, str] | None = None
         name = names.get(node.id) or name_of(node).english
         if is_derived_track(node.id) and not node.children and drums_part is not None:
             try:
-                notes = read_leaf_notes(paths, node.id, is_drum_kit(tree))
+                notes = read_leaf_notes(paths, node.id, is_drum_kit(tree), node.lanes)
             except CodedError as error:
                 raise ExportError("export-notes-unreadable", str(error), path=str(paths.midi_dir)) from error
             collected.append(PartNotes(drums_part, name, notes, [], True))

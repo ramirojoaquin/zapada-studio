@@ -328,23 +328,23 @@ def read_stem_curation_or_none(path: Path) -> StemCuration | None:
 # Why separate-vocals or separate-drums did not run their model (`skipped_models` of stems.json).
 SKIP_DISCARDED_VOCALS = "discarded-vocals"
 SKIP_DISCARDED_DRUMS = "discarded-drums"
-SKIP_PERCUSSION = "percussion"
 SKIP_DOUBTFUL_DRUMS = "doubtful-drums"
 SKIP_DISCARDED = {"vocals": SKIP_DISCARDED_VOCALS, "drums": SKIP_DISCARDED_DRUMS}
+# Every reason a split skips its model for (`skipped_models` of stems.json).
+SKIP_REASONS = (SKIP_DISCARDED_VOCALS, SKIP_DISCARDED_DRUMS, SKIP_DOUBTFUL_DRUMS)
 
 
 def split_skip_reason(curation: StemCuration | None, source: str) -> str:
     """Why the parent track `source` ("vocals" or "drums") is not split into its children ("" if it is): it went to
-    Discarded, or the drums are orchestral percussion (DrumSep would put the timpani in the toms) or still a question.
-    Without a SW curation nothing is skipped."""
+    Discarded, or the drums are still the question "drum kit or percussion?". A drum kit and percussion are both split
+    (percussion names its tracks by their sound, zapada.transcription.percussion_outputs). Without a SW curation
+    nothing is skipped."""
     if curation is None:
         return ""
     if not curation.is_kept(source):
         return SKIP_DISCARDED[source]
     if source == "drums" and curation.is_drums_doubtful:
         return SKIP_DOUBTFUL_DRUMS
-    if source == "drums" and curation.is_percussion:
-        return SKIP_PERCUSSION
     return ""
 
 

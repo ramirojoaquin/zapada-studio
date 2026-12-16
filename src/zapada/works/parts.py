@@ -53,6 +53,7 @@ from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
 from zapada.separation.curated_tracks import CuratedUnit, read_current_curated_tracks
 from zapada.separation.grouping import GroupingSettings, read_grouping_settings
+from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_current_stem_curation
 from zapada.transcription.track_notes import (
     CHOICE_SUGGESTED,
@@ -219,8 +220,9 @@ def group_part(node: TrackNode) -> Part:
 
 
 def derived_part(node: TrackNode) -> Part:
-    """A drum piece or a percussion instrument: its notes are the drums' of its lane."""
-    instrument = DRUM_KIT_INSTRUMENT if node.id in PIECE_LANES else PERCUSSION_INSTRUMENT
+    """A drum piece or a percussion instrument (a DrumSep track of percussion drums too): its notes are the drums' of
+    its lane."""
+    instrument = DRUM_KIT_INSTRUMENT if node.id in PIECE_LANES and not node.lanes else PERCUSSION_INSTRUMENT
     return Part(track=node.id, suggested_instrument=instrument, instrument=instrument, notes_source="",
                 has_notes=node.has_notes, reason=REASON_DERIVED, stage="")
 
@@ -251,7 +253,8 @@ def available_parts(work_root: Path, grouping: GroupingSettings | None = None,
     curated = read_current_curated_tracks(paths.curation_file, grouping)
     lines, _ = shown_lines(curated, tracks_manifest, grouping)
     with_notes = frozenset(track for track in transcribed if track_notes_file(paths, track).is_file())
-    tree = build_track_tree(manifest, with_notes, curated, lines, drum_lanes(tracks_manifest))
+    tree = build_track_tree(manifest, with_notes, curated, lines, drum_lanes(tracks_manifest),
+                            read_percussion_tracks_or_none(paths.percussion_tracks_file))
     parts: list[Part] = []
     sections: dict[str, Part] = {}
     for node in walk(tree):

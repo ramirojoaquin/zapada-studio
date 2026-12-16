@@ -17,7 +17,8 @@ from zapada.errors import CodedError
 from zapada.progress import parse_line
 from zapada.runtime import engines
 from zapada.separation import stem_curation, stems
-from zapada.works import pipeline
+from zapada.separation.percussion_tracks import read_percussion_tracks
+from zapada.works import pipeline, step_versions
 from zapada.works.media import MediaKind
 from zapada.works.pipeline import StageStatus
 from zapada.works.work import WorkPaths
@@ -334,11 +335,9 @@ def test_each_split_stage_adds_its_own_stems_to_the_same_manifest(tmp_path, fake
      {stems.SPLIT_MODEL_FILES["vocals"]: stem_curation.SKIP_DISCARDED_VOCALS}, stems.STEMS_FROM_VOCALS),
     ("separate-drums", {"FAKE_SEPARATOR_DRUMS_DBFS": "-80"},
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DISCARDED_DRUMS}, stems.STEMS_FROM_DRUMS),
-    ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "percussion"},
-     {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_PERCUSSION}, stems.STEMS_FROM_DRUMS),
     ("separate-drums", {"FAKE_SEPARATOR_DRUMS_KIND": "doubtful"},
      {stems.SPLIT_MODEL_FILES["drums"]: stem_curation.SKIP_DOUBTFUL_DRUMS}, stems.STEMS_FROM_DRUMS),
-], ids=["no-voice", "no-drums", "percussion", "doubtful-drums"])
+], ids=["no-voice", "no-drums", "doubtful-drums"])
 def test_a_split_stage_with_a_silent_source_skips_its_model_and_is_done(tmp_path, fake_environment, stage, levels,
                                                                          skipped, missing_stems):
     paths = separated_work(tmp_path, fake_environment, **levels)
@@ -374,15 +373,107 @@ def test_a_skipped_drum_split_is_missing_again_when_the_user_keeps_a_drum_kit(tm
     assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
 
 
-def test_a_doubtful_drum_track_waits_for_its_answer_and_percussion_keeps_it_whole(tmp_path, fake_environment):
+def test_a_doubtful_drum_track_waits_for_its_answer_and_percussion_is_split_then(tmp_path, fake_environment):
     paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="doubtful")
     state = pipeline.derive_stage_state(paths, "separate-drums")
     assert (state.status, state.reason) == (StageStatus.NOT_APPLICABLE, pipeline.REASON_DRUMS_DOUBTFUL)
     assert pipeline.held_after_separation(paths) == {"separate-drums": pipeline.REASON_DRUMS_DOUBTFUL}
     add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Percussion"})
-    assert pipeline.derive_stage_state(paths, "separate-drums").reason == pipeline.REASON_DRUMS_NOT_SPLIT
-    assert pipeline.held_after_separation(paths) == {"separate-drums": pipeline.REASON_DRUMS_NOT_SPLIT}
-    assert "separate-drums" not in pipeline.steps_after_separation(paths)
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.MISSING
+    assert pipeline.held_after_separation(paths) == {}
+    assert "separate-drums" in pipeline.steps_after_separation(paths)
+
+
+def test_percussion_keeps_its_tracks_that_are_not_near_empty_each_named_by_its_sound(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="latin")
+    assert pipeline.held_after_separation(paths) == {}
+    assert "separate-drums" in pipeline.steps_after_separation(paths)
+    result = run_stage("separate-drums", paths, fake_environment)
+    assert result.returncode == 0, result.stderr
+    steps = [step["id"] for step in events_of(result)[0]["steps"]]
+    assert steps == ["download-model", "check-memory", "separate-percussion", "name-percussion", "write-stems"]
+    manifest = stems.read_manifest(paths.stems_manifest_file)
+    # kick and crash are 30 and 40 dB under the drums: near empty, they are neither tracks nor files. The snare holds
+    # 2 lanes; the ride, only the shakers the hi-hat names.
+    assert read_percussion_tracks(paths.percussion_tracks_file) == {
+        "toms": ("hand-drums",), "snare": ("claves-wood-block", "cowbell-agogo"), "hi_hat": ("shakers",), "ride": ()}
+    assert {stem.name for stem in manifest.stems} >= {"toms", "snare", "hi_hat", "ride"}
+    assert manifest.entry("kick") is None and not paths.stem_file("kick").exists()
+    assert manifest.skipped_models == {}
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+
+
+def test_drums_split_as_a_kit_are_split_again_once_answered_as_percussion(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="doubtful")
+    add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Drum kit"})
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    manifest = stems.read_manifest(paths.stems_manifest_file)
+    assert not paths.percussion_tracks_file.exists() and manifest.entry("kick") is not None
+    add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Percussion"})
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.MISSING
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    manifest = stems.read_manifest(paths.stems_manifest_file)
+    assert paths.percussion_tracks_file.is_file() and manifest.entry("kick") is None
+    assert not paths.stem_file("kick").exists()
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+
+
+def test_drums_split_as_percussion_go_back_to_their_pieces_when_answered_as_a_kit(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="doubtful")
+    add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Percussion"})
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    add_decision(paths, {"action": "answer", "key": "mix/drums", "choice": "Drum kit"})
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.MISSING
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    assert not paths.percussion_tracks_file.exists()
+    assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+
+
+def test_a_percussion_split_of_an_older_format_is_outdated(tmp_path, fake_environment):
+    paths = separated_work(tmp_path, fake_environment, FAKE_SEPARATOR_DRUMS_KIND="latin")
+    assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+    payload = json.loads(paths.percussion_tracks_file.read_text(encoding="utf-8"))
+    paths.percussion_tracks_file.write_text(json.dumps({**payload, "version": 0}), encoding="utf-8")
+    state = pipeline.derive_stage_state(paths, "separate-drums")
+    assert (state.status, state.outdated_reason) == (StageStatus.OUTDATED, pipeline.OUTDATED_FORMAT)
+
+
+def made_by_0_3_6(paths: WorkPaths, environment: dict, is_percussion: bool) -> None:
+    """Runs every separation of the work and records it as done by its current version, as 0.3.6 left it: it did not
+    split percussion, but skipped its model with the reason "percussion" (no longer a reason) and kept the drums
+    whole."""
+    for stage in ("separate-vocals", "separate-drums"):
+        assert run_stage(stage, paths, environment).returncode == 0
+    if is_percussion:
+        manifest = stems.read_manifest(paths.stems_manifest_file)
+        manifest.stems = [stem for stem in manifest.stems if stem.name not in stems.STEMS_FROM_DRUMS]
+        manifest.skipped_models[stems.SPLIT_MODEL_FILES["drums"]] = "percussion"
+        stems.write_manifest(paths.stems_manifest_file, manifest)
+        paths.percussion_tracks_file.unlink()
+    assert run_stage("separate-others", paths, environment).returncode == 0
+    for stage in pipeline.SEPARATION_STAGES:
+        step_versions.record_step_run(paths.root, stage, 0.0)
+
+
+@pytest.mark.parametrize("levels, is_percussion, outdated", [
+    ({"FAKE_SEPARATOR_DRUMS_KIND": "drum-kit"}, False, []),
+    ({"FAKE_SEPARATOR_DRUMS_DBFS": "-80"}, False, []),
+    ({"FAKE_SEPARATOR_DRUMS_KIND": "latin"}, True, ["separate-drums"]),
+], ids=["drum-kit", "no-drums", "percussion"])
+def test_a_work_of_0_3_6_redoes_only_the_drums_split_and_only_if_it_holds_percussion(tmp_path, fake_environment,
+                                                                                       levels, is_percussion, outdated):
+    paths = separated_work(tmp_path, fake_environment, **levels)
+    made_by_0_3_6(paths, fake_environment, is_percussion)
+    reports = step_versions.report_steps(paths)
+    assert [report.stage for report in step_versions.outdated_by_version(reports, set())] == outdated
+    states = pipeline.derive_stage_states(paths)
+    assert all(states[stage].status in (StageStatus.DONE, StageStatus.NOT_APPLICABLE)
+               for stage in pipeline.SEPARATION_STAGES if stage not in outdated)
+    if is_percussion:
+        assert states["separate-drums"].outdated_reason == pipeline.OUTDATED_STEP_VERSION
+        assert run_stage("separate-drums", paths, fake_environment).returncode == 0
+        assert pipeline.derive_stage_state(paths, "separate-drums").status == StageStatus.DONE
+        assert paths.percussion_tracks_file.is_file()
 
 
 def test_a_drum_kit_is_split_and_holds_nothing(tmp_path, fake_environment):

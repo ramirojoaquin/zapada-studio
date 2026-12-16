@@ -353,7 +353,8 @@ def test_each_row_says_what_its_step_gives_the_user(qtbot, monkeypatch, job_queu
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     by_label = {row.row.label: row for row in dialog.step_rows}
     assert by_label["Spectrogram of the mix"].description.text() == "The frequencies of the whole song"
-    assert by_label["Fine separation: drums"].description.text() == "Each piece of the kit in its own track"
+    assert by_label["Fine separation: drums"].description.text() == (
+        "Each piece of the kit, or each percussion instrument, in its own track")
 
 
 def test_steps_not_queued_yet_sit_under_their_phase_with_their_description(qtbot, monkeypatch, job_queue, runner,

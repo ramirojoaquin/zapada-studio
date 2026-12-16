@@ -7,7 +7,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from band_tree import PERCUSSION_LANES, band_curated, band_payload, band_tree
+from band_tree import PERCUSSION_LANES, SPLIT_PERCUSSION, band_curated, band_payload, band_tree, split_band_tree
 from mix_player_double import FakeMixPlayer
 from mix_work import make_mix_work
 from PySide6.QtCore import QPoint, Qt
@@ -19,7 +19,7 @@ from zapada.app.mixer.mixer_dock import MixerDock
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.player.mix_control import MixControlMixin
 from zapada.audio.mix_state import PartMode, TrackSource, line_fallback_gains, part_gains
-from zapada.audio.track_tree import find_node
+from zapada.audio.track_tree import AudioKind, find_node
 from zapada.separation.stems import ALL_STEMS, read_manifest
 from zapada.transcription.track_notes import record_track
 
@@ -30,13 +30,14 @@ JOIN_BRASS = {"key": "other/brass", "action": "join", "at": "2026-12-01T10:00:00
 class Setup:
     """A panel and a player double wired as MixView does, over the band's tree."""
 
-    def __init__(self, qtbot, *decisions: dict) -> None:
+    def __init__(self, qtbot, *decisions: dict, is_percussion_split: bool = False) -> None:
         self.player = FakeMixPlayer()
         self.curated = band_curated("percussion", *decisions)
-        self.tree = band_tree("percussion", *decisions)
+        self.tree = split_band_tree(*decisions) if is_percussion_split else band_tree("percussion", *decisions)
         self.player.names = ALL_STEMS
         self.player.curation = self.curated
-        self.player.shared = {node.id: node.parent for node in find_node(self.tree, "drums").children}
+        self.player.shared = {node.id: node.parent for node in find_node(self.tree, "drums").children
+                              if node.audio_kind == AudioKind.SHARED}
         self.requests: list[tuple] = []
         self.panel = TracksPanel()
         qtbot.addWidget(self.panel)
@@ -132,6 +133,63 @@ def test_a_percussion_instrument_is_off_on_the_original_and_on_with_midi(setup):
     assert setup.gains()["drums/congas"] > 0
     click(setup.row("drums").source_button)
     assert not shakers.mute_button.isEnabled()
+
+
+@pytest.fixture
+def split_setup(qtbot):
+    return Setup(qtbot, is_percussion_split=True)
+
+
+def test_split_percussion_shows_each_track_by_its_sound_inside_the_drums(split_setup):
+    drums = find_node(split_setup.tree, "drums")
+    assert [child.id for child in drums.children] == ["hi_hat", "snare", "toms"]
+    assert all(child.audio_kind == AudioKind.OWN for child in drums.children)
+    rows = split_setup.panel.rows
+    assert not any(row.startswith("drums/") for row in rows) and "kick" not in rows
+    names = {track: split_setup.row(track).name_label.text() for track in SPLIT_PERCUSSION}
+    assert names == {"toms": "Hand drums", "snare": "Cowbell or agogo", "hi_hat": "Shakers or tambourine"}
+    indent = {track: split_setup.row(track).layout().contentsMargins().left() for track in ("drums", "toms")}
+    assert indent["toms"] > indent["drums"]
+
+
+def test_a_split_percussion_track_mutes_on_the_original_with_its_own_audio(split_setup):
+    toms = split_setup.row("toms")
+    assert split_setup.player.state.settings("drums").source == TrackSource.ORIGINAL
+    assert toms.mute_button.isEnabled() and toms.solo_button.isEnabled() and toms.volume.slider.isEnabled()
+    assert "play it as MIDI" not in toms.mute_button.toolTip()
+    click(toms.mute_button)
+    assert split_setup.player.state.settings("toms").is_muted
+    gains = split_setup.gains()
+    assert gains["toms"] == 0 and gains["snare"] > 0 and gains["hi_hat"] > 0
+    click(toms.mute_button)
+    assert split_setup.gains()["toms"] > 0
+
+
+def test_a_split_percussion_track_solos_on_the_original(split_setup):
+    click(split_setup.row("hi_hat").solo_button)
+    gains = split_setup.gains()
+    assert gains["hi_hat"] > 0
+    assert gains["toms"] == 0 and gains["snare"] == 0 and gains["guitar"] == 0 and gains["lead_vocals"] == 0
+    assert split_setup.player.state.settings("drums").source == TrackSource.ORIGINAL
+
+
+def test_the_volume_of_a_split_percussion_track_scales_only_it(split_setup):
+    slider = split_setup.row("snare").volume.slider
+    before = split_setup.gains()
+    start_value = slider.value()
+    drag_slider(slider, 50)
+    ratio = slider.value() / start_value
+    assert ratio < 1
+    after = split_setup.gains()
+    assert after["snare"] == pytest.approx(before["snare"] * ratio, rel=0.05)
+    assert after["toms"] == pytest.approx(before["toms"], rel=0.05)
+    assert after["hi_hat"] == pytest.approx(before["hi_hat"], rel=0.05)
+
+
+def test_the_mute_of_split_percussion_silences_its_tracks(split_setup):
+    click(split_setup.row("drums").mute_button)
+    gains = split_setup.gains()
+    assert gains["toms"] == 0 and gains["snare"] == 0 and gains["hi_hat"] == 0 and gains["bass"] > 0
 
 
 def test_the_solo_of_a_percussion_instrument_in_the_panel_plays_only_it_as_midi(setup):

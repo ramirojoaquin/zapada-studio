@@ -10,7 +10,9 @@ starts and how strong it is:
    its spectrum resembles the other track's own hits more than those of its own. The hi-hat that sounds together with
    the kick has a hi-hat spectrum and stays.
 3. Level gate: what remains far below the strong hits of its track, or below the absolute floor, is noise, and a track
-   without strong hits does not have the piece.
+   without strong hits does not have the piece. The tracks of percussion split by DrumSep also have a floor relative
+   to the whole drums track (`parent_floor`): a track that is mostly the echo of the others is measured against the
+   loud hits of the drums, not against its own.
 
 Intensity comes from the amplitude peak relative to the strong hits of the same track. The toms are split between low,
 mid and high by each hit's dominant frequency. The notes are General MIDI percussion (channel 10), those of
@@ -248,14 +250,26 @@ def suppress_bleed(candidates: dict[str, Candidates]) -> dict[str, Candidates]:
     return kept
 
 
-def gate_hits(found: Candidates) -> tuple[Candidates, float]:
-    """Keeps the hits within GATE_DB of the reference one and above the floor; returns the hits and the reference."""
+def gate_hits(found: Candidates, floor_dbfs: float = FLOOR_DBFS) -> tuple[Candidates, float]:
+    """Keeps the hits within GATE_DB of the reference one and above the floor (never below FLOOR_DBFS); returns the
+    hits and the reference."""
     if found.onsets.size == 0:
         return found, 0.0
     reference = float(np.percentile(found.levels, REFERENCE_PERCENTILE))
     if reference < SILENT_REFERENCE_DBFS:
         return found.subset(np.zeros(found.onsets.size, dtype=bool)), reference
-    return found.subset((found.levels >= reference - GATE_DB) & (found.levels >= FLOOR_DBFS)), reference
+    floor = max(floor_dbfs, FLOOR_DBFS)
+    return found.subset((found.levels >= reference - GATE_DB) & (found.levels >= floor)), reference
+
+
+def parent_floor(samples: np.ndarray, sample_rate: int) -> float:
+    """The floor of the tracks split from this one: GATE_DB below its reference hits (never below FLOOR_DBFS). A hit
+    of a child track that quiet against the loud hits of the whole drums is an echo, however loud it is against the
+    rest of its own track."""
+    levels = find_candidates(samples, sample_rate).levels
+    if not levels.size:
+        return FLOOR_DBFS
+    return max(FLOOR_DBFS, float(np.percentile(levels, REFERENCE_PERCENTILE)) - GATE_DB)
 
 
 def velocity_for(level_dbfs: float, reference_dbfs: float) -> int:
@@ -371,25 +385,29 @@ def name_hits(samples: np.ndarray, sample_rate: int, stem: str, found: Candidate
             for onset, note, level in zip(found.onsets, gm_notes, found.levels, strict=True)]
 
 
-def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
-                    on_stem_read: Callable[[int, int], None] | None = None) -> dict[str, tuple[list[DrumHit], float]]:
-    """Hits of each DrumSep track (name to mono samples and frequency), without the echo of the other pieces. Returns
-    per track its hits and its reference level in dBFS (for the intensity). `on_stem_read(done, total)` reports each
-    analyzed track (what takes longest)."""
-    unknown = sorted(set(stems) - set(LANE_BY_STEM))
-    if unknown:
-        raise ValueError(f"unknown drum tracks: {unknown}")
+def detect_track_hits(stems: dict[str, tuple[np.ndarray, int]],
+                      on_stem_read: Callable[[int, int], None] | None = None,
+                      floor_dbfs: float = FLOOR_DBFS) -> dict[str, tuple[Candidates, float]]:
+    """The hits of each DrumSep track (name to mono samples and frequency), without the echo of the other tracks and
+    above `floor_dbfs`, not named yet: per track its hits and its reference level in dBFS (for the intensity).
+    `on_stem_read(done, total)` reports each analyzed track (what takes longest)."""
     candidates = {}
     for stem, (samples, sample_rate) in stems.items():
         candidates[stem] = find_candidates(samples, sample_rate)
         if on_stem_read is not None:
             on_stem_read(len(candidates), len(stems))
-    results = {}
-    for stem, found in suppress_bleed(candidates).items():
-        samples, sample_rate = stems[stem]
-        gated, reference = gate_hits(found)
-        results[stem] = (name_hits(samples, sample_rate, stem, gated), reference)
-    return results
+    return {stem: gate_hits(found, floor_dbfs) for stem, found in suppress_bleed(candidates).items()}
+
+
+def detect_kit_hits(stems: dict[str, tuple[np.ndarray, int]],
+                    on_stem_read: Callable[[int, int], None] | None = None) -> dict[str, tuple[list[DrumHit], float]]:
+    """Hits of each piece of a drum kit (`detect_track_hits`), named by the piece: per track its hits and its reference
+    level in dBFS."""
+    unknown = sorted(set(stems) - set(LANE_BY_STEM))
+    if unknown:
+        raise ValueError(f"unknown drum tracks: {unknown}")
+    return {stem: (name_hits(*stems[stem], stem, gated), reference)
+            for stem, (gated, reference) in detect_track_hits(stems, on_stem_read).items()}
 
 
 def hits_to_notes(hits: list[DrumHit], reference_dbfs: float) -> list[dict]:

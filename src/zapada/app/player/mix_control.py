@@ -64,6 +64,7 @@ from zapada.separation.curated_tracks import (
     record_curation_decisions,
 )
 from zapada.separation.grouping import read_grouping_settings
+from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.recuration import recurate_work
 from zapada.separation.stem_curation import SENSITIVITIES
 from zapada.separation.stems import present_children, read_manifest_or_none
@@ -457,7 +458,8 @@ class MixControlMixin:
         stems = read_manifest_or_none(self._mix_paths.stems_manifest_file)
         if stems is None:
             return {}
-        tree = build_track_tree(stems, frozenset(), self._curated, lines, percussion_lanes)
+        tree = build_track_tree(stems, frozenset(), self._curated, lines, percussion_lanes,
+                                read_percussion_tracks_or_none(self._mix_paths.percussion_tracks_file))
         return WorkTracks(tree, self._curated, lines).curated_mix().shared
 
     def section_lines(self) -> dict[str, str]:
