@@ -132,8 +132,10 @@ def test_other_left_on_demand_is_not_queued_nor_waited_for_but_stays_offered(tmp
 def test_a_separation_by_hand_is_followed_by_what_reads_its_tracks():
     assert pipeline.follow_up_stages("separate-others") == ("analyze-tracks", "transcribe-tracks", "chords",
                                                             "structure")
-    assert set(pipeline.follow_up_stages("separate-vocals")) == {"analyze-tracks", "transcribe-tracks"}
-    assert pipeline.follow_up_stages("beats") == ()
+    assert set(pipeline.follow_up_stages("separate-vocals")) == {"analyze-tracks", "transcribe-tracks", "chords",
+                                                                 "structure"}
+    assert pipeline.follow_up_stages("beats") == ("chords", "structure")
+    assert pipeline.follow_up_stages("structure") == ()
 
 
 def test_the_fetch_records_other_left_on_demand(tmp_path):

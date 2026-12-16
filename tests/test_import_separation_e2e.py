@@ -265,7 +265,7 @@ def test_latin_percussion_runs_the_drum_split_and_says_it_splits_each_instrument
     qtbot.addWidget(dialog)
     dialog.show()
     texts = " ".join(label.text() for label in dialog.findChildren(QLabel) if label.isVisible())
-    assert "each percussion instrument, in its own track" in texts
+    assert "Each percussion instrument in its own track" in texts
     assert "Skipped" not in texts
 
 

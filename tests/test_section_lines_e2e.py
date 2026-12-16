@@ -84,7 +84,7 @@ def test_valves_stacks_the_section_lines_and_reads_a_single_one_from_the_part_me
     first, second = canvas.rows
     assert first.name.endswith(" 1") and second.name.endswith(" 2")
     assert first.line.steps[0].shown > second.line.steps[0].shown
-    lane = canvas.layout()[1][1]
+    lane = canvas.row_rects()[1][1]
     with qtbot.waitSignal(canvas.seek_requested, timeout=2000):
         click(canvas, lane.center().toPoint())
 

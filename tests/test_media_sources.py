@@ -223,5 +223,5 @@ def test_the_plan_of_a_video_work_is_fetch_separate_analyze_transcribe_and_score
     assert [stage.id for stage in pipeline.STAGES] == [
         "fetch", "separate-stems", "analyze", "beats", "curate-stems", "separate-vocals",
         "lyrics", "separate-drums", "separate-others", "analyze-tracks", "transcribe-tracks", "transcribe-piano-stem",
-        "score", "import-score", "chords", "structure"]
+        "score", "import-score", "chords", "structure", "sing-lyrics"]
     assert pipeline.STAGES_BY_ID["score"].requires == ("transcribe-tracks",)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from PySide6.QtWidgets import QApplication, QWidget
 
-from zapada.app.viewers.notes_modes import OWN_LABELS, NotesModeOptions, NotesModes
+from zapada.app.viewers.notes_modes import OWN_LABELS, OWN_ONLY_VIEWERS, NotesModeOptions, NotesModes
 from zapada.works.view_state import NOTES_MODES, NOTES_OPTION, NOTES_OWN, NOTES_VIEWERS
 
 
@@ -28,8 +28,8 @@ def family():
     return modes, widgets, canvases
 
 
-def test_every_viewer_with_pitches_has_its_own_label():
-    assert set(OWN_LABELS) == set(NOTES_VIEWERS)
+def test_every_viewer_with_pitches_and_the_percussion_have_their_own_label():
+    assert set(OWN_LABELS) == set(NOTES_VIEWERS) | OWN_ONLY_VIEWERS
 
 
 def test_the_control_has_the_3_options_and_the_current_one():

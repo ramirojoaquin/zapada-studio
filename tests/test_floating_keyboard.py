@@ -159,6 +159,7 @@ def shown_stage(qtbot, width: int = 1200, height: int = 700):
     panel.addWidget(stage_widget)
     qtbot.addWidget(panel)
     panel.resize(width, height)
+    stage_widget.set_parts_visible({"video": True})
     panel.show()
     qtbot.waitExposed(panel)
     return stage_widget

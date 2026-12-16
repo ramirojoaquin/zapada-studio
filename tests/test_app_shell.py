@@ -181,6 +181,7 @@ def test_the_video_closes_with_its_button(qtbot):
     panel.addWidget(stage)
     qtbot.addWidget(panel)
     panel.show()
+    stage.set_parts_visible({"video": True})
     stage.video_frame.show_corner_button()
     assert stage.video_frame.close_button.isVisible()
     with qtbot.waitSignal(stage.close_requested) as signal:
@@ -197,6 +198,8 @@ def test_the_close_buttons_hide_the_panel_and_sync_the_shortcut(qtbot):
     window.show()
     vista = window.work_view
     for part in ("video",):
+        assert vista.checked_state(f"toggle_{part}") is False
+        vista.stage.set_parts_visible({part: True})
         assert vista.checked_state(f"toggle_{part}") is True
         with qtbot.waitSignal(vista.state_changed):
             vista.stage.close_requested.emit(part)

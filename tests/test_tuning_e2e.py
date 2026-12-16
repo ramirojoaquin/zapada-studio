@@ -209,7 +209,7 @@ def test_settings_chooses_the_device_and_calibrates_the_latency_with_a_click(qtb
 
 def test_calibrating_without_hearing_the_clicks_warns_instead_of_saving_zero(qtbot, window, backend, monkeypatch):
     monkeypatch.setattr(backend, "record_loopback",
-                        lambda device_name, signal, sample_rate: np.zeros(len(signal), dtype=np.float32))
+                        lambda device_name, signal, sample_rate, output: np.zeros(len(signal), dtype=np.float32))
     dialog = SettingsDialog(window.settings, window, window.audio_input)
     qtbot.addWidget(dialog)
     dialog.show()

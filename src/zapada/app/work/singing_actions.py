@@ -47,7 +47,6 @@ class SingingActions(QObject):
         self.runner = runner
         self.queue = queue
         self.settings = settings
-        self.parent_widget = parent_widget
 
     def offers(self, paths: WorkPaths, track_ids: tuple[str, ...], has_sung_track) -> dict[str, SungOffer]:
         """What the voice can do for the lead vocals of the open work (nothing without that track)."""
@@ -62,7 +61,7 @@ class SingingActions(QObject):
     def make(self, root: Path, title: str) -> bool:
         """Accepting the voice's terms (the first time), queues its install if missing and then the step; False if the
         person declined the terms."""
-        if not confirm_singing_terms(self.settings, self.parent_widget):
+        if not confirm_singing_terms(self.settings, self.parent()):
             return False
         if addons.find_openutau() is None and not is_voice_install_queued(self.queue.jobs):
             # A job without a work holds the ones queued after it: the step waits for the voice.

@@ -32,7 +32,9 @@ def test_every_catalog_instrument_sounds_by_default_as_its_own_family():
         sound = instrument_sound(instrument.id, instrument.family)
         assert sound is instrument_sounds.INSTRUMENT_SOUNDS[instrument.id], instrument.id
         if instrument.family == "percussion" and sound.is_percussion:
-            assert sound == PERCUSSION, instrument.id
+            assert sound.kit is not None, instrument.id
+            if instrument.id in ("drum-kit", "percussion"):
+                assert sound == PERCUSSION, instrument.id
         else:
             program = sound.gm_program + 1
             assert any(program in group for group in GM_GROUPS_OF_FAMILY[instrument.family]), instrument.id

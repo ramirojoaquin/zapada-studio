@@ -61,9 +61,12 @@ def window(qtbot, tmp_path):
     window.work_view.shutdown()
 
 
-def open_work(qtbot, window, root: Path) -> None:
+def open_work(qtbot, window, root: Path, is_video_shown: bool = True) -> None:
+    """A work opens with the video hidden: the header's video switch shows it, as the person does."""
     window.open_work(root)
     qtbot.waitUntil(lambda: not window.work_view.sources_task.is_running, timeout=15000)
+    if is_video_shown:
+        QTest.mouseClick(window.header.part_buttons[0], LEFT_BUTTON)
 
 
 def click_header(window, part: str) -> None:
@@ -186,7 +189,7 @@ def test_visibility_persists_per_work(qtbot, window, tmp_path):
     saved = read_view_file(root / "Transcription" / VIEW_FILE_NAME)
     assert [slot.viewer for slot in saved.stage_slots] == ["piano", "staff"] and saved.panels["roll"] is False
     window.work_view.close_work()
-    open_work(qtbot, window, root)
+    open_work(qtbot, window, root, is_video_shown=False)
     assert shown(window) == {"video": True, "keyboard": True, "roll": False, "score": True}
 
 
