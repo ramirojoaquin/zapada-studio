@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import threading
+import time
 import zipfile
 from functools import partial
 from pathlib import Path
@@ -371,13 +372,19 @@ def test_the_check_streams_its_progress_and_does_not_mistake_it_for_the_report(t
     assert [event["event"] for event in received] == ["phase", "subject", "progress"]
 
 
-def test_a_check_that_takes_too_long_is_stopped(tmp_path, monkeypatch):
+def test_a_check_that_takes_too_long_is_stopped_with_the_processes_it_started(tmp_path, monkeypatch):
+    """The check and a process it started, which holds the output open: both are stopped at the timeout, so the
+    report comes at once and not when that process ends on its own."""
     check = tmp_path / "fake_check.py"
-    check.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    check.write_text("import subprocess, sys, time\n"
+                     "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                     "time.sleep(60)\n", encoding="utf-8")
     monkeypatch.setattr(sys, "executable", str(write_fake_interpreter(tmp_path, check)))
     monkeypatch.setattr(engine_setup, "CHECK_TIMEOUT_SECONDS", 1)
+    started = time.monotonic()
     report = engine_setup.check_engine(tmp_path, "cpu")
     assert not report["ok"] and "took more than 1 s" in report["detail"]
+    assert time.monotonic() - started < 30
 
 
 def test_the_check_tells_what_it_loads_and_how_many_modules_are_in():

@@ -79,7 +79,7 @@ from zapada.runtime import (
 from zapada.runtime.engine_delta import InstalledWheel, WheelDelta
 from zapada.runtime.first_start_downloads import PendingDownload
 from zapada.runtime.model_downloads import ModelFile
-from zapada.runtime.processes import console_interpreter, hidden_window_options
+from zapada.runtime.processes import console_interpreter, hidden_window_options, kill_process_tree
 
 STATE_FILE = "state.json"
 WHEELS_FOLDER = "wheels"
@@ -469,8 +469,10 @@ def check_engine(site_packages: Path, variant: str, environ: Mapping[str, str] |
         has_timed_out = threading.Event()
 
         def stop_for_timeout() -> None:
+            # The whole tree: a process the check started keeps the output pipe open, and the read below would wait
+            # for it to end on its own.
             has_timed_out.set()
-            process.kill()
+            kill_process_tree(process.pid)
 
         timer = threading.Timer(CHECK_TIMEOUT_SECONDS, stop_for_timeout)
         timer.start()
