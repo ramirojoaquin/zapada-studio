@@ -7,7 +7,17 @@ from __future__ import annotations
 from zapada.app.tasks.jobs import Job, StepProgress
 from zapada.app.tasks.step_labels import ENGINE_NAMES, download_name, format_bytes, format_subject, instrument_name
 from zapada.app.ui.live_text import translate
-from zapada.progress import CPU_DEVICE, PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY
+from zapada.progress import (
+    CPU_DEVICE,
+    PHASE_COMPILING_PACKAGES,
+    PHASE_DOWNLOADING_MODEL,
+    PHASE_LOADING_MODEL,
+    PHASE_LOADING_TORCH,
+    PHASE_REMOVING_PACKAGES,
+    PHASE_SWAPPING_ENGINE,
+    PHASE_TESTING_DEVICE,
+    PHASE_WAITING_FOR_MEMORY,
+)
 from zapada.transcription.tracks_transcription import STEP_SEPARATOR
 from zapada.works.pipeline import SEPARATION_STAGES
 
@@ -22,7 +32,7 @@ ANALYSIS_STEPS = frozenset({"chroma", "chords", "features", "boundaries", "label
 SCORE_READING_STEPS = frozenset({"audiveris", "extract", "repair", "convert-score"})
 SCORE_BUILDING_STEPS = frozenset({"read-notes", "tempo-map", "quantize", "build-score", "write-musicxml", "engrave"})
 LYRICS_STEPS = frozenset({"transcribe-vocals", "align-words"})
-INSTALL_STEPS = frozenset({"install-engine", "check-engine"})
+INSTALL_STEPS = frozenset({"prepare-engine", "install-engine", "check-engine"})
 WRITE_STEPS = frozenset({"write-stems", "write-curation", "write-lyrics", "write-notes", "write-midi", "write-score",
                          "work-file", "copy-source", "write-package"})
 
@@ -64,6 +74,27 @@ def describe_phase(phase: dict) -> str:
         model = with_size(model_name(str(detail.get("model", ""))), detail.get("size_mb"))
         return translate("StallReasons", "Starting the download of {model}. The connection may be slow; if it drops, "
                                          "retrying resumes where it stopped.").format(model=model)
+    return describe_engine_phase(kind, detail)
+
+
+def describe_engine_phase(kind: str | None, detail: dict) -> str:
+    """The stretches of an AI engine update and its check, in plain words."""
+    if kind == PHASE_REMOVING_PACKAGES:
+        return translate("StallReasons", "Removing the packages the new version replaces, such as {names}.").format(
+            names=str(detail.get("names", "")))
+    if kind == PHASE_COMPILING_PACKAGES:
+        return translate("StallReasons", "Preparing the installed packages so every later start is quick. On a slow "
+                                         "disk this can take a few minutes.")
+    if kind == PHASE_SWAPPING_ENGINE:
+        return translate("StallReasons", "Putting the new engine in place and deleting the old one. It has tens of "
+                                         "thousands of files and can take a few minutes.")
+    if kind == PHASE_LOADING_TORCH:
+        return translate("StallReasons", "Loading PyTorch, the library the engine computes with. It is very large "
+                                         "and the first load can take a minute.")
+    if kind == PHASE_TESTING_DEVICE:
+        if detail.get("device") == CPU_DEVICE:
+            return translate("StallReasons", "Testing the processor with a small calculation.")
+        return translate("StallReasons", "Testing the graphics card with a small calculation.")
     return ""
 
 

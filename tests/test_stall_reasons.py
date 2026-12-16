@@ -112,3 +112,13 @@ def test_an_unknown_step_keeps_the_generic_advice():
 def test_every_engine_that_loads_on_the_processor_is_named_in_its_reason(engine, name):
     text = describe_phase({"phase": "loading-model", "detail": {"model": f"engine:{engine}", "device": "cpu"}})
     assert text == f"Loading the {name} model into memory. This can take a minute the first time."
+
+
+def test_the_engine_update_phases_say_what_the_update_is_doing():
+    removing = describe_phase({"phase": "removing-packages", "detail": {"count": 2, "names": "ncls, sox"}})
+    assert removing == "Removing the packages the new version replaces, such as ncls, sox."
+    assert "every later start is quick" in describe_phase({"phase": "compiling-packages"})
+    assert "new engine in place" in describe_phase({"phase": "swapping-engine"})
+    assert "PyTorch" in describe_phase({"phase": "loading-torch"})
+    assert "graphics card" in describe_phase({"phase": "testing-device", "detail": {"device": "gpu"}})
+    assert "processor" in describe_phase({"phase": "testing-device", "detail": {"device": "cpu"}})

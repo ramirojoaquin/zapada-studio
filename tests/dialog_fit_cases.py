@@ -136,6 +136,74 @@ def engine_downloading(scene: Scene) -> QWidget:
     return dialog
 
 
+UPDATE_PLAN = {"event": "plan", "steps": [
+    {"id": "download-engine", "weight": 0.1}, {"id": "prepare-engine", "weight": 0.3},
+    {"id": "install-engine", "weight": 0.3}, {"id": "check-engine", "weight": 0.3}]}
+
+
+def engine_updating(scene: Scene, *events: dict) -> QWidget:
+    """The window in the middle of an update, with the steps before the one in `events` already done."""
+    dialog = engine_dialog(scene, {**NVIDIA_PLAN, "mode": "update", "download_bytes": 1_000_000})
+    feed(dialog, UPDATE_PLAN, *events)
+    return dialog
+
+
+def engine_linking(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "prepare-engine"},
+                           {"event": "progress", "step": "prepare-engine", "done": 31_400, "total": 72_340,
+                            "unit": "files", "rate": 9_000.0, "remaining": 5.0})
+
+
+def engine_removing(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "prepare-engine"},
+                           {"event": "phase", "step": "prepare-engine", "phase": "removing-packages",
+                            "detail": {"count": 3, "names": "nvidia-cudnn-cu12, nvidia-cusparselt-cu12, triton"}})
+
+
+def engine_installing_packages(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "install-engine"},
+                           {"event": "subject", "step": "install-engine", "kind": "packages",
+                            "items": ["pytorch-lightning", "torchaudio", "numpy"]},
+                           {"event": "progress", "step": "install-engine", "done": 1, "total": 3, "unit": "packages",
+                            "rate": None, "remaining": None})
+
+
+def engine_compiling(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "install-engine"},
+                           {"event": "progress", "step": "install-engine", "done": 3, "total": 3, "unit": "packages",
+                            "rate": None, "remaining": None},
+                           {"event": "phase", "step": "install-engine", "phase": "compiling-packages", "detail": {}})
+
+
+def engine_swapping(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "install-engine"},
+                           {"event": "phase", "step": "install-engine", "phase": "swapping-engine", "detail": {}})
+
+
+def engine_loading_torch(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "check-engine"},
+                           {"event": "phase", "step": "check-engine", "phase": "loading-torch", "detail": {}})
+
+
+def engine_testing_card(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "check-engine"},
+                           {"event": "phase", "step": "check-engine", "phase": "testing-device",
+                            "detail": {"device": "gpu"}})
+
+
+def engine_checking_modules(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "check-engine"},
+                           {"event": "subject", "step": "check-engine", "kind": "modules",
+                            "items": ["pytorch_lightning"]},
+                           {"event": "progress", "step": "check-engine", "done": 4, "total": 11, "unit": "modules",
+                            "rate": None, "remaining": None})
+
+
+def engine_falling_back(scene: Scene) -> QWidget:
+    return engine_updating(scene, {"event": "start", "step": "check-engine"}, {"event": "fail", "step": "check-engine"},
+                           {"event": "ready", "milestone": "cpu-fallback"})
+
+
 def engine_downloading_models(scene: Scene) -> QWidget:
     dialog = engine_dialog(scene, {"mode": "top-up", "download_bytes": int(5.5 * GB), "installed_bytes": 0,
                                    "disk_bytes": int(5.8 * GB), "free_bytes": 200 * GB, "has_space": True})
@@ -553,6 +621,15 @@ def bar_help(scene: Scene) -> QWidget:
 CASES: dict[str, Case] = {
     "engine-downloading": engine_downloading,
     "engine-downloading-models": engine_downloading_models,
+    "engine-linking": engine_linking,
+    "engine-removing": engine_removing,
+    "engine-installing-packages": engine_installing_packages,
+    "engine-compiling": engine_compiling,
+    "engine-swapping": engine_swapping,
+    "engine-loading-torch": engine_loading_torch,
+    "engine-testing-card": engine_testing_card,
+    "engine-checking-modules": engine_checking_modules,
+    "engine-falling-back": engine_falling_back,
     "engine-on-processor": engine_on_processor,
     "engine-offering-sounds": engine_offering_sounds,
     "engine-offering-sounds-without-space": engine_offering_sounds_without_space,

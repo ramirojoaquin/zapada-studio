@@ -151,6 +151,7 @@ STEP_LABELS = {
     "write-midi": QT_TRANSLATE_NOOP("Steps", "Save the MIDI"),
     "write-score": QT_TRANSLATE_NOOP("Steps", "Save the score"),
     "download-engine": QT_TRANSLATE_NOOP("Steps", "Download the AI engine"),
+    "prepare-engine": QT_TRANSLATE_NOOP("Steps", "Prepare the new AI engine"),
     "install-engine": QT_TRANSLATE_NOOP("Steps", "Install the AI engine"),
     "check-engine": QT_TRANSLATE_NOOP("Steps", "Check the AI engine"),
     "download-models": QT_TRANSLATE_NOOP("Steps", "Download the models and programs"),
@@ -541,6 +542,10 @@ def format_progress_detail(done: float | None, total: float | None, unit: str, r
         "sheets": (QT_TRANSLATE_NOOP("Jobs", "Sheet {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sheet {done}")),
         "tracks": (QT_TRANSLATE_NOOP("Jobs", "Track {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Track {done}")),
         "sounds": (QT_TRANSLATE_NOOP("Jobs", "Sound {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Sound {done}")),
+        "files": (QT_TRANSLATE_NOOP("Jobs", "File {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "File {done}")),
+        "packages": (QT_TRANSLATE_NOOP("Jobs", "Package {done} of {total}"),
+                     QT_TRANSLATE_NOOP("Jobs", "Package {done}")),
+        "modules": (QT_TRANSLATE_NOOP("Jobs", "Module {done} of {total}"), QT_TRANSLATE_NOOP("Jobs", "Module {done}")),
     }
     with_total, without_total = templates.get(unit, ("{done} / {total}", "{done}"))
     text = translate("Jobs", with_total if total is not None else without_total).format(done=counted, total=totals)

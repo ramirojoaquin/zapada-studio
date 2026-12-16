@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import http.server
 import io
+import itertools
 import json
 import os
 import sys
@@ -169,7 +170,7 @@ def test_only_an_installed_app_without_a_complete_engine_needs_the_setup(install
 def test_the_engine_installs_checks_and_is_importable(installed_app, monkeypatch, capsys):
     checks = []
 
-    def check(site_packages, variant, environ=None):
+    def check(site_packages, variant, environ=None, on_event=None):
         checks.append(variant)
         return {"ok": True, "device": "cuda", "detail": ""}
 
@@ -192,7 +193,7 @@ def test_the_engine_installs_checks_and_is_importable(installed_app, monkeypatch
 
 
 def test_a_gpu_that_does_not_answer_falls_back_to_the_cpu_engine(installed_app, monkeypatch, capsys):
-    def check(site_packages, variant, environ=None):
+    def check(site_packages, variant, environ=None, on_event=None):
         if variant == "cuda":
             return {"ok": False, "device": "", "detail": "CUDA driver too old"}
         return {"ok": True, "device": "cpu", "detail": ""}
@@ -208,7 +209,8 @@ def test_a_gpu_that_does_not_answer_falls_back_to_the_cpu_engine(installed_app, 
 
 def test_a_cpu_engine_that_fails_its_check_fails_the_step(installed_app, monkeypatch, capsys):
     monkeypatch.setattr(engine_setup, "check_engine",
-                        lambda site_packages, variant, environ=None: {"ok": False, "device": "", "detail": "broken"})
+                        lambda site_packages, variant, environ=None, on_event=None: {
+                            "ok": False, "device": "", "detail": "broken"})
     with pytest.raises(CodedError) as error:
         engine_setup.install_engines(engine_setup.make_plan(gpu_probe.Selection("cpu")))
     assert error.value.info.code == "engine-check-failed"
@@ -235,11 +237,11 @@ def test_check_engines_computes_on_the_cpu_and_reports_missing_modules():
 
 def test_check_engines_prints_one_report_line(monkeypatch, capsys):
     monkeypatch.setattr(engine_setup, "check_current_process",
-                        lambda variant, modules: {"ok": variant == "cpu", "device": "cpu", "detail": ""})
+                        lambda variant, modules, reporter: {"ok": variant == "cpu", "device": "cpu", "detail": ""})
     assert engine_setup.run_check_engines(["--variant", "cpu"]) == 0
     assert engine_setup.run_check_engines(["--variant", "cuda"]) == 1
-    lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith(engine_setup.CHECK_PREFIX) and json.loads(lines[0].split(" ", 1)[1])["ok"]
+    reports = [line for line in capsys.readouterr().out.splitlines() if line.startswith(engine_setup.CHECK_PREFIX)]
+    assert len(reports) == 2 and json.loads(reports[0].split(" ", 1)[1])["ok"]
 
 
 def test_the_check_reads_the_report_of_a_new_process(tmp_path, monkeypatch):
@@ -257,8 +259,9 @@ def test_the_download_steps_say_which_files_are_in_flight(installed_app, monkeyp
                                                                                        "detail": ""})
     monkeypatch.setattr(sys, "path", list(sys.path))
     engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
-    subjects = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"]
-    assert subjects and all(event["kind"] == "downloads" and event["step"] == "download-engine" for event in subjects)
+    subjects = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"
+                and event["kind"] == "downloads"]
+    assert subjects and all(event["step"] == "download-engine" for event in subjects)
     assert {item for event in subjects for item in event["items"]} == {"engine_gpu-1.0-py3-none-any.whl",
                                                                          "engine_common-2.0-py3-none-any.whl"}
 
@@ -298,7 +301,8 @@ def test_a_new_manifest_updates_only_the_wheels_that_changed(installed_app, whee
     assert plan.is_update and plan.delta.remove == ("engine-common",)
     assert plan.download_bytes == common.stat().st_size + extra.stat().st_size
     state = engine_setup.install_engines(plan)
-    subjects = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"]
+    subjects = [event for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"
+                and event["kind"] == "downloads"]
     assert {item for event in subjects for item in event["items"]} == {common.name, extra.name}
     assert (site_packages / "engine_common.py").read_text(encoding="utf-8") == "VALUE = 43\n"
     # The unchanged wheel is the same file: hard-linked into the copy, never installed again.
@@ -316,14 +320,14 @@ def test_a_card_that_stops_answering_falls_back_downloading_only_the_cpu_wheels(
     monkeypatch.setattr(engine_setup, "check_engine", lambda *arguments, **keywords: {"ok": True, "device": "cuda",
                                                                                        "detail": ""})
     engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
-    monkeypatch.setattr(engine_setup, "check_engine", lambda site_packages, variant, environ=None: {
+    monkeypatch.setattr(engine_setup, "check_engine", lambda site_packages, variant, environ=None, on_event=None: {
         "ok": variant == "cpu", "device": variant, "detail": "" if variant == "cpu" else "no device"})
     state = engine_setup.read_state()
     engine_setup.write_state({**state, "manifest_sha256": "an older manifest", "status": "incomplete"})
     capsys.readouterr()
     state = engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
     downloaded = {item for event in progress_events(capsys.readouterr().out) if event["event"] == "subject"
-                  for item in event["items"]}
+                  and event["kind"] == "downloads" for item in event["items"]}
     assert downloaded == {"engine_cpu-1.0-py3-none-any.whl"}
     assert (state["variant"], state["fallback_reason"]) == ("cpu", "check-failed")
     site_packages = installed_app / "site-packages"
@@ -349,3 +353,85 @@ def test_the_models_download_starts_the_largest_file_first(monkeypatch):
                  for name, size in (("small", 10), ("big", 300), ("middle", 100))]
     engine_setup.download_set(downloads, ProgressReporter(stream=io.StringIO()))
     assert started == ["big", "middle", "small"]
+
+
+def test_the_check_streams_its_progress_and_does_not_mistake_it_for_the_report(tmp_path, monkeypatch):
+    progress = [{"event": "start", "step": "check-engine"},
+                {"event": "phase", "step": "check-engine", "phase": "loading-torch", "detail": {}},
+                {"event": "subject", "step": "check-engine", "kind": "modules", "items": ["torch"]},
+                {"event": "progress", "step": "check-engine", "done": 0, "total": 2, "unit": "modules", "rate": None,
+                 "remaining": None}]
+    lines = "".join(f"print({PREFIX + json.dumps(event)!r})\n" for event in progress)
+    report = engine_setup.CHECK_PREFIX + json.dumps({"ok": True, "device": "cpu", "detail": ""})
+    check = tmp_path / "fake_check.py"
+    check.write_text(f"print('noise')\n{lines}print({report!r})\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "executable", str(write_fake_interpreter(tmp_path, check)))
+    received = []
+    assert engine_setup.check_engine(tmp_path, "cpu", on_event=received.append)["ok"]
+    assert [event["event"] for event in received] == ["phase", "subject", "progress"]
+
+
+def test_a_check_that_takes_too_long_is_stopped(tmp_path, monkeypatch):
+    check = tmp_path / "fake_check.py"
+    check.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "executable", str(write_fake_interpreter(tmp_path, check)))
+    monkeypatch.setattr(engine_setup, "CHECK_TIMEOUT_SECONDS", 1)
+    report = engine_setup.check_engine(tmp_path, "cpu")
+    assert not report["ok"] and "took more than 1 s" in report["detail"]
+
+
+def test_the_check_tells_what_it_loads_and_how_many_modules_are_in():
+    pytest.importorskip("torch")
+    stream = io.StringIO()
+    ticks = itertools.count()
+    reporter = ProgressReporter(stream, clock=lambda: float(next(ticks)))
+    reporter.start("check-engine")
+    assert engine_setup.check_current_process("cpu", ["json", "csv"], reporter)["ok"]
+    events = progress_events(stream.getvalue())
+    phases = [(event["phase"], event["detail"]) for event in events if event["event"] == "phase"]
+    assert phases == [("loading-torch", {}), ("testing-device", {"device": "cpu"})]
+    assert [event["items"] for event in events if event["event"] == "subject"] == [["json"], ["csv"]]
+    assert [(event["done"], event["total"], event["unit"]) for event in events if event["event"] == "progress"] == [
+        (0, 2, "modules"), (1, 2, "modules")]
+
+
+def test_an_update_tells_the_files_it_links_the_packages_it_removes_and_installs_and_the_swap(
+        installed_app, wheel_server, monkeypatch, capsys):
+    served, base_url = wheel_server
+    monkeypatch.setattr(engine_setup, "check_engine", lambda *arguments, **keywords: {"ok": True, "device": "cuda",
+                                                                                       "detail": ""})
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    engine_setup.install_engines(engine_setup.make_plan(cuda_selection()))
+    gpu = served / "engine_gpu-1.0-py3-none-any.whl"
+    common = make_wheel(served, "engine-common", "2.1", "VALUE = 43\n")
+    write_manifest(installed_app.parent / "manifests", "cuda", [gpu, common], base_url)
+    capsys.readouterr()
+    plan = engine_setup.make_plan(cuda_selection())
+    assert [step.id for step in engine_setup.planned_steps(plan)] == [
+        "download-engine", "prepare-engine", "install-engine", "check-engine", "download-models"]
+    engine_setup.install_engines(plan)
+    events = progress_events(capsys.readouterr().out)
+    trail = [(event["step"], event.get("phase") or event.get("kind") or event.get("unit") or event["event"])
+             for event in events if event["event"] not in ("plan", "device")]
+    assert trail[trail.index(("prepare-engine", "start")):] == [
+        ("prepare-engine", "start"), ("prepare-engine", "files"), ("prepare-engine", "files"),
+        ("prepare-engine", "removing-packages"), ("prepare-engine", "done"), ("install-engine", "start"),
+        ("install-engine", "packages"), ("install-engine", "packages"), ("install-engine", "packages"),
+        ("install-engine", "swapping-engine"), ("install-engine", "done"), ("check-engine", "start"),
+        ("check-engine", "done"), ("download-models", "start"), ("download-models", "done")]
+    removing = next(event for event in events if event.get("phase") == "removing-packages")
+    assert removing["detail"] == {"count": 1, "names": "engine-common"}
+
+
+def test_a_fresh_install_has_no_prepare_step_and_a_fall_back_tells_the_job(installed_app, monkeypatch, capsys):
+    def check(site_packages, variant, environ=None, on_event=None):
+        return {"ok": variant == "cpu", "device": variant, "detail": "" if variant == "cpu" else "no device"}
+
+    monkeypatch.setattr(engine_setup, "check_engine", check)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    plan = engine_setup.make_plan(cuda_selection())
+    assert "prepare-engine" not in [step.id for step in engine_setup.planned_steps(plan)]
+    engine_setup.install_engines(plan)
+    events = progress_events(capsys.readouterr().out)
+    milestones = [event["milestone"] for event in events if event["event"] == "ready"]
+    assert milestones == [engine_setup.CPU_FALLBACK_MILESTONE]

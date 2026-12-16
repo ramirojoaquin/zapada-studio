@@ -1,5 +1,6 @@
 """Progress protocol: emitter, parser and bash CLI."""
 import io
+import itertools
 import json
 import signal
 import threading
@@ -304,3 +305,38 @@ def test_a_terminal_shows_the_phase_as_a_line():
     stream = Terminal()
     ProgressReporter(stream).phase("load-model", "loading-model", model="engine:transkun")
     assert stream.getvalue() == "[load-model] loading-model (model=engine:transkun)\n"
+
+
+def test_the_engine_update_units_phases_and_subjects_travel_through_the_protocol():
+    stream = io.StringIO()
+    ticks = itertools.count()
+    reporter = ProgressReporter(stream, clock=lambda: float(next(ticks)))
+    reporter.start("prepare-engine")
+    reporter.update("prepare-engine", 10, 100, "files")
+    reporter.phase("prepare-engine", "removing-packages", count=2, names="ncls, sox")
+    reporter.subject("install-engine", "packages", ["torch", "numpy"])
+    reporter.update("prepare-engine", 20, 100, "packages")
+    reporter.phase("install-engine", "compiling-packages")
+    reporter.phase("check-engine", "loading-torch")
+    reporter.phase("check-engine", "testing-device", device="gpu")
+    reporter.subject("check-engine", "modules", ["pytorch_lightning"])
+    reporter.update("prepare-engine", 3, 11, "modules")
+    events = read_events(stream)
+    assert [event["phase"] for event in events if event["event"] == "phase"] == [
+        "removing-packages", "compiling-packages", "loading-torch", "testing-device"]
+    assert {event["unit"] for event in events if event["event"] == "progress"} == {"files", "packages", "modules"}
+    for event in events:
+        assert parse_line(PREFIX + json.dumps(event)) == event
+
+
+def test_a_terminal_shows_the_files_and_the_module_of_the_engine_update():
+    class Terminal(io.StringIO):
+        def isatty(self) -> bool:
+            return True
+
+    stream = Terminal()
+    reporter = ProgressReporter(stream)
+    reporter.start("prepare-engine")
+    reporter.update("prepare-engine", 50, 100, "files")
+    reporter.subject("check-engine", "modules", ["torch"])
+    assert stream.getvalue().splitlines()[1:] == ["[prepare-engine] 50% 50/100 files", "[check-engine] modules: torch"]

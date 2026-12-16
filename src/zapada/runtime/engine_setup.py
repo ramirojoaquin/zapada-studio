@@ -11,11 +11,14 @@ first song never waits for a download. It is what the first start window queues 
    dependencies: the manifest is the full list) and only then swap it with `site-packages`.
 4. Check it in a new process (`check-engines`: torch computes on the device and every engine's modules import).
    If the GPU does not answer, the CPU manifest is installed instead (only its torch wheels are new) and the state
-   says why.
+   says why (announced with the `cpu-fallback` milestone: that download is not in the figure of the plan).
 5. Download everything else that is pending (`first_start_downloads`: models, Whisper, alignment models, add-ons and the
    sound packs the person chose) as one step, then delete the wheels. The models and Whisper are required; an
    alignment model, an add-on or a sound pack that fails
    is recorded in the state (`failed_downloads`) and does not fail the install.
+
+Every stretch that can take a while says what it does (`phase`, `subject`, `progress` in files, packages and modules;
+see "The AI engine update" in docs/formats.md), so the window never sits still.
 
 A new app version brings a new manifest, and the engine is updated wheel by wheel (`zapada.runtime.engine_delta`):
 the plan diffs the manifest with the installed wheels (the state lists them), steps 2 and 3 download and install only
@@ -36,11 +39,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
+import threading
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -50,7 +55,17 @@ from filelock import FileLock, Timeout
 
 from zapada.errors import CodedError, ErrorInfo, run_cli
 from zapada.files import write_json_atomically
-from zapada.progress import PlannedStep, ProgressReporter
+from zapada.progress import (
+    PHASE_COMPILING_PACKAGES,
+    PHASE_LOADING_TORCH,
+    PHASE_REMOVING_PACKAGES,
+    PHASE_SWAPPING_ENGINE,
+    PHASE_TESTING_DEVICE,
+    PREFIX,
+    PlannedStep,
+    ProgressReporter,
+    parse_line,
+)
 from zapada.runtime import (
     bundle,
     engine_delta,
@@ -78,10 +93,14 @@ INSTALLED_PER_DOWNLOADED = 1.9
 FREE_SPACE_MARGIN_BYTES = 512 << 20
 LOCK_NAME = ".install.lock"
 DOWNLOADS_SUBJECT = "downloads"
+PACKAGES_SUBJECT = "packages"
+MODULES_SUBJECT = "modules"
+MAX_NAMED_PACKAGES = 3
 CHECK_TIMEOUT_SECONDS = 600
 CHECK_PREFIX = "@@zapada-engine-check "
 
 DOWNLOAD_STEP = "download-engine"
+PREPARE_STEP = "prepare-engine"
 INSTALL_STEP = "install-engine"
 CHECK_STEP = "check-engine"
 MODELS_STEP = "download-models"
@@ -90,6 +109,11 @@ INSTALL_WEIGHT_PER_WHEEL_BYTE = 0.4
 CHECK_WEIGHT_PER_WHEEL_BYTE = 0.05
 # Linking the 53,500 files of the Linux CPU engine (0.53 GB of wheels) took 1.8 s, its full install 9.7 s.
 LINK_WEIGHT_PER_WHEEL_BYTE = 0.08
+# How often the install looks at how many packages uv has put in place, in seconds.
+INSTALL_POLL_SECONDS = 0.5
+# `ready` milestone of the job: the graphics card did not answer the check and the processor engine is being installed.
+CPU_FALLBACK_MILESTONE = "cpu-fallback"
+CHECK_EVENTS = ("progress", "phase", "subject")
 INSTALL_MODE = "install"
 TOP_UP_MODE = "top-up"
 
@@ -402,50 +426,101 @@ def find_uv() -> Path:
     return Path(found)
 
 
-def install_wheels(wheel_files: Sequence[Path], target: Path, environ: Mapping[str, str] | None = None) -> None:
+def install_wheels(wheel_files: Sequence[Path], target: Path, environ: Mapping[str, str] | None = None,
+                   on_installed: Callable[[int, bool], None] | None = None) -> None:
     """Installs the wheels into a new `target` folder with uv: no index, no network, no cache (the wheels are already
     verified and a cache would double the disk used), no dependency resolution (the manifest is the full list), and no
-    uv configuration (a `pyproject.toml` or `uv.toml` of the folder it runs in would add its own requirements)."""
+    uv configuration (a `pyproject.toml` or `uv.toml` of the folder it runs in would add its own requirements).
+    uv reports nothing while it works, so `on_installed(count, is_running)` is told every INSTALL_POLL_SECONDS how many
+    packages already have their `.dist-info` in `target`, and once more when uv ended."""
     shutil.rmtree(target, ignore_errors=True)
     command = [str(find_uv()), "pip", "install", "--no-config", "--python", console_interpreter(), "--target",
                str(target), "--no-deps", "--offline", "--no-index", "--no-cache", "--compile-bytecode", "--link-mode",
                "copy", "--quiet", *map(str, wheel_files)]
-    result = subprocess.run(command, capture_output=True, text=True, check=False,
-                            env=dict(os.environ if environ is None else environ), **hidden_window_options())
-    if result.returncode != 0:
-        raise CodedError("engine-install-failed", (result.stderr or result.stdout).strip()[-2000:], tool="uv")
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          env=dict(os.environ if environ is None else environ), **hidden_window_options()) as process:
+        while True:
+            if on_installed is not None:
+                on_installed(engine_delta.count_dist_infos(target), True)
+            try:
+                output, errors = process.communicate(timeout=INSTALL_POLL_SECONDS)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+    if on_installed is not None and process.returncode == 0:
+        on_installed(engine_delta.count_dist_infos(target), False)
+    if process.returncode != 0:
+        raise CodedError("engine-install-failed", (errors or output).strip()[-2000:], tool="uv")
 
 
-def check_engine(site_packages: Path, variant: str, environ: Mapping[str, str] | None = None) -> dict:
+def check_engine(site_packages: Path, variant: str, environ: Mapping[str, str] | None = None,
+                 on_event: Callable[[dict], None] | None = None) -> dict:
     """Runs check-engines in a new process with the new packages and returns its report ({"ok", "device",
-    "detail"}). A process that does not report counts as a failure with its last output."""
+    "detail"}). A process that does not report counts as a failure with its last output. The progress, phase and
+    subject events the process sends as it works go to `on_event` as they arrive."""
     environment = dict(os.environ if environ is None else environ)
     existing = environment.get("PYTHONPATH")
     environment["PYTHONPATH"] = os.pathsep.join(filter(None, (existing, str(site_packages))))
     command = [console_interpreter(), "-m", "zapada", "check-engines", "--variant", variant]
-    try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False, env=environment,
-                                timeout=CHECK_TIMEOUT_SECONDS, **hidden_window_options())
-    except subprocess.TimeoutExpired:
+    output: list[str] = []
+    report: dict | None = None
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=environment,
+                          **hidden_window_options()) as process:
+        has_timed_out = threading.Event()
+
+        def stop_for_timeout() -> None:
+            has_timed_out.set()
+            process.kill()
+
+        timer = threading.Timer(CHECK_TIMEOUT_SECONDS, stop_for_timeout)
+        timer.start()
+        try:
+            for line in process.stdout:
+                line = line.rstrip("\n")
+                if line.startswith(CHECK_PREFIX):
+                    report = json.loads(line.removeprefix(CHECK_PREFIX))
+                    continue
+                event = parse_line(line) if line.startswith(PREFIX) else None
+                if event is None:
+                    output.append(line)
+                elif on_event is not None and event["event"] in CHECK_EVENTS:
+                    on_event(event)
+        finally:
+            timer.cancel()
+    if has_timed_out.is_set():
         return {"ok": False, "device": "", "detail": f"check-engines took more than {CHECK_TIMEOUT_SECONDS} s"}
-    for line in reversed(result.stdout.splitlines()):
-        if line.startswith(CHECK_PREFIX):
-            return json.loads(line.removeprefix(CHECK_PREFIX))
-    return {"ok": False, "device": "", "detail": (result.stderr or result.stdout).strip()[-2000:]}
+    if report is not None:
+        return report
+    return {"ok": False, "device": "", "detail": "\n".join(output).strip()[-2000:]}
 
 
-def update_copy(live: Path, partial: Path, delta: WheelDelta, wheel_files: Sequence[Path],
-                environ: Mapping[str, str] | None = None) -> None:
-    """Builds in `partial` the live engine with `delta` applied, without writing into the live one (see
-    `zapada.runtime.engine_delta`): hard links to its files, the uninstall by `RECORD`, and the new wheels installed
-    into an empty folder and moved in."""
+def prepare_copy(live: Path, partial: Path, delta: WheelDelta, reporter: ProgressReporter) -> None:
+    """The PREPARE_STEP of an update: builds in `partial` the live engine with the uninstalls of `delta` applied,
+    without writing into the live one (see `zapada.runtime.engine_delta`): hard links to its files, then the
+    uninstall by `RECORD`. It tells how many files it linked of the total, and what it removes."""
     shutil.rmtree(partial, ignore_errors=True)
-    engine_delta.link_tree(live, partial)
-    engine_delta.uninstall(partial, delta.remove)
-    if wheel_files:
-        staging = partial.with_name(f"{engine_environment.SITE_PACKAGES}.staging")
-        install_wheels(wheel_files, staging, environ)
-        engine_delta.move_tree(staging, partial)
+    engine_delta.link_tree(live, partial, lambda done, total: reporter.update(PREPARE_STEP, done, total, "files"))
+    if delta.remove:
+        reporter.phase(PREPARE_STEP, PHASE_REMOVING_PACKAGES, count=len(delta.remove),
+                       names=", ".join(sorted(delta.remove)[:MAX_NAMED_PACKAGES]))
+        engine_delta.uninstall(partial, delta.remove)
+
+
+def install_new_wheels(wheel_files: Sequence[Path], names: Sequence[str], target: Path, reporter: ProgressReporter,
+                       environ: Mapping[str, str] | None = None) -> None:
+    """Installs `wheel_files` into the new folder `target` inside the INSTALL_STEP: names the packages and tells how
+    many are in place of the total; once they all are and uv still works, it is compiling their bytecode."""
+    reporter.subject(INSTALL_STEP, PACKAGES_SUBJECT, list(names))
+    is_compiling = False
+
+    def report_installed(count: int, is_running: bool) -> None:
+        nonlocal is_compiling
+        reporter.update(INSTALL_STEP, count, len(wheel_files), "packages")
+        if is_running and count >= len(wheel_files) and not is_compiling:
+            is_compiling = True
+            reporter.phase(INSTALL_STEP, PHASE_COMPILING_PACKAGES)
+
+    install_wheels(wheel_files, target, environ, report_installed)
 
 
 def install_variant(plan: Plan, reporter: ProgressReporter, must_pass: bool, state: Mapping,
@@ -461,35 +536,54 @@ def install_variant(plan: Plan, reporter: ProgressReporter, must_pass: bool, sta
         download_files(pending, wheels_dir(environ), lambda done: reporter.update(DOWNLOAD_STEP, done, total, "bytes"),
                        lambda names: reporter.subject(DOWNLOAD_STEP, DOWNLOADS_SUBJECT, names))
     target = engine_environment.engine_site_packages(environ)
+    partial = engines_folder / f"{engine_environment.SITE_PACKAGES}.partial"
+    if is_copied(plan):
+        with reporter.step(PREPARE_STEP), engine_write_errors():
+            prepare_copy(target, partial, plan.delta, reporter)
     with reporter.step(INSTALL_STEP):
         if not plan.delta.is_empty:
-            partial = engines_folder / f"{engine_environment.SITE_PACKAGES}.partial"
             wheel_files = [wheels_dir(environ) / model_file.name for model_file in files]
-            try:
+            names = [engine_delta.canonical_name(wheel.name) for wheel in plan.delta.install]
+            with engine_write_errors():
                 if plan.delta.is_full:
-                    install_wheels(wheel_files, partial, environ)
+                    install_new_wheels(wheel_files, names, partial, reporter, environ)
                 else:
-                    update_copy(target, partial, plan.delta, wheel_files, environ)
+                    staging = partial.with_name(f"{engine_environment.SITE_PACKAGES}.staging")
+                    install_new_wheels(wheel_files, names, staging, reporter, environ)
+                    engine_delta.move_tree(staging, partial)
+                reporter.phase(INSTALL_STEP, PHASE_SWAPPING_ENGINE)
                 engine_delta.swap_in(partial, target)
-            except OSError as error:
-                raise CodedError("engine-install-failed", str(error), tool="site-packages") from error
         write_state({**state, "status": INCOMPLETE, "wheels": engine_delta.wheel_entries(plan.wheels)}, environ)
     with reporter.step(CHECK_STEP):
-        report = check_engine(target, plan.selection.variant, environ)
+        report = check_engine(target, plan.selection.variant, environ, reporter.forward)
         if must_pass and not report.get("ok"):
             raise CodedError("engine-check-failed", str(report.get("detail", ""))[-2000:])
     return report
+
+
+@contextmanager
+def engine_write_errors() -> Iterator[None]:
+    """A file system error while building the new `site-packages` fails the step with its own code."""
+    try:
+        yield
+    except OSError as error:
+        raise CodedError("engine-install-failed", str(error), tool="site-packages") from error
+
+
+def is_copied(plan: Plan) -> bool:
+    """Whether the new `site-packages` starts as a hard-linked copy of the live one (an update with something to
+    change) instead of an empty folder: the PREPARE_STEP exists only then."""
+    return plan.is_update and not plan.delta.is_empty
 
 
 def planned_steps(plan: Plan) -> list[PlannedStep]:
     """The steps weighed by the bytes each takes, so the one bar moves at the pace of the whole first start."""
     wheel_bytes = sum(wheel.size for wheel in plan.wheels)
     install_bytes = sum(wheel.size for wheel in plan.delta.install) * INSTALL_WEIGHT_PER_WHEEL_BYTE
-    if plan.is_update and not plan.delta.is_empty:
-        install_bytes += wheel_bytes * LINK_WEIGHT_PER_WHEEL_BYTE
     pending_wheel_bytes = sum(model_file.size for model_file in plan.pending_wheels)
     downloads_bytes = sum(item.size for item in plan.downloads)
-    weights = ((DOWNLOAD_STEP, pending_wheel_bytes), (INSTALL_STEP, install_bytes),
+    prepare = [(PREPARE_STEP, wheel_bytes * LINK_WEIGHT_PER_WHEEL_BYTE)] if is_copied(plan) else []
+    weights = ((DOWNLOAD_STEP, pending_wheel_bytes), *prepare, (INSTALL_STEP, install_bytes),
                (CHECK_STEP, wheel_bytes * CHECK_WEIGHT_PER_WHEEL_BYTE), (MODELS_STEP, downloads_bytes))
     return [PlannedStep(step, weight) for step, weight in weights]
 
@@ -544,6 +638,7 @@ def install_engines(plan: Plan, reporter: ProgressReporter | None = None,
                            "fallback_detail": str(report.get("detail", ""))[-500:],
                            "manifest_sha256": installed_plan.manifest.sha256})
         write_state({**base_state, "status": INCOMPLETE, "wheels": engine_delta.wheel_entries(plan.wheels)}, environ)
+        reporter.ready(CPU_FALLBACK_MILESTONE)
         report = install_variant(installed_plan, reporter, True, base_state, environ)
     failed = download_set(plan.downloads, reporter)
     shutil.rmtree(wheels_dir(environ), ignore_errors=True)
@@ -575,21 +670,31 @@ def top_up(plan: TopUpPlan, reporter: ProgressReporter | None = None,
     return state
 
 
-def check_current_process(variant: str, modules: Sequence[str]) -> dict:
-    """What check-engines reports: torch computes a small product on the variant's device and every module imports."""
+def check_current_process(variant: str, modules: Sequence[str], reporter: ProgressReporter | None = None) -> dict:
+    """What check-engines reports: torch computes a small product on the variant's device and every module imports.
+    `reporter` tells, as the check goes, what it is loading and how many modules are in (CHECK_STEP, already started
+    by the caller); without one nothing is reported."""
+    if reporter is None:
+        reporter = ProgressReporter(stream=io.StringIO())
+        reporter.start(CHECK_STEP)
     try:
+        reporter.phase(CHECK_STEP, PHASE_LOADING_TORCH)
         import torch
 
         from zapada.runtime import device
 
         backend = gpu_probe.Selection(variant).backend
         torch_device = device.torch_device_name(backend) if backend != gpu_probe.CPU else "cpu"
+        reporter.phase(CHECK_STEP, PHASE_TESTING_DEVICE,
+                       device=gpu_probe.CPU if backend == gpu_probe.CPU else "gpu")
         if backend != gpu_probe.CPU and device.detect_backend(torch) != backend:
             return {"ok": False, "device": "cpu", "detail": f"torch does not see the {backend} device"}
         matrix = torch.ones((64, 64), device=torch_device)
         if float((matrix @ matrix).sum().item()) != 64.0 ** 3:
             return {"ok": False, "device": torch_device, "detail": "wrong result on the device"}
-        for module in modules:
+        for done, module in enumerate(modules):
+            reporter.subject(CHECK_STEP, MODULES_SUBJECT, [module])
+            reporter.update(CHECK_STEP, done, len(modules), "modules")
             importlib.import_module(module)
     except Exception as error:
         return {"ok": False, "device": "", "detail": str(ErrorInfo.from_exception(error))}
@@ -607,7 +712,9 @@ def run_check_engines(arguments: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(prog="check-engines")
     parser.add_argument("--variant", choices=gpu_probe.VARIANTS, default=gpu_probe.CPU)
     options = parser.parse_args(arguments)
-    report = check_current_process(options.variant, engine_modules())
+    reporter = ProgressReporter()
+    reporter.start(CHECK_STEP)
+    report = check_current_process(options.variant, engine_modules(), reporter)
     print(CHECK_PREFIX + json.dumps(report), flush=True)
     return 0 if report["ok"] else 1
 

@@ -35,15 +35,23 @@ DEVICES = (GPU_DEVICE, CPU_DEVICE)
 # transcribed (track_notes id), along with the engine that reads it, or the files a download step has in flight
 # (`downloads`: wheel file names or `kind:name` of the first start items). `found` is not what the step works on but
 # what it found so far (the Mega's heads that passed the curation's first filter, growing pass by pass, and at the
-# end the heads the curation kept): it is kept apart from the other subjects.
-SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads", "found")
+# end the heads the curation kept): it is kept apart from the other subjects. `modules` is the module the engine check
+# is importing now and `packages` the ones an engine update is installing (distribution names).
+SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads", "found", "modules", "packages")
 FOUND_SUBJECT = "found"
 # What a `phase` event says a step is doing during a stretch that may send nothing: the concrete reason the app gives
 # when the step goes quiet. `detail` carries what it names (model, size_mb, device, needed_mb, free_mb).
 PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY = (
     "downloading-model", "loading-model", "waiting-for-memory")
-PHASES = (PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY)
-UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks", "sounds")
+# The stretches of an AI engine update and its check (`detail`: count and names of the packages, the device).
+PHASE_REMOVING_PACKAGES, PHASE_COMPILING_PACKAGES, PHASE_SWAPPING_ENGINE = (
+    "removing-packages", "compiling-packages", "swapping-engine")
+PHASE_LOADING_TORCH, PHASE_TESTING_DEVICE = "loading-torch", "testing-device"
+PHASES = (PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY, PHASE_REMOVING_PACKAGES,
+          PHASE_COMPILING_PACKAGES, PHASE_SWAPPING_ENGINE, PHASE_LOADING_TORCH,
+          PHASE_TESTING_DEVICE)
+UNITS = ("bytes", "seconds", "frames", "segments", "blocks", "tiles", "sheets", "tracks", "sounds", "files",
+         "packages", "modules")
 MIN_INTERVAL_SECONDS = 0.2
 RATE_SMOOTHING = 0.3
 

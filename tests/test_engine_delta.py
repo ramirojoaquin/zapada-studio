@@ -250,7 +250,8 @@ def updated_app(tmp_path, monkeypatch):
     monkeypatch.setenv("ZAPADA_ENGINES_DIR", str(tmp_path / "engines"))
     monkeypatch.setattr(first_start_downloads, "pending_downloads", lambda *arguments, **keywords: [])
     monkeypatch.setattr(engine_setup, "check_engine",
-                        lambda site_packages, variant, environ=None: {"ok": True, "device": "cuda", "detail": ""})
+                        lambda site_packages, variant, environ=None, on_event=None: {
+                            "ok": True, "device": "cuda", "detail": ""})
     monkeypatch.setattr(engine_environment, "activate", lambda environ=None: None)
     by_filename = {entry["filename"]: entry for entry in release_manifest("v0.3.3")["wheels"]}
     requested = []
@@ -261,7 +262,7 @@ def updated_app(tmp_path, monkeypatch):
         for model_file in files:
             (directory / model_file.name).write_bytes(b"wheel")
 
-    def install(wheel_files, target, environ=None):
+    def install(wheel_files, target, environ=None, on_installed=None):
         for wheel_file in wheel_files:
             entry = by_filename[wheel_file.name]
             write_dist_info(target, Wheel(entry["name"], entry["filename"], entry["sha256"], entry["url"]),
@@ -377,3 +378,19 @@ def test_needs_engine_scan_only_for_a_state_without_wheels_and_a_new_manifest(up
     manifest_file = next(Path(os.environ[engine_setup.MANIFEST_VARIABLE]).iterdir())
     engine_setup.write_state({**old_state, "manifest_sha256": hashlib.sha256(manifest_file.read_bytes()).hexdigest()})
     assert not engine_setup.needs_engine_scan()
+
+
+def test_linking_a_tree_tells_how_many_files_it_linked_of_the_total(tmp_path):
+    live = tmp_path / "live"
+    write_dist_info(live, wheel("keep"), files={"keep/__init__.py": b"1\n", "keep/more.py": b"2\n"})
+    reported = []
+    engine_delta.link_tree(live, tmp_path / "copy", lambda done, total: reported.append((done, total)))
+    total = len(tree_digest(live))
+    assert reported[0] == (1, total) and reported[-1] == (total, total) and len(reported) == total
+
+
+def test_the_packages_in_place_are_counted_by_their_dist_info_and_a_missing_folder_has_none(tmp_path):
+    assert engine_delta.count_dist_infos(tmp_path / "later") == 0
+    write_dist_info(tmp_path, wheel("one"))
+    write_dist_info(tmp_path, wheel("two"))
+    assert engine_delta.count_dist_infos(tmp_path) == 2

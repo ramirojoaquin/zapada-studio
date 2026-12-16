@@ -567,3 +567,83 @@ def test_the_plan_offers_the_packs_still_missing_of_a_first_install_only(monkeyp
     assert all(pack["size"] > 0 for pack in plan["sound_packs"])
     install["is_update"] = True
     assert "sound_packs" not in engine_setup_dialog.read_plan()
+
+
+UPDATE_STEPS = [{"id": "download-engine", "weight": 0.1}, {"id": "prepare-engine", "weight": 0.3},
+                {"id": "install-engine", "weight": 0.3}, {"id": "check-engine", "weight": 0.3}]
+
+
+def progress_event(step: str, done: int, total: int, unit: str) -> dict:
+    return {"event": "progress", "step": step, "done": done, "total": total, "unit": unit, "rate": None,
+            "remaining": None}
+
+
+def test_an_update_says_what_each_phase_does_and_keeps_the_bar_moving(qtbot, queue):
+    now = [1000.0]
+    queue.clock = lambda: now[0]
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    feed(queue, job, {"event": "plan", "steps": UPDATE_STEPS}, {"event": "start", "step": "prepare-engine"})
+    assert dialog.step_track.isVisible() and dialog.step_track.target is None
+    assert dialog.detail.text().splitlines() == ["Prepare the new AI engine", "0:00 elapsed"]
+
+    feed(queue, job, progress_event("prepare-engine", 31_400, 72_340, "files"))
+    assert dialog.step_track.target == pytest.approx(31_400 / 72_340)
+    assert dialog.detail.text().splitlines()[1].startswith("File 31400 of 72340  ·  0:00 elapsed")
+
+    feed(queue, job, {"event": "phase", "step": "prepare-engine", "phase": "removing-packages",
+                      "detail": {"count": 2, "names": "ncls, sox"}})
+    assert dialog.detail.text().splitlines()[2] == "Removing the packages the new version replaces, such as ncls, sox."
+
+    feed(queue, job, {"event": "done", "step": "prepare-engine"}, {"event": "start", "step": "install-engine"},
+         {"event": "subject", "step": "install-engine", "kind": "packages", "items": ["torchaudio", "numpy"]},
+         progress_event("install-engine", 1, 2, "packages"))
+    assert dialog.detail.text().splitlines()[1].startswith("Package 1 of 2")
+    assert dialog.detail.text().splitlines()[2] == "torchaudio and 1 more"
+
+    feed(queue, job, {"event": "phase", "step": "install-engine", "phase": "compiling-packages", "detail": {}})
+    assert "every later start is quick" in dialog.detail.text().splitlines()[2]
+    feed(queue, job, {"event": "phase", "step": "install-engine", "phase": "swapping-engine", "detail": {}})
+    assert "new engine in place" in dialog.detail.text().splitlines()[2]
+
+    feed(queue, job, {"event": "done", "step": "install-engine"}, {"event": "start", "step": "check-engine"})
+    assert dialog.step_track.target is None
+    feed(queue, job, {"event": "phase", "step": "check-engine", "phase": "loading-torch", "detail": {}})
+    assert "Loading PyTorch" in dialog.detail.text().splitlines()[2]
+    feed(queue, job, {"event": "phase", "step": "check-engine", "phase": "testing-device",
+                      "detail": {"device": "gpu"}})
+    assert "Testing the graphics card" in dialog.detail.text().splitlines()[2]
+    feed(queue, job, {"event": "subject", "step": "check-engine", "kind": "modules", "items": ["pytorch_lightning"]},
+         progress_event("check-engine", 4, 11, "modules"))
+    assert dialog.detail.text().splitlines()[1].startswith("Module 4 of 11")
+    assert dialog.detail.text().splitlines()[2] == "Loading pytorch_lightning"
+    assert dialog.step_track.target == pytest.approx(4 / 11)
+    qtbot.waitUntil(lambda: dialog.detail.heightForWidth(dialog.detail.width()) <= dialog.detail.height())
+    assert_every_line_shows(dialog)
+
+
+def test_a_step_that_sends_nothing_keeps_its_elapsed_time_running(qtbot, queue):
+    now = [1000.0]
+    queue.clock = lambda: now[0]
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    feed(queue, job, {"event": "plan", "steps": UPDATE_STEPS}, {"event": "start", "step": "check-engine"},
+         progress_event("check-engine", 0, 11, "modules"))
+    assert "0:00 elapsed" in dialog.detail.text()
+    now[0] += 65
+    dialog._tick()
+    assert "1:05 elapsed" in dialog.detail.text()
+    assert dialog.elapsed_timer.isActive()
+
+
+def test_a_card_that_fails_the_check_is_told_before_the_processor_engine_downloads(qtbot, queue):
+    dialog = open_dialog(qtbot, queue)
+    job = dialog.job
+    job.status, job.started_at = JobStatus.RUNNING, queue.clock()
+    feed(queue, job, {"event": "plan", "steps": UPDATE_STEPS}, {"event": "start", "step": "check-engine"})
+    assert "did not answer the check" not in dialog.message.text()
+    feed(queue, job, {"event": "ready", "milestone": engine_setup.CPU_FALLBACK_MILESTONE})
+    assert "did not answer the check" in dialog.message.text()
+    assert "processor" in dialog.message.text()

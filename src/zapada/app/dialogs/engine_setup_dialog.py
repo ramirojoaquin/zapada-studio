@@ -12,11 +12,18 @@ one checkbox per pack with its name and size, all checked, and the total selecte
 downloads only the engine (the packs keep their on-demand offers and Settings).
 An update or a top-up does not offer them again.
 
-Under the bar it says which step runs ("Download the AI engine") and, under it, the amount downloaded of the step's
-total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"), and under them the file
-being downloaded now: the largest of those in flight and how many more ("torch.whl and 2 more"). The names of all of
-them go to the readable log the job keeps on disk (`<data>/logs`), and a failure shows where it is. The window grows
-with these lines and shrinks back (`ContentHeight`), so no line is cut at any scale or in any language.
+Under the bar it says which step runs ("Download the AI engine") and, under it, the step's figures: the amount
+downloaded of the total, the speed and the time left ("Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left"); the
+files linked, the packages installed or the modules checked, of the total ("Package 3 of 12"), with the time the step
+has been running ("0:42 elapsed"). The third line is what the step is doing now in plain words, from the phase it
+announced ("Loading PyTorch...", "Testing the graphics card...", "Putting the new engine in place...") or, without
+one, what it works on: the largest file in flight and how many more ("torch.whl and 2 more"), the packages being
+installed or the module being checked. A thin bar under the main one follows the current step alone: its fraction when
+it knows it and the same sweep as the import window's steps when it does not, and the elapsed time ticks every second,
+so the window never looks parked. If the graphics card does not answer the check, the message says the processor
+engine is being installed instead. The names of all the downloads go to the readable log the job keeps on disk
+(`<data>/logs`), and a failure shows where it is. The window grows with these lines and shrinks back
+(`ContentHeight`), so no line is cut at any scale or in any language.
 
 "Later" stops the download (what was downloaded stays and the next start resumes it); "Hide" closes the window and the
 job goes on in the Jobs panel. Without disk space it says so and does not start. When the job ends the window closes by
@@ -31,7 +38,7 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QLocale, Qt, Signal
+from PySide6.QtCore import QLocale, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -49,10 +56,13 @@ from zapada.app import i18n
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus, StepProgress
+from zapada.app.tasks.progress_track import ProgressTrack
 from zapada.app.tasks.sound_packs import pack_name
-from zapada.app.tasks.step_labels import format_download_progress, format_remaining, step_label
+from zapada.app.tasks.stall_reasons import describe_phase
+from zapada.app.tasks.step_labels import format_download_progress, format_progress_detail, format_remaining, step_label
 from zapada.app.ui import theme
 from zapada.app.ui.content_height import ContentHeight
+from zapada.app.ui.display_format import format_clock
 from zapada.app.ui.workers import LatestTask
 from zapada.runtime import (
     addons,
@@ -69,6 +79,8 @@ INSTALL_STAGE = "install-engines"
 BYTES_PER_GB = 1_000_000_000
 BYTES_PER_MB = 1_000_000
 PROGRESS_STEPS = 1000
+ELAPSED_TICK_MILLISECONDS = 1000
+STEP_TRACK_HEIGHT = 4
 
 PlanReader = Callable[[], dict | None]
 StateReader = Callable[[], dict | None]
@@ -147,6 +159,7 @@ class EngineSetupDialog(QDialog):
         self.notice.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.notice.hide()
         self.fallback: tuple[str, str] | None = None
+        self.has_announced_fallback = False
         self.is_fast_quality_set = False
         self.slow_notice = QLabel()
         self.slow_notice.setWordWrap(True)
@@ -161,6 +174,12 @@ class EngineSetupDialog(QDialog):
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.setTextVisible(False)
+        self.step_track = ProgressTrack(STEP_TRACK_HEIGHT)
+        self.step_track.setObjectName("EngineSetupStepTrack")
+        self.step_track.hide()
+        self.elapsed_timer = QTimer(self)
+        self.elapsed_timer.setInterval(ELAPSED_TICK_MILLISECONDS)
+        self.elapsed_timer.timeout.connect(self._tick)
         self.detail = QLabel()
         self.detail.setWordWrap(True)
         self.detail.setObjectName("EngineSetupDetail")
@@ -204,6 +223,7 @@ class EngineSetupDialog(QDialog):
         layout.addWidget(self.fast_button, 0, Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(self.sounds_panel)
         layout.addWidget(self.progress)
+        layout.addWidget(self.step_track)
         layout.addWidget(self.detail)
         layout.addWidget(self.advanced_button)
         layout.addWidget(self.advanced_panel)
@@ -444,6 +464,10 @@ class EngineSetupDialog(QDialog):
         self.progress.show()
         self.progress.setRange(0, PROGRESS_STEPS)
         self.progress.setValue(0)
+        self.has_announced_fallback = False
+        self.step_track.set_state(None)
+        self.step_track.show()
+        self.elapsed_timer.start()
         is_top_up = bool(self.plan) and self.plan.get("mode") == engine_setup.TOP_UP_MODE
         if is_top_up:
             title = self.tr("Download the missing models")
@@ -464,31 +488,56 @@ class EngineSetupDialog(QDialog):
         fraction = job.overall_fraction()
         if fraction is not None:
             self.progress.setValue(round(fraction * PROGRESS_STEPS))
+        if engine_setup.CPU_FALLBACK_MILESTONE in job.milestones and not self.has_announced_fallback:
+            self.has_announced_fallback = True
+            self.message.setText(self.tr("The graphics card did not answer the check. Installing the AI engine for "
+                                         "the processor instead."))
         self._show_detail(job)
 
+    def _tick(self) -> None:
+        """Once a second, so the elapsed time of a step that sends nothing keeps running."""
+        if self.job is not None and self.job.is_active:
+            self._show_detail(self.job)
+
     def _show_detail(self, job: Job) -> None:
-        """What the job is doing now, in up to 3 lines: the step, its figures and the file in flight."""
+        """What the job is doing now, in up to 3 lines: the step, its figures and what it is doing or working on."""
         step = job.current_step
         if step is None or not job.is_active:
             self.detail.hide()
+            self.step_track.set_state(None)
             return
+        self.step_track.set_state(step.fraction)
         self.detail.setText(self.detail_text(step, job.remaining(self.queue.clock())))
         self.detail.show()
 
     def detail_text(self, step: StepProgress, job_remaining: float | None) -> str:
-        """'Download the AI engine' over 'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left', then the file in
-        flight."""
-        remaining = job_remaining if job_remaining is not None else step.remaining_at(self.queue.clock())
-        figures = [format_download_progress(step.done, step.total, step.rate)
-                   if step.unit == "bytes" and step.done is not None else "", format_remaining(remaining)]
-        lines = (step_label(step.id), "  ·  ".join(part for part in figures if part), self.file_in_flight_text(step))
+        """'Download the AI engine' over 'Downloading 1.2 of 3.3 GB  ·  4.8 MB/s  ·  7:17 left' (or 'Package 3 of 12
+        ·  0:42 elapsed'), then what it is doing now: the phase it announced or what it works on."""
+        now = self.queue.clock()
+        remaining = job_remaining if job_remaining is not None else step.remaining_at(now)
+        if step.unit == "bytes" and step.done is not None:
+            figures = [format_download_progress(step.done, step.total, step.rate), format_remaining(remaining)]
+        else:
+            figures = [format_progress_detail(step.done, step.total, step.unit, None, True),
+                       self.elapsed_text(step.duration(now))]
+        lines = (step_label(step.id), "  ·  ".join(part for part in figures if part), self.doing_text(step))
         return "\n".join(line for line in lines if line)
 
+    def elapsed_text(self, seconds: float | None) -> str:
+        return "" if seconds is None else self.tr("{time} elapsed").format(time=format_clock(seconds))
+
+    def doing_text(self, step: StepProgress) -> str:
+        """The phase the step announced, in plain words, or what it works on: files in flight, packages, a module."""
+        return describe_phase(step.phase) or self.file_in_flight_text(step)
+
     def file_in_flight_text(self, step: StepProgress) -> str:
-        """The largest file the download step has in flight and how many more: 'torch.whl and 2 more'."""
-        if step.subject.get("kind") != engine_setup.DOWNLOADS_SUBJECT:
-            return ""
-        names = engine_setup.subject_file_names(step.subject.get("items", []))
+        """The largest file the download step has in flight and how many more: 'torch.whl and 2 more'; the packages an
+        update installs the same way; the module the check imports now."""
+        kind, items = step.subject.get("kind"), step.subject.get("items", [])
+        if kind == engine_setup.MODULES_SUBJECT:
+            return self.tr("Loading {module}").format(module=items[0]) if items else ""
+        names = engine_setup.subject_file_names(items) if kind == engine_setup.DOWNLOADS_SUBJECT else (
+            items if kind == engine_setup.PACKAGES_SUBJECT else [])
         if not names:
             return ""
         if len(names) == 1:
@@ -499,6 +548,8 @@ class EngineSetupDialog(QDialog):
         if job is not self.job:
             return
         self.detail.hide()
+        self.elapsed_timer.stop()
+        self.step_track.hide()
         if job.status == JobStatus.DONE:
             self.progress.setValue(PROGRESS_STEPS)
             engine_environment.activate()

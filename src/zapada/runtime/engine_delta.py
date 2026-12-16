@@ -136,6 +136,16 @@ def dist_infos(site_packages: Path) -> dict[str, Path]:
     return found
 
 
+def count_dist_infos(site_packages: Path) -> int:
+    """How many distributions `site-packages` has so far (0 if the folder does not exist yet): a cheap look at the top
+    level only, to follow an install that reports nothing while it works."""
+    try:
+        with os.scandir(site_packages) as entries:
+            return sum(1 for entry in entries if entry.name.endswith(DIST_INFO_SUFFIX))
+    except FileNotFoundError:
+        return 0
+
+
 def installed_wheels(state: Mapping | None, site_packages: Path | None, variant: str,
                      python: str) -> dict[str, InstalledWheel | None] | None:
     """What the live engine has, for `diff_wheels`; None when nothing of it can be reused: no engine, or one of
@@ -190,19 +200,25 @@ def record_files(site_packages: Path, rows: Iterable[tuple[str, int | None]]) ->
     return files
 
 
-def link_tree(source: Path, target: Path) -> int:
+def link_tree(source: Path, target: Path, on_progress: Callable[[int, int], None] | None = None) -> int:
     """Fills the new folder `target` with hard links to every file of `source`; returns how many files had to be
-    copied instead (a file system without hard links)."""
-    copied = 0
-    for folder, _folders, files in os.walk(source):
-        destination = target / Path(folder).relative_to(source)
+    copied instead (a file system without hard links). `on_progress(done, total)` is called as the files are linked
+    (the app has tens of thousands, and on a slow disk with an antivirus scanning each link it takes minutes)."""
+    listing = [(Path(folder), files) for folder, _folders, files in os.walk(source)]
+    total = sum(len(files) for _folder, files in listing)
+    copied = done = 0
+    for folder, files in listing:
+        destination = target / folder.relative_to(source)
         destination.mkdir(parents=True, exist_ok=True)
         for name in files:
             try:
-                os.link(Path(folder) / name, destination / name)
+                os.link(folder / name, destination / name)
             except OSError:
-                shutil.copy2(Path(folder) / name, destination / name)
+                shutil.copy2(folder / name, destination / name)
                 copied += 1
+            done += 1
+            if on_progress is not None:
+                on_progress(done, total)
     return copied
 
 
