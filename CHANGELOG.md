@@ -21,7 +21,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The guitar is drawn in the multitrack like the piano and the other instruments, with its range fitted to its notes.
 - Reprocess checks only the steps that are out of date or missing; the steps after them are redone only if what they read changed.
-- The import window shows a status icon on every stage, folds the finished stages and opens the one that is running, waiting or failed.
+- The import window shows each stage as a group of its steps that folds and unfolds at any moment, even while it runs (a folded running stage shows the progress of its step on one line), with a status icon on every stage and no cut texts.
+- The separation finishes before the lyrics and the notes take the GPU, so a work is separated as a whole before it is transcribed.
+- A family can be split into its instruments and joined again from the multitrack lanes as well as from the Tracks panel.
+- The listening selector says "Mixed" when some parts play as MIDI and others as the recording.
+- The "Show the video" button above the multitrack is gone: the video button at the top right does that.
 
 ### Fixed
 
@@ -29,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Linux packages pick the right ALSA library on Ubuntu 24.04, so sound works on minimal installs.
 - A work whose audio is missing says so first, before any notice to reprocess.
 - No track is named "Other" or "Roll", and percussion is never named "Drums".
+- The import reads the chords and the song sections again.
+- The viewers light the notes that sound and only frame the next one; before, the next note looked as if it were already sounding.
+- Solo on a percussion instrument plays it alone as MIDI, and solo works on every child of a group.
 
 ## [0.3.5] - 2026-12-15
 
