@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-16
+
+### Added
+
+- The update notice shows its release notes in the interface language.
+- Change sound offers any instrument: a pitched track can take any pitched instrument, grouped by family, while unpitched percussion offers only drum kits.
+- Upcoming has a single control in the viewer bar, No cue, Fade in or Ring, with an adjustable window of 0.25 to 2 s (0.5 s by default) that sets how long before a note its cue appears.
+
+### Changed
+
+- The AI engine update says what it is doing at every step, with a moving step bar, the real progress, the time elapsed and a plain line for each phase.
+- The Upcoming cues are crisp short rings that close onto the next hit only, and they appear only on the drawings of the instruments (keyboard, drum kit, strings and winds); the roll and falling views no longer change with them.
+- The two spectrogram steps are named "full mix" and "separated tracks", and the second one counts the tracks done.
+
+### Fixed
+
+- Every final track gets its spectrogram after the fine separations and after a manual split, and the step reads as unfinished until then.
+- "on CPU (slower)" shows only when a step that is meant for the graphics card runs on the processor; steps that run on the processor by design say just "on CPU".
+- Toggling Upcoming or pressing S or M in the drums viewer no longer stalls, and the viewer no longer jumps.
+- The engine check stops the processes it started when it times out, and a graphics card that fails the check is announced before the update falls back to the processor.
+
 ## [0.3.7] - 2026-12-16
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "zapada-studio"
-version = "0.3.7"
+version = "0.3.8"
 description = "Learn songs by ear from videos, audio, MIDI and scores"
 readme = "README.md"
 license = "GPL-3.0-or-later"
