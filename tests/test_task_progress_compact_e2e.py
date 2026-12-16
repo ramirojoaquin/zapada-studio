@@ -30,7 +30,8 @@ SMALL_SCREEN = QRect(0, 0, 1280, 680)
 
 def transcribing(qtbot, monkeypatch, job_queue, runner, tmp_path, screen=TALL_SCREEN, running=("bass", "guitar")):
     """An import in the middle of the transcription: the earlier stages done, 8 tracks under one step, 2 running."""
-    monkeypatch.setattr(pipeline, "steps_after_separation", lambda paths, wants_lyrics=True: list(AFTER_SEPARATION))
+    monkeypatch.setattr(pipeline, "steps_after_separation",
+                        lambda paths, wants_lyrics=True, wants_singing=False: list(AFTER_SEPARATION))
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"), screen=screen)
     session = dialog.session
     job_queue._consume(session.fetch_job, plan("metadata", "merge") + "".join(
