@@ -133,6 +133,9 @@ def test_no_part_of_the_piano_viewer_has_a_close_button_or_a_restore_strip(qtbot
 def test_the_closed_video_comes_back_with_the_viewer_menu_and_has_no_strip_of_its_own(qtbot, window, tmp_path):
     root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
+    assert not stage.visible_parts["video"]
+    click(window.header.part_buttons[HEADER["video"]])
+    assert stage.visible_parts["video"]
     click_close_video(qtbot, stage)
     assert not stage.visible_parts["video"]
     assert not any(button.text() == "Show the video" or button.toolTip().startswith("Show the video")

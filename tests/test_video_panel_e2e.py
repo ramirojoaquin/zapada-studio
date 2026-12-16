@@ -77,6 +77,14 @@ def open_work(qtbot, window, root: Path) -> None:
     QApplication.processEvents()
 
 
+def open_work_showing_video(qtbot, window, root: Path) -> None:
+    """A work opens with the video hidden: the header's video switch shows it, as the person does."""
+    open_work(qtbot, window, root)
+    click(video_button(window))
+    qtbot.waitUntil(video_panel(window).isVisible, timeout=3000)
+    QApplication.processEvents()
+
+
 def video_button(window):
     return window.header.part_buttons[0]
 
@@ -113,7 +121,7 @@ def is_over_video(window) -> bool:
 
 
 def test_the_video_button_hides_and_shows_the_panel_with_the_multitrack_and_with_a_viewer(qtbot, window, video_work):
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     view = window.work_view
     panel = video_panel(window)
     assert view.multitrack.view.isVisible() and not view.stage.isVisible()
@@ -142,8 +150,27 @@ def test_the_video_button_hides_and_shows_the_panel_with_the_multitrack_and_with
     assert saved_view(video_work).panels["video"] is True
 
 
-def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(qtbot, window, video_work):
+def test_a_new_work_opens_with_the_video_hidden_and_the_switch_shows_it(qtbot, window, video_work):
     open_work(qtbot, window, video_work)
+    view = window.work_view
+    assert view.has_video and not video_panel(window).isVisible()
+    qtbot.waitUntil(lambda: view.multitrack.view.width() == view.stage.video_splitter.width(), timeout=3000)
+    assert view.controller.player.path is not None
+    click(video_button(window))
+    qtbot.waitUntil(video_panel(window).isVisible, timeout=3000)
+    qtbot.waitUntil(lambda: saved_view(video_work).panels["video"] is True, timeout=3000)
+
+
+def test_a_saved_view_with_the_video_shown_restores_it_shown(qtbot, window, video_work):
+    view_file = video_work / "Transcription" / VIEW_FILE_NAME
+    saved = read_view_file(view_file)
+    write_view_file(view_file, replace(saved, panels={**saved.panels, "video": True}))
+    open_work(qtbot, window, video_work)
+    assert video_panel(window).isVisible()
+
+
+def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(qtbot, window, video_work):
+    open_work_showing_video(qtbot, window, video_work)
     view = window.work_view
     splitter = view.stage.video_splitter
     assert splitter.is_beside()
@@ -173,7 +200,7 @@ def test_the_hidden_panel_and_its_size_come_back_when_the_work_is_opened_again(q
 
 def test_the_video_width_follows_its_ratio_and_a_double_click_on_the_handle_goes_back_to_it(
         qtbot, window, video_work):
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     splitter = window.work_view.stage.video_splitter
     video_width = splitter.sizes()[1]
     assert video_width <= splitter.width() // 2
@@ -190,7 +217,7 @@ def test_the_video_width_follows_its_ratio_and_a_double_click_on_the_handle_goes
 
 def test_a_narrow_window_stacks_the_video_above_the_multitrack(qtbot, window, video_work):
     window.resize(900, 900)
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     view = window.work_view
     splitter = view.stage.video_splitter
     assert not splitter.is_beside()
@@ -206,7 +233,7 @@ def test_without_a_saved_share_the_row_takes_at_most_40_percent_and_a_saved_shar
     """A layout saved by an older run (the top row over half of the height) no longer leaves the viewers little."""
     view = window.work_view
     view.settings.set_splitter_sizes(view.stage.roll_mode, [700, 300, 104, 300])
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     open_guitar(qtbot, window)
     sizes = view.work_area.sizes()
     assert sizes[0] / sum(sizes) == pytest.approx(0.4, abs=0.02)
@@ -221,7 +248,7 @@ def test_without_a_saved_share_the_row_takes_at_most_40_percent_and_a_saved_shar
 
 def test_the_sizes_of_the_row_and_the_viewer_survive_hiding_the_video_closing_the_viewer_and_reopening(
         qtbot, window, video_work):
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     view = window.work_view
     row = view.video_splitter
     open_guitar(qtbot, window)
@@ -279,7 +306,7 @@ def test_a_work_without_video_shows_no_panel(qtbot, window, audio_work):
 
 
 def test_full_screen_from_the_multitrack_shows_the_video_alone(qtbot, window, video_work):
-    open_work(qtbot, window, video_work)
+    open_work_showing_video(qtbot, window, video_work)
     view = window.work_view
     enter_fullscreen(qtbot, window)
     panel = video_panel(window)

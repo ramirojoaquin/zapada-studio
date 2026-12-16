@@ -87,6 +87,7 @@ def test_the_first_play_of_a_multitrack_work_sounds(qtbot, window, tmp_path):
     open_and_wait(qtbot, window, silenced_vocals_work(tmp_path / "work"))
     assert window.work_view.multitrack.is_multitrack()
     qtbot.waitUntil(lambda: not window.work_view.stage.isVisible(), timeout=5000)
+    qtbot.waitUntil(lambda: not window.work_view.stage.video_frame.isVisible(), timeout=5000)
     assert peak_after_play(qtbot, window) > 0.0
 
 

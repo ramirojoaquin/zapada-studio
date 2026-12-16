@@ -22,7 +22,7 @@ DEFAULT_CHORD_STYLE = "names"
 # Views of the score viewer: the fixed staff (default) and the two full-score ones.
 SCORE_LAYOUTS = ("notes", "pages", "strip")
 DEFAULT_SCORE_LAYOUT = "notes"
-DEFAULT_PARTS_VISIBLE = {"video": True, "keyboard": True, "roll": True, "score": False}
+DEFAULT_PARTS_VISIBLE = {"video": False, "keyboard": True, "roll": True, "score": False}
 DEFAULT_SPECTROGRAM_OPACITY_PERCENT = 75
 DEFAULT_NOTES_VISIBLE = True
 DEFAULT_FINGERING_VISIBLE = False
