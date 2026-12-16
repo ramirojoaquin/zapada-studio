@@ -1505,6 +1505,9 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `ram-out-of-memory` | - | The computer ran out of memory (RAM) |
 | `separation-failed` | - | The separation did not produce all the instrument tracks |
 | `separation-bad-source` | - | An extra separation source is not written as track=file |
+| `discarded-vocals` | - | Skipped: the vocals track is in Discarded (a `skip` of `separate-vocals`) |
+| `discarded-drums` | - | Skipped: the drums track is in Discarded (a `skip` of `separate-drums`) |
+| `doubtful-drums` | - | Waiting for your answer: drum kit or percussion? (a `skip` of `separate-drums` until the curation question is answered) |
 | `model-missing` | `path`, `origin` | The model file {path} is missing (official origin: {origin}) |
 | `model-hash` | `path`, `origin` | The model file {path} is not the official one (its checksum does not match the published one at {origin}) |
 | `model-download` | `name`, `url` | Could not download the model file {name} from {url}: check the internet connection and try again |
