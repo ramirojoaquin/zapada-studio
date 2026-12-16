@@ -110,6 +110,13 @@ def test_the_cue_window_setting_moves_the_cue_in_the_drum_kit(qtbot, window, ban
     reveal(group.slider)
     from test_song_viewers_e2e import scene_image
 
+    # The bar of a freshly opened viewer finishes its first layout in a posted event, which moves the viewer by a
+    # couple of pixels once: compare the cue at the geometry the viewer settles on, not while it is still moving.
+    size = None
+    while drums.size() != size:
+        size = drums.size()
+        QApplication.processEvents()
+
     controller = window.work_view.controller
     controller.seek(1.2)
     quiet = scene_image(drums)
@@ -122,4 +129,5 @@ def test_the_cue_window_setting_moves_the_cue_in_the_drum_kit(qtbot, window, ban
     click(group.slider, QPoint(2, group.slider.height() // 2))
     assert UPCOMING.seconds == 0.75
     controller.seek(1.2)
+    assert drums.size() == size
     assert scene_image(drums) == quiet
