@@ -153,8 +153,10 @@ def test_a_percussion_instrument_strip_is_locked_until_its_group_plays_as_midi(q
     open_mixer(qtbot, window)
     congas = strip(window, "drums/congas")
     controls = (congas.mute_button, congas.solo_button, congas.pan, congas.fader, congas.eq_button)
+    locked = (congas.mute_button, congas.pan, congas.fader, congas.eq_button)
     reason = "Its sound is inside Percussion: play it as MIDI to change it alone"
-    assert all(not widget.isEnabled() and widget.toolTip().startswith(reason) for widget in controls)
+    assert all(not widget.isEnabled() and widget.toolTip().startswith(reason) for widget in locked)
+    assert congas.solo_button.isEnabled()
     assert congas.source_button.isHidden()
     click(strip(window, "drums").source_button)
     assert midi_tracks(window) == {"drums"}

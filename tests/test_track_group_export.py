@@ -43,4 +43,4 @@ def test_the_percussion_set_exports_with_a_drawing_per_instrument_and_a_leaf_by_
 def test_a_family_exports_in_the_roll_with_a_layer_per_child(tmp_path):
     root = make_groups_work(tmp_path / "work", "kit")
     roll = frames_of(root, "roll", "other/woodwind").frames[0].scene
-    assert [layer.name for layer in roll.layers] == ["Trumpet", "Saxophone"]
+    assert [layer.name for layer in roll.layers] == ["Clarinet", "Saxophone"]
