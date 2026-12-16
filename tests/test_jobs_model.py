@@ -112,8 +112,8 @@ def test_remaining_time_from_the_cli_on_the_last_step_and_from_the_slope_otherwi
 
 
 def test_transitive_dependencies():
-    # The score is built from the notes of the transcription: if it fails, the score does not run.
-    assert dependent_stages("transcribe-tracks") == {"score"}
+    # The score and the sung voice are built from the notes of the transcription: if it fails, neither runs.
+    assert dependent_stages("transcribe-tracks") == {"score", "sing-lyrics"}
     assert dependent_stages("analyze") == set()
     assert dependent_stages("fetch") >= {"transcribe-tracks", "analyze", "import-score", "score"}
 

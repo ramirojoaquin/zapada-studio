@@ -44,7 +44,7 @@ def reports_of(monkeypatch):
 
 def test_what_reads_a_step_is_downstream_of_it():
     assert pipeline.downstream_stages("structure") == set()
-    assert pipeline.downstream_stages("lyrics") == {"structure"}
+    assert pipeline.downstream_stages("lyrics") == {"structure", "sing-lyrics"}
     assert pipeline.downstream_stages("separate-vocals") >= {"lyrics", "structure", "transcribe-tracks",
                                                              "analyze-tracks"}
     assert {"separate-vocals", "separate-others", "transcribe-tracks", "chords", "structure", "analyze-tracks",
