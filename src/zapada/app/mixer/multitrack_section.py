@@ -272,6 +272,7 @@ class MultitrackSection(QObject):
         view.open_requested.connect(self.open_requested)
         view.read_as_requested.connect(self.read_as_requested)
         view.curation_requested.connect(lambda key, action: self.mix.decide_curation(key, action))
+        view.rename_requested.connect(self.mix.rename_track)
         view.annotation_requested.connect(self.annotation_requested)
         view.transcribe_requested.connect(self.transcribe_requested)
         view.seek_requested.connect(self.controller.seek)
@@ -367,14 +368,14 @@ class MultitrackSection(QObject):
                                row.drawing, row.range_low, row.range_high, can_transcribe=False,
                                transcription=LaneTranscription(LaneNotes.HAS_NOTES), families=row.families,
                                is_group=row.is_group, is_family=True,
-                               curation_commands=lambda: self._curation_commands(node))
+                               curation_commands=lambda: self._curation_commands(node), node=node)
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
         return LaneContent(lane.track, lambda: track_label(part), lambda: track_caption(part), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
                                                            else LaneNotes.MISSING),
                            families=row.families, is_group=row.is_group,
-                           curation_commands=lambda: self._curation_commands(row.node))
+                           curation_commands=lambda: self._curation_commands(row.node), node=row.node)
 
     def _curation_commands(self, node: TrackNode) -> list[CurationCommand]:
         """Split or Join of the family or section a lane stands for: the Tracks panel's own commands."""

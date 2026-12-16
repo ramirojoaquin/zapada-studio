@@ -14,7 +14,7 @@ from zapada.audio.track_tree import PERCUSSION, TRACK_INSTRUMENTS, CatalogInstru
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 from zapada.separation.curated_tracks import DiscardedHead, FoldedHead
 from zapada.separation.stem_curation import stem_of_key
-from zapada.works.parts import MIX_PART, Part
+from zapada.works.parts import MIX_PART, Part, instrument_family
 
 FAMILY_LABELS = {
     "keyboard": QT_TRANSLATE_NOOP("Tracks", "Keyboards"),
@@ -86,9 +86,10 @@ def track_label_of(tree: tuple[TrackNode, ...], track: str) -> str:
 
 def track_caption(subject: TrackNode | Part) -> str:
     """The instrument a lane caption adds to the track's name: only a real catalog sheet that differs from the name
-    (never for a group, an unknown instrument or a sheet that is the name itself)."""
+    (never for a group, an unknown instrument, a sheet that is the name itself or a track the person renamed to an
+    instrument, whose name is that instrument)."""
     node = subject.node if isinstance(subject, Part) else subject
-    if node is None or node.children:
+    if node is None or node.children or node.chosen_instrument is not None:
         return ""
     instrument = subject.instrument if isinstance(subject, Part) else (node.unit.instrument if node.unit else None)
     if not instrument or instrument not in {sheet.id for sheet in load_catalog()}:
@@ -114,7 +115,11 @@ def node_color(node: TrackNode) -> QColor:
 
 
 def node_icon(node: TrackNode) -> QIcon:
-    """Icon of a track: a curated unit uses the suggested instrument's sheet or, without a sheet, that of its family."""
+    """Icon of a track: the catalog instrument the person renamed it to; a curated unit uses the suggested
+    instrument's sheet or, without a sheet, that of its family."""
+    chosen = node.chosen_instrument
+    if chosen is not None:
+        return instrument_icon(chosen, instrument_family(chosen), node_color(node))
     unit = node.section_unit if node.line else node.unit
     if unit is not None:
         family = unit.family if unit.family in FAMILY_LABELS else "generic"

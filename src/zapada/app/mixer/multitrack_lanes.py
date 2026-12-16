@@ -22,6 +22,7 @@ from zapada.app.viewers.note_index import HAND_LEFT, NoteIndex
 from zapada.app.viewers.percussion.percussion_viewer import PercussionHits
 from zapada.app.viewers.voice.voice_viewer import PitchCurve
 from zapada.audio.track_peaks import TrackPeaks
+from zapada.audio.track_tree import TrackNode
 from zapada.works.multitrack import DRAWING_DRUMS, DRAWING_GROUP, DRAWING_KEYS, DRAWING_PERCUSSION, DRAWING_VOICE
 
 # A lane taller than this draws large (bigger margins, syllables and dots).
@@ -118,6 +119,8 @@ class LaneContent:
     # Split or Join of the family or section it stands for (the Tracks panel's commands, asked when the header needs
     # them so they follow the current decisions and language).
     curation_commands: Callable[[], list[CurationCommand]] = lambda: []
+    # The node of the track tree the lane stands for: what its menu renames.
+    node: TrackNode | None = None
 
     def minimum_height(self) -> int:
         """The height it needs to stay readable: a percussion lane with several instruments needs a row for each."""

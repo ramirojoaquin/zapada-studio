@@ -25,7 +25,10 @@ kit, percussion set, family, section) with its own controls and the union of its
 - R8. `other` with no units is one leaf, "Unidentified instruments".
 
 Each node is named once, by `name_of` (a `NodeName`: its kind, the English text and the id it is translated from);
-the app translates that and nothing else. The rest are pure rules that the Tracks panel and Play along use.
+the app translates that and nothing else. A name the person gave a track (`track_names` of work.json,
+`zapada.works.track_names`) replaces the one the tree would give it: a catalog instrument as a `catalog` name, a text of
+their own as a `typed` one, and the node carries the choice in `renamed`. The rest are pure rules that the Tracks panel
+and Play along use.
 """
 from __future__ import annotations
 
@@ -71,6 +74,7 @@ from zapada.transcription.track_notes import (
     read_current_tracks_manifest,
     track_notes_file,
 )
+from zapada.works.track_names import TrackName, read_track_names
 from zapada.works.work import WorkPaths
 
 VOCALS = "vocals"
@@ -149,8 +153,8 @@ class NameKind(StrEnum):
     (`head`), a catalog sheet the person chose (`catalog`) or an answer with no sheet (`answer`), a line of a section
     (`line`), a percussion instrument (`percussion-lane`), a DrumSep track of percussion holding 2 of them
     (`percussion-pair`, whose `parts` are their names) or none clearly (`unidentified-percussion`), a DrumSep piece
-    (`drum-piece`), the drums verdict (`group-kind`: drum kit, percussion or doubtful) or the `other` stem with no
-    units (`unidentified`)."""
+    (`drum-piece`), the drums verdict (`group-kind`: drum kit, percussion or doubtful), the `other` stem with no
+    units (`unidentified`) or a name the person typed for the track, shown as typed (`typed`)."""
 
     STEM = "stem"
     HEAD = "head"
@@ -163,6 +167,7 @@ class NameKind(StrEnum):
     DRUM_PIECE = "drum-piece"
     GROUP_KIND = "group-kind"
     UNIDENTIFIED = "unidentified"
+    TYPED = "typed"
 
 
 @dataclass(frozen=True)
@@ -200,7 +205,8 @@ class TrackNode:
     audio is its own or inside its parent's file, and the percussion lanes it holds (`lanes`: the one of a percussion
     instrument, the 1 or 2 of a DrumSep track of percussion drums or of a drums node promoted from a single one). A
     curated unit carries `unit`; a line, its number in `line` and its section's unit. `is_percussion` marks the drums
-    the curation took for percussion and their DrumSep tracks."""
+    the curation took for percussion and their DrumSep tracks. `renamed` is the name the person gave the track (its
+    `name` then comes from it)."""
 
     id: str
     has_notes: bool = False
@@ -215,6 +221,7 @@ class TrackNode:
     group_kind: GroupKind | None = None
     audio_kind: AudioKind = AudioKind.OWN
     lanes: tuple[str, ...] = ()
+    renamed: TrackName | None = None
 
     def __post_init__(self) -> None:
         if self.parent is not None and not self.ancestors:
@@ -233,6 +240,11 @@ class TrackNode:
     @property
     def is_shared(self) -> bool:
         return self.audio_kind == AudioKind.SHARED
+
+    @property
+    def chosen_instrument(self) -> str | None:
+        """The catalog instrument the person renamed the track to; None if they did not, or gave a name of their own."""
+        return self.renamed.instrument if self.renamed is not None else None
 
     def nodes(self) -> Iterator[TrackNode]:
         """The track and all its descendants, each mother before her daughters."""
@@ -276,6 +288,13 @@ def unit_name(unit: CuratedUnit) -> NodeName:
             return NodeName(NameKind.CATALOG, unit.answer_instrument, unit.answer)
         return NodeName(NameKind.ANSWER, unit.head, unit.answer)
     return NodeName(NameKind.HEAD, unit.head, unit.name)
+
+
+def chosen_name(track: str, renamed: TrackName) -> NodeName:
+    """The name the person gave a track: a catalog instrument (translated like any catalog sheet) or their own text."""
+    if renamed.instrument is not None:
+        return NodeName(NameKind.CATALOG, renamed.instrument, renamed.name)
+    return NodeName(NameKind.TYPED, track, renamed.name)
 
 
 def lane_name(lane: PercussionLane) -> NodeName:
@@ -352,16 +371,19 @@ class PartChoice:
 def build_track_tree(manifest: StemsManifest | None, parts_with_notes: frozenset[str] = frozenset(),
                      curated: CuratedTracks | None = None, lines: dict[str, str] | None = None,
                      percussion_lanes: Mapping[str, int] | None = None,
-                     percussion_tracks: PercussionTracks | None = None) -> tuple[TrackNode, ...]:
+                     percussion_tracks: PercussionTracks | None = None,
+                     track_names: Mapping[str, TrackName] | None = None) -> tuple[TrackNode, ...]:
     """The work's tracks in their order (R7); empty if the work was not separated. `lines` are the lines shown as
     tracks (line to section, see `shown_lines`), `percussion_lanes` the hits of each instrument the drums
-    transcription found (`lanes` of the drums entry of tracks.json; None before it) and `percussion_tracks` the
-    DrumSep tracks of percussion drums with their lanes (percussion.json; None when they were not split)."""
+    transcription found (`lanes` of the drums entry of tracks.json; None before it), `percussion_tracks` the
+    DrumSep tracks of percussion drums with their lanes (percussion.json; None when they were not split) and
+    `track_names` the names the person gave tracks (work.json), by key."""
     if manifest is None:
         return ()
     builder = _TreeBuilder(manifest, parts_with_notes, curated, lines or {}, percussion_lanes or {},
                            percussion_tracks or {})
-    return builder.build()
+    tree = builder.build()
+    return tuple(_renamed(node, track_names) for node in tree) if track_names else tree
 
 
 @dataclass
@@ -502,6 +524,19 @@ def _placed(node: TrackNode, parent: str | None, ancestors: tuple[str, ...]) -> 
                    children=tuple(_placed(child, node.id, inner) for child in node.children))
 
 
+def _renamed(node: TrackNode, track_names: Mapping[str, TrackName]) -> TrackNode:
+    """The node with the names the person gave it and its descendants: the lines of a renamed section take its new
+    name ("Flute 2") unless a line was renamed itself."""
+    renamed = track_names.get(node.id)
+    name = chosen_name(node.id, renamed) if renamed is not None else node.name
+    children = []
+    for child in node.children:
+        if child.line and renamed is not None:
+            child = replace(child, name=replace(child.name, text=f"{name.english} {child.line}", section=name))
+        children.append(_renamed(child, track_names))
+    return replace(node, name=name, renamed=renamed, children=tuple(children))
+
+
 def _unknown_lane(lane_id: str) -> PercussionLane | None:
     """An unnamed lane ("percussion-3") by its id; None for an id the table does not know."""
     prefix = "percussion-"
@@ -578,7 +613,7 @@ def read_work_tracks(work_root: Path, grouping: GroupingSettings | None = None,
         parts_with_notes = frozenset(track for track in tracks_manifest["tracks"]
                                      if track_notes_file(paths, track).is_file())
     tree = build_track_tree(manifest, parts_with_notes, curated, lines, drum_lanes(tracks_manifest),
-                            read_percussion_tracks_or_none(paths.percussion_tracks_file))
+                            read_percussion_tracks_or_none(paths.percussion_tracks_file), read_track_names(paths))
     return WorkTracks(tree, curated, lines, dirty)
 
 

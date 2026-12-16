@@ -337,6 +337,22 @@ class StageSlots(QObject):
         slots[position] = StageSlot(target, stored)
         self.set_slots(slots)
 
+    def follow_renamed_part(self, track: str) -> None:
+        """A track renamed to another instrument: each slot showing it in a viewer that no longer suits it (a flute
+        renamed to congas on the winds viewer) moves to the viewer of its new instrument, if no other slot has it."""
+        part = self.find_part(track)
+        if part is None:
+            return
+        slots = list(self.slots)
+        for position, slot in enumerate(slots):
+            shown = self.part_of(slot.viewer)
+            if shown is None or shown.track != track or track in self.read_as:
+                continue
+            native = self.viewer_of_part(part)
+            if slot.viewer != native and native not in [other.viewer for other in slots]:
+                slots[position] = StageSlot(native, slot.part)
+        self.set_slots(slots)
+
     def back_to_my_part(self, viewer: str | None = None) -> None:
         slots = list(self.slots)
         if not slots:

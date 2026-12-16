@@ -490,6 +490,14 @@ QToolButton#PlayAlongButton:hover {{ background: {hover}; }}
 QToolButton#PlayAlongButton[active="true"] {{ border-color: {accent_text}; }}
 QLabel#PlayAlongLabel {{ color: {muted}; font-size: {small}px; font-weight: 600; }}
 QLineEdit#PartSearch {{ background: {bg}; }}
+QLineEdit#TrackNameEditor {{ padding: 1px 6px; }}
+QListView#TrackNameSuggestions {{
+    background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px;
+}}
+QListView#TrackNameSuggestions::item {{ padding: 5px 10px 5px 6px; }}
+QListView#TrackNameSuggestions::item:hover, QListView#TrackNameSuggestions::item:selected {{
+    background: {hover}; color: {text};
+}}
 QLabel#PartGroup {{ color: {faint}; font-size: {caption}px; font-weight: 600; padding-top: 4px; }}
 QPushButton#PartOption {{
     background: transparent; border: 1px solid transparent; border-radius: {radius_small}px; padding: 5px 8px;

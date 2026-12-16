@@ -2463,222 +2463,222 @@
         <translation>MIDI फ़ाइल</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="511"/>
+        <location filename="../ui/data_names.py" line="513"/>
         <source>E with the right little finger</source>
         <translation>दाएँ छोटी उँगली से E</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="512"/>
+        <location filename="../ui/data_names.py" line="514"/>
         <source>F with the left little finger</source>
         <translation>बाएँ छोटी उँगली से F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="515"/>
         <source>Forked Eb</source>
         <translation>फ़ोर्क्ड Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="516"/>
         <source>Throat Bb with side keys</source>
         <translation>साइड कुंजियों के साथ थ्रोट Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="517"/>
         <source>Bb one and one</source>
         <translation>एक और एक Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="518"/>
         <source>Lever Bb</source>
         <translation>लीवर Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="519"/>
         <source>Left Eb</source>
         <translation>बायाँ Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="520"/>
         <source>Forked F</source>
         <translation>फ़ोर्क्ड F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="521"/>
         <source>Left F</source>
         <translation>बायाँ F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>Side Bb</source>
         <translation>साइड Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>Side C</source>
         <translation>साइड C</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>निचली Eb कुंजी मॉडल के अनुसार दाएँ अँगूठे या छोटी उँगली से बजाई जाती है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>बाएँ अँगूठे की कौन सी निचली कुंजियाँ साथ दबाई जाती हैं, यह बैसून पर निर्भर है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="525"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>C# कुंजी किस उँगली से बजती है, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Eb कुंजी किस उँगली से बजती है, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>कुंजी और उँगलियों की पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>बायाँ हाथ खुला और दायाँ बंद, पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>ऊँची A कुंजी अटैक पर दबाई जाती है; पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>अटैक पर कोई कुंजी जुड़ती है या नहीं, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>अटैक की कुंजी की पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="534"/>
         <source>Still to be confirmed.</source>
         <translation>पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="533"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>हर बोएम क्लैरिनेट में बाईं छोटी उँगली के लिए F/C कुंजी नहीं होती।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>दाईं मध्यमा से फ़ोर्क्ड; कुछ तालिकाएँ एक साइड कुंजी देती हैं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>C#/G# कुंजी की जगह मॉडल के अनुसार बदलती है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>कौन सी साइड कुंजियाँ जुड़ती हैं, यह शैली पर निर्भर है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>कुछ तालिकाएँ बाएँ हाथ का दूसरा संयोजन देती हैं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>छोटी उँगली बाँसुरी के अनुसार निचले C या C# पर जाती है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>रेंज के सबसे ऊपर की फ़िंगरिंग, पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>फ़ोर्क्ड F: F रेज़ोनेंस कुंजी हो तो दाएँ Eb की ज़रूरत नहीं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="543"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>बायाँ F: दाएँ हाथ की कौन सी उँगलियाँ नीचे जाती हैं, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>दाईं अनामिका से या दाईं मध्यमा से, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="544"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>कुछ ओबो में अपनी Bb कुंजी होती है; सामान्य फ़िंगरिंग की पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="545"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>बाएँ हाथ की कौन सी उँगलियाँ नीचे जाती हैं, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="546"/>
+        <location filename="../ui/data_names.py" line="548"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>पुष्टि बाकी है; कई ओबो रेज़ोनेंस कुंजियाँ जोड़ते हैं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="547"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>पिकोलो का B6: C फ़ुट के बिना छोटी उँगली Eb पर रहती है; ऊँची फ़िंगरिंग मॉडल के अनुसार बदलती है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="549"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>फ़ोर्क्ड भी बजता है (बायाँ अँगूठा, मध्यमा और अनामिका)।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="550"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>कई केना वादक G4 की फ़िंगरिंग से ज़ोर से फूँकते हैं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="551"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>ऊँचा रजिस्टर (G4 का चौथा हार्मोनिक), पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="552"/>
+        <location filename="../ui/data_names.py" line="554"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>ऊँचा रजिस्टर (G#4 का चौथा हार्मोनिक), पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="553"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>ऊँचा रजिस्टर (A4 का चौथा हार्मोनिक), पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="554"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>कुछ तालिकाएँ सुर मिलाने के लिए दाईं तर्जनी और मध्यमा जोड़ती हैं।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="555"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>दाईं छोटी उँगली जुड़ती है या नहीं, इसकी पुष्टि अभी बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="556"/>
+        <location filename="../ui/data_names.py" line="558"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>ऊँची फ़ोर्क्ड फ़िंगरिंग, पुष्टि बाकी है।</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="557"/>
+        <location filename="../ui/data_names.py" line="559"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>कुछ मॉडलों में साइड E भी चाहिए; कई सोप्रानो में ऊँची F# कुंजी नहीं होती।</translation>
     </message>
@@ -7521,42 +7521,42 @@
 <context>
     <name>MixSection</name>
     <message>
-        <location filename="../mixer/mix_view.py" line="426"/>
+        <location filename="../mixer/mix_view.py" line="451"/>
         <source>This work has a single track: Separate instruments in the Work panel to get the mixer and Play along.</source>
         <translation>इस रचना में एक ही ट्रैक है: मिक्सर और साथ बजाएँ पाने के लिए वर्क पैनल में वाद्य अलग करें।</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="451"/>
+        <location filename="../mixer/mix_view.py" line="476"/>
         <source>Choose your part first.</source>
         <translation>पहले अपना भाग चुनें।</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="502"/>
+        <location filename="../mixer/mix_view.py" line="527"/>
         <source>Mixer change undone</source>
         <translation>मिक्सर का बदलाव पूर्ववत हुआ</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="508"/>
+        <location filename="../mixer/mix_view.py" line="533"/>
         <source>Mixer change redone</source>
         <translation>मिक्सर का बदलाव फिर से लागू हुआ</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="529"/>
+        <location filename="../mixer/mix_view.py" line="554"/>
         <source>Optimize works with the recorded tracks: switch to Original to use it.</source>
         <translation>ऑप्टिमाइज़ रिकॉर्ड किए गए ट्रैक के साथ काम करता है: इसे इस्तेमाल करने के लिए मूल पर जाएँ।</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="532"/>
+        <location filename="../mixer/mix_view.py" line="557"/>
         <source>Nothing to optimize: the original recording is playing.</source>
         <translation>ऑप्टिमाइज़ करने को कुछ नहीं: मूल रिकॉर्डिंग बज रही है।</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="534"/>
+        <location filename="../mixer/mix_view.py" line="559"/>
         <source>The tracks are still loading: try Optimize again in a moment.</source>
         <translation>ट्रैक अभी लोड हो रहे हैं: थोड़ी देर में ऑप्टिमाइज़ फिर आज़माएँ।</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="540"/>
+        <location filename="../mixer/mix_view.py" line="565"/>
         <source>The mix changed: the optimized file no longer matches.</source>
         <translation>मिक्स बदल गया: ऑप्टिमाइज़ की गई फ़ाइल अब मेल नहीं खाती।</translation>
     </message>
@@ -7747,25 +7747,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="178"/>
-        <location filename="../mixer/multitrack_view.py" line="125"/>
+        <location filename="../mixer/multitrack_view.py" line="135"/>
         <source>Open</source>
         <translation>खोलें</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="266"/>
-        <location filename="../mixer/multitrack_view.py" line="257"/>
+        <location filename="../mixer/multitrack_view.py" line="302"/>
         <source>I play</source>
         <translation>मेरा भाग</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="267"/>
-        <location filename="../mixer/multitrack_view.py" line="258"/>
+        <location filename="../mixer/multitrack_view.py" line="303"/>
         <source>I play this part</source>
         <translation>यह भाग मैं बजाऊँ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="269"/>
-        <location filename="../mixer/multitrack_view.py" line="262"/>
+        <location filename="../mixer/multitrack_view.py" line="307"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>इसके विज़ुअलाइज़र में खोलें (लेन पर डबल क्लिक करें)</translation>
     </message>
@@ -7785,42 +7785,42 @@
         <translation>यहाँ टिप्पणी जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="162"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>Queued for transcription</source>
         <translation>ट्रांसक्रिप्शन के लिए कतार में</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="164"/>
+        <location filename="../mixer/multitrack_lanes.py" line="167"/>
         <source>Transcribing... {percent}</source>
         <translation>ट्रांसक्राइब हो रहा है... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="170"/>
         <source>Could not transcribe</source>
         <translation>ट्रांसक्राइब नहीं हो सका</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="168"/>
+        <location filename="../mixer/multitrack_lanes.py" line="171"/>
         <source>No notes yet</source>
         <translation>अभी कोई नोट नहीं</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="175"/>
+        <location filename="../mixer/multitrack_lanes.py" line="178"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="177"/>
+        <location filename="../mixer/multitrack_lanes.py" line="180"/>
         <source>Transcribe</source>
         <translation>ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="184"/>
+        <location filename="../mixer/multitrack_lanes.py" line="187"/>
         <source>Muted: you play it</source>
         <translation>म्यूट: इसे आप बजाते हैं</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="185"/>
+        <location filename="../mixer/multitrack_lanes.py" line="188"/>
         <source>Guide, {percent} %</source>
         <translation>गाइड, {percent} %</translation>
     </message>
@@ -7845,7 +7845,7 @@
         <translation>हिस्से खोजे जा रहे हैं... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="364"/>
+        <location filename="../mixer/multitrack_section.py" line="365"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n भाग</numerusform>
@@ -7853,190 +7853,185 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="127"/>
-        <source>Split or join this track</source>
-        <translation>इस ट्रैक को अलग करें या जोड़ें</translation>
-    </message>
-    <message>
-        <location filename="../mixer/multitrack_view.py" line="180"/>
+        <location filename="../mixer/multitrack_view.py" line="192"/>
         <source>Show or hide its parts</source>
         <translation>इसके भाग दिखाएँ या छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="304"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>यह भाग मैं बजाऊँ (इसके नोट अभी यहाँ नहीं हैं)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="264"/>
+        <location filename="../mixer/multitrack_view.py" line="309"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>इस भाग को किसी भी वाद्य के रूप में देखें (बाँसुरी, वायलिन, ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="432"/>
+        <location filename="../mixer/multitrack_view.py" line="483"/>
         <source>Bars</source>
         <translation>बार</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="484"/>
         <source>A-B loop: drag</source>
         <translation>A-B लूप: खींचें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="434"/>
-        <location filename="../mixer/multitrack_view.py" line="593"/>
+        <location filename="../mixer/multitrack_view.py" line="485"/>
+        <location filename="../mixer/multitrack_view.py" line="644"/>
         <source>Chords</source>
         <translation>कॉर्ड</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="436"/>
-        <location filename="../mixer/multitrack_view.py" line="673"/>
+        <location filename="../mixer/multitrack_view.py" line="487"/>
+        <location filename="../mixer/multitrack_view.py" line="724"/>
         <source>Sections</source>
         <translation>हिस्से</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="437"/>
+        <location filename="../mixer/multitrack_view.py" line="488"/>
         <source>Click: loop</source>
         <translation>क्लिक: लूप</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="496"/>
+        <location filename="../mixer/multitrack_view.py" line="547"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>विज़ुअलाइज़र में देखने के लिए किसी लेन पर डबल क्लिक करें या &quot;खोलें&quot; दबाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="500"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>Lane height</source>
         <translation>लेन की ऊँचाई</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="506"/>
+        <location filename="../mixer/multitrack_view.py" line="557"/>
         <source>Height of the lanes</source>
         <translation>लेन की ऊँचाई</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="511"/>
+        <location filename="../mixer/multitrack_view.py" line="562"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>ज़ूम आउट (Ctrl+व्हील)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="516"/>
+        <location filename="../mixer/multitrack_view.py" line="567"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>ज़ूम इन (Ctrl+व्हील)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="517"/>
+        <location filename="../mixer/multitrack_view.py" line="568"/>
         <source>Follow playhead</source>
         <translation>प्लेहेड का पीछा करें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="518"/>
+        <location filename="../mixer/multitrack_view.py" line="569"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>बजते समय लेन प्लेहेड के साथ चलती हैं</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="521"/>
+        <location filename="../mixer/multitrack_view.py" line="572"/>
         <source>Mixer</source>
         <translation>मिक्सर</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="546"/>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
+        <location filename="../mixer/multitrack_view.py" line="597"/>
+        <location filename="../mixer/multitrack_view.py" line="599"/>
         <source>the whole work</source>
         <translation>पूरी रचना</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="550"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>closed</source>
         <translation>बंद</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="552"/>
+        <location filename="../mixer/multitrack_view.py" line="603"/>
         <source>on</source>
         <translation>चालू</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="594"/>
+        <location filename="../mixer/multitrack_view.py" line="645"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>कॉर्ड विकल्प: स्रोत, नाम या डिग्री, सरल करें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="600"/>
+        <location filename="../mixer/multitrack_view.py" line="651"/>
         <source>Source</source>
         <translation>स्रोत</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="601"/>
+        <location filename="../mixer/multitrack_view.py" line="652"/>
         <source>Audio</source>
         <translation>ऑडियो</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="602"/>
+        <location filename="../mixer/multitrack_view.py" line="653"/>
         <source>Notes</source>
         <translation>नोट</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="604"/>
+        <location filename="../mixer/multitrack_view.py" line="655"/>
         <source>Written as</source>
         <translation>ऐसे लिखे जाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="605"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Names</source>
         <translation>नाम</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="606"/>
+        <location filename="../mixer/multitrack_view.py" line="657"/>
         <source>Degrees</source>
         <translation>डिग्री</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="607"/>
+        <location filename="../mixer/multitrack_view.py" line="658"/>
         <source>Both</source>
         <translation>दोनों</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="663"/>
         <source>Simplify</source>
         <translation>सरल करें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="615"/>
+        <location filename="../mixer/multitrack_view.py" line="666"/>
         <source>Expanded</source>
         <translation>विस्तारित</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="619"/>
+        <location filename="../mixer/multitrack_view.py" line="670"/>
         <source>Read again</source>
         <translation>फिर से पढ़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="622"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>Chord sheet</source>
         <translation>कॉर्ड शीट</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <location filename="../mixer/multitrack_view.py" line="680"/>
         <source>audio, names, not simplified, general chords</source>
         <translation>ऑडियो, नाम, सरल नहीं, सामान्य कॉर्ड</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="673"/>
+        <location filename="../mixer/multitrack_view.py" line="724"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>क्लिक: लूप · डबल क्लिक: नाम बदलें · किनारा खींचकर उसे हिलाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="677"/>
+        <location filename="../mixer/multitrack_view.py" line="728"/>
         <source>Find again</source>
         <translation>फिर से खोजें</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="690"/>
+        <location filename="../mixer/multitrack_view.py" line="741"/>
         <source>All parts</source>
         <translation>सभी भाग</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="691"/>
+        <location filename="../mixer/multitrack_view.py" line="742"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n ट्रैक</numerusform>
@@ -8044,7 +8039,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="965"/>
+        <location filename="../mixer/multitrack_view.py" line="1017"/>
         <source>{seconds} s</source>
         <translation>{seconds} से</translation>
     </message>
@@ -8800,7 +8795,7 @@
     <message>
         <location filename="../tasks/pipeline_view.py" line="247"/>
         <location filename="../tasks/pipeline_view.py" line="414"/>
-        <location filename="../tasks/pipeline_view.py" line="553"/>
+        <location filename="../tasks/pipeline_view.py" line="555"/>
         <source>Run</source>
         <translation>चलाएँ</translation>
     </message>
@@ -8837,25 +8832,25 @@
     <message>
         <location filename="../tasks/pipeline_view.py" line="317"/>
         <location filename="../tasks/pipeline_view.py" line="410"/>
-        <location filename="../tasks/pipeline_view.py" line="548"/>
+        <location filename="../tasks/pipeline_view.py" line="550"/>
         <source>Redo</source>
         <translation>फिर करें</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="410"/>
-        <location filename="../tasks/pipeline_view.py" line="553"/>
+        <location filename="../tasks/pipeline_view.py" line="555"/>
         <source>Run...</source>
         <translation>चलाएँ...</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="411"/>
-        <location filename="../tasks/pipeline_view.py" line="545"/>
+        <location filename="../tasks/pipeline_view.py" line="547"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="411"/>
-        <location filename="../tasks/pipeline_view.py" line="538"/>
+        <location filename="../tasks/pipeline_view.py" line="540"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
@@ -8881,46 +8876,51 @@
     </message>
     <message>
         <location filename="../tasks/pipeline_view.py" line="519"/>
+        <source>Outdated: a track was renamed to an instrument of another kind</source>
+        <translation>पुराना: एक ट्रैक का नाम दूसरी तरह के वाद्य में बदला गया</translation>
+    </message>
+    <message>
+        <location filename="../tasks/pipeline_view.py" line="521"/>
         <source>Outdated: made by an older version of the app</source>
         <translation>पुराना: ऐप के पिछले संस्करण से बना</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="522"/>
+        <location filename="../tasks/pipeline_view.py" line="524"/>
         <source>Outdated: {file} changed after it</source>
         <translation>पुराना: उसके बाद {file} बदली</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="526"/>
+        <location filename="../tasks/pipeline_view.py" line="528"/>
         <source>Not run</source>
         <translation>चलाया नहीं गया</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="562"/>
+        <location filename="../tasks/pipeline_view.py" line="564"/>
         <source>Runs it again; you confirm first what gets replaced</source>
         <translation>इसे फिर चलाता है; क्या बदलेगा यह पहले आप पक्का करते हैं</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="612"/>
+        <location filename="../tasks/pipeline_view.py" line="614"/>
         <source>Steps of this work</source>
         <translation>इस रचना के चरण</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="616"/>
+        <location filename="../tasks/pipeline_view.py" line="618"/>
         <source>Show progress</source>
         <translation>प्रगति दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="658"/>
+        <location filename="../tasks/pipeline_view.py" line="660"/>
         <source>Open a work, or choose &quot;Show steps&quot; on a work in the library, to see its steps here.</source>
         <translation>यहाँ चरण देखने के लिए कोई रचना खोलें, या लाइब्रेरी में किसी रचना पर &quot;चरण दिखाएँ&quot; चुनें।</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="711"/>
+        <location filename="../tasks/pipeline_view.py" line="713"/>
         <source>The work does not say where its video came from</source>
         <translation>रचना यह नहीं बताती कि उसका वीडियो कहाँ से आया</translation>
     </message>
     <message>
-        <location filename="../tasks/pipeline_view.py" line="718"/>
+        <location filename="../tasks/pipeline_view.py" line="720"/>
         <source>Runs in order: {steps}</source>
         <translation>क्रम से चलते हैं: {steps}</translation>
     </message>
@@ -12148,27 +12148,27 @@ Existing works are not moved.</source>
         <translation>इस रचना के भाग पढ़े नहीं जा सके: {error}</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="517"/>
+        <location filename="../work/stage_slots.py" line="533"/>
         <source>{part} is already being transcribed: follow it in the Jobs panel</source>
         <translation>{part} पहले से ट्रांसक्राइब हो रहा है: इसे जॉब पैनल में देखें</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="525"/>
+        <location filename="../work/stage_slots.py" line="541"/>
         <source>Transcribing {part}: follow it in the Jobs panel</source>
         <translation>{part} ट्रांसक्राइब हो रहा है: इसे जॉब पैनल में देखें</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="546"/>
+        <location filename="../work/stage_slots.py" line="562"/>
         <source>Transcribing... {percent} %</source>
         <translation>स्वर-लिपि बन रही है... {percent} %</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="549"/>
+        <location filename="../work/stage_slots.py" line="565"/>
         <source>Waiting to transcribe...</source>
         <translation>स्वर-लिपि बनने की प्रतीक्षा में...</translation>
     </message>
     <message>
-        <location filename="../work/stage_slots.py" line="551"/>
+        <location filename="../work/stage_slots.py" line="567"/>
         <source>No notes yet for this part</source>
         <translation>इस भाग के लिए अभी कोई स्वर नहीं हैं</translation>
     </message>
@@ -12855,81 +12855,86 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../work/steps_section.py" line="41"/>
+        <source>Outdated: a track was renamed to an instrument of another kind</source>
+        <translation>पुराना: एक ट्रैक का नाम दूसरी तरह के वाद्य में बदला गया</translation>
+    </message>
+    <message>
+        <location filename="../work/steps_section.py" line="43"/>
         <source>Outdated: made {when} by an older version of the app</source>
         <translation>पुराना: {when} ऐप के पुराने संस्करण से बना</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="44"/>
+        <location filename="../work/steps_section.py" line="46"/>
         <source>Outdated: made {when} with {engine}</source>
         <translation>पुराना: {when} {engine} से बना</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="46"/>
+        <location filename="../work/steps_section.py" line="48"/>
         <source>Outdated: made {when}</source>
         <translation>पुराना: {when} बना</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="47"/>
+        <location filename="../work/steps_section.py" line="49"/>
         <source>Outdated: its input changed after it was made</source>
         <translation>पुराना: बनने के बाद इसका इनपुट बदल गया</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="55"/>
+        <location filename="../work/steps_section.py" line="57"/>
         <source>Done {when} with {engine} on GPU and CPU</source>
         <translation>पूरा {when}, {engine}, GPU और CPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="57"/>
+        <location filename="../work/steps_section.py" line="59"/>
         <source>Done {when} with {engine} on GPU</source>
         <translation>पूरा {when}, {engine}, GPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="59"/>
+        <location filename="../work/steps_section.py" line="61"/>
         <source>Done {when} with {engine} on CPU</source>
         <translation>पूरा {when}, {engine}, CPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="61"/>
+        <location filename="../work/steps_section.py" line="63"/>
         <source>Done {when} with {engine}</source>
         <translation>पूरा {when}, {engine}</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="64"/>
+        <location filename="../work/steps_section.py" line="66"/>
         <source>Done {when} on GPU and CPU</source>
         <translation>पूरा {when}, GPU और CPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="66"/>
+        <location filename="../work/steps_section.py" line="68"/>
         <source>Done {when} on GPU</source>
         <translation>पूरा {when}, GPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="68"/>
+        <location filename="../work/steps_section.py" line="70"/>
         <source>Done {when} on CPU</source>
         <translation>पूरा {when}, CPU पर</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="70"/>
+        <location filename="../work/steps_section.py" line="72"/>
         <source>Done {when}</source>
         <translation>पूरा {when}</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="133"/>
+        <location filename="../work/steps_section.py" line="135"/>
         <source>Do</source>
         <translation>करें</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="133"/>
+        <location filename="../work/steps_section.py" line="135"/>
         <source>Redo</source>
         <translation>फिर से करें</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="135"/>
+        <location filename="../work/steps_section.py" line="137"/>
         <source>Runs this step</source>
         <translation>यह चरण चलाता है</translation>
     </message>
     <message>
-        <location filename="../work/steps_section.py" line="136"/>
+        <location filename="../work/steps_section.py" line="138"/>
         <source>Runs this step again; what it replaces is copied to the backups folder first</source>
         <translation>यह चरण फिर से चलाता है; जो बदला जाता है वह पहले बैकअप फ़ोल्डर में कॉपी होता है</translation>
     </message>
@@ -13587,34 +13592,34 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="490"/>
+        <location filename="../tasks/task_progress.py" line="510"/>
         <source>Run in background</source>
         <translation>बैकग्राउंड में चलाएँ</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="492"/>
+        <location filename="../tasks/task_progress.py" line="512"/>
         <source>Close</source>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="494"/>
+        <location filename="../tasks/task_progress.py" line="514"/>
         <source>Retry</source>
         <translation>फिर कोशिश करें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="709"/>
-        <location filename="../tasks/task_progress.py" line="719"/>
+        <location filename="../tasks/task_progress.py" line="729"/>
+        <location filename="../tasks/task_progress.py" line="739"/>
         <source>Expand {name}</source>
         <translation>{name} को खोलें</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="710"/>
-        <location filename="../tasks/task_progress.py" line="720"/>
+        <location filename="../tasks/task_progress.py" line="730"/>
+        <location filename="../tasks/task_progress.py" line="740"/>
         <source>Collapse {name}</source>
         <translation>{name} को समेटें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="731"/>
+        <location filename="../tasks/task_progress.py" line="751"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n चरण पूरा</numerusform>
@@ -13622,8 +13627,8 @@ Details: {error}</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="743"/>
-        <location filename="../tasks/task_progress.py" line="820"/>
+        <location filename="../tasks/task_progress.py" line="763"/>
+        <location filename="../tasks/task_progress.py" line="840"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n में से {done} चरण</numerusform>
@@ -13631,22 +13636,22 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="841"/>
+        <location filename="../tasks/task_progress.py" line="861"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या इस विंडो को बंद करें।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="843"/>
+        <location filename="../tasks/task_progress.py" line="863"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>कुछ विफल हुआ। चरण फिर आज़माएँ या रचना को जैसी है वैसी खोलें।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="845"/>
+        <location filename="../tasks/task_progress.py" line="865"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>बाकी सब पूरा हो गया। ड्रम अलग करने के लिए सवाल का जवाब दें।</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="847"/>
+        <location filename="../tasks/task_progress.py" line="867"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>अभी पूरा नहीं हुआ: %n चरण बाकी है। पृष्ठभूमि में चलते समय आप ऐप इस्तेमाल करते रह सकते हैं।</numerusform>
@@ -13654,17 +13659,17 @@ Details: {error}</source>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="850"/>
+        <location filename="../tasks/task_progress.py" line="870"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>काम चल रहा है। आप ऐप इस्तेमाल करते रह सकते हैं: जॉब बैकग्राउंड में चलते हैं।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="852"/>
+        <location filename="../tasks/task_progress.py" line="872"/>
         <source>The task was cancelled.</source>
         <translation>कार्य रद्द कर दिया गया।</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="854"/>
+        <location filename="../tasks/task_progress.py" line="874"/>
         <source>Finished: every step is done.</source>
         <translation>पूरा हुआ: सभी चरण हो गए।</translation>
     </message>
@@ -13736,12 +13741,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="411"/>
+        <location filename="../mixer/tracks_panel.py" line="453"/>
         <source>Show or hide its pieces</source>
         <translation>इसके हिस्से दिखाएँ या छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="416"/>
+        <location filename="../mixer/tracks_panel.py" line="458"/>
         <source>I play</source>
         <translation>मेरा भाग</translation>
     </message>
@@ -13792,7 +13797,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="171"/>
+        <location filename="../mixer/tracks_panel.py" line="173"/>
         <source>Volume: {percent} %</source>
         <translation>वॉल्यूम: {percent} %</translation>
     </message>
@@ -13916,8 +13921,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="138"/>
-        <location filename="../mixer/multitrack_view.py" line="137"/>
-        <location filename="../mixer/tracks_panel.py" line="268"/>
+        <location filename="../mixer/multitrack_view.py" line="149"/>
+        <location filename="../mixer/tracks_panel.py" line="289"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
@@ -13927,28 +13932,28 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="222"/>
         <location filename="../mixer/mixer_dock.py" line="224"/>
         <location filename="../mixer/mixer_dock.py" line="226"/>
-        <location filename="../mixer/multitrack_view.py" line="205"/>
-        <location filename="../mixer/multitrack_view.py" line="207"/>
-        <location filename="../mixer/multitrack_view.py" line="209"/>
-        <location filename="../mixer/tracks_panel.py" line="368"/>
-        <location filename="../mixer/tracks_panel.py" line="370"/>
+        <location filename="../mixer/multitrack_view.py" line="217"/>
+        <location filename="../mixer/multitrack_view.py" line="219"/>
+        <location filename="../mixer/multitrack_view.py" line="221"/>
+        <location filename="../mixer/tracks_panel.py" line="380"/>
+        <location filename="../mixer/tracks_panel.py" line="382"/>
         <source>off</source>
         <translation>बंद</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="139"/>
         <location filename="../mixer/mixer_dock.py" line="275"/>
-        <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/multitrack_view.py" line="235"/>
-        <location filename="../mixer/tracks_panel.py" line="269"/>
-        <location filename="../mixer/tracks_panel.py" line="485"/>
+        <location filename="../mixer/multitrack_view.py" line="150"/>
+        <location filename="../mixer/multitrack_view.py" line="280"/>
+        <location filename="../mixer/tracks_panel.py" line="290"/>
+        <location filename="../mixer/tracks_panel.py" line="527"/>
         <source>Mute this track</source>
         <translation>इस ट्रैक को म्यूट करें</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="140"/>
-        <location filename="../mixer/multitrack_view.py" line="140"/>
-        <location filename="../mixer/tracks_panel.py" line="271"/>
+        <location filename="../mixer/multitrack_view.py" line="152"/>
+        <location filename="../mixer/tracks_panel.py" line="292"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
@@ -13956,16 +13961,16 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="141"/>
         <location filename="../mixer/mixer_dock.py" line="278"/>
-        <location filename="../mixer/multitrack_view.py" line="141"/>
-        <location filename="../mixer/multitrack_view.py" line="237"/>
-        <location filename="../mixer/tracks_panel.py" line="272"/>
-        <location filename="../mixer/tracks_panel.py" line="487"/>
+        <location filename="../mixer/multitrack_view.py" line="153"/>
+        <location filename="../mixer/multitrack_view.py" line="282"/>
+        <location filename="../mixer/tracks_panel.py" line="293"/>
+        <location filename="../mixer/tracks_panel.py" line="529"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>सोलो: केवल सोलो किए ट्रैक सुनें</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="228"/>
-        <location filename="../mixer/tracks_panel.py" line="372"/>
+        <location filename="../mixer/tracks_panel.py" line="384"/>
         <source>Original</source>
         <translation>मूल</translation>
     </message>
@@ -13981,182 +13986,192 @@ Click to try again.</source>
         <translation>डिफ़ॉल्ट</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="188"/>
+        <location filename="../mixer/tracks_panel.py" line="190"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="189"/>
+        <location filename="../mixer/tracks_panel.py" line="191"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>इस ट्रैक को उसकी रिकॉर्डिंग की जगह MIDI के रूप में चलाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="203"/>
+        <location filename="../mixer/tracks_panel.py" line="197"/>
+        <source>Rename</source>
+        <translation>नाम बदलें</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="201"/>
+        <source>Restore the original name</source>
+        <translation>मूल नाम वापस लाएँ</translation>
+    </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="222"/>
         <source>Its own sound</source>
         <translation>कस्टम आवाज़</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="284"/>
+        <location filename="../mixer/tracks_panel.py" line="305"/>
         <source>Change the sound of this track</source>
         <translation>इस ट्रैक की आवाज़ बदलें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="404"/>
+        <location filename="../mixer/tracks_panel.py" line="446"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>MIDI आवाज़ें लोड हो रही हैं: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="408"/>
+        <location filename="../mixer/tracks_panel.py" line="450"/>
         <source>Loading the MIDI sound...</source>
         <translation>MIDI आवाज़ें लोड हो रही हैं...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="576"/>
-        <location filename="../mixer/tracks_panel.py" line="586"/>
+        <location filename="../mixer/tracks_panel.py" line="620"/>
+        <location filename="../mixer/tracks_panel.py" line="630"/>
         <source>All</source>
         <translation>सभी</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="577"/>
+        <location filename="../mixer/tracks_panel.py" line="621"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>सब बजता है: मूल रिकॉर्डिंग, साथ बजाएँ बंद</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="580"/>
+        <location filename="../mixer/tracks_panel.py" line="624"/>
         <source>Without my part</source>
         <translation>मेरे भाग के बिना</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="582"/>
+        <location filename="../mixer/tracks_panel.py" line="626"/>
         <source>Only my part</source>
         <translation>केवल मेरा भाग</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="606"/>
-        <location filename="../mixer/tracks_panel.py" line="1011"/>
+        <location filename="../mixer/tracks_panel.py" line="650"/>
+        <location filename="../mixer/tracks_panel.py" line="1056"/>
         <source>Optimize</source>
         <translation>ऑप्टिमाइज़</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="666"/>
+        <location filename="../mixer/tracks_panel.py" line="710"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>साथ बजाएँ चालू करता है: आपका भाग शांत हो जाता है ताकि आप उसे बजा सकें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="667"/>
+        <location filename="../mixer/tracks_panel.py" line="711"/>
         <source>Only your part sounds, to learn it</source>
         <translation>केवल आपका भाग सुनाई देता है, उसे सीखने के लिए</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="858"/>
-        <location filename="../mixer/tracks_panel.py" line="859"/>
+        <location filename="../mixer/tracks_panel.py" line="904"/>
+        <location filename="../mixer/tracks_panel.py" line="905"/>
         <source>Confirm: it is {name}</source>
         <translation>पुष्टि करें: यह {name} है</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="865"/>
+        <location filename="../mixer/tracks_panel.py" line="911"/>
         <source>Remove: leave it in the background mix</source>
         <translation>हटाएँ: इसे मिक्स की पृष्ठभूमि में रहने दें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="866"/>
+        <location filename="../mixer/tracks_panel.py" line="912"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>{name} हटाएँ: इसे मिक्स की पृष्ठभूमि में रहने दें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="870"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>Remove: leave it inside {track}</source>
         <translation>हटाएँ: इसे {track} के अंदर रहने दें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="871"/>
+        <location filename="../mixer/tracks_panel.py" line="917"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>{name} हटाएँ: इसे {track} के अंदर रहने दें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="878"/>
+        <location filename="../mixer/tracks_panel.py" line="924"/>
         <source>Add {name} back to {track}</source>
         <translation>{name} को वापस {track} में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="888"/>
+        <location filename="../mixer/tracks_panel.py" line="934"/>
         <source>Join its instruments into one track</source>
         <translation>उसके वाद्यों को एक ट्रैक में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="889"/>
+        <location filename="../mixer/tracks_panel.py" line="935"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>{name} के वाद्यों को एक ट्रैक में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="891"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Split into instruments</source>
         <translation>वाद्यों में बाँटें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="892"/>
+        <location filename="../mixer/tracks_panel.py" line="938"/>
         <source>Split {name} into instruments</source>
         <translation>{name} को वाद्यों में बाँटें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="894"/>
+        <location filename="../mixer/tracks_panel.py" line="940"/>
         <source>Join its lines into one track</source>
         <translation>उसकी धुनों को एक ट्रैक में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="895"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>Join the lines of {name} into one track</source>
         <translation>{name} की धुनों को एक ट्रैक में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="897"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>Split into lines</source>
         <translation>धुनों में बाँटें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="898"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>Split {name} into lines</source>
         <translation>{name} को धुनों में बाँटें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="913"/>
-        <location filename="../mixer/tracks_panel.py" line="920"/>
+        <location filename="../mixer/tracks_panel.py" line="958"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: यह {candidate} है</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="916"/>
+        <location filename="../mixer/tracks_panel.py" line="961"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate} नहीं</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="923"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Recover {name}</source>
         <translation>{name} बहाल करें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="991"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>मौजूदा मिक्स, गति और पिच को फ़ाइल में रेंडर करके वह फ़ाइल बजाता है: प्लेबैक अटके तो इस्तेमाल करें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="997"/>
         <source>Low guide, {percent} %</source>
         <translation>धीमा गाइड, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="999"/>
         <source>Muted: you play it</source>
         <translation>म्यूट: इसे आप बजाते हैं</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="961"/>
+        <location filename="../mixer/tracks_panel.py" line="1006"/>
         <source>{gain} dB from the background mix</source>
         <translation>मिक्स की पृष्ठभूमि से {gain} dB</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="977"/>
+        <location filename="../mixer/tracks_panel.py" line="1022"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n हिस्सा</numerusform>
@@ -14164,27 +14179,22 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="1020"/>
         <source>Lead and backing</source>
         <translation>मुख्य और बैकिंग</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="79"/>
+        <location filename="../mixer/tracks_panel.py" line="81"/>
         <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
         <translation>इसकी आवाज़ {group} के भीतर है: इसे अकेले बदलने के लिए MIDI के रूप में बजाएँ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="306"/>
-        <source>What was found in the background mix</source>
-        <translation>मिक्स की पृष्ठभूमि में क्या मिला</translation>
-    </message>
-    <message>
-        <location filename="../mixer/tracks_panel.py" line="875"/>
+        <location filename="../mixer/tracks_panel.py" line="921"/>
         <source>Return {name} to the background mix</source>
         <translation>{name} को मिक्स की पृष्ठभूमि में लौटाएँ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="980"/>
+        <location filename="../mixer/tracks_panel.py" line="1025"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n वाद्य</numerusform>
@@ -14192,17 +14202,17 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="1011"/>
         <source>Notes ready</source>
         <translation>नोट तैयार</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="85"/>
+        <location filename="../mixer/tracks_panel.py" line="87"/>
         <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
         <translation>सोलो: इस ट्रैक को MIDI के रूप में बजाता है, क्योंकि इसकी आवाज़ इसके समूह की आवाज़ के अंदर है</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="1024"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n धुन</numerusform>
@@ -14210,89 +14220,95 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="987"/>
+        <location filename="../mixer/tracks_panel.py" line="1032"/>
         <source>Doubtful: see below</source>
         <translation>संदिग्ध: नीचे देखें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="989"/>
+        <location filename="../mixer/tracks_panel.py" line="1034"/>
         <source>Name suggested: see below</source>
         <translation>सुझाया गया नाम: नीचे देखें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="991"/>
+        <location filename="../mixer/tracks_panel.py" line="1036"/>
         <source>Not confirmed</source>
         <translation>पुष्टि नहीं हुई</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1038"/>
         <source>Recovered by you</source>
         <translation>आपने बहाल किया</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="995"/>
+        <location filename="../mixer/tracks_panel.py" line="1040"/>
         <source>Also in {tracks}</source>
         <translation>{tracks} में भी</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1001"/>
+        <location filename="../mixer/tracks_panel.py" line="1046"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>नोट वाला हर भाग अपने वाद्य की आवाज़ में अपनी MIDI बजाता है। हर भाग के M, S और वॉल्यूम उसकी लेन में हैं।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1004"/>
+        <location filename="../mixer/tracks_panel.py" line="1049"/>
         <source>Playing the original recording</source>
         <translation>मूल रिकॉर्डिंग बज रही है</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1006"/>
+        <location filename="../mixer/tracks_panel.py" line="1051"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>ट्रैकों का मिक्स बजता है। हर ट्रैक के M, S और वॉल्यूम उसकी लेन में हैं।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1009"/>
+        <location filename="../mixer/tracks_panel.py" line="1054"/>
         <source>Playing the mix of the tracks</source>
         <translation>ट्रैकों का मिक्स बज रहा है</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1012"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>लाइव मिक्स हो रहा है। प्लेबैक अटके तो ऑप्टिमाइज़ रेंडर की गई फ़ाइल बजाता है।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1013"/>
+        <location filename="../mixer/tracks_panel.py" line="1058"/>
         <source>Optimizing...</source>
         <translation>ऑप्टिमाइज़ हो रहा है...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1013"/>
+        <location filename="../mixer/tracks_panel.py" line="1058"/>
         <source>Rendering the mix to a file.</source>
         <translation>मिक्स को फ़ाइल में रेंडर किया जा रहा है।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1014"/>
+        <location filename="../mixer/tracks_panel.py" line="1059"/>
         <source>Optimized</source>
         <translation>ऑप्टिमाइज़ हो गया</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1014"/>
+        <location filename="../mixer/tracks_panel.py" line="1059"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>रेंडर की गई फ़ाइल बज रही है: प्रोसेसर आराम कर रहा है।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1015"/>
+        <location filename="../mixer/tracks_panel.py" line="1060"/>
         <source>Optimize again</source>
         <translation>फिर से ऑप्टिमाइज़ करें</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1015"/>
+        <location filename="../mixer/tracks_panel.py" line="1060"/>
         <source>Mixing live.</source>
         <translation>लाइव मिक्स हो रहा है।</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1020"/>
+        <location filename="../mixer/tracks_panel.py" line="1065"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>मिक्स, गति या पिच बदल गई: ऑप्टिमाइज़ की गई फ़ाइल अब मेल नहीं खाती और ट्रैक फिर लाइव मिक्स हो रहे हैं।</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="137"/>
+        <location filename="../mixer/tracks_panel.py" line="325"/>
+        <source>Options of this track</source>
+        <translation>इस ट्रैक के विकल्प</translation>
     </message>
 </context>
 <context>
@@ -14915,7 +14931,7 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../viewers/viewer_menus.py" line="78"/>
-        <location filename="../viewers/viewer_menus.py" line="246"/>
+        <location filename="../viewers/viewer_menus.py" line="249"/>
         <source>Voice</source>
         <translation>आवाज़</translation>
     </message>
@@ -14946,83 +14962,83 @@ Click to try again.</source>
         <translation>पूरा मिक्स</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="165"/>
+        <location filename="../viewers/viewer_menus.py" line="168"/>
         <source>Transcribing...</source>
         <translation>ट्रांसक्राइब हो रहा है...</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="167"/>
+        <location filename="../viewers/viewer_menus.py" line="170"/>
         <source>Has notes</source>
         <translation>नोट हैं</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="170"/>
+        <location filename="../viewers/viewer_menus.py" line="173"/>
         <source>No notes yet</source>
         <translation>अभी कोई नोट नहीं</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="174"/>
+        <location filename="../viewers/viewer_menus.py" line="177"/>
         <source>Video</source>
         <translation>वीडियो</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="175"/>
+        <location filename="../viewers/viewer_menus.py" line="178"/>
         <source>Keyboard</source>
         <translation>कीबोर्ड</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="176"/>
-        <location filename="../work/stage_slots.py" line="558"/>
+        <location filename="../viewers/viewer_menus.py" line="179"/>
+        <location filename="../work/stage_slots.py" line="574"/>
         <source>Notes</source>
         <translation>नोट</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="206"/>
+        <location filename="../viewers/viewer_menus.py" line="209"/>
         <source>Read in another instrument</source>
         <translation>किसी और वाद्य में पढ़ें</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="209"/>
+        <location filename="../viewers/viewer_menus.py" line="212"/>
         <source>{viewer} (its own viewer)</source>
         <translation>{viewer} (अपना विज़ुअलाइज़र)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="224"/>
+        <location filename="../viewers/viewer_menus.py" line="227"/>
         <source>Parts on the stage</source>
         <translation>स्टेज पर भाग</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="242"/>
+        <location filename="../viewers/viewer_menus.py" line="245"/>
         <source>Keyboards</source>
         <translation>कीबोर्ड वाद्य</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="243"/>
+        <location filename="../viewers/viewer_menus.py" line="246"/>
         <source>Strings</source>
         <translation>तंत्र वाद्य</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="244"/>
+        <location filename="../viewers/viewer_menus.py" line="247"/>
         <source>Woodwinds</source>
         <translation>काष्ठ वायु वाद्य</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="245"/>
+        <location filename="../viewers/viewer_menus.py" line="248"/>
         <source>Brass</source>
         <translation>पीतल वायु वाद्य</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="345"/>
+        <location filename="../viewers/viewer_menus.py" line="348"/>
         <source>Transcribe</source>
         <translation>ट्रांसक्राइब करें</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="347"/>
+        <location filename="../viewers/viewer_menus.py" line="350"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>इस भाग को ट्रांसक्राइब करें (यह जॉब पैनल में चलता है)</translation>
     </message>
     <message>
-        <location filename="../viewers/viewer_menus.py" line="385"/>
+        <location filename="../viewers/viewer_menus.py" line="388"/>
         <source>Part</source>
         <translation>भाग</translation>
     </message>
@@ -15224,7 +15240,7 @@ Click to try again.</source>
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="161"/>
+        <location filename="../mixer/mix_view.py" line="167"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n ट्रैक</numerusform>
@@ -15232,27 +15248,27 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="164"/>
+        <location filename="../mixer/mix_view.py" line="170"/>
         <source>Recording without separating: Separate instruments in the Work panel</source>
         <translation>बिना अलग की रिकॉर्डिंग: वर्क पैनल में वाद्य अलग करें</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="166"/>
+        <location filename="../mixer/mix_view.py" line="172"/>
         <source>Notes: {parts}</source>
         <translation>नोट: {parts}</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="167"/>
+        <location filename="../mixer/mix_view.py" line="173"/>
         <source>Tracks with transcribed notes</source>
         <translation>ट्रांसक्राइब किए नोट वाले ट्रैक</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="168"/>
+        <location filename="../mixer/mix_view.py" line="174"/>
         <source>Score</source>
         <translation>स्कोर</translation>
     </message>
     <message>
-        <location filename="../mixer/mix_view.py" line="169"/>
+        <location filename="../mixer/mix_view.py" line="175"/>
         <source>Show the staff</source>
         <translation>स्टाफ़ दिखाएँ</translation>
     </message>
@@ -15672,57 +15688,57 @@ Details: {detail}</source>
         <translation>एक्सपोर्ट</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="569"/>
+        <location filename="../work/work_view.py" line="570"/>
         <source>Notes of {track} on the stage</source>
         <translation>स्टेज पर {track} के नोट</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="821"/>
+        <location filename="../work/work_view.py" line="837"/>
         <source>Could not read the saved view: {error}</source>
         <translation>सहेजा हुआ व्यू पढ़ा नहीं जा सका: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="900"/>
+        <location filename="../work/work_view.py" line="916"/>
         <source>Could not save the view: {error}</source>
         <translation>व्यू सहेजा नहीं जा सका: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="971"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>इस रचना का ऑडियो नहीं मिल रहा। उसे दोबारा पाने के लिए इम्पोर्ट चरण फिर से करें।</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>इस रचना का वीडियो नहीं मिल रहा। उसे दोबारा पाने के लिए इम्पोर्ट चरण फिर से करें।</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="976"/>
+        <location filename="../work/work_view.py" line="992"/>
         <source>Redo Import</source>
         <translation>इम्पोर्ट फिर से करें</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="983"/>
+        <location filename="../work/work_view.py" line="999"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>इस रचना का रेंडर किया ऑडियो नहीं है: नोट दिखते हैं पर आवाज़ नहीं है। उसे बनाने की कोशिश के लिए फ़ाइल दोबारा इम्पोर्ट करें।</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="984"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>एडिटिंग प्रॉक्सी नहीं है: मूल बज रहा है (फ़्रेम स्टेप तुरंत नहीं होंगे)।</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1100"/>
+        <location filename="../work/work_view.py" line="1116"/>
         <source>This work has no video</source>
         <translation>इस रचना में कोई वीडियो नहीं है</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1172"/>
+        <location filename="../work/work_view.py" line="1188"/>
         <source>Keyboard: full width</source>
         <translation>कीबोर्ड: पूरी चौड़ाई</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1173"/>
+        <location filename="../work/work_view.py" line="1189"/>
         <source>Keyboard: manual alignment</source>
         <translation>कीबोर्ड: मैन्युअल अलाइनमेंट</translation>
     </message>

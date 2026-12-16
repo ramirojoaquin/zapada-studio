@@ -135,7 +135,10 @@ def part_notes_color(part: Part | None) -> QColor:
 
 
 def part_icon(part: Part) -> QIcon:
-    return instrument_icon(part.instrument, instrument_family(part.instrument), part_color(part))
+    """The icon of a part: the catalog instrument the person renamed its track to, otherwise its sheet's."""
+    chosen = part.node.chosen_instrument if part.node is not None else None
+    instrument = chosen or part.instrument
+    return instrument_icon(instrument, instrument_family(instrument), part_color(part))
 
 
 @dataclass(frozen=True)

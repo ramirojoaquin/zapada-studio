@@ -198,7 +198,7 @@
 <context>
     <name>Multitrack</name>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="691"/>
+        <location filename="../mixer/multitrack_view.py" line="742"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
@@ -206,7 +206,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="364"/>
+        <location filename="../mixer/multitrack_section.py" line="365"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n part</numerusform>
@@ -313,7 +313,7 @@
 <context>
     <name>TaskProgressDialog</name>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="731"/>
+        <location filename="../tasks/task_progress.py" line="751"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n step done</numerusform>
@@ -321,8 +321,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="743"/>
-        <location filename="../tasks/task_progress.py" line="820"/>
+        <location filename="../tasks/task_progress.py" line="763"/>
+        <location filename="../tasks/task_progress.py" line="840"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} of %n step</numerusform>
@@ -330,7 +330,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="847"/>
+        <location filename="../tasks/task_progress.py" line="867"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Not finished yet: %n step left. You can keep using the app while it runs in the background.</numerusform>
@@ -352,7 +352,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="977"/>
+        <location filename="../mixer/tracks_panel.py" line="1022"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -360,7 +360,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="1024"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n line</numerusform>
@@ -368,7 +368,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="980"/>
+        <location filename="../mixer/tracks_panel.py" line="1025"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -379,7 +379,7 @@
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="161"/>
+        <location filename="../mixer/mix_view.py" line="167"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>

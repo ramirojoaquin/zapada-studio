@@ -515,6 +515,8 @@ class StageRow(QFrame):
                 self.status.setToolTip(help_text)
         elif state.outdated_reason == pipeline.OUTDATED_LYRICS_LANGUAGE:
             text = translate("PipelineView", "Outdated: the lyrics language changed")
+        elif state.outdated_reason == pipeline.OUTDATED_TRACK_INSTRUMENT:
+            text = translate("PipelineView", "Outdated: a track was renamed to an instrument of another kind")
         elif state.outdated_reason == pipeline.OUTDATED_FORMAT:
             text = translate("PipelineView", "Outdated: made by an older version of the app")
         elif state.status == StageStatus.OUTDATED:

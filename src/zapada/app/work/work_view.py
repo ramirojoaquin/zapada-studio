@@ -409,6 +409,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.mix.state_changed.connect(self.state_changed)
         self.mix.state_changed.connect(self._on_my_part_maybe_changed)
         self.mix.curation_changed.connect(self._on_curation_changed)
+        self.mix.track_renamed.connect(self._on_track_renamed)
         self.multitrack.view.follow_chip.toggled.connect(lambda _checked: self.state_changed.emit())
 
     def callbacks(self) -> dict[str, Callable[[], None]]:
@@ -770,6 +771,21 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._apply_work_layout()
         if not self.mix.player.is_recurating():
             self.request_track_spectrograms()
+
+    def _on_track_renamed(self, track: str) -> None:
+        """The person renamed a track: its name and icon everywhere, its sheet in the Part menu, the viewer that shows
+        it, its lane and its MIDI sound follow. If its new instrument is transcribed by another engine, its notes are
+        outdated and the Reprocess notice offers to redo them (never redone by itself)."""
+        self.stage_slots.refresh_parts()
+        self.stage_slots.follow_renamed_part(track)
+        self.stage_slots.refresh_bars()
+        self.reload_sources(is_forced=True)
+        self.multitrack.refresh_work()
+        self._apply_work_layout()
+        self._refresh_transcriptions()
+        self.refresh_part_renders()
+        self._refresh_missing_steps()
+        self.offer_reprocess()
 
     def apply_grouping(self) -> None:
         """The grouping settings changed (Settings): the open work's tree of tracks is derived again from the same

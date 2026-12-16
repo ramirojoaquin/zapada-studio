@@ -6,16 +6,17 @@ row per node of the track tree with color, icon, name, M, S, volume with its met
 on its whole subtree. What the separation left in the background mix is never a row. A track whose sound is inside
 its group's (a percussion instrument) is off until the group plays as MIDI. A family the user joined is one track
 until the user splits it into its instruments, and a section (Trumpet) one track until the user splits it into its
-lines; the row menu joins them again. Below the rows, the offers to split, the questions of the doubtful units and
-the discarded ones (curation_widgets). At the bottom, Optimize. The panel only shows and asks: whoever uses it
-(MixSection) talks to the player.
+lines; the row menu joins them again. Any track is renamed in place: a double click on its name, or Rename in its row
+menu, opens the inline editor (`track_name_editor`), and the menu gives a renamed track its own name back. Below the
+rows, the offers to split, the questions of the doubtful units and the discarded ones (curation_widgets). At the
+bottom, Optimize. The panel only shows and asks: whoever uses it (MixSection) talks to the player.
 """
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from PySide6.QtCore import QPoint, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QActionGroup, QColor, QPainter, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
     QFrame,
@@ -35,6 +36,7 @@ from zapada.app.mixer.curation_widgets import CurationSection, SplitOffer
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
+from zapada.app.mixer.track_name_editor import TrackNameEditor
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
 from zapada.app.ui.data_names import candidate_name, head_name, unit_name
@@ -191,6 +193,23 @@ def make_source_button() -> QToolButton:
     return button
 
 
+def rename_text() -> str:
+    return translate("TracksPanel", "Rename")
+
+
+def restore_name_text() -> str:
+    return translate("TracksPanel", "Restore the original name")
+
+
+def add_rename_actions(menu: QMenu, node: TrackNode, start_rename: Callable[[], None],
+                       restore: Callable[[], None]) -> None:
+    """Rename and, for a track the person renamed, Restore the original name: the same items in a row menu and in a
+    lane menu. The editor opens once the menu has closed, so the menu does not take the keyboard back from it."""
+    menu.addAction(rename_text(), lambda: QTimer.singleShot(0, start_rename))
+    if node.renamed is not None:
+        menu.addAction(restore_name_text(), restore)
+
+
 def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
                     on_chosen: Callable[[str], None]) -> QMenu:
     """The Change sound menu of a track (in its row and in its mixer strip): its own sound and the sounds of the
@@ -224,11 +243,10 @@ class TrackRow(QFrame):
     notes_requested = Signal(str)
     transcribe_requested = Signal(str)
     options_requested = Signal(str)
+    # The name the person gave the track in place (a TrackName), or None to give it back its own.
+    rename_requested = Signal(str, object)
 
-    def __init__(self, node: TrackNode, has_options: bool = False, reserves_options: bool = False,
-                 parent: QWidget | None = None) -> None:
-        """`reserves_options`: the row keeps the room of the options menu even without one, so M, S and volume line up
-        with the rows that have it."""
+    def __init__(self, node: TrackNode, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.node = node
         self.setObjectName("TrackRow")
@@ -246,7 +264,7 @@ class TrackRow(QFrame):
         if node.parent is None:
             self.icon_label.setPixmap(node_icon(node).pixmap(QSize(ROW_ICON_SIZE, ROW_ICON_SIZE)))
             self.icon_label.setFixedSize(ROW_ICON_SIZE + 4, ROW_ICON_SIZE + 4)
-        elif node.unit is not None:
+        elif node.unit is not None or node.chosen_instrument is not None:
             self.icon_label.setPixmap(node_icon(node).pixmap(QSize(UNIT_ICON_SIZE, UNIT_ICON_SIZE)))
             self.icon_label.setFixedSize(UNIT_ICON_SIZE + 2, UNIT_ICON_SIZE + 2)
         else:
@@ -258,6 +276,9 @@ class TrackRow(QFrame):
         self.name_label = QLabel()
         self.name_label.setObjectName("TrackName")
         self.name_label.setWordWrap(True)
+        # A double click on the name renames the track in place.
+        self.name_label.installEventFilter(self)
+        self.name_editor: TrackNameEditor | None = None
         self.mine_badge = QLabel()
         self.mine_badge.setObjectName("MineBadge")
         self.mine_badge.hide()
@@ -298,16 +319,13 @@ class TrackRow(QFrame):
         self.volume = TrackVolume(color)
         self.volume.lock_text = lambda: self.lock_text
         self.notes_button = TrackNotesButton(node.has_notes)
-        # Curation options (confirm, remove, return a fold): only on the curated units and on the SW tracks with
-        # something folded from Other.
-        self.options_button: IconButton | None = None
-        if has_options:
-            self.options_button = IconButton("ph.dots-three-vertical",
-                                             lambda: translate("TracksPanel", "What was found in the background mix"),
-                                             size=CARET_SIZE)
-            self.options_button.setObjectName("TrackOptions")
-            self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
-        texts = QVBoxLayout()
+        # The row menu: rename the track and, on the curated units and the SW tracks with something folded from Other,
+        # the curation options (confirm, remove, return a fold).
+        self.options_button = IconButton("ph.dots-three-vertical",
+                                         lambda: translate("TracksPanel", "Options of this track"), size=CARET_SIZE)
+        self.options_button.setObjectName("TrackOptions")
+        self.options_button.clicked.connect(lambda: self.options_requested.emit(self.node.id))
+        texts = self.texts_layout = QVBoxLayout()
         texts.setContentsMargins(0, 0, 0, 0)
         texts.setSpacing(0)
         # "Play along" goes on its own line under the name: beside it, it did not fit with long names or in other
@@ -324,14 +342,8 @@ class TrackRow(QFrame):
         controls_layout.setContentsMargins(0, 0, 0, 0)
         controls_layout.setSpacing(theme.SPACE_1)
         for widget in (self.mute_button, self.solo_button, self.source_button, self.sound_button, self.volume,
-                       self.notes_button):
+                       self.notes_button, self.options_button):
             controls_layout.addWidget(widget)
-        if self.options_button is not None:
-            controls_layout.addWidget(self.options_button)
-        elif reserves_options:
-            options_slot = QWidget()
-            options_slot.setFixedSize(CARET_SIZE, CARET_SIZE)
-            controls_layout.addWidget(options_slot)
         self.name_line = QHBoxLayout()
         self.name_line.setContentsMargins(0, 0, 0, 0)
         self.name_line.setSpacing(theme.SPACE_1)
@@ -375,6 +387,36 @@ class TrackRow(QFrame):
                                             lambda: self.sung_requested.emit(self.node.id))
         self._detail: Text = ""
         bind_call(self, self._retranslate)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if (watched is self.name_label and event.type() == QEvent.Type.MouseButtonDblClick
+                and event.button() == Qt.MouseButton.LeftButton):
+            self.start_rename()
+            return True
+        return super().eventFilter(watched, event)
+
+    def start_rename(self) -> None:
+        """Opens the inline editor over the name, with its text selected."""
+        if self.name_editor is not None:
+            return
+        editor = TrackNameEditor(self.name_label.text(), self)
+        editor.name_chosen.connect(lambda name: self._end_rename(True, name))
+        editor.cancelled.connect(lambda: self._end_rename(False, None))
+        self.texts_layout.insertWidget(self.texts_layout.indexOf(self.name_label), editor)
+        self.name_label.hide()
+        self.name_editor = editor
+        editor.start()
+
+    def _end_rename(self, is_renamed: bool, name) -> None:
+        editor = self.name_editor
+        if editor is None:
+            return
+        self.name_editor = None
+        editor.hide()
+        editor.deleteLater()
+        self.name_label.show()
+        if is_renamed:
+            self.rename_requested.emit(self.node.id, name)
 
     def _on_source_toggled(self, is_midi: bool) -> None:
         if not self.source_chooser.is_active:
@@ -552,6 +594,8 @@ class TracksPanel(QWidget):
     split_question_answered = Signal(bool)
     # Another sensitivity for the curation of the work (stem_curation.SENSITIVITIES).
     sensitivity_requested = Signal(str)
+    # The name the person gave a track (a TrackName), or None to give it back its own.
+    rename_requested = Signal(str, object)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -678,11 +722,8 @@ class TracksPanel(QWidget):
         self.tree = tree
         self.curation = curation
         self.splittable = dict(splittable or {}) if curation is not None else {}
-        with_options = {node.id for node in walk(tree)
-                        if node.unit is not None or self._is_section_split(node) or node.id in self.splittable
-                        or (curation is not None and curation.fold_of(node.id) is not None)}
         for position, node in enumerate(walk(tree)):
-            row = TrackRow(node, node.id in with_options, bool(with_options))
+            row = TrackRow(node)
             row.mute_toggled.connect(self.mute_requested)
             row.solo_toggled.connect(self.solo_requested)
             row.volume_changed.connect(self.volume_requested)
@@ -694,6 +735,7 @@ class TracksPanel(QWidget):
             row.transcribe_requested.connect(self.transcribe_requested)
             row.expand_toggled.connect(self._on_expand_toggled)
             row.options_requested.connect(self.show_options)
+            row.rename_requested.connect(self.rename_requested)
             self.rows_layout.insertWidget(position, row)
             self.rows[node.id] = row
         for node in tree:
@@ -816,12 +858,16 @@ class TracksPanel(QWidget):
     # Other curation: confirm, remove and return folds from the row menu
 
     def show_options(self, track: str) -> None:
-        """Menu of the row of a curated unit or of an SW track with something folded from Other."""
+        """Menu of a row: the curation commands of a curated unit or of an SW track with something folded from Other,
+        then Rename and, for a renamed track, its own name back."""
         row = self.rows[track]
         menu = QMenu(self)
         menu.setObjectName("TrackOptionsMenu")
         for command in self.row_commands(track):
             menu.addAction(command.menu_text, lambda command=command: self.request_curation(command))
+        if not menu.isEmpty():
+            menu.addSeparator()
+        add_rename_actions(menu, row.node, row.start_rename, lambda: self.rename_requested.emit(track, None))
         if self.options_menu is not None:
             self.options_menu.deleteLater()
         self.options_menu = menu
@@ -903,8 +949,7 @@ class TracksPanel(QWidget):
         question with each candidate and recovering each discarded unit that kept audio."""
         if self.curation is None:
             return []
-        commands = [command for node in walk(self.tree) if self.rows[node.id].options_button is not None
-                    for command in self.row_commands(node.id)]
+        commands = [command for node in walk(self.tree) for command in self.row_commands(node.id)]
         for unit in self.curation.questions():
             if unit.suggestion is not None:
                 head = unit.suggestion.head

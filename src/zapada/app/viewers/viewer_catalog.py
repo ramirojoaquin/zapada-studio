@@ -150,13 +150,17 @@ NOTES_INSTRUMENT = "roll"
 
 
 def viewer_instrument(part: Part | None) -> str:
-    """The instrument the viewers decide with for a part: the one its group kind stands for, a derived leaf's
-    percussion, its own or the generic one that reads in the roll (`NOTES_INSTRUMENT`)."""
+    """The instrument the viewers decide with for a part: the one its group kind stands for (unless the person renamed
+    the group to an instrument), a derived leaf's percussion, its own or the generic one that reads in the roll
+    (`NOTES_INSTRUMENT`)."""
     if part is None:
         return NOTES_INSTRUMENT
     kind = part.node.group_kind if part.node is not None else None
-    # A drums track that is itself transcribed keeps the instrument the work chose for it (a drum kit or percussion).
-    is_chosen_track = kind == GroupKind.DRUM_KIT and bool(part.notes_source) and bool(part.instrument)
+    # A drums track that is itself transcribed keeps the instrument the work chose for it (a drum kit or percussion),
+    # and a group the person renamed to a catalog instrument is read as that instrument.
+    is_chosen_track = ((kind == GroupKind.DRUM_KIT and bool(part.notes_source) and bool(part.instrument))
+                       or (part.node is not None and part.node.chosen_instrument is not None
+                           and bool(part.instrument)))
     if kind in VIEWER_INSTRUMENT_BY_GROUP_KIND and not is_chosen_track:
         return VIEWER_INSTRUMENT_BY_GROUP_KIND[kind]
     if part.reason == REASON_DERIVED:

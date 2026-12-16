@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Rename any track from the Tracks panel or the multitrack (double click on its name, or Rename in its menu), with suggestions of every catalog instrument in the interface language as you type. Choosing an instrument sets the track's icon, sound and viewer; a new kind of instrument offers to redo its notes. "Restore the original name" gives it back.
+
 ### Fixed
 
 - The fine separation of the drums is named after what the drums are ("Fine separation: percussion" or "Fine separation: drum kit") in the import window, the Jobs panel, the Steps section and the Reprocess dialog, and its row lists what it found once it ends instead of the pieces of the kit it could have found.

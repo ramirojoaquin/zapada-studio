@@ -17,7 +17,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.icons import solid_icon
 from zapada.app.ui.live_text import on_language_change, translate
 from zapada.progress import CPU_DEVICE, GPU_DEVICE
-from zapada.works.pipeline import OUTDATED_FORMAT, OUTDATED_LYRICS_LANGUAGE, StageStatus
+from zapada.works.pipeline import OUTDATED_FORMAT, OUTDATED_LYRICS_LANGUAGE, OUTDATED_TRACK_INSTRUMENT, StageStatus
 from zapada.works.step_versions import OUTDATED_STEP_VERSION, StepReport
 
 MISSING_ICON = ("ph.circle-dashed", theme.TEXT_FAINT)
@@ -37,6 +37,8 @@ def status_text(report: StepReport, is_active: bool) -> str:
         return done_text(report, when)
     if report.outdated_reason == OUTDATED_LYRICS_LANGUAGE:
         return translate("StepsSection", "Outdated: the lyrics language changed")
+    if report.outdated_reason == OUTDATED_TRACK_INSTRUMENT:
+        return translate("StepsSection", "Outdated: a track was renamed to an instrument of another kind")
     if report.outdated_reason == OUTDATED_FORMAT:
         return translate("StepsSection", "Outdated: made {when} by an older version of the app").format(when=when)
     if report.outdated_reason == OUTDATED_STEP_VERSION:

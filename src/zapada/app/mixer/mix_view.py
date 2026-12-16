@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import functools
+import logging
 from typing import Protocol
 
 from PySide6.QtCore import QObject, QSize, Qt, Signal, SignalInstance
@@ -18,6 +19,7 @@ from zapada.app.mixer.click_strip import ClickStrip
 from zapada.app.mixer.play_along import PlayAlongControl, PlayAlongPopover, play_along_unavailable_text
 from zapada.app.mixer.tracks_panel import TracksPanel
 from zapada.app.shortcuts import TRACKS, translated
+from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
@@ -37,10 +39,14 @@ from zapada.audio.track_tree import (
     has_mixer,
     track_ids,
 )
+from zapada.errors import CodedError
 from zapada.separation.curated_tracks import CuratedTracks, instrument_for_choice
 from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.stems import read_manifest_or_none
+from zapada.works.track_names import TrackName, read_track_names, record_track_name
 from zapada.works.work import WorkPaths
+
+logger = logging.getLogger(__name__)
 
 OPTIMIZE_IDLE = "idle"
 OPTIMIZE_RUNNING = "running"
@@ -194,6 +200,8 @@ class MixSection(QObject):
     availability_changed = Signal(bool)
     state_changed = Signal()
     curation_changed = Signal()
+    # The person renamed a track (its key): its name, icon, sheet, viewer and sound follow.
+    track_renamed = Signal(str)
     # A new user change in the mixer: one more step to undo.
     edited = Signal()
 
@@ -239,6 +247,7 @@ class MixSection(QObject):
         panel.set_sound_choices(player.track_sound_choices, player.track_sound)
         player.midi_loading_changed.connect(self._show_midi_loading)
         panel.curation_requested.connect(self.decide_curation)
+        panel.rename_requested.connect(self.rename_track)
         panel.split_question_answered.connect(self.answer_split_question)
         panel.sensitivity_requested.connect(player.set_sensitivity)
         self.click_strip.enabled_requested.connect(player.set_click_enabled)
@@ -300,7 +309,8 @@ class MixSection(QObject):
         self._parts_with_notes, self._has_score = parts_with_notes, has_score
         self.tree = build_track_tree(manifest, parts_with_notes, self.player.curated_tracks(),
                                      self.player.section_lines(), self.player.percussion_lanes(),
-                                     read_percussion_tracks_or_none(paths.percussion_tracks_file))
+                                     read_percussion_tracks_or_none(paths.percussion_tracks_file),
+                                     read_track_names(paths))
         # The vocals and the drums are transcribed in their children (lead vocals, pieces): the chip names the parent
         # track.
         notes = tuple(part for part in TOP_LEVEL_ORDER
@@ -384,6 +394,21 @@ class MixSection(QObject):
         for member in unit.members:
             if member.key not in self._parts_with_notes:
                 self.transcribe_requested.emit(member.key)
+
+    def rename_track(self, track: str, name: TrackName | None) -> None:
+        """The name the person gave a track in its row or its lane, or None to give it back its own: saved in work.json
+        (`track_names`) and the tracks are built again with it. `track_renamed` lets the work view follow it in the
+        parts, the lanes, the viewers and the MIDI sound."""
+        if self.paths is None:
+            return
+        try:
+            record_track_name(self.paths, track, name)
+        except CodedError as error:
+            logger.error("Could not save the name of the track %s in %s: %s", track, self.paths.root, error.info)
+            self.message_posted.emit(error_text(error.info))
+            return
+        self._show_work(self.paths, self._parts_with_notes, self._has_score)
+        self.track_renamed.emit(track)
 
     def answer_split_question(self, is_split: bool) -> None:
         """The answer to the one question per work of the "Ask once" mode: it splits (and queues the transcription of

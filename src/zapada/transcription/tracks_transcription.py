@@ -46,6 +46,7 @@ from zapada.transcription.track_notes import (
     HITS_MODES,
     PERCUSSION_HITS,
     TRANSKUN,
+    read_current_tracks_manifest,
     read_tracks_manifest,
     track_midi_file,
     track_notes_file,
@@ -207,26 +208,63 @@ def job_audio_files(paths: WorkPaths, manifest: stems.StemsManifest | None, job:
     return [paths.stems_dir / entry.file for entry in entries if entry is not None]
 
 
-def is_part_outdated(paths: WorkPaths, manifest: stems.StemsManifest | None, job: TrackJob) -> bool:
-    """The part has notes, but some of its audio is newer (its separation ran again)."""
+def newer_part_audio(paths: WorkPaths, manifest: stems.StemsManifest | None, job: TrackJob) -> Path | None:
+    """An audio file of the part newer than its notes (its separation ran again); None if it has no notes or none
+    is."""
     notes = job_notes_file(paths, job)
     if not notes.is_file():
-        return False
+        return None
     produced = notes.stat().st_mtime
-    return any(audio.is_file() and audio.stat().st_mtime > produced
-               for audio in job_audio_files(paths, manifest, job))
+    return next((audio for audio in job_audio_files(paths, manifest, job)
+                 if audio.is_file() and audio.stat().st_mtime > produced), None)
 
 
-def changed_part_audio(paths: WorkPaths) -> Path | None:
-    """The first audio file newer than the notes of the part read from it: each part is compared with its own track,
-    so a separation that gives the tracks of some parts does not outdate the notes of the others."""
+def recorded_engine(entry: dict) -> str | None:
+    """The engine the instrument a part was transcribed for calls for (its tracks.json entry): what the part's
+    current engine is compared with. An instrument the catalog no longer has gives None."""
+    try:
+        return transcription_engine(transcription_profile(entry.get("instrument")))
+    except CodedError as error:
+        logger.warning("The recorded instrument of a part cannot be read: %s", error)
+        return None
+
+
+def has_other_engine(paths: WorkPaths, transcribed: dict, job: TrackJob) -> bool:
+    """The part has notes, made for an instrument transcribed by another engine than its instrument now (the person
+    renamed the track to an instrument of another kind, a flute to congas, or gave it its own name back): its notes
+    have to be made again. The piano, always transcribed by Transkun, never is."""
+    entry = transcribed.get(job.key)
+    if job.is_piano or not isinstance(entry, dict) or not job_notes_file(paths, job).is_file():
+        return False
+    return recorded_engine(entry) not in (None, job.engine)
+
+
+def is_part_outdated(paths: WorkPaths, manifest: stems.StemsManifest | None, transcribed: dict,
+                     job: TrackJob) -> bool:
+    """The part has notes, but some of its audio is newer or its instrument now calls for another engine."""
+    return newer_part_audio(paths, manifest, job) is not None or has_other_engine(paths, transcribed, job)
+
+
+def transcribed_entries(paths: WorkPaths) -> dict:
+    """The tracks.json entries of the parts, by track; none when it cannot be read (the step fails with its error)."""
+    try:
+        return read_current_tracks_manifest(paths)["tracks"]
+    except CodedError as error:
+        logger.warning("Cannot read the transcribed parts of %s: %s", paths.root, error)
+        return {}
+
+
+def changed_part_inputs(paths: WorkPaths) -> tuple[Path | None, Path | None]:
+    """What makes the notes of the parts outdated, read in one pass over the parts: the first audio file newer than
+    the notes of the part read from it (each part is compared with its own track, so a separation that gives the
+    tracks of some parts does not outdate the notes of the others), and the notes of the first part whose instrument
+    now calls for another engine (`has_other_engine`). None for each that does not happen."""
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    for job in select_jobs_or_none(paths):
-        if is_part_outdated(paths, manifest, job):
-            notes = job_notes_file(paths, job).stat().st_mtime
-            return next(audio for audio in job_audio_files(paths, manifest, job)
-                        if audio.is_file() and audio.stat().st_mtime > notes)
-    return None
+    jobs = select_jobs_or_none(paths)
+    audio = next((newer for job in jobs if (newer := newer_part_audio(paths, manifest, job)) is not None), None)
+    transcribed = transcribed_entries(paths)
+    notes = next((job_notes_file(paths, job) for job in jobs if has_other_engine(paths, transcribed, job)), None)
+    return audio, notes
 
 
 def select_pending_jobs(paths: WorkPaths, is_redo: bool = False) -> list[TrackJob]:
@@ -236,7 +274,9 @@ def select_pending_jobs(paths: WorkPaths, is_redo: bool = False) -> list[TrackJo
     if is_redo:
         return jobs
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
-    return [job for job in jobs if not job_notes_file(paths, job).is_file() or is_part_outdated(paths, manifest, job)]
+    transcribed = transcribed_entries(paths)
+    return [job for job in jobs
+            if not job_notes_file(paths, job).is_file() or is_part_outdated(paths, manifest, transcribed, job)]
 
 
 def has_parts_to_transcribe(paths: WorkPaths) -> bool:
@@ -351,18 +391,21 @@ def report_part_up_to_date(paths: WorkPaths, job: TrackJob, reporter: ProgressRe
 def transcribe_tracks(work_root: Path, reporter: ProgressReporter, is_redo: bool = False,
                       cpu_parallel_parts: int = CPU_PARALLEL_PARTS) -> dict[str, str]:
     """Transcribes the parts whose track is final (`select_ready_jobs`) and returns the errors per part (empty if all
-    went well). Without `is_redo`, a part whose notes are newer than its audio is skipped. The note engines run as
+    went well). Without `is_redo`, a part whose notes are newer than its audio and made for its current engine is
+    skipped. The note engines run as
     workers that live for the whole run (`EngineWorkers`): each model loads once, not once per part."""
     paths = WorkPaths(Path(work_root))
     jobs = select_ready_jobs(paths)
     manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    transcribed = transcribed_entries(paths)
     reporter.plan(build_combined_plan(jobs))
     pending = []
     for job in jobs:
         unit = job.part.unit
         reporter.subject(part_step(job.key, job_steps(job)[0][0]), "instrument", [job.part.instrument or ""],
                          engine=job.engine, unit={"head": unit.head, "name": unit.name} if unit is not None else None)
-        if not is_redo and job_notes_file(paths, job).is_file() and not is_part_outdated(paths, manifest, job):
+        if (not is_redo and job_notes_file(paths, job).is_file()
+                and not is_part_outdated(paths, manifest, transcribed, job)):
             report_part_up_to_date(paths, job, reporter)
             continue
         pending.append(job)

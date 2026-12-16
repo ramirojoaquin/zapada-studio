@@ -32,6 +32,11 @@ The parts follow the work's track tree (zapada.audio.track_tree, the one model o
 - The lines of a section (Choir 1, Trumpet 2: zapada.transcription.section_split) go after their section, with their
   number and the section (and the section's curated unit, for its name), while the section shows as its lines. They
   are not transcribed alone (`track-is-line`): they come from transcribing the section.
+- A track the person renamed to a catalog instrument (`track_names` of work.json) is that instrument: its sheet is the
+  suggestion, so its viewer, its MIDI sound and its engine follow it (`with_chosen_instrument`). A single unpitched
+  percussion instrument (congas, cajon) has no engine of its own: it is transcribed and read as percussion, every
+  sound in its lane. A drum piece or a percussion track whose notes are the drums' keeps its sheet (its notes are
+  hits), and so does a name of the person's own.
 """
 from __future__ import annotations
 
@@ -66,8 +71,10 @@ from zapada.transcription.track_notes import (
     read_current_tracks_manifest,
     track_notes_file,
     track_source,
+    transcription_mode,
 )
 from zapada.works.stages import PIANO_STEM_TRANSCRIPTION_STAGE, TRACK_TRANSCRIPTION_STAGE
+from zapada.works.track_names import read_track_names
 from zapada.works.work import NOTE_SOURCE_ORDER, PIANO_STEM_SOURCE, WorkPaths
 
 MIX_PART = "mix"
@@ -227,6 +234,27 @@ def derived_part(node: TrackNode) -> Part:
                 has_notes=node.has_notes, reason=REASON_DERIVED, stage="")
 
 
+def chosen_sheet(instrument_id: str) -> str:
+    """The sheet a track renamed to a catalog instrument is transcribed and read with: the instrument's own, or the
+    percussion sheet for a single unpitched percussion instrument, which no engine transcribes alone."""
+    try:
+        instrument = load_catalog().get(instrument_id)
+    except InstrumentNotFoundError:
+        return instrument_id
+    return instrument_id if transcription_mode(instrument) is not None else PERCUSSION_INSTRUMENT
+
+
+def with_chosen_instrument(part: Part, node: TrackNode) -> Part:
+    """The part of a track the person renamed to a catalog instrument, with that instrument as its sheet (see the
+    module). The choice is recorded as the suggestion of the moment, so giving the track back its own name gives it
+    back its own sheet as well."""
+    chosen = node.chosen_instrument
+    if chosen is None or part.reason == REASON_DERIVED:
+        return part
+    sheet = chosen_sheet(chosen)
+    return replace(part, suggested_instrument=sheet, instrument=sheet, instrument_choice=CHOICE_SUGGESTED)
+
+
 def is_transcription_unit(node: TrackNode) -> bool:
     """A node transcribed on its own: a leaf with a file, the drums (its pieces and percussion come from its notes)
     or a section (its lines come from its notes)."""
@@ -254,7 +282,7 @@ def available_parts(work_root: Path, grouping: GroupingSettings | None = None,
     lines, _ = shown_lines(curated, tracks_manifest, grouping)
     with_notes = frozenset(track for track in transcribed if track_notes_file(paths, track).is_file())
     tree = build_track_tree(manifest, with_notes, curated, lines, drum_lanes(tracks_manifest),
-                            read_percussion_tracks_or_none(paths.percussion_tracks_file))
+                            read_percussion_tracks_or_none(paths.percussion_tracks_file), read_track_names(paths))
     parts: list[Part] = []
     sections: dict[str, Part] = {}
     for node in walk(tree):
@@ -268,7 +296,7 @@ def available_parts(work_root: Path, grouping: GroupingSettings | None = None,
             part = unit_part(paths, transcribed, node.unit)
         else:
             part = track_part(paths, manifest, transcribed, node.id, curation)
-        part = replace(part, node=node)
+        part = replace(with_chosen_instrument(part, node), node=node)
         if node.group_kind == GroupKind.SECTION:
             sections[node.id] = part
         if with_groups or part.reason not in (REASON_GROUP, REASON_DERIVED):

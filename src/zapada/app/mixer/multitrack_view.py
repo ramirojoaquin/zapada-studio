@@ -2,9 +2,11 @@
 
 - **Bar**: "All parts" with the number of tracks, the double click hint, "Lane height" (40 to 140 px, right click
   goes back to 56), the time zoom with the visible seconds and "Follow playhead".
-- **Header of each lane** (290 px, 2 lines): color, icon, name, instrument and Open; below M, S, volume with its
-  meter and the "Play along" switch (exclusive among lanes). Below 50 px of height it becomes 1 line without volume. The
-  multitrack is the mixer: M, S and volume come from here, over the same mix state.
+- **Header of each lane** (290 px, 2 lines): color, icon, name, instrument, Open and the lane menu (Split or Join,
+  Rename and Restore the original name); below M, S, volume with its meter and the "Play along" switch (exclusive among
+  lanes). Below 50 px of height it becomes 1 line without volume. The multitrack is the mixer: M, S and volume come
+  from here, over the same mix state. A double click on the name renames the track in place (`track_name_editor`); on
+  the rest of the header it opens the lane's part.
 - **Strip**: with a part open the view shrinks to a thin row per lane (no bar or controls) and a click on a row
   switches part.
 
@@ -45,7 +47,14 @@ from zapada.app.mixer.multitrack_canvas import (
     MultitrackCanvas,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, locked_solo_tooltip, make_toggle_letter
+from zapada.app.mixer.track_name_editor import TrackNameEditor
+from zapada.app.mixer.tracks_panel import (
+    MUTE_SOLO_SIZE,
+    TrackVolume,
+    add_rename_actions,
+    locked_solo_tooltip,
+    make_toggle_letter,
+)
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
 from zapada.app.ui.compact_bar import CompactBar
@@ -93,6 +102,7 @@ class LaneHeader(QFrame):
     read_as_requested = Signal(str, QPoint)  # "View as" of a part: its track and the global point under the button
     family_toggled = Signal(str, bool)  # the caret of a family lane: its track and whether it opens
     curation_requested = Signal(str, str)  # Split or Join of a family or section lane: its track and the action
+    rename_requested = Signal(str, object)  # the name the person gave the track (a TrackName), or None: its own again
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -124,9 +134,11 @@ class LaneHeader(QFrame):
         self.open_button.setFixedHeight(OPEN_BUTTON_HEIGHT)
         bind_text(self.open_button, lambda: translate("Multitrack", "Open"))
         self.options_button = IconButton("ph.dots-three-vertical",
-                                         lambda: translate("Multitrack", "Split or join this track"))
+                                         lambda: translate("TracksPanel", "Options of this track"))
         self.options_button.setObjectName("LaneOptions")
         self.options_menu: QMenu | None = None
+        self.name_editor: TrackNameEditor | None = None
+        self._is_instrument_shown = True
         self.read_as_button = QToolButton()
         self.read_as_button.setObjectName("LaneReadAs")
         self.read_as_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -148,7 +160,7 @@ class LaneHeader(QFrame):
         self.mine_switch = ToggleSwitch()
         self.mine_label = QLabel()
         self.mine_label.setObjectName("LaneMine")
-        first_line = QHBoxLayout()
+        first_line = self.first_line = QHBoxLayout()
         first_line.setContentsMargins(0, 0, 0, 0)
         first_line.setSpacing(theme.SPACE_1)
         first_line.addWidget(self.name_label)
@@ -209,19 +221,52 @@ class LaneHeader(QFrame):
                                     lambda: translate("TracksPanel", "off"))
 
     def _show_options(self) -> None:
-        """The menu of Split or Join: the Tracks panel's commands for this track."""
+        """The lane menu: Split or Join (the Tracks panel's commands for this track), Rename and, for a renamed track,
+        its own name back."""
         menu = QMenu(self)
         menu.setObjectName("LaneOptionsMenu")
         for command in self.lane.curation_commands():
             menu.addAction(command.menu_text, lambda command=command: self.curation_requested.emit(
                 command.key, command.action))
+        if not menu.isEmpty():
+            menu.addSeparator()
+        if self.lane.node is not None:
+            add_rename_actions(menu, self.lane.node, self.start_rename,
+                               lambda: self.rename_requested.emit(self.track, None))
         if self.options_menu is not None:
             self.options_menu.deleteLater()
         self.options_menu = menu
         menu.popup(self.options_button.mapToGlobal(QPoint(0, self.options_button.height())))
 
     def _refresh_options_button(self) -> None:
-        self.options_button.setVisible(not self.is_strip and bool(self.lane.curation_commands()))
+        self.options_button.setVisible(not self.is_strip
+                                       and (self.lane.node is not None or bool(self.lane.curation_commands())))
+
+    def start_rename(self) -> None:
+        """Opens the inline editor in place of the name (and the instrument beside it), with the name selected."""
+        if self.name_editor is not None or self.is_strip or self.lane.node is None:
+            return
+        editor = TrackNameEditor(self.lane.title(), self)
+        editor.name_chosen.connect(lambda name: self._end_rename(True, name))
+        editor.cancelled.connect(lambda: self._end_rename(False, None))
+        self.first_line.insertWidget(self.first_line.indexOf(self.name_label), editor, 1)
+        self._is_instrument_shown = not self.instrument_label.isHidden()
+        self.name_label.hide()
+        self.instrument_label.hide()
+        self.name_editor = editor
+        editor.start()
+
+    def _end_rename(self, is_renamed: bool, name) -> None:
+        editor = self.name_editor
+        if editor is None:
+            return
+        self.name_editor = None
+        editor.hide()
+        editor.deleteLater()
+        self.name_label.show()
+        self.instrument_label.setVisible(self._is_instrument_shown)
+        if is_renamed:
+            self.rename_requested.emit(self.track, name)
 
     def set_locked(self, reason: str) -> None:
         """A percussion instrument whose sound is inside its group's recording cannot be muted, leveled or panned alone:
@@ -337,9 +382,14 @@ class LaneHeader(QFrame):
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and not self.is_strip and not self.lane.is_family:
-            self.open_requested.emit(self.track)
-            return
+        """A double click on the name renames the track; anywhere else on the header it opens its part."""
+        if event.button() == Qt.MouseButton.LeftButton and not self.is_strip:
+            if self.childAt(event.position().toPoint()) is self.name_label and self.lane.node is not None:
+                self.start_rename()
+                return
+            if not self.lane.is_family:
+                self.open_requested.emit(self.track)
+                return
         super().mouseDoubleClickEvent(event)
 
 
@@ -414,6 +464,7 @@ class MultitrackView(QWidget):
     chord_sheet_requested = Signal()
     read_as_requested = Signal(str, QPoint)
     curation_requested = Signal(str, str)
+    rename_requested = Signal(str, object)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -725,6 +776,7 @@ class MultitrackView(QWidget):
         header.read_as_requested.connect(self.read_as_requested)
         header.family_toggled.connect(self.set_family_open)
         header.curation_requested.connect(self.curation_requested)
+        header.rename_requested.connect(self.rename_requested)
         header.clicked.connect(self._on_header_clicked)
         header.texts_changed.connect(self._fit_header_width)
         header.show()

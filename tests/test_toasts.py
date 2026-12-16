@@ -82,3 +82,16 @@ def test_clicking_the_action_runs_it_and_closes_the_toast_and_the_close_button_c
     close = plain.findChild(IconButton)
     QTest.mouseClick(close, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(lambda: plain not in host.toasts(), timeout=3000)
+
+
+def test_the_same_offer_again_takes_the_place_of_the_one_shown(qtbot) -> None:
+    """A notice with the same kind and actions replaces the one shown (the Reprocess notice offered again with a new
+    count is never doubled); one with another action, or a job's notice with its single button, never does."""
+    window = make_window(qtbot)
+    host = window.host
+    first = host.show_message("2 steps to redo", "info", actions=[("Reprocess", lambda: None)])
+    second = host.show_message("3 steps to redo", "info", actions=[("Reprocess", lambda: None)])
+    assert first not in host.toasts() and second in host.toasts()
+    other = host.show_message("Missing video", "info", actions=[("Redo Import", lambda: None)])
+    failed = [host.show_message(f"Job {number} failed", "error", "Details", lambda: None) for number in (1, 2)]
+    assert {second, other, *failed} <= set(host.toasts())

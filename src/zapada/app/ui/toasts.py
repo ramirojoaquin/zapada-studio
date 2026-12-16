@@ -29,7 +29,8 @@ class Toast(QFrame):
     """A notice (a fixed text, or a function that builds it in the current language and rebuilds it when it changes);
     with `action_text` it adds a button (for example, to see the detail of a failed job) and `actions` adds one
     button per (text, function) pair. A notice with a button asks for something, so it stays until the person clicks
-    it or closes it; one without buttons closes by itself after TOAST_SECONDS."""
+    it or closes it; one without buttons closes by itself after TOAST_SECONDS. A notice with the same kind and `actions`
+    as one still shown takes its place (the Reprocess notice, offered again with a new count, is never doubled)."""
 
     def __init__(self, text: Text, kind: str, parent: QWidget, action_text: str = "",
                  on_action: Callable[[], None] | None = None,
@@ -56,6 +57,9 @@ class Toast(QFrame):
         if action_text and on_action is not None:
             buttons.insert(0, (action_text, on_action))
         self.action_buttons: list[QPushButton] = []
+        # What makes two notices the same offer: their kind and the labels of their `actions` (a job's notice with its
+        # single `action_text` button is about that job and never replaces another one).
+        self.offer = (kind, tuple(label for label, _callback in actions)) if actions else None
         if buttons:
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
@@ -153,10 +157,14 @@ class ToastHost(QWidget):
     def show_message(self, text: Text, kind: str = "info", action_text: str = "",
                      on_action: Callable[[], None] | None = None,
                      actions: Sequence[tuple[str, Callable[[], None]]] = ()) -> Toast:
-        toasts = self.toasts()
-        if len(toasts) >= MAX_TOASTS:
-            toasts[0].dismiss()
         toast = Toast(text, kind, self, action_text, on_action, actions)
+        shown = [other for other in self.toasts() if other is not toast]
+        for other in shown:
+            if toast.offer is not None and other.offer == toast.offer:
+                other.dismiss()
+        shown = [other for other in shown if not other._is_closing]
+        if len(shown) >= MAX_TOASTS:
+            shown[0].dismiss()
         toast.destroyed.connect(self._reposition_later)
         self._column.addWidget(toast)
         self.reposition()

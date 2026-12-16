@@ -86,6 +86,9 @@ OUTDATED_CHORDS_AUDIO_ONLY = "chords-audio-only"
 # by one that left no record, `zapada.works.step_versions`), or a split skipped its model for a reason this version
 # no longer has (the drums of 0.3.6 and before were not split as percussion: `is_split_from_older_version`).
 OUTDATED_STEP_VERSION = "step-version-changed"
+# transcribe-tracks: a track was renamed to an instrument transcribed by another engine (or given its own name back),
+# so its notes were made for the wrong kind of instrument (zapada.transcription.tracks_transcription.has_other_engine).
+OUTDATED_TRACK_INSTRUMENT = "track-instrument-changed"
 
 
 @dataclass(frozen=True)
@@ -448,7 +451,7 @@ def stage_files(paths: WorkPaths, stage: str) -> tuple[list[Path], list[Path]]:
     if stage == TRACKS_TRANSCRIPTION_STAGE:
         # Imported here: the parts of a work come from the curation of the separation, whose modules load SciPy, and
         # reading the state of the steps (the app's jobs panel, every CLI step) must stay light.
-        # Its inputs are compared part by part (`changed_part_audio`), not here: a separation that adds the tracks of
+        # Its inputs are compared part by part (`changed_part_inputs`), not here: a separation that adds the tracks of
         # some parts does not outdate the notes of the others.
         from zapada.transcription.tracks_transcription import expected_notes_files
         return expected_notes_files(paths), []
@@ -703,13 +706,15 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
     if stage == TRACKS_ANALYSIS_STAGE:
         newer = changed_track_audio(paths)
     elif stage == TRACKS_TRANSCRIPTION_STAGE:
-        from zapada.transcription.tracks_transcription import changed_part_audio
-        newer = changed_part_audio(paths)
+        from zapada.transcription.tracks_transcription import changed_part_inputs
+        newer, other_engine_notes = changed_part_inputs(paths)
     else:
         newer = next((path for path in inputs if path.is_file() and path.stat().st_mtime > produced), None)
     if newer is not None and input_fingerprints.is_rewrite_of_same_content(paths, stage):
         newer = None
     outdated_reason = ""
+    if newer is None and stage == TRACKS_TRANSCRIPTION_STAGE and other_engine_notes is not None:
+        newer, outdated_reason = other_engine_notes, OUTDATED_TRACK_INSTRUMENT
     if newer is None and stage == LYRICS_STAGE and is_lyrics_language_changed(paths, snapshot.document):
         newer, outdated_reason = paths.work_file, OUTDATED_LYRICS_LANGUAGE
     if newer is None and stage == CHORDS_STAGE:

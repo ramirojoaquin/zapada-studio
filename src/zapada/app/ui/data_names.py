@@ -456,6 +456,8 @@ def name_text(name: NodeName) -> str:
         return _translate(UNIDENTIFIED_PERCUSSION)
     if kind == NameKind.GROUP_KIND:
         return group_kind_text(name.key)
+    if kind == NameKind.TYPED:
+        return name.text
     return _translate(UNIDENTIFIED_NAME)
 
 
