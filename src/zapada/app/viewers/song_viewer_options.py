@@ -21,18 +21,18 @@ from PySide6.QtWidgets import (
 from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.ui import theme
 from zapada.app.ui.bar_help import explain
+from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF, lane_label
+from zapada.app.ui.zone_bar import set_zone
+from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, lane_label
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, LIMITS, KaraokeStyle, style_with
 from zapada.works.view_state import VOICE_MODE_AUTOMATIC
 
 STAFF_PITCH_WRITTEN = "written"
 STAFF_PITCH_CONCERT = "concert"
 SWATCH_SIZE = 18
-# Property of an option chip that becomes icon only after the others (see ViewerBar.apply_compact_level).
-COLLAPSES_LAST_PROPERTY = "collapses_last"
 
 
 class ZoomOptions(QWidget):
@@ -55,25 +55,14 @@ class ZoomOptions(QWidget):
 
 
 class DrumOptions(QWidget):
-    """Lanes or Staff, Kit (the drum drawing), Show pieces (a menu with a checkbox per lane) and the zoom."""
+    """Kit (the drum drawing), Show pieces (a menu with a checkbox per lane) and the zoom. Lanes or Staff is part of
+    the notes control of the bar (`notes_modes.OWN_VARIANTS`)."""
 
-    layout_chosen = Signal(str)
     hidden_lanes_changed = Signal(tuple)
     kit_toggled = Signal(bool)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.layout_control = SegmentedControl()
-        self.layout_control.add_option(DRUM_LAYOUT_LANES, lambda: self.tr("Lanes"),
-                                       lambda: self.tr("One lane per piece of the kit"), "ph.rows")
-        self.layout_control.add_option(DRUM_LAYOUT_STAFF, lambda: self.tr("Staff"),
-                                       lambda: self.tr("The hits on a drum staff"), "ph.music-notes")
-        self.layout_control.set_current(DRUM_LAYOUT_LANES)
-        self.layout_control.selected.connect(self.layout_chosen)
-        explain(self.layout_control, lambda: self.tr("Lanes or Staff"),
-                lambda: self.tr("Lanes draws one row per piece of the kit, easy to follow. Staff writes the hits on a "
-                                "drum staff, to read them as sheet music."))
-        enable_reset_on_right_click(self.layout_control, lambda: self._reset_layout(), lambda: self.tr("Lanes"))
         self.kit_button = ChipButton(lambda: self.tr("Kit"), "ph.disc",
                                      lambda: self.tr("Show the drum kit lighting up with each hit"), is_checkable=True)
         self.kit_button.setChecked(True)
@@ -102,17 +91,15 @@ class DrumOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(self.layout_control)
-        layout.addWidget(self.kit_button)
-        layout.addWidget(self.pieces_button)
-        layout.addWidget(self.zoom)
+        layout.addWidget(set_zone(self.kit_button, Zone.SHOW))
+        layout.addWidget(set_zone(self.pieces_button, Zone.SHOW))
+        layout.addWidget(set_zone(self.zoom, Zone.VIEW))
 
     def hidden_lanes(self) -> tuple[str, ...]:
         return tuple(lane for lane, action in self.lane_actions.items() if not action.isChecked())
 
-    def set_options(self, layout_name: str, hidden_lanes: tuple[str, ...], is_kit_visible: bool) -> None:
+    def set_options(self, hidden_lanes: tuple[str, ...], is_kit_visible: bool) -> None:
         """Shows the saved options without notifying."""
-        self.layout_control.set_current(layout_name)
         self.kit_button.blockSignals(True)
         self.kit_button.setChecked(is_kit_visible)
         self.kit_button.blockSignals(False)
@@ -120,9 +107,6 @@ class DrumOptions(QWidget):
             action.blockSignals(True)
             action.setChecked(lane not in hidden_lanes)
             action.blockSignals(False)
-
-    def _reset_layout(self) -> None:
-        self.layout_control.choose(DRUM_LAYOUT_LANES)
 
     def _reset_pieces(self) -> None:
         for action in self.lane_actions.values():
@@ -133,8 +117,8 @@ class DrumOptions(QWidget):
 
 
 class VoiceOptions(QWidget):
-    """Roll, Karaoke or Both; Lyrics, Original curve, My voice (the microphone pitch, off on opening) and the zoom.
-    With only the karaoke, the roll options are disabled."""
+    """Notes and Karaoke (the 2 parts of the viewer, at least one shown); Lyrics, Original curve, My voice (the
+    microphone pitch, off on opening) and the zoom. With only the karaoke, the roll options are disabled."""
 
     lyrics_toggled = Signal(bool)
     curve_toggled = Signal(bool)
@@ -144,23 +128,26 @@ class VoiceOptions(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.mode_control = SegmentedControl()
-        self.mode_control.add_option("roll", lambda: self.tr("Roll"),
-                                     lambda: self.tr("The notes on a pitch grid with the keyboard"),
-                                     "ph.keyboard")
-        self.mode_control.add_option("karaoke", lambda: self.tr("Karaoke"),
-                                     lambda: self.tr("The lyrics, karaoke style"),
-                                     "ph.text-aa")
-        self.mode_control.add_option("both", lambda: self.tr("Both"),
-                                     lambda: self.tr("The roll with the karaoke beside it"),
-                                     "ph.columns")
-        self.mode_control.set_current("both")
-        self.mode_control.selected.connect(self.mode_chosen)
-        explain(self.mode_control, lambda: self.tr("Roll, Karaoke or Both"),
-                lambda: self.tr("Roll shows the pitch of the voice on a keyboard grid. Karaoke shows the lyrics line "
-                                "by line. Both shows them side by side."))
-        enable_reset_on_right_click(self.mode_control, lambda: self.mode_chosen.emit(VOICE_MODE_AUTOMATIC),
-                                    lambda: self.tr("Both with lyrics, Roll without"))
+        # The 2 parts of the viewer are toggles, as the keyboard and the notes of the piano: the notes (the pitch
+        # grid) and the karaoke. At least one stays: the toggle of the only one shown is disabled.
+        self.mode = "both"
+        self.notes_button = ChipButton(lambda: self.tr("Notes"), "ph.keyboard",
+                                       lambda: self.tr("Show the notes on a pitch grid with the keyboard"),
+                                       is_checkable=True)
+        self.karaoke_button = ChipButton(lambda: self.tr("Karaoke"), "ph.text-aa",
+                                         lambda: self.tr("Show the lyrics line by line, karaoke style"),
+                                         is_checkable=True)
+        for button in (self.notes_button, self.karaoke_button):
+            button.setChecked(True)
+            button.clicked.connect(self._on_part_clicked)
+            enable_reset_on_right_click(button, lambda: self.mode_chosen.emit(VOICE_MODE_AUTOMATIC),
+                                        lambda: self.tr("Both with lyrics, Notes alone without"))
+        explain(self.notes_button, lambda: self.tr("Notes"),
+                lambda: self.tr("Shows the pitch of the voice on a keyboard grid. Turn it off to keep only the "
+                                "karaoke."))
+        explain(self.karaoke_button, lambda: self.tr("Karaoke"),
+                lambda: self.tr("Shows the lyrics line by line beside the notes. Turn it off to give the notes the "
+                                "whole viewer."))
         self.lyrics_button = ChipButton(lambda: self.tr("Lyrics"), "ph.quotes",
                                         lambda: self.tr("Show the lyrics on the bars"), is_checkable=True)
         self.lyrics_button.setChecked(True)
@@ -182,7 +169,6 @@ class VoiceOptions(QWidget):
         self.is_karaoke_only = False
         self.my_voice_button = ChipButton(lambda: self.tr("My voice"), "ph.microphone", self._my_voice_tooltip,
                                           is_checkable=True)
-        self.my_voice_button.setProperty(COLLAPSES_LAST_PROPERTY, True)
         self.my_voice_button.toggled.connect(self.my_voice_toggled)
         self.my_voice_button.clicked.connect(self._on_my_voice_clicked)
         explain(self.my_voice_button, lambda: self.tr("My voice"),
@@ -194,13 +180,26 @@ class VoiceOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
-        for widget in (self.mode_control, self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
-            layout.addWidget(widget)
+        for widget in (self.notes_button, self.karaoke_button, self.lyrics_button, self.curve_button,
+                       self.my_voice_button):
+            layout.addWidget(set_zone(widget, Zone.SHOW))
+        layout.addWidget(set_zone(self.zoom, Zone.VIEW))
+
+    def _on_part_clicked(self) -> None:
+        is_notes, is_karaoke = self.notes_button.isChecked(), self.karaoke_button.isChecked()
+        self.mode_chosen.emit("both" if is_notes and is_karaoke else "karaoke" if is_karaoke else "roll")
 
     def set_mode(self, mode: str) -> None:
-        """Marks the mode shown (without notifying) and disables the roll options if it is not shown."""
-        self.mode_control.set_current(mode)
+        """Marks the parts shown (without notifying) and disables the roll options if the notes are not shown."""
+        self.mode = mode
         is_roll_visible = mode != "karaoke"
+        is_karaoke_visible = mode != "roll"
+        for button, is_checked in ((self.notes_button, is_roll_visible), (self.karaoke_button, is_karaoke_visible)):
+            button.blockSignals(True)
+            button.setChecked(is_checked)
+            button.blockSignals(False)
+            # The only part shown cannot be turned off.
+            button.setEnabled(not (is_checked and mode != "both"))
         for widget in (self.lyrics_button, self.curve_button, self.my_voice_button, self.zoom):
             widget.setEnabled(is_roll_visible)
         self.is_karaoke_only = not is_roll_visible
@@ -228,7 +227,7 @@ class VoiceOptions(QWidget):
             return self.tr("My voice is drawn over the bars, not over the piano roll. Click to go back to Bars "
                            "and turn it on.")
         if self.is_karaoke_only:
-            return self.tr("My voice needs the roll: choose Roll or Both.")
+            return self.tr("My voice needs the notes: turn Notes on.")
         return self.tr("Listens to your microphone and draws your pitch over the bars. Use it to check if you are "
                        "in tune.")
 

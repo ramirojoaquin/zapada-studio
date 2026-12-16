@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
+from zapada.app.ui.compact_bar import settle_layouts
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow
@@ -69,7 +70,7 @@ def diagram_rect(scene: OffscreenFingering) -> QRectF:
     """The rectangle of the diagram in the panel that the scene already drew (the panel stays above the lane, and the
     height
     of the lane is decided by the scene according to its type)."""
-    return panel_rects(scene.layout()[0][0])[1]
+    return panel_rects(scene.row_rects()[0][0])[1]
 
 
 def is_tinted(color: QColor, target: QColor) -> bool:
@@ -231,7 +232,7 @@ def test_a_section_in_lines_stacks_one_panel_and_one_lane_per_line():
     scene = scene_for(VALVES_VIEWER, "trumpet-bb", top)
     scene.set_rows((FingeringRow("Trompeta 1", top, context), FingeringRow("Trompeta 2", bottom, context)))
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
-    layout = scene.layout()
+    layout = scene.row_rects()
     assert len(layout) == 2 and layout[0][1].left() == layout[0][0].right() and layout[1][0].top() == HEIGHT / 2
     for line, (panel, _lane) in zip((top, bottom), layout, strict=True):
         diagram = panel_rects(QRectF(0, 0, round(panel.width()), round(panel.height())))[1]
@@ -271,3 +272,18 @@ def test_top_notes_text_shows_the_highest_three_and_how_many_more():
     notes = [SimpleNamespace(shown=pitch) for pitch in (60, 72, 64, 67, 55)]
     assert top_notes_text(notes) == "C5  G4  E4 +2"
     assert top_notes_text(notes[:2]) == "C5  C4"
+
+
+def test_a_shown_fingering_viewer_survives_a_language_change(qapp):
+    """Its rows are `row_rects`, not `layout`: QWidget.layout() keeps its meaning, so settling the layouts after a
+    language change (as the app does) does not break on a shown fingering viewer."""
+    viewers = FingeringViewers(PlaybackClock())
+    holder = QWidget()
+    layout = QVBoxLayout(holder)
+    for canvas in viewers.canvases.values():
+        layout.addWidget(canvas)
+    holder.resize(800, 600)
+    holder.show()
+    assert all(canvas.layout() is None for canvas in viewers.canvases.values())
+    settle_layouts(holder)
+    holder.close()

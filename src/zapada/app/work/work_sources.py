@@ -123,10 +123,10 @@ class WorkSourcesMixin(WorkViewHost):
         self.compare_check.toggled.connect(self._on_compare_toggled)
         self.notes_check.toggled.connect(self._on_notes_toggled)
         self.fingering_check.toggled.connect(self._on_fingering_toggled)
-        self.stage.roll_toolbar.statistics_toggled.connect(self._on_statistics_toggled)
+        self.stage.roll_controls.statistics_toggled.connect(self._on_statistics_toggled)
         self.spectrogram_check.toggled.connect(self._on_spectrogram_toggled)
         self.spectrogram_slider.valueChanged.connect(self._on_spectrogram_opacity_changed)
-        track_combo = self.stage.roll_toolbar.spectrogram_track_combo
+        track_combo = self.stage.roll_controls.spectrogram_track_combo
         track_combo.activated.connect(lambda _index: self._on_spectrogram_track_chosen())
         relabel_combo(self, track_combo, self._spectrogram_track_name)
         enable_reset_on_right_click(track_combo, lambda: self._choose_spectrogram_track(""),
@@ -279,7 +279,7 @@ class WorkSourcesMixin(WorkViewHost):
         except CodedError as error:
             logger.warning("Cannot list the tracks of %s for the spectrogram: %s", self.paths.root, error)
             nodes = ()
-        combo = self.stage.roll_toolbar.spectrogram_track_combo
+        combo = self.stage.roll_controls.spectrogram_track_combo
         tracks = ["", *(node.id for node in nodes)]
         self._spectrogram_nodes = {node.id: node for node in nodes}
         listed = set(self._spectrogram_nodes)
@@ -293,7 +293,7 @@ class WorkSourcesMixin(WorkViewHost):
                 combo.addItem(self._spectrogram_track_name(track), track)
             combo.blockSignals(False)
         combo.setCurrentIndex(tracks.index(self._spectrogram_track))
-        self.stage.roll_toolbar.set_has_spectrogram_tracks(bool(nodes))
+        self.stage.roll_controls.set_has_spectrogram_tracks(bool(nodes))
 
     def _spectrogram_track_name(self, track: str) -> str:
         node = self._spectrogram_nodes.get(track)
@@ -353,7 +353,7 @@ class WorkSourcesMixin(WorkViewHost):
         self.stage.spectrogram_notice.show_text(text if self.spectrogram_check.isChecked() else "")
 
     def _on_spectrogram_track_chosen(self) -> None:
-        self._choose_spectrogram_track(self.stage.roll_toolbar.spectrogram_track_combo.currentData() or "")
+        self._choose_spectrogram_track(self.stage.roll_controls.spectrogram_track_combo.currentData() or "")
 
     def _choose_spectrogram_track(self, track: str) -> None:
         """Shows the spectrogram of `track` ("" the mix). Choosing a track after the batch failed retries it."""

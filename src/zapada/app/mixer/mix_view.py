@@ -97,6 +97,8 @@ class MixPlayer(Protocol):
     def is_original_playback(self) -> bool: ...
     def needs_line_fallback(self) -> bool: ...
     def is_part_midi_wanted(self) -> bool: ...
+    def midi_track_count(self) -> tuple[int, int]: ...
+    def sung_track_count(self) -> int: ...
     def is_optimized(self) -> bool: ...
     def mix_state(self) -> MixState: ...
     def start_optimize(self) -> bool: ...
@@ -266,7 +268,7 @@ class MixSection(QObject):
         self.chips.notes_clicked.connect(lambda: self.notes_requested.emit("piano"))
         self.chips.score_clicked.connect(self.score_requested)
         player.mix_state_changed.connect(self._on_mix_state_changed)
-        player.listening_changed.connect(self._show_part_midi)
+        player.listening_changed.connect(self._show_sources)
         player.track_levels_changed.connect(panel.set_levels)
         player.optimize_invalidated.connect(self._on_optimize_invalidated)
         player.optimize_ready.connect(lambda: panel.set_optimize_state(OPTIMIZE_READY))
@@ -368,8 +370,7 @@ class MixSection(QObject):
         if self.paths is None or not self.is_available():
             return
         self.panel.apply_state(state)
-        self.panel.set_original_active(self.player.is_original_active())
-        self._show_part_midi()
+        self._show_sources()
         self._show_click()
         node = find_node(self.tree, state.your_part.track) if state.your_part.track is not None else None
         self.control.apply(state,
@@ -537,10 +538,12 @@ class MixSection(QObject):
         done, total = self.player.midi_loading_progress()
         self.panel.set_midi_loading(self.player.midi_loading_tracks(), done, total)
 
-    def _show_part_midi(self) -> None:
+    def _show_sources(self) -> None:
         if self.paths is None or not self.is_available():
             return
-        self.panel.set_part_midi_active(self.player.is_part_midi_wanted())
+        midi_count, track_count = self.player.midi_track_count()
+        self.panel.set_sources(midi_count, track_count, self.player.sung_track_count(),
+                               not self.player.is_original_active())
 
     def optimize(self) -> None:
         """Renders the current mix: the job shows in the jobs panel and when it ends the optimized file sounds.

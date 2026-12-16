@@ -253,10 +253,8 @@ class WorkLayoutMixin(WorkViewHost):
             # Another viewer or piano part over the video: the floating keyboard follows whether it draws a keyboard.
             self.stage.set_fullscreen(True, placement, self.stage.is_viewer_overlay)
         self.transport.set_keyboard_placement(placement)
-        read_as_button = self.stage.panes[slots[0].viewer].bar.read_as_button if slots else None
         self.fullscreen_bar.set_state(
-            self.is_overlay_shown(),
-            read_as_button is not None and not read_as_button.isHidden(),
+            self.is_overlay_shown(), bool(slots) and self.stage_slots.can_read_as(slots[0].viewer),
             placement == KEYBOARD_FLOATING)
         if self.is_fullscreen:
             self.stage.video_frame.place_overlays()

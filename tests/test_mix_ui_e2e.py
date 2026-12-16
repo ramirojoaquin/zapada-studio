@@ -428,7 +428,7 @@ def test_presets_without_a_part_open_play_along_and_then_set_the_mix(qtbot, wind
     open_tracks_panel(window)
     presets = panel(window).presets
     assert presets.current() == MixPreset.ALL
-    assert panel(window).source_label.text() == "Playing the original recording"
+    assert panel(window).source_label.text().startswith("Every track plays its recording.")
     with qtbot.waitSignal(window.work_view.message_posted) as message:
         click(presets.button(MixPreset.WITHOUT_MY_PART))
     assert message.args[0] == "Choose your part first."
@@ -439,8 +439,7 @@ def test_presets_without_a_part_open_play_along_and_then_set_the_mix(qtbot, wind
     click(presets.button(MixPreset.ONLY_MY_PART))
     assert player(window).state.tracks == {"bass": TrackSettings(is_soloed=True)}
     assert presets.current() == MixPreset.ONLY_MY_PART
-    assert panel(window).source_label.text() == (
-        "The mix of the tracks plays. M, S and volume of each track are in its lane.")
+    assert panel(window).source_label.text().startswith("Every track plays its recording, with your mix.")
     click(presets.button(MixPreset.WITHOUT_MY_PART))
     assert player(window).state.is_your_part_enabled and presets.current() == MixPreset.WITHOUT_MY_PART
     assert mix(window).control.switch.isChecked()

@@ -13,17 +13,6 @@
     </message>
 </context>
 <context>
-    <name>AudioPanel</name>
-    <message numerus="yes">
-        <location filename="../work/panels.py" line="384"/>
-        <source>%n track(s) play as MIDI; the rest play their recording.</source>
-        <translation>
-            <numerusform>%n track plays as MIDI; the rest play their recording.</numerusform>
-            <numerusform>%n tracks play as MIDI; the rest play their recording.</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>ChordPanel</name>
     <message numerus="yes">
         <location filename="../viewers/score/chord_panel.py" line="86"/>
@@ -119,7 +108,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="796"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n note without a fingering</numerusform>
@@ -166,6 +155,17 @@
     </message>
 </context>
 <context>
+    <name>Listening</name>
+    <message numerus="yes">
+        <location filename="../player/listening.py" line="42"/>
+        <source>%n track(s) play as MIDI; the rest play their recording.</source>
+        <translation>
+            <numerusform>%n track plays as MIDI; the rest play their recording.</numerusform>
+            <numerusform>%n tracks play as MIDI; the rest play their recording.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LyricsSourceDialog</name>
     <message numerus="yes">
         <location filename="../dialogs/lyrics_source_dialogs.py" line="147"/>
@@ -198,7 +198,7 @@
 <context>
     <name>Multitrack</name>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="742"/>
+        <location filename="../mixer/multitrack_view.py" line="750"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
@@ -228,7 +228,7 @@
 <context>
     <name>ScoreView</name>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="262"/>
+        <location filename="../viewers/score/score_view.py" line="254"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n anchor</numerusform>
@@ -239,7 +239,7 @@
 <context>
     <name>SelectionBar</name>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="95"/>
+        <location filename="../work/stage_bars.py" line="98"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>%n selected ({left} left, {right} right)</numerusform>
@@ -250,7 +250,7 @@
 <context>
     <name>SettingsDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/settings_dialog.py" line="555"/>
+        <location filename="../dialogs/settings_dialog.py" line="573"/>
         <source>%n frames ({ms} ms)</source>
         <translation>
             <numerusform>%n frame ({ms} ms)</numerusform>
@@ -261,7 +261,7 @@
 <context>
     <name>SongViewers</name>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="455"/>
+        <location filename="../viewers/song_viewers.py" line="517"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n hit of percussion beside the kit: see it in the Percussion viewer</numerusform>
@@ -302,7 +302,7 @@
 <context>
     <name>StringViewerOptions</name>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="240"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>Capo {fret}: {shapes} ({open} of %n chord open)</numerusform>
@@ -352,7 +352,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1022"/>
+        <location filename="../mixer/tracks_panel.py" line="1036"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -360,7 +360,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1024"/>
+        <location filename="../mixer/tracks_panel.py" line="1038"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n line</numerusform>
@@ -368,7 +368,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1025"/>
+        <location filename="../mixer/tracks_panel.py" line="1039"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -379,7 +379,7 @@
 <context>
     <name>WorkChips</name>
     <message numerus="yes">
-        <location filename="../mixer/mix_view.py" line="167"/>
+        <location filename="../mixer/mix_view.py" line="169"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
@@ -390,7 +390,7 @@
 <context>
     <name>WorkView</name>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="138"/>
+        <location filename="../work/work_actions.py" line="139"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n step made by an older version</numerusform>
@@ -398,7 +398,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="140"/>
+        <location filename="../work/work_actions.py" line="141"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n step made by an older version or missing</numerusform>
@@ -406,7 +406,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="142"/>
+        <location filename="../work/work_actions.py" line="143"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n step out of date or missing</numerusform>

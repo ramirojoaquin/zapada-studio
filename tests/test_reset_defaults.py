@@ -73,9 +73,10 @@ def test_what_is_heard_goes_back_to_original(transport, qtbot):
 
 
 def test_notes_bar_restores_opacity_lookahead_and_view(qtbot):
-    from zapada.app.work.stage_bars import RollToolbar
-    bar = RollToolbar()
-    qtbot.addWidget(bar)
+    from zapada.app.work.stage_bars import RollControls
+    bar = RollControls()
+    for control in (bar.spectrogram_slider, bar.lookahead_slider, bar.view_mode):
+        qtbot.addWidget(control)
     bar.spectrogram_slider.setValue(30)
     with qtbot.waitSignal(bar.spectrogram_slider.valueChanged):
         right_click(bar.spectrogram_slider)

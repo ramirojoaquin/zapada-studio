@@ -6,6 +6,9 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QPoint
+
+from zapada.app.mixer.tracks_panel import current_sound_name, make_sound_menu
 from zapada.app.player.listening import ListeningMode, listening_label
 from zapada.app.player.live_voices import LiveTrack
 from zapada.app.tasks.error_messages import error_text
@@ -13,6 +16,7 @@ from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label_of
 from zapada.audio.live_voices import PlanTrack, PlaybackPath, plan_midi_playback, read_voice_notes
+from zapada.audio.mix_state import TrackSource
 from zapada.audio.part_audio import list_note_parts, read_part_notes, resolve_part_sound
 from zapada.errors import CodedError, ErrorInfo
 from zapada.formats import is_outdated_format
@@ -59,6 +63,45 @@ class WorkListeningMixin(WorkViewHost):
         self.part_renderer.failed.connect(self._on_parts_render_failed)
         self.controller.mix_state_changed.connect(lambda _state: self._render_line_fallback())
         self.controller.mix_state_changed.connect(lambda _state: self._on_track_sources_changed())
+        self.stage.part_source_requested.connect(self._on_part_source_requested)
+        self.stage.part_sound_requested.connect(self.show_part_sounds)
+        self.stage_slots.bars_refreshed.connect(self.refresh_bar_sources)
+
+    # What each viewer bar says its part plays: Recording or MIDI and, with MIDI, its sound (the mixer's own state).
+
+    def _part_track(self, viewer: str) -> str:
+        """The mixer track of the part a viewer shows ("" if it has none of its own)."""
+        part = self.stage_slots.part_of(viewer)
+        return part.track if part is not None and part.track in self.controller.mix_track_ids() else ""
+
+    def _on_part_source_requested(self, viewer: str, source: str) -> None:
+        track = self._part_track(viewer)
+        if track:
+            self.controller.set_track_source(track, source)
+
+    def show_part_sounds(self, viewer: str) -> None:
+        """The Change sound menu of the mixer, under the sound chip of the viewer bar."""
+        track = self._part_track(viewer)
+        if not track:
+            return
+        button = self.stage.panes[viewer].bar.sound_button
+        self.part_sound_menu = make_sound_menu(button, self.controller.track_sound_choices(track),
+                                               self.controller.track_sound(track),
+                                               lambda sound: self.controller.set_track_sound(track, sound))
+        self.part_sound_menu.setObjectName("PartSoundMenu")
+        self.part_sound_menu.popup(button.mapToGlobal(QPoint(0, button.height())))
+
+    def refresh_bar_sources(self) -> None:
+        midi_tracks = set(self.controller.midi_source_tracks())
+        for slot in self.stage_slots.slots:
+            bar = self.stage.panes[slot.viewer].bar
+            track = self._part_track(slot.viewer)
+            if not track:
+                bar.set_source("")
+                continue
+            sound = current_sound_name(self.controller.track_sound_choices(track), self.controller.track_sound(track))
+            is_midi = track in midi_tracks
+            bar.set_source((TrackSource.MIDI if is_midi else TrackSource.ORIGINAL).value, sound)
 
     def _reset_listening(self) -> None:
         """A work opens playing its original audio, with nothing rendered yet."""
@@ -92,6 +135,7 @@ class WorkListeningMixin(WorkViewHost):
     def _on_track_sources_changed(self) -> None:
         """A track changed its source (or a work opened with its saved ones): the bar and the Audio panel show what
         plays, and the MIDI audio that is missing is rendered."""
+        self.refresh_bar_sources()
         midi_count, track_count = self.controller.midi_track_count()
         if not track_count:
             return

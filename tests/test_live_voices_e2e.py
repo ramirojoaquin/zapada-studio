@@ -191,8 +191,8 @@ def test_the_change_sound_button_of_a_mixer_strip_shows_with_midi_and_picks_a_so
     click(strip.sound_button)
     menu = dock.sound_menu
     assert menu is not None and menu.isVisible()
-    assert [action.text() for action in menu.actions() if action.text()] == ["Its own sound", "Concert harp"]
-    harp = next(action for action in menu.actions() if action.text() == "Concert harp")
+    assert [action.text() for action in menu.actions() if action.text()] == ["Its own sound", "Harp"]
+    harp = next(action for action in menu.actions() if action.text() == "Harp")
     QTest.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                      menu.actionGeometry(harp).center() + QPoint(0, 0))
     assert picked == [("bass", "harp")]
@@ -258,7 +258,8 @@ def test_the_change_sound_button_of_a_strip_shows_the_current_sound_elided_to_th
     dock.resize(900, 500)
     dock.set_lanes([make_lane("bass")])
     current = [""]
-    dock.set_sound_choices(lambda track: [SoundChoice("harp", "Concert harp of the orchestra with a long name")],
+    long_harp = SoundChoice("no-catalog-harp", "Concert harp of the orchestra with a long name")
+    dock.set_sound_choices(lambda track: [long_harp],
                            lambda track: current[0])
     dock.show()
     strip = dock.strips["bass"]
@@ -267,9 +268,9 @@ def test_the_change_sound_button_of_a_strip_shows_the_current_sound_elided_to_th
     dock.set_sound_choices(lambda track: [], lambda track: "")
     dock.set_lane_mix("bass", False, False, 100.0, 0, False, source=TrackSource.MIDI)
     assert strip.sound_button.text().startswith("Default")
-    dock.set_sound_choices(lambda track: [SoundChoice("harp", "Concert harp of the orchestra with a long name")],
+    dock.set_sound_choices(lambda track: [long_harp],
                            lambda track: current[0])
-    current[0] = "harp"
+    current[0] = "no-catalog-harp"
     dock.set_lane_mix("bass", False, False, 100.0, 0, False, source=TrackSource.MIDI)
     text = strip.sound_button.text()
     assert text.startswith("Concert") and "long name" not in text and "…" in text and text.endswith("▾")

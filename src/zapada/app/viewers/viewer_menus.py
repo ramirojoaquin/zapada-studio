@@ -234,6 +234,14 @@ class ViewerMenu(QMenu):
             action.setData(f"part:{choice.part}")
             action.triggered.connect(lambda _checked=False, part=choice.part: self.part_toggled.emit(part))
 
+    def add_read_as(self, read_as_menu: QMenu) -> None:
+        """The "View as" submenu: the part read as any instrument of the catalog, in that instrument's viewer."""
+        self.addSeparator()
+        read_as_menu.setTitle(translate("Viewers", "View as another instrument"))
+        read_as_menu.setIcon(icon("ph.music-notes", theme.TEXT))
+        action = self.addMenu(read_as_menu)
+        action.setData("read-as")
+
     def action_for(self, viewer: str):
         return next((action for action in self.actions() if action.data() == viewer), None)
 

@@ -13,7 +13,7 @@ from zapada.app.tasks.jobs import JobStatus
 from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.work import score_actions
 from zapada.app.work.score_actions import ScoreFormat
-from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.stage_bars import ScoreMenuButton
 from zapada.runtime import addons
 from zapada.works.work import WorkPaths
 
@@ -66,7 +66,7 @@ def click_on_action(menu, action) -> None:
 
 
 def test_the_score_menu_of_the_bar_emits_view_and_each_export_with_clicks(qtbot):
-    bar = RollToolbar()
+    bar = ScoreMenuButton()
     qtbot.addWidget(bar)
     bar.show()
     with qtbot.waitSignal(bar.score_view_requested, timeout=2000):
@@ -78,10 +78,10 @@ def test_the_score_menu_of_the_bar_emits_view_and_each_export_with_clicks(qtbot)
 
 
 def test_the_score_menu_opens_with_a_click_on_the_button(qtbot):
-    bar = RollToolbar()
+    bar = ScoreMenuButton()
     qtbot.addWidget(bar)
     bar.show()
-    QTest.mouseClick(bar.score_button, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(bar, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(bar.score_menu.isVisible, timeout=2000)
     assert [action.text() for action in bar.score_menu.actions() if action.text()] == [
         "View score", "Export PDF...", "Export MusicXML...", "Export MIDI..."]
@@ -220,11 +220,10 @@ def test_asking_for_the_pdf_without_musescore_offers_the_addon_and_the_click_que
     monkeypatch.setattr(addons, "is_musescore_available", lambda: False)
     window.work_view.paths = WorkPaths(root)
     window.work_view.work_document = {"title": "work"}
-    toolbar = window.work_view.stage.roll_toolbar
+    score_button = window.work_view.stage.score_button
     messages = []
     window.work_view.score_actions.message_posted.connect(lambda text, kind: messages.append(kind))
-    toolbar.show()
-    click_on_action(toolbar.score_menu, toolbar.view_score_action)
+    click_on_action(score_button.score_menu, score_button.view_score_action)
     button = toast_button(window, "Install MuseScore")
     assert button is not None and not messages
     assert not window.queue.jobs

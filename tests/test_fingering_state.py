@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from zapada.app.viewers.note_index import HAND_LEFT, HandNoteIndex
-from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.stage_bars import RollControls
 from zapada.works.view_state import (
     DEFAULT_FINGERING_VISIBLE,
     ViewSettings,
@@ -55,7 +55,7 @@ def test_view_json_rejects_an_invalid_fingers_value(tmp_path) -> None:
 
 
 def test_the_bar_starts_with_the_fingers_off(qtbot) -> None:
-    toolbar = RollToolbar()
-    qtbot.addWidget(toolbar)
+    toolbar = RollControls()
+    qtbot.addWidget(toolbar.fingering_check)
     assert toolbar.fingering_check.isChecked() is DEFAULT_FINGERING_VISIBLE
     assert "Right click: reset" in toolbar.fingering_check.toolTip()

@@ -101,9 +101,9 @@ def smallest_sizes_of_every_screen(qtbot, window, root) -> dict[str, QSize]:
         choose_viewer(qtbot, window, viewer)
         sizes[f"viewer {viewer}"] = smallest_size(qtbot, window)
     choose_viewer(qtbot, window, "piano")
-    roll_toolbar = window.work_view.stage.roll_toolbar
-    if roll_toolbar.spectrogram_check.isEnabled():
-        click(roll_toolbar.spectrogram_check)
+    roll_controls = window.work_view.stage.roll_controls
+    if roll_controls.spectrogram_check.isEnabled():
+        click(roll_controls.spectrogram_check)
     sizes["piano with spectrogram"] = smallest_size(qtbot, window)
     click(window.header.part_buttons[HEADER_SPLIT_BUTTON])
     sizes["split"] = smallest_size(qtbot, window)

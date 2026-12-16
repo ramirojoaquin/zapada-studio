@@ -96,7 +96,6 @@ QToolTip {{
 #SidebarContent {{ background: {surface}; }}
 #RailSeparator {{ background: {border}; margin: 2px 6px; }}
 #SelectionBar {{ background: {raised}; border: 1px solid {border}; border-radius: {radius}px; }}
-#RollToolbar {{ background: {surface}; border-top: 1px solid {border}; border-bottom: 1px solid {border}; }}
 #ViewerBar {{ background: {bg}; border-top: 1px solid {border}; }}
 QLabel#ViewerNotice {{ color: {accent_text}; font-size: {caption}px; }}
 #NotesStatistics {{ background: {surface}; border-top: 1px solid {border}; }}

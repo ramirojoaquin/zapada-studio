@@ -57,13 +57,14 @@ from zapada.app.mixer.tracks_panel import (
 )
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
-from zapada.app.ui.compact_bar import CompactBar
+from zapada.app.ui.bar_help import HelpButton, explain
 from zapada.app.ui.controls import ChipButton, ElidedLabel, IconButton, ToggleSwitch
 from zapada.app.ui.expand_caret import ExpandCaret
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.panel_widgets import make_caption
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
+from zapada.app.ui.zone_bar import Zone, ZoneBar
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.score.harmony import Key
@@ -424,21 +425,17 @@ class WholeTextLabel(QLabel):
             super().paintEvent(event)
 
 
-class MultitrackBar(CompactBar):
-    """Top bar of the multitrack: when it does not fit, first the lane height control goes away and then the track
-    count, so the bar never widens the window. The lanes keep the height they had."""
+class MultitrackBar(ZoneBar):
+    """Top bar of the multitrack, with the zones and the layouts of the viewer bars (Automatic picks one for the size
+    of the multitrack): what the lanes are, what is shown (Follow playhead, Mixer), how it looks (the lane height and
+    the zoom) and the window. When it does not fit, the captions of the lane height and the track count go first, so
+    the bar never widens the window. The lanes keep the height they had."""
 
-    lane_height_controls: tuple[QWidget, ...] = ()
-    track_count_label: QWidget | None = None
+    secondary_labels: tuple[QWidget, ...] = ()
 
-    def compact_level_count(self) -> int:
-        return 3
-
-    def apply_compact_level(self, level: int) -> None:
-        for control in self.lane_height_controls:
-            control.setVisible(level < 1)
-        if self.track_count_label is not None:
-            self.track_count_label.setVisible(level < 2)
+    def apply_text_level(self, level: int) -> None:
+        for label in self.secondary_labels:
+            label.setVisible(level < 2)
 
 
 class MultitrackView(QWidget):
@@ -571,21 +568,33 @@ class MultitrackView(QWidget):
         self.follow_chip.setChecked(True)
         self.mixer_chip = ChipButton(lambda: translate("Multitrack", "Mixer"), "ph.faders",
                                     lambda: shortcut_tip("toggle_mixer"), is_checkable=True)
-        layout = QHBoxLayout(bar)
+        self.help_button = HelpButton(bar)
+        explain(self.follow_chip, lambda: translate("Multitrack", "Follow playhead"),
+                lambda: translate("Multitrack", "The lanes follow the playhead while it plays. Turn it off to look "
+                                                "at another part of the work while it plays."))
+        explain(self.mixer_chip, lambda: translate("Multitrack", "Mixer"),
+                lambda: translate("Multitrack", "Opens the mixer below the lanes, with a strip per track."),
+                "toggle_mixer")
+        explain(self.height_slider, lambda: translate("Multitrack", "Lane height"),
+                lambda: translate("Multitrack", "Makes every lane taller or lower."))
+        for button in (self.zoom_out_button, self.zoom_in_button):
+            explain(button, lambda: translate("Multitrack", "Zoom"),
+                    lambda: translate("Multitrack", "Shows more or less time in the lanes (also Ctrl and the "
+                                                    "wheel). Right click shows the whole work."))
+        # The zones of the viewer bars, in their order: the part (what the lanes are), what is shown, how it is seen
+        # and the window.
+        for zone, widgets in ((Zone.PART, (self.title_label, self.count_label, self.hint_label)),
+                              (Zone.SHOW, (self.follow_chip, self.mixer_chip)),
+                              (Zone.VIEW, (self.height_caption, self.height_slider, self.height_label,
+                                           self.zoom_out_button, self.zoom_label, self.zoom_in_button)),
+                              (Zone.WINDOW, (bar.layout_button, self.help_button))):
+            for widget in widgets:
+                bar.add_control(zone, widget)
+        layout = QVBoxLayout(bar)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_2, theme.SPACE_1)
-        layout.setSpacing(theme.SPACE_2)
-        layout.addWidget(self.title_label)
-        layout.addWidget(self.count_label)
-        layout.addWidget(self.hint_label, 1)
-        layout.addWidget(self.height_caption)
-        layout.addWidget(self.height_slider)
-        layout.addWidget(self.height_label)
-        layout.addSpacing(theme.SPACE_2)
-        layout.addWidget(self.zoom_out_button)
-        layout.addWidget(self.zoom_label)
-        layout.addWidget(self.zoom_in_button)
-        layout.addWidget(self.follow_chip)
-        layout.addWidget(self.mixer_chip)
+        layout.setSpacing(0)
+        layout.addLayout(bar.rows)
+        bar.finish_zones()
         self.height_slider.valueChanged.connect(self._on_height_slider)
         self.zoom_in_button.clicked.connect(lambda: self.canvas.zoom(ZOOM_BUTTON_FACTOR))
         self.zoom_out_button.clicked.connect(lambda: self.canvas.zoom(1 / ZOOM_BUTTON_FACTOR))
@@ -601,8 +610,7 @@ class MultitrackView(QWidget):
                                     lambda: translate("Multitrack", "closed"))
         enable_reset_on_right_click(self.follow_chip, lambda: self.follow_chip.setChecked(True),
                                     lambda: translate("Multitrack", "on"))
-        bar.lane_height_controls = (self.height_caption, self.height_slider, self.height_label)
-        bar.track_count_label = self.count_label
+        bar.secondary_labels = (self.height_caption, self.height_label, self.count_label)
         return bar
 
     def _key_name(self) -> str:
@@ -1030,6 +1038,12 @@ class MultitrackView(QWidget):
         self._refresh_highlights()
         self.canvas.update()
 
+    def set_bar_layout(self, setting: str) -> None:
+        """The layout of the bar (the app setting of every viewer bar); Automatic picks one for the current size."""
+        self.top_bar.set_layout_setting(setting)
+        self.top_bar.fit_viewer(self.width(), self.height())
+
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
+        self.top_bar.fit_viewer(self.width(), self.height())
         self._relayout()

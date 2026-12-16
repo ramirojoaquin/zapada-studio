@@ -1,5 +1,5 @@
-"""The bars of the stage: the note selection one, the one of the piano viewer (RollToolbar), the one of each viewer
-(ViewerBar) and the options of the tablature."""
+"""The bars of the stage: the note selection one, the bar of each viewer (ViewerBar, with the piano note controls of
+RollControls in its zones) and the options of the piano and the tablature."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, Signal
@@ -10,7 +10,7 @@ from zapada.app.player.transport import shortcut_tip as tip
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys
 from zapada.app.ui import theme
 from zapada.app.ui.bar_help import HelpButton, explain
-from zapada.app.ui.compact_bar import CompactBar, OverflowMenu
+from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.controls import (
     ChipButton,
     FittedComboBox,
@@ -21,9 +21,12 @@ from zapada.app.ui.controls import (
 )
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.icons import icon
-from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
+from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
-from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY, ZoomOptions
+from zapada.app.ui.zone_bar import ZONE_PROPERTY, ZoneBar, set_zone
+from zapada.app.viewers.approach_cues import CUE_MODES, DEFAULT_CUE_MODE, CueMode
+from zapada.app.viewers.song_viewer_options import ZoomOptions
+from zapada.audio.mix_state import TrackSource
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
 from zapada.works.view_state import (
     DEFAULT_FINGERING_VISIBLE,
@@ -187,32 +190,28 @@ class SpectrogramNotice(QLabel):
         self.setGeometry(self.MARGIN, parent.height() - height - self.MARGIN, width, height)
 
 
-# Levels of the piano notes bar: 0 whole; 1 without the labels (Notes, Lookahead); 2 Compare, Notes and Spectrogram
-# with their icon only; 3 also Score and Scroll or Falling. After that, the lookahead, the spectrogram opacity and
-# audio selector and the Compare selector go to the More menu, in that order.
-ROLL_TOOLBAR_LEVELS = 4
-
-
-class RollToolbar(CompactBar):
-    """The bar of the piano notes: source, compare, notes, spectrogram, score, lookahead, Scroll or Falling, zoom and
-    the menu. If it does not fit its width it compacts by levels, like the transport."""
+class RollControls(QObject):
+    """The controls of the piano notes, placed by zone in the piano viewer bar (`zone_controls`): the transcription
+    and its comparison, the fingers, the spectrogram and the statistics, Roll or Falling with the lookahead, and the
+    zoom. Not a bar of its own: the piano has one bar, like every viewer."""
 
     lookahead_requested = Signal(float)
     statistics_toggled = Signal(bool)
-    score_view_requested = Signal()
-    score_export_requested = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.default_lookahead = DEFAULT_LOOKAHEAD_SECONDS
-        self.setObjectName("RollToolbar")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.bounds_widget: QWidget | None = None
         self.source_combo = ShrinkableComboBox()
         bind_tooltip(self.source_combo, lambda: tip("cycle_source"))
         self.compare_check = ChipButton(lambda: self.tr("Compare"), "ph.git-diff", lambda: tip("toggle_compare"), True)
         self.compare_combo = ShrinkableComboBox()
         self.compare_combo.setEnabled(False)
-        self.notes_check = ChipButton(lambda: self.tr("Notes"), "ph.music-notes", lambda: tip("toggle_notes"), True)
+        # The notes layer over the spectrogram: only its shortcut and the command palette (the Notes chip of the bar
+        # shows or hides the whole roll).
+        self.notes_check = QAction(self)
+        bind_text(self.notes_check, lambda: self.tr("Notes"))
+        self.notes_check.setCheckable(True)
         self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE)
         self.is_fingering_blocked = False
         self.fingering_check = ChipButton(lambda: self.tr("Fingers"), "ph.hand", self._fingering_tooltip, True)
@@ -233,89 +232,35 @@ class RollToolbar(CompactBar):
             "it)"))
         self.spectrogram_track_combo.hide()
         self.has_spectrogram_tracks = False
+        self.statistics_check = ChipButton(lambda: self.tr("Statistics"), "ph.info",
+                                           lambda: self.tr("Notes, hands, range and duration under the notes"), True)
+        self.statistics_check.setChecked(DEFAULT_STATISTICS_VISIBLE)
+        self.statistics_check.toggled.connect(self.statistics_toggled)
         self.view_mode = SegmentedControl()
-        self.view_mode.add_option("scroll", lambda: self.tr("Scroll"), lambda: tooltip_with_keys(
+        self.view_mode.add_option("scroll", lambda: self.tr("Roll"), lambda: tooltip_with_keys(
             self.tr("Notes move sideways, above the keyboard"), SHORTCUTS_BY_ID["toggle_roll_view"]), "painted.roll")
         self.view_mode.add_option("falling", lambda: self.tr("Falling"), lambda: tooltip_with_keys(
             self.tr("Notes fall onto the keyboard"), SHORTCUTS_BY_ID["toggle_roll_view"]), "painted.falling")
-        self.lookahead_caption = QLabel()
-        bind_text(self.lookahead_caption, lambda: self.tr("Lookahead"))
-        self.lookahead_caption.setObjectName("Caption")
         self.lookahead_slider = QSlider(Qt.Orientation.Horizontal)
         self.lookahead_slider.setRange(int(MIN_LOOKAHEAD_SECONDS * 2), int(MAX_LOOKAHEAD_SECONDS * 2))
-        self.lookahead_slider.setFixedWidth(110)
+        self.lookahead_slider.setFixedWidth(96)
         bind_tooltip(self.lookahead_slider, lambda: self.tr("Seconds of upcoming notes  (Ctrl+wheel on the notes)"))
         self.lookahead_label = QLabel(f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
         self.lookahead_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
         self.lookahead_label.setMinimumWidth(40)
-        self.score_button = ChipButton(lambda: self.tr("Score"), "ph.file-pdf",
-                                       lambda: self.tr("View or export the score of this work"))
-        self.score_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.score_menu = QMenu(self.score_button)
-        self.view_score_action = self.score_menu.addAction("")
-        bind_text(self.view_score_action, lambda: self.tr("View score"))
-        self.view_score_action.triggered.connect(self.score_view_requested)
-        self.score_menu.addSeparator()
-        self.export_actions: dict[str, QAction] = {}
-        for extension, name in (("pdf", "PDF"), ("musicxml", "MusicXML"), ("mid", "MIDI")):
-            action = self.score_menu.addAction("")
-            bind_text(action, lambda name=name: self.tr("Export {format}...").format(format=name))
-            action.triggered.connect(lambda _checked=False, value=extension: self.score_export_requested.emit(value))
-            self.export_actions[extension] = action
-        self.score_button.setMenu(self.score_menu)
         self.zoom_out_button = IconButton("ph.magnifying-glass-minus", lambda: tip("zoom_out"), size=30)
         self.zoom_in_button = IconButton("ph.magnifying-glass-plus", lambda: tip("zoom_in"), size=30)
-        self.menu = QMenu(self)
-        self.statistics_action = self.menu.addAction("")
-        bind_text(self.statistics_action, lambda: self.tr("Statistics bar"))
-        bind_tooltip(self.statistics_action, lambda: self.tr("Notes, hands, range and duration under the notes"))
-        self.statistics_action.setCheckable(True)
-        self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE)
-        self.statistics_action.toggled.connect(self.statistics_toggled)
-        self.menu_button = IconButton("ph.dots-three-vertical", lambda: self.tr("Notes options"), size=30)
-        self.menu_button.clicked.connect(
-            lambda: self.menu.exec(self.menu_button.mapToGlobal(QPoint(0, self.menu_button.height()))))
-        self.help_button = HelpButton(self)
-        self.overflow_menu = OverflowMenu(self)
-        self.more_button = IconButton("ph.dots-three", lambda: self.tr("More options of the notes"), size=30)
-        self.more_button.clicked.connect(lambda: self.overflow_menu.show_below(self.more_button))
-        self.more_button.hide()
         for widget in (self.source_combo, self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
                        self.lookahead_slider):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.source_caption = QLabel()
-        bind_text(self.source_caption, lambda: self.tr("Notes"))
-        self.source_caption.setObjectName("Caption")
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
-        layout.setSpacing(theme.SPACE_2)
-        for widget in (self.source_caption, self.source_combo, self.compare_check, self.compare_combo,
-                       self.notes_check, self.fingering_check, self.spectrogram_check, self.spectrogram_track_combo,
-                       self.spectrogram_slider, self.more_button):
-            layout.addWidget(widget)
-        layout.addStretch(1)
-        layout.addWidget(self.score_button)
-        layout.addSpacing(theme.SPACE_2)
-        for widget in (self.lookahead_caption, self.lookahead_slider, self.lookahead_label, self.view_mode,
-                       self.zoom_out_button, self.zoom_in_button):
-            layout.addWidget(widget)
-        layout.addSpacing(theme.SPACE_1)
-        layout.addWidget(self.menu_button)
-        layout.addWidget(self.help_button)
-        # The last one registered is the first to go to the menu.
-        for control in (self.compare_combo, self.spectrogram_track_combo, self.spectrogram_slider,
-                        self.lookahead_label, self.lookahead_slider):
-            self.overflow_menu.register(control, layout)
         self._explain_controls()
         self.spectrogram_check.toggled.connect(lambda _checked: self._show_spectrogram_controls())
         self.lookahead_slider.valueChanged.connect(lambda value: self.lookahead_requested.emit(value / 2))
-        enable_reset_on_right_click(
-            self.notes_check, lambda: self.notes_check.setChecked(DEFAULT_NOTES_VISIBLE), self.tr("shown"))
         self._fingering_reset = enable_reset_on_right_click(
             self.fingering_check, lambda: self.fingering_check.setChecked(DEFAULT_FINGERING_VISIBLE), self.tr("hidden"))
         enable_reset_on_right_click(
-            self.menu_button, lambda: self.statistics_action.setChecked(DEFAULT_STATISTICS_VISIBLE),
-            lambda: self.tr("Statistics bar shown"))
+            self.statistics_check, lambda: self.statistics_check.setChecked(DEFAULT_STATISTICS_VISIBLE),
+            lambda: self.tr("shown"))
         enable_reset_on_right_click(
             self.spectrogram_slider, lambda: self.spectrogram_slider.setValue(DEFAULT_SPECTROGRAM_OPACITY_PERCENT),
             f"{DEFAULT_SPECTROGRAM_OPACITY_PERCENT}%")
@@ -326,9 +271,18 @@ class RollToolbar(CompactBar):
             lambda: self.view_mode.button(DEFAULT_ROLL_MODE).text())
         self.set_view_mode(DEFAULT_ROLL_MODE)
 
+    def zone_controls(self) -> tuple[tuple[Zone, QWidget], ...]:
+        """Where each control goes in the piano bar, in order."""
+        return ((Zone.TRANSCRIPTION, self.source_combo), (Zone.TRANSCRIPTION, self.compare_check),
+                (Zone.TRANSCRIPTION, self.compare_combo), (Zone.SHOW, self.fingering_check),
+                (Zone.SHOW, self.spectrogram_check), (Zone.SHOW, self.spectrogram_track_combo),
+                (Zone.SHOW, self.spectrogram_slider), (Zone.SHOW, self.statistics_check),
+                (Zone.VIEW, self.view_mode), (Zone.VIEW, self.lookahead_slider), (Zone.VIEW, self.lookahead_label),
+                (Zone.VIEW, self.zoom_out_button), (Zone.VIEW, self.zoom_in_button))
+
     def _explain_controls(self) -> None:
-        """What each control of the bar is for: its tooltip and its line in the help of the bar."""
-        explain(self.source_combo, lambda: self.tr("Notes source"),
+        """What each control is for: its tooltip and its line in the help of the bar."""
+        explain(self.source_combo, lambda: self.tr("Transcription"),
                 lambda: self.tr("Which transcription the notes come from. Change it if the notes of one source look "
                                 "wrong, or to hear and see another version."), "cycle_source")
         explain(self.compare_check, lambda: self.tr("Compare"),
@@ -336,9 +290,6 @@ class RollToolbar(CompactBar):
                                 "and where they differ."), "toggle_compare")
         explain(self.compare_combo, lambda: self.tr("Compare with"),
                 lambda: self.tr("The second set of notes to compare against. It works while Compare is on."))
-        explain(self.notes_check, lambda: self.tr("Notes"),
-                lambda: self.tr("Shows or hides the notes. Turn them off to look only at the spectrogram."),
-                "toggle_notes")
         explain(self.fingering_check, lambda: self.tr("Fingers"),
                 lambda: self.tr("Writes the finger number on each note. It needs each note to have a hand."),
                 is_tooltip=False)
@@ -351,25 +302,19 @@ class RollToolbar(CompactBar):
         explain(self.spectrogram_track_combo, lambda: self.tr("Spectrogram audio"),
                 lambda: self.tr("Which audio the spectrogram shows: the mix or one separated track. A track is "
                                 "computed the first time you choose it."))
-        explain(self.more_button, lambda: self.tr("More"),
-                lambda: self.tr("Holds the controls that do not fit in the bar. Make the window wider to see them "
-                                "all."))
-        explain(self.score_button, lambda: self.tr("Score"),
-                lambda: self.tr("Opens the score of this work, or exports it as PDF, MusicXML or MIDI."))
-        explain(self.view_mode, lambda: self.tr("Scroll or Falling"),
-                lambda: self.tr("Scroll moves the notes sideways over a keyboard strip. Falling drops them onto the "
+        explain(self.statistics_check, lambda: self.tr("Statistics"),
+                lambda: self.tr("Shows a line under the notes with how many there are, their hands, their range and "
+                                "how long the work is."))
+        explain(self.view_mode, lambda: self.tr("Roll or Falling"),
+                lambda: self.tr("Roll moves the notes sideways over a keyboard strip. Falling drops them onto the "
                                 "keyboard, like a tutorial video."))
         explain(self.lookahead_slider, lambda: self.tr("Lookahead"),
                 lambda: self.tr("How many seconds of upcoming notes Falling shows. More seconds show further ahead "
                                 "but make the notes smaller. Ctrl and the wheel on the notes does the same."))
-        explain(self.zoom_out_button, lambda: self.tr("Zoom"),
-                lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
-                                "out to see the whole shape."), "zoom_out")
-        explain(self.zoom_in_button, lambda: self.tr("Zoom"),
-                lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
-                                "out to see the whole shape."), "zoom_in")
-        explain(self.menu_button, lambda: self.tr("Notes options"),
-                lambda: self.tr("More options of the notes, such as the statistics bar under them."))
+        for button, action_id in ((self.zoom_out_button, "zoom_out"), (self.zoom_in_button, "zoom_in")):
+            explain(button, lambda: self.tr("Zoom"),
+                    lambda: self.tr("Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom "
+                                    "out to see the whole shape."), action_id)
 
     def _fingering_tooltip(self) -> str:
         if self.is_fingering_blocked:
@@ -388,37 +333,19 @@ class RollToolbar(CompactBar):
         self.fingering_check.setToolTip(self._fingering_tooltip())
         self._fingering_reset.refresh_hint()
 
-    def compact_level_count(self) -> int:
-        return ROLL_TOOLBAR_LEVELS + len(self.overflow_menu.slots)
-
     def _popup_bounds(self) -> QRect:
-        """The list of the spectrogram audio stays inside the viewer the bar belongs to."""
-        viewer = self.parentWidget() or self.window()
+        """The list of the spectrogram audio stays inside the piano viewer."""
+        viewer = self.bounds_widget or self.spectrogram_track_combo.window()
         return QRect(viewer.mapToGlobal(QPoint(0, 0)), viewer.size())
 
-    def apply_compact_level(self, level: int) -> None:
-        in_menu = self.overflow_menu.overflow(max(0, level - ROLL_TOOLBAR_LEVELS + 1))
-        self.more_button.setVisible(bool(in_menu))
-        self.source_caption.setVisible(level < 1)
-        self.lookahead_caption.setVisible(level < 1 and self.view_mode.current() == "falling")
-        for chip in (self.compare_check, self.notes_check, self.fingering_check, self.spectrogram_check):
-            chip.set_icon_only(level >= 2)
-        self.score_button.set_icon_only(level >= 3)
-        self.view_mode.set_icon_only(level >= 3)
-        # The selectors elide their text only as the last resort, once everything else was compacted.
-        is_last = level >= self.compact_level_count() - 1
-        for combo in (self.source_combo, self.compare_combo, self.spectrogram_track_combo):
-            combo.is_shrinkable = is_last
-            combo.updateGeometry()
-
     def set_view_mode(self, mode: str) -> None:
+        """Roll shows the zoom; Falling, the lookahead."""
         self.view_mode.set_current(mode)
         is_falling = mode == "falling"
-        self.lookahead_caption.setVisible(is_falling and self.compact_level < 1)
         for widget in (self.lookahead_slider, self.lookahead_label):
             widget.setVisible(is_falling)
         for widget in (self.zoom_in_button, self.zoom_out_button):
-            widget.setVisible(mode == "scroll")
+            widget.setVisible(not is_falling)
         self._show_spectrogram_controls()
 
     def set_has_spectrogram_tracks(self, has_tracks: bool) -> None:
@@ -431,7 +358,6 @@ class RollToolbar(CompactBar):
         is_shown = self.spectrogram_check.isChecked()
         self.spectrogram_slider.setVisible(is_shown)
         self.spectrogram_track_combo.setVisible(is_shown and self.has_spectrogram_tracks)
-        self.refresh_soon()
 
     def set_default_lookahead(self, seconds: float) -> None:
         """Value the slider goes back to on right click: the one of the settings."""
@@ -443,26 +369,95 @@ class RollToolbar(CompactBar):
         self.lookahead_slider.blockSignals(False)
         self.lookahead_label.setText(f"{seconds:.1f} s")
 
-# Levels of the bar of a viewer before sending options to the More menu: 0 whole; 1 the notice goes to its own line
-# below the controls; 2 without "in" and with "Back to my part" as its icon only; 3 the viewer and the option chips
-# with their icon only. After that, one more option to the menu per level (from the last to the first) and, at the
-# end, the part with its icon only.
-VIEWER_BAR_TEXT_LEVELS = 4
+
+class UpcomingChip(ChipButton):
+    """The Upcoming toggle of a viewer: shows or hides the notes that are coming in every viewer (the lookahead of
+    the rolls, the next frame, the coming hits and the approach cues)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(lambda: self.tr("Upcoming"), "ph.fast-forward",
+                         lambda: self.tr("Show the notes that are coming"), True, parent)
+        self.setObjectName("UpcomingChip")
+        self.setChecked(True)
+        explain(self, lambda: self.tr("Upcoming"),
+                lambda: self.tr("Shows the notes that are coming: the notes ahead in Roll and Falling, the next note "
+                                "marked and the cue over the spot to play. Turn it off to play from memory or by "
+                                "ear. It applies to every viewer."))
 
 
-class ViewerBar(CompactBar):
-    """The bar of a viewer of the stage: "Part in Viewer", the notice of the viewer (shifted octave, no notes),
-    its options, "Back to my part", split and the X. If it does not fit its width it compacts by levels, like the
-    transport, and the options that do not fit go to the More menu: no text is cut and the bar never widens the
-    window."""
+CUE_LABELS = {
+    CueMode.OFF: lambda: translate("StageBars", "No cue"),
+    CueMode.FADE: lambda: translate("StageBars", "Fade in"),
+    CueMode.RING: lambda: translate("StageBars", "Ring"),
+}
+
+
+class AnticipationControl(SegmentedControl):
+    """How a viewer that does not show the notes coming announces the next one: no cue, the spot fading in, or a ring
+    closing onto it. The lead is the Lookahead of the notes. The same setting for every viewer and in Settings."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("AnticipationControl")
+        tooltips = {
+            CueMode.OFF: lambda: translate("StageBars", "Nothing announces the next note"),
+            CueMode.FADE: lambda: translate("StageBars", "The spot of the next note lights up softly as it comes"),
+            CueMode.RING: lambda: translate("StageBars", "A ring closes onto the spot of the next note as it comes"),
+        }
+        icons = {CueMode.OFF: "ph.circle-dashed", CueMode.FADE: "ph.circle-half", CueMode.RING: "ph.target"}
+        for mode in CUE_MODES:
+            self.add_option(mode.value, CUE_LABELS[mode], tooltips[mode], icons[mode])
+        self.set_current(DEFAULT_CUE_MODE.value)
+        explain(self, lambda: translate("StageBars", "Anticipation"),
+                lambda: translate("StageBars", "How the next note is announced on the spot where it sounds: nothing, "
+                                               "fading in, or a ring that closes onto it. It starts as many seconds "
+                                               "ahead as the Lookahead of the notes."))
+        enable_reset_on_right_click(self, lambda: self.choose(DEFAULT_CUE_MODE.value),
+                                    CUE_LABELS[DEFAULT_CUE_MODE])
+
+
+class ScoreMenuButton(ChipButton):
+    """The Score chip of the staff viewer: view the score of the work, or export it as PDF, MusicXML or MIDI (the
+    same exports as the Export panel)."""
+
+    score_view_requested = Signal()
+    score_export_requested = Signal(str)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(lambda: self.tr("Score"), "ph.file-pdf",
+                         lambda: self.tr("View or export the score of this work"), parent=parent)
+        self.setObjectName("ScoreMenuButton")
+        self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.score_menu = QMenu(self)
+        self.view_score_action = self.score_menu.addAction("")
+        bind_text(self.view_score_action, lambda: self.tr("View score"))
+        self.view_score_action.triggered.connect(self.score_view_requested)
+        self.score_menu.addSeparator()
+        self.export_actions: dict[str, QAction] = {}
+        for extension, name in (("pdf", "PDF"), ("musicxml", "MusicXML"), ("mid", "MIDI")):
+            action = self.score_menu.addAction("")
+            bind_text(action, lambda name=name: self.tr("Export {format}...").format(format=name))
+            action.triggered.connect(lambda _checked=False, value=extension: self.score_export_requested.emit(value))
+            self.export_actions[extension] = action
+        self.setMenu(self.score_menu)
+        explain(self, lambda: self.tr("Score"),
+                lambda: self.tr("Opens the score of this work, or exports it as PDF, MusicXML or MIDI."))
+
+
+class ViewerBar(ZoneBar):
+    """The bar of a viewer of the stage, with the 6 zones of every viewer: what is heard and where ("Bass in Guitar,
+    plays Recording or MIDI with its sound"), the transcription, what is shown, the view with its zoom, the settings,
+    and Back to my part, the layout, the help, split and the X. It takes one of the 3 layouts (`bar_layout`) and,
+    if it does not fit, compacts without cutting any text and without widening the window."""
 
     part_requested = Signal()
     viewer_requested = Signal()
-    read_as_requested = Signal()
     back_requested = Signal()
     split_requested = Signal()
     close_requested = Signal()
     all_parts_requested = Signal()
+    source_requested = Signal(str)
+    sound_requested = Signal()
     score_export_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -472,7 +467,6 @@ class ViewerBar(CompactBar):
         # Breadcrumb of the part opened from the multitrack: "All parts ›" before the Part chip, which still
         # opens the Part menu.
         self.is_crumbs = False
-        self.is_read_as_repeated = False
         self.all_parts_button = ChipButton(lambda: self.tr("All parts"), "ph.stack",
                                            lambda: self.tr("Back to all the parts (Escape)"))
         self.all_parts_button.setObjectName("CrumbLink")
@@ -493,24 +487,27 @@ class ViewerBar(CompactBar):
         self.viewer_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.viewer_button.setIconSize(QSize(16, 16))
         self.viewer_button.clicked.connect(self.viewer_requested)
-        self.read_as_button = ChipButton("", "ph.music-notes",
-                                         lambda: self.tr("View this part as any instrument (flute, violin, ...)"))
-        self.read_as_button.setObjectName("ReadAsButton")
-        self.read_as_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.read_as_button.setIconSize(QSize(16, 16))
-        self.read_as_button.clicked.connect(self.read_as_requested)
+        # What the part plays: its recording or its MIDI, and the sound of its MIDI right beside it.
+        self.plays_label = QLabel()
+        self.plays_label.setObjectName("Caption")
+        bind_text(self.plays_label, lambda: self.tr("plays"))
+        self.source_control = SegmentedControl()
+        self.source_control.setObjectName("PartSource")
+        self.source_control.add_option(TrackSource.ORIGINAL.value, lambda: self.tr("Recording"),
+                                       lambda: self.tr("This part plays its own recording"))
+        self.source_control.add_option(TrackSource.MIDI.value, lambda: self.tr("MIDI"),
+                                       lambda: self.tr("This part plays its notes with an instrument sound"))
+        self.source_control.selected.connect(self.source_requested)
+        self.sound_button = ChipButton("", "ph.speaker-high", lambda: self.tr("The sound its MIDI plays with"))
+        self.sound_button.setObjectName("PartSound")
+        self.sound_button.clicked.connect(self.sound_requested)
+        self.sound_button.hide()
+        for widget in (self.plays_label, self.source_control):
+            widget.hide()
         # The notice reads whole: in the row if it fits, otherwise on its own line below (wrapping).
         self.notice_label = QLabel()
         self.notice_label.setObjectName("ViewerNotice")
         self.notice_label.hide()
-        self.options = QWidget()
-        self.options_layout = QHBoxLayout(self.options)
-        self.options_layout.setContentsMargins(0, 0, 0, 0)
-        self.options_layout.setSpacing(theme.SPACE_2)
-        self.overflow_menu = OverflowMenu(self)
-        self.more_button = IconButton("ph.dots-three", lambda: self.tr("More options of this viewer"), size=30)
-        self.more_button.clicked.connect(lambda: self.overflow_menu.show_below(self.more_button))
-        self.more_button.hide()
         self.back_button = ChipButton(lambda: self.tr("Back to my part"), "ph.user-focus",
                                       lambda: tip("back_to_my_part"))
         self.back_button.clicked.connect(self.back_requested)
@@ -525,23 +522,18 @@ class ViewerBar(CompactBar):
         self.close_button.clicked.connect(self._on_close_clicked)
         self.help_button = HelpButton(self)
         self._explain_controls()
-        row = self.controls_row = QHBoxLayout()
-        row.setSpacing(theme.SPACE_2)
         for widget in (self.all_parts_button, self.crumb_separator, self.part_button, self.in_label,
-                       self.viewer_button, self.read_as_button, self.notice_label):
-            row.addWidget(widget)
-        row.addStretch(1)
-        row.addWidget(self.options)
-        row.addWidget(self.more_button)
-        row.addWidget(self.back_button)
-        row.addWidget(self.help_button)
-        row.addWidget(self.score_export_button)
-        row.addWidget(self.split_button)
-        row.addWidget(self.close_button)
+                       self.viewer_button, self.plays_label, self.source_control, self.sound_button,
+                       self.notice_label):
+            self.add_control(Zone.PART, widget)
+        for widget in (self.back_button, self.layout_button, self.help_button, self.score_export_button,
+                       self.split_button, self.close_button):
+            self.add_control(Zone.WINDOW, widget)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         layout.setSpacing(0)
-        layout.addLayout(row)
+        layout.addLayout(self.rows)
+        self.finish_zones()
 
     def _explain_controls(self) -> None:
         """What each control of the bar is for: its tooltip and its line in the help of the bar."""
@@ -551,11 +543,14 @@ class ViewerBar(CompactBar):
                 lambda: self.tr("The part this viewer shows, for example Lead vocals or Piano. Click to see another "
                                 "part of the work."), "choose_part")
         explain(self.viewer_button, lambda: self.tr("Viewer"),
-                lambda: self.tr("How the part is drawn: as a piano, a guitar neck, drums, a staff and so on. Click to "
-                                "choose another way of seeing it."), "choose_viewer")
-        explain(self.read_as_button, lambda: self.tr("View as"),
-                lambda: self.tr("Reads this part as another instrument, for example a melody as a flute or a violin, "
-                                "so the notes fit what that instrument can play."))
+                lambda: self.tr("How the part is drawn: as a piano, a guitar neck, drums, a staff and so on, or read "
+                                "as another instrument (View as). Click to choose."), "choose_viewer")
+        explain(self.source_control, lambda: self.tr("Recording or MIDI"),
+                lambda: self.tr("What you hear of this part: its own recording, or its notes played with an "
+                                "instrument sound. The rest of the parts keep theirs."))
+        explain(self.sound_button, lambda: self.tr("MIDI sound"),
+                lambda: self.tr("The instrument sound the MIDI of this part plays with. It is the same choice as in "
+                                "the Tracks panel."))
         explain(self.back_button, lambda: self.tr("Back to my part"),
                 lambda: self.tr("Returns to the part you play, after looking at another one."), "back_to_my_part")
         explain(self.score_export_button, lambda: self.tr("Export score"),
@@ -564,60 +559,52 @@ class ViewerBar(CompactBar):
         explain(self.split_button, lambda: self.tr("Split"),
                 lambda: self.tr("Shows 2 viewers at once, one above the other. Use it to follow the same part in "
                                 "2 ways, or to watch 2 parts together."), "toggle_split")
-        explain(self.more_button, lambda: self.tr("More"),
-                lambda: self.tr("Holds the controls that do not fit in the bar. Make the window wider to see them "
-                                "all."))
         explain(self.close_button, lambda: self.tr("Close"), self._close_text)
 
     def _close_text(self) -> str:
         return (self.tr("Closes the part and goes back to all of them (Escape).") if self.is_crumbs
                 else self.tr("Closes this viewer. You can open it again from the Viewer menu."))
 
-    def compact_row(self) -> QHBoxLayout:
-        return self.controls_row
-
-    def add_options(self, options: QWidget) -> None:
-        """The options of the viewer: each control of its row can go to the More menu if the bar does not fit."""
-        self.options_layout.addWidget(options)
+    def add_options(self, options: QWidget, zone: Zone = Zone.SETTINGS) -> None:
+        """The options of the viewer: each control of its row goes to its zone (its `zone` property, or `zone`)."""
         row = options.layout()
         # The controls are the widgets of the row in its order; `itemAt` would leave stale QWidgetItem wrappers
         # behind (see compact_bar.invalidate_nested).
         children = options.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly)
-        controls = [control for control in children if row.indexOf(control) >= 0]
-        for control in sorted(controls, key=row.indexOf):
-            self.overflow_menu.register(control, row)
+        controls = sorted((control for control in children if row.indexOf(control) >= 0), key=row.indexOf)
+        for control in controls:
+            is_hidden = control.isHidden()
+            self.add_control(Zone(control.property(ZONE_PROPERTY) or zone), control)
+            control.setVisible(not is_hidden)
+        # The emptied options widget lives as long as the bar (its texts follow the language with its controls).
+        options.setParent(self)
+        options.hide()
 
-    def compact_level_count(self) -> int:
-        return VIEWER_BAR_TEXT_LEVELS + len(self.overflow_menu.slots) + 1
-
-    def apply_compact_level(self, level: int) -> None:
-        last = self.compact_level_count() - 1
+    def apply_text_level(self, level: int) -> None:
+        """2 without "plays" and with Back to my part as its icon; 3 All parts as its icon; 5 Recording or MIDI as
+        a drop-down; 7 the part and the viewer with their icon only (both at once, so it always reads the same)."""
         self._place_notice(is_below=level >= 1)
-        self.in_label.setVisible(level < 2)
+        self.plays_label.setVisible(level < 2 and not self.source_control.isHidden())
         self.back_button.set_icon_only(level >= 2)
-        self.viewer_button.set_icon_only(level >= 3)
-        self.read_as_button.set_icon_only(level >= 3 or self.is_read_as_repeated)
-        self.part_button.set_icon_only(level >= last)
         self.all_parts_button.set_icon_only(level >= 3)
-        in_menu = self.overflow_menu.overflow(max(0, level - VIEWER_BAR_TEXT_LEVELS + 1))
-        self.more_button.setVisible(bool(in_menu))
-        for slot in self.overflow_menu.slots:
-            for control in (slot.control, *slot.control.findChildren(QWidget)):
-                if isinstance(control, (ChipButton, SegmentedControl)):
-                    collapse_level = 4 if control.property(COLLAPSES_LAST_PROPERTY) else 3
-                    control.set_icon_only(level >= collapse_level and slot.control not in in_menu)
+        self.sound_button.set_icon_only(level >= 4)
+        self.source_control.set_dropdown(level >= 5)
+        self.in_label.setVisible(level < 7)
+        self.viewer_button.set_icon_only(level >= 7)
+        self.part_button.set_icon_only(level >= 7)
 
     def _place_notice(self, is_below: bool) -> None:
         """In the row, the notice takes one line; below, it takes the whole width of the bar and wraps."""
         if self.notice_label.wordWrap() == is_below:
             return
         is_hidden = self.notice_label.isHidden()
+        part = self.zones[Zone.PART]
         if is_below:
-            self.controls_row.removeWidget(self.notice_label)
+            part.box.removeWidget(self.notice_label)
             self.layout().addWidget(self.notice_label)
         else:
             self.layout().removeWidget(self.notice_label)
-            self.controls_row.insertWidget(self.controls_row.indexOf(self.viewer_button) + 1, self.notice_label)
+            part.box.addWidget(self.notice_label)
         self.notice_label.setWordWrap(is_below)
         self.notice_label.setVisible(not is_hidden)
 
@@ -645,16 +632,18 @@ class ViewerBar(CompactBar):
         self.viewer_button.setText(label)
         self.viewer_button.setIcon(viewer_icon)
 
-    def set_read_as(self, instrument_name: str, instrument_icon) -> None:
-        """The instrument the part is read as, on the "View as" button. When its name repeats the part or the viewer
-        ("Piano in Piano" read as Piano) the button keeps only its icon, with the name in its tooltip."""
-        self.read_as_button.setText(instrument_name)
-        self.read_as_button.setIcon(instrument_icon)
-        is_repeated = instrument_name in (self.part_button.text(), self.viewer_button.text())
-        if is_repeated != self.is_read_as_repeated:
-            self.is_read_as_repeated = is_repeated
-            self.read_as_button.set_icon_only(is_repeated or self.compact_level >= 3)
-            self.refresh_soon()
+    def set_source(self, source: str, sound: str = "") -> None:
+        """What the part plays: "" hides the control (a part without its own track), else Recording or MIDI and,
+        with MIDI, the name of its sound."""
+        has_source = bool(source)
+        self.source_control.setVisible(has_source)
+        self.plays_label.setVisible(has_source and self.compact_level < 2)
+        if has_source:
+            self.source_control.set_current(source)
+        is_midi = source == TrackSource.MIDI.value
+        self.sound_button.setText(sound)
+        self.sound_button.setVisible(is_midi and bool(sound))
+        self.refresh_soon()
 
     def set_notice(self, text: str) -> None:
         """The notice goes back to the row or below depending on whether it fits: below, its length does not change the
@@ -680,7 +669,7 @@ class PianoPartsOptions(QWidget):
         super().__init__(parent)
         self.chips = {
             "keyboard": ChipButton(lambda: self.tr("Keyboard"), "painted.keyboard", "", True),
-            "roll": ChipButton(lambda: self.tr("Note roll"), "painted.roll", "", True),
+            "roll": ChipButton(lambda: self.tr("Notes"), "painted.roll", "", True),
         }
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -691,8 +680,8 @@ class PianoPartsOptions(QWidget):
             layout.addWidget(chip)
         self._texts = {
             "keyboard": lambda: self.tr("Shows or hides the piano keyboard. Use it to see which keys play."),
-            "roll": lambda: self.tr("Shows or hides the notes, with their bar of options. Use it to follow the notes "
-                                    "as they come."),
+            "roll": lambda: self.tr("Shows or hides the notes, in Roll or Falling. Use them to follow the notes as "
+                                    "they come."),
         }
         self._only_texts = {
             "keyboard": lambda: self.tr("The keyboard is the only part left, so it stays on. Show the notes to be "
@@ -700,7 +689,7 @@ class PianoPartsOptions(QWidget):
             "roll": lambda: self.tr("The notes are the only part left, so they stay on. Show the keyboard to be able "
                                     "to hide them."),
         }
-        names = {"keyboard": lambda: self.tr("Keyboard"), "roll": lambda: self.tr("Note roll")}
+        names = {"keyboard": lambda: self.tr("Keyboard"), "roll": lambda: self.tr("Notes")}
         for part, chip in self.chips.items():
             explain(chip, names[part], self._texts[part], is_tooltip=False)
         bind_call(self, self.refresh_tooltips)
@@ -735,7 +724,7 @@ class TablatureOptions(QWidget):
         relabel_combo(self, self.instrument_combo, instrument_name)
         self.instrument_combo.activated.connect(
             lambda index: self.instrument_chosen.emit(self.instrument_combo.itemData(index)))
-        self.zoom = ZoomOptions()
+        self.zoom = set_zone(ZoomOptions(), Zone.VIEW)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)

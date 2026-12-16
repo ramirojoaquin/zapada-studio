@@ -56,7 +56,7 @@ def keep_reset_hint(control: QWidget) -> None:
 
 
 def _is_shown_in(control: QWidget, bar: QWidget) -> bool:
-    """False if the control, or a container of it up to the bar (or to the More menu), was hidden on purpose."""
+    """False if the control, or a container of it up to the bar (or to its folded panel), was hidden on purpose."""
     widget: QWidget | None = control
     while widget is not None and widget is not bar and not widget.isWindow():
         if widget.isHidden():
@@ -66,8 +66,8 @@ def _is_shown_in(control: QWidget, bar: QWidget) -> bool:
 
 
 def collect_entries(bar: QWidget) -> list[HelpEntry]:
-    """The entries of the controls the bar has now (also those in its More menu), in the bar's order and without
-    repeating a name."""
+    """The entries of the controls the bar has now (also those folded into its panels), in the bar's order and
+    without repeating a name."""
     controls = [control for control in bar.findChildren(QWidget)
                 if hasattr(control, HELP_ENTRY_ATTRIBUTE) and _is_shown_in(control, bar)]
 

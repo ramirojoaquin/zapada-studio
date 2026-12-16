@@ -42,7 +42,13 @@ from zapada.app.mixer.mixer_controls import (
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
 from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
-from zapada.app.mixer.tracks_panel import locked_solo_tooltip, make_sound_menu, make_source_button, make_toggle_letter
+from zapada.app.mixer.tracks_panel import (
+    current_sound_name,
+    locked_solo_tooltip,
+    make_sound_menu,
+    make_source_button,
+    make_toggle_letter,
+)
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
@@ -591,13 +597,7 @@ class MixerDock(QFrame):
 
     def _sound_name(self, track: str) -> str:
         """The name of the sound the track plays with: its own, or the one chosen from its family."""
-        current = self._current_sound(track)
-        choices = self._sound_choices(track)
-        names = {choice.id: choice.name for choice in choices}
-        if current in names:
-            return names[current]
-        return choices[0].name if choices else translate("TracksPanel", "Default",
-                                                         "sound a track has by default, on a small button")
+        return current_sound_name(self._sound_choices(track), self._current_sound(track))
 
     def show_sounds(self, track: str) -> None:
         """The Change sound menu of a strip."""

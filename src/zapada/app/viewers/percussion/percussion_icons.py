@@ -1,16 +1,18 @@
 """The drawings of the percussion set: one self-made drawing per instrument (lane) of `percussion_sounds.toml`, in the
 colors of the app theme, that lights up when its instrument sounds with a brightness that follows the strength of the
 hit, like the pieces of the drum kit (`drum_kit`). A lane without a drawing of its own (the unnamed ones) gets a plain
-disc. Pure drawing: the scene paints each lane's icon into an image only redone when its light changes."""
+disc, or the catalog icon of its track when the scene has one (`IconImages.fallback`). Pure drawing: the scene paints
+each lane's icon into an image only redone when its light changes (`IconImages`)."""
 from __future__ import annotations
 
 from collections.abc import Callable
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPolygonF, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPen, QPolygonF, QRadialGradient
 
 from zapada.app.ui import theme
+from zapada.app.ui.gpu import ImageSink, QuadBatch, new_layer
 from zapada.app.viewers.drums.drum_kit import LIGHT_STEPS, MIN_BRIGHTNESS, velocity_share
 
 # The icons are drawn on a virtual canvas of this size, which is scaled to the lane.
@@ -295,9 +297,15 @@ ICON_PAINTERS: dict[str, Callable[[QPainter, _Palette], None]] = {
 }
 
 
-def paint_icon(painter: QPainter, width: float, height: float, lane: str, level: float, color: QColor) -> None:
+def has_drawing(lane: str) -> bool:
+    return lane in ICON_PAINTERS
+
+
+def paint_icon(painter: QPainter, width: float, height: float, lane: str, level: float, color: QColor,
+               fallback: QIcon | None = None) -> None:
     """Draws the icon of `lane` centered in `width` x `height` (its proportion does not change) with its light `level`
-    (0 off to 1 full): the body takes the part color and a halo shines around it."""
+    (0 off to 1 full): the body takes the part color and a halo shines around it. A lane without a drawing takes the
+    `fallback` icon (the catalog icon of its track) at that size, or a plain disc."""
     scale = min(width / ICON_SIZE, height / ICON_SIZE)
     amount = min(1.0, level)
     palette = _Palette(color, amount)
@@ -315,8 +323,39 @@ def paint_icon(painter: QPainter, width: float, height: float, lane: str, level:
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(gradient))
         painter.drawEllipse(QPointF(50.0, 50.0), 62.0, 62.0)
-    ICON_PAINTERS.get(lane, _disc)(painter, palette)
+    if lane in ICON_PAINTERS:
+        ICON_PAINTERS[lane](painter, palette)
+    elif fallback is not None and not fallback.isNull():
+        painter.drawPixmap(QRectF(10.0, 10.0, 80.0, 80.0).toRect(), fallback.pixmap(round(80 * scale) or 1))
+    else:
+        _disc(painter, palette)
     painter.restore()
+
+
+class IconImages:
+    """The drawings a scene paints (the instruments of a set, the instrument of a single one, the icon of each row),
+    each an image redone only when its light, color or size change. `fallback` is the catalog icon of the part, for
+    an instrument without a drawing of its own."""
+
+    def __init__(self, prefix: str) -> None:
+        self.prefix = prefix
+        self.fallback: QIcon | None = None
+        self._keys: dict[str, tuple] = {}
+        self._images: dict[str, object] = {}
+
+    def add(self, batch: QuadBatch, renderer: ImageSink, name: str, lane: str, level: float, area: QRectF,
+            color: QColor, ratio: float) -> None:
+        key = (*icon_key(lane, level, color, area.width(), area.height(), ratio), self.fallback is not None
+               and self.fallback.cacheKey())
+        image_name = f"{self.prefix}.{name}"
+        if self._keys.get(image_name) != key:
+            image = new_layer(area.width(), area.height(), ratio)
+            painter = QPainter(image)
+            paint_icon(painter, area.width(), area.height(), lane, level, color, self.fallback)
+            painter.end()
+            self._images[image_name], self._keys[image_name] = image, key
+        renderer.set_image(image_name, self._images[image_name], key)
+        batch.add_image(image_name, area.left(), area.top(), area.width(), area.height())
 
 
 def set_layout(count: int, area: QRectF) -> list[QRectF]:

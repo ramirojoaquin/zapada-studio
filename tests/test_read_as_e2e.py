@@ -1,5 +1,6 @@
 """The "View as" picker with real clicks on the whole window: a track opened in its viewer is read as a flute from the
-bar, as a violin, and the choice is saved per track in view.json and comes back when the work opens again.
+Viewer chip of the bar (its "View as another instrument" submenu), as a violin, and the choice is saved per track
+in view.json and comes back when the work opens again.
 
 It uses the window and the synthetic band work with its sax track (test_fingering_viewers_e2e); no audio or models."""
 from __future__ import annotations
@@ -21,18 +22,26 @@ from test_stage_e2e import (  # noqa: F401
 
 from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.tasks.sound_packs import format_size
-from zapada.app.ui.icons import icon as themed_icon
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT
-from zapada.app.work.stage_bars import ViewerBar
 from zapada.works.view_state import VIEW_FILE_NAME, StageSlot, read_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool")
 
 
+def read_as_action(window):
+    viewer_menu = window.work_view.stage_slots.viewer_menu
+    return next((action for action in viewer_menu.actions() if action.data() == "read-as"), None)
+
+
 def choose_read_as(qtbot, window, viewer: str, group: str, instrument_id: str) -> None:
-    """Opens "View as" of the bar of `viewer` and clicks the group and then the instrument."""
-    click(bar(window, viewer).read_as_button)
-    menu = window.work_view.stage_slots.read_as_menu
+    """Opens the Viewer chip of the bar of `viewer`, its "View as another instrument" submenu, and clicks the group
+    and then the instrument."""
+    stage_slots = window.work_view.stage_slots
+    click(bar(window, viewer).viewer_button)
+    viewer_menu = stage_slots.viewer_menu
+    qtbot.waitUntil(viewer_menu.isVisible)
+    menu = stage_slots.read_as_menu
+    click_menu_action(qtbot, viewer_menu, read_as_action(window))
     qtbot.waitUntil(menu.isVisible)
     submenu = menu.group_menu(group)
     group_action = next(action for action in menu.actions() if action.data() == group)
@@ -49,12 +58,15 @@ def test_the_view_as_picker_reads_a_track_as_a_flute_and_remembers_it(qtbot, win
     view, stage = window.work_view, window.work_view.stage
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["other"])
     assert stage.slots == (StageSlot("piano", "other"),)
-    button = bar(window, "piano").read_as_button
-    assert button.isVisible() and button.text() == "Alto saxophone"
+    click(bar(window, "piano").viewer_button)
+    qtbot.waitUntil(view.stage_slots.viewer_menu.isVisible)
+    assert read_as_action(window) is not None
+    QTimer.singleShot(0, view.stage_slots.viewer_menu.close)
+    qtbot.waitUntil(lambda: not view.stage_slots.viewer_menu.isVisible())
 
     choose_read_as(qtbot, window, "piano", "winds", "flute")
     assert stage.slots == (StageSlot("woodwind", "other"),)
-    assert bar(window, "woodwind").read_as_button.text() == "Flute"
+    assert bar(window, "woodwind").viewer_button.text() == "Flute"
     qtbot.waitUntil(lambda: len(view.fingering.line("woodwind")) == len(SAX_NOTES), timeout=15000)
     assert view.fingering.context("woodwind").instrument.id == "flute"
     assert view.fingering.option_widgets["woodwind"].instrument_combo.currentData() == "flute"
@@ -64,7 +76,7 @@ def test_the_view_as_picker_reads_a_track_as_a_flute_and_remembers_it(qtbot, win
 
     choose_read_as(qtbot, window, "woodwind", "strings", "violin")
     assert stage.slots == (StageSlot("violin", "other"),)
-    assert bar(window, "violin").read_as_button.text() == "Violin"
+    assert bar(window, "violin").viewer_button.text() == "Violin"
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).read_as == {"other": "violin"}
 
     choose_read_as(qtbot, window, "violin", "winds", "flute")
@@ -72,7 +84,7 @@ def test_the_view_as_picker_reads_a_track_as_a_flute_and_remembers_it(qtbot, win
     open_work_in_part(qtbot, window, root, "other")
     assert stage.slots == (StageSlot("woodwind", "other"),)
     assert view.stage_slots.read_as == {"other": "flute"}
-    assert bar(window, "woodwind").read_as_button.text() == "Flute"
+    assert bar(window, "woodwind").viewer_button.text() == "Flute"
 
 
 def test_the_lane_view_as_button_opens_the_track_in_a_flute_viewer(qtbot, window, tmp_path):
@@ -94,7 +106,7 @@ def test_the_lane_view_as_button_opens_the_track_in_a_flute_viewer(qtbot, window
 
     assert view.stage.isVisible() and view.requested_part_track == "other"
     assert stage_slots.slots == (StageSlot("woodwind", "other"),)
-    assert bar(window, "woodwind").read_as_button.text() == "Flute"
+    assert bar(window, "woodwind").viewer_button.text() == "Flute"
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).read_as == {"other": "flute"}
 
 
@@ -145,22 +157,3 @@ def test_settings_lists_the_packs_with_their_size_and_a_download_button(qtbot, w
     assert [job.arguments for job in jobs] == [["install-sounds", "woodwinds"]]
     assert rows["woodwinds"].status_label.text() == "Downloading..." and not rows["woodwinds"].button.isEnabled()
     window.queue.cancel(jobs[0])
-
-
-def test_the_view_as_chip_keeps_only_its_icon_when_it_repeats_the_part_or_the_viewer(qtbot):
-    viewer_bar = ViewerBar()
-    qtbot.addWidget(viewer_bar)
-    viewer_bar.resize(900, 40)
-    viewer_bar.show()
-    icon = themed_icon("ph.music-notes")
-    viewer_bar.set_part("Piano", icon)
-    viewer_bar.set_viewer("Piano", icon)
-    viewer_bar.set_read_as("Piano", icon)
-    assert viewer_bar.read_as_button.is_icon_only()
-    assert viewer_bar.read_as_button.shown_tooltip().startswith("Piano")
-    with qtbot.waitSignal(viewer_bar.read_as_requested):
-        click(viewer_bar.read_as_button)
-
-    viewer_bar.set_read_as("Flute", icon)
-    assert not viewer_bar.read_as_button.is_icon_only()
-    assert viewer_bar.read_as_button.text() == "Flute"

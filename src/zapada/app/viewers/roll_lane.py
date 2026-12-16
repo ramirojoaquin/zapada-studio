@@ -38,6 +38,7 @@ from zapada.app.ui.gpu import (
     snap_rects,
 )
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.approach_cues import without_upcoming
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -412,13 +413,15 @@ class RollLane:
 
     # Notes.
 
-    def _positions(self, start: float, end: float) -> np.ndarray:
+    def _positions(self, start: float, end: float, now: float) -> np.ndarray:
+        """The notes in the window; without the upcoming ones when they are hidden."""
         notes = self.notes
-        return overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
+        positions = overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
+        return without_upcoming(notes.starts, positions, now)
 
-    def _visible(self, start: float, end: float) -> tuple[VisibleNotes, np.ndarray]:
+    def _visible(self, start: float, end: float, now: float) -> tuple[VisibleNotes, np.ndarray]:
         notes = self.notes
-        positions = self._positions(start, end)
+        positions = self._positions(start, end, now)
         visible = VisibleNotes(notes.starts[positions], notes.ends[positions],
                                notes.pitches[positions].astype(np.int64) + self.transpose,
                                notes.velocities[positions])
@@ -497,7 +500,7 @@ class RollLane:
         row_height = plot.height() / self.row_count
         start, end = window_bounds(now, window_seconds)
         seconds_to_x = plot.width() / (end - start)
-        positions = self._positions(start, end)
+        positions = self._positions(start, end, now)
         notes = self.notes
         rects = block_rects(notes.starts[positions], notes.ends[positions],
                             notes.pitches[positions].astype(np.int64) + self.transpose, plot, start, seconds_to_x,
@@ -722,7 +725,7 @@ class RollLane:
                            axis=1)
         self._add_snapped(batch, divider, premultiplied(theme.ROLL_OCTAVE_LINE), plot, ratio)
         lookahead = self.lookahead(window_seconds)
-        visible, lines_of = self._visible(now, now + lookahead)
+        visible, lines_of = self._visible(now, now + lookahead, now)
         if len(visible):
             column = visible.pitches - self._low
             inside = (column >= 0) & (column < len(pitches))

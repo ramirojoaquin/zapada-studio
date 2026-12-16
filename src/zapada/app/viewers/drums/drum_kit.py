@@ -133,6 +133,15 @@ def kit_shapes(tom_count: int) -> list[KitShape]:
     return shapes
 
 
+def piece_places(width: float, height: float, tom_count: int) -> dict[str, tuple[float, float, float]]:
+    """Where each piece is in a kit drawn in `width` x `height` (as `paint_kit` centers it): its center and the radius
+    of its head, for the approach cues."""
+    scale = min(width / KIT_WIDTH, height / KIT_HEIGHT)
+    left, top = (width - KIT_WIDTH * scale) / 2, (height - KIT_HEIGHT * scale) / 2
+    return {shape.piece: (left + shape.x * scale, top + shape.y * scale, max(shape.rx, shape.ry * 2) * scale)
+            for shape in kit_shapes(tom_count)}
+
+
 def light_levels(state: KitState, tom_count: int) -> tuple[int, ...]:
     """The lights of all the pieces quantized to `LIGHT_STEPS`, in the order of `kit_shapes`."""
     return tuple(round(min(1.0, state.level(shape.piece)) * LIGHT_STEPS) for shape in kit_shapes(tom_count))

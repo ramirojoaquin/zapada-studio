@@ -15,7 +15,7 @@ from zapada.app.i18n import install_language
 from zapada.app.ui import style_sheet
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN
 from zapada.app.work.notes_statistics import NotesStatisticsBar, compute_statistics, pitch_name
-from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.stage_bars import RollControls
 from zapada.works.view_state import DEFAULT_STATISTICS_VISIBLE, ViewSettings, read_view_file, write_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
@@ -144,15 +144,15 @@ def test_the_loading_state_goes_in_the_bar(qtbot, view, tmp_path):
 
 def test_the_visibility_of_the_bar_is_saved_per_work(qtbot, view, tmp_path):
     root = open_audio(qtbot, view, tmp_path)
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     assert view.statistics_bar.isVisibleTo(view.stage.roll_part)
-    toolbar.statistics_action.setChecked(False)
+    toolbar.statistics_check.setChecked(False)
     assert not view.statistics_bar.isVisibleTo(view.stage.roll_part)
     assert read_view_file(root / "Transcription" / "view.json").is_statistics_visible is False
     view.close_work()
     view.open_work(root)
     wait_for_notes(qtbot, view)
-    assert toolbar.statistics_action.isChecked() is False
+    assert toolbar.statistics_check.isChecked() is False
     assert not view.statistics_bar.isVisibleTo(view.stage.roll_part)
 
 
@@ -164,9 +164,9 @@ def test_view_json_reads_and_saves_the_bar_and_its_default(tmp_path):
 
 
 def test_the_statistics_start_as_the_default(qtbot):
-    toolbar = RollToolbar()
-    qtbot.addWidget(toolbar)
-    assert toolbar.statistics_action.isChecked() is DEFAULT_STATISTICS_VISIBLE
+    controls = RollControls()
+    qtbot.addWidget(controls.statistics_check)
+    assert controls.statistics_check.isChecked() is DEFAULT_STATISTICS_VISIBLE
 
 
 def rule_properties(sheet: str, widget: str, pseudo: str = "") -> set[str]:

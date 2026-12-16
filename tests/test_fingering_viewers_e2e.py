@@ -22,7 +22,7 @@ from test_stage_e2e import (  # noqa: F401
     open_work_in_part,
     window,
 )
-from ui_clicks import right_click
+from ui_clicks import reveal, right_click
 
 from zapada.app.viewers.winds.fingering_lines import OPTION_INSTRUMENT, OPTION_PITCH, PITCH_CONCERT, PITCH_WRITTEN
 from zapada.instruments.notes import parse_note
@@ -81,7 +81,8 @@ def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window,
     assert canvas.isVisible() and canvas.panel_state(0.6) == (line.steps[0], False)
 
     options = view.fingering.option_widgets["woodwind"]
-    assert options.instrument_combo.isVisible() and options.instrument_combo.currentData() == "alto-sax"
+    reveal(options.instrument_combo)
+    assert options.instrument_combo.currentData() == "alto-sax"
     click(options.pitch_mode.button(PITCH_CONCERT))
     assert view.fingering.context("woodwind").pitch_mode == PITCH_CONCERT
     choose_in_combo(options.instrument_combo, "tenor-sax")
@@ -133,6 +134,7 @@ def test_the_harmonica_shows_the_suggested_key(qtbot, window, tmp_path):
     assert "suggested (calculated, may have errors)" in notice
     key_combo = view.fingering.option_widgets["harmonica"].key_combo
     assert key_combo.currentIndex() == 0 and key_combo.currentText().startswith("Auto (")
+    reveal(key_combo)
     choose_in_combo(key_combo, "G")
     assert view.fingering.context("harmonica").key_name == "G"
     assert "suggested" not in bar(window, "harmonica").notice_label.text()

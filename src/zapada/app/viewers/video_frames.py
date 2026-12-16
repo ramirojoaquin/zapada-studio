@@ -271,7 +271,7 @@ def build_fingering_frame(viewer: str, notes: WorkNotes, part: Part) -> ViewerFr
                             notes.plan.viewer_options.get(viewer, {}), notes.plan.transpose, part_notes_color(part),
                             audio_file)
     scene = OffscreenFingering(viewer)
-    scene.set_line(built.line, built.context, built.show_rings, built.show_harmonics)
+    scene.set_line(built.line, built.context, built.show_harmonics)
     show_notes_mode(scene, viewer, notes)
     return QuadFrame(scene)
 

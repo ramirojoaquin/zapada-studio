@@ -172,10 +172,10 @@ def test_part_selector_filters_the_engraved_parts_with_real_clicks(application, 
     score_view.close()
 
 
-def test_part_rows_read_the_name_and_the_part_indexes(tmp_path):
+def test_part_rows_read_the_name_the_part_indexes_and_the_track(tmp_path):
     path = tmp_path / "piano.parts.json"
     path.write_text(json.dumps({"version": 1, "parts": [{"track": "lead_vocals", "name": "Tenor", "parts": [1]},
                                                         {"track": "piano", "parts": [2, 3]}]}), encoding="utf-8")
-    assert read_part_rows(path) == [PartRow("Tenor", (1,)), PartRow("piano", (2, 3))]
+    assert read_part_rows(path) == [PartRow("Tenor", (1,), "lead_vocals"), PartRow("piano", (2, 3), "piano")]
     path.write_text(json.dumps({"parts": [{"name": "Bad", "parts": ["x"]}]}), encoding="utf-8")
     assert read_part_rows(path) == []

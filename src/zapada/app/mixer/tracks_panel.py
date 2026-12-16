@@ -37,9 +37,10 @@ from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
 from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
 from zapada.app.mixer.track_name_editor import TrackNameEditor
+from zapada.app.player.listening import describe_sources
 from zapada.app.ui import theme
 from zapada.app.ui.controls import IconButton, SegmentedControl
-from zapada.app.ui.data_names import candidate_name, head_name, unit_name
+from zapada.app.ui.data_names import candidate_name, head_name, instrument_name, unit_name
 from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
@@ -193,6 +194,20 @@ def make_source_button() -> QToolButton:
     return button
 
 
+def sound_choice_name(choice: SoundChoice) -> str:
+    """The name of a sound in the current language: that of the catalog instrument whose sound it is."""
+    return instrument_name(choice.id, choice.name)
+
+
+def current_sound_name(choices: list[SoundChoice], current: str) -> str:
+    """The name of the sound a track plays with: the one chosen from its family or, with its own sound, the first
+    choice, which is its own instrument's."""
+    chosen = next((choice for choice in choices if choice.id == current), choices[0] if choices else None)
+    if chosen is None:
+        return translate("TracksPanel", "Default", "sound a track has by default, on a small button")
+    return sound_choice_name(chosen)
+
+
 def rename_text() -> str:
     return translate("TracksPanel", "Rename")
 
@@ -219,12 +234,14 @@ def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
     menu.setToolTipsVisible(True)
     group = QActionGroup(menu)
     group.setExclusive(True)
-    for choice in [SoundChoice("", translate("TracksPanel", "Its own sound")), *choices]:
-        action = menu.addAction(choice.name, lambda choice=choice: on_chosen(choice.id))
+    for choice in [None, *choices]:
+        sound = "" if choice is None else choice.id
+        name = translate("TracksPanel", "Its own sound") if choice is None else sound_choice_name(choice)
+        action = menu.addAction(name, lambda sound=sound: on_chosen(sound))
         action.setCheckable(True)
-        action.setChecked(choice.id == current)
+        action.setChecked(sound == current)
         group.addAction(action)
-        if not choice.id:
+        if choice is None:
             menu.addSeparator()
     return menu
 
@@ -663,8 +680,8 @@ class TracksPanel(QWidget):
         layout.addWidget(self.optimize_button)
         layout.addWidget(self.optimize_status)
         self.optimize_button.clicked.connect(self._on_optimize_clicked)
-        self._is_original_active = True
-        self._is_part_midi_active = False
+        # What the tracks play (`set_sources`): MIDI count, track count, sung count and whether the mix changed.
+        self._sources = (0, 0, 0, False)
         # Curated families the user folded in the session: they only hide rows and are not saved in the work.
         self._folded_families: set[str] = set()
         # The questions shown last (the split question and the units asked): a new one makes the list scroll once to
@@ -826,8 +843,10 @@ class TracksPanel(QWidget):
         self.rows[node.id].volume.meter.set_level(level)
         return level
 
-    def set_original_active(self, is_active: bool) -> None:
-        self._is_original_active = is_active
+    def set_sources(self, midi_count: int, track_count: int, sung_count: int, is_mixed: bool) -> None:
+        """What the tracks play, said with the same words as the viewer header and the Audio panel: their recording,
+        MIDI for some or all of them, or the recording with the user's mix."""
+        self._sources = (midi_count, track_count, sung_count, is_mixed)
         self._retranslate()
 
     def set_sound_choices(self, choices: Callable[[str], list[SoundChoice]], current: Callable[[str], str]) -> None:
@@ -849,11 +868,6 @@ class TracksPanel(QWidget):
         self._loading = (tracks, done, total)
         for track, row in self.rows.items():
             row.set_loading(track in tracks, done, total)
-
-    def set_part_midi_active(self, is_active: bool) -> None:
-        """The MIDI of the parts is heard (some track has the MIDI source and renders): the source label says so."""
-        self._is_part_midi_active = is_active
-        self._retranslate()
 
     # Other curation: confirm, remove and return folds from the row menu
 
@@ -1042,16 +1056,13 @@ class TracksPanel(QWidget):
         return ""
 
     def _retranslate(self) -> None:
-        if self._is_part_midi_active:
-            self.source_label.setText(self.tr("Each part with notes plays its MIDI with the sound of its instrument. "
-                                              "M, S and volume of each part are in its lane."))
-        elif self._is_original_active:
-            self.source_label.setText(self.tr("Playing the original recording"))
+        summary = describe_sources(*self._sources)
+        if not summary:
+            summary = self.tr("Playing the original recording")
         elif self.lane_tracks:
-            self.source_label.setText(self.tr("The mix of the tracks plays. M, S and volume of each track are in its "
-                                              "lane."))
-        else:
-            self.source_label.setText(translate("TracksPanel", "Playing the mix of the tracks"))
+            lanes = self.tr("M, S and volume of each track are in its lane.")
+            summary = f"{summary} {lanes}"
+        self.source_label.setText(summary)
         texts = {
             "idle": (self.tr("Optimize"),
                      self.tr("Mixing live. If playback stutters, Optimize plays a rendered file.")),

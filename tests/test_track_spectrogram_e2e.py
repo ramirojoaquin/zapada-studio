@@ -17,7 +17,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QComboBox, QWidget
-from ui_clicks import click
+from ui_clicks import click, reveal
 
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.jobs import JobQueue, JobStatus
@@ -69,7 +69,7 @@ def opened(qtbot, tmp_path):
     qtbot.waitUntil(lambda: not view.sources_task.is_running, timeout=15000)
     qtbot.waitUntil(lambda: "piano" in view.multitrack.view.headers, timeout=15000)
     click(view.multitrack.view.headers["piano"].open_button)
-    qtbot.waitUntil(lambda: view.stage.roll_toolbar.isVisible(), timeout=5000)
+    qtbot.waitUntil(lambda: view.stage.panes["piano"].bar.isVisible(), timeout=5000)
     yield view, queue, paths
     view.shutdown()
 
@@ -82,7 +82,9 @@ def right_click(widget: QWidget) -> None:
 
 
 def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
-    """Opens the list with a click, moves with the arrows and chooses with Enter."""
+    """Opens the list with a click (first the panel of the bar that holds it, if it is folded), moves with the arrows
+    and chooses with Enter."""
+    reveal(combo)
     click(combo)
     popup = combo.view()
     qtbot.waitUntil(popup.isVisible)
@@ -94,6 +96,12 @@ def choose_in_combo(qtbot, combo: QComboBox, value: str) -> None:
         QTest.keyClick(popup, key)
     QTest.keyClick(popup, Qt.Key.Key_Return)
     qtbot.waitUntil(lambda: combo.currentData() == value)
+
+
+def click_spectrogram(toolbar) -> None:
+    """Spectrogram, in the piano bar or in the panel of its folded zone."""
+    reveal(toolbar.spectrogram_check)
+    click(toolbar.spectrogram_check)
 
 
 def analysis_jobs(queue: JobQueue):
@@ -113,10 +121,10 @@ def finish_batch(queue: JobQueue, job, paths: WorkPaths) -> None:
 def test_the_tracks_the_pipeline_computed_are_shown_as_they_are_chosen(opened, qtbot):
     view, queue, paths = opened
     run_batch(paths)
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     combo = toolbar.spectrogram_track_combo
     assert combo.isHidden()
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     assert combo.isVisible()
     assert [combo.itemText(index) for index in range(combo.count())] == ["Mix", "Vocals", "Bass", "Piano"]
     assert combo.currentData() == ""
@@ -130,9 +138,9 @@ def test_the_tracks_the_pipeline_computed_are_shown_as_they_are_chosen(opened, q
     assert queue.jobs == []
 
     # Hiding the spectrogram hides its selector; a right click on the selector goes back to the mix.
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     assert combo.isHidden()
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     right_click(combo)
     qtbot.waitUntil(lambda: combo.currentData() == "")
     assert view.roll.spectrogram.directory == paths.analysis_dir
@@ -140,10 +148,10 @@ def test_the_tracks_the_pipeline_computed_are_shown_as_they_are_chosen(opened, q
 
 def test_a_work_without_them_asks_for_the_batch_once_and_shows_the_track_when_it_is_ready(opened, qtbot):
     view, queue, paths = opened
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     combo = toolbar.spectrogram_track_combo
     notice = view.stage.spectrogram_notice
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     assert queue.jobs == []
 
     choose_in_combo(qtbot, combo, "bass")
@@ -168,8 +176,8 @@ def test_a_work_without_them_asks_for_the_batch_once_and_shows_the_track_when_it
 def test_a_track_whose_audio_changed_is_computed_again(opened, qtbot):
     view, queue, paths = opened
     run_batch(paths)
-    toolbar = view.stage.roll_toolbar
-    click(toolbar.spectrogram_check)
+    toolbar = view.stage.roll_controls
+    click_spectrogram(toolbar)
     choose_in_combo(qtbot, toolbar.spectrogram_track_combo, "bass")
     qtbot.waitUntil(lambda: view.roll.spectrogram.directory == track_spectrogram_dir(paths, "bass"))
 
@@ -187,9 +195,9 @@ def test_a_track_whose_audio_changed_is_computed_again(opened, qtbot):
 
 def test_a_failed_batch_says_why_and_retries_when_a_track_is_chosen_again(opened, qtbot):
     view, queue, paths = opened
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     combo = toolbar.spectrogram_track_combo
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     choose_in_combo(qtbot, combo, "vocals")
     [job] = analysis_jobs(queue)
     job.error = ErrorInfo("track-spectrogram-failed", {"tracks": "vocals"})
@@ -208,9 +216,9 @@ def test_a_failed_batch_says_why_and_retries_when_a_track_is_chosen_again(opened
 
 def test_a_cancelled_batch_goes_back_to_the_mix(opened, qtbot):
     view, queue, _paths = opened
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     combo = toolbar.spectrogram_track_combo
-    click(toolbar.spectrogram_check)
+    click_spectrogram(toolbar)
     choose_in_combo(qtbot, combo, "bass")
     queue.cancel(analysis_jobs(queue)[0])
     qtbot.waitUntil(lambda: combo.currentData() == "")

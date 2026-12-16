@@ -128,11 +128,11 @@ def test_a_lane_name_longer_than_the_label_column_is_cut_and_a_short_one_kept(qt
     qtbot.addWidget(widget)
     font = QFont()
     font.setPixelSize(12)
-    long_label = widget.lane_label(PercussionLane("long", "Cowbell, agogo, wood block or claves, all alike", ""))
+    long_label = widget.row_label(PercussionLane("long", "Cowbell, agogo, wood block or claves, all alike", ""))
     assert long_label.endswith("…")
     assert QFontMetricsF(font).horizontalAdvance(long_label) <= widget.label_column_width - 2 * theme.SPACE_3
     for note in (108, 109, 110, 111, 112):  # every family name fits whole in English
-        assert widget.lane_label(lane_of_note(note)) == lane_of_note(note).name
+        assert widget.row_label(lane_of_note(note)) == lane_of_note(note).name
 
 
 def test_a_part_with_pitches_in_the_drums_viewer_has_no_percussion_notice(qtbot, window, tmp_path):

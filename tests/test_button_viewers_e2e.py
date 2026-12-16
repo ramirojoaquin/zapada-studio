@@ -1,6 +1,6 @@
-"""Button viewers with real clicks on the whole window: the bandoneon tablature, the approach
-rings, the button accordion with its system (C or B) and its rows (3 or 5), the click on the lane that
-seeks, the wheel that zooms and the right click that returns each option to its value.
+"""Button viewers with real clicks on the whole window: the bandoneon tablature, the anticipation cue and the
+Upcoming toggle of its bar, the button accordion with its system (C or B) and its rows (3 or 5), the click on the
+lane that seeks, the wheel that zooms and the right click that returns each option to its value.
 
 It uses the window, the synthetic band work and the clicks of test_stage_e2e (double player, no audio or models)."""
 from __future__ import annotations
@@ -24,9 +24,11 @@ from test_stage_e2e import (  # noqa: F401
     open_work_in_part,
     window,
 )
+from ui_clicks import reveal
 
+from zapada.app.viewers.approach_cues import UPCOMING, CueMode
 from zapada.app.viewers.winds.fingering_diagrams import bandoneon_lit
-from zapada.app.viewers.winds.fingering_lines import OPTION_RINGS, OPTION_ROWS, OPTION_SYSTEM, RINGS_ON
+from zapada.app.viewers.winds.fingering_lines import OPTION_ROWS, OPTION_SYSTEM
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 
 pytestmark = pytest.mark.usefixtures("process_pool")
@@ -49,18 +51,34 @@ def click_lane(canvas) -> None:
                      QPoint(int(lane.center().x()), int(lane.center().y())))
 
 
-def test_the_bandoneon_has_tablature_and_rings_with_real_clicks(qtbot, window, tmp_path):
+def test_the_bandoneon_has_tablature_and_the_anticipation_cue_with_real_clicks(qtbot, window, tmp_path):
     root = make_sax_work(tmp_path / "band")
     view, canvas = open_button_viewer(qtbot, window, "bandoneon", root)
     assert canvas.time_lane is not None and canvas.isVisible()
-    options = view.fingering.option_widgets["bandoneon"]
-    assert not options.rings_chip.isChecked() and not canvas.show_rings
-    click(options.rings_chip)
-    assert options.rings_chip.isChecked()
-    assert view.fingering.options() == {"bandoneon": {OPTION_RINGS: RINGS_ON}}
-    right_click(options.rings_chip)
-    assert not options.rings_chip.isChecked()
-    assert view.fingering.options() == {}
+    stage = view.stage
+    control = stage.anticipation_controls["bandoneon"]
+    reveal(control)
+    assert control.current() == CueMode.RING and UPCOMING.cue_mode() == CueMode.RING
+    for mode in (CueMode.FADE, CueMode.OFF, CueMode.RING):
+        reveal(control)
+        click(control.button(mode.value))
+        assert UPCOMING.cue == mode and view.settings.anticipation == mode
+        # The same setting in every viewer that announces the notes.
+        assert {other.current() for other in stage.anticipation_controls.values()} == {mode.value}
+    reveal(control)
+    click(control.button(CueMode.FADE.value))
+    right_click(control)
+    assert UPCOMING.cue == CueMode.RING
+    chip = stage.upcoming_chips["bandoneon"]
+    reveal(chip)
+    assert chip.isChecked()
+    click(chip)
+    assert not chip.isChecked() and not view.settings.is_upcoming_shown
+    assert UPCOMING.cue_mode() == CueMode.OFF and not control.isEnabled()
+    reveal(chip)
+    click(chip)
+    assert UPCOMING.cue_mode() == CueMode.RING and control.isEnabled()
+    chip.window().hide()
 
     seeks: list[float] = []
     canvas.seek_requested.connect(seeks.append)
@@ -79,20 +97,18 @@ def test_the_button_accordion_changes_system_and_rows_and_saves_the_options(qtbo
     options = view.fingering.option_widgets["button-accordion"]
     context = view.fingering.context("button-accordion")
     assert context.system == "C" and context.row_count == 5
+    reveal(options.system_control)
     click(options.system_control.button("B"))
     qtbot.waitUntil(lambda: view.fingering.context("button-accordion").system == "B", timeout=15000)
+    reveal(options.rows_control)
     click(options.rows_control.button("3"))
     qtbot.waitUntil(lambda: view.fingering.context("button-accordion").row_count == 3, timeout=15000)
     steps = view.fingering.line("button-accordion").steps
     assert all(note.button.row <= 3 for step in steps for note in step.notes)
-    click(options.rings_chip)
     view_file = root / "Transcription" / VIEW_FILE_NAME
-    assert read_view_file(view_file).viewer_options == {
-        "button-accordion": {OPTION_SYSTEM: "B", OPTION_ROWS: "3", OPTION_RINGS: RINGS_ON}}
+    assert read_view_file(view_file).viewer_options == {"button-accordion": {OPTION_SYSTEM: "B", OPTION_ROWS: "3"}}
     view.fingering.choose_accordion("system", "C")
     assert view.fingering.accordion_choice("system") == "C"
-    view.fingering.toggle_rings(("button-accordion",))
-    assert not view.fingering.is_rings_on(("button-accordion",))
     right_click(options.system_control)
     right_click(options.rows_control)
     qtbot.waitUntil(lambda: view.fingering.context("button-accordion").row_count == 5, timeout=15000)

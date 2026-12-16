@@ -24,22 +24,56 @@ from zapada.works.view_state import (
     default_notes_mode,
 )
 
-# What the own representation of each viewer is called in its control: "Compact" in the fingering viewers, whose own
-# lane only writes the fingering of each note, without its pitch.
+# What the own representation of each viewer is called in its control: "Fingering" in the fingering viewers, whose own
+# lane only writes the fingering of each note, without its pitch; "Lane" in the Roll viewer, whose piano roll is the
+# Roll option.
 OWN_LABELS = {
-    "roll": QT_TRANSLATE_NOOP("NotesModeOptions", "Roll"), "tablature": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
+    "roll": QT_TRANSLATE_NOOP("NotesModeOptions", "Lane"), "tablature": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
     "guitar": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
     "bass-4-string": QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
     "ukulele": QT_TRANSLATE_NOOP("NotesModeOptions", "Strum"), "violin": QT_TRANSLATE_NOOP("NotesModeOptions", "Notes"),
-    "woodwind": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "valves": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "slide": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "harmonica": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "bandoneon": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "button-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
-    "piano-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Compact"),
+    "woodwind": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "valves": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "slide": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "harmonica": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "bandoneon": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "button-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
+    "piano-accordion": QT_TRANSLATE_NOOP("NotesModeOptions", "Fingering"),
     "drum-kit": QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"), "voice": QT_TRANSLATE_NOOP("NotesModeOptions", "Bars"),
+    "percussion": QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"),
 }
+
+
+# The viewers whose own representation comes in more than one drawing: each is one more option of the same control,
+# before Roll and Falling (key, label, tooltip, icon). The first one is the viewer's own label above; the choice is kept
+# by the viewer's own settings (the drums' layout, the ukulele's lane), which `variant_chosen` hands over.
+OWN_VARIANTS: dict[str, tuple[tuple[str, str, str, str], ...]] = {
+    "drum-kit": (
+        ("lanes", QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "One lane per piece of the kit"), "ph.rows"),
+        ("staff", QT_TRANSLATE_NOOP("NotesModeOptions", "Staff"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "The hits on a drum staff"), "ph.music-notes"),
+        ("score", QT_TRANSLATE_NOOP("NotesModeOptions", "Score"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "The hits written as a score, with note values, rests and bars from "
+                                               "the beats of the work"), "ph.music-note-simple"),
+    ),
+    "percussion": (
+        ("lanes", QT_TRANSLATE_NOOP("NotesModeOptions", "Lanes"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "One lane per instrument"), "ph.rows"),
+        ("score", QT_TRANSLATE_NOOP("NotesModeOptions", "Score"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "The hits written as a score, with note values, rests and bars from "
+                                               "the beats of the work"), "ph.music-note-simple"),
+    ),
+    "ukulele": (
+        ("strum", QT_TRANSLATE_NOOP("NotesModeOptions", "Strum"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "Shows the suggested strumming under the neck"), ""),
+        ("tablature", QT_TRANSLATE_NOOP("NotesModeOptions", "Tab"),
+         QT_TRANSLATE_NOOP("NotesModeOptions", "Shows the tablature under the neck"), ""),
+    ),
+}
+OWN_PREFIX = "own:"
+# Viewers whose notes have no pitch to draw in a piano roll: their control offers only their own drawings.
+OWN_ONLY_VIEWERS = frozenset({"percussion"})
 
 
 class NotesModeCanvas(Protocol):
@@ -49,35 +83,49 @@ class NotesModeCanvas(Protocol):
 
 
 class NotesModeOptions(QWidget):
-    """The Notes control of a viewer bar (its own representation, Scroll or Falling). Emits `mode_chosen`."""
+    """The Notes control of a viewer bar (its own representation, Roll or Falling). Emits `mode_chosen`; in a viewer
+    with several own drawings (`OWN_VARIANTS`), choosing one of them also emits `variant_chosen`."""
 
     mode_chosen = Signal(str)
+    variant_chosen = Signal(str)
 
     def __init__(self, viewer: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.viewer = viewer
         self.control = SegmentedControl()
         default = default_notes_mode(viewer)
-        tip = lambda: translate("NotesModeOptions", "The notes drawn the way this viewer does it")
-        self.control.add_option(NOTES_OWN, lambda: translate("NotesModeOptions", OWN_LABELS[viewer]), tip)
-        self.control.add_option(SCROLL, lambda: translate("NotesModeOptions", "Scroll"),
-                                lambda: translate("NotesModeOptions", "The notes as a piano roll that moves "
-                                                                      "sideways: each note is a block at its pitch"),
-                                "painted.roll")
-        self.control.add_option(FALLING, lambda: translate("NotesModeOptions", "Falling"),
-                                lambda: translate("NotesModeOptions",
-                                                  "The notes as a piano roll that falls toward the instrument"),
-                                "painted.falling")
-        self.control.selected.connect(self.mode_chosen)
-        if default == NOTES_OWN:
+        self.variants = OWN_VARIANTS.get(viewer, ())
+        self.variant = self.variants[0][0] if self.variants else ""
+        if self.variants:
+            for key, label, tooltip, icon_name in self.variants:
+                self.control.add_option(OWN_PREFIX + key, lambda label=label: translate("NotesModeOptions", label),
+                                        lambda tooltip=tooltip: translate("NotesModeOptions", tooltip), icon_name)
+        else:
+            tip = lambda: translate("NotesModeOptions", "The notes drawn the way this viewer does it")
+            self.control.add_option(NOTES_OWN, lambda: translate("NotesModeOptions", OWN_LABELS[viewer]), tip)
+        if viewer not in OWN_ONLY_VIEWERS:
+            roll_tip = lambda: translate("NotesModeOptions",
+                                         "The notes as a piano roll that moves sideways: each note is a block at its "
+                                         "pitch")
+            self.control.add_option(SCROLL, lambda: translate("NotesModeOptions", "Roll"), roll_tip, "painted.roll")
+            self.control.add_option(FALLING, lambda: translate("NotesModeOptions", "Falling"),
+                                    lambda: translate("NotesModeOptions",
+                                                      "The notes as a piano roll that falls toward the instrument"),
+                                    "painted.falling")
+        self.control.selected.connect(self._on_selected)
+        if viewer in OWN_ONLY_VIEWERS:
             help_text = lambda: translate("NotesModeOptions",
-                                          "Choose the drawing of this viewer, or the piano roll in Scroll (moves "
+                                          "Lanes draws one lane per instrument with its hits coming; Score writes "
+                                          "them as notation, with the cursor in time.")
+        elif default == NOTES_OWN:
+            help_text = lambda: translate("NotesModeOptions",
+                                          "Choose the drawing of this viewer, or the piano roll in Roll (moves "
                                           "sideways) or Falling (drops toward the instrument). Use the roll if you "
                                           "read notes better there.")
         else:
             help_text = lambda: translate(
                 "NotesModeOptions",
-                "Scroll is a piano roll that moves sideways: each note is a block at its pitch, as long as it lasts, "
+                "Roll is a piano roll that moves sideways: each note is a block at its pitch, as long as it lasts, "
                 "with its fingering inside and its name beside it. Falling drops the same roll toward the instrument. "
                 "{own} is the short version: only the fingering of each note, without its pitch.").format(
                 own=translate("NotesModeOptions", OWN_LABELS[viewer]))
@@ -85,12 +133,42 @@ class NotesModeOptions(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.control)
-        default_label = OWN_LABELS[viewer] if default == NOTES_OWN else "Scroll"
-        enable_reset_on_right_click(self.control, lambda: self.mode_chosen.emit(default),
-                                    lambda: translate("NotesModeOptions", default_label))
+        default_label = OWN_LABELS[viewer] if default == NOTES_OWN else "Roll"
+        enable_reset_on_right_click(self.control, self._reset, lambda: translate("NotesModeOptions", default_label))
+
+    def _on_selected(self, key: str) -> None:
+        if key.startswith(OWN_PREFIX):
+            self.variant = key.removeprefix(OWN_PREFIX)
+            self.variant_chosen.emit(self.variant)
+            key = NOTES_OWN
+        self.mode_chosen.emit(key)
+
+    def _reset(self) -> None:
+        default = default_notes_mode(self.viewer)
+        if self.variants and default == NOTES_OWN:
+            self.variant = self.variants[0][0]
+            self.variant_chosen.emit(self.variant)
+        self.mode_chosen.emit(default)
+
+    def mode_button(self, mode: str):
+        """The button of a mode: for the own representation, that of the own drawing kept."""
+        return self.control.button(OWN_PREFIX + self.variant if mode == NOTES_OWN and self.variants else mode)
+
+    def current_mode(self) -> str:
+        """The mode marked: `NOTES_OWN` for any own drawing."""
+        current = self.control.current()
+        return NOTES_OWN if current.startswith(OWN_PREFIX) else current
 
     def show_mode(self, mode: str) -> None:
-        self.control.set_current(mode)
+        self.control.set_current(OWN_PREFIX + self.variant if mode == NOTES_OWN and self.variants else mode)
+
+    def show_variant(self, variant: str) -> None:
+        """The own drawing the viewer keeps (without notifying); it is marked while the own representation shows."""
+        if variant not in (key for key, *_rest in self.variants):
+            return
+        self.variant = variant
+        if self.control.current() in (NOTES_OWN, *(OWN_PREFIX + key for key, *_rest in self.variants)):
+            self.control.set_current(OWN_PREFIX + variant)
 
 
 class NotesModes(QObject):

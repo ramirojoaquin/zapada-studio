@@ -217,7 +217,7 @@ def test_esc_with_the_window_clears_the_selection_without_full_screen(qtbot, tmp
 
 def test_the_selection_bar_floats_over_the_roll_without_widening_the_toolbar(qtbot, view, tmp_path):
     open_work(qtbot, view, make_work(tmp_path / "work"))
-    toolbar, bar, stack = view.stage.roll_toolbar, view.stage.selection_bar, view.stage.roll_stack
+    toolbar, bar, stack = view.stage.panes["piano"].bar, view.stage.selection_bar, view.stage.roll_stack
     width_without_selection = toolbar.minimumSizeHint().width()
     view.hand_editor.select([0, 1], "replace")
     qtbot.waitUntil(bar.isVisible)

@@ -20,13 +20,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.approach_cues import UPCOMING, ApproachRings, CueSpot, RingTargets
 from zapada.app.viewers.note_index import pitch_class_name, pitch_name
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
@@ -165,9 +166,13 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self._chord_style = "names"
         self._is_chord_simplified = False
         self.lane = STRUM_LANE if kind == UKULELE_KIND else NOTE_LANE if kind == BOWED_KIND else TABLATURE_LANE
-        self.is_compact = False
+        self.is_chord_shown = True
+        self.is_lane_shown = True
         self.color = QColor(theme.ACCENT)
         self.roll_lane = RollLane(f"strings.{kind}")
+        # The approach cue of each coming note on its spot of the neck.
+        self.cues = ApproachRings(f"strings.{kind}")
+        self._cue_targets = RingTargets()
         self.notes_mode = ""
         self._caption = self._atlas(12, QFont.Weight.Normal, "caption")
         self._title = self._atlas(11, QFont.Weight.DemiBold, "title")
@@ -202,6 +207,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.scene = scene
         notes = scene.notes
         self._highest_string = int(notes.strings.max()) if len(notes) else -1
+        self._refresh_cue_targets()
         self._refresh_roll()
         self.data_changed()
 
@@ -224,12 +230,35 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.lane = lane
         self.update()
 
-    def set_compact(self, is_compact: bool) -> None:
-        self.is_compact = is_compact
+    def set_parts_shown(self, is_chord_shown: bool, is_lane_shown: bool) -> None:
+        """The panel beside the neck and the lane under it (both off: only the neck)."""
+        self.is_chord_shown, self.is_lane_shown = is_chord_shown, is_lane_shown
         self.update()
+
+    def _refresh_cue_targets(self) -> None:
+        notes = self.scene.notes
+        self._cue_targets = RingTargets(notes.starts, tuple((index,) for index in range(len(notes))),
+                                        (self.color.rgba(),) * len(notes))
+
+    def _cue_place(self, board: Board, place: tuple) -> CueSpot | None:
+        """The spot of a coming note on the neck, while the neck shows it: the ring closes onto the note's own dot (the
+        lit chip of an open string, the open ring or the dot of a fret) and is born at most half the string spacing
+        wide, so it never covers the neighboring strings."""
+        index = place[0]
+        if not self.is_main_visible(board.first_fret, board.count, index):
+            return None
+        x, y = self._note_point(board, index)
+        if self._is_on_chip(index):
+            radius = float(OPEN_CHIP_RADIUS)
+        elif int(self.scene.notes.fingers[index]) == 0:
+            radius = OPEN_DOT_RADIUS + 1.0
+        else:
+            radius = float(DOT_RADIUS)
+        return QPointF(x, y), radius, max(radius, board.string_spacing() / 2)
 
     def set_note_color(self, color: QColor) -> None:
         self.color = QColor(color)
+        self._refresh_cue_targets()
         self._refresh_roll()
         self.update()
 
@@ -261,10 +290,12 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         return float(self.height()) - self.roll_height()
 
     def shows_compact(self) -> bool:
-        return self.is_compact or self.layout_height() < MIN_FULL_HEIGHT
+        """Only the neck: the person turned off the panel and the lane, or the viewer is too short for them."""
+        return (not self.is_chord_shown and not self.is_lane_shown) or self.layout_height() < MIN_FULL_HEIGHT
 
     def panel_width(self) -> float:
-        if self.shows_compact() or self.width() < MIN_PANEL_WIDTH or not self.has_panel_content():
+        if (self.shows_compact() or not self.is_chord_shown or self.width() < MIN_PANEL_WIDTH
+                or not self.has_panel_content()):
             return 0.0
         return PANEL_WIDTH
 
@@ -282,7 +313,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
 
     def lane_rect(self) -> QRectF | None:
         """The bottom lane (without its title), or None in compact and in Falling (the roll goes on top)."""
-        if self.shows_compact() or self.is_falling():
+        if self.shows_compact() or not self.is_lane_shown or self.is_falling():
             return None
         board_height = max(1, len(self.scene.tuning)) * MAX_STRING_GAP + FRET_NUMBER_HEIGHT
         panel_height = 0
@@ -450,6 +481,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
                 self._paint_next_dot(batch, board, int(index), chord, ratio)
         for index in sounding:
             self._paint_dot(batch, board, int(index), chord, ratio)
+        self.cues.paint(batch, renderer, self._cue_targets, lambda place: self._cue_place(board, place), now)
         self._paint_legend(batch, board, now, chord, ratio)
         if self.panel_width():
             self._paint_panel(batch, board, now, sounding, upcoming, chord, ratio)
@@ -514,9 +546,10 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         return tuple(places)
 
     def _upcoming(self, now: float, sounding: np.ndarray) -> list[int]:
-        """What comes next: the next attack (guitar and ukulele) or the next 3 notes (bass and bowed)."""
+        """What comes next: the next attack (guitar and ukulele) or the next 3 notes (bass and bowed); nothing while the
+        upcoming notes are hidden."""
         notes = self.scene.notes
-        if not len(notes):
+        if not len(notes) or not UPCOMING.is_shown:
             return []
         if self.kind in (GUITAR_KIND, UKULELE_KIND):
             events = notes.upcoming_events(now, 1)

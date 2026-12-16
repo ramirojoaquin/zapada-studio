@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from PySide6.QtCore import QTimer, SignalInstance
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QSlider, QSplitter, QVBoxLayout
 
 if TYPE_CHECKING:
@@ -107,7 +108,7 @@ class WorkViewHost(Protocol):
     source_combo: FittedComboBox
     compare_check: ChipButton
     compare_combo: FittedComboBox
-    notes_check: ChipButton
+    notes_check: QAction
     fingering_check: ChipButton
     spectrogram_check: ChipButton
     spectrogram_slider: QSlider

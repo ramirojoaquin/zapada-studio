@@ -199,6 +199,17 @@ def isolate_observed_costs(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: py
 
 
 @pytest.fixture(autouse=True)
+def restore_upcoming_notes():
+    """Every test gives back the shared state of the upcoming notes (shown, the closing ring and its lead): a test
+    that hid them would empty the rolls of the tests that run after it in the same worker."""
+    from zapada.app.viewers.approach_cues import UPCOMING, UpcomingNotes
+
+    defaults = UpcomingNotes()
+    yield
+    UPCOMING.is_shown, UPCOMING.cue, UPCOMING.lead = defaults.is_shown, defaults.cue, defaults.lead
+
+
+@pytest.fixture(autouse=True)
 def restore_application_style_sheet(qapp):
     """Every test gives back the style sheet of the shared QApplication: a theme applied by one test would otherwise
     change the size of every widget measured later in the same worker, and the result would depend on test order."""

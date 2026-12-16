@@ -93,6 +93,19 @@ def test_select_parts_keeps_the_brace_only_when_both_staves_remain(tmp_path):
     assert part_ids(select_parts(source, (0, 1, 2))) == ["P1", "P2", "P3"]
 
 
+def test_select_parts_drops_the_brace_of_a_piano_left_out(tmp_path):
+    """Two other parts chosen without the piano: its brace goes too, or Verovio would write no time map."""
+    source = tmp_path / "score.musicxml"
+    source.write_text(SCORE.replace("</part-list>", '<score-part id="P4"><part-name>Guitar</part-name></score-part>'
+                                                    "</part-list>")
+                      .replace("</score-partwise>", '<part id="P4"><measure number="1"/></part></score-partwise>'),
+                      encoding="utf-8")
+    selected = ElementTree.fromstring(select_parts(source, (2, 3)))
+    assert part_ids(select_parts(source, (2, 3))) == ["P3", "P4"]
+    assert selected.find("part-list").find("part-group") is None
+    assert ElementTree.fromstring(select_parts(source, (0, 1, 3))).find("part-list").find("part-group") is not None
+
+
 def test_the_rows_of_the_parts_file_map_each_track_to_its_parts(work):
     rows = read_score_part_rows(score_files(WorkPaths(work)).parts)
     assert [(row.track, row.indices) for row in rows] == [("piano", (0, 1)), ("bass", (2,))]

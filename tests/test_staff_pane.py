@@ -13,6 +13,7 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QToolButton
+from ui_clicks import reveal
 
 from zapada.app.main_window import MainWindow
 from zapada.app.settings import AppSettings
@@ -83,7 +84,7 @@ def shown(window) -> dict[str, bool]:
 def test_staff_starts_hidden_and_roll_has_two_modes(qtbot, window, tmp_path):
     open_work(qtbot, window, make_work(tmp_path / "work"))
     assert shown(window) == {"video": True, "keyboard": True, "roll": True, "score": False}
-    assert list(window.work_view.stage.roll_toolbar.view_mode._buttons) == ["scroll", "falling"]
+    assert list(window.work_view.stage.roll_controls.view_mode._buttons) == ["scroll", "falling"]
 
 
 def test_each_pane_toggles_with_real_clicks(qtbot, window, tmp_path):
@@ -110,15 +111,28 @@ def test_the_last_visible_pane_cannot_be_hidden(qtbot, window, tmp_path):
     assert shown(window) == {"video": False, "keyboard": False, "roll": True, "score": False}
 
 
+def is_in_bar(control, bar) -> bool:
+    """In the bar, inline or folded into one of its panels (a panel is a popup window of the bar)."""
+    widget = control.parentWidget()
+    while widget is not None and widget is not bar:
+        widget = widget.parentWidget()
+    return widget is bar
+
+
 def test_note_controls_stay_with_the_roll_when_the_staff_is_visible(qtbot, window, tmp_path):
     open_work(qtbot, window, make_work(tmp_path / "work"))
     click_header(window, "score")
-    toolbar = window.work_view.stage.roll_toolbar
-    assert toolbar.notes_check.isVisibleTo(toolbar) and toolbar.compare_check.isVisibleTo(toolbar)
+    stage = window.work_view.stage
+    controls = stage.roll_controls
+    piano_bar = stage.panes["piano"].bar
+    assert controls.notes_check.isEnabled() and is_in_bar(controls.compare_check, piano_bar)
+    assert not controls.compare_check.isHidden()
     score_view = window.work_view.score_view
-    assert score_view.layout_control.isVisible() and not score_view.zoom_in_button.isVisible()
+    assert is_in_bar(score_view.layout_control, stage.panes["staff"].bar)
+    reveal(score_view.layout_control)
+    assert score_view.zoom_in_button.isHidden()
     QTest.mouseClick(score_view.layout_control._buttons["pages"], LEFT_BUTTON)
-    assert score_view.zoom_in_button.isVisible()
+    assert not score_view.zoom_in_button.isHidden()
 
 
 def test_staff_has_no_close_button_of_its_own(qtbot, window, tmp_path):

@@ -201,7 +201,8 @@ def test_an_invalid_stage_option_is_an_explicit_error(tmp_path, stage):
 
 def test_string_viewer_options_round_trip(tmp_path):
     path = tmp_path / "view.json"
-    guitar = StringViewerSettings(tuning="Drop D", capo=2, position=5, labels="intervals", is_compact=True)
+    guitar = StringViewerSettings(tuning="Drop D", capo=2, position=5, labels="intervals", is_chord_shown=False,
+                                  is_lane_shown=False)
     violin = StringViewerSettings(instrument="cello", position=3, labels="notes")
     options = {"guitar": string_viewer_options(guitar), "violin": string_viewer_options(violin),
                "woodwind": {"pitch": "concert"}}
@@ -209,12 +210,21 @@ def test_string_viewer_options_round_trip(tmp_path):
     document = json.loads(path.read_text(encoding="utf-8"))
     # Only the options that are not the defaults are written, with their type.
     assert document["stage"]["viewer_options"]["guitar"] == {"tuning": "Drop D", "capo": 2, "position": 5,
-                                                             "labels": "intervals", "compact": True}
+                                                             "labels": "intervals", "chord_panel": False,
+                                                             "lane_shown": False}
     assert document["stage"]["viewer_options"]["violin"] == {"instrument": "cello", "position": 3, "labels": "notes"}
     viewer_options = read_view_file(path).viewer_options
     assert viewer_options == options
     assert string_viewer_settings("guitar", viewer_options["guitar"]) == guitar
     assert string_viewer_settings("ukulele", {}) == StringViewerSettings()
+
+
+def test_the_old_compact_option_hides_the_panel_and_the_lane():
+    """Works saved before the Chord and Lane toggles kept `"compact": true`: it reads as both off."""
+    settings = string_viewer_settings("guitar", {"compact": True, "capo": 1})
+    assert settings == StringViewerSettings(capo=1, is_chord_shown=False, is_lane_shown=False)
+    assert string_viewer_options(settings) == {"capo": 1, "chord_panel": False, "lane_shown": False}
+    assert string_viewer_settings("guitar", {"compact": True, "lane_shown": True}).is_lane_shown
 
 
 def test_default_options_are_not_stored(tmp_path):

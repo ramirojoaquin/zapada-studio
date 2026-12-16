@@ -25,18 +25,21 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.bar_help import explain
+from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.ui.data_names import instrument_name
 from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.zone_bar import set_zone
+from zapada.app.viewers.approach_cues import ApproachRings, CueSpot, RingTargets, with_rooms
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
+from zapada.app.viewers.song_viewer_options import ZoomOptions
 from zapada.app.viewers.time_lane import ChipLane, LaneNotes, LaneRow, TimeLane
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
-from zapada.app.viewers.winds.approach_rings import ApproachRings, RingTargets
 from zapada.app.viewers.winds.button_tablature import (
     build_lane_notes,
     build_ring_targets,
@@ -63,14 +66,12 @@ from zapada.app.viewers.winds.fingering_lines import (
     OPTION_INSTRUMENT,
     OPTION_KEY,
     OPTION_PITCH,
-    OPTION_RINGS,
     OPTION_ROWS,
     OPTION_SYSTEM,
     PIANO_ACCORDION_VIEWER,
     PITCH_CONCERT,
     PITCH_MODES,
     PITCH_WRITTEN,
-    RINGS_ON,
     SLIDE_VIEWER,
     VALVES_VIEWER,
     WOODWIND_VIEWER,
@@ -326,18 +327,15 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         self._panels = [FingeringPanel(f"{viewer}.panel")]
         self.rings = ApproachRings(viewer) if self.has_buttons else None
         self.ring_targets = RingTargets()
-        self.show_rings = False
-        self._places: dict[tuple, tuple] = {}
+        self._places: dict[tuple, CueSpot] = {}
         self._places_key: tuple | None = None
 
-    def set_line(self, line: FingeringLine, context: PanelContext, show_rings: bool = False,
-                 show_harmonics: bool = False) -> None:
+    def set_line(self, line: FingeringLine, context: PanelContext, show_harmonics: bool = False) -> None:
         self.line = line
         if context != self.context:
             for panel in self._panels:
                 panel.clear()
         self.context = context
-        self.show_rings = show_rings and self.has_buttons
         self.roll_lane.show_harmonics = show_harmonics and self.viewer in HARMONICS_VIEWERS
         if self.has_buttons:
             self.ring_targets = build_ring_targets(self.viewer, line, context)
@@ -397,7 +395,7 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         if (self.rows and not self.is_falling()) or highest <= lowest:
             return None
         if self.is_falling():
-            return PartSpot(FALLING_PART, Qt.Orientation.Vertical, self.layout()[0][1].height(), lowest, highest,
+            return PartSpot(FALLING_PART, Qt.Orientation.Vertical, self.row_rects()[0][1].height(), lowest, highest,
                             lambda position: position / height)
         return PartSpot(MAIN_PART, Qt.Orientation.Vertical, self.lane_rect().top(), height - highest,
                         height - lowest, lambda position: (height - position) / height)
@@ -409,7 +407,7 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         band = float(self.height()) / len(self.rows) if band is None else band
         return min(float(self.width()) * STACKED_PANEL_SHARE, band * STACKED_PANEL_ASPECT)
 
-    def layout(self) -> list[tuple[QRectF, QRectF]]:
+    def row_rects(self) -> list[tuple[QRectF, QRectF]]:
         """(panel, lane row) of each row: 1 row with the panel on top and the lane below; with lines, a band per line
         with the panel on the left and its lane row on the right."""
         width, height = float(self.width()), float(self.height())
@@ -435,7 +433,7 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
     def lane_rect(self) -> QRectF:
         """The whole lane: at the bottom with 1 row; right of the panels with stacked lines."""
         if not self.rows or self.is_falling():
-            return self.layout()[0][1]
+            return self.row_rects()[0][1]
         panel_width = self._stacked_panel_width()
         return QRectF(panel_width, 0.0, float(self.width()) - panel_width, float(self.height()))
 
@@ -457,19 +455,21 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
     def paint_scene(self, batch: QuadBatch, renderer: ImageSink) -> None:
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
-        layout = self.layout()
+        layout = self.row_rects()
         for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout, strict=False)):
             self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
         panel_rect = layout[0][0]
-        if self.show_rings and self.context is not None and panel_rect.height() >= 1:
+        if self.rings is not None and self.context is not None and panel_rect.height() >= 1:
             self.rings.paint(batch, renderer, self.ring_targets,
                              self._button_places(panel_rect.width(), panel_rect.height()), now)
         self.lane.paint(batch, renderer, self.lane_rect(), now, self.window_seconds, ratio)
 
-    def _button_places(self, width: float, panel_height: float) -> dict[tuple, tuple]:
+    def _button_places(self, width: float, panel_height: float) -> dict[tuple, CueSpot]:
+        """The buttons' spots: each ring is born at most halfway to the nearest button."""
         key = (self.context, round(width), round(panel_height))
         if key != self._places_key:
-            self._places = button_places(self.context, QRectF(0.0, 0.0, round(width), round(panel_height)))
+            self._places = with_rooms(button_places(self.context, QRectF(0.0, 0.0, round(width),
+                                                                           round(panel_height))))
             self._places_key = key
         return self._places
 
@@ -563,29 +563,18 @@ class FingeringOptions(QWidget):
             enable_reset_on_right_click(self.rows_control, lambda: self.option_chosen.emit(OPTION_ROWS, ""),
                                         lambda: translate("FingeringViewers", "the number of rows"))
             layout.addWidget(self.rows_control)
-        self.rings_chip: ChipButton | None = None
-        if viewer in BUTTON_VIEWERS:
-            self.rings_chip = ChipButton(lambda: translate("FingeringViewers", "Rings"), "ph.target", "", True)
-            explain(self.rings_chip, lambda: translate("FingeringViewers", "Rings"),
-                    lambda: translate("FingeringViewers", "Draws a ring that shrinks onto the button about to be "
-                                                          "pressed. Use it to get ready before each note."))
-            self.rings_chip.clicked.connect(
-                lambda is_checked: self.option_chosen.emit(OPTION_RINGS, RINGS_ON if is_checked else ""))
-            enable_reset_on_right_click(self.rings_chip, lambda: self.option_chosen.emit(OPTION_RINGS, ""),
-                                        lambda: translate("FingeringViewers", "rings off"))
-            layout.addWidget(self.rings_chip)
         self.harmonics_chip: ChipButton | None = None
         if viewer in HARMONICS_VIEWERS:
             self.harmonics_chip = ChipButton(lambda: translate("FingeringViewers", "Harmonics"), "ph.waves", "", True)
             explain(self.harmonics_chip, lambda: translate("FingeringViewers", "Harmonics"),
                     lambda: translate("FingeringViewers", "Writes the harmonic of each note beside its fingering in "
-                                                          "Scroll (h3 is the third). The same fingering gives several "
+                                                          "Roll (h3 is the third). The same fingering gives several "
                                                           "notes: the harmonic tells how tight the lips go."))
             self.harmonics_chip.clicked.connect(
                 lambda is_checked: self.option_chosen.emit(OPTION_HARMONICS, HARMONICS_ON if is_checked else ""))
             enable_reset_on_right_click(self.harmonics_chip, lambda: self.option_chosen.emit(OPTION_HARMONICS, ""),
                                         lambda: translate("FingeringViewers", "harmonics off"))
-            layout.addWidget(self.harmonics_chip)
+            layout.addWidget(set_zone(self.harmonics_chip, Zone.SHOW))
         self.key_combo: QComboBox | None = None
         if viewer == HARMONICA_VIEWER:
             self.key_combo = FittedComboBox()
@@ -601,19 +590,19 @@ class FingeringOptions(QWidget):
                                         lambda: translate("FingeringViewers", "the suggested key"))
             layout.addWidget(self.key_combo)
             bind_call(self, self._apply_auto_key_text)
+        # The time zoom of the lane, as in every viewer that moves with time (the wheel does the same).
+        self.zoom = set_zone(ZoomOptions(), Zone.VIEW)
+        layout.addWidget(self.zoom)
 
     def show_state(self, instrument_id: str, pitch_mode: str, key_choice: str, suggested_key: str,
-                   system: str = "", row_count: int = 0, show_rings: bool = False,
-                   show_harmonics: bool = False) -> None:
+                   system: str = "", row_count: int = 0, show_harmonics: bool = False) -> None:
         """Shows what is in use, without emitting: the instrument, the pitch mode, the key, the system and rows of
-        the button accordion, the rings and the harmonics."""
+        the button accordion and the harmonics."""
         if self.harmonics_chip is not None:
             self.harmonics_chip.setChecked(show_harmonics)
         if self.system_control is not None:
             self.system_control.set_current(system)
             self.rows_control.set_current(str(row_count))
-        if self.rings_chip is not None:
-            self.rings_chip.setChecked(show_rings)
         index = self.instrument_combo.findData(instrument_id)
         if index >= 0:
             self.instrument_combo.setCurrentIndex(index)
@@ -638,7 +627,6 @@ class FingeringBuild:
     is_suggested_instrument: bool
     suggested_key: str
     is_auto_key: bool
-    show_rings: bool = False
     show_harmonics: bool = False
     is_timbre_heard: bool = False
 
@@ -685,7 +673,6 @@ def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: s
                            row_count if is_buttons else 0)
     is_auto_key = viewer == HARMONICA_VIEWER and not options.get(OPTION_KEY) and len(sounding) > 0
     return FingeringBuild(line, context, resolved.is_suggested, suggested_key, is_auto_key,
-                          options.get(OPTION_RINGS) == RINGS_ON and viewer in BUTTON_VIEWERS,
                           options.get(OPTION_HARMONICS) == HARMONICS_ON and viewer in HARMONICS_VIEWERS,
                           resolved.is_timbre_heard)
 
@@ -715,6 +702,8 @@ class FingeringViewers(QObject):
         self._notices: dict[str, NoticeFacts] = {}
         for viewer, widget in self.option_widgets.items():
             widget.option_chosen.connect(lambda name, value, viewer=viewer: self.set_option(viewer, name, value))
+            widget.zoom.zoom_in_button.clicked.connect(lambda _=False, viewer=viewer: self.canvases[viewer].zoom(1))
+            widget.zoom.zoom_out_button.clicked.connect(lambda _=False, viewer=viewer: self.canvases[viewer].zoom(-1))
 
     def options(self) -> dict[str, dict[str, str]]:
         """The chosen options (without the default ones) for view.json `stage.viewer_options`."""
@@ -752,7 +741,7 @@ class FingeringViewers(QObject):
         self._applied[viewer] = key
         built = build_fingering(viewer, index, part_instrument, options, transpose, color, audio_file)
         context, line = built.context, built.line
-        self.canvases[viewer].set_line(line, context, built.show_rings, built.show_harmonics)
+        self.canvases[viewer].set_line(line, context, built.show_harmonics)
         rows = []
         for name, notes in lines:
             line_options = {**options, OPTION_INSTRUMENT: context.instrument.id, OPTION_KEY: context.key_name}
@@ -761,22 +750,11 @@ class FingeringViewers(QObject):
         self.canvases[viewer].set_rows(tuple(rows))
         self.option_widgets[viewer].show_state(context.instrument.id, context.pitch_mode, options.get(OPTION_KEY, ""),
                                                built.suggested_key or KEY_NAMES[0], context.system,
-                                               context.row_count, built.show_rings, built.show_harmonics)
+                                               context.row_count, built.show_harmonics)
         self._notices[viewer] = NoticeFacts(instrument_name(context.instrument.id, context.instrument.name)
                                             if built.is_suggested_instrument else "", built.is_timbre_heard,
                                             context.key_name if built.is_auto_key else "", line.octave_shift,
                                             line.uncovered)
-
-    def toggle_rings(self, shown_viewers: tuple[str, ...]) -> None:
-        """Turns on or off the rings of the button viewers on the stage (command palette)."""
-        targets = [viewer for viewer in shown_viewers if viewer in BUTTON_VIEWERS]
-        is_on = not self.is_rings_on(shown_viewers)
-        for viewer in targets:
-            self.set_option(viewer, OPTION_RINGS, RINGS_ON if is_on else "")
-
-    def is_rings_on(self, shown_viewers: tuple[str, ...]) -> bool:
-        return any(self.option(viewer, OPTION_RINGS) == RINGS_ON for viewer in shown_viewers
-                   if viewer in BUTTON_VIEWERS)
 
     def choose_accordion(self, name: str, value: str) -> None:
         """Chooses the system or the rows of the button accordion (command palette)."""

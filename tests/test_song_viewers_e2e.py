@@ -27,12 +27,13 @@ from test_stage_e2e import (  # noqa: F401
     open_part_menu,
     open_work_in_part,
 )
-from ui_clicks import right_click
+from ui_clicks import reveal, right_click
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.approach_cues import UPCOMING, CueMode
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES
 from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_engine import OffscreenImages, QuadPainter
@@ -168,7 +169,12 @@ def test_the_drums_fall_in_their_lanes_and_their_options_return_on_reopening(qtb
         y = round(drums.lane_rect(lane).center().y())
         assert is_tinted_near(image, x_at(drums, start), y), lane
     options = stage.drum_options
-    click(options.layout_control.button("staff"))
+    # Lanes or Staff are the own drawings of the Notes control, before Roll and Falling.
+    notes = stage.notes_options["drum-kit"]
+    assert [notes.control.button(key).text() for key in ("own:lanes", "own:staff", "scroll", "falling")] == [
+        "Lanes", "Staff", "Roll", "Falling"]
+    reveal(notes.control.button("own:staff"))
+    click(notes.control.button("own:staff"))
     assert drums.layout_name == "staff"
     image = scene_image(drums)
     assert is_tinted_near(image, x_at(drums, 1.0), round(drums.staff_y(1)))
@@ -182,7 +188,7 @@ def test_the_drums_fall_in_their_lanes_and_their_options_return_on_reopening(qtb
     view.close_work()
     open_work_in_part(qtbot, window, root, "drums")
     assert stage.shown_viewers() == ("drum-kit",)
-    assert options.layout_control.current() == "staff" and not options.lane_actions["kick"].isChecked()
+    assert notes.control.current() == "own:staff" and not options.lane_actions["kick"].isChecked()
     assert drums.layout_name == "staff" and "kick" in drums.hidden_lanes
 
 
@@ -198,9 +204,17 @@ def test_the_drum_kit_lights_and_its_switch_is_saved_and_resets_with_a_right_cli
     kit = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
     assert any(is_tinted(kit.pixelColor(x, y)) for x in range(0, kit.width(), 3) for y in range(0, kit.height(), 3))
     view.controller.seek(0.2)
-    quiet = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
-    assert not any(is_tinted(quiet.pixelColor(x, y)) for x in range(0, quiet.width(), 3)
-                   for y in range(0, quiet.height(), 3))
+
+    def is_kit_tinted() -> bool:
+        image = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
+        return any(is_tinted(image.pixelColor(x, y)) for x in range(0, image.width(), 3)
+                   for y in range(0, image.height(), 3))
+
+    # Before the first hit only the approach cue of the coming one tints the kit; without the cue it is quiet.
+    assert is_kit_tinted()
+    UPCOMING.cue = CueMode.OFF
+    assert not is_kit_tinted()
+    UPCOMING.cue = CueMode.RING
     with_kit_left = drums.plot_rect().left()
     click(options.kit_button)
     assert not options.kit_button.isChecked() and not drums.is_kit_visible
@@ -267,7 +281,7 @@ def test_the_voice_keyboard_lights_the_key_of_the_sounding_note(qtbot, window, t
     assert any(color.red() < 80 for color in inked)
 
 
-def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtbot, window, tmp_path):
+def test_the_voice_viewer_notes_and_karaoke_toggles_choose_its_parts_and_are_saved(qtbot, window, tmp_path):
     root = make_song_work(tmp_path / "band")
     open_voice(qtbot, window, root)
     stage = window.work_view.stage
@@ -277,40 +291,45 @@ def test_the_voice_viewer_selector_chooses_roll_karaoke_or_both_and_is_saved(qtb
     def saved_mode() -> str | None:
         return read_view_file(view_file).viewer_options.get("voice", {}).get("mode")
 
-    # With lyrics, Both by default: the roll on the left and the karaoke to its right, with the same lyrics.
-    assert [options.mode_control.button(key).text() for key in ("roll", "karaoke", "both")] == [
-        "Roll", "Karaoke", "Both"]
-    assert options.mode_control.current() == "both" and saved_mode() is None
+    def shown_parts() -> tuple[bool, bool]:
+        return options.notes_button.isChecked(), options.karaoke_button.isChecked()
+
+    # With lyrics, both parts by default: the roll on the left and the karaoke to its right, with the same lyrics.
+    assert [options.notes_button.text(), options.karaoke_button.text()] == ["Notes", "Karaoke"]
+    assert shown_parts() == (True, True) and saved_mode() is None
     assert stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
     assert stage.voice.x() < stage.voice_karaoke.x()
     assert [line.text for line in stage.voice_karaoke.lines] == ["the moon", "rises", "today"]
     assert stage.voice.width() > stage.voice_karaoke.width()
-    click(options.mode_control.button("karaoke"))
+    click(options.notes_button)
     assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
-    assert saved_mode() == "karaoke"
+    assert saved_mode() == "karaoke" and shown_parts() == (False, True)
     assert not options.lyrics_button.isEnabled() and not options.zoom.zoom_in_button.isEnabled()
-    click(options.mode_control.button("roll"))
+    # At least one part stays: the only one shown cannot be turned off.
+    assert not options.karaoke_button.isEnabled()
+    click(options.notes_button)
+    click(options.karaoke_button)
     assert stage.voice.isVisibleTo(panel) and not stage.voice_karaoke.isVisibleTo(panel)
-    assert saved_mode() == "roll" and options.lyrics_button.isEnabled()
-    click(options.mode_control.button("both"))
+    assert saved_mode() == "roll" and options.lyrics_button.isEnabled() and not options.notes_button.isEnabled()
+    click(options.karaoke_button)
     assert stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
-    assert saved_mode() == "both"
+    assert saved_mode() == "both" and shown_parts() == (True, True)
     # The voice karaoke is the same component with the app settings.
     style = KaraokeStyle(current_size=40)
     window.work_view.song_viewers.set_karaoke_style(style)
     assert stage.voice_karaoke.style == style
     # Right click: goes back to the default (Both with lyrics) and stops being saved.
-    click(options.mode_control.button("roll"))
-    right_click(options.mode_control)
-    assert options.mode_control.current() == "both" and saved_mode() is None
+    click(options.karaoke_button)
+    right_click(options.notes_button)
+    assert shown_parts() == (True, True) and saved_mode() is None
     assert stage.voice_karaoke.isVisibleTo(panel)
-    click(options.mode_control.button("karaoke"))
+    click(options.notes_button)
     window.work_view.close_work()
     open_work_in_part(qtbot, window, root, "lead_vocals")
     if stage.shown_viewers() != ("voice",):
         choose_viewer(qtbot, window, stage.shown_viewers()[0], "voice")
     assert stage.shown_viewers() == ("voice",)
-    assert options.mode_control.current() == "karaoke"
+    assert shown_parts() == (False, True)
     assert not stage.voice.isVisibleTo(panel) and stage.voice_karaoke.isVisibleTo(panel)
 
 
@@ -320,11 +339,12 @@ def test_the_voice_without_lyrics_opens_in_roll_and_karaoke_says_there_are_no_ly
     open_voice(qtbot, window, root)
     stage = window.work_view.stage
     options, notice = stage.voice_options, bar(window, "voice").notice_label
-    assert options.mode_control.current() == "roll" and not stage.voice_karaoke.isVisibleTo(stage.voice_panel)
-    click(options.mode_control.button("karaoke"))
+    assert options.notes_button.isChecked() and not options.karaoke_button.isChecked()
+    assert not stage.voice_karaoke.isVisibleTo(stage.voice_panel)
+    click(options.karaoke_button)
     assert stage.voice_karaoke.isVisibleTo(stage.voice_panel)
     assert notice.text() == "No lyrics yet: transcribe them from the Jobs panel"
-    click(options.mode_control.button("roll"))
+    click(options.karaoke_button)
     assert notice.text() == ""
 
 
@@ -332,7 +352,7 @@ def test_the_palette_actions_change_the_voice_mode(qtbot, window, tmp_path):
     open_voice(qtbot, window, make_song_work(tmp_path / "band"))
     stage = window.work_view.stage
     window.actions_by_id["voice_mode_karaoke"].trigger()
-    assert stage.voice_options.mode_control.current() == "karaoke"
+    assert not stage.voice_options.notes_button.isChecked() and stage.voice_options.karaoke_button.isChecked()
     assert window.actions_by_id["voice_mode_karaoke"].isChecked()
     assert not window.actions_by_id["voice_mode_both"].isChecked()
     window.actions_by_id["voice_mode_roll"].trigger()

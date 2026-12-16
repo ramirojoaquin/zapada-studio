@@ -137,12 +137,22 @@ def test_the_ukulele_lights_the_sounding_strum():
 
 def test_compact_leaves_only_the_fingerboard():
     viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52, 57, 60, 64, 48], [0, 0, 0, 0, 0, 1.0])
-    viewer.set_compact(True)
+    viewer.set_parts_shown(False, False)
     render(viewer, 0.5)
-    assert viewer.lane_rect() is None and viewer.panel_width() == 0
-    viewer.set_compact(False)
+    assert viewer.lane_rect() is None and viewer.panel_width() == 0 and viewer.shows_compact()
+    viewer.set_parts_shown(True, True)
     render(viewer, 0.5)
     assert viewer.lane_rect() is not None and viewer.panel_width() > 0
+
+
+def test_the_chord_panel_and_the_lane_hide_one_at_a_time():
+    viewer = fretted_viewer(GUITAR_KIND, "guitar", [45, 52, 57, 60, 64, 48], [0, 0, 0, 0, 0, 1.0])
+    viewer.set_parts_shown(False, True)
+    render(viewer, 0.5)
+    assert viewer.panel_width() == 0 and viewer.lane_rect() is not None and not viewer.shows_compact()
+    viewer.set_parts_shown(True, False)
+    render(viewer, 0.5)
+    assert viewer.panel_width() > 0 and viewer.lane_rect() is None
 
 
 def test_a_guitar_part_without_chords_gives_the_panel_width_to_the_fingerboard():

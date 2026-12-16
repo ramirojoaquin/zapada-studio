@@ -49,7 +49,7 @@ def test_by_default_a_lane_viewer_is_in_scroll_the_rest_in_their_own_and_nothing
 
 def test_the_own_lane_of_the_fingering_viewers_is_called_compact():
     assert {OWN_LABELS[viewer] for viewer in ("woodwind", "valves", "slide", "harmonica", "bandoneon",
-                                              "button-accordion")} == {"Compact"}
+                                              "button-accordion")} == {"Fingering"}
 
 
 def test_choosing_gives_the_mode_to_the_canvas_notifies_and_is_saved(family):

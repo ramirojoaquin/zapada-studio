@@ -126,7 +126,7 @@ def test_the_hidden_parts_are_restored_when_the_work_is_opened_again(qtbot, wind
 def test_no_part_of_the_piano_viewer_has_a_close_button_or_a_restore_strip(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
-    assert not hasattr(stage.keyboard_strip, "close_button") and not hasattr(stage.roll_toolbar, "close_button")
+    assert not hasattr(stage.keyboard_strip, "close_button") and not hasattr(stage.roll_controls, "close_button")
     assert not hasattr(stage, "restore_buttons")
 
 

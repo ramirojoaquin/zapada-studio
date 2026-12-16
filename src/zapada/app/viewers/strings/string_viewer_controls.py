@@ -18,10 +18,13 @@ from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.bar_help import explain
-from zapada.app.ui.controls import FittedComboBox, IconButton, SegmentedControl
+from zapada.app.ui.bar_layout import Zone
+from zapada.app.ui.controls import ChipButton, FittedComboBox, SegmentedControl
 from zapada.app.ui.data_names import instrument_name, tuning_name
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo
 from zapada.app.ui.reset_default import enable_reset_on_right_click
+from zapada.app.ui.zone_bar import set_zone
+from zapada.app.viewers.song_viewer_options import ZoomOptions
 from zapada.app.viewers.strings.string_layout import (
     BASS_KIND,
     BOWED_KIND,
@@ -113,11 +116,11 @@ def build_string_scene(viewer: str, instrument: Instrument, settings: StringView
 
 
 def show_string_settings(scene: StringViewerScene, viewer: str, settings: StringViewerSettings, color: QColor) -> None:
-    """What does not move the notes: what each dot says, the lane, compact and the part color."""
+    """What does not move the notes: what each dot says, the lane, the panel and the lane shown and the part color."""
     kind = STRING_VIEWER_KINDS[viewer]
     scene.set_labels(settings.labels if settings.labels in label_modes_of(kind) else FINGERS)
     scene.set_lane(settings.lane or default_lane(kind))
-    scene.set_compact(settings.is_compact)
+    scene.set_parts_shown(settings.is_chord_shown, settings.is_lane_shown)
     scene.set_note_color(color)
 
 
@@ -185,16 +188,6 @@ class StringViewerOptions(QWidget):
         explain(self.labels_control, lambda: self.tr("Dot labels"),
                 lambda: self.tr("What is written inside each dot of the neck: the finger, the note name or, for "
                                 "chords, the interval. Use Fingers to learn the shape, Notes to learn the neck."))
-        self.lane_control = SegmentedControl()
-        self.lane_control.add_option(STRUM_LANE, lambda: self.tr("Strum"),
-                                     lambda: self.tr("Shows the suggested strumming under the neck"))
-        self.lane_control.add_option(TABLATURE_LANE, lambda: self.tr("Tablature"),
-                                     lambda: self.tr("Shows the tablature under the neck"))
-        self.lane_control.selected.connect(lambda key: self._emit(lane=key))
-        explain(self.lane_control, lambda: self.tr("Strum or Tablature"),
-                lambda: self.tr("What runs under the neck: the strumming to play with the chords, or the tablature of "
-                                "the notes."))
-        self.lane_control.setVisible(self.kind == UKULELE_KIND)
         self.pattern_combo = self._combo(
             lambda: self.tr("Strumming pattern"),
             lambda: self.tr("How the chords are strummed. Use the suggested pattern, or keep it simple with down "
@@ -202,25 +195,46 @@ class StringViewerOptions(QWidget):
         bind_call(self, self._fill_patterns)
         self.pattern_combo.activated.connect(lambda index: self._emit(pattern=STRUM_PATTERNS[index]))
         self.pattern_combo.setVisible(self.kind == UKULELE_KIND)
-        self.compact_button = IconButton("ph.arrows-in", is_checkable=True, size=30)
-        explain(self.compact_button, lambda: self.tr("Compact"),
-                lambda: self.tr("Shows only the neck, without the lane below it. Use it when the viewer is short of "
-                                "room."))
-        self.compact_button.clicked.connect(lambda is_checked: self._emit(is_compact=is_checked))
+        # The panel beside the neck and the lane under it are toggles of Show; both off leaves only the neck. The
+        # ukulele's Strum or Tab is part of the notes control of the bar (`notes_modes.OWN_VARIANTS`).
+        if self.kind in (GUITAR_KIND, UKULELE_KIND):
+            self.chord_button = ChipButton(lambda: self.tr("Chord"), "ph.squares-four",
+                                           lambda: self.tr("Show the chord beside the neck"), is_checkable=True)
+            explain(self.chord_button, lambda: self.tr("Chord"),
+                    lambda: self.tr("Shows the chord that sounds and the next ones beside the neck. Turn it off to "
+                                    "give the neck more room."))
+        else:
+            self.chord_button = ChipButton(lambda: self.tr("Note"), "ph.squares-four",
+                                           lambda: self.tr("Show the note beside the neck"), is_checkable=True)
+            explain(self.chord_button, lambda: self.tr("Note"),
+                    lambda: self.tr("Shows the note that sounds, with its string and finger, beside the neck. Turn it "
+                                    "off to give the neck more room."))
+        self.lane_button = ChipButton(lambda: self.tr("Lane"), "ph.rows",
+                                      lambda: self.tr("Show the lane under the neck"), is_checkable=True)
+        explain(self.lane_button, lambda: self.tr("Lane"),
+                lambda: self.tr("Shows the notes running under the neck. Turn it and the chord off to see only the "
+                                "neck when the viewer is short of room."))
+        self.chord_button.clicked.connect(lambda is_checked: self._emit(is_chord_shown=is_checked))
+        self.lane_button.clicked.connect(lambda is_checked: self._emit(is_lane_shown=is_checked))
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(theme.SPACE_2)
+        # The time zoom of the lane, as in every viewer that moves with time (the wheel does the same).
+        self.zoom = set_zone(ZoomOptions(), Zone.VIEW)
         for widget in (self.instrument_combo, self.tuning_combo, self.capo_combo, self.suggest_capo_button,
-                       self.position_combo, self.labels_control, self.lane_control, self.pattern_combo,
-                       self.compact_button):
+                       self.position_combo, self.labels_control, self.pattern_combo, self.chord_button,
+                       self.lane_button, self.zoom):
             layout.addWidget(widget)
+        set_zone(self.chord_button, Zone.SHOW)
+        set_zone(self.lane_button, Zone.SHOW)
         defaults = StringViewerSettings()
         resets = ((self.instrument_combo, {"instrument": "", "tuning": ""}), (self.tuning_combo, {"tuning": ""}),
                   (self.capo_combo, {"capo": defaults.capo}), (self.suggest_capo_button, {"capo": defaults.capo}),
                   (self.position_combo, {"position": defaults.position}),
-                  (self.labels_control, {"labels": defaults.labels}), (self.lane_control, {"lane": ""}),
+                  (self.labels_control, {"labels": defaults.labels}),
                   (self.pattern_combo, {"pattern": defaults.pattern}),
-                  (self.compact_button, {"is_compact": defaults.is_compact}))
+                  (self.chord_button, {"is_chord_shown": defaults.is_chord_shown}),
+                  (self.lane_button, {"is_lane_shown": defaults.is_lane_shown}))
         for widget, values in resets:
             enable_reset_on_right_click(widget, lambda values=values: self._emit(**values))
 
@@ -287,10 +301,10 @@ class StringViewerOptions(QWidget):
         self.position_combo.setCurrentIndex(min(settings.position, self.position_combo.count() - 1))
         labels = settings.labels if settings.labels in self.label_modes else FINGERS
         self.labels_control.set_current(labels)
-        self.lane_control.set_current(settings.lane or default_lane(self.kind))
         self.pattern_combo.setCurrentIndex(STRUM_PATTERNS.index(settings.pattern))
         self.pattern_combo.setEnabled((settings.lane or default_lane(self.kind)) == STRUM_LANE)
-        self.compact_button.setChecked(settings.is_compact)
+        self.chord_button.setChecked(settings.is_chord_shown)
+        self.lane_button.setChecked(settings.is_lane_shown)
 
 
 class StringViewers(QObject):
@@ -298,6 +312,8 @@ class StringViewers(QObject):
     an option changed: the work view applies the viewers again and saves."""
 
     options_changed = Signal()
+    # The lane each viewer shows (strum or tablature on the ukulele): the notes control of its bar marks it.
+    lane_applied = Signal(str, str)
     chords_requested = Signal()  # suggesting the capo was asked and there are no chords yet: read them from the audio
 
     def __init__(self, clock: PlaybackClock, parent: QObject | None = None) -> None:
@@ -313,6 +329,8 @@ class StringViewers(QObject):
         for viewer, control in self.option_widgets.items():
             control.changed.connect(lambda settings, name=viewer: self.change(name, settings))
             control.capo_suggestion_requested.connect(lambda name=viewer: self.apply_capo_suggestion(name))
+            control.zoom.zoom_in_button.clicked.connect(lambda _=False, name=viewer: self.canvases[name].zoom(1))
+            control.zoom.zoom_out_button.clicked.connect(lambda _=False, name=viewer: self.canvases[name].zoom(-1))
 
     def set_chord_symbols(self, symbols: Sequence[str], key: Key | None) -> None:
         """The chords of the song (each symbol as many times as it sounds) to suggest the capo."""
@@ -370,14 +388,19 @@ class StringViewers(QObject):
         self.options_changed.emit()
 
     def toggle_compact(self, viewers: tuple[str, ...]) -> None:
-        """Compact in the given string viewers (those of the stage): if any is not, all become compact; otherwise,
-        none."""
+        """Only the neck in the given string viewers (those of the stage): if any shows its panel or its lane, all
+        hide both; otherwise, all show both."""
         if not viewers:
             return
-        is_compact = not all(self.settings_of(viewer).is_compact for viewer in viewers)
+        is_shown = not any(self.settings_of(viewer).is_chord_shown or self.settings_of(viewer).is_lane_shown
+                           for viewer in viewers)
         for viewer in viewers:
-            self._settings[viewer] = replace(self.settings_of(viewer), is_compact=is_compact)
+            self._settings[viewer] = replace(self.settings_of(viewer), is_chord_shown=is_shown, is_lane_shown=is_shown)
         self.options_changed.emit()
+
+    def choose_lane(self, viewer: str, lane: str) -> None:
+        """Strum or Tab, from the notes control of the ukulele's bar."""
+        self.change(viewer, replace(self.settings_of(viewer), lane=lane))
 
     def repaint(self, is_shown) -> None:
         """Repaints the viewers on the stage (`is_shown(viewer)`)."""
@@ -405,3 +428,4 @@ class StringViewers(QObject):
             self._shifts[viewer] = widget.scene.notes.octave_shift()
         show_string_settings(widget, viewer, settings, color)
         self.option_widgets[viewer].show_settings(settings, instrument)
+        self.lane_applied.emit(viewer, settings.lane or default_lane(STRING_VIEWER_KINDS[viewer]))

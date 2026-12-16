@@ -125,6 +125,11 @@ class Board:
     count: int
     string_ys: tuple[float, ...]
 
+    def string_spacing(self) -> float:
+        """The distance between 2 neighboring strings (the closest pair); the board's height with a single string."""
+        gaps = [abs(lower - upper) for upper, lower in zip(self.string_ys, self.string_ys[1:], strict=False)]
+        return min(gaps) if gaps else self.bottom - self.top
+
     def fret_line_x(self, fret: int) -> float:
         return fret_x(fret - self.first_fret, self.nut, self.right - self.nut, self.count)
 

@@ -127,3 +127,39 @@ def test_change_sound_menu_sets_the_sound_of_the_track_and_renders_it_again(qtbo
     qtbot.waitUntil(panel.sound_menu.isVisible, timeout=3000)
     assert [action.text() for action in panel.sound_menu.actions() if action.isChecked()] == ["Ukulele"]
     panel.sound_menu.hide()
+
+
+def test_the_viewer_bar_says_what_plays_and_its_midi_sound_sits_next_to_it(qtbot, window, band_with_two_parts):
+    """The header of a viewer reads the same for every part: the part, the viewer and what plays (Recording or MIDI).
+    Choosing MIDI there switches the track (as its mixer row does) and shows the sound chip next to it, which opens the
+    same Change sound menu as the mixer."""
+    open_band_work(qtbot, window, band_with_two_parts)
+    view, controller = window.work_view, window.work_view.controller
+    assert view.stage_slots.show_part_in_its_viewer("bass")
+    viewer = view.stage.slots[0].viewer
+    bar = view.stage.panes[viewer].bar
+    qtbot.waitUntil(lambda: bar.source_control.current() == "original", timeout=5000)
+    assert bar.part_button.text() and bar.viewer_button.text() and bar.plays_label.text() == "plays"
+    assert bar.sound_button.isHidden()
+
+    click(bar.source_control.button("midi"))
+    assert "bass" in controller.midi_source_tracks()
+    qtbot.waitUntil(lambda: not bar.sound_button.isHidden(), timeout=5000)
+    assert bar.source_control.current() == "midi" and bar.sound_button.text() == "4-string bass"
+    open_tracks_panel(window)
+    assert track_row(window, "bass").source_button.isChecked()
+    # The Tracks panel says what plays with the same words, before the MIDI of the bass is ready too.
+    assert view.mix.panel.source_label.text().startswith("1 track plays as MIDI; the rest play their recording.")
+
+    click(bar.sound_button)
+    menu = view.part_sound_menu
+    qtbot.waitUntil(menu.isVisible, timeout=3000)
+    ukulele = next(action for action in menu.actions() if action.text() == "Ukulele")
+    click(menu, menu.actionGeometry(ukulele).center())
+    assert controller.track_sound("bass") == "ukulele"
+    qtbot.waitUntil(lambda: bar.sound_button.text() == "Ukulele", timeout=5000)
+
+    click(bar.source_control.button("original"))
+    assert "bass" not in controller.midi_source_tracks()
+    qtbot.waitUntil(bar.sound_button.isHidden, timeout=5000)
+    assert view.mix.panel.source_label.text().startswith("Every track plays its recording.")

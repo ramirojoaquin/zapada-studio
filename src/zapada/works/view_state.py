@@ -112,21 +112,26 @@ NOTES_VIEWERS = ("roll", "tablature", *STRING_VIEWERS, "woodwind", "valves", "sl
                  "button-accordion", "piano-accordion", "drum-kit", "voice")
 LANE_ROLL_VIEWERS = ("tablature", *STRING_VIEWERS, "woodwind", "valves", "slide", "harmonica", "bandoneon",
                      "button-accordion", "piano-accordion")
-# Options of the drums, voice and staff viewers, with their default value: drums in lanes (`lanes`) or staff
-# (`staff`) and the lanes that are not shown and whether the kit drawing is seen (`kit`); the lyrics and the original
-# voice curve in the voice viewer; the staff in written (`written`) or real (`concert`) pitch.
-DRUM_LAYOUTS = ("lanes", "staff")
+# Options of the drums, percussion, voice and staff viewers, with their default value: drums in lanes (`lanes`), on
+# a staff (`staff`) or as the notation of the work's score (`score`), the lanes that are not shown, whether the kit
+# drawing is seen (`kit`) and the order the person gave the rows (`row_order`, empty: the usual one); the percussion
+# in lanes or as notation and its row order; the lyrics and the original voice curve in the voice viewer; the staff
+# in written (`written`) or real (`concert`) pitch.
+DRUM_LAYOUTS = ("lanes", "staff", "score")
+PERCUSSION_LAYOUTS = ("lanes", "score")
 STAFF_PITCHES = ("written", "concert")
 # What the voice viewer shows: the roll, the karaoke or both together. Empty is the default, which depends on the work:
 # both if it has lyrics and the roll if not (`resolve_voice_mode`).
 VOICE_MODES = ("roll", "karaoke", "both")
 VOICE_MODE_AUTOMATIC = ""
 SONG_VIEWER_OPTIONS: dict[str, dict[str, str | bool | tuple[str, ...]]] = {
-    "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": (), "kit": True},
+    "drum-kit": {"layout": DRUM_LAYOUTS[0], "hidden_lanes": (), "kit": True, "row_order": ()},
+    "percussion": {"layout": PERCUSSION_LAYOUTS[0], "row_order": ()},
     "voice": {"lyrics": True, "original_curve": True, "mode": VOICE_MODE_AUTOMATIC},
     "staff": {"pitch": STAFF_PITCHES[0]},
 }
-SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("staff", "pitch"): STAFF_PITCHES,
+SONG_OPTION_CHOICES = {("drum-kit", "layout"): DRUM_LAYOUTS, ("percussion", "layout"): PERCUSSION_LAYOUTS,
+                       ("staff", "pitch"): STAFF_PITCHES,
                        ("voice", "mode"): (VOICE_MODE_AUTOMATIC, *VOICE_MODES)}
 
 
@@ -142,7 +147,8 @@ def resolve_voice_mode(mode: str, has_lyrics: bool) -> str:
 class StringViewerSettings:
     """Options of a string viewer (docs/formats.md, `stage.viewer_options`). Empty `instrument` and `tuning` are the
     part's sheet and its first tuning; `position` 0 is automatic; empty `lane` is the viewer's default (strum on the
-    ukulele, tablature on the others)."""
+    ukulele, tablature on the others). `is_chord_shown` and `is_lane_shown` are the chord (or note) panel beside the
+    neck and the lane under it: both off leaves only the neck (what the old `compact` option did)."""
 
     instrument: str = ""
     tuning: str = ""
@@ -151,12 +157,16 @@ class StringViewerSettings:
     labels: str = "fingers"
     lane: str = ""
     pattern: str = "suggested"
-    is_compact: bool = False
+    is_chord_shown: bool = True
+    is_lane_shown: bool = True
 
 
 # Name of each string option in view.json and its field in `StringViewerSettings`.
 STRING_OPTION_FIELDS = {"instrument": "instrument", "tuning": "tuning", "capo": "capo", "position": "position",
-                        "labels": "labels", "lane": "lane", "pattern": "pattern", "compact": "is_compact"}
+                        "labels": "labels", "lane": "lane", "pattern": "pattern", "chord_panel": "is_chord_shown",
+                        "lane_shown": "is_lane_shown"}
+# The option of the works saved before 0.3.7: `"compact": true` hid the panel and the lane together.
+LEGACY_COMPACT_OPTION = "compact"
 
 
 def string_viewer_settings(viewer: str, options: dict, field_path: str = "stage.viewer_options"
@@ -164,6 +174,12 @@ def string_viewer_settings(viewer: str, options: dict, field_path: str = "stage.
     """The options of a string viewer read from its view.json object (missing ones, by default)."""
     defaults = StringViewerSettings()
     values = {}
+    legacy_compact = options.get(LEGACY_COMPACT_OPTION, False)
+    if not isinstance(legacy_compact, bool):
+        raise ViewStateError("view-field-invalid", field=f"{field_path}.{viewer}.{LEGACY_COMPACT_OPTION}",
+                             value=repr(legacy_compact))
+    if legacy_compact:
+        options = {"chord_panel": False, "lane_shown": False, **options}
     for name, field_name in STRING_OPTION_FIELDS.items():
         default = getattr(defaults, field_name)
         value = options.get(name, default)

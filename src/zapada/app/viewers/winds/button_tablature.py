@@ -16,8 +16,8 @@ import numpy as np
 
 from zapada.app.ui import theme
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.approach_cues import RingTargets
 from zapada.app.viewers.time_lane import LaneNotes, LaneRow
-from zapada.app.viewers.winds.approach_rings import RingTargets
 from zapada.app.viewers.winds.fingering_diagrams import PanelContext, direction_color, stradella_label
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,

@@ -519,6 +519,7 @@ class MainWindow(QMainWindow):
         if has_language_changed:
             install_language(self.settings.language)
         self.work_view.set_keyboard_placement(self.settings.fullscreen_keyboard)
+        self.work_view.apply_viewer_settings()
         try:
             self.audio_input.select_device(self.settings.input_device)
         except CodedError as error:

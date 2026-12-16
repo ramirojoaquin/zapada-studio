@@ -13,7 +13,7 @@ from zapada.app.tasks.jobs import Job, JobStatus
 from zapada.app.tasks.pipeline_view import ask_score_file
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import LatestTask
-from zapada.app.viewers.viewer_catalog import PIANO_VIEWER
+from zapada.app.viewers.viewer_catalog import STAFF_VIEWER
 from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
@@ -59,11 +59,12 @@ class WorkActionsMixin(WorkViewHost):
         panel.convert_requested.connect(self.convert_to_project)
         self.score_actions.task_requested.connect(self.task_requested)
         self.score_actions.message_posted.connect(lambda text, _kind: self.message_posted.emit(text))
-        toolbar = self.stage.roll_toolbar
-        toolbar.score_view_requested.connect(self.view_score)
-        toolbar.score_export_requested.connect(self.export_score)
+        self.stage.score_button.score_view_requested.connect(self.view_score)
+        self.stage.score_button.score_export_requested.connect(self.export_score)
         self.stage.part_score_export_requested.connect(self.open_part_score_export_dialog)
         self.score_view.generate_requested.connect(self._generate_score_for_view)
+        for notation in self.stage.notations.values():
+            notation.generate_requested.connect(self._generate_score_for_view)
         self.stage_slots.stage_task_requested.connect(self.run_step)
         self.note_choices.engine_transcription_requested.connect(self._transcribe_with_engine)
         self.queue.job_finished.connect(self._on_job_finished)
@@ -232,6 +233,8 @@ class WorkActionsMixin(WorkViewHost):
         if not is_forced and sources == self.score_view.sources:
             return
         self.score_view.set_sources(sources)
+        for notation in self.stage.notations.values():
+            notation.set_sources(sources)
 
     def _generate_score_for_view(self) -> None:
         if self.paths is None:
@@ -244,7 +247,7 @@ class WorkActionsMixin(WorkViewHost):
             self.score_actions.view(self.paths.root, self.work_title())
 
     def export_score(self, extension: str) -> None:
-        """The Score menu of the piano viewer: the PDF and the MusicXML are the score of the part it shows (with the
+        """The Score chip of the staff viewer: the PDF and the MusicXML are the score of the part it shows (with the
         choice of instrument); the MIDI, the work's notes."""
         if self.paths is None:
             return
@@ -252,7 +255,7 @@ class WorkActionsMixin(WorkViewHost):
         if score_format == ScoreFormat.MIDI:
             self.score_actions.export(self.paths.root, self.work_title(), score_format)
         else:
-            self.open_part_score_export_dialog(PIANO_VIEWER, score_format.value)
+            self.open_part_score_export_dialog(STAFF_VIEWER, score_format.value)
 
     def import_score(self) -> None:
         if self.paths is None:

@@ -11,6 +11,9 @@ docs/formats.md) in lanes per piece or on the percussion staff.
 - **Kit** (`drum_kit.py`): the drawing of the drums left of the lanes or the staff, with each piece lit when it sounds;
   it can be hidden (option `kit`).
 - **Show pieces**: hidden lanes are not drawn in either mode.
+- **Rows**: each lane's label carries the drawing of its piece (lit when it sounds) left of its name; the person drags
+  a name to move its lane (`row_order`, saved per work) and, when the kit is split into tracks, each lane has the M
+  and S of its piece's track (`row_headers.RowHeaders`, on screen only).
 - **Falling** (Notes option): each piece is a column and its hits fall toward the kit, which sits at the bottom,
   instead of passing from right to left; the Scroll mode is the one above.
 
@@ -23,16 +26,28 @@ import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_key, kit_state, paint_kit, velocity_share
+from zapada.app.viewers.approach_cues import ApproachRings, CueSpot, RingTargets, with_rooms
+from zapada.app.viewers.drums.drum_kit import (
+    KIT_HEIGHT,
+    KIT_WIDTH,
+    kit_key,
+    kit_state,
+    paint_kit,
+    piece_places,
+    tom_piece,
+    velocity_share,
+)
 from zapada.app.viewers.part_split import FALLING_PART, KIT_WIDTH_PART, PartSplitScene, PartSpot
+from zapada.app.viewers.percussion.percussion_icons import IconImages, lane_levels
 from zapada.app.viewers.roll_lane import FALLING
+from zapada.app.viewers.row_headers import BUTTONS_WIDTH, HeaderRow, RowHeaders, RowHeadersFollower, ordered_rows
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
 from zapada.app.viewers.time_window import BEATS_PER_MEASURE, count_marks, falling_lookahead
 from zapada.app.viewers.viewer_engine import OffscreenSurface
@@ -54,7 +69,12 @@ STRIKE_SECONDS = 0.12
 # The eighths ("and") are written only if they fit with this spacing in pixels.
 MIN_EIGHTH_SPACING = 18.0
 DEFAULT_DRUM_WINDOW_SECONDS = 4.0
-LABEL_COLUMN_WIDTH = 84
+LABEL_COLUMN_WIDTH = 112
+# The drawing of each piece left of its name in the label column, and the gap to the name.
+ROW_ICON_SIZE = 22.0
+ROW_ICON_GAP = 6.0
+# The DrumSep track of each lane (the hi-hat lane is the "hi_hat" track).
+LANE_TRACKS = {"crash": "crash", "ride": "ride", "hihat": "hi_hat", "toms": "toms", "snare": "snare", "kick": "kick"}
 # The kit goes left of the labels with the proportion of its drawing, without going over this fraction of the width.
 KIT_MIN_WIDTH = 120.0
 KIT_MAX_SHARE = 0.4
@@ -174,8 +194,17 @@ class DrumScene(ScrollingScene, PartSplitScene):
         self.note_color = QColor(theme.VIOLET)
         self.is_kit_visible = True
         self.notes_mode = ""
+        # The order the person gave the lanes (empty: the usual one), the track and the name of each lane's piece
+        # when the kit is split into tracks.
+        self.row_order: tuple[str, ...] = ()
+        self.row_tracks: dict[str, str] = {}
+        self.row_names: dict[str, str] = {}
+        self._row_icons = IconImages("drums.rows")
         self._kit_image = None
         self._kit_key: tuple | None = None
+        # The approach cue of each coming hit over its piece of the kit.
+        self.cues = ApproachRings("drums.kit")
+        self._cue_targets = RingTargets()
         label_font = QFont()
         label_font.setPixelSize(12)
         self._labels = TextAtlas(label_font, "drums.labels")
@@ -186,7 +215,65 @@ class DrumScene(ScrollingScene, PartSplitScene):
 
     def set_hits(self, hits: DrumHits) -> None:
         self.hits = hits
+        self._refresh_cue_targets()
         self.data_changed()
+        self.rows_changed()
+
+    def rows_changed(self) -> None:
+        """The rows moved, appeared or went away: on screen the row headers follow (`DrumWidget`)."""
+
+    def set_row_order(self, order) -> None:
+        self.row_order = tuple(order)
+        self.update()
+        self.rows_changed()
+
+    def set_row_tracks(self, tracks: dict[str, str], names: dict[str, str]) -> None:
+        """The track of each lane's piece (only the lanes that have one) and its name, the track's (a rename shows)."""
+        self.row_tracks, self.row_names = dict(tracks), dict(names)
+        self.update()
+        self.rows_changed()
+
+    def set_part_shares(self, shares) -> None:
+        super().set_part_shares(shares)
+        self.rows_changed()
+
+    def move_part(self, spot: PartSpot, position: float) -> float:
+        share = super().move_part(spot, position)
+        self.rows_changed()
+        return share
+
+    def reset_part(self, key: str) -> None:
+        super().reset_part(key)
+        self.rows_changed()
+
+    def ordered_lanes(self) -> tuple[str, ...]:
+        return ordered_rows(DRUM_LANES, self.row_order)
+
+    def shows_rows(self) -> bool:
+        """The lanes are drawn (not the staff, the notation or the falling columns)."""
+        return self.layout_name == DRUM_LAYOUT_LANES and not self.is_falling()
+
+    def row_label(self, lane: str) -> str:
+        return self.row_names.get(lane) or lane_label(lane)
+
+    def header_rows(self) -> tuple[HeaderRow, ...]:
+        if not self.shows_rows():
+            return ()
+        return tuple(HeaderRow(lane, self.lane_rect(lane), self.row_tracks.get(lane, ""))
+                     for lane in self.shown_lanes())
+
+    def label_column(self) -> QRectF:
+        """The label column, right of the kit, in widget coordinates."""
+        return QRectF(self.kit_width(), 0.0, self.label_width(), float(self.height()))
+
+    def label_width(self) -> float:
+        return LABEL_COLUMN_WIDTH + (BUTTONS_WIDTH if self.row_tracks and self.shows_rows() else 0.0)
+    def _refresh_cue_targets(self) -> None:
+        """One target per hit: its piece of the kit, in the color of the part."""
+        hits = self.hits
+        pieces = tuple((tom_piece(int(number)) if DRUM_LANES[int(lane)] == "toms" else DRUM_LANES[int(lane)],)
+                       for lane, number in zip(hits.lanes.tolist(), hits.tom_numbers.tolist(), strict=True))
+        self._cue_targets = RingTargets(hits.starts, pieces, (self.note_color.rgba(),) * len(pieces))
 
     def set_measure_times(self, measure_times: np.ndarray) -> None:
         self.measure_times = np.asarray(measure_times, dtype=np.float64)
@@ -195,23 +282,28 @@ class DrumScene(ScrollingScene, PartSplitScene):
     def set_layout(self, layout: str) -> None:
         self.layout_name = layout if layout in (DRUM_LAYOUT_LANES, DRUM_LAYOUT_STAFF) else DRUM_LAYOUT_LANES
         self.update()
+        self.rows_changed()
 
     def set_hidden_lanes(self, lanes) -> None:
         self.hidden_lanes = frozenset(lane for lane in lanes if lane in LANES)
         self.update()
+        self.rows_changed()
 
     def set_note_color(self, color: QColor) -> None:
         self.note_color = QColor(color)
+        self._refresh_cue_targets()
         self.update()
 
     def set_kit_visible(self, is_visible: bool) -> None:
         self.is_kit_visible = is_visible
         self.update()
+        self.rows_changed()
 
     def set_notes_mode(self, mode: str) -> None:
         """How the hits pass or fall: "" and Scroll are the lanes or the staff; Falling, columns toward the kit."""
         self.notes_mode = mode
         self.update()
+        self.rows_changed()
 
     def is_falling(self) -> bool:
         return self.notes_mode == FALLING
@@ -284,13 +376,13 @@ class DrumScene(ScrollingScene, PartSplitScene):
     @property
     def label_column_width(self) -> float:
         """From the left edge to the first lane: the kit and the label column."""
-        return self.kit_width() + LABEL_COLUMN_WIDTH
+        return self.kit_width() + self.label_width()
 
     def clear_color(self) -> QColor:
         return QColor(theme.BACKGROUND)
 
     def shown_lanes(self) -> tuple[str, ...]:
-        return tuple(lane for lane in DRUM_LANES if lane not in self.hidden_lanes)
+        return tuple(lane for lane in self.ordered_lanes() if lane not in self.hidden_lanes)
 
     def lane_rect(self, lane: str) -> QRectF | None:
         """The lane of a piece in lanes mode (None if hidden)."""
@@ -339,7 +431,7 @@ class DrumScene(ScrollingScene, PartSplitScene):
         if self.layout_name == DRUM_LAYOUT_STAFF:
             self._add_staff_labels(batch, ratio)
         else:
-            self._add_lane_labels(batch, ratio)
+            self._add_lane_labels(batch, renderer, now, ratio)
         batch.add_rect(0.0, height - 1.0, width, 1.0, theme.GRID_LINE)
         for atlas in (self._labels, self._numbers):
             atlas.register(renderer)
@@ -363,11 +455,21 @@ class DrumScene(ScrollingScene, PartSplitScene):
             painter.end()
             self._kit_image, self._kit_key = image, key
         renderer.set_image(KIT_IMAGE_KEY, self._kit_image, self._kit_key)
-        if area is not None:
-            batch.add_image(KIT_IMAGE_KEY, area.left(), area.top(), width, height)
-            return
-        batch.add_image(KIT_IMAGE_KEY, 0.0, 0.0, width, height)
-        batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
+        left, top = (0.0, 0.0) if area is None else (area.left(), area.top())
+        batch.add_image(KIT_IMAGE_KEY, left, top, width, height)
+        if area is None:
+            batch.add_rect(width - 0.5, 0.0, 1.0, height, theme.BORDER)
+        # Each piece's ring is born at most halfway to the nearest piece, so it never covers a neighbor.
+        places = with_rooms({piece: (QPointF(left + x, top + y), radius)
+                             for piece, (x, y, radius) in piece_places(width, height, tom_count).items()})
+
+        def place_of(place: tuple) -> CueSpot | None:
+            piece = place[0]
+            if ("toms" if piece.startswith("tom") else piece) in self.hidden_lanes:
+                return None
+            return places.get(piece)
+
+        self.cues.paint(batch, renderer, self._cue_targets, place_of, now)
 
     def _paint_falling(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
         """Columns per piece with the hits falling toward the kit at the bottom."""
@@ -451,7 +553,8 @@ class DrumScene(ScrollingScene, PartSplitScene):
         """Adds to the atlas all the texts the frame may use before drawing: if the atlas grew mid frame, the texts
         already placed would keep stale coordinates."""
         for lane in DRUM_LANES:
-            self._labels.entry(lane_label(lane), theme.TEXT_MUTED, ratio)
+            self._labels.entry(self.row_label(lane), theme.TEXT_MUTED, ratio)
+            self._labels.entry(self.row_label(lane), theme.TEXT, ratio)
         self._labels.entry(translate("DrumViewer", "Drums"), theme.TEXT_MUTED, ratio)
         self._labels.entry(and_label(), theme.TEXT_FAINT, ratio)
         for beat in range(1, BEATS_PER_MEASURE + 1):
@@ -467,11 +570,20 @@ class DrumScene(ScrollingScene, PartSplitScene):
                 batch.add_rect(plot.left(), rect.top(), plot.width(), rect.height(), LANE_STRIPE)
             batch.add_rect(plot.left(), rect.bottom() - 0.5, plot.width(), 1.0, theme.BORDER)
 
-    def _add_lane_labels(self, batch: QuadBatch, ratio: float) -> None:
+    def _add_lane_labels(self, batch: QuadBatch, renderer: ImageSink, now: float, ratio: float) -> None:
+        """Each lane's piece drawn left of its name, lit at the strength of its last hit."""
+        hits = self.hits
+        levels = lane_levels(hits.starts, hits.velocities, hits.lanes, DRUM_LANES, now)
+        left = self.kit_width() + theme.SPACE_2
         for lane in self.shown_lanes():
             rect = self.lane_rect(lane)
-            self._labels.add_text(batch, lane_label(lane), self.kit_width() + theme.SPACE_3, rect.center().y() + 4.0,
-                                  theme.TEXT_MUTED, ratio)
+            size = min(ROW_ICON_SIZE, rect.height() - 2.0)
+            level = levels.get(lane, 0.0)
+            if size >= 8.0:
+                area = QRectF(left, rect.center().y() - size / 2, size, size)
+                self._row_icons.add(batch, renderer, lane, lane, level, area, self.note_color, ratio)
+            self._labels.add_text(batch, self.row_label(lane), left + ROW_ICON_SIZE + ROW_ICON_GAP,
+                                  rect.center().y() + 4.0, theme.TEXT if level > 0.0 else theme.TEXT_MUTED, ratio)
 
     def _add_staff(self, batch: QuadBatch, plot: QRectF) -> None:
         bottom_line, step = self.staff_geometry()
@@ -597,11 +709,16 @@ class DrumScene(ScrollingScene, PartSplitScene):
 
 
 class DrumWidget(DrumScene, ScrollingCanvas):
-    """The drums in their QRhi widget."""
+    """The drums in their QRhi widget, with the headers of their lanes."""
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         ScrollingCanvas.__init__(self, parent)
         self._init_drums(clock)
+        self.row_headers = RowHeaders(self)
+        self._follower = RowHeadersFollower(self, self.rows_changed)
+
+    def rows_changed(self) -> None:
+        self.row_headers.set_rows(self.header_rows(), self.label_column())
 
 
 class OffscreenDrums(DrumScene, OffscreenSurface):

@@ -28,6 +28,25 @@ def listening_label(mode: ListeningMode) -> str:
     return QCoreApplication.translate("Listening", LISTENING_LABELS[mode])
 
 
+def describe_sources(midi_count: int, track_count: int, sung_count: int = 0, is_mixed: bool = False) -> str:
+    """What the tracks play, in the words of the viewer header (their recording or MIDI): said the same in the Audio
+    panel and the Tracks panel. `is_mixed`: the mix of the tracks is not the recording as it is (M, S, volume)."""
+    if track_count == 0:
+        return ""
+    if midi_count == 0:
+        text = (QCoreApplication.translate("Listening", "Every track plays its recording, with your mix.") if is_mixed
+                else QCoreApplication.translate("Listening", "Every track plays its recording."))
+    elif midi_count == track_count:
+        text = QCoreApplication.translate("Listening", "Every track plays as MIDI.")
+    else:
+        text = QCoreApplication.translate("Listening", "%n track(s) play as MIDI; the rest play their recording.",
+                                          None, midi_count)
+    if sung_count:
+        sung = QCoreApplication.translate("Listening", "The lead vocals sing their lyrics with the synthetic voice.")
+        text = f"{sung} {text}" if midi_count else sung
+    return text
+
+
 def listening_gains(mode: ListeningMode, has_recording: bool) -> tuple[float, float]:
     """Gain of the mpv audio and of the live piano according to what is heard. A work without a recording (score or
     MIDI) has no other sound than its notes: with the live piano only the piano sounds, in any mode."""

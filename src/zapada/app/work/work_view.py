@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QApplication, QHBoxLayout, QVBoxLayout, QWidget
 
 from zapada.app.mixer.mix_view import MixPlayer, MixSection
 from zapada.app.mixer.multitrack_section import MultitrackSection
+from zapada.app.mixer.tracks_panel import lock_reason
 from zapada.app.player.controller import DEFAULT_TRANSPOSE_SEMITONES, PlayerController
 from zapada.app.player.live_piano import LivePiano
 from zapada.app.player.live_voices import LiveVoices
@@ -35,6 +36,7 @@ from zapada.app.ui.live_text import on_language_change, translate
 from zapada.app.ui.resize_handle import ThemedSplitter
 from zapada.app.ui.track_visuals import track_label
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
+from zapada.app.viewers.approach_cues import UPCOMING, CueMode
 from zapada.app.viewers.note_choice_options import NoteChoiceController
 from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
 from zapada.app.viewers.song_viewers import SongViewers
@@ -69,6 +71,7 @@ from zapada.audio.audio_input import AudioInput
 from zapada.audio.mix_state import MixPreset
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.audio.playback_limits import DEFAULT_SPEED_PERCENT
+from zapada.audio.track_tree import locked_tracks, track_settings
 from zapada.instruments.keyboard_geometry import KEYBOARD_MODES
 from zapada.score.harmony import Key, find_key
 from zapada.score.score_reliability import find_unreliable_reason
@@ -179,7 +182,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.strings = self.stage.strings
         self.fingering = self.stage.fingering
         self.keyboard = self.stage.keyboard
-        toolbar = self.stage.roll_toolbar
+        toolbar = self.stage.roll_controls
         self.source_combo = toolbar.source_combo
         self.compare_check = toolbar.compare_check
         self.compare_combo = toolbar.compare_combo
@@ -320,6 +323,29 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self._connect_lyrics_signals()
         self._connect_harmony_signals()
         self._connect_practice_signals()
+        self.stage.bar_layout_requested.connect(self.set_bar_layout)
+        self.multitrack.view.top_bar.layout_setting_requested.connect(self.set_bar_layout)
+        self._connect_row_headers()
+        self.stage.upcoming_toggled.connect(self.set_upcoming_shown)
+        self.stage.anticipation_chosen.connect(self.set_anticipation)
+        self.apply_viewer_settings()
+
+    def _connect_row_headers(self) -> None:
+        """M and S of the rows of the drums and the percussion: the same mixer state as the Tracks panel."""
+        player = self.mix.player
+        for canvas in (self.stage.drums, self.stage.percussion):
+            canvas.row_headers.mute_toggled.connect(player.set_track_muted)
+            canvas.row_headers.solo_toggled.connect(player.set_track_solo)
+        player.mix_state_changed.connect(self._show_row_mix)
+        self.song_viewers.row_tracks_changed.connect(lambda: self._show_row_mix(player.mix_state()))
+
+    def _show_row_mix(self, state) -> None:
+        available = frozenset(self.controller.mix_track_ids())
+        locks = {track: lock_reason(group) for track, group in locked_tracks(self.mix.tree, state).items()}
+        for canvas in (self.stage.drums, self.stage.percussion):
+            states = {track: (track_settings(state, track).is_muted, track_settings(state, track).is_soloed)
+                      for track in canvas.row_tracks.values()}
+            canvas.row_headers.set_track_states(states, available, locks)
 
     def _connect_player_signals(self) -> None:
         """The transport asks the player; the player tells the transport, the timeline and the view what changed."""
@@ -365,9 +391,11 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
                        *self.strings.canvases.values(), *self.fingering.canvases.values(), self.stage.drums,
                        self.stage.percussion, self.stage.voice):
             viewer.seek_requested.connect(seek)
+        for notation in self.stage.notations.values():
+            notation.seek_requested.connect(seek)
         self.score_view.layout_chosen.connect(self._on_score_layout_chosen)
         self.score_view.key_changed.connect(self._on_staff_key_changed)
-        toolbar = self.stage.roll_toolbar
+        toolbar = self.stage.roll_controls
         toolbar.view_mode.selected.connect(self.set_roll_mode)
         toolbar.lookahead_requested.connect(self.falling.set_lookahead)
         toolbar.zoom_in_button.clicked.connect(lambda: self.roll.zoom(1))
@@ -498,7 +526,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             "choose_note_engine": self.note_choices.show_engines,
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
             "toggle_drum_kit": self.stage.drum_options.kit_button.toggle,
-            "toggle_button_rings": lambda: self.fingering.toggle_rings(self.stage.shown_viewers()),
+            "toggle_anticipation": self.toggle_anticipation,
+            "toggle_upcoming": lambda: self.set_upcoming_shown(not self.settings.is_upcoming_shown),
             "button_system_c": lambda: self.fingering.choose_accordion("system", "C"),
             "button_system_b": lambda: self.fingering.choose_accordion("system", "B"),
             "button_rows_3": lambda: self.fingering.choose_accordion("rows", "3"),
@@ -611,7 +640,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             **{f"voice_mode_{mode}": self.song_viewers.voice_mode() == mode for mode in VOICE_MODES},
             "toggle_drum_kit": self.stage.drum_options.kit_button.isChecked(),
-            "toggle_button_rings": self.fingering.is_rings_on(self.stage.shown_viewers()),
+            "toggle_anticipation": CueMode(self.settings.anticipation) != CueMode.OFF,
+            "toggle_upcoming": self.settings.is_upcoming_shown,
             "button_system_c": self.fingering.accordion_choice("system") == "C",
             "button_system_b": self.fingering.accordion_choice("system") == "B",
             "button_rows_3": self.fingering.accordion_choice("rows") == "3",
@@ -772,6 +802,37 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         if not self.mix.player.is_recurating():
             self.request_track_spectrograms()
 
+    # The viewer bars and the upcoming notes: app settings, the same in every viewer.
+
+    def apply_viewer_settings(self) -> None:
+        """The layout of the viewer bars, the upcoming notes and the anticipation cue, from the settings."""
+        self.stage.set_bar_layout(self.settings.bar_layout)
+        self.multitrack.view.set_bar_layout(self.settings.bar_layout)
+        UPCOMING.is_shown = self.settings.is_upcoming_shown
+        UPCOMING.cue = CueMode(self.settings.anticipation)
+        self.stage.show_upcoming_state(UPCOMING.is_shown, UPCOMING.cue.value)
+        self._repaint_visuals()
+        self.state_changed.emit()
+
+    def set_bar_layout(self, setting: str) -> None:
+        """The layout of every bar of viewers, the multitrack's included."""
+        self.settings.bar_layout = setting
+        self.stage.set_bar_layout(setting)
+        self.multitrack.view.set_bar_layout(setting)
+
+    def set_upcoming_shown(self, is_shown: bool) -> None:
+        self.settings.is_upcoming_shown = is_shown
+        self.apply_viewer_settings()
+
+    def set_anticipation(self, mode: str) -> None:
+        self.settings.anticipation = mode
+        self.apply_viewer_settings()
+
+    def toggle_anticipation(self) -> None:
+        """The anticipation cue off, or back to the closing ring (command palette and its shortcut)."""
+        is_off = CueMode(self.settings.anticipation) == CueMode.OFF
+        self.set_anticipation((CueMode.RING if is_off else CueMode.OFF).value)
+
     def _on_track_renamed(self, track: str) -> None:
         """The person renamed a track: its name and icon everywhere, its sheet in the Part menu, the viewer that shows
         it, its lane and its MIDI sound follow. If its new instrument is transcribed by another engine, its notes are
@@ -840,13 +901,14 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.controller.set_click_settings(view.click)
         self.stage.set_manual_alignment(view.manual_alignment)
         self.set_keyboard_mode(view.keyboard_mode, is_saved=False)
-        self.stage.roll_toolbar.set_default_lookahead(self.settings.default_lookahead)
+        self.stage.roll_controls.set_default_lookahead(self.settings.default_lookahead)
         # Without signals: saving in the middle of the load would write the previous stage (viewers and mode) to
         # view.json.
         self.falling.blockSignals(True)
         self.falling.set_lookahead(view.lookahead_seconds)
         self.falling.blockSignals(False)
-        self.stage.roll_toolbar.set_lookahead(self.falling.lookahead())
+        self.stage.roll_controls.set_lookahead(self.falling.lookahead())
+        UPCOMING.lead = self.falling.lookahead()
         # A piano viewer saved with both of its parts hidden gets them back from the stage when it shows
         # (`Stage.set_slots`).
         self.stage.set_parts_visible({part: bool(view.panels.get(part, DEFAULT_PARTS_VISIBLE[part]))
@@ -867,7 +929,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.fingering_check.setChecked(view.is_fingering_visible)
         self.fingering_check.blockSignals(False)
         self._apply_fingering_visible(view.is_fingering_visible)
-        statistics_action = self.stage.roll_toolbar.statistics_action
+        statistics_action = self.stage.roll_controls.statistics_check
         statistics_action.blockSignals(True)
         statistics_action.setChecked(view.is_statistics_visible)
         statistics_action.blockSignals(False)
@@ -907,7 +969,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.view_settings.roll_mode = self.stage.roll_mode
         self.view_settings.is_notes_visible = self.notes_check.isChecked()
         self.view_settings.is_fingering_visible = self.fingering_check.isChecked()
-        self.view_settings.is_statistics_visible = self.stage.roll_toolbar.statistics_action.isChecked()
+        self.view_settings.is_statistics_visible = self.stage.roll_controls.statistics_check.isChecked()
         self.view_settings.lookahead_seconds = self.falling.lookahead()
         try:
             write_view_file(self.paths.transcription_dir / VIEW_FILE_NAME, self.view_settings)
@@ -1012,6 +1074,9 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             (self.falling if self.stage.roll_mode == "falling" else self.roll).update()
         if self.stage.is_viewer_shown(STAFF_VIEWER):
             self.score_view.update_playhead()
+        for viewer, notation in self.stage.notations.items():
+            if self.stage.is_notation_shown(viewer):
+                notation.update_playhead()
         if self.stage.is_viewer_shown(ROLL_VIEWER):
             self.generic_roll.update()
         if self.stage.is_viewer_shown(TABLATURE_VIEWER):
@@ -1070,6 +1135,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     def _update_score_marks(self) -> None:
         marker_times = [] if self.markers is None else [marker.time for marker in self.markers.data.markers]
         self.score_view.set_marks(marker_times, self._loop_range)
+        for notation in self.stage.notations.values():
+            notation.set_marks(marker_times, self._loop_range)
 
     def toggle_mute(self) -> None:
         is_muted = not self.controller.is_muted
@@ -1190,6 +1257,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.message_posted.emit(labels[following])
 
     def _on_lookahead_changed(self, seconds: float) -> None:
-        self.stage.roll_toolbar.set_lookahead(seconds)
+        self.stage.roll_controls.set_lookahead(seconds)
+        UPCOMING.lead = clamp_lookahead(seconds)
         self.view_settings.lookahead_seconds = clamp_lookahead(seconds)
         self._save_view_settings()

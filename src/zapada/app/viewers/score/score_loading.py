@@ -120,10 +120,12 @@ def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
 
 @dataclass(frozen=True)
 class PartRow:
-    """A row of parts.json: the name of an instrument of the full score and the indexes of its `<part>` elements."""
+    """A row of parts.json: the name of an instrument of the full score, the indexes of its `<part>` elements and the
+    track it was written from (empty in a score that does not say it)."""
 
     name: str
     parts: tuple[int, ...]
+    track: str = ""
 
 
 def read_part_rows(path: Path | None) -> list[PartRow]:
@@ -132,8 +134,8 @@ def read_part_rows(path: Path | None) -> list[PartRow]:
         return []
     try:
         rows = json.loads(path.read_text(encoding="utf-8")).get("parts", [])
-        return [PartRow(str(row.get("name") or row.get("track")), tuple(int(index) for index in row.get("parts", ())))
-                for row in rows]
+        return [PartRow(str(row.get("name") or row.get("track")), tuple(int(index) for index in row.get("parts", ())),
+                        str(row.get("track") or "")) for row in rows]
     except (OSError, ValueError, TypeError, AttributeError) as error:
         logger.warning("Could not read %s: %s", path, error)
         return []

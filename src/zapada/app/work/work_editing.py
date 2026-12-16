@@ -119,7 +119,7 @@ class WorkEditingMixin(WorkViewHost):
         return index.hand_counts() if index is not None else (0, 0)
 
     def _update_fingering_availability(self) -> None:
-        self.stage.roll_toolbar.set_has_hands(sum(self.hand_counts()) > 0)
+        self.stage.roll_controls.set_has_hands(sum(self.hand_counts()) > 0)
 
     def _update_selection_bar(self) -> None:
         editor = self.hand_editor

@@ -89,7 +89,7 @@ def test_stage_orders_the_parts_according_to_the_view(qtbot):
     stage.set_roll_mode("falling")
     assert [splitter.indexOf(pieces[name]) for name in ("keyboard", "roll")] == [1, 0]
     assert stage.shown_viewers() == ("piano",) and not stage.is_viewer_shown("staff")
-    assert stage.roll_toolbar.view_mode.button("scroll") is not None
+    assert stage.roll_controls.view_mode.button("scroll") is not None
     stage.set_fullscreen(True, "hidden")
     assert not stage.is_part_shown("roll") and not stage.is_part_shown("keyboard")
     stage.set_fullscreen(True, "below")

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, RhiCanvas, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import on_language_change, translate
+from zapada.app.viewers.approach_cues import ApproachRings, CueSpot, RingTargets
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, HAND_LEFT, HAND_RIGHT, HAND_UNKNOWN, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -293,6 +294,45 @@ class KeyboardScene(VisualScene):
         self._label_font.setPixelSize(9)
         self.is_fingering_visible = False
         self._finger_labels = TextAtlas(finger_font(), texture_prefix + ".fingers")
+        # The approach cue of each coming note over its key: only while the keys are alone (without the notes).
+        self.cues = ApproachRings(texture_prefix)
+        self.is_cue_shown = False
+        self._cue_targets = RingTargets()
+        self._cue_source: tuple | None = None
+
+    def set_cue_shown(self, is_shown: bool) -> None:
+        """The keys announce the coming notes (they are alone: no roll shows them coming)."""
+        self.is_cue_shown = is_shown
+        self.update()
+
+    def _refresh_cue_targets(self) -> None:
+        """One target per note of the first source: its key and the color of its hand (built once per index and
+        palette)."""
+        index = self._index
+        source = (id(index), id(self._palette), None if index is None else len(index))
+        if source == self._cue_source:
+            return
+        self._cue_source = source
+        if index is None or len(index) == 0:
+            self._cue_targets = RingTargets()
+            return
+        hands = getattr(index, "hands", None)
+        codes = hands.tolist() if hands is not None else [HAND_UNKNOWN] * len(index)
+        colors = {code: self._palette.hand_color(code).rgba() for code in set(codes)}
+        self._cue_targets = RingTargets(index.starts, tuple((int(pitch),) for pitch in index.pitches.tolist()),
+                                        tuple(colors[code] for code in codes))
+
+    def _cue_place(self, geometry: KeyGeometry, place: tuple) -> CueSpot | None:
+        """Where the cue of a key closes: a dot half as wide as the key, near its front edge. The ring is born at
+        most as wide as the key, so it never covers the neighboring keys."""
+        pitch = place[0] + self.transpose_semitones
+        if not LOWEST_PITCH <= pitch <= HIGHEST_PITCH or not geometry.is_visible(pitch):
+            return None
+        rect = geometry.key(pitch)
+        radius = max(3.0, rect.width * 0.25)
+        bottom = self._black_bottom() if rect.is_black else float(self.height())
+        room = max(radius, rect.width / 2)
+        return QPointF(rect.x + rect.width / 2, bottom - room - 4.0), radius, room
 
     def set_fingering_visible(self, is_visible: bool) -> None:
         """Shows the suggested finger over the sounding keys."""
@@ -499,6 +539,9 @@ class KeyboardScene(VisualScene):
                 rects.append((rect.x + 1.5, bottom - 5, max(1.0, rect.width - 3), 4.0))
             batch.add_shapes(np.array(rects), premultiplied(self._palette.compare))
         self._add_fingers(batch, renderer, geometry, now)
+        if self.is_cue_shown:
+            self._refresh_cue_targets()
+            self.cues.paint(batch, renderer, self._cue_targets, lambda place: self._cue_place(geometry, place), now)
         if self._pedal and self._style == "normal":
             color = QColor(self._palette.pedal) if self.is_pedal_down(now) else QColor(self._palette.pedal_off)
             batch.add_rect(0.0, 0.0, width, 1.0, color)

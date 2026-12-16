@@ -14,7 +14,8 @@ from PySide6.QtCore import QObject, Signal
 from zapada.app.player.input_services import VOICE_INPUT_OWNER, MicrophoneService
 from zapada.app.settings import AppSettings
 from zapada.app.tasks.error_messages import error_text, exception_text
-from zapada.app.viewers.drums.drum_viewer import DrumHits, build_drum_hits
+from zapada.app.ui.track_visuals import node_icon, track_label
+from zapada.app.viewers.drums.drum_viewer import LANE_TRACKS, DrumHits, build_drum_hits
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.percussion.percussion_viewer import (
     LANES_MODE,
@@ -23,6 +24,7 @@ from zapada.app.viewers.percussion.percussion_viewer import (
     PercussionHits,
     build_percussion_hits,
 )
+from zapada.app.viewers.row_headers import merged_order
 from zapada.app.viewers.song_viewer_options import STAFF_PITCH_CONCERT, KaraokeSettingsDialog
 from zapada.app.viewers.viewer_catalog import (
     DRUM_VIEWER,
@@ -125,6 +127,33 @@ def build_part_percussion_hits(index: HandNoteIndex | None, mode: str = LANES_MO
     return build_percussion_hits(index.starts, index.pitches, index.velocities, mode)
 
 
+def drum_row_tracks(part: Part | None) -> tuple[dict[str, str], dict[str, str]]:
+    """The track of each lane's piece when the part is a kit split into tracks (kick, snare, ... in the track tree),
+    with the name of that track."""
+    node = None if part is None else part.node
+    if node is None or node.group_kind != GroupKind.DRUM_KIT:
+        return {}, {}
+    children = {child.id: child for child in node.children}
+    rows = {lane: children[track] for lane, track in LANE_TRACKS.items() if track in children}
+    return {lane: child.id for lane, child in rows.items()}, {lane: track_label(child) for lane, child in rows.items()}
+
+
+def percussion_row_tracks(part: Part | None) -> tuple[dict[str, str], dict[str, str]]:
+    """The track of each instrument's row when the part is a percussion set split into tracks, with its name (a
+    track that holds 2 instruments keeps the instruments' own names)."""
+    node = None if part is None else part.node
+    if node is None or node.group_kind != GroupKind.PERCUSSION_SET:
+        return {}, {}
+    tracks: dict[str, str] = {}
+    names: dict[str, str] = {}
+    for child in node.children:
+        for lane in child.lanes:
+            tracks[lane] = child.id
+            if len(child.lanes) == 1:
+                names[lane] = track_label(child)
+    return tracks, names
+
+
 class SongViewers(QObject):
     """Data and options of the drums, voice and karaoke viewers and the staff pitch."""
 
@@ -132,6 +161,8 @@ class SongViewers(QObject):
     staff_offset_changed = Signal()
     message_posted = Signal(str)
     lyrics_line_edited = Signal()
+    # The tracks of the rows of the drums or the percussion changed: the work view shows their M and S.
+    row_tracks_changed = Signal()
 
     def __init__(self, stage, settings: AppSettings, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -161,8 +192,12 @@ class SongViewers(QObject):
 
     def _connect_options(self) -> None:
         stage = self.stage
-        stage.drum_options.layout_chosen.connect(self._on_drum_layout)
+        stage.notes_options[DRUM_VIEWER].variant_chosen.connect(self._on_drum_layout)
+        stage.percussion_notes.variant_chosen.connect(self._on_percussion_layout)
         stage.drum_options.hidden_lanes_changed.connect(self._on_hidden_lanes)
+        for viewer, canvas in ((DRUM_VIEWER, stage.drums), (PERCUSSION_VIEWER, stage.percussion)):
+            canvas.row_headers.order_changed.connect(
+                lambda order, name=viewer, scene=canvas: self._on_row_order(name, scene, order))
         stage.drum_options.kit_toggled.connect(self._on_drum_kit)
         stage.drum_options.zoom.zoom_in_button.clicked.connect(lambda: stage.drums.zoom(1))
         stage.drum_options.zoom.zoom_out_button.clicked.connect(lambda: stage.drums.zoom(-1))
@@ -193,10 +228,17 @@ class SongViewers(QObject):
         stage = self.stage
         layout_name, hidden_lanes = self.option(DRUM_VIEWER, "layout"), self.option(DRUM_VIEWER, "hidden_lanes")
         is_kit_visible = self.option(DRUM_VIEWER, "kit")
-        stage.drum_options.set_options(layout_name, hidden_lanes, is_kit_visible)
+        stage.drum_options.set_options(hidden_lanes, is_kit_visible)
+        stage.notes_options[DRUM_VIEWER].show_variant(layout_name)
         stage.drums.set_layout(layout_name)
+        stage.set_notation_layout(DRUM_VIEWER, layout_name)
+        percussion_layout = self.option(PERCUSSION_VIEWER, "layout")
+        stage.percussion_notes.show_variant(percussion_layout)
+        stage.set_notation_layout(PERCUSSION_VIEWER, percussion_layout)
         stage.drums.set_hidden_lanes(hidden_lanes)
         stage.drums.set_kit_visible(is_kit_visible)
+        stage.drums.set_row_order(self.option(DRUM_VIEWER, "row_order"))
+        stage.percussion.set_row_order(self.option(PERCUSSION_VIEWER, "row_order"))
         is_lyrics_visible, is_curve_visible = self.option(VOICE_VIEWER, "lyrics"), self.option(VOICE_VIEWER,
                                                                                               "original_curve")
         stage.voice_options.set_options(is_lyrics_visible, is_curve_visible)
@@ -214,13 +256,26 @@ class SongViewers(QObject):
         self.options_changed.emit()
 
     def _on_drum_layout(self, layout_name: str) -> None:
-        self.stage.drums.set_layout(layout_name)
+        """Lanes or Staff draw the kit's canvas; Score shows the part's notation in its place (the canvas keeps its
+        drawing for when it comes back)."""
+        if layout_name != "score":
+            self.stage.drums.set_layout(layout_name)
+        self.stage.set_notation_layout(DRUM_VIEWER, layout_name)
         self._change_option(DRUM_VIEWER, "layout", layout_name)
+
+    def _on_percussion_layout(self, layout_name: str) -> None:
+        self.stage.set_notation_layout(PERCUSSION_VIEWER, layout_name)
+        self._change_option(PERCUSSION_VIEWER, "layout", layout_name)
+
+    def _on_row_order(self, viewer: str, canvas, shown: tuple) -> None:
+        """A row dragged to another place: the rows shown in their new order, before the others the list had."""
+        order = merged_order(self.option(viewer, "row_order"), shown)
+        canvas.set_row_order(order)
+        self._change_option(viewer, "row_order", order)
 
     def _on_hidden_lanes(self, lanes: tuple) -> None:
         self.stage.drums.set_hidden_lanes(lanes)
-        self.stage.drum_options.set_options(self.option(DRUM_VIEWER, "layout"), tuple(lanes),
-                                            self.option(DRUM_VIEWER, "kit"))
+        self.stage.drum_options.set_options(tuple(lanes), self.option(DRUM_VIEWER, "kit"))
         self._change_option(DRUM_VIEWER, "hidden_lanes", tuple(lanes))
 
     def voice_mode(self) -> str:
@@ -398,6 +453,9 @@ class SongViewers(QObject):
         is_unpitched = part is not None and not is_pitched_instrument(viewer_instrument(part))
         self.beside_kit_hits = self.stage.drums.hits.unknown if is_unpitched else 0
         self.stage.drums.set_note_color(part_notes_color(part))
+        self.stage.drums.set_row_tracks(*drum_row_tracks(part))
+        self.stage.notations[DRUM_VIEWER].set_track(None if part is None else part.track)
+        self.row_tracks_changed.emit()
 
     def _apply_percussion(self, part: Part | None, index: HandNoteIndex | None) -> None:
         """The hits of the part in their lanes; the work view sets the ruler with the measures."""
@@ -407,6 +465,10 @@ class SongViewers(QObject):
             self._percussion_key = key
             self.stage.percussion.set_hits(build_part_percussion_hits(index, mode))
         self.stage.percussion.set_note_color(part_notes_color(part))
+        self.stage.percussion.set_row_tracks(*percussion_row_tracks(part))
+        self.stage.percussion.set_fallback_icon(None if part is None or part.node is None else node_icon(part.node))
+        self.stage.notations[PERCUSSION_VIEWER].set_track(None if part is None else part.track)
+        self.row_tracks_changed.emit()
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:
         """The original voice curve of the part (only transcribed tracks have it), read once per file date."""

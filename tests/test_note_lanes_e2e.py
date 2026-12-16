@@ -72,7 +72,7 @@ def test_the_roll_shows_the_hint_and_the_tooltip_and_switches_to_compact(qtbot, 
     assert view.settings.is_roll_help_seen and not canvas.roll_lane.show_help
 
     options = stage.notes_options["valves"]
-    assert options.control.button("").text() == "Compact"
+    assert options.control.button("").text() == "Fingering"
     QTest.mouseClick(options.control.button(""), LEFT)
     assert canvas.notes_mode == ""
     qtbot.waitUntil(lambda: saved_valves(root).get(NOTES_OPTION) == "", timeout=5000)

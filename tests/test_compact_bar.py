@@ -9,6 +9,7 @@ import gc
 from PySide6.QtCore import QCoreApplication, QSize
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget, QWidgetItem
 
+from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.compact_bar import CompactBar, invalidate_nested
 from zapada.app.work.stage_bars import ViewerBar
 
@@ -109,6 +110,5 @@ def test_the_viewer_bar_registers_its_options_in_order_without_layout_item_wrapp
     row.addWidget(buttons[2])
     before = live_widget_item_wrappers()
     bar.add_options(options)
-    assert [slot.control for slot in bar.overflow_menu.slots[-3:]] == buttons
-    assert [slot.index for slot in bar.overflow_menu.slots[-3:]] == [0, 1, 3]
+    assert bar.zones[Zone.SETTINGS].controls()[-3:] == buttons
     assert live_widget_item_wrappers() == before

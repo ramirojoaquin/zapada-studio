@@ -47,12 +47,33 @@ def changed_canvases(before: dict, after: dict) -> set[str]:
     return {name for name in before if before[name] != after.get(name)}
 
 
+# Whether the viewer already has the notes of its part: they load in the background after the part is chosen.
+NOTES_LOADED = {
+    "piano": lambda stage: stage.keyboard._index is not None and len(stage.keyboard._index) > 0,
+    "tablature": lambda stage: len(stage.tablature.tab_notes) > 0,
+    "guitar": lambda stage: len(stage.strings.canvases["guitar"].scene.notes) > 0,
+}
+
+
+def is_laid_out(stage, viewer: str) -> bool:
+    """The pane of the viewer fills the stage's viewers and its body takes all of it below the bar: the layouts the
+    part change requested have run."""
+    pane = stage.panes[viewer]
+    return (pane.height() == stage.viewer_splitter.height() > 0
+            and pane.body.height() == pane.height() - pane.bar.height())
+
+
 def open_viewer(qtbot, window, track: str, viewer: str) -> None:
+    """Shows the part in the viewer and waits until it is drawn as it will stay: with the notes of the part and at
+    its final size. A frame drawn before (the notes load in the background, the layout runs later) has no notes or
+    no lane to recolor, and the test compared frames of different viewers."""
     pick_part(qtbot, window, track)
-    current = window.work_view.stage.shown_viewers()[0]
+    stage = window.work_view.stage
+    current = stage.shown_viewers()[0]
     if current != viewer:
         choose_viewer(qtbot, window, viewer, current)
-        qtbot.wait(30)
+    qtbot.waitUntil(lambda: stage.shown_viewers() == (viewer,) and NOTES_LOADED[viewer](stage)
+                    and is_laid_out(stage, viewer), timeout=15000)
 
 
 @pytest.mark.parametrize(("track", "viewer"), [("piano", "piano"), ("bass", "tablature"), ("guitar", "guitar")])

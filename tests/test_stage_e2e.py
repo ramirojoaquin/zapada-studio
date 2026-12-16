@@ -21,7 +21,7 @@ from PySide6.QtCore import QPoint, QSettings, Qt
 from PySide6.QtGui import QContextMenuEvent, QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
-from ui_clicks import click
+from ui_clicks import click, reveal
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -365,6 +365,7 @@ def test_the_tablature_reads_the_bass_and_the_viewers_come_back_on_reopening(qtb
     assert sounding() == [note["pitch"] + 2 for note in BASS_NOTES]
     combo = stage.tablature_options.instrument_combo
     assert combo.currentData() == "bass-4-string"
+    reveal(combo)
     click(combo)
     popup = combo.view()
     assert popup.isVisible()
@@ -409,6 +410,7 @@ def test_a_long_notice_goes_whole_to_its_own_line_without_widening_the_bar(qtbot
     pane.resize(500, 300)
     pane.show()
     qtbot.waitExposed(pane)
+    QApplication.processEvents()
     width_without_notice = bar.minimumWidth()
     notice = "Suggested: alto saxophone (calculated, may have errors) · Octave shift +1: the part does not fit " * 3
     bar.set_notice(notice)

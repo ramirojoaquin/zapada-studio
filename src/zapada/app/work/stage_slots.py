@@ -120,7 +120,6 @@ class StageSlots(QObject):
         self.viewer_menu = ViewerMenu(stage)
         self.read_as_menu = ReadAsMenu(stage)
         self.read_as_menu.instrument_chosen.connect(self._on_read_as_chosen)
-        stage.read_as_menu_requested.connect(self.show_read_as_menu)
         self._menu_viewer: str | None = None
         self._menu_track = ""
         self.part_menu.part_chosen.connect(lambda track: self.choose_part(self._menu_viewer, track))
@@ -311,9 +310,6 @@ class StageSlots(QObject):
         self._menu_track = ""
         self._menu_viewer = viewer if viewer is not None else (self.slots[0].viewer if self.slots else None)
         self.read_as_menu.set_groups(read_as_groups(), self.read_as_instrument(self._menu_viewer))
-        if anchor is None and self._menu_viewer in self.stage.panes:
-            anchor = self.stage.panes[self._menu_viewer].bar.read_as_button
-            anchor = anchor if anchor.isVisible() else None
         self.read_as_menu.popup(self._anchor_point(anchor, self._menu_viewer))
 
     def choose_part(self, viewer: str | None, track: str) -> None:
@@ -445,7 +441,17 @@ class StageSlots(QObject):
         self.viewer_menu.set_choices(viewer_choices(viewer_instrument(part), others),
                                      self._menu_viewer,
                                     self._stage_part_choices())
+        if self._menu_viewer and self.can_read_as(self._menu_viewer):
+            # "View as" is part of the viewer chip: the part read as any instrument, in that instrument's viewer.
+            self._menu_track = ""
+            self.read_as_menu.set_groups(read_as_groups(), self.read_as_instrument(self._menu_viewer))
+            self.viewer_menu.add_read_as(self.read_as_menu)
         self.viewer_menu.popup(self._anchor_point(anchor, self._menu_viewer))
+
+    def can_read_as(self, viewer: str) -> bool:
+        """The part of a viewer can be read as another instrument: it has pitches."""
+        part = self.part_of(viewer)
+        return part is not None and is_pitched_instrument(viewer_instrument(part))
 
     def _stage_part_choices(self) -> tuple[StagePartChoice, ...]:
         """The parts of the stage the Viewer menu can show or hide: the video and, if the piano viewer is the one of the
@@ -582,11 +588,13 @@ class StageSlots(QObject):
             part = resolve_part(self.parts, slot, self.play_along_track())
             if part is not None:
                 bar.set_part(track_label(part), part_icon(part))
-            bar.set_viewer(self._viewer_name(slot.viewer, part), viewer_icon(slot.viewer))
-            read_as = self.read_as_instrument(slot.viewer)
-            read_as_family = find_instrument(read_as).family if find_instrument(read_as) else "generic"
-            bar.set_read_as(instrument_name(read_as), instrument_icon(read_as, read_as_family, theme.TEXT))
-            bar.read_as_button.setVisible(part is not None and is_pitched_instrument(viewer_instrument(part)))
+            if part is not None and part.track in self.read_as:
+                # Read as another instrument: the viewer chip names that instrument ("Bass in Flute").
+                read_as = self.read_as[part.track]
+                read_as_family = find_instrument(read_as).family if find_instrument(read_as) else "generic"
+                bar.set_viewer(instrument_name(read_as), instrument_icon(read_as, read_as_family, theme.TEXT))
+            else:
+                bar.set_viewer(self._viewer_name(slot.viewer, part), viewer_icon(slot.viewer))
             is_crumbs = bool(self.open_part_track) and index == 0
             bar.set_crumbs(is_crumbs)
             bar.set_back_visible(bool(slot.part) and slot.part != self.my_track())

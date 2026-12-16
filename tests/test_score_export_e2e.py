@@ -204,15 +204,17 @@ def test_the_part_as_transcribed_needs_no_target(qtbot, window, vocals_work, req
     assert request.targets is None and request.tablature == () and request.formats == (FORMAT_PDF,)
 
 
-def test_the_score_menu_of_the_piano_viewer_offers_musicxml_of_its_part(qtbot, window, vocals_work, requests,
-                                                                        tmp_path):
+def test_the_score_chip_of_the_staff_viewer_offers_musicxml_of_its_part(qtbot, window, vocals_work, requests,
+                                                                       tmp_path):
     from test_score_menu import click_on_action
 
     open_band_work(qtbot, window, vocals_work)
     view = window.work_view
     open_lane_part(qtbot, window, "piano")
-    toolbar = view.stage.roll_toolbar
-    click_on_action(toolbar.score_menu, toolbar.export_actions["musicxml"])
+    view.stage_slots.show_viewer("staff")
+    qtbot.waitUntil(lambda: view.stage.is_viewer_shown("staff"), timeout=5000)
+    score_button = view.stage.score_button
+    click_on_action(score_button.score_menu, score_button.export_actions["musicxml"])
     qtbot.waitUntil(lambda: view.part_score_export_dialog is not None and view.part_score_export_dialog.isVisible())
     dialog = view.part_score_export_dialog
     assert dialog.musicxml_check.isChecked() and not dialog.pdf_check.isChecked()

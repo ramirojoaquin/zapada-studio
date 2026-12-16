@@ -25,10 +25,8 @@ def stage(qtbot):
 
 
 def bars_of(stage: Stage) -> dict[str, QWidget]:
-    bars = {viewer: pane.bar for viewer, pane in stage.panes.items()}
-    bars["roll-toolbar"] = stage.roll_toolbar
-    bars["staff-own-bar"] = stage.score_view.bar
-    return bars
+    """Every viewer bar: the controls of the piano roll and of the score live in the piano and staff bars."""
+    return {viewer: pane.bar for viewer, pane in stage.panes.items()}
 
 
 def test_every_control_of_every_viewer_bar_has_a_tooltip(stage):
@@ -66,17 +64,16 @@ def test_the_help_button_opens_a_popover_with_every_shown_control_explained(qtbo
     popover.hide()
 
 
-def test_the_help_button_of_the_roll_toolbar_lists_its_controls(qtbot, stage):
+def test_the_help_of_the_piano_bar_lists_the_controls_of_its_roll(qtbot, stage):
+    stage.set_slots((StageSlot("piano"),))
     stage.set_roll_mode("scroll")
-    toolbar = stage.roll_toolbar
-    assert toolbar.isVisible()
-    click(toolbar.help_button)
-    popover = toolbar.help_button.popover
+    bar = stage.panes["piano"].bar
+    click(bar.help_button)
+    popover = bar.help_button.popover
     qtbot.waitUntil(popover.isVisible)
     texts = [label.text() for label in popover.findChildren(QLabel)]
-    for name in ("Scroll or Falling", "Zoom"):
+    for name in ("Roll or Falling", "Zoom", "Transcription"):
         assert name in texts
-    assert popover.width() <= 380 and popover.height() <= 460
     popover.hide()
 
 
@@ -99,7 +96,7 @@ def test_a_hidden_control_is_not_listed_and_equal_names_are_listed_once(qtbot):
 
 
 def test_the_popover_is_a_popup_window(stage):
-    popover = stage.roll_toolbar.help_button.popover
+    popover = stage.panes["piano"].bar.help_button.popover
     assert isinstance(popover, HelpPopover) and popover.isWindow()
 
 

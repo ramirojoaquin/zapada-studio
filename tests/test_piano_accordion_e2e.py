@@ -77,7 +77,7 @@ def test_view_as_reads_a_track_on_the_piano_accordion(qtbot, window, tmp_path):
     click_in_popup(open_part_menu(qtbot, window, "piano").rows["other"])
     choose_read_as(qtbot, window, "piano", "keyboards", VIEWER)
     assert stage.slots == (StageSlot(VIEWER, "other"),)
-    assert bar(window, VIEWER).read_as_button.text() == "Accordion, piano side"
+    assert bar(window, VIEWER).viewer_button.text() == "Accordion, piano side"
     qtbot.waitUntil(lambda: len(view.fingering.line(VIEWER)) > 0, timeout=15000)
     assert all(not note.is_left for step in view.fingering.line(VIEWER).steps for note in step.notes)
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).read_as == {"other": VIEWER}

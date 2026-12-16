@@ -22,6 +22,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_curation_palette_e2e import run_from_palette
 from test_mix_ui_e2e import click, drag_slider, make_piano_solo_work, press_shortcut, right_click
+from test_viewer_bar_layouts_e2e import choose_layout
+from ui_clicks import reveal
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -32,7 +34,9 @@ from zapada.app.settings import AppSettings
 from zapada.app.tasks import jobs as jobs_module
 from zapada.app.tasks.jobs import JobStatus
 from zapada.app.ui import theme
+from zapada.app.ui.bar_layout import BarLayout
 from zapada.app.ui.gpu import COLOR0, CORNER_RADIUS, QuadBatch, premultiplied
+from zapada.app.ui.zone_bar import Zone
 from zapada.app.viewers.viewer_engine import OffscreenImages
 from zapada.app.work import work_view as work_view_module
 from zapada.audio.mix_state import PartMode
@@ -214,8 +218,8 @@ def test_a_band_opens_in_the_multitrack_and_every_lane_control_works_with_clicks
     # M, S and volume: the same mix as the player, with right click to go back to the default value.
     click(header(window, "bass").mute_button)
     assert is_muted(window, "bass")
-    assert view.mix.panel.source_label.text() == ("The mix of the tracks plays. M, S and volume of each track are "
-                                                  "in its lane.")
+    assert view.mix.panel.source_label.text() == ("Every track plays its recording, with your mix. M, S and volume of "
+                                                  "each track are in its lane.")
     right_click(header(window, "bass").mute_button)
     assert not is_muted(window, "bass")
     click(header(window, "drums").solo_button)
@@ -968,12 +972,39 @@ def test_the_guitar_lane_is_a_roll_fitted_to_its_notes_without_strums_or_chords(
     assert guitar.range_high - guitar.range_low <= (max(pitches) - min(pitches)) + 2 * 2 + 12
     assert not hasattr(guitar, "chords") and not hasattr(guitar, "strums")
     tracks = [lane.track for lane in canvas.lanes]
+    # The guitar lane is the last one: scrolled into view whatever the height the bar leaves the lanes.
+    multitrack(window).scroll_bar.setValue(multitrack(window).scroll_bar.maximum())
     canvas.time_view.start = 0.0
     batch = QuadBatch()
     canvas.paint_scene(batch, OffscreenImages())
     rows = batch.instances()
     top = canvas.lane_top(tracks.index("guitar"))
+    assert top + canvas.row_height() <= canvas.height()
     inside = (rows[:, 1] >= top) & (rows[:, 1] < top + canvas.row_height())
     bars = inside & np.all(np.isclose(rows[:, COLOR0][:, :3], premultiplied(guitar.color)[:3], atol=0.02), axis=1)
     # Every note is a bar in the guitar's color, except the one under the playhead, which is lit.
     assert int(np.sum(bars)) >= len(GUITAR_NOTES) - 1
+
+
+def test_the_multitrack_bar_takes_the_layouts_of_the_viewer_bars_with_clicks(qtbot, window, band_work):
+    """The multitrack bar has the zones and the layout button of the viewer bars: Automatic picks a layout for the size
+    of the multitrack, and a layout chosen there is the setting of every bar, the viewers' included."""
+    open_band_work(qtbot, window, band_work)
+    bar = multitrack(window).top_bar
+    assert bar.layout_setting == BarLayout.AUTOMATIC
+    assert bar.zones[Zone.SHOW].controls() == [multitrack(window).follow_chip, multitrack(window).mixer_chip]
+    choose_layout(qtbot, bar, BarLayout.CHIPS)
+    assert bar.bar_layout == BarLayout.CHIPS and not bar.second_row.isVisible()
+    assert window.work_view.settings.bar_layout == BarLayout.CHIPS
+    assert {pane.bar.layout_setting for pane in window.work_view.stage.panes.values()} == {BarLayout.CHIPS}
+    assert bar.minimumWidth() <= bar.width()
+    choose_layout(qtbot, bar, BarLayout.AUTOMATIC)
+    assert bar.layout_setting == BarLayout.AUTOMATIC
+    assert window.work_view.settings.bar_layout == BarLayout.AUTOMATIC
+    # Automatic picks the layout for the size of the multitrack and the bar reads whole without widening the window;
+    # the follow chip still works with a click.
+    qtbot.waitUntil(lambda: bar.bar_layout == bar._chosen_layout(), timeout=3000)
+    assert bar.minimumWidth() <= bar.width()
+    reveal(multitrack(window).follow_chip)
+    click(multitrack(window).follow_chip)
+    assert not multitrack(window).is_following()

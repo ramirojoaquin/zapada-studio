@@ -9,7 +9,6 @@ from PySide6.QtTest import QTest
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue
-from zapada.app.viewers.song_viewer_options import COLLAPSES_LAST_PROPERTY
 from zapada.app.viewers.viewer_catalog import VOICE_VIEWER
 from zapada.app.work.work_view import WorkView
 from zapada.works.view_state import NOTES_MODES, NOTES_OWN
@@ -48,7 +47,7 @@ def test_practice_shortcuts_have_consistent_names():
 
 
 def test_fingers_blocked_without_hands_explains_why(view):
-    toolbar = view.stage.roll_toolbar
+    toolbar = view.stage.roll_controls
     toolbar.set_has_hands(False)
     chip = toolbar.fingering_check
     assert not chip.isEnabled() and toolbar.is_fingering_blocked
@@ -66,7 +65,3 @@ def test_my_voice_in_scroll_explains_and_with_one_click_goes_back_to_bars(view):
     QTest.mouseClick(button, Qt.MouseButton.LeftButton)
     assert view.stage.notes_modes.mode(VOICE_VIEWER) == NOTES_OWN
     assert not options.is_my_voice_blocked and button.isChecked()
-
-
-def test_my_voice_is_the_last_chip_to_turn_icon_only(view):
-    assert view.stage.voice_options.my_voice_button.property(COLLAPSES_LAST_PROPERTY) is True

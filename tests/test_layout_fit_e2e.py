@@ -23,10 +23,12 @@ from test_mix_ui_e2e import make_band_work
 from test_stage_e2e import BASS_NOTES, click, click_in_popup, open_lane_part
 from test_track_spectrogram_e2e import make_band_work as make_spectrogram_work
 from test_track_spectrogram_e2e import run_batch
+from ui_clicks import reveal
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
+from zapada.app.ui.bar_layout import BarLayout
 from zapada.app.viewers.viewer_catalog import UNPITCHED_VIEWERS
 from zapada.app.work import work_view as work_view_module
 from zapada.app.work.work_view import WorkView
@@ -190,12 +192,12 @@ def test_changing_the_language_relays_the_bars_at_once(qtbot, window, band_work)
     cuts = find_cut_texts(window)
     assert not cuts, "right after switching to Spanish:\n" + "\n".join(str(cut) for cut in cuts)
     assert_fits(qtbot, window, "en castellano")
-    assert window.work_view.stage.roll_toolbar.view_mode.button("scroll").text() == "Desplazar"
+    assert window.work_view.stage.roll_controls.view_mode.button("scroll").text() == "Rollo"
 
 
-def test_what_does_not_fit_in_the_viewer_bar_goes_to_the_more_menu(qtbot, window, band_work):
-    """The ukulele has more options than fit with the sidebar open: the last ones go to the More menu, read whole and
-    work with clicks as in the bar; with the sidebar closed they go back to the bar."""
+def test_what_does_not_fit_in_the_viewer_bar_folds_into_a_chip_and_comes_back(qtbot, window, band_work):
+    """The ukulele has more options than fit with the sidebar open: Automatic folds its zones into chips whose panels
+    read whole and work with clicks as in the bar; with the sidebar closed and a wide window they go back to the bar."""
     open_work(qtbot, window, band_work)
     open_lane_part(qtbot, window, "piano")
     open_tracks(window)
@@ -204,34 +206,31 @@ def test_what_does_not_fit_in_the_viewer_bar_goes_to_the_more_menu(qtbot, window
     bar = view.stage.panes["ukulele"].bar
     options = view.stage.strings.option_widgets["ukulele"]
     settle(qtbot)
-    assert bar.more_button.isVisible()
-    assert options.compact_button.parentWidget() is bar.overflow_menu
-    assert options.instrument_combo.parentWidget() is options
-    assert bar.minimumWidth() <= bar.width()
-    click(bar.more_button)
-    assert bar.overflow_menu.isVisible()
-    assert not find_cut_texts(bar.overflow_menu)
-    in_menu = [slot.control for slot in bar.overflow_menu.slots if slot.control.parentWidget() is bar.overflow_menu]
-    assert options.compact_button in in_menu[-2:], \
-        "the Compact chip is among the last options; the last one is Notes"
-    click_in_popup(options.compact_button)
-    qtbot.waitUntil(lambda: view.stage.strings.settings_of("ukulele").is_compact, timeout=3000)
-    bar.overflow_menu.hide()
-    window.resize(2000, WINDOW_SIZE.height())  # with the Notes option the ukulele bar asks for more width
+    assert bar.bar_layout != BarLayout.TWO_ROWS and bar.folded
+    assert not options.lane_button.isVisible() and bar.minimumWidth() <= bar.width()
+    reveal(options.lane_button)
+    panel = options.lane_button.window()
+    assert panel.isVisible() and not find_cut_texts(panel)
+    click(options.lane_button)
+    qtbot.waitUntil(lambda: not view.stage.strings.settings_of("ukulele").is_lane_shown, timeout=3000)
+    panel.hide()
+    window.resize(2400, WINDOW_SIZE.height())
     click(window.work_view.sidebar.close_button)
-    qtbot.waitUntil(lambda: not bar.more_button.isVisible(), timeout=3000)
-    assert options.compact_button.parentWidget() is options and options.compact_button.isVisible()
-    assert options.compact_button.isChecked()
+    qtbot.waitUntil(lambda: bar.bar_layout == BarLayout.TWO_ROWS, timeout=3000)
+    settle(qtbot)
+    assert options.lane_button.isVisible() and options.lane_button.window() is window
+    assert not options.lane_button.isChecked()
 
 
 def test_a_compact_chip_shows_its_text_in_the_tooltip(qtbot, window, band_work):
-    """With the bar compact, "Back to my part" and the viewer keep only their icon and the text goes to the tooltip."""
+    """With the bar at its most compact level (the width of a viewer split in a narrow window), "Back to my part" and
+    the viewer keep only their icon and the text goes to the tooltip."""
     open_work(qtbot, window, band_work)
     open_tracks(window)
     choose_viewer(qtbot, window, "ukulele")
     bar = window.work_view.stage.panes["ukulele"].bar
     settle(qtbot)
-    assert bar.compact_level >= 3
+    assert bar.compact_level_for(bar.minimumWidth()) == bar.compact_level_count() - 1
     assert bar.viewer_button.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonIconOnly
     assert bar.viewer_button.shown_tooltip().startswith(bar.viewer_button.text() + "\n")
     assert not bar.in_label.isVisible()
@@ -367,10 +366,10 @@ def test_every_row_of_the_work_panel_fits_the_sidebar_in_the_real_window(qtbot, 
 
 
 @pytest.mark.parametrize("width", (1600, 1280, 1120))
-def test_the_spectrogram_controls_never_widen_the_window_and_move_to_the_more_menu(qtbot, window, tmp_path, width):
+def test_the_spectrogram_controls_never_widen_the_window_and_fold_into_their_chip(qtbot, window, tmp_path, width):
     """With the spectrogram on, the audio selector and the opacity slider do not force the window wider than its
-    screen: the selector elides, and when the bar is short the controls go to its More menu and work from there. The
-    selector list stays inside the viewer, scrolling when it is taller."""
+    screen: the selector elides, and when the viewer is narrow they fold into the Show chip and work from its panel.
+    The selector list stays inside the viewer, scrolling when it is taller."""
     paths = make_spectrogram_work(tmp_path / "spectrogram-work")
     run_batch(paths)
     open_work(qtbot, window, paths.root)
@@ -378,36 +377,25 @@ def test_the_spectrogram_controls_never_widen_the_window_and_move_to_the_more_me
     open_tracks(window)
     window.resize(width, WINDOW_SIZE.height())
     settle(qtbot)
-    toolbar = window.work_view.stage.roll_toolbar
-    click(toolbar.spectrogram_check)
-    qtbot.waitUntil(lambda: toolbar.spectrogram_track_combo.isVisible(), timeout=3000)
+    controls = window.work_view.stage.roll_controls
+    bar = window.work_view.stage.panes["piano"].bar
+    reveal(controls.spectrogram_check)
+    click(controls.spectrogram_check)
+    qtbot.waitUntil(lambda: not controls.spectrogram_track_combo.isHidden(), timeout=3000)
     settle(qtbot)
     assert window.width() == width, f"the window grew to {window.width()}\n{widest_minimums(window)}"
-    assert toolbar.minimumWidth() <= toolbar.width()
-    assert not find_cut_texts(toolbar)
+    assert bar.minimumWidth() <= bar.width()
+    assert not find_cut_texts(bar)
 
-    combo = toolbar.spectrogram_track_combo
-    slider = toolbar.spectrogram_slider
-    if width == 1120:
-        assert toolbar.more_button.isVisible()
-        click(toolbar.more_button)
-        assert toolbar.overflow_menu.isVisible()
-        assert slider.parentWidget() is toolbar.overflow_menu or combo.parentWidget() is toolbar.overflow_menu
-        in_menu = [slot.control for slot in toolbar.overflow_menu.slots
-                   if slot.control.parentWidget() is toolbar.overflow_menu]
-        value = slider.value()
-        if slider in in_menu:
-            click(slider, QPoint(slider.width() // 4, slider.height() // 2))
-            assert slider.value() != value
-        toolbar.overflow_menu.hide()
-        assert window.width() == width
-    elif width == 1600:
-        assert not toolbar.more_button.isVisible()
-        assert slider.isVisible() and combo.isVisible()
-
-    if combo.parentWidget() is toolbar.overflow_menu:
-        return
-    viewer = toolbar.parentWidget()
+    combo = controls.spectrogram_track_combo
+    slider = controls.spectrogram_slider
+    reveal(slider)
+    value = slider.value()
+    click(slider, QPoint(slider.width() // 4, slider.height() // 2))
+    assert slider.value() != value
+    assert window.width() == width
+    reveal(combo)
+    viewer = window.work_view.stage.panes["piano"]
     click(combo)
     popup = combo.view().window()
     qtbot.waitUntil(popup.isVisible, timeout=3000)

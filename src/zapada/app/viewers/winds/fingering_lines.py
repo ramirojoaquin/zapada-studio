@@ -49,7 +49,7 @@ BUTTON_ACCORDION_VIEWER = "button-accordion"
 PIANO_ACCORDION_VIEWER = "piano-accordion"
 FINGERING_VIEWERS = (WOODWIND_VIEWER, VALVES_VIEWER, SLIDE_VIEWER, HARMONICA_VIEWER, BANDONEON_VIEWER,
                      BUTTON_ACCORDION_VIEWER, PIANO_ACCORDION_VIEWER)
-# Viewers that play chords and light every sounding button, with their button tablature and their rings.
+# Viewers that play chords and light every sounding button, with their button tablature and their approach cues.
 BUTTON_VIEWERS = (BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER, PIANO_ACCORDION_VIEWER)
 # Instrument each viewer reads a part with when it is not of its family (the B flat trumpet by default).
 DEFAULT_INSTRUMENT = {VALVES_VIEWER: "trumpet-bb", SLIDE_VIEWER: "trombone-tenor",
@@ -66,8 +66,6 @@ OPTION_PITCH = "pitch"
 OPTION_KEY = "key"
 OPTION_SYSTEM = "system"
 OPTION_ROWS = "rows"
-OPTION_RINGS = "rings"
-RINGS_ON = "on"
 # The harmonic number of each brass note, written beside its valves or position in the roll (a lip guide).
 OPTION_HARMONICS = "harmonics"
 HARMONICS_ON = "on"

@@ -56,8 +56,7 @@ class CompactBar(QFrame):
         """The bar's minimum is that of its most compact level; afterwards it returns to the level that fits its
         width."""
         self._is_refresh_pending = False
-        self._apply_level(self.compact_level_count() - 1)
-        self.setMinimumWidth(self._row_minimum_width() + self._outer_margins())
+        self.setMinimumWidth(self.width_at_level(self.compact_level_count() - 1))
         self.compact_level_for(self.width())
         # The controls stay in place now, without waiting for the next relayout.
         self.layout().activate()
@@ -80,6 +79,15 @@ class CompactBar(QFrame):
                 if self._fitted_width <= available:
                     return level
             return last
+        finally:
+            self._is_fitting = False
+
+    def width_at_level(self, level: int) -> int:
+        """The width the bar asks for at `level`. It leaves the bar at that level: the caller fits it again."""
+        self._is_fitting = True
+        try:
+            self._apply_level(level)
+            return self._row_minimum_width() + self._outer_margins()
         finally:
             self._is_fitting = False
 

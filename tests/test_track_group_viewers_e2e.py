@@ -16,6 +16,7 @@ from curated_work import curation_payload, write_stem_curation
 from test_song_viewers_e2e import bar, choose_part, choose_viewer, is_tinted_near, scene_image, window, x_at  # noqa: F401
 from test_stage_e2e import make_band_work, open_work_in_part
 
+from zapada.app.viewers.approach_cues import UPCOMING, CueMode
 from zapada.app.viewers.percussion.percussion_viewer import SET_MODE, STROKES_MODE
 from zapada.app.viewers.viewer_catalog import native_viewer
 from zapada.transcription.notes_io import write_notes_file
@@ -136,6 +137,8 @@ def test_the_percussion_set_draws_its_instruments_and_lights_a_lane_on_a_hit(qtb
     window.work_view.controller.seek(2.0)
     assert percussion.lane_levels_at(2.02).get("cowbell", 0.0) > 0.5
     assert percussion.lane_levels_at(2.02).get("congas", 0.0) == 0.0
+    # Without the anticipation cue, which rings the cowbell before its hit at 2 s (test_song_viewers_e2e covers it).
+    UPCOMING.cue = CueMode.OFF
     window.work_view.controller.seek(1.02)
     lit = scene_image(percussion)
     window.work_view.controller.seek(1.9)
@@ -168,4 +171,4 @@ def test_a_track_of_no_known_instrument_opens_the_roll_named_notes_and_can_be_vi
     assert stage.shown_viewers() == ("roll",)
     assert bar(window, "roll").viewer_button.text() == "Notes"
     wait_for(qtbot, lambda: len(stage.generic_roll.layers) == 1)
-    assert bar(window, "roll").read_as_button.isVisible()
+    assert window.work_view.stage_slots.can_read_as("roll")

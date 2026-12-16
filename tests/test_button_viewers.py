@@ -10,17 +10,20 @@ from PySide6.QtCore import QRectF
 from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
-from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
-from zapada.app.viewers.time_lane import GUTTER_WIDTH, LaneNotes, LaneRow, TimeLane, bar_rect
-from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
-from zapada.app.viewers.winds.approach_rings import (
+from zapada.app.viewers.approach_cues import (
+    CUE_MODES,
     RING_LEAD_SECONDS,
     RING_START_SCALE,
+    UPCOMING,
+    CueMode,
     RingTargets,
     ring_opacity,
     ring_scale,
     upcoming_rings,
 )
+from zapada.app.viewers.note_index import HAND_LEFT, HAND_RIGHT
+from zapada.app.viewers.time_lane import GUTTER_WIDTH, LaneNotes, LaneRow, TimeLane, bar_rect
+from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 from zapada.app.viewers.winds.button_tablature import bandoneon_row, build_lane_notes, build_ring_targets
 from zapada.app.viewers.winds.fingering_diagrams import (
     PanelContext,
@@ -33,11 +36,9 @@ from zapada.app.viewers.winds.fingering_diagrams import (
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
     BUTTON_ACCORDION_VIEWER,
-    OPTION_RINGS,
     OPTION_ROWS,
     OPTION_SYSTEM,
     PIANO_ACCORDION_VIEWER,
-    RINGS_ON,
     build_bandoneon_line,
     build_button_accordion_line,
     build_piano_accordion_line,
@@ -178,19 +179,17 @@ def test_the_lane_turns_x_into_time_and_a_bar_is_never_narrower_than_its_label()
     assert lane.preferred_height(400) == pytest.approx(2 * 20 + 8)
 
 
-def test_the_options_set_the_system_the_rows_and_the_rings():
+def test_the_options_set_the_system_and_the_rows():
     starts, ends, pitches = melody("C4", "E4")
     index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches)
-    options = {OPTION_SYSTEM: "B", OPTION_ROWS: "3", OPTION_RINGS: RINGS_ON}
+    options = {OPTION_SYSTEM: "B", OPTION_ROWS: "3"}
     built = build_fingering(BUTTON_ACCORDION_VIEWER, index, "piano", options, 0, theme.ACCENT)
-    assert (built.context.system, built.context.row_count, built.show_rings) == ("B", 3, True)
+    assert (built.context.system, built.context.row_count) == ("B", 3)
     default = build_fingering(BUTTON_ACCORDION_VIEWER, index, "piano", {}, 0, theme.ACCENT)
-    assert (default.context.system, default.context.row_count, default.show_rings) == ("C", 5, False)
-    assert not build_fingering("bandoneon", index, "piano", {}, 0, theme.ACCENT).show_rings
-    assert build_fingering("bandoneon", index, "piano", options, 0, theme.ACCENT).show_rings
+    assert (default.context.system, default.context.row_count) == ("C", 5)
 
 
-def scene(viewer: str, instrument_id: str, show_rings: bool, system: str = "C", rows: int = 5) -> OffscreenFingering:
+def scene(viewer: str, instrument_id: str, system: str = "C", rows: int = 5) -> OffscreenFingering:
     instrument = CATALOG.get(instrument_id)
     names = ("C4", "E4", "G4", "A4", "C5", "G4")
     if viewer == BANDONEON_VIEWER:
@@ -200,22 +199,32 @@ def scene(viewer: str, instrument_id: str, show_rings: bool, system: str = "C", 
         line = build_button_accordion_line(*melody(*names), instrument, system, rows)
         context = PanelContext(viewer, instrument, "written", "C", theme.ACCENT.rgba(), system, rows)
     result = OffscreenFingering(viewer)
-    result.set_line(line, context, show_rings)
+    result.set_line(line, context)
     return result
 
 
 @pytest.mark.parametrize("viewer, instrument_id", [(BANDONEON_VIEWER, "bandoneon"),
                                                    (BUTTON_ACCORDION_VIEWER, "button-accordion")])
-def test_the_rings_change_the_frame_only_when_on_and_the_lane_draws(viewer, instrument_id):
-    off = render_frame(QuadFrame(scene(viewer, instrument_id, False)), WIDTH, HEIGHT, 1.6)
-    on = render_frame(QuadFrame(scene(viewer, instrument_id, True)), WIDTH, HEIGHT, 1.6)
-    assert on != off
-    assert render_frame(QuadFrame(scene(viewer, instrument_id, True)), WIDTH, HEIGHT, 1.6) == on
-    assert render_frame(QuadFrame(scene(viewer, instrument_id, False)), WIDTH, HEIGHT, 0.2) != off
+def test_each_anticipation_mode_changes_the_frame_and_the_lane_draws(viewer, instrument_id):
+    frames = {}
+    for mode in CUE_MODES:
+        UPCOMING.cue = mode
+        frames[mode] = render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 1.6)
+    UPCOMING.cue = CueMode.RING
+    images = list(frames.values())
+    assert all(first != second for position, first in enumerate(images) for second in images[position + 1:])
+    assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 1.6) == frames[CueMode.RING]
+    # Upcoming notes hidden: no cue, whatever the mode.
+    UPCOMING.is_shown = False
+    try:
+        assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 1.6) == frames[CueMode.OFF]
+    finally:
+        UPCOMING.is_shown = True
+    assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 0.2) != frames[CueMode.RING]
 
 
 def test_the_button_accordion_drawing_changes_with_the_system_and_the_rows():
-    frames = {(system, rows): render_frame(QuadFrame(scene(BUTTON_ACCORDION_VIEWER, "button-accordion", False,
+    frames = {(system, rows): render_frame(QuadFrame(scene(BUTTON_ACCORDION_VIEWER, "button-accordion",
                                                            system, rows)), WIDTH, HEIGHT, 1.6)
               for system in ("C", "B") for rows in (3, 5)}
     images = list(frames.values())

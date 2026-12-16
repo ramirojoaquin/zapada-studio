@@ -27,7 +27,7 @@ from test_stage_e2e import (  # noqa: F401
     open_work_in_part,
     window,
 )
-from ui_clicks import right_click
+from ui_clicks import reveal, right_click
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.instruments.catalog import load_catalog
@@ -116,7 +116,8 @@ def test_the_bass_shows_in_its_viewer_with_note_finger_and_chord(qtbot, window, 
     assert sounding_pitches(widget) == [note["pitch"] + 2 for note in BASS_NOTES]
     view.controller.set_transpose(0)
     options = stage.strings.option_widgets["bass-4-string"]
-    assert not options.capo_combo.isVisible() and options.tuning_combo.isVisible()
+    # Whether the bar shows them inline or folded in a panel, the bass has a tuning and no capo.
+    assert options.capo_combo.isHidden() and not options.tuning_combo.isHidden()
     click(options.labels_control.button("notes"))
     assert widget.labels == "notes"
     assert read_view_file(root / "Transcription" / VIEW_FILE_NAME).viewer_options["bass-4-string"]["labels"] == "notes"
@@ -150,16 +151,19 @@ def test_the_guitar_with_capo_and_compact_returns_on_reopening(qtbot, window, tm
     assert sounding_pitches(widget) == [note["pitch"] for note in GUITAR_NOTES]
     choose_in_combo(options.tuning_combo, "Drop D")
     assert widget.scene.tuning[0] == 38
-    click(options.compact_button)
-    assert widget.is_compact and widget.lane_rect() is None
+    click(options.chord_button)
+    assert not widget.is_chord_shown and widget.panel_width() == 0 and widget.lane_rect() is not None
+    click(options.lane_button)
+    assert widget.shows_compact() and widget.lane_rect() is None
     view.close_work()
     open_work_in_part(qtbot, window, root, "guitar")
     assert stage.slots == (StageSlot("guitar", "guitar"),)
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
-    assert widget.scene.capo == 2 and widget.is_compact and options.compact_button.isChecked()
+    assert widget.scene.capo == 2 and widget.shows_compact()
+    assert not options.chord_button.isChecked() and not options.lane_button.isChecked()
     assert options.capo_combo.currentIndex() == 2 and options.tuning_combo.currentData() == "Drop D"
     window.actions_by_id["toggle_compact_strings"].trigger()
-    assert not widget.is_compact and not options.compact_button.isChecked()
+    assert not widget.shows_compact() and options.chord_button.isChecked() and options.lane_button.isChecked()
     right_click(options.capo_combo)
     assert widget.scene.capo == 0 and options.capo_combo.currentIndex() == 0
 
@@ -182,11 +186,15 @@ def test_the_ukulele_strums_the_chords_and_reads_on_another_instrument(qtbot, wi
     assert widget.scene.strums.is_down[0]
     options = stage.strings.option_widgets["ukulele"]
     qtbot.waitUntil(options.pattern_combo.isVisible, timeout=3000)
-    assert options.lane_control.isVisible() and options.pattern_combo.isEnabled()
+    notes = stage.notes_options["ukulele"]
+    # The ukulele opens in Roll; Strum (its own lane, kept) and Tab are the other choices of the same control.
+    assert notes.control.current() == "scroll" and notes.variant == "strum" and options.pattern_combo.isEnabled()
     choose_index(options.pattern_combo, 1)
     assert widget.scene.strums.is_down.all()
-    click(options.lane_control.button("tablature"))
+    reveal(notes.control.button("own:tablature"))
+    click(notes.control.button("own:tablature"))
     assert widget.lane == "tablature" and not options.pattern_combo.isEnabled()
+    assert notes.control.button("own:tablature").isChecked()
     # the mandolin and the charango use this viewer with their profile.
     choose_in_combo(options.instrument_combo, "charango")
     assert widget.scene.tuning == load_catalog().get("charango").strings
@@ -208,7 +216,7 @@ def test_the_violin_reads_the_bass_with_position_and_finger_and_reports_the_octa
     assert "Octave shift +" in bar(window, "violin").notice_label.text()
     assert set(widget.scene.notes.fingers.tolist()) <= {0, 1, 2, 3, 4}
     options = stage.strings.option_widgets["violin"]
-    assert not options.tuning_combo.isVisible() and not options.capo_combo.isVisible()
+    assert options.tuning_combo.isHidden() and options.capo_combo.isHidden()
     choose_in_combo(options.instrument_combo, "cello")
     assert widget.scene.tuning == load_catalog().get("cello").strings
     choose_index(options.position_combo, 3)
@@ -236,7 +244,8 @@ def test_the_capo_button_suggests_the_fret_and_a_right_click_removes_it(qtbot, w
     widget = stage.strings.canvases["guitar"]
     qtbot.waitUntil(lambda: len(widget.scene.notes) == len(GUITAR_NOTES), timeout=15000)
     options = stage.strings.option_widgets["guitar"]
-    assert options.suggest_capo_button.isVisible() and options.suggest_capo_button.isEnabled()
+    reveal(options.suggest_capo_button)
+    assert options.suggest_capo_button.isEnabled()
     assert "G Em C D" in options.suggest_capo_button.toolTip()
     click(options.suggest_capo_button)
     assert widget.scene.capo == 5 and options.capo_combo.currentIndex() == 5

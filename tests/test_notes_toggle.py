@@ -8,14 +8,13 @@ from pathlib import Path
 import pytest
 from gpu_raster import render_scene
 from PySide6.QtGui import QColor
-from ui_clicks import right_click
 from work_view_support import wait_for_notes
 
 from zapada.app.shortcuts import SHORTCUTS, SHORTCUTS_BY_ID
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget, RollLayer
-from zapada.app.work.stage_bars import RollToolbar
+from zapada.app.work.stage_bars import RollControls
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, ViewSettings, ViewStateError, read_view_file, write_view_file
 
@@ -74,14 +73,11 @@ def test_with_both_layers_off_only_the_grid_is_left(qtbot):
         assert not render_scene(roll).isNull()
 
 
-def test_the_notes_switch_starts_on_and_right_click_resets_it(qtbot):
-    bar = RollToolbar()
-    qtbot.addWidget(bar)
-    assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
-    bar.notes_check.setChecked(False)
-    right_click(bar.notes_check)
-    assert bar.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
-    assert "Right click: reset" in bar.notes_check.toolTip()
+def test_the_notes_layer_starts_shown(qtbot):
+    # The notes layer over the spectrogram has no control in the bar (the Notes chip shows or hides the whole roll):
+    # it is the N key and the command palette.
+    controls = RollControls()
+    assert controls.notes_check.isCheckable() and controls.notes_check.isChecked() is DEFAULT_NOTES_VISIBLE
 
 
 def test_shortcut_of_the_notes_switch():

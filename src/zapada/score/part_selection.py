@@ -21,10 +21,29 @@ def select_parts(musicxml: Path, indices: tuple[int, ...]) -> bytes:
     for part in parts:
         if part.get("id") not in keep:
             root.remove(part)
+    for entry in _emptied_groups(part_list, keep):
+        part_list.remove(entry)
     for entry in list(part_list):
-        if (entry.tag == "score-part" and entry.get("id") not in keep) or (entry.tag == "part-group" and len(keep) < 2):
+        if entry.tag == "score-part" and entry.get("id") not in keep:
             part_list.remove(entry)
     return ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def _emptied_groups(part_list: ElementTree.Element, keep: set[str]) -> list[ElementTree.Element]:
+    """The start and stop of each group (a brace, a bracket) that would hold fewer than 2 of the kept parts: a group
+    left empty makes Verovio write no time map, so the cursor of the score would not move."""
+    open_groups: dict[str, tuple[ElementTree.Element, int]] = {}
+    emptied: list[ElementTree.Element] = []
+    for entry in part_list:
+        if entry.tag == "score-part" and entry.get("id") in keep:
+            open_groups = {number: (start, count + 1) for number, (start, count) in open_groups.items()}
+        elif entry.tag == "part-group" and entry.get("type") == "start":
+            open_groups[entry.get("number", "1")] = (entry, 0)
+        elif entry.tag == "part-group" and entry.get("type") == "stop":
+            start, count = open_groups.pop(entry.get("number", "1"), (None, 0))
+            if count < 2:
+                emptied.extend(element for element in (start, entry) if element is not None)
+    return emptied
 
 
 @dataclass(frozen=True)

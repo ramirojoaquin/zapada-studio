@@ -30,12 +30,12 @@ from PySide6.QtWidgets import (
 from zapada.app.dialogs.command_palette import PaletteCommand
 from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
+from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
 from zapada.app.ui.live_text import bind_call, bind_text, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.score.notes_view import NotesView
-from zapada.app.viewers.score.score_bar import ScoreBar
 from zapada.app.viewers.score.score_engraving import (
     LAYOUT_NOTES,
     LAYOUT_PAGES,
@@ -82,8 +82,6 @@ CURSOR_WIDTH = 3.0
 MESSAGE_PAGE, GRAPHICS_PAGE, NOTES_PAGE = 0, 1, 2  # pages of the viewer stack
 # Bar in the Notes view: 16 px on the sides, 12 top and bottom (the bottom 12 separate the bar from the body), the 32 px
 # X and the vertical separator before it.
-NOTES_BAR_MARGIN = 16
-NOTES_BAR_TOP = 12
 
 
 @dataclass
@@ -153,7 +151,7 @@ class ScoreView(QWidget):
 
     def _build_interface(self) -> None:
         self.layout_control = SegmentedControl()
-        self.layout_control.add_option(LAYOUT_NOTES, lambda: self.tr("Notes"),
+        self.layout_control.add_option(LAYOUT_NOTES, lambda: self.tr("Current chord"),
                                        lambda: self._layout_tooltip(LAYOUT_NOTES), "ph.music-notes")
         self.layout_control.add_option(LAYOUT_PAGES, lambda: self.tr("Pages"),
                                        lambda: self._layout_tooltip(LAYOUT_PAGES), "ph.file-text")
@@ -181,17 +179,13 @@ class ScoreView(QWidget):
         self.notes_view.chord_options_changed.connect(self.chord_options_changed)
         self.notes_view.chord_level_changed.connect(self.chord_level_changed)
         self._build_sync_chip()
-        bar = ScoreBar(self.layout_control, self.sync_chip, self.sync_label)
-        self.bar_layout = bar.bar_layout
-        for widget in (self.layout_control, self.part_selector, self.previous_button, self.page_label, self.next_button,
-                       self.sync_chip, self.sync_menu_button, self.sync_label):
-            self.bar_layout.addWidget(widget)
-        self.bar_layout.addStretch(1)
-        self.bar_layout.addWidget(self.zoom_out_button)
-        self.bar_layout.addWidget(self.zoom_in_button)
-        self.bar_layout.addWidget(bar.more_button)
-        self.bar_layout.addWidget(self.notes_view.header_controls)
-        bar.register_overflow([self.zoom_out_button, self.zoom_in_button, self.notes_view.header_controls])
+        # The staff has no bar of its own: its controls go to the zones of its viewer bar.
+        self.bar_controls: tuple[tuple[Zone, QWidget], ...] = (
+            (Zone.VIEW, self.layout_control), (Zone.VIEW, self.previous_button), (Zone.VIEW, self.page_label),
+            (Zone.VIEW, self.next_button), (Zone.VIEW, self.zoom_out_button), (Zone.VIEW, self.zoom_in_button),
+            (Zone.SETTINGS, self.part_selector), (Zone.SETTINGS, self.sync_chip),
+            (Zone.SETTINGS, self.sync_menu_button), (Zone.SETTINGS, self.sync_label),
+            (Zone.SETTINGS, self.notes_view.header_controls))
         enable_reset_on_right_click(self.part_selector, lambda: self.set_part(None), lambda: self.tr("All instruments"))
         self.scene = QGraphicsScene(self)
         self.view = ScoreGraphicsView(self.scene)
@@ -220,8 +214,6 @@ class ScoreView(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        self.bar = bar
-        layout.addWidget(bar)
         layout.addWidget(self.stack, 1)
         bind_text(self.generate_button, lambda: self.tr("Create score"))
         self._show_state("empty")
@@ -260,7 +252,7 @@ class ScoreView(QWidget):
         count = len(self._table.anchors) if self._table is not None else 0
         has_label = is_offered and (self._is_syncing or count > 0)
         self.sync_label.setText(self.tr("%n anchors", None, count) if has_label else "")
-        self.sync_label.setVisible(has_label and not self.bar.sync_label.property("is_compact"))
+        self.sync_label.setVisible(has_label)
 
     def _refresh_texts(self) -> None:
         self._refresh_sync_chip()
@@ -295,13 +287,8 @@ class ScoreView(QWidget):
         self._arrange_bar(is_notes)
 
     def _arrange_bar(self, is_notes: bool) -> None:
-        """In Notes the bar carries the key, and the whole panel goes over the surface;
-        in Pages and Strip the usual compact bar remains."""
+        """In Current chord the bar carries the key and the chord options; in Pages and Strip, the pages and sync."""
         self.notes_view.header_controls.setVisible(is_notes)
-        if is_notes:
-            self.bar_layout.setContentsMargins(NOTES_BAR_MARGIN, NOTES_BAR_TOP, NOTES_BAR_MARGIN, NOTES_BAR_TOP)
-        else:
-            self.bar_layout.setContentsMargins(theme.SPACE_3, theme.SPACE_1, theme.SPACE_3, theme.SPACE_1)
         set_property(self, "layout", self.layout_name)
 
     @property

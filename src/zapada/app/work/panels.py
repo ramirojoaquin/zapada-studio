@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from zapada.app.player.controller import PlayerController
-from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, listening_label
+from zapada.app.player.listening import DEFAULT_LISTENING_MODE, ListeningMode, describe_sources, listening_label
 from zapada.app.player.practice import DEFAULT_REPETITIONS, DEFAULT_START_PERCENT, DEFAULT_STEP_PERCENT, PracticeSession
 from zapada.app.player.transport import format_precise_time
 from zapada.app.shortcuts import SHORTCUTS_BY_ID, tooltip_with_keys, with_keys_hint
@@ -374,18 +374,7 @@ class AudioPanel(QWidget):
         self._apply_summary()
 
     def _apply_summary(self) -> None:
-        if self._track_count == 0:
-            text = ""
-        elif self._midi_count == 0:
-            text = translate("AudioPanel", "Every track plays its recording.")
-        elif self._midi_count == self._track_count:
-            text = translate("AudioPanel", "Every track plays as MIDI.")
-        else:
-            text = translate("AudioPanel", "%n track(s) play as MIDI; the rest play their recording.", None,
-                             self._midi_count)
-        if self._track_count and self._sung_count:
-            sung = translate("AudioPanel", "The lead vocals sing their lyrics with the synthetic voice.")
-            text = f"{sung} {text}" if self._midi_count else sung
+        text = describe_sources(self._midi_count, self._track_count, self._sung_count)
         set_caption_text(self.summary_label, text)
 
     def set_status(self, text: Text) -> None:

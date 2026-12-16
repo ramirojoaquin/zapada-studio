@@ -17,7 +17,14 @@ from zapada.app.viewers.drums.drum_kit import (
     kit_state,
     light_levels,
 )
-from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, OffscreenDrums, build_drum_hits
+from zapada.app.viewers.drums.drum_viewer import (
+    DRUM_LANES,
+    LABEL_COLUMN_WIDTH,
+    ROW_ICON_GAP,
+    ROW_ICON_SIZE,
+    OffscreenDrums,
+    build_drum_hits,
+)
 from zapada.app.viewers.viewer_engine import QuadFrame, render_frame
 
 WIDTH, HEIGHT = 1000, 400
@@ -150,7 +157,8 @@ def test_the_kit_takes_the_left_and_hiding_it_gives_the_room_back_to_the_lanes()
     with_kit = scene_with([(2.0, KICK, 100)])
     without = scene_with([(2.0, KICK, 100)], is_kit_visible=False)
     assert with_kit.kit_width() > 0.0 and without.kit_width() == 0.0
-    assert with_kit.plot_rect().left() == with_kit.kit_width() + 84 and without.plot_rect().left() == 84
+    assert with_kit.plot_rect().left() == with_kit.kit_width() + LABEL_COLUMN_WIDTH
+    assert without.plot_rect().left() == LABEL_COLUMN_WIDTH
     assert with_kit.kit_width() <= WIDTH * 0.4
     narrow = OffscreenDrums()
     narrow.place_offscreen(300, 400, 1.0, 0.0)
@@ -174,7 +182,7 @@ def test_the_kit_is_repainted_only_when_something_changes():
     assert scene._kit_image is not lit_image
 
 
-def test_the_offscreen_frame_depends_only_on_time_and_without_kit_there_is_no_drawing():
+def test_the_offscreen_frame_depends_only_on_time_and_without_kit_only_the_row_icons_light():
     rows = [(2.0, KICK, 120), (2.0, CRASH, 90)]
     first = render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, 2.02)
     second = render_frame(QuadFrame(scene_with(rows)), WIDTH, HEIGHT, 2.02)
@@ -184,4 +192,9 @@ def test_the_offscreen_frame_depends_only_on_time_and_without_kit_there_is_no_dr
     hidden = scene_with(rows, is_kit_visible=False)
     image: QImage = render_frame(QuadFrame(hidden), WIDTH, HEIGHT, 2.02)
     assert hidden._kit_image is None
-    assert not any(is_orange(image.pixelColor(x, y)) for x in range(0, 80, 4) for y in range(0, HEIGHT, 4))
+    # Without the kit, what lights on the left is only the drawing of the struck pieces beside their lane names.
+    icons_end = round(ROW_ICON_GAP + ROW_ICON_SIZE + 2)
+    assert any(is_orange(image.pixelColor(x, y)) for x in range(0, icons_end, 2) for y in range(0, HEIGHT, 2))
+    assert not any(is_orange(image.pixelColor(x, y)) for x in range(icons_end, 80, 4) for y in range(0, HEIGHT, 4))
+    quiet = render_frame(QuadFrame(hidden), WIDTH, HEIGHT, 3.0)
+    assert not any(is_orange(quiet.pixelColor(x, y)) for x in range(0, 80, 4) for y in range(0, HEIGHT, 4))

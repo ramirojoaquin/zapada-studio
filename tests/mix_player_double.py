@@ -295,6 +295,13 @@ class FakeMixPlayer(QObject):
     def is_part_midi_wanted(self) -> bool:
         return self.is_part_midi_playing
 
+    def midi_track_count(self) -> tuple[int, int]:
+        tracks = self.mix_track_ids()
+        return sum(self.state.settings(track).source == TrackSource.MIDI for track in tracks), len(tracks)
+
+    def sung_track_count(self) -> int:
+        return 0
+
     def is_transcription_wanted(self) -> bool:
         return False
 

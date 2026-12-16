@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QFrame, QStackedWidget, QVBoxLayout, QWidget
 
 from zapada.app.player.mpv_video import MpvVideoWidget
 from zapada.app.settings import FULLSCREEN_KEYBOARD_CHOICES
+from zapada.app.ui.bar_layout import BarLayout, Zone
 from zapada.app.ui.controls import RestorePartButton
 from zapada.app.ui.resize_handle import ThemedSplitter
 from zapada.app.viewers.drums.drum_viewer import DrumWidget
@@ -25,6 +26,7 @@ from zapada.app.viewers.piano.falling_roll import FallingRollWidget
 from zapada.app.viewers.piano.floating_keyboard import FloatingKeyboard
 from zapada.app.viewers.piano.keyboard import KeyboardWidget, OverlayKeyboard, visual_palette
 from zapada.app.viewers.piano.piano_roll import PianoRollWidget
+from zapada.app.viewers.score.part_notation import PartNotation
 from zapada.app.viewers.score.score_view import ScoreView
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas
 from zapada.app.viewers.song_viewer_options import (
@@ -37,27 +39,35 @@ from zapada.app.viewers.song_viewer_options import (
 from zapada.app.viewers.strings.string_viewer_controls import StringViewers
 from zapada.app.viewers.strings.tablature import TablatureWidget
 from zapada.app.viewers.viewer_catalog import (
+    BASS_VIEWER,
+    BOWED_VIEWER,
     DRUM_VIEWER,
+    GUITAR_VIEWER,
     KARAOKE_VIEWER,
     PERCUSSION_VIEWER,
     PIANO_VIEWER,
     ROLL_VIEWER,
     STAFF_VIEWER,
     TABLATURE_VIEWER,
+    UKULELE_VIEWER,
     VOICE_VIEWER,
 )
 from zapada.app.viewers.viewer_engine import RollLaneScene
 from zapada.app.viewers.voice.karaoke import KaraokeWidget
 from zapada.app.viewers.voice.voice_panel import VoicePanel
+from zapada.app.viewers.winds.fingering_lines import BANDONEON_VIEWER, BUTTON_ACCORDION_VIEWER
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import (
+    AnticipationControl,
     EmptyPartNotice,
     PianoPartsOptions,
-    RollToolbar,
+    RollControls,
+    ScoreMenuButton,
     SelectionBar,
     SpectrogramNotice,
     TablatureOptions,
+    UpcomingChip,
     ViewerBar,
 )
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
@@ -71,6 +81,7 @@ from zapada.works.view_state import (
     DEFAULT_STAGE_SLOTS,
     DRUM_KIT_WIDTH_SHARE,
     FALLING_PART_SUFFIX,
+    NOTES_OWN,
     NOTES_VIEWERS,
     PART_SHARE_TOP_ROW,
     PART_SHARE_VIDEO_WIDTH,
@@ -96,6 +107,13 @@ DEFAULT_FRAME_SIZE = (1920, 1080)
 KEYBOARD_HIDDEN, KEYBOARD_OVER_VIDEO, KEYBOARD_FLOATING, KEYBOARD_BELOW = FULLSCREEN_KEYBOARD_CHOICES
 
 
+# Viewers without notes coming of their own to hide (the staff reads the score; the karaoke, the lyrics).
+NO_UPCOMING_VIEWERS = frozenset({STAFF_VIEWER, KARAOKE_VIEWER})
+# Viewers that do not draw the notes coming on the instrument: they can announce them with a cue.
+CUE_VIEWERS = (PIANO_VIEWER, GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER, BANDONEON_VIEWER,
+               BUTTON_ACCORDION_VIEWER, DRUM_VIEWER, PERCUSSION_VIEWER, VOICE_VIEWER)
+
+
 class ViewerPane(QFrame):
     """A viewer of the stage: its bar on top and its body (the widget of the viewer) below."""
 
@@ -111,6 +129,28 @@ class ViewerPane(QFrame):
         layout.addWidget(body, 1)
         self.part_handle = PartHandle(body) if isinstance(body, PartSplitScene) else None
         self.empty_notice = EmptyPartNotice(self, body)
+        self.notation: QWidget | None = None
+
+    def add_notation(self, notation: QWidget) -> None:
+        """The score of the part, shown in the body's place when the viewer's notes control asks for it."""
+        self.notation = notation
+        notation.hide()
+        self.layout().addWidget(notation, 1)
+
+    def show_notation(self, is_shown: bool) -> None:
+        if self.notation is None or self.notation.isVisibleTo(self) == is_shown:
+            return
+        self.body.setVisible(not is_shown)
+        self.notation.setVisible(is_shown)
+
+    def is_notation_shown(self) -> bool:
+        return self.notation is not None and self.notation.isVisibleTo(self)
+
+    def resizeEvent(self, event) -> None:
+        """Automatic picks the layout of the bar for the size of the whole viewer (it does not change with the
+        layout, so there is no loop)."""
+        super().resizeEvent(event)
+        self.bar.fit_viewer(self.width(), self.height())
 
 
 class Stage(QWidget):
@@ -128,7 +168,11 @@ class Stage(QWidget):
     viewer_close_requested = Signal(str)
     part_menu_requested = Signal(str)
     viewer_menu_requested = Signal(str)
-    read_as_menu_requested = Signal(str)
+    part_source_requested = Signal(str, str)
+    part_sound_requested = Signal(str)
+    bar_layout_requested = Signal(str)
+    upcoming_toggled = Signal(bool)
+    anticipation_chosen = Signal(str)
     back_to_my_part_requested = Signal(str)
     transcribe_requested = Signal(str)
     split_requested = Signal()
@@ -147,7 +191,7 @@ class Stage(QWidget):
         self.video_frame = VideoFrame(self.video)
         self.keyboard_strip = KeyboardStrip(clock)
         self.keyboard = self.keyboard_strip.keyboard
-        self.roll_toolbar = RollToolbar()
+        self.roll_controls = RollControls(self)
         self.roll = PianoRollWidget(clock)
         self.falling = FallingRollWidget(clock)
         self.falling.set_palette(visual_palette())
@@ -156,6 +200,9 @@ class Stage(QWidget):
         self.tablature = TablatureWidget(clock)
         self.drums = DrumWidget(clock)
         self.percussion = PercussionWidget(clock)
+        # The score of the drums and of the percussion, the Score drawing of their notes control.
+        self.notations = {DRUM_VIEWER: PartNotation(clock), PERCUSSION_VIEWER: PartNotation(clock)}
+        self.notation_layouts = {DRUM_VIEWER: "", PERCUSSION_VIEWER: ""}
         self.voice_panel = VoicePanel(clock)
         self.voice = self.voice_panel.voice
         self.voice_karaoke = self.voice_panel.karaoke
@@ -172,7 +219,6 @@ class Stage(QWidget):
         roll_layout = QVBoxLayout(self.roll_part)
         roll_layout.setContentsMargins(0, 0, 0, 0)
         roll_layout.setSpacing(0)
-        roll_layout.addWidget(self.roll_toolbar)
         roll_layout.addWidget(self.roll_stack, 1)
         roll_layout.addWidget(self.statistics_bar)
         # The video itself draws it in its pass; coordinates of video_frame, where the video takes everything.
@@ -215,9 +261,20 @@ class Stage(QWidget):
                   TABLATURE_VIEWER: self.tablature, **self.strings.canvases, **self.fingering.canvases,
                   **self.song_canvases, VOICE_VIEWER: self.voice_panel}
         self.panes = {viewer: ViewerPane(viewer, bodies[viewer]) for viewer in VIEWERS}
-        self.panes[ROLL_VIEWER].bar.add_options(self.roll_options)
-        self.panes[PERCUSSION_VIEWER].bar.add_options(self.percussion_options)
-        self.panes[PIANO_VIEWER].bar.add_options(self.piano_parts_options)
+        self.panes[ROLL_VIEWER].bar.add_options(self.roll_options, Zone.VIEW)
+        self.panes[PERCUSSION_VIEWER].bar.add_options(self.percussion_options, Zone.VIEW)
+        for viewer, notation in self.notations.items():
+            self.panes[viewer].add_notation(notation)
+        piano_bar = self.panes[PIANO_VIEWER].bar
+        piano_bar.add_options(self.piano_parts_options, Zone.SHOW)
+        for zone, control in self.roll_controls.zone_controls():
+            piano_bar.add_control(zone, control)
+        self.roll_controls.bounds_widget = self.panes[PIANO_VIEWER]
+        for zone, control in self.score_view.bar_controls:
+            self.panes[STAFF_VIEWER].bar.add_control(zone, control)
+        # The score of the work (view and export) is reached from the staff, not from the piano.
+        self.score_button = ScoreMenuButton()
+        self.panes[STAFF_VIEWER].bar.add_control(Zone.SETTINGS, self.score_button)
         self.panes[TABLATURE_VIEWER].bar.add_options(self.tablature_options)
         for viewer, options in {**self.strings.option_widgets, **self.fingering.option_widgets,
                                 **song_option_widgets}.items():
@@ -227,8 +284,16 @@ class Stage(QWidget):
         notes_canvases[VOICE_VIEWER] = self.voice
         self.notes_options = {viewer: NotesModeOptions(viewer) for viewer in NOTES_VIEWERS}
         for viewer, options in self.notes_options.items():
-            self.panes[viewer].bar.add_options(options)
+            self.panes[viewer].bar.add_options(options, Zone.VIEW)
         self.notes_modes = NotesModes(self.notes_options, notes_canvases, self)
+        self.notes_modes.mode_applied.connect(lambda viewer, _mode: self._refresh_notation(viewer))
+        # The percussion has no pitches for a roll: its notes control offers Lanes and Score only.
+        self.percussion_notes = NotesModeOptions(PERCUSSION_VIEWER)
+        self.panes[PERCUSSION_VIEWER].bar.add_options(self.percussion_notes, Zone.VIEW)
+        # The ukulele's Strum or Tab is part of its notes control; the string viewers keep the choice.
+        self.notes_options[UKULELE_VIEWER].variant_chosen.connect(
+            lambda lane: self.strings.choose_lane(UKULELE_VIEWER, lane))
+        self.strings.lane_applied.connect(lambda viewer, lane: self.notes_options[viewer].show_variant(lane))
         self.roll_canvases = tuple(notes_canvases[viewer] for viewer in NOTES_VIEWERS
                                    if isinstance(notes_canvases[viewer], RollLaneScene))
         for canvas in self.roll_canvases:
@@ -238,11 +303,23 @@ class Stage(QWidget):
         # notes.
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
         for viewer, options in self.note_choice_options.items():
-            self.panes[viewer].bar.add_options(options)
+            self.panes[viewer].bar.add_options(options, Zone.TRANSCRIPTION)
+        # Upcoming notes in every viewer with notes, and the anticipation cue in those that do not show them coming.
+        self.upcoming_chips = {viewer: UpcomingChip() for viewer in VIEWERS if viewer not in NO_UPCOMING_VIEWERS}
+        for viewer, chip in self.upcoming_chips.items():
+            self.panes[viewer].bar.add_control(Zone.SHOW, chip)
+            chip.clicked.connect(self.upcoming_toggled)
+        self.anticipation_controls = {viewer: AnticipationControl() for viewer in CUE_VIEWERS}
+        for viewer, control in self.anticipation_controls.items():
+            self.panes[viewer].bar.add_control(Zone.SETTINGS, control)
+            control.selected.connect(self.anticipation_chosen)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))
             pane.bar.viewer_requested.connect(lambda name=viewer: self.viewer_menu_requested.emit(name))
-            pane.bar.read_as_requested.connect(lambda name=viewer: self.read_as_menu_requested.emit(name))
+            pane.bar.source_requested.connect(
+                lambda source, name=viewer: self.part_source_requested.emit(name, source))
+            pane.bar.sound_requested.connect(lambda name=viewer: self.part_sound_requested.emit(name))
+            pane.bar.layout_setting_requested.connect(self.bar_layout_requested)
             pane.bar.back_requested.connect(lambda name=viewer: self.back_to_my_part_requested.emit(name))
             pane.empty_notice.transcribe_requested.connect(lambda name=viewer: self.transcribe_requested.emit(name))
             pane.bar.split_requested.connect(self.split_requested)
@@ -351,10 +428,24 @@ class Stage(QWidget):
             return
         self.roll_mode = mode
         self.roll_stack.setCurrentWidget(self.roll_widgets[mode])
-        self.roll_toolbar.set_view_mode(mode)
+        self.roll_controls.set_view_mode(mode)
         for position, name in enumerate(PIANO_PART_ORDER[mode]):
             self.piano_splitter.insertWidget(position, self._piano_widgets[name])
         self.update_video_rect()
+
+    def show_upcoming_state(self, is_shown: bool, cue: str) -> None:
+        """The Upcoming toggles and the Anticipation choices of every bar, without emitting."""
+        for chip in self.upcoming_chips.values():
+            chip.setChecked(is_shown)
+        for control in self.anticipation_controls.values():
+            control.set_current(cue)
+            control.setEnabled(is_shown)
+
+    def set_bar_layout(self, setting: BarLayout | str) -> None:
+        """Automatic or a fixed layout for the bars of every viewer."""
+        for pane in self.panes.values():
+            pane.bar.set_layout_setting(setting)
+            pane.bar.fit_viewer(pane.width(), pane.height())
 
     def _on_piano_part_clicked(self, part: str) -> None:
         """A toggle of the piano viewer bar: the view decides (the last part cannot go) and the toggles show the
@@ -381,6 +472,21 @@ class Stage(QWidget):
 
     def shown_viewers(self) -> tuple[str, ...]:
         return tuple(slot.viewer for slot in self.slots)
+
+    def set_notation_layout(self, viewer: str, layout: str) -> None:
+        """The drawing the drums or the percussion keep (`lanes`, `staff`, `score`): with `score` and their own
+        notes (not the roll), the pane shows the score of the part instead of the canvas."""
+        self.notation_layouts[viewer] = layout
+        self._refresh_notation(viewer)
+
+    def _refresh_notation(self, viewer: str) -> None:
+        if viewer not in self.notations:
+            return
+        is_own = viewer != DRUM_VIEWER or self.notes_modes.mode(DRUM_VIEWER) == NOTES_OWN
+        self.panes[viewer].show_notation(self.notation_layouts[viewer] == "score" and is_own)
+
+    def is_notation_shown(self, viewer: str) -> bool:
+        return viewer in self.notations and self.is_viewer_shown(viewer) and self.panes[viewer].is_notation_shown()
 
     def is_viewer_shown(self, viewer: str) -> bool:
         """The viewer is on the stage and shows (in full screen with the viewers over the video, those of the slots;
@@ -616,6 +722,8 @@ class Stage(QWidget):
         self.video_frame.floating_keyboard = self.floating_keyboard if floating else None
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
         self.piano_parts_options.sync(self.visible_parts)
+        # The keys alone announce the coming notes; with the roll, the roll shows them.
+        self.keyboard.set_cue_shown(not self.is_part_shown("roll"))
         self.video_splitter.fit_sizes()
         self.update_video_rect()
 

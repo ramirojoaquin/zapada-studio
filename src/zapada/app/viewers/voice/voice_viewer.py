@@ -29,12 +29,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QRectF
+from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.viewers.approach_cues import ApproachRings, RingTargets
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -195,6 +196,9 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self.note_color = QColor(theme.ACCENT)
         self.roll_lane = RollLane("voice")
         self.notes_mode = ""
+        # The approach cue of each coming note: at the playhead, on the pitch to sing.
+        self.cues = ApproachRings("voice")
+        self._cue_targets = RingTargets()
         label_font = QFont()
         label_font.setPixelSize(11)
         self._labels = TextAtlas(label_font, "voice.labels")
@@ -210,7 +214,13 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self._refresh_roll()
         self.data_changed()
 
+    def _refresh_cue_targets(self) -> None:
+        notes = self.voice_notes
+        self._cue_targets = RingTargets(notes.starts, tuple((int(pitch),) for pitch in notes.pitches.tolist()),
+                                        (self.note_color.rgba(),) * len(notes))
+
     def _refresh_roll(self) -> None:
+        self._refresh_cue_targets()
         notes = self.voice_notes
         has_lines = len(notes.lines) == len(notes) and len(notes) and int(notes.lines.max()) > 0
         lines = np.maximum(notes.lines - 1, 0) if has_lines else np.zeros(len(notes), dtype=np.int32)
@@ -324,6 +334,12 @@ class VoiceScene(ScrollingScene, RollLaneScene):
             self._add_lyrics(batch, plot, now, start, end, seconds_to_x, ratio)
         playhead_x = plot.left() + (now - start) * seconds_to_x
         batch.add_rect(playhead_x - 1.0, 0.0, 2.0, height, theme.DANGER)
+        # The ring closes onto the head of the note's bar (one row tall) and is born at most one row wide, so it
+        # reaches no further than the centers of the neighboring semitones.
+        radius = max(3.0, self.row_height() / 2)
+        room = max(radius, self.row_height())
+        self.cues.paint(batch, renderer, self._cue_targets,
+                        lambda place: (QPointF(playhead_x, self.pitch_y(place[0])), radius, room), now)
         # The keyboard goes on top: what already passed hides under it.
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         self._add_keyboard(batch, ratio, self._sounding_pitches(now))
