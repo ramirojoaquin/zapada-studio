@@ -5278,7 +5278,7 @@
         <translation>برنامه هنوز چیزی ننوشته است</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="667"/>
+        <location filename="../tasks/jobs.py" line="674"/>
         <source>Transcribe the part: {part}</source>
         <translation>رونویسی بخش: {part}</translation>
     </message>
@@ -9205,7 +9205,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="661"/>
+        <location filename="../ui/gpu.py" line="676"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>رسم این نمایشگر ممکن نشد. برای تلاش دوباره بخش یا نمایشگر را عوض کنید.</translation>
     </message>
@@ -9213,28 +9213,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="264"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="503"/>
+        <location filename="../viewers/roll_lane.py" line="530"/>
         <source>Harmonic {number}</source>
         <translation>هارمونیک {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="505"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Lasts {seconds} s</source>
         <translation>{seconds} ثانیه طول می‌کشد</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="599"/>
+        <location filename="../viewers/roll_lane.py" line="631"/>
         <source>Now</source>
         <translation>اکنون</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="630"/>
+        <location filename="../viewers/roll_lane.py" line="662"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>هر بلوک یک نت است: بالاتر یعنی صدای زیرتر، بلندتر یعنی مدت بیشتر، و انگشت‌گذاری داخل آن است. موشواره را روی نت ببرید تا کامل ببینید.</translation>
     </message>
@@ -12943,12 +12943,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="66"/>
+        <location filename="../tasks/import_session.py" line="67"/>
         <source>Importing work</source>
         <translation>درون‌ریزی اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="73"/>
+        <location filename="../tasks/import_session.py" line="74"/>
         <source>Open work</source>
         <translation>باز کردن اثر</translation>
     </message>

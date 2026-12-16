@@ -5291,7 +5291,7 @@
         <translation>El programa encara no ha escrit res</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="667"/>
+        <location filename="../tasks/jobs.py" line="674"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcriu la part: {part}</translation>
     </message>
@@ -9227,7 +9227,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="661"/>
+        <location filename="../ui/gpu.py" line="676"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>No s&apos;ha pogut dibuixar aquest visor. Canvieu la part o el visor per tornar-ho a provar.</translation>
     </message>
@@ -9235,28 +9235,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="264"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="503"/>
+        <location filename="../viewers/roll_lane.py" line="530"/>
         <source>Harmonic {number}</source>
         <translation>Harmònic {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="505"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Lasts {seconds} s</source>
         <translation>Dura {seconds} s</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="599"/>
+        <location filename="../viewers/roll_lane.py" line="631"/>
         <source>Now</source>
         <translation>Ara</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="630"/>
+        <location filename="../viewers/roll_lane.py" line="662"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>Cada bloc és una nota: més amunt és més agut, més llarg dura més, la digitació és a dins. Apunta una nota per veure-la sencera.</translation>
     </message>
@@ -12972,12 +12972,12 @@ Detalls: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="66"/>
+        <location filename="../tasks/import_session.py" line="67"/>
         <source>Importing work</source>
         <translation>Important l&apos;obra</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="73"/>
+        <location filename="../tasks/import_session.py" line="74"/>
         <source>Open work</source>
         <translation>Obre l&apos;obra</translation>
     </message>

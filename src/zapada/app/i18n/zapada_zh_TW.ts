@@ -5278,7 +5278,7 @@
         <translation>程式尚未輸出任何內容</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="667"/>
+        <location filename="../tasks/jobs.py" line="674"/>
         <source>Transcribe the part: {part}</source>
         <translation>轉寫聲部：{part}</translation>
     </message>
@@ -9205,7 +9205,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="661"/>
+        <location filename="../ui/gpu.py" line="676"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>無法繪製此檢視器。請變更聲部或檢視器後再試一次。</translation>
     </message>
@@ -9213,28 +9213,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="264"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="503"/>
+        <location filename="../viewers/roll_lane.py" line="530"/>
         <source>Harmonic {number}</source>
         <translation>第 {number} 泛音</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="505"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Lasts {seconds} s</source>
         <translation>持續 {seconds} 秒</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="599"/>
+        <location filename="../viewers/roll_lane.py" line="631"/>
         <source>Now</source>
         <translation>現在</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="630"/>
+        <location filename="../viewers/roll_lane.py" line="662"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>每個方塊是一個音符：越高音越高，越長時值越長，指法在裡面。指向某個音符可查看完整內容。</translation>
     </message>
@@ -12943,12 +12943,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="66"/>
+        <location filename="../tasks/import_session.py" line="67"/>
         <source>Importing work</source>
         <translation>正在匯入作品</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="73"/>
+        <location filename="../tasks/import_session.py" line="74"/>
         <source>Open work</source>
         <translation>開啟作品</translation>
     </message>

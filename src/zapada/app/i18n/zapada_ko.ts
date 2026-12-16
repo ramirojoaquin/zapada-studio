@@ -5278,7 +5278,7 @@
         <translation>프로그램이 아직 아무것도 쓰지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="667"/>
+        <location filename="../tasks/jobs.py" line="674"/>
         <source>Transcribe the part: {part}</source>
         <translation>파트 채보: {part}</translation>
     </message>
@@ -9205,7 +9205,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="661"/>
+        <location filename="../ui/gpu.py" line="676"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>이 뷰어를 그릴 수 없었습니다. 파트나 뷰어를 바꿔서 다시 시도하세요.</translation>
     </message>
@@ -9213,28 +9213,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="264"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="503"/>
+        <location filename="../viewers/roll_lane.py" line="530"/>
         <source>Harmonic {number}</source>
         <translation>{number}배음</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="505"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Lasts {seconds} s</source>
         <translation>{seconds}초 동안 지속</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="599"/>
+        <location filename="../viewers/roll_lane.py" line="631"/>
         <source>Now</source>
         <translation>지금</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="630"/>
+        <location filename="../viewers/roll_lane.py" line="662"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>각 블록이 음표 하나입니다. 높을수록 높은 음, 길수록 긴 음이며 운지는 안에 있습니다. 음표에 마우스를 올리면 전체를 볼 수 있습니다.</translation>
     </message>
@@ -12943,12 +12943,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="66"/>
+        <location filename="../tasks/import_session.py" line="67"/>
         <source>Importing work</source>
         <translation>작품 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="73"/>
+        <location filename="../tasks/import_session.py" line="74"/>
         <source>Open work</source>
         <translation>작품 열기</translation>
     </message>
