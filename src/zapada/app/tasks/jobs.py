@@ -24,7 +24,7 @@ from enum import Enum
 from pathlib import Path
 
 import soundfile
-from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
+from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTemporaryDir, QTimer, Signal
 
 from zapada.app.tasks.job_log import JobLogFile
 from zapada.app.ui.live_text import translate
@@ -37,7 +37,7 @@ from zapada.errors import (
     UNEXPECTED_ERROR,
     ErrorInfo,
 )
-from zapada.progress import ProtocolError, parse_line
+from zapada.progress import FOUND_SUBJECT, ProtocolError, parse_line
 from zapada.runtime import device, engine_options, engines, locations, observed_costs, processes, resource_budget
 from zapada.transcription import tracks_transcription
 from zapada.transcription.track_notes import (
@@ -146,6 +146,10 @@ class StepProgress:
     phase: dict = field(default_factory=dict)
     # The subjects it finished before the current one (each earlier `subject` event), in order.
     finished_subjects: list[dict] = field(default_factory=list)
+    # Last `found` subject (what the Mega found so far, apart from what it works on) and the items of the one before
+    # it, to tell whether the last pass found anything new.
+    found: dict = field(default_factory=dict)
+    found_earlier: list[str] = field(default_factory=list)
 
     @property
     def fraction(self) -> float | None:
@@ -229,6 +233,8 @@ class Job:
     is_reduced: bool = False
     # The most heads per pass the Mega may take (the retry after an out-of-memory error halves it); None for no limit.
     mega_pass_limit: int | None = None
+    # The file where the queue raises the Mega's heads per pass while it runs (automatic mode on the GPU), or None.
+    mega_allowance_file: Path | None = None
     # The automatic retry at a smaller size was already used.
     has_retried_smaller: bool = False
     # The person asked to run this step on the processor ("Run this step on the CPU (slower)").
@@ -262,6 +268,13 @@ class Job:
 
     def step(self, step_id: str) -> StepProgress | None:
         return next((step for step in self.steps if step.id == step_id), None)
+
+    def widest_mega_pass(self) -> int:
+        """The widest pass the Mega really ran (its `heads` subjects), or the size it started with if it named none."""
+        step = self.step(resource_budget.MEGA_STAGE)
+        subjects = [] if step is None else [*step.finished_subjects, step.subject]
+        widths = [len(subject.get("items", [])) for subject in subjects if subject.get("kind") == "heads"]
+        return max(widths, default=self.mega_pass_size)
 
     @property
     def current_step(self) -> StepProgress | None:
@@ -390,6 +403,10 @@ def apply_event(job: Job, event: dict, now: float) -> None:
         return
     if kind == "subject":
         subject = {key: value for key, value in event.items() if key not in ("event", "step")}
+        if subject["kind"] == FOUND_SUBJECT:
+            step.found_earlier = list(step.found.get("items", []))
+            step.found = subject
+            return
         if step.subject and step.subject != subject:
             step.finished_subjects.append(step.subject)
         step.subject = subject
@@ -605,6 +622,10 @@ class JobQueue(QObject):
         self._memory_timer.timeout.connect(self._schedule)
         # The open work goes first among what waits in the queue; what already runs is not interrupted.
         self.priority_root: Path | None = None
+        # Where the running Megas' ceiling files live (created with the first one) and whether an AI step gave GPU
+        # memory back since the last look, which is when a running Mega may widen.
+        self._allowance_dir: QTemporaryDir | None = None
+        self._has_gpu_memory_returned = False
 
     @property
     def is_reading_machine(self) -> bool:
@@ -806,6 +827,9 @@ class JobQueue(QObject):
             return False
         if not resource_budget.has_disk_room(job.stage, [other.stage for other in running]):
             return False
+        if self._is_gpu_job(job) and not resource_budget.has_gpu_turn(
+                job.stage, [other.stage for other in running if self._is_gpu_job(other)]):
+            return False
         cost, is_gpu_resource = self._cost_of(job, reading)
         is_waiting = job.is_waiting_for_memory and not self._has_waited_too_long(job)
         has_room = resource_budget.has_room(cost, is_gpu_resource, steps, reading.read, self.parallel_setting(),
@@ -873,9 +897,65 @@ class JobQueue(QObject):
                 self._start(job, sizes, reading)
         finally:
             self._is_scheduling = False
+        self._widen_running_megas(reading)
         if reading.is_missing and not self.is_reading_machine:
             self._machine_task.start(self.read_machine)
         self._watch_memory_waits()
+
+    def _widen_running_megas(self, reading: PassReading) -> None:
+        """Mid-run widening: when an AI step ended (its GPU memory is back), each running Mega that the queue started
+        narrow is allowed the widest pass that now fits beside the steps still running, without the memory they still
+        have committed; the engine reads it before its next pass and splits the heads it has left evenly within it,
+        without reloading the model. Only after the steps that could start did (the queue order goes first). It needs
+        a fresh reading: without one it waits for the pass that brings it."""
+        if not self._has_gpu_memory_returned:
+            return
+        megas = [job for job in self.running_jobs() if job.mega_allowance_file is not None]
+        if not megas:
+            self._has_gpu_memory_returned = False
+            return
+        machine = reading.read()
+        if reading.is_missing:
+            return
+        self._has_gpu_memory_returned = False
+        for mega in megas:
+            others = self._running_steps([job for job in self.running_jobs() if job is not mega], reading)
+            allowed = resource_budget.running_mega_allowance(machine, others, mega.used_vram_mb,
+                                                             reading.observed_peaks())
+            if allowed is None or allowed <= mega.mega_pass_size:
+                continue
+            try:
+                resource_budget.write_mega_pass_allowance(mega.mega_allowance_file, allowed)
+            except OSError as error:
+                logger.error("Job %s: could not raise the Mega's heads per pass in %s: %s", mega.id,
+                             mega.mega_allowance_file, error)
+                continue
+            text = (f"Job {mega.id} ({mega.stage}) may now take up to {allowed} heads per pass (it had "
+                    f"{mega.mega_pass_size}): free {describe_machine(machine)}")
+            logger.info(text)
+            if mega.log_file is not None:
+                mega.log_file.stamped(text)
+            mega.mega_pass_size = allowed
+
+    def _can_widen_mega(self, job: Job) -> bool:
+        """A Mega on the GPU in automatic mode, not alone and without a retry's limit, may widen while it runs."""
+        return (job.stage == resource_budget.MEGA_STAGE and self.parallel_setting().is_automatic
+                and not job.is_cpu_transcription and not job.is_exclusive and job.mega_pass_limit is None)
+
+    def _create_allowance_file(self, job: Job) -> Path | None:
+        """The ceiling file of a Mega that may widen, holding its start size; None (it then cannot widen) if it cannot
+        be written."""
+        if self._allowance_dir is None:
+            self._allowance_dir = QTemporaryDir()
+        path = Path(self._allowance_dir.path()) / f"mega-pass-ceiling-{job.id}.txt"
+        try:
+            if not self._allowance_dir.isValid():
+                raise OSError(self._allowance_dir.errorString())
+            resource_budget.write_mega_pass_allowance(path, job.mega_pass_size)
+        except OSError as error:
+            logger.error("Job %s: could not create the Mega's pass ceiling file %s: %s", job.id, path, error)
+            return None
+        return path
 
     def _read_parts_resources(self) -> None:
         """Reads again what each waiting transcribe-tracks would compete for: a separation that ended since the last
@@ -1012,6 +1092,10 @@ class JobQueue(QObject):
             environment.insert(name, value)
         job.mega_pass_size = sizes.mega_pass_size
         job.is_cpu_transcription = self._is_cpu_transcription(job, preference)
+        if self._can_widen_mega(job):
+            job.mega_allowance_file = self._create_allowance_file(job)
+            if job.mega_allowance_file is not None:
+                environment.insert(resource_budget.MEGA_PASS_CEILING_FILE_ENV, str(job.mega_allowance_file))
         process.setProcessEnvironment(environment)
         self._log_memory(job, "starts", self._cost_of(job, reading)[0], reading.machine)
         # Bound methods and not closures: a closure would hold the queue from its own child process, and destroying
@@ -1067,14 +1151,14 @@ class JobQueue(QObject):
 
     def _learn_peak(self, job: Job) -> None:
         """An AI step that finished well leaves in the cache the real peak it showed: the queue admits the next ones
-        with the higher of the table and what was observed. The Mega is stored with the 8 base heads (the extra slots
-        are added separately)."""
-        is_narrow_mega = (job.stage == resource_budget.MEGA_STAGE
-                          and job.mega_pass_size < resource_budget.MEGA_BASE_PASS_SIZE)
+        with the higher of the table and what was observed. The Mega is stored as a pass of the 8 base heads, converted
+        from the widest pass it really ran with the measured shape (`resource_budget.mega_extra_vram_mb`)."""
+        widest_pass = job.widest_mega_pass() if job.stage == resource_budget.MEGA_STAGE else 0
+        is_narrow_mega = job.stage == resource_budget.MEGA_STAGE and widest_pass < resource_budget.MEGA_BASE_PASS_SIZE
         if (job.stage not in resource_budget.GPU_STEP_COSTS or job.is_cpu_transcription or job.peak_vram_mb <= 0
                 or job.work_root is None or self._is_reduced(job) or is_narrow_mega):
             return
-        vram_mb = job.peak_vram_mb - (resource_budget.mega_extra_vram_mb(job.mega_pass_size)
+        vram_mb = job.peak_vram_mb - (resource_budget.mega_extra_vram_mb(widest_pass)
                                       if job.stage == resource_budget.MEGA_STAGE else 0)
         self._peak_tasks.submit(job.id, record_learned_peak, self.record_peak, job.stage, vram_mb, job.peak_ram_mb,
                                 WorkPaths(job.work_root))
@@ -1198,7 +1282,7 @@ class JobQueue(QObject):
         elif not job.has_retried_smaller and self._can_retry_smaller(job):
             job.has_retried_smaller, job.is_reduced = True, True
             if job.stage == resource_budget.MEGA_STAGE:
-                job.mega_pass_limit = max(resource_budget.MEGA_MIN_PASS_SIZE, job.mega_pass_size // 2)
+                job.mega_pass_limit = max(resource_budget.MEGA_MIN_PASS_SIZE, job.widest_mega_pass() // 2)
             way = "at a smaller size"
         elif self._is_on_gpu(job) and job.error.is_gpu_memory:
             job.is_forced_cpu, job.is_exclusive, job.is_reduced, job.mega_pass_limit = True, False, False, None
@@ -1238,6 +1322,12 @@ class JobQueue(QObject):
     def _release_process(self, job: Job) -> None:
         process = self._processes.pop(job.id, None)
         self._pending_text.pop(job.id, None)
+        if self._is_on_gpu(job):
+            self._has_gpu_memory_returned = True
+        if job.mega_allowance_file is not None:
+            job.mega_allowance_file.unlink(missing_ok=True)
+            job.mega_allowance_file.with_suffix(".tmp").unlink(missing_ok=True)
+            job.mega_allowance_file = None
         if process is not None:
             self._jobs_by_process.pop(process.objectName(), None)
             process.deleteLater()

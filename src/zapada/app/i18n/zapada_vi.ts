@@ -5434,137 +5434,152 @@
         <translation>Chương trình chưa ghi gì</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="674"/>
+        <location filename="../tasks/jobs.py" line="695"/>
         <source>Transcribe the part: {part}</source>
         <translation>Chuyển phần này thành nốt: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="345"/>
-        <source>{names} (pass {pass_number} of {passes})</source>
-        <translation>{names} (lượt {pass_number} trên {passes})</translation>
+        <location filename="../tasks/step_labels.py" line="358"/>
+        <source>Pass {pass_number} of {passes}</source>
+        <translation>Lượt {pass_number} trên {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="368"/>
+        <location filename="../tasks/step_labels.py" line="369"/>
+        <source>Found: {names}</source>
+        <translation>Đã tìm thấy: {names}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="371"/>
+        <source>No other instruments found</source>
+        <translation>Không tìm thấy nhạc cụ nào khác</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="373"/>
+        <source>Nothing new in pass {pass_number}</source>
+        <translation>Không có gì mới ở lượt {pass_number}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="389"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Căn lời bài hát ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="413"/>
         <source>drum hits</source>
         <translation>nhịp đánh trống</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="394"/>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>percussion hits</source>
         <translation>nhịp gõ bộ gõ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="455"/>
         <source>Downloading {amount}</source>
         <translation>Đang tải xuống {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Đang tải xuống {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done} of {total}</source>
         <translation>Khung hình {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done}</source>
         <translation>Khung hình {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Segment {done} of {total}</source>
         <translation>Đoạn {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="487"/>
         <source>Segment {done}</source>
         <translation>Đoạn {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done} of {total}</source>
         <translation>Khối {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done}</source>
         <translation>Khối {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done} of {total}</source>
         <translation>Ô {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done}</source>
         <translation>Ô {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done} of {total}</source>
         <translation>Trang {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done}</source>
         <translation>Trang {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done} of {total}</source>
         <translation>Track {done} trên {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done}</source>
         <translation>Track {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done} of {total}</source>
         <translation>Âm thanh {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done}</source>
         <translation>Âm thanh {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="476"/>
+        <location filename="../tasks/step_labels.py" line="497"/>
         <source>{rate} fps</source>
         <translation>{rate} khung hình/giây</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="504"/>
         <source>on GPU</source>
         <translation>trên GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="506"/>
         <source>on CPU (slower)</source>
         <translation>trên CPU (chậm hơn)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="493"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>almost done</source>
         <translation>sắp xong</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="494"/>
+        <location filename="../tasks/step_labels.py" line="515"/>
         <source>{time} left</source>
         <translation>còn {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="372"/>
+        <location filename="../tasks/step_labels.py" line="393"/>
         <source>Instrument sounds</source>
         <translation>Âm thanh nhạc cụ</translation>
     </message>
@@ -12043,97 +12058,97 @@ Các bài có sẵn không bị di chuyển.</translation>
     </message>
     <message>
         <location filename="../tasks/stall_reasons.py" line="86"/>
-        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <location filename="../tasks/stall_reasons.py" line="153"/>
         <source>Separating on the processor is slow, it keeps going</source>
         <translation>Tách bằng bộ xử lý rất chậm, nhưng vẫn đang chạy</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <location filename="../tasks/stall_reasons.py" line="90"/>
         <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
         <translation>Đang tách {tracks} trên card đồ họa. Một khối của bài hát dài có thể mất một lúc.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <location filename="../tasks/stall_reasons.py" line="92"/>
         <source>Separating on the graphics card. One block of a long song can take a while.</source>
         <translation>Đang tách trên card đồ họa. Một khối của bài hát dài có thể mất một lúc.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <location filename="../tasks/stall_reasons.py" line="97"/>
         <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
         <translation>Đang chép {instrument} trên bộ xử lý. Một bản thu dài mất vài phút giữa các lần cập nhật.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <location filename="../tasks/stall_reasons.py" line="100"/>
         <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
         <translation>Đang chép {instrument} trên card đồ họa. Một bản thu dài có thể mất một lúc.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <location filename="../tasks/stall_reasons.py" line="102"/>
         <source>Transcribing the notes. A long track takes minutes between updates.</source>
         <translation>Đang chép các nốt. Một bản thu dài mất vài phút giữa các lần cập nhật.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <location filename="../tasks/stall_reasons.py" line="104"/>
         <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
         <translation>Đang xử lý cả bài hát để lấy lời. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <location filename="../tasks/stall_reasons.py" line="107"/>
         <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
         <translation>Đang tải: máy chủ hoặc kết nối đã ngừng phản hồi. Hãy chờ một chút; hủy rồi thử lại sẽ tiếp tục từ chỗ đã dừng.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <location filename="../tasks/stall_reasons.py" line="110"/>
         <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
         <translation>Đang chờ trang web hoặc tệp phản hồi. Kết nối chậm hoặc trang web bận có thể mất một phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <location filename="../tasks/stall_reasons.py" line="113"/>
         <source>Encoding the audio and video. A long file takes several minutes.</source>
         <translation>Đang mã hóa âm thanh và video. Một tệp dài mất vài phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <location filename="../tasks/stall_reasons.py" line="115"/>
         <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
         <translation>Đang vẽ phổ đồ trên bộ xử lý. Một bài hát dài mất vài phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <location filename="../tasks/stall_reasons.py" line="118"/>
         <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
         <translation>Đang phân tích cả bài hát trên bộ xử lý. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <location filename="../tasks/stall_reasons.py" line="121"/>
         <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
         <translation>Đang đọc các trang bản nhạc. Một bản nhạc quét có nhiều trang mất vài phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <location filename="../tasks/stall_reasons.py" line="124"/>
         <source>Building the score from the notes. A long piece takes a few minutes.</source>
         <translation>Đang dựng bản nhạc từ các nốt. Một tác phẩm dài mất vài phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <location filename="../tasks/stall_reasons.py" line="126"/>
         <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
         <translation>Đang cài đặt bộ máy AI: nó giải nén các tệp rất lớn và có thể im lặng nhiều phút.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <location filename="../tasks/stall_reasons.py" line="129"/>
         <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
         <translation>Đang lưu các tệp vào ổ đĩa. Ổ đĩa chậm hoặc gần đầy có thể làm chậm việc này.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <location filename="../tasks/stall_reasons.py" line="131"/>
         <source>Checking the free graphics memory.</source>
         <translation>Đang kiểm tra bộ nhớ đồ họa trống.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <location filename="../tasks/stall_reasons.py" line="134"/>
         <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
         <translation>Đang nghe các bản thu trên bộ xử lý. Một bài hát dài mất vài phút giữa các lần cập nhật.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <location filename="../tasks/stall_reasons.py" line="137"/>
         <source>Loading the model into memory. This can take a minute the first time.</source>
         <translation>Đang nạp mô hình vào bộ nhớ. Lần đầu có thể mất một phút.</translation>
     </message>
@@ -13352,32 +13367,32 @@ Chi tiết: {error}</translation>
         <translation>Đang tách nhạc cụ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="427"/>
         <source>Redoing: {step}</source>
         <translation>Đang làm lại: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Generating score</source>
         <translation>Đang tạo bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="431"/>
         <source>Importing score</source>
         <translation>Đang nhập bản nhạc</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="432"/>
         <source>Running: {step}</source>
         <translation>Đang chạy: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="499"/>
+        <location filename="../tasks/step_labels.py" line="520"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Đang chờ câu trả lời của bạn: bộ trống hay bộ gõ?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="501"/>
+        <location filename="../tasks/step_labels.py" line="522"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Đã bỏ qua: rãnh trống nằm trong mục Đã loại bỏ</translation>
     </message>
@@ -13415,81 +13430,81 @@ Chi tiết: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="438"/>
+        <location filename="../tasks/task_progress.py" line="459"/>
         <source>Run in background</source>
         <translation>Chạy nền</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="440"/>
+        <location filename="../tasks/task_progress.py" line="461"/>
         <source>Close</source>
         <translation>Đóng</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="442"/>
+        <location filename="../tasks/task_progress.py" line="463"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="657"/>
-        <location filename="../tasks/task_progress.py" line="667"/>
+        <location filename="../tasks/task_progress.py" line="678"/>
+        <location filename="../tasks/task_progress.py" line="688"/>
         <source>Expand {name}</source>
         <translation>Mở rộng {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="658"/>
-        <location filename="../tasks/task_progress.py" line="668"/>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="689"/>
         <source>Collapse {name}</source>
         <translation>Thu gọn {name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="700"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>Đã xong %n bước</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="691"/>
-        <location filename="../tasks/task_progress.py" line="768"/>
+        <location filename="../tasks/task_progress.py" line="712"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} trên %n bước</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="789"/>
+        <location filename="../tasks/task_progress.py" line="810"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Có lỗi xảy ra. Hãy thử lại bước đó hoặc đóng cửa sổ này.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="791"/>
+        <location filename="../tasks/task_progress.py" line="812"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Có lỗi xảy ra. Hãy thử lại bước đó hoặc mở bài như hiện tại.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="793"/>
+        <location filename="../tasks/task_progress.py" line="814"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Mọi thứ khác đã xong. Hãy trả lời câu hỏi để tách trống.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="795"/>
+        <location filename="../tasks/task_progress.py" line="816"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Chưa xong: còn %n bước. Bạn có thể tiếp tục dùng ứng dụng khi nó chạy nền.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="798"/>
+        <location filename="../tasks/task_progress.py" line="819"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Đang xử lý. Bạn có thể tiếp tục dùng app: các công việc chạy nền.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="800"/>
+        <location filename="../tasks/task_progress.py" line="821"/>
         <source>The task was cancelled.</source>
         <translation>Tác vụ đã bị hủy.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="802"/>
+        <location filename="../tasks/task_progress.py" line="823"/>
         <source>Finished: every step is done.</source>
         <translation>Xong: mọi bước đã được thực hiện.</translation>
     </message>
@@ -13497,12 +13512,12 @@ Chi tiết: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="251"/>
+        <location filename="../tasks/task_progress.py" line="273"/>
         <source>Retry</source>
         <translation>Thử lại</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="366"/>
+        <location filename="../tasks/task_progress.py" line="387"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>Đã xong {done} trên %n rãnh</numerusform>

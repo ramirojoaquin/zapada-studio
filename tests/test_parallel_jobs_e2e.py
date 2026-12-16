@@ -1,5 +1,8 @@
 """Parallel jobs: the queue in automatic mode (simulated machine, read off the UI thread) and the Settings control with
 real events."""
+import io
+from pathlib import Path
+
 from job_queue_double import end_job, enqueue_stage, idle_queue, job_process
 from PySide6.QtCore import QSettings, Qt, QThread
 from PySide6.QtWidgets import QApplication
@@ -9,6 +12,7 @@ from zapada.app.dialogs.settings_dialog import SettingsDialog
 from zapada.app.settings import AppSettings
 from zapada.app.shortcuts import SHORTCUTS_BY_ID
 from zapada.app.tasks.jobs import JobQueue, JobStatus
+from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime import device, observed_costs
 from zapada.runtime import resource_budget as budget
 from zapada.works.stages import Resource
@@ -210,3 +214,78 @@ def test_an_engine_install_waits_for_every_running_step_and_holds_the_ones_behin
     assert behind.status == JobStatus.QUEUED
     end_job(queue, install)
     qtbot.waitUntil(lambda: behind.status == JobStatus.RUNNING, timeout=5000)
+
+
+def mega_allowance_file(queue: JobQueue, job) -> Path:
+    """The ceiling file the queue passed to the running Mega."""
+    return Path(job_process(queue, job).processEnvironment().value(budget.MEGA_PASS_CEILING_FILE_ENV))
+
+
+def test_a_mega_started_narrow_beside_another_ai_step_widens_when_that_step_ends(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(observed_costs, "read_observed_peaks", lambda: {})
+    queue = automatic_queue(lambda: budget.Machine(7000, 32000, 12))
+    piano = enqueue_stage(queue, tmp_path / "a", "transcribe-piano-stem")
+    mega = enqueue_stage(queue, tmp_path / "b", "separate-others")
+    qtbot.waitUntil(lambda: mega.status == JobStatus.RUNNING, timeout=5000)
+    started_with = mega.mega_pass_size
+    allowance = mega_allowance_file(queue, mega)
+    assert started_with < budget.widest_mega_pass_size(7000, {})
+    assert budget.read_mega_pass_allowance(allowance) == started_with
+    end_job(queue, piano)
+    qtbot.waitUntil(lambda: mega.mega_pass_size > started_with, timeout=5000)
+    assert mega.mega_pass_size == budget.widest_mega_pass_size(7000, {})
+    assert budget.read_mega_pass_allowance(allowance) == mega.mega_pass_size
+    end_job(queue, mega)
+    assert mega.status == JobStatus.DONE and not allowance.exists() and mega.mega_allowance_file is None
+
+
+def test_in_manual_mode_the_mega_gets_no_ceiling_to_widen(qtbot, tmp_path):
+    manual = idle_queue(parallel_setting=lambda: budget.ParallelSetting(budget.MANUAL),
+                        read_machine=lambda: budget.Machine(8000, 32000, 24))
+    environment = started_environment(qtbot, manual, tmp_path / "a", "separate-others")
+    assert budget.MEGA_PASS_CEILING_FILE_ENV not in environment
+
+
+def test_the_mega_learns_its_peak_from_the_widest_pass_it_really_ran(qtbot, tmp_path):
+    recorded = []
+    queue = idle_queue(parallel_setting=lambda: AUTOMATIC, read_machine=lambda: budget.Machine(7000, 32000, 12),
+                       record_peak=lambda *arguments: recorded.append(arguments))
+    root = tmp_path / "a"
+    (root / "Transcription").mkdir(parents=True)
+    mega = enqueue_stage(queue, root, "separate-others")
+    qtbot.waitUntil(lambda: mega.status == JobStatus.RUNNING, timeout=5000)
+    mega.mega_pass_size = 8
+    stream = io.StringIO()
+    reporter = ProgressReporter(stream)
+    reporter.plan([PlannedStep(budget.MEGA_STAGE)])
+    reporter.start(budget.MEGA_STAGE)
+    reporter.subject(budget.MEGA_STAGE, "heads", [f"head-{number}" for number in range(8)], 1, 3)
+    reporter.subject(budget.MEGA_STAGE, "heads", [f"head-{number}" for number in range(27)], 2, 3)
+    reporter.done(budget.MEGA_STAGE)
+    job_process(queue, mega).print_text(stream.getvalue())
+    mega.peak_vram_mb = budget.mega_pass_vram_mb(27) + 100
+    end_job(queue, mega)
+    qtbot.waitUntil(lambda: bool(recorded), timeout=5000)
+    assert recorded[0][0] == budget.MEGA_STAGE
+    assert recorded[0][1] == budget.mega_pass_vram_mb(budget.MEGA_BASE_PASS_SIZE) + 100
+
+
+def test_the_vocals_and_the_mega_take_the_card_one_after_the_other_while_cpu_steps_run_beside(qtbot, tmp_path):
+    queue = automatic_queue(lambda: budget.Machine(16000, 32000, 12))
+    vocals = enqueue_stage(queue, tmp_path / "a", "separate-vocals")
+    mega = enqueue_stage(queue, tmp_path / "b", "separate-others")
+    spectrograms = enqueue_stage(queue, tmp_path / "c", "analyze-tracks")
+    piano = enqueue_stage(queue, tmp_path / "d", "transcribe-piano-stem")
+    qtbot.waitUntil(lambda: piano.status == JobStatus.RUNNING, timeout=5000)
+    assert [vocals.status, mega.status, spectrograms.status] == [JobStatus.RUNNING, JobStatus.QUEUED,
+                                                                 JobStatus.RUNNING]
+    end_job(queue, vocals)
+    qtbot.waitUntil(lambda: mega.status == JobStatus.RUNNING, timeout=5000)
+    assert spectrograms.status == JobStatus.RUNNING and piano.status == JobStatus.RUNNING
+
+
+def test_only_the_vocals_and_the_mega_wait_for_each_other_on_the_gpu():
+    assert not budget.has_gpu_turn("separate-others", ["separate-vocals", "lyrics"])
+    assert not budget.has_gpu_turn("separate-vocals", ["separate-others"])
+    assert budget.has_gpu_turn("separate-others", ["separate-drums", "transcribe-tracks"])
+    assert budget.has_gpu_turn("separate-drums", ["separate-vocals", "separate-others"])

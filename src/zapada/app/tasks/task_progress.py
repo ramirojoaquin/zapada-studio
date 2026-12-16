@@ -39,7 +39,7 @@ from zapada.app.tasks.job_widgets import group_progress_detail, group_skip_reaso
 from zapada.app.tasks.jobs import FINISHED_STEP_STATUSES, StepStatus
 from zapada.app.tasks.progress_track import ProgressTrack, StatusGlyph
 from zapada.app.tasks.step_groups import StepGroup
-from zapada.app.tasks.step_labels import format_remaining, format_subject
+from zapada.app.tasks.step_labels import format_found, format_pass, format_remaining, format_subject
 from zapada.app.tasks.task_sections import (
     PhaseHeader,
     StageGroup,
@@ -143,8 +143,18 @@ def meta_text(row: TaskRow, now: float) -> str:
     }[status]
 
 
+def found_text(group: StepGroup) -> str:
+    """What the group's step found so far ("Found: Organ, Violin"), or empty if it reports nothing found."""
+    step = group.found_step
+    return "" if step is None else format_found(step.found, step.found_earlier)
+
+
 def subject_trail(group: StepGroup) -> str:
-    """What the running step is working on, after the last pieces it finished: "Bass ✓ · Guitar ✓ · Piano…"."""
+    """What the running step is working on, after the last pieces it finished: "Bass ✓ · Guitar ✓ · Piano…". The
+    Mega, whose passes try heads the song mostly lacks, says instead what it found so far (its pass goes on the
+    progress line)."""
+    if group.subject.get("kind") == "heads":
+        return found_text(group)
     current = format_subject(group.subject)
     if not current:
         return ""
@@ -154,13 +164,25 @@ def subject_trail(group: StepGroup) -> str:
 
 
 def running_detail(row: TaskRow, now: float) -> str:
-    """Under the running step's name, after the piece it is on: its percentage (when it knows its total) and how the
-    work goes (bytes, device, time left)."""
+    """Under the running step's name, after the piece it is on: the Mega's pass, its percentage (when it knows its
+    total) and how the work goes (bytes, blocks, device, time left): "Pass 1 of 2 · 36 % · Block 20 of 72 · on GPU"."""
     if row.group is None:
         return ""
     fraction = row.group.fraction
-    parts = [format_percent(fraction) if fraction is not None else "", group_progress_detail(row.group, now)]
+    parts = [format_pass(row.group.subject), format_percent(fraction) if fraction is not None else "",
+             group_progress_detail(row.group, now)]
     return "  ·  ".join(part for part in parts if part)
+
+
+def finished_detail(row: TaskRow) -> str:
+    """Under a step that is not running: why an optional step was skipped, what the Mega kept once it is done, or the
+    row's note."""
+    if row.group is None:
+        return row.note
+    skipped_because = group_skip_reason(row.group)
+    if skipped_because:
+        return skipped_because
+    return found_text(row.group) if row.status == StepStatus.DONE else ""
 
 
 def row_stage_keys(row: TaskRow) -> tuple[str, ...]:
@@ -329,8 +351,7 @@ class TaskStepRow(ToggleFrame):
         trail = subject_trail(row.group) if is_running and row.group is not None else ""
         set_text(self.trail, trail)
         self.trail.setVisible(bool(trail))
-        detail = running_detail(row, now) if is_running else (
-            group_skip_reason(row.group) if row.group is not None else row.note)
+        detail = running_detail(row, now) if is_running else finished_detail(row)
         set_text(self.detail, detail)
         self.detail.setVisible(bool(detail))
         is_failed = status == StepStatus.FAILED and self.level != TRACKS_LEVEL

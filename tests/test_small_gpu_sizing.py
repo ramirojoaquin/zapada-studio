@@ -20,20 +20,19 @@ def no_fixed_pass(monkeypatch):
     monkeypatch.delenv(engine_options.QUALITY_ENV, raising=False)
 
 
-def test_the_mega_that_needed_5430_mb_with_27_heads_runs_in_the_5100_mb_of_a_6_gb_card():
-    assert budget.vram_needed_mb(budget.MEGA_STAGE, 27) == 5430
-    fit = budget.fit_gpu_step(budget.MEGA_STAGE, FREE_BY_CARD["6 GB"])
-    assert fit.fits and 8 <= fit.pass_size < 27
+def test_the_mega_runs_in_3_passes_of_18_heads_in_the_5100_mb_of_a_6_gb_card():
+    assert budget.vram_needed_mb(budget.MEGA_STAGE, 27, {}) + budget.VRAM_MARGIN_MB > FREE_BY_CARD["6 GB"]
+    fit = budget.fit_gpu_step(budget.MEGA_STAGE, FREE_BY_CARD["6 GB"], observed={})
+    assert fit.fits and fit.pass_size == 18
     assert fit.needed_mb + budget.VRAM_MARGIN_MB <= FREE_BY_CARD["6 GB"]
 
 
-@pytest.mark.parametrize("card, expected_is_reduced", [("4 GB", True), ("6 GB", False), ("8 GB", False),
-                                                       ("12 GB", False)])
-def test_the_mega_pass_shrinks_with_the_card_down_to_a_single_head(card, expected_is_reduced):
-    fit = budget.fit_gpu_step(budget.MEGA_STAGE, FREE_BY_CARD[card])
+@pytest.mark.parametrize("card", FREE_BY_CARD)
+def test_the_mega_pass_shrinks_with_the_card_and_even_a_4_gb_card_runs_it_without_reducing(card):
+    fit = budget.fit_gpu_step(budget.MEGA_STAGE, FREE_BY_CARD[card], observed={})
     assert fit.fits and budget.MEGA_MIN_PASS_SIZE <= fit.pass_size <= budget.MEGA_MAX_PASS_SIZE
     assert fit.is_reduced == (fit.pass_size < budget.MEGA_BASE_PASS_SIZE)
-    assert fit.is_reduced == expected_is_reduced or card == "4 GB"
+    assert not fit.is_reduced
 
 
 def test_the_mega_pass_grows_with_the_free_memory_and_never_goes_below_one_head():
@@ -80,7 +79,7 @@ def test_a_peak_observed_with_8_heads_does_not_inflate_the_need_of_a_single_head
     observed = {budget.MEGA_STAGE: ObservedPeak(3000, 3000, 60.0, 2)}
     eight = budget.vram_needed_mb(budget.MEGA_STAGE, 8, observed)
     one = budget.vram_needed_mb(budget.MEGA_STAGE, 1, observed)
-    assert one < eight and one >= budget.MEGA_FLOOR_VRAM_MB
+    assert one < eight and one >= budget.mega_pass_vram_mb(1)
     assert budget.fit_gpu_step(budget.MEGA_STAGE, one + budget.VRAM_MARGIN_MB, observed=observed).fits
 
 

@@ -74,9 +74,12 @@ def test_step_cost_and_has_room_use_the_observed(monkeypatch, tmp_path: Path):
 
 
 def test_the_mega_heads_are_chosen_with_the_vram_that_really_remains():
-    base_need = budget.vram_needed_mb(budget.MEGA_STAGE)
-    spare = budget.VRAM_MARGIN_MB + 4 * budget.MEGA_SLOT_VRAM_MB
-    assert budget.pick_mega_pass_size(base_need + spare) == budget.MEGA_BASE_PASS_SIZE + 4
+    def fitting(pass_size: int) -> int:
+        return budget.vram_needed_mb(budget.MEGA_STAGE, pass_size) + budget.VRAM_MARGIN_MB
+
+    assert budget.pick_mega_pass_size(fitting(27)) == 27
+    assert budget.pick_mega_pass_size(fitting(26)) == 18
+    assert budget.pick_mega_pass_size(fitting(18)) == 18
     assert budget.pick_mega_pass_size(0) == budget.MEGA_MIN_PASS_SIZE
     assert budget.pick_mega_pass_size(10**6) == budget.MEGA_MAX_PASS_SIZE
     assert budget.pick_mega_pass_size(None) == budget.MEGA_BASE_PASS_SIZE
@@ -85,7 +88,7 @@ def test_the_mega_heads_are_chosen_with_the_vram_that_really_remains():
 def test_the_declared_cost_of_the_mega_includes_the_slots_of_the_heads_it_will_use():
     base = budget.step_cost(budget.MEGA_STAGE, True, False)
     wide = budget.step_cost(budget.MEGA_STAGE, True, False, 16)
-    assert wide.vram_mb == base.vram_mb + 8 * budget.MEGA_SLOT_VRAM_MB
+    assert wide.vram_mb == base.vram_mb + budget.mega_extra_vram_mb(16) == base.vram_mb + 8 * budget.MEGA_HEAD_VRAM_MB
     assert budget.vram_needed_mb(budget.MEGA_STAGE, 16) == wide.vram_mb
 
 

@@ -33,8 +33,11 @@ GPU_DEVICE, CPU_DEVICE = "gpu", "cpu"
 DEVICES = (GPU_DEVICE, CPU_DEVICE)
 # What a `subject` event names: tracks (stems.json ids), heads of the curation (mega_model ids) or the instrument being
 # transcribed (track_notes id), along with the engine that reads it, or the files a download step has in flight
-# (`downloads`: wheel file names or `kind:name` of the first start items).
-SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads")
+# (`downloads`: wheel file names or `kind:name` of the first start items). `found` is not what the step works on but
+# what it found so far (the Mega's heads that passed the curation's first filter, growing pass by pass, and at the
+# end the heads the curation kept): it is kept apart from the other subjects.
+SUBJECT_KINDS = ("tracks", "heads", "instrument", "downloads", "found")
+FOUND_SUBJECT = "found"
 # What a `phase` event says a step is doing during a stretch that may send nothing: the concrete reason the app gives
 # when the step goes quiet. `detail` carries what it names (model, size_mb, device, needed_mb, free_mb).
 PHASE_DOWNLOADING_MODEL, PHASE_LOADING_MODEL, PHASE_WAITING_FOR_MEMORY = (

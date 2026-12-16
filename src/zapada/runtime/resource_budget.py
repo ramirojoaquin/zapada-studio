@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import subprocess
 import sys
@@ -61,31 +62,43 @@ RAMP_SECONDS = 45.0
 # Variable with which manual mode pins the Mega's heads per pass to the usual 8 (automatic mode computes them).
 MEGA_PASS_SIZE_ENV = "ZAPADA_MEGA_PASS_SIZE"
 MANUAL_MEGA_PASS_SIZE = 8
-# Ceiling of heads per pass a retry after running out of memory leaves (the queue passes it); without it the Mega grows
-# its pass, as VRAM frees, up to what the queue gave it at the start or the usual 8, whichever is more.
+# Ceiling of heads per pass a retry after running out of memory leaves (the queue passes it); it caps everything else.
 MEGA_PASS_LIMIT_ENV = "ZAPADA_MEGA_PASS_LIMIT"
-# Heads per Mega pass (separate-others): each pass repeats the trunk, so more heads means fewer passes (measured in
-# docs/app.md: from 8 to 27 heads, 2.0 times faster). Each extra slot costs about 170 MB of VRAM.
-# Below 8 the pass shrinks down to a single head (MEGA_MIN_PASS_SIZE) when the card is small or busy. Measured with 20 s
-# of audio on an RTX 3070 (torch reserved peak): 1 head 1148 MB, 2 heads 1172, 4 heads 1260, 8 heads 1672, 16 heads
-# 3098. The trunk is most of it, so a slot below 8 frees only MEGA_LOW_SLOT_VRAM_MB.
+# File where the queue raises, while the Mega runs, the most heads per pass it may take: when another AI step ends the
+# queue writes there what the Mega can now have, and the engine reads it before each pass (`mega_pass_ceiling`).
+MEGA_PASS_CEILING_FILE_ENV = "ZAPADA_MEGA_PASS_CEILING_FILE"
 MEGA_STAGE = "separate-others"
+MEGA_HEAD_COUNT = 53
 MEGA_MIN_PASS_SIZE = 1
 MEGA_BASE_PASS_SIZE = 8
-MEGA_MAX_PASS_SIZE = 27
+MEGA_MAX_PASS_SIZE = MEGA_HEAD_COUNT
+# VRAM of a Mega pass (separate-others) by its heads, per process as nvidia-smi shows it (torch's pool plus the CUDA
+# context), measured with scripts/measure-mega-passes.py on an RTX 3070 (docs/app.md, "Mega using the free VRAM"). The
+# blocks of audio go in one at a time and always have the model's length (20 s), so it does not depend on the song's
+# duration. Two regimes, and the peak is the higher one: up to about 6 heads the shared trunk's activations dominate
+# (MEGA_TRUNK_VRAM_MB plus MEGA_TRUNK_HEAD_VRAM_MB per head: the weights of each head and a little more); from 7 heads
+# on each head's mask, its complex product and its iSTFT for the block (about 145 MB allocated, 180 MB in the card
+# with the allocator's rounding, weights included) stack on MEGA_HEADS_BASE_VRAM_MB. Every measured peak is at or
+# under this shape, by at most 32 MB (1 head 1354 MB, 8 heads 1878, 18 heads 3670, 27 heads 5278; a run of all its
+# passes peaks the same as its first pass).
+MEGA_TRUNK_VRAM_MB = 1310
+MEGA_TRUNK_HEAD_VRAM_MB = 44
+MEGA_HEADS_BASE_VRAM_MB = 450
+MEGA_HEAD_VRAM_MB = 180
 # On the CPU there is no VRAM to run out of and every pass repeats the whole trunk, which is almost all of the time
 # (20 s of audio, 8 heads 55.5 s and 27 heads 63.0 s), so the pass takes as many heads as the RAM leaves: the 53
 # heads in one pass instead of 7 passes of 8. Each head holds its channels of the audio as float32 until the pass
 # ends, and the writing and measuring of the heads copies it once more.
-MEGA_HEAD_COUNT = 53
-MEGA_CPU_MAX_PASS_SIZE = MEGA_HEAD_COUNT
 MEGA_CPU_HEAD_RAM_FACTOR = 1.5
 MEGA_CPU_RAM_MARGIN_MB = 1000
-MEGA_SLOT_VRAM_MB = 170
-MEGA_LOW_SLOT_VRAM_MB = 75
-# The least VRAM the Mega can ask for (the trunk with a single head: the 8 heads of the table minus 7 slots is 1675 MB),
-# whatever the table or an observation says.
-MEGA_FLOOR_VRAM_MB = 1600
+# RAM of a Mega pass on a GPU: each head's result stays in RAM as float32 over the audio plus the 20 s of padding the
+# blocks add (MEGA_PADDING_SECONDS), 1.14 times that in a single pass (276 s song: 119 MB per head against 105 MB of
+# padded audio), and the heads of the previous pass are still being written while the next runs, so two passes are in
+# RAM at once: MEGA_GPU_HEAD_RAM_FACTOR. The step's own base (torch, the mix, the model's reader) was 1800 MB.
+MEGA_PADDING_SECONDS = 20
+MEGA_GPU_HEAD_RAM_FACTOR = 2.3
+MEGA_GPU_BASE_RAM_MB = 2000
+MEGA_SAMPLE_RATE = 44100
 # How long a step waits for VRAM held by the app's other steps before deciding it does not fit, and how often it looks.
 FIT_WAIT_SECONDS = 60.0
 FIT_POLL_SECONDS = 5.0
@@ -120,7 +133,9 @@ GPU_STEP_COSTS: dict[str, StepCost] = {
     "separate-vocals": StepCost(vram_mb=3300, ram_mb=2600),
     "separate-drums": StepCost(vram_mb=1300, ram_mb=3000),
     "transcribe-tracks": StepCost(vram_mb=1800, ram_mb=3000),
-    "separate-others": StepCost(vram_mb=2200, ram_mb=4600),
+    # The Mega's VRAM is that of a pass of the 8 base heads (its shape by heads per pass is mega_pass_vram_mb).
+    "separate-others": StepCost(vram_mb=MEGA_HEADS_BASE_VRAM_MB + MEGA_BASE_PASS_SIZE * MEGA_HEAD_VRAM_MB,
+                                ram_mb=4600),
     "lyrics": StepCost(vram_mb=3800, ram_mb=4500),
     "transcribe-piano-stem": StepCost(vram_mb=1600, ram_mb=2200),
     "transcribe-track": StepCost(vram_mb=1800, ram_mb=3000),
@@ -156,6 +171,9 @@ DEFAULT_CPU_AI_RAM_MB = 4000
 # they do not fight for the same disk (the AI and CPU slots alone would let all of them start together).
 DISK_HEAVY_STAGES = frozenset({"fetch", "analyze-tracks", "separate-others"})
 MAX_DISK_HEAVY_JOBS = 2
+# GPU separations that run one after the other on the card, each with the card to itself: side by side both slow down
+# more than they gain (docs/app.md, "One separation at a time").
+ONE_AT_A_TIME_GPU_STAGES = frozenset({"separate-vocals", "separate-others"})
 
 
 @dataclass(frozen=True)
@@ -357,25 +375,41 @@ def gpu_step_cost(stage: str, observed: Mapping[str, ObservedPeak] | None = None
     return StepCost(vram_mb=max(table.vram_mb, peak.vram_mb), ram_mb=max(table.ram_mb, peak.ram_mb))
 
 
+def mega_pass_vram_mb(pass_size: int) -> int:
+    """VRAM of a Mega pass of `pass_size` heads on the GPU, per process (the measured shape, see MEGA_TRUNK_VRAM_MB):
+    the trunk's activations or the heads' ones, whichever is higher."""
+    return max(MEGA_TRUNK_VRAM_MB + pass_size * MEGA_TRUNK_HEAD_VRAM_MB,
+               MEGA_HEADS_BASE_VRAM_MB + pass_size * MEGA_HEAD_VRAM_MB)
+
+
 def mega_extra_vram_mb(pass_size: int) -> int:
-    """VRAM the mask slots add to the 8 base ones: negative below 8 heads per pass (each missing slot frees its memory),
-    which is how the observed peaks, always stored as the 8 base heads, convert to and from any pass size."""
-    slot_mb = MEGA_SLOT_VRAM_MB if pass_size > MEGA_BASE_PASS_SIZE else MEGA_LOW_SLOT_VRAM_MB
-    return (pass_size - MEGA_BASE_PASS_SIZE) * slot_mb
+    """VRAM a pass of `pass_size` heads needs beyond one of the 8 base heads (negative below 8): how the observed
+    peaks, always stored as the 8 base heads, convert to and from any pass size."""
+    return mega_pass_vram_mb(pass_size) - mega_pass_vram_mb(MEGA_BASE_PASS_SIZE)
 
 
 def _gpu_cost_with_mega_extra(stage: str, pass_size: int, observed: Mapping[str, ObservedPeak] | None) -> StepCost:
+    """The step's cost; for the Mega the measured shape at `pass_size` plus what this machine showed above it with the
+    8 base heads (the observed peak is the correction, never a reduction)."""
     cost = gpu_step_cost(stage, observed)
     if stage != MEGA_STAGE:
         return cost
-    return StepCost(max(MEGA_FLOOR_VRAM_MB, cost.vram_mb + mega_extra_vram_mb(pass_size)), cost.ram_mb)
+    return StepCost(cost.vram_mb + mega_extra_vram_mb(pass_size), cost.ram_mb)
 
 
 def vram_needed_mb(stage: str, pass_size: int = MEGA_BASE_PASS_SIZE,
                    observed: Mapping[str, ObservedPeak] | None = None) -> int:
     """VRAM an AI step on the GPU asks for, the same figure the queue uses to decide to start it and the engine uses to
-    refuse to start without memory. The Mega adds its extra slots (`pass_size`)."""
+    refuse to start without memory. The Mega's depends on its heads per pass (`pass_size`)."""
     return _gpu_cost_with_mega_extra(stage, pass_size, observed).vram_mb
+
+
+def even_mega_pass_size(heads: int, widest: int) -> int:
+    """The heads per pass that split `heads` evenly into the fewest passes of at most `widest` heads: 53 heads at most
+    25 per pass are 3 passes of 18, not 25, 25 and 3 (the same passes, with less memory)."""
+    heads = max(1, heads)
+    passes = math.ceil(heads / max(1, min(widest, heads)))
+    return math.ceil(heads / passes)
 
 
 def _read_pass_size_env(name: str) -> int | None:
@@ -399,28 +433,63 @@ def _fixed_mega_pass_size() -> int | None:
     return min(fixed, limit)
 
 
+def read_mega_pass_allowance(path: Path) -> int | None:
+    """The heads per pass the queue allows the running Mega now (the file of MEGA_PASS_CEILING_FILE_ENV), or None if
+    the file is missing or does not hold a whole number (the queue may be replacing it: the previous ceiling holds)."""
+    try:
+        return max(1, int(path.read_text(encoding="utf-8").strip()))
+    except (OSError, ValueError) as error:
+        logger.warning("The Mega's pass ceiling in %s could not be read (%s): the previous one holds", path, error)
+        return None
+
+
+def write_mega_pass_allowance(path: Path, pass_size: int) -> None:
+    """Writes the heads per pass the queue allows the running Mega; replaced at once, so the engine never reads half."""
+    staging = path.with_suffix(".tmp")
+    staging.write_text(str(pass_size), encoding="utf-8")
+    os.replace(staging, path)
+
+
 def mega_pass_ceiling() -> int:
-    """The most heads per pass the Mega may grow to while it runs: the retry's limit when there is one, else what the
-    queue gave it at the start or the usual 8, whichever is more (a start narrowed by a busy card can grow back to 8
-    when the memory frees; above 8 only if the queue saw room for it, so it does not take what other steps reserved)."""
+    """The most heads per pass the Mega may take for its next pass, read again before each one: the retry's limit when
+    there is one, else what the queue allows it (its start size, raised in the ceiling file when another AI step
+    ends) or the usual 8, whichever is more (a start narrowed by a busy card can grow back to 8 when the memory frees;
+    above 8 only if the queue saw room for it, so it does not take what other steps reserved)."""
     limit = _read_pass_size_env(MEGA_PASS_LIMIT_ENV)
     if limit is not None:
         return limit
-    return max(MEGA_BASE_PASS_SIZE, _read_pass_size_env(MEGA_PASS_SIZE_ENV) or MEGA_BASE_PASS_SIZE)
+    allowed = _read_pass_size_env(MEGA_PASS_SIZE_ENV)
+    allowance_file = os.environ.get(MEGA_PASS_CEILING_FILE_ENV)
+    if allowance_file:
+        allowed = max(allowed or MEGA_MIN_PASS_SIZE, read_mega_pass_allowance(Path(allowance_file)) or 0)
+    return max(MEGA_BASE_PASS_SIZE, allowed or MEGA_BASE_PASS_SIZE)
 
 
-def refit_mega_pass_size(available_vram_mb: int, ceiling: int,
-                         observed: Mapping[str, ObservedPeak] | None = None) -> int:
-    """Heads for the next Mega pass, decided again before each pass: the widest that fits in `available_vram_mb` (the
-    free VRAM now plus what the Mega itself holds), never above `ceiling`. It grows when memory frees and shrinks when
-    it is short."""
-    return min(ceiling, fit_mega_pass_size(available_vram_mb, observed))
+def refit_mega_pass_size(available_vram_mb: int, ceiling: int, observed: Mapping[str, ObservedPeak] | None = None,
+                         heads: int = MEGA_HEAD_COUNT) -> int:
+    """Heads for the next Mega pass, decided again before each pass for the `heads` still to separate: the even split
+    into the fewest passes that fit in `available_vram_mb` (the free VRAM now plus what the Mega itself holds), never
+    wider than `ceiling`. It grows when memory frees and shrinks when it is short."""
+    return fit_mega_pass_size(available_vram_mb, observed, heads, ceiling)
 
 
-def fit_mega_pass_size(available_vram_mb: int, observed: Mapping[str, ObservedPeak] | None = None) -> int:
-    """The widest pass (between MEGA_MIN_PASS_SIZE and MEGA_MAX_PASS_SIZE heads) whose need plus the margin fits in
-    `available_vram_mb`: 8 heads plus the slots that fit, or fewer than 8 when the card is small or busy; a single
+def fit_mega_pass_size(available_vram_mb: int, observed: Mapping[str, ObservedPeak] | None = None,
+                       heads: int = MEGA_HEAD_COUNT, ceiling: int = MEGA_MAX_PASS_SIZE) -> int:
+    """Heads per pass for `heads` heads: the even split into the fewest passes (of at most `ceiling` heads) whose need
+    plus the margin fits in `available_vram_mb` (53 heads: 1 pass of 53, 2 of 27, 3 of 18, 4 of 14...); a single
     head when not even that has the margin (the caller then checks whether it fits at all)."""
+    heads = max(1, heads)
+    widest = even_mega_pass_size(heads, ceiling)
+    for passes in range(math.ceil(heads / widest), heads + 1):
+        pass_size = math.ceil(heads / passes)
+        if vram_needed_mb(MEGA_STAGE, pass_size, observed) + VRAM_MARGIN_MB <= available_vram_mb:
+            return pass_size
+    return MEGA_MIN_PASS_SIZE
+
+
+def widest_mega_pass_size(available_vram_mb: int, observed: Mapping[str, ObservedPeak] | None = None) -> int:
+    """The widest Mega pass whose need plus the margin fits in `available_vram_mb` (a single head when none does): the
+    ceiling the queue allows a running Mega, which then splits the heads it has left evenly within it."""
     for pass_size in range(MEGA_MAX_PASS_SIZE, MEGA_MIN_PASS_SIZE, -1):
         if vram_needed_mb(MEGA_STAGE, pass_size, observed) + VRAM_MARGIN_MB <= available_vram_mb:
             return pass_size
@@ -435,19 +504,28 @@ def pick_mega_pass_size(available_vram_mb: int | None, observed: Mapping[str, Ob
     fixed = _fixed_mega_pass_size()
     if available_vram_mb is None:
         return MEGA_BASE_PASS_SIZE if fixed is None else fixed
-    fitting = fit_mega_pass_size(available_vram_mb, observed)
-    return fitting if fixed is None else min(fixed, fitting)
+    return fit_mega_pass_size(available_vram_mb, observed, ceiling=MEGA_MAX_PASS_SIZE if fixed is None else fixed)
 
 
 def pick_cpu_mega_pass_size(available_ram_mb: int, audio_samples: int, channels: int = 2) -> int:
     """Heads per Mega pass on the CPU: as many as the RAM left after the step's own RAM (CPU_AI_STEP_RAM_MB) and a
-    margin holds for an audio of `audio_samples` per channel, between 1 and MEGA_CPU_MAX_PASS_SIZE.
-    ZAPADA_MEGA_PASS_SIZE is a ceiling, as on the GPU."""
+    margin holds for an audio of `audio_samples` per channel, split evenly into the fewest passes (between 1 and the
+    53 heads). ZAPADA_MEGA_PASS_SIZE is a ceiling, as on the GPU."""
     head_mb = max(1.0, audio_samples * channels * 4 * MEGA_CPU_HEAD_RAM_FACTOR / BYTES_PER_MB)
     room_mb = available_ram_mb - CPU_AI_STEP_RAM_MB[MEGA_STAGE] - MEGA_CPU_RAM_MARGIN_MB
-    fitting = max(MEGA_MIN_PASS_SIZE, min(MEGA_CPU_MAX_PASS_SIZE, int(room_mb // head_mb)))
+    fitting = max(MEGA_MIN_PASS_SIZE, min(MEGA_MAX_PASS_SIZE, int(room_mb // head_mb)))
     fixed = _fixed_mega_pass_size()
-    return fitting if fixed is None else min(fixed, fitting)
+    return even_mega_pass_size(MEGA_HEAD_COUNT, fitting if fixed is None else min(fixed, fitting))
+
+
+def mega_ram_pass_limit(available_ram_mb: int, audio_samples: int, channels: int = 2) -> int:
+    """The widest Mega pass on a GPU whose results fit in the RAM left after the step's base and a margin, for an audio
+    of `audio_samples` per channel (a long song with a wide pass holds gigabytes: 53 heads of 5 min are about 12 GB),
+    between 1 and the 53 heads."""
+    padded_samples = audio_samples + MEGA_PADDING_SECONDS * MEGA_SAMPLE_RATE
+    head_mb = max(1.0, padded_samples * channels * 4 * MEGA_GPU_HEAD_RAM_FACTOR / BYTES_PER_MB)
+    room_mb = available_ram_mb - MEGA_GPU_BASE_RAM_MB - MEGA_CPU_RAM_MARGIN_MB
+    return max(MEGA_MIN_PASS_SIZE, min(MEGA_MAX_PASS_SIZE, int(room_mb // head_mb)))
 
 
 def reduced_vram_mb(stage: str) -> int | None:
@@ -518,6 +596,17 @@ def mega_pass_size_for_queue(machine: Machine, running: Iterable[RunningStep]) -
     return pick_mega_pass_size(machine.free_vram_mb - reserved_vram)
 
 
+def running_mega_allowance(machine: Machine, others: Iterable[RunningStep], own_used_vram_mb: int | None,
+                           observed: Mapping[str, ObservedPeak] | None = None) -> int | None:
+    """The widest pass a running Mega may take now: the free VRAM read, plus what the Mega itself uses (its own
+    sample: it is the Mega's to reuse), minus what the other running steps still have committed up to their peaks.
+    None without a VRAM reading."""
+    if machine.free_vram_mb is None:
+        return None
+    reserved_vram, _, _ = _reserved(others)
+    return widest_mega_pass_size(machine.free_vram_mb + (own_used_vram_mb or 0) - reserved_vram, observed)
+
+
 def _headroom_mb(peak_mb: int, used_mb: int | None, age_seconds: float) -> int:
     """What a running step may still take on top of what the reading already shows: its peak minus its sampled use; a
     step without a sample (or with a use of 0, which is no reading) keeps its whole peak during RAMP_SECONDS."""
@@ -569,6 +658,14 @@ def has_disk_room(stage: str, running_stages: list[str]) -> bool:
     if stage not in DISK_HEAVY_STAGES:
         return True
     return sum(1 for running in running_stages if running in DISK_HEAVY_STAGES) < MAX_DISK_HEAVY_JOBS
+
+
+def has_gpu_turn(stage: str, running_gpu_stages: list[str]) -> bool:
+    """Whether `stage` can start on the GPU beside the running GPU steps: one of ONE_AT_A_TIME_GPU_STAGES waits while
+    another of them runs; every other step is free to start."""
+    if stage not in ONE_AT_A_TIME_GPU_STAGES:
+        return True
+    return not any(running in ONE_AT_A_TIME_GPU_STAGES for running in running_gpu_stages)
 
 
 def has_room(cost: StepCost, is_gpu_resource: bool, running: list[RunningStep], read_machine_now: Callable[[], Machine],

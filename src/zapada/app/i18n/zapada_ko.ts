@@ -5434,137 +5434,152 @@
         <translation>프로그램이 아직 아무것도 쓰지 않았습니다</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="674"/>
+        <location filename="../tasks/jobs.py" line="695"/>
         <source>Transcribe the part: {part}</source>
         <translation>파트 채보: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="345"/>
-        <source>{names} (pass {pass_number} of {passes})</source>
-        <translation>{names} ({passes}회 중 {pass_number}회차)</translation>
+        <location filename="../tasks/step_labels.py" line="358"/>
+        <source>Pass {pass_number} of {passes}</source>
+        <translation>{passes}회 중 {pass_number}회차</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="368"/>
+        <location filename="../tasks/step_labels.py" line="369"/>
+        <source>Found: {names}</source>
+        <translation>찾은 악기: {names}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="371"/>
+        <source>No other instruments found</source>
+        <translation>다른 악기를 찾지 못했습니다</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="373"/>
+        <source>Nothing new in pass {pass_number}</source>
+        <translation>{pass_number}회차에서 새로 찾은 악기 없음</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="389"/>
         <source>Lyrics alignment ({language})</source>
         <translation>가사 정렬 ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="413"/>
         <source>drum hits</source>
         <translation>드럼 타격</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="394"/>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>percussion hits</source>
         <translation>타악기 타격</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="455"/>
         <source>Downloading {amount}</source>
         <translation>{amount} 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} / {total} {unit} 다운로드 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done} of {total}</source>
         <translation>프레임 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done}</source>
         <translation>프레임 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Segment {done} of {total}</source>
         <translation>구간 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="487"/>
         <source>Segment {done}</source>
         <translation>구간 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done} of {total}</source>
         <translation>블록 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done}</source>
         <translation>블록 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done} of {total}</source>
         <translation>타일 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done}</source>
         <translation>타일 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done} of {total}</source>
         <translation>악보 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done}</source>
         <translation>악보 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done} of {total}</source>
         <translation>트랙 {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done}</source>
         <translation>트랙 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done} of {total}</source>
         <translation>소리 {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done}</source>
         <translation>소리 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="476"/>
+        <location filename="../tasks/step_labels.py" line="497"/>
         <source>{rate} fps</source>
         <translation>{rate}fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="504"/>
         <source>on GPU</source>
         <translation>GPU 사용</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="506"/>
         <source>on CPU (slower)</source>
         <translation>CPU 사용 (더 느림)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="493"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>almost done</source>
         <translation>거의 완료</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="494"/>
+        <location filename="../tasks/step_labels.py" line="515"/>
         <source>{time} left</source>
         <translation>{time} 남음</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="372"/>
+        <location filename="../tasks/step_labels.py" line="393"/>
         <source>Instrument sounds</source>
         <translation>악기 소리</translation>
     </message>
@@ -12043,97 +12058,97 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/stall_reasons.py" line="86"/>
-        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <location filename="../tasks/stall_reasons.py" line="153"/>
         <source>Separating on the processor is slow, it keeps going</source>
         <translation>프로세서에서 분리하는 것은 느리지만 계속 진행 중입니다</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <location filename="../tasks/stall_reasons.py" line="90"/>
         <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
         <translation>그래픽 카드에서 {tracks}을(를) 분리하는 중입니다. 긴 곡은 한 블록에 시간이 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <location filename="../tasks/stall_reasons.py" line="92"/>
         <source>Separating on the graphics card. One block of a long song can take a while.</source>
         <translation>그래픽 카드에서 분리하는 중입니다. 긴 곡은 한 블록에 시간이 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <location filename="../tasks/stall_reasons.py" line="97"/>
         <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
         <translation>프로세서에서 {instrument}을(를) 채보하는 중입니다. 긴 트랙은 업데이트 사이에 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <location filename="../tasks/stall_reasons.py" line="100"/>
         <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
         <translation>그래픽 카드에서 {instrument}을(를) 채보하는 중입니다. 긴 트랙은 시간이 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <location filename="../tasks/stall_reasons.py" line="102"/>
         <source>Transcribing the notes. A long track takes minutes between updates.</source>
         <translation>음표를 채보하는 중입니다. 긴 트랙은 업데이트 사이에 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <location filename="../tasks/stall_reasons.py" line="104"/>
         <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
         <translation>가사를 위해 곡 전체를 처리하는 중입니다. 긴 곡은 업데이트 사이에 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <location filename="../tasks/stall_reasons.py" line="107"/>
         <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
         <translation>다운로드 중: 서버 또는 연결이 응답하지 않습니다. 잠시 기다려 주세요. 취소 후 다시 시도하면 멈춘 곳에서 이어집니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <location filename="../tasks/stall_reasons.py" line="110"/>
         <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
         <translation>웹사이트 또는 파일의 응답을 기다리는 중입니다. 느린 연결이나 바쁜 사이트는 1분 정도 걸릴 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <location filename="../tasks/stall_reasons.py" line="113"/>
         <source>Encoding the audio and video. A long file takes several minutes.</source>
         <translation>오디오와 비디오를 인코딩하는 중입니다. 긴 파일은 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <location filename="../tasks/stall_reasons.py" line="115"/>
         <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
         <translation>프로세서에서 스펙트로그램을 그리는 중입니다. 긴 곡은 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <location filename="../tasks/stall_reasons.py" line="118"/>
         <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
         <translation>프로세서에서 곡 전체를 분석하는 중입니다. 긴 곡은 업데이트 사이에 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <location filename="../tasks/stall_reasons.py" line="121"/>
         <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
         <translation>악보 페이지를 읽는 중입니다. 페이지가 많은 스캔 악보는 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <location filename="../tasks/stall_reasons.py" line="124"/>
         <source>Building the score from the notes. A long piece takes a few minutes.</source>
         <translation>음표로 악보를 만드는 중입니다. 긴 곡은 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <location filename="../tasks/stall_reasons.py" line="126"/>
         <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
         <translation>AI 엔진을 설치하는 중입니다. 매우 큰 파일을 풀기 때문에 몇 분 동안 조용할 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <location filename="../tasks/stall_reasons.py" line="129"/>
         <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
         <translation>파일을 디스크에 저장하는 중입니다. 느리거나 거의 가득 찬 디스크는 지연될 수 있습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <location filename="../tasks/stall_reasons.py" line="131"/>
         <source>Checking the free graphics memory.</source>
         <translation>여유 그래픽 메모리를 확인하는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <location filename="../tasks/stall_reasons.py" line="134"/>
         <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
         <translation>프로세서에서 트랙을 듣는 중입니다. 긴 곡은 업데이트 사이에 몇 분이 걸립니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <location filename="../tasks/stall_reasons.py" line="137"/>
         <source>Loading the model into memory. This can take a minute the first time.</source>
         <translation>모델을 메모리에 불러오는 중입니다. 처음에는 1분 정도 걸릴 수 있습니다.</translation>
     </message>
@@ -13352,32 +13367,32 @@ Details: {error}</source>
         <translation>악기 분리 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="427"/>
         <source>Redoing: {step}</source>
         <translation>다시 실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Generating score</source>
         <translation>악보 생성 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="431"/>
         <source>Importing score</source>
         <translation>악보 가져오는 중</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="432"/>
         <source>Running: {step}</source>
         <translation>실행 중: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="499"/>
+        <location filename="../tasks/step_labels.py" line="520"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>답변을 기다리는 중입니다: 드럼 세트인가요, 타악기인가요?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="501"/>
+        <location filename="../tasks/step_labels.py" line="522"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>건너뜀: 드럼 트랙이 버려진 항목에 있습니다</translation>
     </message>
@@ -13415,81 +13430,81 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="438"/>
+        <location filename="../tasks/task_progress.py" line="459"/>
         <source>Run in background</source>
         <translation>백그라운드에서 실행</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="440"/>
+        <location filename="../tasks/task_progress.py" line="461"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="442"/>
+        <location filename="../tasks/task_progress.py" line="463"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="657"/>
-        <location filename="../tasks/task_progress.py" line="667"/>
+        <location filename="../tasks/task_progress.py" line="678"/>
+        <location filename="../tasks/task_progress.py" line="688"/>
         <source>Expand {name}</source>
         <translation>{name} 펼치기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="658"/>
-        <location filename="../tasks/task_progress.py" line="668"/>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="689"/>
         <source>Collapse {name}</source>
         <translation>{name} 접기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="700"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n단계 완료</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="691"/>
-        <location filename="../tasks/task_progress.py" line="768"/>
+        <location filename="../tasks/task_progress.py" line="712"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n단계 중 {done}단계</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="789"/>
+        <location filename="../tasks/task_progress.py" line="810"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 이 창을 닫으세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="791"/>
+        <location filename="../tasks/task_progress.py" line="812"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 작품을 현재 상태로 여세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="793"/>
+        <location filename="../tasks/task_progress.py" line="814"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>나머지는 모두 끝났습니다. 질문에 답하면 드럼을 분리합니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="795"/>
+        <location filename="../tasks/task_progress.py" line="816"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>아직 끝나지 않았습니다. %n단계가 남았습니다. 백그라운드에서 실행되는 동안에도 앱을 계속 사용할 수 있습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="798"/>
+        <location filename="../tasks/task_progress.py" line="819"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>작업 중입니다. 앱을 계속 사용할 수 있습니다: 작업은 백그라운드에서 실행됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="800"/>
+        <location filename="../tasks/task_progress.py" line="821"/>
         <source>The task was cancelled.</source>
         <translation>작업이 취소되었습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="802"/>
+        <location filename="../tasks/task_progress.py" line="823"/>
         <source>Finished: every step is done.</source>
         <translation>완료: 모든 단계가 끝났습니다.</translation>
     </message>
@@ -13497,12 +13512,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="251"/>
+        <location filename="../tasks/task_progress.py" line="273"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="366"/>
+        <location filename="../tasks/task_progress.py" line="387"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>%n개 트랙 중 {done}개 완료</numerusform>

@@ -402,6 +402,12 @@ def covered_heads(kept_levels: dict[str, float]) -> dict[str, dict]:
             for head in SEPARATED_COVERS.get(stem, [])}
 
 
+def is_covered(head: Head, covered: dict[str, dict]) -> bool:
+    """A head of "other" that a kept SW track already covers (`covered_heads`): it only decides what folds into that
+    track and never becomes a track of its own."""
+    return head.stem == OTHERS_STEM and head.head in covered
+
+
 def is_same_track(first: str, second: str) -> bool:
     """Kinship of the SW tracks: each one is a different instrument, so a track is only kin of itself."""
     return first == second
@@ -568,7 +574,7 @@ def split_empty_heads(heads: dict[str, Head], covered: dict[str, dict], threshol
         reason = empty_reason(head, thresholds)
         if reason:
             discarded.append(discarded_head(key, head, "empty", reason))
-        elif head.stem == OTHERS_STEM and head.head in covered:
+        elif is_covered(head, covered):
             references[key] = head
         else:
             kept[key] = head

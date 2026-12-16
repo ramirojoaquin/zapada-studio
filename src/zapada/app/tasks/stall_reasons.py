@@ -84,7 +84,8 @@ def describe_step(job: Job, step: StepProgress) -> str:
     if step_id in SEPARATION_STEPS:
         if is_on_cpu:
             return translate("StallReasons", "Separating on the processor is slow, it keeps going")
-        tracks = format_subject(step.subject)
+        # The Mega's heads subject only names its pass: the reason then names no tracks.
+        tracks = format_subject(step.subject) if step.subject.get("kind") == "tracks" else ""
         if tracks:
             return translate("StallReasons", "Separating {tracks} on the graphics card. One block of a long song can "
                                              "take a while.").format(tracks=tracks)

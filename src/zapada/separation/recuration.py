@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from zapada.separation.stem_curation import (
     FEATURES_FILE_NAME,
     MIX_PASS,
     STEM_LEAK_CEILING_DB,
+    StemCuration,
     Thresholds,
     classify_drums,
     drums_empty_reason,
@@ -94,6 +96,23 @@ def with_activity(head: curation.Head, th: Thresholds) -> curation.Head:
         return head
     seconds, percent = curation.active_stats(head.rms_db, head.input_level_db - th.active_floor_db)
     return replace(head, active_seconds=seconds, active_pct=percent)
+
+
+def covered_by_kept_stems(stems: StemCuration | None) -> dict[str, dict]:
+    """The heads that the SW tracks the curation kept (other than "other" itself) already cover
+    (`curation.covered_heads`); none without an SW curation."""
+    kept_levels = {} if stems is None else {stem: level for stem, level in stems.levels.items()
+                                            if stem != OTHERS_STEM and stems.is_kept(stem)}
+    return curation.covered_heads(kept_levels)
+
+
+def found_heads(heads: Iterable[curation.Head], th: Thresholds, covered: dict[str, dict]) -> list[str]:
+    """The heads of "other" that pass the curation's first filter at the sensitivity of `th`
+    (`curation.split_empty_heads`): not empty, with their activity measured against that sensitivity's floor, and not
+    covered by a kept SW track. What the import shows as found while the Mega runs; the curation at the end may still
+    join aliases into one track or drop a leak."""
+    return [head.head for head in heads if head.stem == OTHERS_STEM and not curation.is_covered(head, covered)
+            and curation.empty_reason(with_activity(head, th), th) is None]
 
 
 def stem_heads(mix: dict, features: dict[str, tuple[np.ndarray, np.ndarray]],
@@ -192,11 +211,8 @@ def recurate_payload(payload: dict, stems_dir: Path, manifest: StemsManifest, se
         payload["mix"] = {**mix, "discarded": discarded, "thresholds": stem_th.__dict__}
     if "heads" not in payload:
         return payload
-    stems = stem_curation_from_payload(payload)
-    kept_levels = {} if stems is None else {stem: level for stem, level in stems.levels.items()
-                                            if stem != OTHERS_STEM and stems.is_kept(stem)}
     heads = mega_heads(payload, head_features, th)
-    result = curation.curate(heads, th, curation.covered_heads(kept_levels))
+    result = curation.curate(heads, th, covered_by_kept_stems(stem_curation_from_payload(payload)))
     drop_extra_source_units(result, list(payload["source"].get("extra_stems", [])))
     track_naming.attach_suggestions(result["units"], payload.get("naming"))
     discarded_keys = {entry["key"] for entry in result["discarded"]}

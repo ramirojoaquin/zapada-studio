@@ -55,6 +55,11 @@ class StepGroup:
         return next((step.subject for step in reversed(self.steps) if step.subject), {})
 
     @property
+    def found_step(self) -> StepProgress | None:
+        """The step that reports what it found so far (the Mega's `found` subject), or None."""
+        return next((step for step in reversed(self.steps) if step.found), None)
+
+    @property
     def label(self) -> str:
         return group_label(self.id, self.subject)
 

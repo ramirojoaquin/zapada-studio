@@ -5448,137 +5448,152 @@
         <translation>Das Programm hat noch nichts geschrieben</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="674"/>
+        <location filename="../tasks/jobs.py" line="695"/>
         <source>Transcribe the part: {part}</source>
         <translation>Stimme transkribieren: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="345"/>
-        <source>{names} (pass {pass_number} of {passes})</source>
-        <translation>{names} (Durchgang {pass_number} von {passes})</translation>
+        <location filename="../tasks/step_labels.py" line="358"/>
+        <source>Pass {pass_number} of {passes}</source>
+        <translation>Durchgang {pass_number} von {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="368"/>
+        <location filename="../tasks/step_labels.py" line="369"/>
+        <source>Found: {names}</source>
+        <translation>Gefunden: {names}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="371"/>
+        <source>No other instruments found</source>
+        <translation>Keine weiteren Instrumente gefunden</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="373"/>
+        <source>Nothing new in pass {pass_number}</source>
+        <translation>Nichts Neues in Durchgang {pass_number}</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="389"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Textausrichtung ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="392"/>
+        <location filename="../tasks/step_labels.py" line="413"/>
         <source>drum hits</source>
         <translation>Schlagzeug-Schläge</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="394"/>
+        <location filename="../tasks/step_labels.py" line="415"/>
         <source>percussion hits</source>
         <translation>Percussion-Schläge</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="434"/>
+        <location filename="../tasks/step_labels.py" line="455"/>
         <source>Downloading {amount}</source>
         <translation>{amount} werden heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="460"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} von {total} {unit} werden heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done} of {total}</source>
         <translation>Bild {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="464"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Frame {done}</source>
         <translation>Bild {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Segment {done} of {total}</source>
         <translation>Segment {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="487"/>
         <source>Segment {done}</source>
         <translation>Segment {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done} of {total}</source>
         <translation>Block {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Block {done}</source>
         <translation>Block {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done} of {total}</source>
         <translation>Kachel {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="489"/>
         <source>Tile {done}</source>
         <translation>Kachel {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done} of {total}</source>
         <translation>Blatt {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="490"/>
         <source>Sheet {done}</source>
         <translation>Blatt {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done} of {total}</source>
         <translation>Spur {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="470"/>
+        <location filename="../tasks/step_labels.py" line="491"/>
         <source>Track {done}</source>
         <translation>Spur {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done} of {total}</source>
         <translation>Klang {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="471"/>
+        <location filename="../tasks/step_labels.py" line="492"/>
         <source>Sound {done}</source>
         <translation>Klang {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="476"/>
+        <location filename="../tasks/step_labels.py" line="497"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="504"/>
         <source>on GPU</source>
         <translation>auf der GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="506"/>
         <source>on CPU (slower)</source>
         <translation>auf der CPU (langsamer)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="493"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>almost done</source>
         <translation>fast fertig</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="494"/>
+        <location filename="../tasks/step_labels.py" line="515"/>
         <source>{time} left</source>
         <translation>noch {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="372"/>
+        <location filename="../tasks/step_labels.py" line="393"/>
         <source>Instrument sounds</source>
         <translation>Instrumentenklänge</translation>
     </message>
@@ -12072,97 +12087,97 @@ Bestehende Werke werden nicht verschoben.</translation>
     </message>
     <message>
         <location filename="../tasks/stall_reasons.py" line="86"/>
-        <location filename="../tasks/stall_reasons.py" line="152"/>
+        <location filename="../tasks/stall_reasons.py" line="153"/>
         <source>Separating on the processor is slow, it keeps going</source>
         <translation>Das Trennen auf dem Prozessor ist langsam, es läuft weiter</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="89"/>
+        <location filename="../tasks/stall_reasons.py" line="90"/>
         <source>Separating {tracks} on the graphics card. One block of a long song can take a while.</source>
         <translation>{tracks} werden auf der Grafikkarte getrennt. Ein Block eines langen Titels kann dauern.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="91"/>
+        <location filename="../tasks/stall_reasons.py" line="92"/>
         <source>Separating on the graphics card. One block of a long song can take a while.</source>
         <translation>Es wird auf der Grafikkarte getrennt. Ein Block eines langen Titels kann dauern.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="96"/>
+        <location filename="../tasks/stall_reasons.py" line="97"/>
         <source>Transcribing the {instrument} on the processor. A long track takes minutes between updates.</source>
         <translation>{instrument} wird auf dem Prozessor transkribiert. Eine lange Spur braucht Minuten zwischen zwei Meldungen.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="99"/>
+        <location filename="../tasks/stall_reasons.py" line="100"/>
         <source>Transcribing the {instrument} on the graphics card. A long track can take a while.</source>
         <translation>{instrument} wird auf der Grafikkarte transkribiert. Eine lange Spur kann dauern.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="101"/>
+        <location filename="../tasks/stall_reasons.py" line="102"/>
         <source>Transcribing the notes. A long track takes minutes between updates.</source>
         <translation>Die Noten werden transkribiert. Eine lange Spur braucht Minuten zwischen zwei Meldungen.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="103"/>
+        <location filename="../tasks/stall_reasons.py" line="104"/>
         <source>Working on the whole song for the lyrics. A long song takes minutes between updates.</source>
         <translation>Der ganze Titel wird für den Liedtext bearbeitet. Ein langer Titel braucht Minuten zwischen zwei Meldungen.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="106"/>
+        <location filename="../tasks/stall_reasons.py" line="107"/>
         <source>Downloading: the server or the connection stopped answering. Wait a little; cancelling and retrying resumes where it stopped.</source>
         <translation>Download: Der Server oder die Verbindung antwortet nicht mehr. Warte etwas; Abbrechen und erneut versuchen setzt dort fort, wo es aufgehört hat.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="109"/>
+        <location filename="../tasks/stall_reasons.py" line="110"/>
         <source>Waiting for the website or the file to answer. A slow connection or a busy site can take a minute.</source>
         <translation>Warte auf die Antwort der Website oder der Datei. Eine langsame Verbindung oder eine ausgelastete Website kann eine Minute dauern.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="112"/>
+        <location filename="../tasks/stall_reasons.py" line="113"/>
         <source>Encoding the audio and video. A long file takes several minutes.</source>
         <translation>Audio und Video werden kodiert. Eine lange Datei braucht mehrere Minuten.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="114"/>
+        <location filename="../tasks/stall_reasons.py" line="115"/>
         <source>Drawing the spectrogram on the processor. A long song takes several minutes.</source>
         <translation>Das Spektrogramm wird auf dem Prozessor gezeichnet. Ein langer Titel braucht mehrere Minuten.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="117"/>
+        <location filename="../tasks/stall_reasons.py" line="118"/>
         <source>Analyzing the whole song on the processor. A long song takes minutes between updates.</source>
         <translation>Der ganze Titel wird auf dem Prozessor analysiert. Ein langer Titel braucht Minuten zwischen zwei Meldungen.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="120"/>
+        <location filename="../tasks/stall_reasons.py" line="121"/>
         <source>Reading the score pages. A scanned score with many pages takes several minutes.</source>
         <translation>Die Seiten der Partitur werden gelesen. Eine gescannte Partitur mit vielen Seiten braucht mehrere Minuten.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="123"/>
+        <location filename="../tasks/stall_reasons.py" line="124"/>
         <source>Building the score from the notes. A long piece takes a few minutes.</source>
         <translation>Die Partitur wird aus den Noten aufgebaut. Ein langes Stück braucht einige Minuten.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="125"/>
+        <location filename="../tasks/stall_reasons.py" line="126"/>
         <source>Installing the AI engine: it unpacks very large files and can go quiet for minutes.</source>
         <translation>Die KI-Engine wird installiert: Sie entpackt sehr große Dateien und kann minutenlang still bleiben.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="128"/>
+        <location filename="../tasks/stall_reasons.py" line="129"/>
         <source>Saving the files to the disk. A slow or nearly full disk can delay it.</source>
         <translation>Die Dateien werden auf der Festplatte gespeichert. Eine langsame oder fast volle Festplatte kann es verzögern.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="130"/>
+        <location filename="../tasks/stall_reasons.py" line="131"/>
         <source>Checking the free graphics memory.</source>
         <translation>Der freie Grafikspeicher wird geprüft.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="133"/>
+        <location filename="../tasks/stall_reasons.py" line="134"/>
         <source>Listening to the tracks on the processor. A long song takes minutes between updates.</source>
         <translation>Die Spuren werden auf dem Prozessor angehört. Ein langer Titel braucht Minuten zwischen zwei Meldungen.</translation>
     </message>
     <message>
-        <location filename="../tasks/stall_reasons.py" line="136"/>
+        <location filename="../tasks/stall_reasons.py" line="137"/>
         <source>Loading the model into memory. This can take a minute the first time.</source>
         <translation>Das Modell wird in den Speicher geladen. Beim ersten Mal kann das eine Minute dauern.</translation>
     </message>
@@ -13382,32 +13397,32 @@ Details: {error}</translation>
         <translation>Instrumente werden getrennt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="427"/>
         <source>Redoing: {step}</source>
         <translation>Wiederholung: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Generating score</source>
         <translation>Partitur wird erzeugt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="431"/>
         <source>Importing score</source>
         <translation>Partitur wird importiert</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="432"/>
         <source>Running: {step}</source>
         <translation>Läuft: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="499"/>
+        <location filename="../tasks/step_labels.py" line="520"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Warte auf deine Antwort: Drumset oder Percussion?</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="501"/>
+        <location filename="../tasks/step_labels.py" line="522"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Übersprungen: Die Schlagzeugspur ist in Verworfen</translation>
     </message>
@@ -13445,34 +13460,34 @@ Details: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="438"/>
+        <location filename="../tasks/task_progress.py" line="459"/>
         <source>Run in background</source>
         <translation>Im Hintergrund ausführen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="440"/>
+        <location filename="../tasks/task_progress.py" line="461"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="442"/>
+        <location filename="../tasks/task_progress.py" line="463"/>
         <source>Retry</source>
         <translation>Wiederholen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="657"/>
-        <location filename="../tasks/task_progress.py" line="667"/>
+        <location filename="../tasks/task_progress.py" line="678"/>
+        <location filename="../tasks/task_progress.py" line="688"/>
         <source>Expand {name}</source>
         <translation>{name} aufklappen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="658"/>
-        <location filename="../tasks/task_progress.py" line="668"/>
+        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="689"/>
         <source>Collapse {name}</source>
         <translation>{name} zuklappen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="679"/>
+        <location filename="../tasks/task_progress.py" line="700"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n Schritt erledigt</numerusform>
@@ -13480,8 +13495,8 @@ Details: {error}</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="691"/>
-        <location filename="../tasks/task_progress.py" line="768"/>
+        <location filename="../tasks/task_progress.py" line="712"/>
+        <location filename="../tasks/task_progress.py" line="789"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} von %n Schritt</numerusform>
@@ -13489,22 +13504,22 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="789"/>
+        <location filename="../tasks/task_progress.py" line="810"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Etwas ist fehlgeschlagen. Wiederholen Sie den Schritt oder schließen Sie dieses Fenster.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="791"/>
+        <location filename="../tasks/task_progress.py" line="812"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Etwas ist fehlgeschlagen. Wiederholen Sie den Schritt oder öffnen Sie das Werk, wie es ist.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="793"/>
+        <location filename="../tasks/task_progress.py" line="814"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Alles andere ist fertig. Beantworte die Frage, um das Schlagzeug zu trennen.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="795"/>
+        <location filename="../tasks/task_progress.py" line="816"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Noch nicht fertig: %n Schritt übrig. Du kannst die App weiter benutzen, während er im Hintergrund läuft.</numerusform>
@@ -13512,17 +13527,17 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="798"/>
+        <location filename="../tasks/task_progress.py" line="819"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Es läuft. Sie können die App weiter benutzen: Die Aufgaben laufen im Hintergrund.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="800"/>
+        <location filename="../tasks/task_progress.py" line="821"/>
         <source>The task was cancelled.</source>
         <translation>Die Aufgabe wurde abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="802"/>
+        <location filename="../tasks/task_progress.py" line="823"/>
         <source>Finished: every step is done.</source>
         <translation>Fertig: Alle Schritte sind erledigt.</translation>
     </message>
@@ -13530,12 +13545,12 @@ Details: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="251"/>
+        <location filename="../tasks/task_progress.py" line="273"/>
         <source>Retry</source>
         <translation>Wiederholen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="366"/>
+        <location filename="../tasks/task_progress.py" line="387"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} von %n Spur erledigt</numerusform>

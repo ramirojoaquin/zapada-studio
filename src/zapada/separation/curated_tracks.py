@@ -534,6 +534,13 @@ def build_curated_tracks(payload: dict, grouping: GroupingSettings = DEFAULT_GRO
                          grouping, True)
 
 
+def kept_heads(payload: dict) -> list[str]:
+    """The heads of the tracks the curation of "other" keeps in a curation.json already read, once each and in tree
+    order: a split family by its instruments, a joined one by its own head. The instruments the import says the Mega
+    found."""
+    return list(dict.fromkeys(unit.head for unit in build_curated_tracks(payload).all_units() if not unit.children))
+
+
 def split_sections(curated: CuratedTracks | None) -> frozenset[str]:
     """The sections whose lines are tracks of their own: those the user split (none in a work without curation)."""
     return frozenset() if curated is None else curated.split_sections

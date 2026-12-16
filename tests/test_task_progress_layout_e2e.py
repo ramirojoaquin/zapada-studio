@@ -25,6 +25,12 @@ SHARED_ADDRESS = "https://www.youtube.com/watch?v=a1B2c3D4e5F&list=RDa1B2c3D4e5F
 FETCH_PLAN = ["metadata", "merge"]
 TALL_SCREEN = QRect(0, 0, 1600, 1000)
 SHORT_SCREEN = QRect(0, 0, 1600, 280)
+# The Mega's passes: the heads each one tries and what was found once it was measured (the running last pass, not yet).
+MEGA_PASSES = ((["accordion", "acoustic-guitar", "banjo"], ["acoustic-guitar", "organ", "violin", "cello", "harp",
+                                                          "mandolin", "sitar", "ukulele"]),
+               (["organ", "violin", "harp"], ["acoustic-guitar", "organ", "violin", "cello", "harp", "mandolin",
+                                              "sitar", "ukulele"]),
+               (["saxophone", "flute", "trumpet"], None))
 
 
 def event_line(**fields):
@@ -244,10 +250,10 @@ def long_descriptions(monkeypatch):
                         dict.fromkeys(step_labels.STAGE_DESCRIPTIONS, LONG_DESCRIPTION))
 
 
-def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
+def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path, mega_passes=MEGA_PASSES):
     """An import whose 15 rows span the 4 phases: the fetch (2 rows), the separation and its curation, the analysis
     and the beat, what follows the separation and the transcription with its 4 parts under it; the others are
-    separating."""
+    separating, with `mega_passes` already sent."""
     monkeypatch.setattr(pipeline, "steps_after_separation",
                         lambda paths, wants_lyrics=True, wants_singing=False: list(AFTER_SEPARATION))
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
@@ -271,9 +277,13 @@ def import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path):
     others.status = JobStatus.RUNNING
     others.started_at = job_queue.clock()
     events = plan("separate-others") + event_line(event="start", step="separate-others")
-    for number, heads in enumerate((["organ"], ["violin"], ["saxophone"]), start=1):
+    for number, (heads, found) in enumerate(mega_passes, start=1):
         events += event_line(event="subject", step="separate-others", kind="heads", items=heads, **{"pass": number},
-                             passes=3)
+                             passes=len(mega_passes))
+        if found is not None:
+            events += event_line(event="subject", step="separate-others", kind="found", items=found,
+                                 **{"pass": number}, passes=len(mega_passes))
+    events += event_line(event="progress", step="separate-others", done=20, total=72, unit="blocks")
     job_queue._consume(others, events, is_final=False)
     QTest.qWait(0)
     return dialog
@@ -315,17 +325,59 @@ def test_a_step_that_works_track_by_track_lists_its_tracks_under_one_row(qtbot, 
     assert " of 12 steps" in dialog.counter_label.text()
 
 
-def test_the_running_step_says_which_piece_it_is_on_after_the_ones_it_finished(qtbot, monkeypatch, job_queue, runner,
-                                                                               tmp_path):
+def test_the_running_mega_says_its_pass_and_only_what_it_found(qtbot, monkeypatch, job_queue, runner, tmp_path):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     running = next(row for row in dialog.step_rows if row.row.status == StepStatus.RUNNING)
     trail = running.trail.text()
-    assert trail.index("\u2713") < trail.index("\u2026")
-    assert trail.count("\u2713") == 2 and trail.endswith("\u2026")
+    assert trail == ("Found: Acoustic guitar, Organ, Violin, Cello, Harp, Mandolin, Sitar, Ukulele  \u00b7  "
+                     "Nothing new in pass 2")
+    assert running.detail.text().startswith("Pass 3 of 3  \u00b7  ")
+    assert "Block 20 of 72" in running.detail.text()
+    # The heads a pass tries are never listed: the running pass's sax, flute and trumpet are not in the song.
+    assert not any(name in trail + running.detail.text() for name in ("Accordion", "Banjo", "Saxophone", "Flute"))
     assert not running.trail.isHidden()
     running.trail.resize(120, running.trail.height())
     qtbot.waitUntil(lambda: running.trail.heightForWidth(120) > 2 * running.trail.fontMetrics().height())
     assert running.trail.wordWrap() and running.trail.text() == trail
+
+
+def test_the_mega_row_adds_what_each_pass_found_and_ends_with_what_the_curation_kept(qtbot, monkeypatch, job_queue,
+                                                                                    runner, tmp_path):
+    dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path, mega_passes=())
+    others = next(job for job in dialog.session.jobs if job.stage == "separate-others")
+
+    def send(**fields):
+        job_queue._consume(others, event_line(step="separate-others", **fields), is_final=False)
+        QTest.qWait(0)
+        row = next(row for row in dialog.step_rows if row.row.group is not None
+                   and row.row.group.id == "separate-others")
+        return row.trail.text() if row.row.status == StepStatus.RUNNING else row.detail.text(), row
+
+    def send_pass(number, heads):
+        return send(event="subject", kind="heads", items=heads, **{"pass": number}, passes=3)
+
+    def send_found(items, number=None):
+        passes = {} if number is None else {"pass": number, "passes": 3}
+        return send(event="subject", kind="found", items=items, **passes)
+
+    trail, row = send_pass(1, ["accordion", "organ"])
+    assert trail == "" and row.trail.isHidden()
+    assert row.detail.text().startswith("Pass 1 of 3")
+    send_pass(2, ["violin", "banjo"])
+    assert send_found([], 1)[0] == "Nothing new in pass 1"
+    send_pass(3, ["saxophone", "harp"])
+    assert send_found(["organ", "violin"], 2)[0] == "Found: Organ, Violin"
+    assert send_found(["organ", "violin"], 3)[0] == "Found: Organ, Violin  \u00b7  Nothing new in pass 3"
+    # The curation dropped the violin (a leak of the organ): the last list is what it kept.
+    assert send_found(["organ"])[0] == "Found: Organ"
+    job_queue._consume(others, event_line(event="done", step="separate-others"), is_final=False)
+    job_queue._finish(others, JobStatus.DONE, exit_code=0)
+    QTest.qWait(0)
+    done_row = next(row for row in dialog.step_rows if row.row.group is not None
+                    and row.row.group.id == "separate-others")
+    assert done_row.row.status == StepStatus.DONE
+    assert done_row.detail.text() == "Found: Organ"
+    assert send_found([])[0] == "No other instruments found"
 
 
 def test_long_detail_lines_wrap_inside_their_row_and_nothing_is_elided(qtbot, monkeypatch, job_queue, runner,

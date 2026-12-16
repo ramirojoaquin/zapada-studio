@@ -290,7 +290,7 @@ def test_step_cost_and_vram_needed_agree_on_the_mega_extra_and_use_given_observa
     observed = {budget.MEGA_STAGE: budget.ObservedPeak(20_000, 9_000, 60.0, 3)}
     cost = budget.step_cost(budget.MEGA_STAGE, True, False, 10, observed)
     assert cost.vram_mb == budget.vram_needed_mb(budget.MEGA_STAGE, 10, observed)
-    assert cost.vram_mb == 20_000 + 2 * budget.MEGA_SLOT_VRAM_MB
+    assert cost.vram_mb == 20_000 + budget.mega_extra_vram_mb(10) == 20_000 + 2 * budget.MEGA_HEAD_VRAM_MB
     assert cost.ram_mb == 9_000
 
 
@@ -343,6 +343,7 @@ def test_a_step_waiting_for_memory_starts_only_when_its_peak_is_free_even_as_the
 def test_the_mega_ceiling_is_the_retry_limit_or_the_start_size_or_eight(monkeypatch):
     monkeypatch.delenv(budget.MEGA_PASS_LIMIT_ENV, raising=False)
     monkeypatch.delenv(budget.MEGA_PASS_SIZE_ENV, raising=False)
+    monkeypatch.delenv(budget.MEGA_PASS_CEILING_FILE_ENV, raising=False)
     assert budget.mega_pass_ceiling() == budget.MEGA_BASE_PASS_SIZE
     monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "1")
     assert budget.mega_pass_ceiling() == budget.MEGA_BASE_PASS_SIZE
@@ -353,11 +354,98 @@ def test_the_mega_ceiling_is_the_retry_limit_or_the_start_size_or_eight(monkeypa
     assert budget.pick_mega_pass_size(None) == 4
 
 
-def test_the_mega_refit_grows_and_shrinks_with_the_available_vram_up_to_the_ceiling():
-    def fitting(pass_size: int) -> int:
-        return budget.vram_needed_mb(budget.MEGA_STAGE, pass_size) + budget.VRAM_MARGIN_MB
+def test_the_mega_ceiling_follows_the_file_the_queue_raises_and_the_retry_limit_still_caps_it(monkeypatch,
+                                                                                            tmp_path):
+    allowance = tmp_path / "ceiling.txt"
+    monkeypatch.delenv(budget.MEGA_PASS_LIMIT_ENV, raising=False)
+    monkeypatch.setenv(budget.MEGA_PASS_SIZE_ENV, "14")
+    monkeypatch.setenv(budget.MEGA_PASS_CEILING_FILE_ENV, str(allowance))
+    budget.write_mega_pass_allowance(allowance, 14)
+    assert budget.mega_pass_ceiling() == 14
+    budget.write_mega_pass_allowance(allowance, 35)
+    assert budget.mega_pass_ceiling() == 35 and not allowance.with_suffix(".tmp").exists()
+    allowance.write_text("half written", encoding="utf-8")
+    assert budget.mega_pass_ceiling() == 14
+    allowance.unlink()
+    assert budget.mega_pass_ceiling() == 14
+    budget.write_mega_pass_allowance(allowance, 35)
+    monkeypatch.setenv(budget.MEGA_PASS_LIMIT_ENV, "7")
+    assert budget.mega_pass_ceiling() == 7
 
-    assert budget.refit_mega_pass_size(fitting(3), 8) == 3
-    assert budget.refit_mega_pass_size(fitting(8), 8) == 8
-    assert budget.refit_mega_pass_size(fitting(budget.MEGA_MAX_PASS_SIZE), 8) == 8
-    assert budget.refit_mega_pass_size(100, 8) == budget.MEGA_MIN_PASS_SIZE
+
+def fitting(pass_size: int) -> int:
+    """The VRAM in which a pass of `pass_size` heads fits with the margin."""
+    return budget.vram_needed_mb(budget.MEGA_STAGE, pass_size, {}) + budget.VRAM_MARGIN_MB
+
+
+def test_the_mega_refit_grows_and_shrinks_with_the_available_vram_up_to_the_ceiling():
+    assert budget.refit_mega_pass_size(fitting(3), 8, {}, heads=40) == 3
+    assert budget.refit_mega_pass_size(fitting(8), 8, {}, heads=40) == 8
+    assert budget.refit_mega_pass_size(fitting(budget.MEGA_MAX_PASS_SIZE), 8, {}, heads=40) == 8
+    assert budget.refit_mega_pass_size(100, 8, {}, heads=40) == budget.MEGA_MIN_PASS_SIZE
+    assert budget.refit_mega_pass_size(fitting(30), 53, {}, heads=26) == 26
+
+
+# The measured peak of a Mega pass on an RTX 3070 (per process, nvidia-smi): the shape stays at or above every one.
+MEASURED_PASS_PEAKS_MB = {1: 1354, 2: 1378, 4: 1466, 6: 1572, 7: 1694, 8: 1878, 9: 2062, 11: 2408, 14: 2956,
+                          18: 3670, 27: 5278}
+
+
+def test_the_mega_vram_shape_covers_every_measured_pass_and_stays_close():
+    for pass_size, measured in MEASURED_PASS_PEAKS_MB.items():
+        assert 0 <= budget.mega_pass_vram_mb(pass_size) - measured <= 120, pass_size
+    assert budget.GPU_STEP_COSTS[budget.MEGA_STAGE].vram_mb == budget.mega_pass_vram_mb(budget.MEGA_BASE_PASS_SIZE)
+    shape = [budget.mega_pass_vram_mb(pass_size) for pass_size in range(1, budget.MEGA_HEAD_COUNT + 1)]
+    assert shape == sorted(shape)
+
+
+def test_an_observation_above_the_shape_raises_every_pass_size_by_the_same_and_one_below_lowers_none():
+    above = {budget.MEGA_STAGE: budget.ObservedPeak(budget.mega_pass_vram_mb(8) + 300, 4000, 200.0, 2)}
+    below = {budget.MEGA_STAGE: budget.ObservedPeak(budget.mega_pass_vram_mb(8) - 300, 4000, 200.0, 2)}
+    for pass_size in (1, 8, 27, 53):
+        assert budget.vram_needed_mb(budget.MEGA_STAGE, pass_size, above) == budget.mega_pass_vram_mb(pass_size) + 300
+        assert budget.vram_needed_mb(budget.MEGA_STAGE, pass_size, below) == budget.mega_pass_vram_mb(pass_size)
+
+
+# Free VRAM (MB) of each card size once the desktop and a browser took theirs, and the pass the 53 heads take there.
+PLAN_BY_CARD = {"4 GB": (3400, 14), "6 GB": (5100, 18), "8 GB": (7000, 27), "12 GB": (11000, 53),
+                "16 GB": (15000, 53), "24 GB": (23000, 53)}
+
+
+@pytest.mark.parametrize("card", PLAN_BY_CARD)
+def test_the_mega_takes_the_even_split_into_the_fewest_passes_that_fit_each_card(card):
+    free, expected = PLAN_BY_CARD[card]
+    pass_size = budget.fit_mega_pass_size(free, {})
+    passes = -(-budget.MEGA_HEAD_COUNT // pass_size)
+    assert pass_size == expected == -(-budget.MEGA_HEAD_COUNT // passes)
+    assert fitting(pass_size) <= free
+    if passes > 1:
+        one_pass_less = -(-budget.MEGA_HEAD_COUNT // (passes - 1))
+        assert fitting(one_pass_less) > free
+
+
+def test_the_even_split_uses_the_same_passes_with_less_memory_than_the_widest_pass():
+    assert budget.even_mega_pass_size(53, 25) == 18
+    assert budget.even_mega_pass_size(53, 27) == 27
+    assert budget.even_mega_pass_size(53, 8) == 8
+    assert budget.even_mega_pass_size(53, 100) == 53
+    assert budget.even_mega_pass_size(26, 27) == 26
+    assert budget.fit_mega_pass_size(fitting(25), {}) == 18
+
+
+def test_the_widest_pass_a_running_mega_may_take_counts_its_own_use_and_the_others_reserve():
+    machine = Machine(free_vram_mb=3000, free_ram_mb=32000, physical_cores=12)
+    vocals = RunningStep(budget.step_cost("separate-vocals", True, False, observed={}), True, 1.0)
+    alone = budget.running_mega_allowance(machine, [], 4000, {})
+    assert alone == budget.widest_mega_pass_size(7000, {}) == 34
+    assert budget.running_mega_allowance(machine, [vocals], 4000, {}) < alone
+    assert budget.running_mega_allowance(Machine(None, 32000, 12), [], 4000, {}) is None
+
+
+def test_a_long_song_caps_the_pass_by_the_ram_its_heads_hold():
+    eight_minutes = 8 * 60 * 44100
+    assert budget.mega_ram_pass_limit(64000, eight_minutes) == budget.MEGA_HEAD_COUNT
+    narrow = budget.mega_ram_pass_limit(12000, eight_minutes)
+    assert budget.MEGA_MIN_PASS_SIZE < narrow < 27
+    assert budget.mega_ram_pass_limit(2000, eight_minutes) == budget.MEGA_MIN_PASS_SIZE
+    assert budget.mega_ram_pass_limit(12000, 30 * 44100) == budget.MEGA_HEAD_COUNT

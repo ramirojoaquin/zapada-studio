@@ -333,17 +333,14 @@ def job_track_label(key: str, subject: dict) -> str:
 
 
 def format_subject(subject: dict) -> str:
-    """The subject event of a step in words: the tracks it extracts ("Lead vocals, Backing vocals"), the heads of the
-    pass ("Organ, Violin (pass 2 of 7)") or the instrument and the engine that reads it ("4-string bass · SwiftF0")."""
+    """The subject event of a step in words: the tracks it extracts ("Lead vocals, Backing vocals"), the pass of the
+    Mega ("Pass 2 of 7", never the heads it tries: most of them are not in the song; what it finds goes in
+    `format_found`) or the instrument and the engine that reads it ("4-string bass · SwiftF0")."""
     kind, items = subject.get("kind"), subject.get("items") or []
     if kind == "tracks":
         return ", ".join(track_name(item) for item in items)
     if kind == "heads":
-        names = ", ".join(head_name(item) for item in items)
-        if subject.get("pass") is None or subject.get("passes") is None:
-            return names
-        return translate("Jobs", "{names} (pass {pass_number} of {passes})").format(
-            names=names, pass_number=subject["pass"], passes=subject["passes"])
+        return format_pass(subject)
     if kind == "instrument" and items:
         engine = engine_name(subject.get("engine", ""))
         # A track whose instrument is unknown carries none: it names nothing.
@@ -352,6 +349,30 @@ def format_subject(subject: dict) -> str:
     if kind == "downloads":
         return format_downloads(items)
     return ""
+
+
+def format_pass(subject: dict) -> str:
+    """"Pass 2 of 7" of a Mega `heads` subject; empty for any other subject or one without its pass."""
+    if subject.get("kind") != "heads" or subject.get("pass") is None or subject.get("passes") is None:
+        return ""
+    return translate("Jobs", "Pass {pass_number} of {passes}").format(pass_number=subject["pass"],
+                                                                       passes=subject["passes"])
+
+
+def format_found(found: dict, earlier: list[str]) -> str:
+    """What the Mega found so far, from its last `found` subject: "Found: Organ, Violin", growing as each pass is
+    measured, with "Nothing new in pass 3" when the pass just measured added nothing to `earlier` (the items of the
+    `found` subject before it). The last one, without a pass, is what the curation kept."""
+    if not found:
+        return ""
+    items = found.get("items") or []
+    names = translate("Jobs", "Found: {names}").format(names=", ".join(head_name(item) for item in items))
+    if found.get("pass") is None:
+        return names if items else translate("Jobs", "No other instruments found")
+    if set(items) <= set(earlier):
+        nothing_new = translate("Jobs", "Nothing new in pass {pass_number}").format(pass_number=found["pass"])
+        return "  ·  ".join((names, nothing_new)) if items else nothing_new
+    return names
 
 
 def download_name(item: str) -> str:
