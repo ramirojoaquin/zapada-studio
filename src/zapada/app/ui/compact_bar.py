@@ -126,8 +126,8 @@ class CompactBar(QFrame):
 
     def refresh_soon(self) -> None:
         """Recomputes the minimum and the level as soon as the event loop returns (only once even if requested
-        several times)."""
-        if not self._is_refresh_pending:
+        several times). A hidden bar waits: it measures itself when it is shown."""
+        if self.isVisible() and not self._is_refresh_pending:
             self._is_refresh_pending = True
             QTimer.singleShot(0, self, self.refresh_compact_minimum)
 

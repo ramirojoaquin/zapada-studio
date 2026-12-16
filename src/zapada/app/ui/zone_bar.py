@@ -96,9 +96,11 @@ def control_states(control: QWidget) -> list[str]:
 
 class ZoneBox(QWidget):
     """The controls of one zone. It hides itself while none of them is shown, and tells (`contents_changed`) when one
-    appears, disappears or changes its state, so the bar refits and its fold chip updates its summary."""
+    appears or disappears, so the bar refits, and (`state_changed`) when one changes its state, so its fold chip
+    updates its summary."""
 
     contents_changed = Signal()
+    state_changed = Signal()
 
     def __init__(self, zone: Zone, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -134,11 +136,11 @@ class ZoneBox(QWidget):
     def _watch_states(self, control: QWidget) -> None:
         for widget in (control, *control.findChildren(QWidget)):
             if isinstance(widget, SegmentedControl):
-                widget.selected.connect(self.contents_changed)
+                widget.selected.connect(self.state_changed)
             elif isinstance(widget, QComboBox):
-                widget.currentIndexChanged.connect(self.contents_changed)
+                widget.currentIndexChanged.connect(self.state_changed)
             elif isinstance(widget, QAbstractButton) and widget.isCheckable():
-                widget.toggled.connect(self.contents_changed)
+                widget.toggled.connect(self.state_changed)
 
     def controls(self) -> list[QWidget]:
         return list(self._controls)
@@ -194,11 +196,20 @@ class ZonePanel(QFrame):
         box.refresh()
 
     def show_below(self, anchor: QWidget) -> None:
+        """Opens below the chip, kept inside its bar (and its screen): a panel wider than the room to the right of the
+        chip slides left instead of hanging out of the viewer."""
         self.adjustSize()
+        width = self.sizeHint().width()
         position = anchor.mapToGlobal(QPoint(0, anchor.height()))
+        bar = anchor.parentWidget()
+        while bar is not None and not isinstance(bar, ZoneBar):
+            bar = bar.parentWidget()
+        if bar is not None:
+            left = bar.mapToGlobal(QPoint(0, 0)).x()
+            position.setX(max(left, min(position.x(), left + bar.width() - width)))
         screen = anchor.screen().availableGeometry() if anchor.screen() is not None else None
-        if screen is not None and position.x() + self.sizeHint().width() > screen.right():
-            position.setX(max(screen.left(), screen.right() - self.sizeHint().width()))
+        if screen is not None and position.x() + width > screen.right():
+            position.setX(max(screen.left(), screen.right() - width))
         self.move(position)
         self.show()
 
@@ -337,6 +348,7 @@ class ZoneBar(CompactBar):
         self.are_captions_shown = True
         for box in self.zones.values():
             box.contents_changed.connect(self._on_zone_changed)
+            box.state_changed.connect(self._on_state_changed)
         # Everything the layouts move around belongs to the bar, placed or not, so it lives as long as the bar.
         for widget in (*self.zones.values(), *self.fold_chips.values(), self.settings_chip, self.top_caption,
                        self.bottom_caption, self.top_spacer, self.bottom_spacer):
@@ -487,6 +499,14 @@ class ZoneBar(CompactBar):
         own controls: that asks for no other fit (it would measure again, move them again, and so on forever)."""
         self._sync_chips()
         if not self._is_fitting:
+            self.refresh_soon()
+
+    def _on_state_changed(self) -> None:
+        """A control changed its state without appearing or disappearing: only the summaries of the folded zones
+        say it, so a bar with every zone in the open has nothing to measure again (a state that widens its own
+        control is told by the layout itself)."""
+        self._sync_chips()
+        if self.folded and not self._is_fitting:
             self.refresh_soon()
 
     # Compaction.

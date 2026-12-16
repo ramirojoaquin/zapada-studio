@@ -15,7 +15,7 @@ from typing import Protocol
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter, QTransform
+from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter, QPen, QTransform
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import (
@@ -27,6 +27,7 @@ from zapada.app.ui.gpu import (
     MODE_IMAGE,
     MODE_IMAGE_TRANSPOSED,
     MODE_MASK,
+    MODE_RING,
     RECT,
     SHAPE,
     UV,
@@ -91,6 +92,8 @@ class QuadPainter:
                 mode = float(row[MODE])
                 if mode < MODE_MASK - 0.5:
                     self._paint_shape(painter, row)
+                elif mode > MODE_RING - 0.5:
+                    self._paint_ring(painter, row)
                 elif mode < MODE_IMAGE - 0.5:
                     self._paint_mask(painter, row, key, images[key], round(mode - MODE_MASK))
                 else:
@@ -110,6 +113,19 @@ class QuadPainter:
             painter.drawRoundedRect(rect, radius, radius)
         else:
             painter.fillRect(rect, brush)
+
+    @staticmethod
+    def _paint_ring(painter: QPainter, row: np.ndarray) -> None:
+        x, y, width, height = (float(value) for value in row[RECT])
+        limit = min(width, height) / 2
+        if limit <= 0:
+            return
+        stroke = min(float(row[SHAPE][3]), limit)
+        radius = min(float(row[SHAPE][0]), limit) - stroke / 2
+        painter.setPen(QPen(color_from_premultiplied(row[COLOR0]), stroke))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(QRectF(x + stroke / 2, y + stroke / 2, width - stroke, height - stroke), radius, radius)
+        painter.setPen(Qt.PenStyle.NoPen)
 
     @staticmethod
     def _source_rect(row: np.ndarray, image: QImage) -> QRectF:

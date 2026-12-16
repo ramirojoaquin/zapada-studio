@@ -2786,8 +2786,8 @@
         <translation>&amp;</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="558"/>
-        <location filename="../viewers/drums/drum_viewer.py" line="602"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="557"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="601"/>
         <source>Drums</source>
         <translation>Ударні</translation>
     </message>
@@ -2818,12 +2818,12 @@
 <context>
     <name>EmptyPartNotice</name>
     <message>
-        <location filename="../work/stage_bars.py" line="124"/>
+        <location filename="../work/stage_bars.py" line="132"/>
         <source>Transcribe</source>
         <translation>Транскрибувати</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="125"/>
+        <location filename="../work/stage_bars.py" line="133"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>Транскрибувати цю партію (виконується на панелі завдань)</translation>
     </message>
@@ -4961,78 +4961,78 @@
         <translation>Ліва рука: бас Страделла</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="510"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="508"/>
         <source>Instrument</source>
         <translation>Інструмент</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="511"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Інструмент, на якому читається ця партія. Виберіть той, на якому граєте, щоб аплікатура йому відповідала.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="519"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="517"/>
         <source>the instrument of the part</source>
         <translation>інструмент партії</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="525"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="535"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="523"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="533"/>
         <source>Written</source>
         <translation>Записано</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="524"/>
         <source>Show the note as written for this instrument</source>
         <translation>Показувати ноту так, як вона записана для цього інструмента</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="528"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
         <source>Concert</source>
         <translation>Концертний стрій</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="527"/>
         <source>Show the note as it sounds</source>
         <translation>Показувати ноту так, як вона звучить</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="531"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
         <source>Written or Concert</source>
         <translation>Записано або Концертний стрій</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="532"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="530"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>Записано показує ноти так, як їх читає виконавець на цьому інструменті. Концертний стрій показує ноти так, як вони звучать.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="541"/>
         <source>System {system}</source>
         <translation>Система {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="545"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Розкладка кнопок: система {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="548"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="546"/>
         <source>System</source>
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="549"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>Як розташовані кнопки вашого акордеона. Виберіть систему, що відповідає вашому інструменту.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="552"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="550"/>
         <source>the button system</source>
         <translation>система кнопок</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="555"/>
         <source>%n rows</source>
         <translation>
             <numerusform>рядів: %n</numerusform>
@@ -5041,7 +5041,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Клавіатура з %n рядом кнопок</numerusform>
@@ -5050,78 +5050,78 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
         <source>Rows</source>
         <translation>Ряди</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="561"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>Скільки рядів кнопок має ваша клавіатура. Виберіть число, що відповідає вашому інструменту.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="564"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="562"/>
         <source>the number of rows</source>
         <translation>кількість рядів</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="570"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
         <source>Writes the harmonic of each note beside its fingering in Roll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
         <translation>Пише обертон кожної ноти поруч з аплікатурою в Піаноролл (h3 означає третій). Одна аплікатура дає кілька нот: обертон показує, наскільки стиснуті губи.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="569"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="566"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="567"/>
         <source>Harmonics</source>
         <translation>Гармоніки</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="576"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="574"/>
         <source>harmonics off</source>
         <translation>гармоніки від</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="581"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
         <source>Key</source>
         <translation>Тональність</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="582"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>Тональність вашої губної гармоніки. Залиште автоматичний вибір, щоб використовувалась та, що найкраще пасує пісні.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="590"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
         <source>the suggested key</source>
         <translation>запропонована тональність</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="617"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="615"/>
         <source>Auto ({key})</source>
         <translation>Авто ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="783"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="781"/>
         <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
         <translation>{instrument} запропоновано за тембром і діапазоном (обчислено, можливі помилки)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="787"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="785"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument}: запропоновано за регістром (розраховано, можливі помилки)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="790"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="788"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>Запропонована губна гармоніка в тональності {key} (розраховано, можливі помилки)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="793"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="791"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Зсув октави {octaves:+d}: деякі ноти не підходять цьому інструменту</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="796"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="794"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>Нот без аплікатури: %n</numerusform>
@@ -7726,42 +7726,42 @@
         <translation>Фільтр високих</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="439"/>
         <source>Master</source>
         <translation>Загальна</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="440"/>
+        <location filename="../mixer/mixer_dock.py" line="443"/>
         <source>{db} dB</source>
         <translation>{db} дБ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="484"/>
+        <location filename="../mixer/mixer_dock.py" line="487"/>
         <source>Close the mixer</source>
         <translation>Закрити мікшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="501"/>
+        <location filename="../mixer/mixer_dock.py" line="504"/>
         <source>Metronome</source>
         <translation>Метроном</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="531"/>
+        <location filename="../mixer/mixer_dock.py" line="534"/>
         <source>restored</source>
         <translation>відновлено</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="535"/>
+        <location filename="../mixer/mixer_dock.py" line="538"/>
         <source>Mixer</source>
         <translation>Мікшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="541"/>
+        <location filename="../mixer/mixer_dock.py" line="544"/>
         <source>Restore the mixer</source>
         <translation>Відновити мікшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="541"/>
+        <location filename="../mixer/mixer_dock.py" line="544"/>
         <source>Maximize the mixer</source>
         <translation>Розгорнути мікшер</translation>
     </message>
@@ -8457,34 +8457,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="671"/>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="725"/>
+        <location filename="../work/stage_bars.py" line="746"/>
         <source>Keyboard</source>
         <translation>Клавіатура</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="736"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Показує або ховає клавіатуру піаніно. Скористайтеся, щоб бачити, які клавіші звучать.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="726"/>
+        <location filename="../work/stage_bars.py" line="746"/>
         <source>Notes</source>
         <translation>Ноти</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="737"/>
         <source>Shows or hides the notes, in Roll or Falling. Use them to follow the notes as they come.</source>
         <translation>Показує або приховує ноти в режимі Піаноролл чи Падіння. Використовуйте їх, щоб стежити за нотами в міру їх появи.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="687"/>
+        <location filename="../work/stage_bars.py" line="741"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Клавіатура залишилась єдиною частиною, тому вона лишається увімкненою. Покажіть ноти, щоб можна було сховати її.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="689"/>
+        <location filename="../work/stage_bars.py" line="743"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Ноти залишились єдиною частиною, тому вони лишаються увімкненими. Покажіть клавіатуру, щоб можна було сховати їх.</translation>
     </message>
@@ -9588,7 +9588,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="676"/>
+        <location filename="../ui/gpu.py" line="690"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>Не вдалося намалювати цей візуалізатор. Змініть партію чи візуалізатор і спробуйте знову.</translation>
     </message>
@@ -9596,173 +9596,173 @@
 <context>
     <name>RollControls</name>
     <message>
-        <location filename="../work/stage_bars.py" line="207"/>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="215"/>
+        <location filename="../work/stage_bars.py" line="296"/>
         <source>Compare</source>
         <translation>Порівняти</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="221"/>
         <source>Notes</source>
         <translation>Ноти</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="217"/>
-        <location filename="../work/stage_bars.py" line="293"/>
+        <location filename="../work/stage_bars.py" line="225"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Fingers</source>
         <translation>Пальці</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="219"/>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="227"/>
+        <location filename="../work/stage_bars.py" line="305"/>
         <source>Spectrogram</source>
         <translation>Спектрограма</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="233"/>
+        <location filename="../work/stage_bars.py" line="308"/>
         <source>Spectrogram opacity</source>
         <translation>Непрозорість спектрограми</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="231"/>
+        <location filename="../work/stage_bars.py" line="239"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Яке аудіо показує спектрограма: мікс чи одну розділену доріжку (обчислюється під час першого вибору)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="235"/>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="243"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>Statistics</source>
         <translation>Статистика</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="236"/>
+        <location filename="../work/stage_bars.py" line="244"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Ноти, руки, діапазон і тривалість під нотами</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="248"/>
         <source>Roll</source>
         <translation>Піаноролл</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="241"/>
+        <location filename="../work/stage_bars.py" line="249"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>Ноти рухаються вбік над клавіатурою</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="242"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>Falling</source>
         <translation>Падіння</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="243"/>
+        <location filename="../work/stage_bars.py" line="251"/>
         <source>Notes fall onto the keyboard</source>
         <translation>Ноти падають на клавіатуру</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="247"/>
+        <location filename="../work/stage_bars.py" line="255"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Секунди нот, що наближаються  (Ctrl+колесо на нотах)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="260"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>hidden</source>
         <translation>сховано</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="271"/>
         <source>shown</source>
         <translation>показано</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="293"/>
         <source>Transcription</source>
         <translation>Транскрипція</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="286"/>
+        <location filename="../work/stage_bars.py" line="294"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>З якої транскрипції беруться ноти. Змініть, якщо ноти одного джерела виглядають хибно, або щоб почути й побачити іншу версію.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="297"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>Малює другий набір нот поверх першого. Скористайтеся, щоб побачити, де два джерела збігаються, а де відрізняються.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="291"/>
+        <location filename="../work/stage_bars.py" line="299"/>
         <source>Compare with</source>
         <translation>Порівняти з</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="300"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>Другий набір нот для порівняння. Працює, поки ввімкнено Порівняти.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="294"/>
-        <location filename="../work/stage_bars.py" line="323"/>
+        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="331"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>Пише номер пальця на кожній ноті. Потрібно, щоб кожна нота мала руку.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="298"/>
+        <location filename="../work/stage_bars.py" line="306"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>Зафарбовує звук за нотами: яскравіше означає гучніше. Скористайтеся, щоб звірити ноти з тим, що ви чуєте.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="309"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>Наскільки сильно спектрограма видна поверх нот.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="310"/>
         <source>Spectrogram audio</source>
         <translation>Звук спектрограми</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="303"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>Який звук показує спектрограма: мікс або одна виділена доріжка. Доріжка обчислюється під час першого вибору.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="306"/>
+        <location filename="../work/stage_bars.py" line="314"/>
         <source>Shows a line under the notes with how many there are, their hands, their range and how long the work is.</source>
         <translation>Показує під нотами рядок з їх кількістю, руками, діапазоном і тривалістю твору.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Roll or Falling</source>
         <translation>Піаноролл або Падіння</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="317"/>
         <source>Roll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>Піаноролл рухає ноти вбік над смугою клавіатури. Падіння скидає їх на клавіатуру, як у навчальному відео.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="311"/>
+        <location filename="../work/stage_bars.py" line="319"/>
         <source>Lookahead</source>
         <translation>Випередження</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="320"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>Скільки секунд майбутніх нот показує Падіння. Більше секунд показує далі вперед, але робить ноти меншими. Ctrl і колесо над нотами роблять те саме.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
+        <location filename="../work/stage_bars.py" line="323"/>
         <source>Zoom</source>
         <translation>Масштаб</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
+        <location filename="../work/stage_bars.py" line="324"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>Робить ноти ширшими або вужчими в часі. Наблизьте, щоб прочитати швидкий пасаж, віддаліть, щоб побачити всю картину.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Нотам не призначено рук, тому пальців для показу немає. Виберіть ноти й натисніть 1 (ліва) або 2 (права).</translation>
     </message>
@@ -9770,28 +9770,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="287"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="533"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Harmonic {number}</source>
         <translation>Гармоніка {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="535"/>
+        <location filename="../viewers/roll_lane.py" line="534"/>
         <source>Lasts {seconds} s</source>
         <translation>Триває {seconds} с</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="634"/>
+        <location filename="../viewers/roll_lane.py" line="633"/>
         <source>Now</source>
         <translation>Зараз</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="665"/>
+        <location filename="../viewers/roll_lane.py" line="664"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>Кожен блок — нота: вище означає вищий звук, довше означає довшу тривалість, аплікатура всередині. Наведіть на ноту, щоб побачити її повністю.</translation>
     </message>
@@ -10105,28 +10105,28 @@
 <context>
     <name>ScoreMenuButton</name>
     <message>
-        <location filename="../work/stage_bars.py" line="427"/>
-        <location filename="../work/stage_bars.py" line="443"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="492"/>
         <source>Score</source>
         <translation>Партитура</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="428"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>View or export the score of this work</source>
         <translation>Переглянути чи експортувати партитуру цього твору</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="433"/>
+        <location filename="../work/stage_bars.py" line="482"/>
         <source>View score</source>
         <translation>Переглянути партитуру</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="439"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>Export {format}...</source>
         <translation>Експортувати {format}...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="444"/>
+        <location filename="../work/stage_bars.py" line="493"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>Відкриває партитуру цього твору або експортує її в PDF, MusicXML чи MIDI.</translation>
     </message>
@@ -10361,22 +10361,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="66"/>
+        <location filename="../work/stage_bars.py" line="74"/>
         <source>Left</source>
         <translation>Ліва</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="67"/>
+        <location filename="../work/stage_bars.py" line="75"/>
         <source>Right</source>
         <translation>Права</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="68"/>
+        <location filename="../work/stage_bars.py" line="76"/>
         <source>Swap</source>
         <translation>Поміняти</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="98"/>
+        <location filename="../work/stage_bars.py" line="106"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>Вибрано %n (ліва: {left}, права: {right})</numerusform>
@@ -10388,102 +10388,102 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="76"/>
+        <location filename="../dialogs/settings_dialog.py" line="82"/>
         <source>Automatic (GPU if available)</source>
         <translation>Автоматично (GPU, якщо є)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="83"/>
         <source>CPU only</source>
         <translation>Лише CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="80"/>
+        <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Fast</source>
         <translation>Швидко</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
+        <location filename="../dialogs/settings_dialog.py" line="87"/>
         <source>Balanced</source>
         <translation>Збалансовано</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="82"/>
+        <location filename="../dialogs/settings_dialog.py" line="88"/>
         <source>Maximum</source>
         <translation>Максимум</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="85"/>
+        <location filename="../dialogs/settings_dialog.py" line="91"/>
         <source>Standard</source>
         <translation>Стандартні</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="86"/>
+        <location filename="../dialogs/settings_dialog.py" line="92"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Для дальтоніків (Окабе-Іто)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="89"/>
+        <location filename="../dialogs/settings_dialog.py" line="95"/>
         <source>Follow the system</source>
         <translation>За системою</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="90"/>
+        <location filename="../dialogs/settings_dialog.py" line="96"/>
         <source>Dark</source>
         <translation>Темна</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="91"/>
+        <location filename="../dialogs/settings_dialog.py" line="97"/>
         <source>Light</source>
         <translation>Світла</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="94"/>
+        <location filename="../dialogs/settings_dialog.py" line="100"/>
         <source>Automatic (based on the machine)</source>
         <translation>Автоматично (залежно від комп&apos;ютера)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="95"/>
+        <location filename="../dialogs/settings_dialog.py" line="101"/>
         <source>Manual</source>
         <translation>Вручну</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="98"/>
+        <location filename="../dialogs/settings_dialog.py" line="104"/>
         <source>Split automatically</source>
         <translation>Ділити автоматично</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="99"/>
+        <location filename="../dialogs/settings_dialog.py" line="105"/>
         <source>Ask once per work</source>
         <translation>Питати один раз для кожного твору</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="100"/>
+        <location filename="../dialogs/settings_dialog.py" line="106"/>
         <source>Keep together</source>
         <translation>Тримати разом</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="119"/>
+        <location filename="../dialogs/settings_dialog.py" line="125"/>
         <source>Best available</source>
         <translation>Найкраще з доступного</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="46"/>
+        <location filename="../settings.py" line="52"/>
         <source>Hidden</source>
         <translation>Сховано</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="47"/>
+        <location filename="../settings.py" line="53"/>
         <source>Over the video keys</source>
         <translation>Над клавішами відео</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="48"/>
+        <location filename="../settings.py" line="54"/>
         <source>Floating panel</source>
         <translation>Плаваюча панель</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="49"/>
+        <location filename="../settings.py" line="55"/>
         <source>Below the video</source>
         <translation>Під відео</translation>
     </message>
@@ -10491,308 +10491,308 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="135"/>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="141"/>
+        <location filename="../dialogs/settings_dialog.py" line="180"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="141"/>
+        <location filename="../dialogs/settings_dialog.py" line="147"/>
         <source>System</source>
         <translation>Система</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Transcription processor</source>
         <translation>Процесор для транскрипції</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="184"/>
         <source>GENERAL</source>
         <translation>ЗАГАЛЬНЕ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="181"/>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
         <source>Language</source>
         <translation>Мова</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <location filename="../dialogs/settings_dialog.py" line="187"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Мова меню та повідомлень. Система слідує за вашим комп&apos;ютером.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <location filename="../dialogs/settings_dialog.py" line="188"/>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="184"/>
+        <location filename="../dialogs/settings_dialog.py" line="189"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Світлий або темний вигляд. За системою перемикається разом із комп&apos;ютером.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <location filename="../dialogs/settings_dialog.py" line="190"/>
         <source>Colors</source>
         <translation>Кольори</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="186"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Кольори рук, доріжок та інструментів. Для дальтоніків зберігає їх легко відмінними.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="187"/>
+        <location filename="../dialogs/settings_dialog.py" line="192"/>
         <source>High contrast</source>
         <translation>Висока контрастність</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Чіткіші текст, лінії та контури фокуса для слабозорих. Працює з будь-якими кольорами.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="189"/>
+        <location filename="../dialogs/settings_dialog.py" line="194"/>
         <source>Updates</source>
         <translation>Оновлення</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="190"/>
+        <location filename="../dialogs/settings_dialog.py" line="195"/>
         <source>LIBRARY</source>
         <translation>БІБЛІОТЕКА</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="192"/>
+        <location filename="../dialogs/settings_dialog.py" line="197"/>
         <source>Library folder</source>
         <translation>Тека бібліотеки</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>NOTES AND VIEW</source>
         <translation>НОТИ Й ВИГЛЯД</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="195"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>Default notes source</source>
         <translation>Типове джерело нот</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Які ноти переглядачі показують першими, коли твір має кілька версій.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="197"/>
+        <location filename="../dialogs/settings_dialog.py" line="202"/>
         <source>Falling notes lookahead</source>
         <translation>Випередження падаючих нот</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="198"/>
+        <location filename="../dialogs/settings_dialog.py" line="203"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Скільки секунд нот, що надходять, показує падаючий вигляд. Кожен твір запам&apos;ятовує своє значення після зміни.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="200"/>
+        <location filename="../dialogs/settings_dialog.py" line="205"/>
         <source>Keyboard in fullscreen</source>
         <translation>Клавіатура на весь екран</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="201"/>
+        <location filename="../dialogs/settings_dialog.py" line="206"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Куди переходить клавіатура піаніно, коли відео займає весь екран.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="218"/>
+        <location filename="../dialogs/settings_dialog.py" line="210"/>
+        <source>Upcoming</source>
+        <translation>Далі</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="211"/>
+        <source>How the drawing of the instrument (keys, drums, strings, fingering) announces the next note: nothing, fading in, or a ring that closes onto it. Choose No cue to play from memory or by ear.</source>
+        <translation>Як малюнок інструмента (клавіші, ударна установка, струни, аплікатура) попереджає про наступну ноту: ніяк, плавною появою або кільцем, що стискається на ній. Виберіть «Без підказки», щоб грати з пам&apos;яті або на слух.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="213"/>
+        <source>Upcoming window</source>
+        <translation>Вікно підказки</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="214"/>
+        <source>How many seconds before it sounds the next note is announced. Right click goes back to the default.</source>
+        <translation>За скільки секунд до звучання оголошується наступна нота. Права кнопка повертає значення за замовчуванням.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="224"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>ТРАНСКРИПЦІЯ Й ЗАВДАННЯ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="221"/>
+        <location filename="../dialogs/settings_dialog.py" line="227"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Використовувати відеокарту, якщо вона є, або завжди процесор.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="223"/>
+        <location filename="../dialogs/settings_dialog.py" line="229"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Більше проходів розділяють інструменти чистіше, але займають більше часу: Швидко робить 1, Збалансовано 2, а Максимум стільки, скільки робить кожна модель.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="229"/>
+        <location filename="../dialogs/settings_dialog.py" line="235"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Найбільша кількість потоків процесора, яку використовують рушії. Усі дає кожному вирішувати самому.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="231"/>
+        <location filename="../dialogs/settings_dialog.py" line="237"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Автоматично запускає одночасно стільки завдань, скільки витримає цей комп&apos;ютер. Вручну використовує числа нижче.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="234"/>
+        <location filename="../dialogs/settings_dialog.py" line="240"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Важкі завдання (моделі ШІ), які можуть виконуватися одночасно.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="236"/>
+        <location filename="../dialogs/settings_dialog.py" line="242"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Легші завдання (перетворення й аналіз), які можуть виконуватися одночасно.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="238"/>
+        <location filename="../dialogs/settings_dialog.py" line="244"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>ЗВУКИ ІНСТРУМЕНТІВ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="248"/>
+        <location filename="../dialogs/settings_dialog.py" line="254"/>
         <source>Where all of the app&apos;s sound plays.</source>
         <translation>Тут звучить увесь звук застосунку.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="256"/>
+        <location filename="../dialogs/settings_dialog.py" line="262"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Мікрофон, який слухають тюнер і Мій голос.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="258"/>
+        <location filename="../dialogs/settings_dialog.py" line="264"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Скільки часу звук повертається через мікрофон, щоб те, що ви граєте, збігалося.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="417"/>
+        <location filename="../dialogs/settings_dialog.py" line="436"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Підвищує контрастність усього інтерфейсу для слабозорих: текст і лінії щонайменше 7:1 до тла, товстіші контури фокуса й ноти з контуром. Поєднується з палітрою для дальтоніків.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="505"/>
+        <location filename="../dialogs/settings_dialog.py" line="524"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Відстукуйте під рівномірне клацання клавішею або в мікрофон; використовується медіанне зміщення.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="253"/>
+        <location filename="../dialogs/settings_dialog.py" line="259"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>МІКРОФОН І ЗАТРИМКА</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="202"/>
+        <location filename="../dialogs/settings_dialog.py" line="207"/>
         <source>Viewer bars</source>
         <translation>Панелі переглядачів</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="203"/>
+        <location filename="../dialogs/settings_dialog.py" line="208"/>
         <source>How the bars of the viewers are laid out. Automatic uses 2 rows on a big viewer, one row of chips on a medium one and a minimal bar with a settings panel on a small one.</source>
         <translation>Як розташовані панелі переглядачів. Автоматично: 2 рядки у великому переглядачі, один рядок чипів у середньому і мінімальна панель з вікном налаштувань у малому.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="205"/>
-        <source>Upcoming notes</source>
-        <translation>Наступні ноти</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="206"/>
-        <source>Shows the notes that are coming in every viewer. Turn it off to play from memory or by ear.</source>
-        <translation>Показує наступні ноти в усіх переглядачах. Вимкніть, щоб грати з пам&apos;яті або на слух.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="207"/>
-        <source>Anticipation</source>
-        <translation>Підказка</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="208"/>
-        <source>How the viewers that do not show the notes coming announce the next one: nothing, fading in, or a ring that closes onto it. It starts as many seconds ahead as the lookahead.</source>
-        <translation>Як переглядачі, що не показують наступних нот, підказують наступну: ніяк, плавною появою або кільцем, що стискається на ній. Починається за стільки секунд, скільки задано у випередженні.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="210"/>
+        <location filename="../dialogs/settings_dialog.py" line="216"/>
         <source>TRACKS</source>
         <translation>ДОРІЖКИ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="212"/>
+        <location filename="../dialogs/settings_dialog.py" line="218"/>
         <source>Split a family at</source>
         <translation>Ділити родину від</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="213"/>
+        <location filename="../dialogs/settings_dialog.py" line="219"/>
         <source>A family (strings, winds, brass...) is shown as its instruments when they explain at least this much of its sound.</source>
         <translation>Родина (струнні, дерев&apos;яні, мідні...) показується як її інструменти, коли вони пояснюють щонайменше стільки її звучання.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="215"/>
+        <location filename="../dialogs/settings_dialog.py" line="221"/>
         <source>When a family could be split</source>
         <translation>Коли родину можна поділити</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="216"/>
+        <location filename="../dialogs/settings_dialog.py" line="222"/>
         <source>Split them at once, ask once for each work, or always keep the family as one track. Join and Split in the mixer work in every case.</source>
         <translation>Ділити одразу, питати один раз для кожного твору або завжди тримати родину однією доріжкою. «Об&apos;єднати» і «Розділити» в мікшері працюють у кожному випадку.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="226"/>
+        <location filename="../dialogs/settings_dialog.py" line="232"/>
         <source>Without a graphics card, splitting the background mix into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
         <translation>Без відеокарти найдовший крок: розділення тла міксу на інструменти. Якщо вимкнено, кожен твір пропонує його на своїй панелі «Кроки», коли ви захочете.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="242"/>
+        <location filename="../dialogs/settings_dialog.py" line="248"/>
         <source>AUDIO</source>
         <translation>ЗВУК</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="245"/>
+        <location filename="../dialogs/settings_dialog.py" line="251"/>
         <source>Driver</source>
         <translation>Драйвер</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="246"/>
+        <location filename="../dialogs/settings_dialog.py" line="252"/>
         <source>How the app talks to the sound card. The system default suits almost every computer.</source>
         <translation>Як застосунок спілкується зі звуковою картою. Системний за замовчуванням підходить майже кожному комп&apos;ютеру.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="247"/>
+        <location filename="../dialogs/settings_dialog.py" line="253"/>
         <source>Output device</source>
         <translation>Пристрій виводу</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="249"/>
+        <location filename="../dialogs/settings_dialog.py" line="255"/>
         <source>Buffer size</source>
         <translation>Розмір буфера</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="250"/>
+        <location filename="../dialogs/settings_dialog.py" line="256"/>
         <source>A larger buffer stops stuttering on a busy computer; a smaller one answers sooner. Automatic suits most computers.</source>
         <translation>Більший буфер усуває заїкання на завантаженому комп&apos;ютері; менший відповідає швидше. Автоматично підходить більшості.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="255"/>
+        <location filename="../dialogs/settings_dialog.py" line="261"/>
         <source>Microphone (input)</source>
         <translation>Мікрофон (вхід)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="257"/>
+        <location filename="../dialogs/settings_dialog.py" line="263"/>
         <source>Input latency</source>
         <translation>Затримка входу</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="389"/>
+        <location filename="../dialogs/settings_dialog.py" line="408"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Світлий або темний інтерфейс. «За системою» змінюється разом зі світлим чи темним режимом операційної системи.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="402"/>
+        <location filename="../dialogs/settings_dialog.py" line="421"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Кольори рук, доріжок та інструментів. Палітра для дальтоніків (Окабе-Іто) лишається розрізнюваною при протанопії, дейтеранопії й тританопії.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="451"/>
+        <location filename="../dialogs/settings_dialog.py" line="470"/>
         <source>Choose...</source>
         <translation>Вибрати...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="463"/>
+        <location filename="../dialogs/settings_dialog.py" line="482"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>Задано змінною середовища ZAPADA_LIBRARY_DIR.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="475"/>
+        <location filename="../dialogs/settings_dialog.py" line="494"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10801,45 +10801,45 @@ Existing works are not moved.</source>
 Існуючі твори не переміщуються.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="497"/>
+        <location filename="../dialogs/settings_dialog.py" line="516"/>
         <source>Calibrate</source>
         <translation>Відкалібрувати</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="504"/>
+        <location filename="../dialogs/settings_dialog.py" line="523"/>
         <source>Calibrate by tapping...</source>
         <translation>Калібрування стукотом...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="512"/>
+        <location filename="../dialogs/settings_dialog.py" line="531"/>
         <source>not calibrated</source>
         <translation>не відкалібровано</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="517"/>
-        <location filename="../dialogs/settings_dialog.py" line="554"/>
-        <location filename="../dialogs/settings_dialog.py" line="580"/>
+        <location filename="../dialogs/settings_dialog.py" line="536"/>
+        <location filename="../dialogs/settings_dialog.py" line="573"/>
+        <location filename="../dialogs/settings_dialog.py" line="599"/>
         <source>System default</source>
         <translation>Типово в системі</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="528"/>
+        <location filename="../dialogs/settings_dialog.py" line="547"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Мікрофон, який слухає тюнер.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="529"/>
+        <location filename="../dialogs/settings_dialog.py" line="548"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Відтворює кілька кліків через колонки й вимірює, скільки часу вони йдуть назад через мікрофон.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="568"/>
-        <location filename="../dialogs/settings_dialog.py" line="572"/>
+        <location filename="../dialogs/settings_dialog.py" line="587"/>
+        <location filename="../dialogs/settings_dialog.py" line="591"/>
         <source>Automatic</source>
         <translation>Автоматично</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/settings_dialog.py" line="573"/>
+        <location filename="../dialogs/settings_dialog.py" line="592"/>
         <source>%n frames ({ms} ms)</source>
         <translation>
             <numerusform>%n семпл ({ms} мс)</numerusform>
@@ -10848,131 +10848,131 @@ Existing works are not moved.</source>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="626"/>
+        <location filename="../dialogs/settings_dialog.py" line="645"/>
         <source>Latency {ms} ms</source>
         <translation>Затримка {ms} мс</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="644"/>
+        <location filename="../dialogs/settings_dialog.py" line="663"/>
         <source>{ms} ms</source>
         <translation>{ms} мс</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="646"/>
+        <location filename="../dialogs/settings_dialog.py" line="665"/>
         <source>Not calibrated</source>
         <translation>Не відкалібровано</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="659"/>
+        <location filename="../dialogs/settings_dialog.py" line="678"/>
         <source>Measuring...</source>
         <translation>Вимірювання...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="718"/>
+        <location filename="../dialogs/settings_dialog.py" line="737"/>
         <source>Parallel jobs</source>
         <translation>Паралельні завдання</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="729"/>
+        <location filename="../dialogs/settings_dialog.py" line="748"/>
         <source>AI jobs at once (manual)</source>
         <translation>ШІ-завдань одночасно (вручну)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="731"/>
+        <location filename="../dialogs/settings_dialog.py" line="750"/>
         <source>CPU jobs at once (manual)</source>
         <translation>CPU-завдань одночасно (вручну)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="843"/>
+        <location filename="../dialogs/settings_dialog.py" line="862"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Автоматичний режим запускає більше завдань одночасно, поки це дозволяють вільна пам&apos;ять GPU, RAM і ядра цього комп&apos;ютера, не чіпаючи того, що використовують інші програми. Ручний використовує фіксовані числа нижче.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="866"/>
+        <location filename="../dialogs/settings_dialog.py" line="885"/>
         <source>Check for updates automatically</source>
         <translation>Перевіряти оновлення автоматично</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="867"/>
+        <location filename="../dialogs/settings_dialog.py" line="886"/>
         <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
         <translation>Шукає нову версію під час запуску застосунку й раз на день. Сама нічого не завантажує.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="869"/>
+        <location filename="../dialogs/settings_dialog.py" line="888"/>
         <source>Install updates automatically</source>
         <translation>Встановлювати оновлення автоматично</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="870"/>
+        <location filename="../dialogs/settings_dialog.py" line="889"/>
         <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
         <translation>Завантажує й встановлює нову версію у фоні з тими самими перевірками. Ви отримаєте лише сповіщення про перезапуск.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="894"/>
-        <location filename="../dialogs/settings_dialog.py" line="900"/>
+        <location filename="../dialogs/settings_dialog.py" line="913"/>
+        <location filename="../dialogs/settings_dialog.py" line="919"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Вимкнено для цієї інсталяції змінною ZAPADA_NO_UPDATE_CHECK</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="895"/>
+        <location filename="../dialogs/settings_dialog.py" line="914"/>
         <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
         <translation>Встановлений застосунок під час запуску й раз на день питає на сторінці проєкту на GitHub, яка версія остання. Нічого про вас чи ваші твори не надсилається.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="901"/>
+        <location filename="../dialogs/settings_dialog.py" line="920"/>
         <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
         <translation>Нова версія завантажується й встановлюється у фоні з тими самими перевірками підпису та контрольної суми, а ви обираєте, коли перезапустити. Версію, яку ви пропустили, не чіпають.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="905"/>
+        <location filename="../dialogs/settings_dialog.py" line="924"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Транскрипція, відстеження ритму, розділення й текст пісні використовують GPU, якщо він є (NVIDIA, AMD, Intel чи Apple). Лише CPU повільніше, але працює на будь-якому комп&apos;ютері.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="742"/>
+        <location filename="../dialogs/settings_dialog.py" line="761"/>
         <source>Separation quality</source>
         <translation>Якість розділення</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="526"/>
-        <location filename="../dialogs/settings_dialog.py" line="589"/>
-        <location filename="../dialogs/settings_dialog.py" line="596"/>
+        <location filename="../dialogs/settings_dialog.py" line="545"/>
+        <location filename="../dialogs/settings_dialog.py" line="608"/>
+        <location filename="../dialogs/settings_dialog.py" line="615"/>
         <source>{device} (not connected)</source>
         <translation>{device} (не підключено)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="755"/>
-        <location filename="../dialogs/settings_dialog.py" line="761"/>
+        <location filename="../dialogs/settings_dialog.py" line="774"/>
+        <location filename="../dialogs/settings_dialog.py" line="780"/>
         <source>All</source>
         <translation>Усі</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="757"/>
+        <location filename="../dialogs/settings_dialog.py" line="776"/>
         <source>CPU threads for the engines</source>
         <translation>Потоки процесора для рушіїв</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="785"/>
+        <location filename="../dialogs/settings_dialog.py" line="804"/>
         <source>Split the background mix at import</source>
         <translation>Ділити тло міксу під час імпорту</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="808"/>
+        <location filename="../dialogs/settings_dialog.py" line="827"/>
         <source>With a graphics card every import splits the background mix into its instruments right away.</source>
         <translation>З відеокартою кожен імпорт одразу ділить тло міксу на інструменти.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="810"/>
+        <location filename="../dialogs/settings_dialog.py" line="829"/>
         <source>On: every import also splits the background mix into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
         <translation>Увімк.: кожен імпорт ділить тло міксу ще й на піаніно, гітару та решту, що на процесорі може тривати довше, ніж усе інше разом. Вимк.: імпорт це пропускає, а панель «Кроки» кожного твору показує це як «На запит» з кнопкою «Виконати».</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="820"/>
+        <location filename="../dialogs/settings_dialog.py" line="839"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Скільки проходів по аудіо роблять моделі розділення. Максимальна найретельніша і найповільніша; швидка робить один прохід, що на комп&apos;ютері без відеокарти в кілька разів швидше. Кожен твір усе одно розділяється повністю.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="826"/>
+        <location filename="../dialogs/settings_dialog.py" line="845"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Найбільша кількість потоків процесора, яку можуть використовувати рушії, щоб комп&apos;ютер лишався придатним до роботи. «Усі» дозволяє кожному рушію обрати те, що підходить цій машині.</translation>
     </message>
@@ -11396,341 +11396,336 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../shortcuts.py" line="176"/>
-        <source>Upcoming notes: shown or hidden</source>
-        <translation>Наступні ноти: показати або сховати</translation>
+        <source>Upcoming: cue on or off</source>
+        <translation>Далі: підказка увімкнена або вимкнена</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="179"/>
-        <source>Anticipation of the next note: ring or off</source>
-        <translation>Підказка наступної ноти: кільце або ні</translation>
-    </message>
-    <message>
-        <location filename="../shortcuts.py" line="180"/>
+        <location filename="../shortcuts.py" line="178"/>
         <source>Button accordion: system C</source>
         <translation>Баян: система C</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="183"/>
+        <location filename="../shortcuts.py" line="181"/>
         <source>Button accordion: system B</source>
         <translation>Баян: система B</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="186"/>
+        <location filename="../shortcuts.py" line="184"/>
         <source>Button accordion: 3 rows</source>
         <translation>Баян: 3 ряди</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="188"/>
+        <location filename="../shortcuts.py" line="186"/>
         <source>Button accordion: 5 rows</source>
         <translation>Баян: 5 рядів</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="190"/>
+        <location filename="../shortcuts.py" line="188"/>
         <source>Show or hide the drum kit</source>
         <translation>Показати чи сховати ударну установку</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="192"/>
+        <location filename="../shortcuts.py" line="190"/>
         <source>Karaoke settings</source>
         <translation>Налаштування караоке</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="194"/>
+        <location filename="../shortcuts.py" line="192"/>
         <source>Show or hide the sidebar</source>
         <translation>Показати чи сховати бічну панель</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="196"/>
+        <location filename="../shortcuts.py" line="194"/>
         <source>Switch notes view: scroll or falling</source>
         <translation>Перемкнути вигляд нот: прокрутка чи падіння</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="199"/>
+        <location filename="../shortcuts.py" line="197"/>
         <source>Notes in the viewer&apos;s own representation</source>
         <translation>Ноти у власному поданні візуалізатора</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="201"/>
+        <location filename="../shortcuts.py" line="199"/>
         <source>Notes as a piano roll scrolling sideways</source>
         <translation>Ноти як піаноролл, що прокручується вбік</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="204"/>
+        <location filename="../shortcuts.py" line="202"/>
         <source>Notes as a piano roll falling</source>
         <translation>Ноти як піаноролл, що падає</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="206"/>
+        <location filename="../shortcuts.py" line="204"/>
         <source>Fullscreen</source>
         <translation>На весь екран</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="208"/>
+        <location filename="../shortcuts.py" line="206"/>
         <source>Exit fullscreen</source>
         <translation>Вийти з повноекранного режиму</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="210"/>
+        <location filename="../shortcuts.py" line="208"/>
         <source>Fullscreen keyboard: next placement</source>
         <translation>Клавіатура на весь екран: наступне розташування</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="211"/>
+        <location filename="../shortcuts.py" line="209"/>
         <source>Fullscreen keyboard: hidden</source>
         <translation>Клавіатура на весь екран: сховано</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="214"/>
+        <location filename="../shortcuts.py" line="212"/>
         <source>Fullscreen keyboard: over the video keys</source>
         <translation>Клавіатура на весь екран: над клавішами відео</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="216"/>
+        <location filename="../shortcuts.py" line="214"/>
         <source>Fullscreen keyboard: separate, floating</source>
         <translation>Клавіатура на весь екран: окремо, плаваюча</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="219"/>
+        <location filename="../shortcuts.py" line="217"/>
         <source>Fullscreen keyboard: below the video</source>
         <translation>Клавіатура на весь екран: під відео</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="221"/>
+        <location filename="../shortcuts.py" line="219"/>
         <source>Keyboard width: full, manual</source>
         <translation>Ширина клавіатури: повна, вручну</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="223"/>
+        <location filename="../shortcuts.py" line="221"/>
         <source>Align the keyboard with the video</source>
         <translation>Вирівняти клавіатуру з відео</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="225"/>
+        <location filename="../shortcuts.py" line="223"/>
         <source>Reset keyboard alignment</source>
         <translation>Скинути вирівнювання клавіатури</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="227"/>
+        <location filename="../shortcuts.py" line="225"/>
         <source>Next note source</source>
         <translation>Наступне джерело нот</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="228"/>
+        <location filename="../shortcuts.py" line="226"/>
         <source>Compare two sources</source>
         <translation>Порівняти два джерела</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="231"/>
+        <location filename="../shortcuts.py" line="229"/>
         <source>Show or hide the notes in the roll</source>
         <translation>Показати чи сховати ноти в піанороллі</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="233"/>
+        <location filename="../shortcuts.py" line="231"/>
         <source>Show or hide the spectrogram</source>
         <translation>Показати чи сховати спектрограму</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="235"/>
+        <location filename="../shortcuts.py" line="233"/>
         <source>Zoom in the notes or the lanes</source>
         <translation>Збільшити ноти чи доріжки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="237"/>
+        <location filename="../shortcuts.py" line="235"/>
         <source>Zoom out the notes or the lanes</source>
         <translation>Зменшити ноти чи доріжки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="239"/>
+        <location filename="../shortcuts.py" line="237"/>
         <source>Open or close the Tracks panel</source>
         <translation>Відкрити чи закрити панель «Доріжки»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="241"/>
+        <location filename="../shortcuts.py" line="239"/>
         <source>Open the Markers panel</source>
         <translation>Відкрити панель «Маркери»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="242"/>
+        <location filename="../shortcuts.py" line="240"/>
         <source>Open the Annotations panel</source>
         <translation>Відкрити панель «Примітки»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="244"/>
+        <location filename="../shortcuts.py" line="242"/>
         <source>Open the Loops panel</source>
         <translation>Відкрити панель «Цикли»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="245"/>
+        <location filename="../shortcuts.py" line="243"/>
         <source>Open the Practice panel</source>
         <translation>Відкрити панель «Практика»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="246"/>
+        <location filename="../shortcuts.py" line="244"/>
         <source>Open the Audio panel</source>
         <translation>Відкрити панель «Аудіо»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="247"/>
+        <location filename="../shortcuts.py" line="245"/>
         <source>Open the Work panel</source>
         <translation>Відкрити панель «Твір»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="248"/>
+        <location filename="../shortcuts.py" line="246"/>
         <source>Open the Export panel</source>
         <translation>Відкрити панель «Експорт»</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="250"/>
+        <location filename="../shortcuts.py" line="248"/>
         <source>Show or hide jobs</source>
         <translation>Показати чи сховати завдання</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="252"/>
+        <location filename="../shortcuts.py" line="250"/>
         <source>Move selected notes to the left hand</source>
         <translation>Перемістити вибрані ноти до лівої руки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="254"/>
+        <location filename="../shortcuts.py" line="252"/>
         <source>Move selected notes to the right hand</source>
         <translation>Перемістити вибрані ноти до правої руки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="256"/>
+        <location filename="../shortcuts.py" line="254"/>
         <source>Swap the hands of the selected notes</source>
         <translation>Поміняти руки вибраних нот</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="258"/>
+        <location filename="../shortcuts.py" line="256"/>
         <source>Undo the last hand change</source>
         <translation>Скасувати останню зміну руки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="260"/>
+        <location filename="../shortcuts.py" line="258"/>
         <source>Redo the hand change</source>
         <translation>Повторити зміну руки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="262"/>
+        <location filename="../shortcuts.py" line="260"/>
         <source>Clear the note selection</source>
         <translation>Скасувати вибір нот</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="263"/>
+        <location filename="../shortcuts.py" line="261"/>
         <source>Chord sheet</source>
         <translation>Таблиця акордів</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="265"/>
+        <location filename="../shortcuts.py" line="263"/>
         <source>Reload note sources</source>
         <translation>Перезавантажити джерела нот</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="267"/>
+        <location filename="../shortcuts.py" line="265"/>
         <source>Back to the library</source>
         <translation>Повернутися до бібліотеки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="269"/>
+        <location filename="../shortcuts.py" line="267"/>
         <source>New work</source>
         <translation>Новий твір</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="271"/>
+        <location filename="../shortcuts.py" line="269"/>
         <source>Open local file</source>
         <translation>Відкрити локальний файл</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="273"/>
+        <location filename="../shortcuts.py" line="271"/>
         <source>Search YouTube to import</source>
         <translation>Шукати на YouTube для імпорту</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="275"/>
+        <location filename="../shortcuts.py" line="273"/>
         <source>Export video</source>
         <translation>Експортувати відео</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="277"/>
+        <location filename="../shortcuts.py" line="275"/>
         <source>Export audio</source>
         <translation>Експортувати аудіо</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="279"/>
+        <location filename="../shortcuts.py" line="277"/>
         <source>Export the MIDI of all the parts</source>
         <translation>Експортувати MIDI усіх партій</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="281"/>
+        <location filename="../shortcuts.py" line="279"/>
         <source>Export the work package</source>
         <translation>Експортувати пакет твору</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="282"/>
+        <location filename="../shortcuts.py" line="280"/>
         <source>Import a work package</source>
         <translation>Імпортувати пакет твору</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="284"/>
+        <location filename="../shortcuts.py" line="282"/>
         <source>Command palette</source>
         <translation>Палітра команд</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="286"/>
+        <location filename="../shortcuts.py" line="284"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="288"/>
+        <location filename="../shortcuts.py" line="286"/>
         <source>Choose the library folder</source>
         <translation>Вибрати теку бібліотеки</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="290"/>
+        <location filename="../shortcuts.py" line="288"/>
         <source>Automatic parallel jobs</source>
         <translation>Автоматичні паралельні завдання</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="292"/>
+        <location filename="../shortcuts.py" line="290"/>
         <source>Colorblind palette</source>
         <translation>Палітра для дальтоніків</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="294"/>
+        <location filename="../shortcuts.py" line="292"/>
         <source>High contrast</source>
         <translation>Висока контрастність</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="296"/>
+        <location filename="../shortcuts.py" line="294"/>
         <source>Theme: dark, light or follow the system</source>
         <translation>Тема: темна, світла чи за системою</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="298"/>
+        <location filename="../shortcuts.py" line="296"/>
         <source>Keyboard shortcuts</source>
         <translation>Комбінації клавіш</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="300"/>
+        <location filename="../shortcuts.py" line="298"/>
         <source>Check for updates</source>
         <translation>Перевірити оновлення</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="302"/>
+        <location filename="../shortcuts.py" line="300"/>
         <source>About Zapada Studio</source>
         <translation>Про Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="304"/>
+        <location filename="../shortcuts.py" line="302"/>
         <source>Report a problem...</source>
         <translation>Повідомити про проблему...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="306"/>
+        <location filename="../shortcuts.py" line="304"/>
         <source>Quit</source>
         <translation>Вийти</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="321"/>
+        <location filename="../shortcuts.py" line="319"/>
         <source>{first} or {second}</source>
         <translation>{first} або {second}</translation>
     </message>
@@ -12127,7 +12122,7 @@ Existing works are not moved.</source>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="240"/>
+        <location filename="../work/stage.py" line="238"/>
         <source>Show a viewer</source>
         <translation>Показати візуалізатор</translation>
     </message>
@@ -12135,44 +12130,59 @@ Existing works are not moved.</source>
 <context>
     <name>StageBars</name>
     <message>
-        <location filename="../work/stage_bars.py" line="389"/>
+        <location filename="../work/stage_bars.py" line="382"/>
         <source>No cue</source>
         <translation>Без підказки</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="390"/>
+        <location filename="../work/stage_bars.py" line="383"/>
         <source>Fade in</source>
         <translation>Поява</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="391"/>
+        <location filename="../work/stage_bars.py" line="384"/>
         <source>Ring</source>
         <translation>Кільце</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="403"/>
+        <location filename="../work/stage_bars.py" line="396"/>
         <source>Nothing announces the next note</source>
         <translation>Ніщо не підказує наступну ноту</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="404"/>
+        <location filename="../work/stage_bars.py" line="397"/>
         <source>The spot of the next note lights up softly as it comes</source>
         <translation>Місце наступної ноти плавно засвічується в міру її наближення</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="405"/>
+        <location filename="../work/stage_bars.py" line="398"/>
         <source>A ring closes onto the spot of the next note as it comes</source>
         <translation>Кільце стискається на місці наступної ноти в міру її наближення</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="411"/>
-        <source>Anticipation</source>
-        <translation>Підказка</translation>
+        <location filename="../work/stage_bars.py" line="404"/>
+        <source>Upcoming</source>
+        <translation>Далі</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="412"/>
-        <source>How the next note is announced on the spot where it sounds: nothing, fading in, or a ring that closes onto it. It starts as many seconds ahead as the Lookahead of the notes.</source>
-        <translation>Як підказується наступна нота в місці, де вона прозвучить: ніяк, плавною появою або кільцем, що стискається на ній. Починається за стільки секунд, скільки задано у Випередженні нот.</translation>
+        <location filename="../work/stage_bars.py" line="405"/>
+        <source>How the instrument announces the next note on the spot where it sounds: nothing, fading in, or a ring that closes onto it. Choose No cue to play from memory or by ear. The rolls never change.</source>
+        <translation>Як інструмент попереджає про наступну ноту в місці, де вона звучить: ніяк, плавною появою або кільцем, що стискається на ній. Виберіть «Без підказки», щоб грати з пам&apos;яті або на слух. Ролики ніколи не змінюються.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="439"/>
+        <source>Seconds before the note that the cue appears</source>
+        <translation>Секунди до ноти, коли з&apos;являється підказка</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="440"/>
+        <source>Upcoming window</source>
+        <translation>Вікно підказки</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="441"/>
+        <source>How many seconds before a note sounds its cue appears. Short is enough to play along; longer gives more time to get ready.</source>
+        <translation>За скільки секунд до звучання ноти з&apos;являється її підказка. Короткого вікна досить, щоб грати разом; довше дає більше часу підготуватися.</translation>
     </message>
 </context>
 <context>
@@ -13210,7 +13220,7 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
-        <location filename="../viewers/strings/string_viewer.py" line="833"/>
+        <location filename="../viewers/strings/string_viewer.py" line="831"/>
         <source>Next {notes}</source>
         <translation>Далі {notes}</translation>
     </message>
@@ -13230,67 +13240,67 @@ Existing works are not moved.</source>
         <translation>Струна {string}, лад {fret}, палець {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="432"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>guitar</source>
         <translation>гітара</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="432"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>bass</source>
         <translation>бас</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="433"/>
+        <location filename="../viewers/strings/string_viewer.py" line="431"/>
         <source>ukulele</source>
         <translation>укулеле</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="434"/>
+        <location filename="../viewers/strings/string_viewer.py" line="432"/>
         <source>violin</source>
         <translation>скрипка</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="435"/>
+        <location filename="../viewers/strings/string_viewer.py" line="433"/>
         <source>This part has no {instrument} notes.</source>
         <translation>У цій партії немає нот для інструмента: {instrument}.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="437"/>
+        <location filename="../viewers/strings/string_viewer.py" line="435"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>Виберіть партію інструмента ({instrument}) або транскрибуйте її в меню «Партія».</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="804"/>
+        <location filename="../viewers/strings/string_viewer.py" line="802"/>
         <source>Sounding now</source>
         <translation>Звучить зараз</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="810"/>
+        <location filename="../viewers/strings/string_viewer.py" line="808"/>
         <source>Number: left-hand finger</source>
         <translation>Цифра: палець лівої руки</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="811"/>
+        <location filename="../viewers/strings/string_viewer.py" line="809"/>
         <source>Letter: note name</source>
         <translation>Літера: назва ноти</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="812"/>
+        <location filename="../viewers/strings/string_viewer.py" line="810"/>
         <source>Degree in the chord</source>
         <translation>Ступінь в акорді</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="821"/>
+        <location filename="../viewers/strings/string_viewer.py" line="819"/>
         <source>No notes to show</source>
         <translation>Немає нот для показу</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="826"/>
+        <location filename="../viewers/strings/string_viewer.py" line="824"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Далі {chord}, за {seconds} с</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="839"/>
+        <location filename="../viewers/strings/string_viewer.py" line="837"/>
         <source>{note} open</source>
         <translation>{note} відкрита</translation>
     </message>
@@ -13537,12 +13547,12 @@ Existing works are not moved.</source>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="719"/>
+        <location filename="../work/stage_bars.py" line="773"/>
         <source>Instrument</source>
         <translation>Інструмент</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="720"/>
+        <location filename="../work/stage_bars.py" line="774"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Інструмент, на якому читається ця партія. Виберіть той, на якому граєте, щоб аплікатура йому відповідала.</translation>
     </message>
@@ -14709,25 +14719,6 @@ Click to try again.</source>
     </message>
 </context>
 <context>
-    <name>UpcomingChip</name>
-    <message>
-        <location filename="../work/stage_bars.py" line="378"/>
-        <location filename="../work/stage_bars.py" line="382"/>
-        <source>Upcoming</source>
-        <translation>Наступні</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="379"/>
-        <source>Show the notes that are coming</source>
-        <translation>Показати наступні ноти</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="383"/>
-        <source>Shows the notes that are coming: the notes ahead in Roll and Falling, the next note marked and the cue over the spot to play. Turn it off to play from memory or by ear. It applies to every viewer.</source>
-        <translation>Показує наступні ноти: ноти попереду в Піаноролл і Падінні, позначену наступну ноту і підказку на місці, де грати. Вимкніть, щоб грати з пам&apos;яті або на слух. Діє в усіх переглядачах.</translation>
-    </message>
-</context>
-<context>
     <name>UpdateCard</name>
     <message>
         <location filename="../dialogs/update_panel.py" line="271"/>
@@ -14946,144 +14937,144 @@ Click to try again.</source>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="470"/>
-        <location filename="../work/stage_bars.py" line="540"/>
+        <location filename="../work/stage_bars.py" line="519"/>
+        <location filename="../work/stage_bars.py" line="590"/>
         <source>All parts</source>
         <translation>Усі партії</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="471"/>
+        <location filename="../work/stage_bars.py" line="520"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Назад до всіх партій (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="485"/>
+        <location filename="../work/stage_bars.py" line="534"/>
         <source>in</source>
         <translation>в</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>plays</source>
         <translation>звучить</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Recording</source>
         <translation>Запис</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="497"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>This part plays its own recording</source>
         <translation>Ця партія звучить власним записом</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>This part plays its notes with an instrument sound</source>
         <translation>Ця партія грає свої ноти звуком інструмента</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The sound its MIDI plays with</source>
         <translation>Звук, яким грає її MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="511"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <location filename="../work/stage_bars.py" line="604"/>
         <source>Back to my part</source>
         <translation>Повернутися до моєї партії</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Export the score of this part</source>
         <translation>Експортувати ноти цієї партії</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="541"/>
+        <location filename="../work/stage_bars.py" line="591"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Повертає до списку всіх партій. Скористайтеся після відкриття звідти однієї партії.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="542"/>
+        <location filename="../work/stage_bars.py" line="592"/>
         <source>Part</source>
         <translation>Партія</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="593"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Партія, яку показує цей переглядач, наприклад Основний вокал або Фортепіано. Натисніть, щоб побачити іншу партію твору.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="595"/>
         <source>Viewer</source>
         <translation>Переглядач</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="596"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on, or read as another instrument (View as). Click to choose.</source>
         <translation>Як малюється партія: як фортепіано, гриф гітари, ударні, нотний стан тощо, або як інший інструмент (Показати як). Клацніть, щоб вибрати.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="598"/>
         <source>Recording or MIDI</source>
         <translation>Запис або MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="599"/>
         <source>What you hear of this part: its own recording, or its notes played with an instrument sound. The rest of the parts keep theirs.</source>
         <translation>Що ви чуєте в цій партії: її власний запис або її ноти, зіграні звуком інструмента. Інші партії зберігають своє.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="601"/>
         <source>MIDI sound</source>
         <translation>Звук MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="602"/>
         <source>The instrument sound the MIDI of this part plays with. It is the same choice as in the Tracks panel.</source>
         <translation>Звук інструмента, яким грає MIDI цієї партії. Той самий вибір, що й у панелі Доріжки.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="605"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Повертає до партії, яку ви граєте, після перегляду іншої.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="606"/>
         <source>Export score</source>
         <translation>Експортувати ноти</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="607"/>
         <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
         <translation>Зберігає ноти цієї партії в PDF або MusicXML, для її інструмента чи іншого: фортепіанну партію для гітари, вокал для флейти.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="609"/>
         <source>Split</source>
         <translation>Розділити</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="610"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>Показує 2 переглядачі одночасно, один над одним. Скористайтеся, щоб стежити за однією партією двома способами або дивитися 2 партії разом.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="612"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="615"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Закриває партію й повертає до всіх (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="616"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Закриває цей переглядач. Його можна знову відкрити з меню Переглядач.</translation>
     </message>
@@ -15520,13 +15511,13 @@ Click to try again.</source>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="429"/>
+        <location filename="../viewers/strings/string_viewer.py" line="427"/>
         <location filename="../work/work_sources.py" line="488"/>
         <source>Loading notes...</source>
         <translation>Завантаження нот...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="431"/>
+        <location filename="../viewers/strings/string_viewer.py" line="429"/>
         <location filename="../work/work_sources.py" line="543"/>
         <source>Could not load the notes.</source>
         <translation>Не вдалося завантажити ноти.</translation>
@@ -15935,12 +15926,12 @@ Details: {detail}</source>
         <translation>Експорт</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="602"/>
+        <location filename="../work/work_view.py" line="601"/>
         <source>Notes of {track} on the stage</source>
         <translation>Ноти доріжки {track} на сцені</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="901"/>
+        <location filename="../work/work_view.py" line="902"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Не вдалося прочитати збережений вигляд: {error}</translation>
     </message>
@@ -16033,49 +16024,49 @@ Details: {detail}</source>
         <translation>Мінімальна з панеллю налаштувань</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="233"/>
-        <location filename="../ui/zone_bar.py" line="236"/>
+        <location filename="../ui/zone_bar.py" line="244"/>
+        <location filename="../ui/zone_bar.py" line="247"/>
         <source>{zone}: {state}</source>
         <translation>{zone}: {state}</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="246"/>
+        <location filename="../ui/zone_bar.py" line="257"/>
         <source>Layout of the viewer bars</source>
         <translation>Розташування панелей переглядачів</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="265"/>
+        <location filename="../ui/zone_bar.py" line="276"/>
         <source>Bar layout</source>
         <translation>Розташування панелі</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="266"/>
+        <location filename="../ui/zone_bar.py" line="277"/>
         <source>How the bars of the viewers are laid out: in 2 rows, in one row of chips, or minimal with a settings panel. Automatic picks by the size of each viewer. It is also in Settings.</source>
         <translation>Як розташовані панелі переглядачів: у 2 рядки, в один рядок чипів або мінімально з панеллю налаштувань. Автоматично вибирається за розміром кожного переглядача. Також є в Налаштуваннях.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="294"/>
-        <location filename="../ui/zone_bar.py" line="301"/>
+        <location filename="../ui/zone_bar.py" line="305"/>
+        <location filename="../ui/zone_bar.py" line="312"/>
         <source>Viewer settings</source>
         <translation>Налаштування переглядача</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="302"/>
+        <location filename="../ui/zone_bar.py" line="313"/>
         <source>Opens the transcription, what is shown and the settings of this viewer, one below the other.</source>
         <translation>Відкриває транскрипцію, те, що показано, і налаштування цього переглядача, одне під одним.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="306"/>
+        <location filename="../ui/zone_bar.py" line="317"/>
         <source>Opens the controls of {zone} of this viewer.</source>
         <translation>Відкриває елементи {zone} цього переглядача.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="312"/>
+        <location filename="../ui/zone_bar.py" line="323"/>
         <source>What you see</source>
         <translation>Що ви бачите</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="315"/>
+        <location filename="../ui/zone_bar.py" line="326"/>
         <source>How it looks</source>
         <translation>Як це виглядає</translation>
     </message>

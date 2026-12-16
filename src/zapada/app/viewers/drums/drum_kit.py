@@ -138,7 +138,7 @@ def piece_places(width: float, height: float, tom_count: int) -> dict[str, tuple
     of its head, for the approach cues."""
     scale = min(width / KIT_WIDTH, height / KIT_HEIGHT)
     left, top = (width - KIT_WIDTH * scale) / 2, (height - KIT_HEIGHT * scale) / 2
-    return {shape.piece: (left + shape.x * scale, top + shape.y * scale, max(shape.rx, shape.ry * 2) * scale)
+    return {shape.piece: (left + shape.x * scale, top + shape.y * scale, shape.rx * scale)
             for shape in kit_shapes(tom_count)}
 
 

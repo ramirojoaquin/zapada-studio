@@ -35,7 +35,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
-from zapada.app.viewers.approach_cues import ApproachRings, RingTargets
+from zapada.app.viewers.approach_cues import RingTargets, paint_cues
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -197,7 +197,6 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         self.roll_lane = RollLane("voice")
         self.notes_mode = ""
         # The approach cue of each coming note: at the playhead, on the pitch to sing.
-        self.cues = ApproachRings("voice")
         self._cue_targets = RingTargets()
         label_font = QFont()
         label_font.setPixelSize(11)
@@ -216,8 +215,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
 
     def _refresh_cue_targets(self) -> None:
         notes = self.voice_notes
-        self._cue_targets = RingTargets(notes.starts, tuple((int(pitch),) for pitch in notes.pitches.tolist()),
-                                        (self.note_color.rgba(),) * len(notes))
+        self._cue_targets = RingTargets(notes.starts, tuple((int(pitch),) for pitch in notes.pitches.tolist()))
 
     def _refresh_roll(self) -> None:
         self._refresh_cue_targets()
@@ -338,8 +336,8 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         # reaches no further than the centers of the neighboring semitones.
         radius = max(3.0, self.row_height() / 2)
         room = max(radius, self.row_height())
-        self.cues.paint(batch, renderer, self._cue_targets,
-                        lambda place: (QPointF(playhead_x, self.pitch_y(place[0])), radius, room), now)
+        paint_cues(batch, self._cue_targets,
+                   lambda place: (QPointF(playhead_x, self.pitch_y(place[0])), radius, room), now)
         # The keyboard goes on top: what already passed hides under it.
         batch.add_rect(0.0, 0.0, LABEL_COLUMN_WIDTH, height, theme.SURFACE)
         self._add_keyboard(batch, ratio, self._sounding_pitches(now))

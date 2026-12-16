@@ -103,22 +103,17 @@ def build_lane_notes(viewer: str, line: FingeringLine, context: PanelContext) ->
                      tuple(colors))
 
 
-def build_ring_targets(viewer: str, line: FingeringLine, context: PanelContext) -> RingTargets:
-    """The buttons a ring approaches, by start: (hand, number) on the bandoneon (with the bellows color), (row,
-    number) on the button accordion (with the part color) and ("right", pitch) or (row, column) on the piano accordion
-    (with the color of the hand)."""
+def build_ring_targets(viewer: str, line: FingeringLine) -> RingTargets:
+    """The buttons a ring approaches, by start: (hand, number) on the bandoneon, (row, number) on the button accordion
+    and ("right", pitch) or (row, column) on the piano accordion."""
     notes = [note for step in line.steps for note in step.notes]
     if viewer == BANDONEON_VIEWER:
         places = [(note.choice.chosen.hand, note.choice.chosen.number) for note in notes]
-        colors = [direction_color(note.choice.chosen.direction).rgba() for note in notes]
     elif viewer == BUTTON_ACCORDION_VIEWER:
-        places = [(note.button.row, note.button.number) for note in notes]
-        colors = [context.note_rgba] * len(notes)
+        places = [(note.button.row, note.button.number) for note in notes] * len(notes)
     elif viewer == PIANO_ACCORDION_VIEWER:
         places = [piano_accordion_place(note) for note in notes]
-        colors = [piano_accordion_color(note) for note in notes]
     else:
         raise ValueError(f"the viewer {viewer!r} has no rings")
     order = np.argsort(line.note_starts, kind="stable")
-    return RingTargets(line.note_starts[order], tuple(places[index] for index in order),
-                       tuple(colors[index] for index in order))
+    return RingTargets(line.note_starts[order], tuple(places[index] for index in order))

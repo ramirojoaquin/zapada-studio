@@ -26,7 +26,7 @@ void main()
 {
     vec2 corner = vec2(float(gl_VertexIndex & 1), float(gl_VertexIndex >> 1));
     // Shapes with a smoothed edge grow by one physical pixel so the antialiasing fits.
-    float grow = mode < 3.5 ? 1.0 / viewport.z : 0.0;
+    float grow = (mode < 3.5 || mode > 5.5) ? 1.0 / viewport.z : 0.0;
     vec2 position = rect.xy - grow + corner * (rect.zw + 2.0 * grow);
     vec2 span = max(rect.zw, vec2(1e-6));
     vUv = uvRect.xy + (position - rect.xy) / span * (uvRect.zw - uvRect.xy);

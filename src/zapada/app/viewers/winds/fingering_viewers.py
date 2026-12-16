@@ -32,7 +32,7 @@ from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.zone_bar import set_zone
-from zapada.app.viewers.approach_cues import ApproachRings, CueSpot, RingTargets, with_rooms
+from zapada.app.viewers.approach_cues import CueSpot, RingTargets, paint_cues, with_rooms
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
@@ -325,7 +325,6 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
             self.roll_lane.fingering_text = lambda label, detail: describe_fingering(viewer, label, detail)
         self.notes_mode = ""
         self._panels = [FingeringPanel(f"{viewer}.panel")]
-        self.rings = ApproachRings(viewer) if self.has_buttons else None
         self.ring_targets = RingTargets()
         self._places: dict[tuple, CueSpot] = {}
         self._places_key: tuple | None = None
@@ -338,7 +337,7 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         self.context = context
         self.roll_lane.show_harmonics = show_harmonics and self.viewer in HARMONICS_VIEWERS
         if self.has_buttons:
-            self.ring_targets = build_ring_targets(self.viewer, line, context)
+            self.ring_targets = build_ring_targets(self.viewer, line)
         self._refresh_lane()
         self.data_changed()
 
@@ -459,9 +458,8 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout, strict=False)):
             self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
         panel_rect = layout[0][0]
-        if self.rings is not None and self.context is not None and panel_rect.height() >= 1:
-            self.rings.paint(batch, renderer, self.ring_targets,
-                             self._button_places(panel_rect.width(), panel_rect.height()), now)
+        if self.has_buttons and self.context is not None and panel_rect.height() >= 1:
+            paint_cues(batch, self.ring_targets, self._button_places(panel_rect.width(), panel_rect.height()), now)
         self.lane.paint(batch, renderer, self.lane_rect(), now, self.window_seconds, ratio)
 
     def _button_places(self, width: float, panel_height: float) -> dict[tuple, CueSpot]:

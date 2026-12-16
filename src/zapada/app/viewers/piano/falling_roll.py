@@ -11,7 +11,6 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, outline_rects, premultiplied
 from zapada.app.ui.live_text import bind_tooltip, translate
-from zapada.app.viewers.approach_cues import without_upcoming
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -165,7 +164,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         index = self._index
         if self._editor is None or index is None or index is not self._editor.index or len(index) == 0:
             return np.zeros(0, dtype=np.int64), None
-        positions = without_upcoming(index.starts, index.visible_positions(now, now + self._lookahead), now)
+        positions = index.visible_positions(now, now + self._lookahead)
         is_split = self._second_index is not None and len(self._second_index) > 0
         quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
                                  self._lookahead, 0, is_split, self._note_colors(), self.transpose_semitones)
@@ -366,7 +365,7 @@ class FallingRollScene(VisualScene, NoteEditingScene):
     def _add_notes(self, batch: QuadBatch, index, now: float, source: int, is_split: bool) -> None:
         if index is None or len(index) == 0:
             return
-        positions = without_upcoming(index.starts, index.visible_positions(now, now + self._lookahead), now)
+        positions = index.visible_positions(now, now + self._lookahead)
         quads = build_note_quads(index.take(positions), self._key_columns(), now, float(self.height()),
                                  self._lookahead, source, is_split, self._note_colors(), self.transpose_semitones)
         if quads is None:

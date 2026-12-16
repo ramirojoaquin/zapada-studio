@@ -56,29 +56,35 @@ def test_the_bandoneon_has_tablature_and_the_anticipation_cue_with_real_clicks(q
     view, canvas = open_button_viewer(qtbot, window, "bandoneon", root)
     assert canvas.time_lane is not None and canvas.isVisible()
     stage = view.stage
-    control = stage.anticipation_controls["bandoneon"]
+    group = stage.upcoming_controls["bandoneon"]
+    control = group.choice
     reveal(control)
     assert control.current() == CueMode.RING and UPCOMING.cue_mode() == CueMode.RING
     for mode in (CueMode.FADE, CueMode.OFF, CueMode.RING):
         reveal(control)
         click(control.button(mode.value))
         assert UPCOMING.cue == mode and view.settings.anticipation == mode
-        # The same setting in every viewer that announces the notes.
-        assert {other.current() for other in stage.anticipation_controls.values()} == {mode.value}
-    reveal(control)
+        # The same setting in every viewer with an instrument drawing.
+        assert {other.choice.current() for other in stage.upcoming_controls.values()} == {mode.value}
+    # No cue is Upcoming off: the toggle (shortcut and palette) switches between it and the last style chosen.
     click(control.button(CueMode.FADE.value))
+    view.toggle_upcoming()
+    assert UPCOMING.cue_mode() == CueMode.OFF and control.current() == CueMode.OFF.value
+    view.toggle_upcoming()
+    assert UPCOMING.cue_mode() == CueMode.FADE and control.current() == CueMode.FADE.value
+    reveal(control)
     right_click(control)
     assert UPCOMING.cue == CueMode.RING
-    chip = stage.upcoming_chips["bandoneon"]
-    reveal(chip)
-    assert chip.isChecked()
-    click(chip)
-    assert not chip.isChecked() and not view.settings.is_upcoming_shown
-    assert UPCOMING.cue_mode() == CueMode.OFF and not control.isEnabled()
-    reveal(chip)
-    click(chip)
-    assert UPCOMING.cue_mode() == CueMode.RING and control.isEnabled()
-    chip.window().hide()
+    # The window: a click on the slider moves it a quarter of a second, saved in the settings; right click resets.
+    reveal(group.slider)
+    assert UPCOMING.seconds == 0.5 and group.seconds_label.text() == "0.50 s"
+    click(group.slider, QPoint(group.slider.width() - 2, group.slider.height() // 2))
+    assert UPCOMING.seconds == 0.75 and view.settings.anticipation_seconds == 0.75
+    assert {other.slider.value() for other in stage.upcoming_controls.values()} == {3}
+    assert group.seconds_label.text() == "0.75 s"
+    right_click(group.slider)
+    assert UPCOMING.seconds == 0.5 and view.settings.anticipation_seconds == 0.5
+    group.window().hide()
 
     seeks: list[float] = []
     canvas.seek_requested.connect(seeks.append)

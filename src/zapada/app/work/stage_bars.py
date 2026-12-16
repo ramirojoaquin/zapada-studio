@@ -2,7 +2,7 @@
 RollControls in its zones) and the options of the piano and the tablature."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSignalBlocker, QSize, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSlider, QToolButton, QVBoxLayout, QWidget
 
@@ -24,7 +24,15 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.zone_bar import ZONE_PROPERTY, ZoneBar, set_zone
-from zapada.app.viewers.approach_cues import CUE_MODES, DEFAULT_CUE_MODE, CueMode
+from zapada.app.viewers.approach_cues import (
+    CUE_MODES,
+    CUE_STEPS_PER_SECOND,
+    DEFAULT_CUE_MODE,
+    DEFAULT_CUE_SECONDS,
+    MAX_CUE_SECONDS,
+    MIN_CUE_SECONDS,
+    CueMode,
+)
 from zapada.app.viewers.song_viewer_options import ZoomOptions
 from zapada.audio.mix_state import TrackSource
 from zapada.instruments.catalog import load_catalog as load_instrument_catalog
@@ -370,21 +378,6 @@ class RollControls(QObject):
         self.lookahead_label.setText(f"{seconds:.1f} s")
 
 
-class UpcomingChip(ChipButton):
-    """The Upcoming toggle of a viewer: shows or hides the notes that are coming in every viewer (the lookahead of
-    the rolls, the next frame, the coming hits and the approach cues)."""
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(lambda: self.tr("Upcoming"), "ph.fast-forward",
-                         lambda: self.tr("Show the notes that are coming"), True, parent)
-        self.setObjectName("UpcomingChip")
-        self.setChecked(True)
-        explain(self, lambda: self.tr("Upcoming"),
-                lambda: self.tr("Shows the notes that are coming: the notes ahead in Roll and Falling, the next note "
-                                "marked and the cue over the spot to play. Turn it off to play from memory or by "
-                                "ear. It applies to every viewer."))
-
-
 CUE_LABELS = {
     CueMode.OFF: lambda: translate("StageBars", "No cue"),
     CueMode.FADE: lambda: translate("StageBars", "Fade in"),
@@ -393,8 +386,8 @@ CUE_LABELS = {
 
 
 class AnticipationControl(SegmentedControl):
-    """How a viewer that does not show the notes coming announces the next one: no cue, the spot fading in, or a ring
-    closing onto it. The lead is the Lookahead of the notes. The same setting for every viewer and in Settings."""
+    """How the drawing of an instrument announces the next note: no cue (Upcoming off), the spot fading in, or a ring
+    closing onto it. The same setting for every viewer and in Settings."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -408,12 +401,68 @@ class AnticipationControl(SegmentedControl):
         for mode in CUE_MODES:
             self.add_option(mode.value, CUE_LABELS[mode], tooltips[mode], icons[mode])
         self.set_current(DEFAULT_CUE_MODE.value)
-        explain(self, lambda: translate("StageBars", "Anticipation"),
-                lambda: translate("StageBars", "How the next note is announced on the spot where it sounds: nothing, "
-                                               "fading in, or a ring that closes onto it. It starts as many seconds "
-                                               "ahead as the Lookahead of the notes."))
+        explain(self, lambda: translate("StageBars", "Upcoming"),
+                lambda: translate("StageBars", "How the instrument announces the next note on the spot where it "
+                                               "sounds: nothing, fading in, or a ring that closes onto it. Choose "
+                                               "No cue to play from memory or by ear. The rolls never change."),
+                "toggle_upcoming")
         enable_reset_on_right_click(self, lambda: self.choose(DEFAULT_CUE_MODE.value),
                                     CUE_LABELS[DEFAULT_CUE_MODE])
+
+
+class UpcomingControl(QWidget):
+    """The Upcoming group of the bar of a viewer with an instrument drawing: the choice of cue (No cue is Upcoming
+    off) and, next to it, how many seconds before the note it appears. The same setting in every viewer."""
+
+    cue_chosen = Signal(str)
+    seconds_requested = Signal(float)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("UpcomingControl")
+        self.choice = AnticipationControl()
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setRange(round(MIN_CUE_SECONDS * CUE_STEPS_PER_SECOND),
+                             round(MAX_CUE_SECONDS * CUE_STEPS_PER_SECOND))
+        self.slider.setFixedWidth(72)
+        self.slider.setPageStep(1)
+        self.slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.slider.setValue(round(DEFAULT_CUE_SECONDS * CUE_STEPS_PER_SECOND))
+        self.seconds_label = QLabel(self._seconds_text(DEFAULT_CUE_SECONDS))
+        self.seconds_label.setFont(theme.tabular_font(theme.FONT_SIZE_SMALL))
+        self.seconds_label.setMinimumWidth(44)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        for widget in (self.choice, self.slider, self.seconds_label):
+            layout.addWidget(widget)
+        bind_tooltip(self.slider, lambda: translate("StageBars", "Seconds before the note that the cue appears"))
+        explain(self.slider, lambda: translate("StageBars", "Upcoming window"),
+                lambda: translate("StageBars", "How many seconds before a note sounds its cue appears. Short is "
+                                               "enough to play along; longer gives more time to get ready."))
+        enable_reset_on_right_click(self.slider, lambda: self.slider.setValue(
+            round(DEFAULT_CUE_SECONDS * CUE_STEPS_PER_SECOND)), self._seconds_text(DEFAULT_CUE_SECONDS))
+        self.choice.selected.connect(self.cue_chosen)
+        self.slider.valueChanged.connect(self._on_slider_moved)
+
+    @staticmethod
+    def _seconds_text(seconds: float) -> str:
+        return f"{seconds:.2f} s"
+
+    def _on_slider_moved(self, steps: int) -> None:
+        seconds = steps / CUE_STEPS_PER_SECOND
+        self.seconds_label.setText(self._seconds_text(seconds))
+        self.seconds_requested.emit(seconds)
+
+    def show_state(self, cue: str, seconds: float) -> None:
+        """What the settings say, without emitting."""
+        if self.choice.current() != cue:
+            self.choice.set_current(cue)
+        steps = round(seconds * CUE_STEPS_PER_SECOND)
+        if self.slider.value() != steps:
+            with QSignalBlocker(self.slider):
+                self.slider.setValue(steps)
+            self.seconds_label.setText(self._seconds_text(seconds))
 
 
 class ScoreMenuButton(ChipButton):
@@ -488,6 +537,7 @@ class ViewerBar(ZoneBar):
         self.viewer_button.setIconSize(QSize(16, 16))
         self.viewer_button.clicked.connect(self.viewer_requested)
         # What the part plays: its recording or its MIDI, and the sound of its MIDI right beside it.
+        self._shown_source: tuple | None = None
         self.plays_label = QLabel()
         self.plays_label.setObjectName("Caption")
         bind_text(self.plays_label, lambda: self.tr("plays"))
@@ -636,11 +686,15 @@ class ViewerBar(ZoneBar):
         """What the part plays: "" hides the control (a part without its own track), else Recording or MIDI and,
         with MIDI, the name of its sound."""
         has_source = bool(source)
+        is_midi = source == TrackSource.MIDI.value
+        shown = (has_source, source, sound if is_midi else "")
+        if shown == self._shown_source:
+            return
+        self._shown_source = shown
         self.source_control.setVisible(has_source)
         self.plays_label.setVisible(has_source and self.compact_level < 2)
         if has_source:
             self.source_control.set_current(source)
-        is_midi = source == TrackSource.MIDI.value
         self.sound_button.setText(sound)
         self.sound_button.setVisible(is_midi and bool(sound))
         self.refresh_soon()

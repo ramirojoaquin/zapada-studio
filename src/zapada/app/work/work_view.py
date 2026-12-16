@@ -327,8 +327,8 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage.bar_layout_requested.connect(self.set_bar_layout)
         self.multitrack.view.top_bar.layout_setting_requested.connect(self.set_bar_layout)
         self._connect_row_headers()
-        self.stage.upcoming_toggled.connect(self.set_upcoming_shown)
         self.stage.anticipation_chosen.connect(self.set_anticipation)
+        self.stage.anticipation_seconds_requested.connect(self.set_anticipation_seconds)
         self.apply_viewer_settings()
 
     def _connect_row_headers(self) -> None:
@@ -529,8 +529,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             "choose_note_engine": self.note_choices.show_engines,
             "toggle_karaoke": lambda: self.stage_slots.toggle_viewer(KARAOKE_VIEWER),
             "toggle_drum_kit": self.stage.drum_options.kit_button.toggle,
-            "toggle_anticipation": self.toggle_anticipation,
-            "toggle_upcoming": lambda: self.set_upcoming_shown(not self.settings.is_upcoming_shown),
+            "toggle_upcoming": self.toggle_upcoming,
             "button_system_c": lambda: self.fingering.choose_accordion("system", "C"),
             "button_system_b": lambda: self.fingering.choose_accordion("system", "B"),
             "button_rows_3": lambda: self.fingering.choose_accordion("rows", "3"),
@@ -643,8 +642,7 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
             "toggle_karaoke": KARAOKE_VIEWER in self.stage.shown_viewers(),
             **{f"voice_mode_{mode}": self.song_viewers.voice_mode() == mode for mode in VOICE_MODES},
             "toggle_drum_kit": self.stage.drum_options.kit_button.isChecked(),
-            "toggle_anticipation": CueMode(self.settings.anticipation) != CueMode.OFF,
-            "toggle_upcoming": self.settings.is_upcoming_shown,
+            "toggle_upcoming": UPCOMING.is_shown,
             "button_system_c": self.fingering.accordion_choice("system") == "C",
             "button_system_b": self.fingering.accordion_choice("system") == "B",
             "button_rows_3": self.fingering.accordion_choice("rows") == "3",
@@ -808,12 +806,16 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     # The viewer bars and the upcoming notes: app settings, the same in every viewer.
 
     def apply_viewer_settings(self) -> None:
-        """The layout of the viewer bars, the upcoming notes and the anticipation cue, from the settings."""
+        """The layout of the viewer bars and the Upcoming cue, from the settings."""
         self.stage.set_bar_layout(self.settings.bar_layout)
         self.multitrack.view.set_bar_layout(self.settings.bar_layout)
-        UPCOMING.is_shown = self.settings.is_upcoming_shown
-        UPCOMING.cue = CueMode(self.settings.anticipation)
-        self.stage.show_upcoming_state(UPCOMING.is_shown, UPCOMING.cue.value)
+        self.apply_upcoming_settings()
+
+    def apply_upcoming_settings(self) -> None:
+        """The cue and its window from the settings: only the state, the group of each bar and a repaint change."""
+        UPCOMING.choose(CueMode(self.settings.anticipation))
+        UPCOMING.seconds = self.settings.anticipation_seconds
+        self.stage.show_upcoming_state(UPCOMING.cue.value, UPCOMING.seconds)
         self._repaint_visuals()
         self.state_changed.emit()
 
@@ -823,18 +825,17 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.stage.set_bar_layout(setting)
         self.multitrack.view.set_bar_layout(setting)
 
-    def set_upcoming_shown(self, is_shown: bool) -> None:
-        self.settings.is_upcoming_shown = is_shown
-        self.apply_viewer_settings()
-
     def set_anticipation(self, mode: str) -> None:
         self.settings.anticipation = mode
-        self.apply_viewer_settings()
+        self.apply_upcoming_settings()
 
-    def toggle_anticipation(self) -> None:
-        """The anticipation cue off, or back to the closing ring (command palette and its shortcut)."""
-        is_off = CueMode(self.settings.anticipation) == CueMode.OFF
-        self.set_anticipation((CueMode.RING if is_off else CueMode.OFF).value)
+    def set_anticipation_seconds(self, seconds: float) -> None:
+        self.settings.anticipation_seconds = seconds
+        self.apply_upcoming_settings()
+
+    def toggle_upcoming(self) -> None:
+        """The cue off, or back to the last style chosen (command palette and its shortcut)."""
+        self.set_anticipation(UPCOMING.toggled().value)
 
     def _on_track_renamed(self, track: str) -> None:
         """The person renamed a track: its name and icon everywhere, its sheet in the Part menu, the viewer that shows
@@ -911,7 +912,6 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.falling.set_lookahead(view.lookahead_seconds)
         self.falling.blockSignals(False)
         self.stage.roll_controls.set_lookahead(self.falling.lookahead())
-        UPCOMING.lead = self.falling.lookahead()
         # A piano viewer saved with both of its parts hidden gets them back from the stage when it shows
         # (`Stage.set_slots`).
         self.stage.set_parts_visible({part: bool(view.panels.get(part, DEFAULT_PARTS_VISIBLE[part]))
@@ -1261,6 +1261,5 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
 
     def _on_lookahead_changed(self, seconds: float) -> None:
         self.stage.roll_controls.set_lookahead(seconds)
-        UPCOMING.lead = clamp_lookahead(seconds)
         self.view_settings.lookahead_seconds = clamp_lookahead(seconds)
         self._save_view_settings()

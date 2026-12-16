@@ -203,14 +203,14 @@ def test_the_drum_kit_lights_and_its_switch_is_saved_and_resets_with_a_right_cli
     view.controller.seek(1.02)
     kit = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
     assert any(is_tinted(kit.pixelColor(x, y)) for x in range(0, kit.width(), 3) for y in range(0, kit.height(), 3))
-    view.controller.seek(0.2)
+    view.controller.seek(0.7)
 
     def is_kit_tinted() -> bool:
         image = scene_image(drums).copy(0, 0, round(drums.kit_width()), drums.height())
         return any(is_tinted(image.pixelColor(x, y)) for x in range(0, image.width(), 3)
                    for y in range(0, image.height(), 3))
 
-    # Before the first hit only the approach cue of the coming one tints the kit; without the cue it is quiet.
+    # Before the first hit only the coming one's cue, inside its window, tints the kit; without it the kit is quiet.
     assert is_kit_tinted()
     UPCOMING.cue = CueMode.OFF
     assert not is_kit_tinted()

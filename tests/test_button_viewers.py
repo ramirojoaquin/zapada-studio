@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 from zapada.app.ui import theme
 from zapada.app.viewers.approach_cues import (
     CUE_MODES,
-    RING_LEAD_SECONDS,
+    DEFAULT_CUE_SECONDS,
     RING_START_SCALE,
     UPCOMING,
     CueMode,
@@ -119,23 +119,22 @@ def test_a_note_outside_the_accordion_range_raises_an_error():
 
 
 def test_the_ring_matches_the_button_at_the_attack_and_grows_with_the_time_left():
-    assert ring_scale(RING_LEAD_SECONDS) == pytest.approx(RING_START_SCALE)
-    assert ring_scale(RING_LEAD_SECONDS / 2) == pytest.approx(1.0 + (RING_START_SCALE - 1.0) / 2)
+    assert ring_scale(DEFAULT_CUE_SECONDS) == pytest.approx(RING_START_SCALE)
+    assert ring_scale(DEFAULT_CUE_SECONDS / 2) == pytest.approx(1.0 + (RING_START_SCALE - 1.0) / 2)
     assert ring_scale(1e-6) == pytest.approx(1.0, abs=1e-5)
-    assert ring_scale(0.0) is None and ring_scale(-0.2) is None and ring_scale(RING_LEAD_SECONDS + 0.01) is None
-    sizes = [ring_scale(seconds) for seconds in (1.4, 1.0, 0.5, 0.1)]
+    assert ring_scale(0.0) is None and ring_scale(-0.2) is None and ring_scale(DEFAULT_CUE_SECONDS + 0.01) is None
+    sizes = [ring_scale(seconds) for seconds in (0.45, 0.3, 0.15, 0.05)]
     assert sizes == sorted(sizes, reverse=True)
-    assert ring_opacity(RING_LEAD_SECONDS) < ring_opacity(0.5) < ring_opacity(0.0) == 1.0
+    assert ring_opacity(DEFAULT_CUE_SECONDS) < ring_opacity(0.25) < ring_opacity(0.0) <= 1.0
 
 
-def test_the_rings_belong_to_notes_attacking_within_the_lead_and_a_chord_brings_several():
-    targets = RingTargets(np.array([1.0, 2.0, 2.0, 2.0, 5.0]), (("a", 1), ("a", 2), ("b", 3), ("b", 4), ("a", 5)),
-                          (1, 2, 3, 4, 5))
-    assert [ring[0] for ring in upcoming_rings(targets, 0.4)] == [("a", 1)]
-    assert [ring[0] for ring in upcoming_rings(targets, 1.0)] == [("a", 2), ("b", 3), ("b", 4)]
+def test_the_rings_belong_to_notes_attacking_within_the_window_and_a_chord_brings_several():
+    targets = RingTargets(np.array([1.0, 2.0, 2.0, 2.0, 5.0]), (("a", 1), ("a", 2), ("b", 3), ("b", 4), ("a", 5)))
+    assert [ring[0] for ring in upcoming_rings(targets, 0.6)] == [("a", 1)]
+    assert [ring[0] for ring in upcoming_rings(targets, 1.6)] == [("a", 2), ("b", 3), ("b", 4)]
     assert upcoming_rings(targets, 2.0) == []
     assert upcoming_rings(RingTargets(), 1.0) == []
-    assert upcoming_rings(targets, 0.4)[0][2] == pytest.approx(0.6)
+    assert upcoming_rings(targets, 0.6)[0][1] == pytest.approx(0.4)
 
 
 def test_the_bandoneon_tablature_puts_the_right_hand_on_top_and_the_bellows_in_the_row():
@@ -159,7 +158,7 @@ def test_the_accordion_tablature_has_one_row_per_button_row_and_the_button_numbe
     lane = build_lane_notes(BUTTON_ACCORDION_VIEWER, line, context)
     assert len(lane.rows) == 3 and lane.row_indexes.tolist() == [step.notes[0].button.row - 1 for step in line.steps]
     assert list(lane.labels) == [str(step.notes[0].button.number) for step in line.steps]
-    targets = build_ring_targets(BUTTON_ACCORDION_VIEWER, line, context)
+    targets = build_ring_targets(BUTTON_ACCORDION_VIEWER, line)
     assert targets.places == tuple((step.notes[0].button.row, step.notes[0].button.number) for step in line.steps)
     with pytest.raises(ValueError):
         build_lane_notes("woodwind", line, context)
@@ -214,12 +213,6 @@ def test_each_anticipation_mode_changes_the_frame_and_the_lane_draws(viewer, ins
     images = list(frames.values())
     assert all(first != second for position, first in enumerate(images) for second in images[position + 1:])
     assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 1.6) == frames[CueMode.RING]
-    # Upcoming notes hidden: no cue, whatever the mode.
-    UPCOMING.is_shown = False
-    try:
-        assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 1.6) == frames[CueMode.OFF]
-    finally:
-        UPCOMING.is_shown = True
     assert render_frame(QuadFrame(scene(viewer, instrument_id)), WIDTH, HEIGHT, 0.2) != frames[CueMode.RING]
 
 
@@ -288,7 +281,7 @@ def test_the_piano_accordion_lane_has_a_row_per_hand_part_and_rings_on_keys_and_
                                          for note in notes]
     assert {label for label, note in zip(lane.labels, notes, strict=True) if note.is_left} == {"C", "GM"}
     assert set(lane.colors) == {theme.RIGHT_HAND.rgba(), theme.LEFT_HAND.rgba()}
-    targets = build_ring_targets(PIANO_ACCORDION_VIEWER, line, context)
+    targets = build_ring_targets(PIANO_ACCORDION_VIEWER, line)
     places = button_places(context, QRectF(0, 0, WIDTH, 360))
     assert set(targets.places) <= set(places)
     assert sum(1 for place in places if place[0] == "right") == instrument.range_high - instrument.range_low + 1

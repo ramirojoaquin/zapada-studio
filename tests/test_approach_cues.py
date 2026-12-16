@@ -1,37 +1,37 @@
-"""Approach cues and the upcoming notes: the fade in, the shared state that hides the notes coming and the cues drawn
-in each mode (unit level; the viewers are covered by their own tests)."""
+"""Approach cues of the instrument drawings: the window, the next hit per spot, the outline shapes and the shared
+state (unit level; the viewers are covered by their own tests)."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, QRectF
 
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.viewers.approach_cues import (
+    DEFAULT_CUE_SECONDS,
     FADE_MAX_OPACITY,
+    MAX_CUE_SECONDS,
+    MIN_CUE_SECONDS,
     RING_START_SCALE,
     UPCOMING,
-    ApproachRings,
     CueMode,
+    KeySpot,
     RingTargets,
+    clamp_cue_seconds,
     fade_opacity,
+    paint_cues,
+    ring_opacity,
+    ring_scale,
     with_rooms,
-    without_upcoming,
 )
 from zapada.app.viewers.drums.drum_kit import KIT_HEIGHT, KIT_WIDTH, kit_shapes, piece_places
 
 
-class RecordingSink:
-    """Keeps the images the cues register, as the GPU renderer would."""
-
-    def __init__(self) -> None:
-        self.images: dict[str, object] = {}
-
-    def set_image(self, key: str, image, version) -> None:
-        self.images[key] = image
-
-    def discard_image(self, key: str) -> None:
-        self.images.pop(key, None)
+def test_the_window_defaults_to_half_a_second_and_is_kept_between_a_quarter_and_2_seconds():
+    assert UPCOMING.seconds == DEFAULT_CUE_SECONDS == 0.5
+    assert clamp_cue_seconds(0.1) == MIN_CUE_SECONDS == 0.25
+    assert clamp_cue_seconds(9.0) == MAX_CUE_SECONDS == 2.0
+    assert clamp_cue_seconds(1.0) == 1.0
 
 
 def test_the_fade_rises_gently_from_nothing_to_its_top_at_the_attack():
@@ -40,44 +40,79 @@ def test_the_fade_rises_gently_from_nothing_to_its_top_at_the_attack():
     assert fade_opacity(0.0, lead=2.0) == 0.0 and fade_opacity(2.1, lead=2.0) == 0.0
     values = [fade_opacity(seconds, lead=2.0) for seconds in (1.9, 1.5, 1.0, 0.5, 0.1)]
     assert values == sorted(values)
-    # Eased: the first quarter of the lead rises less than a quarter of the way.
     assert fade_opacity(1.5, lead=2.0) < FADE_MAX_OPACITY / 4
 
 
-def test_hiding_the_upcoming_notes_keeps_only_those_already_started_and_turns_the_cue_off():
-    starts = np.array([0.0, 1.0, 2.0, 3.0])
-    positions = np.arange(4)
-    assert without_upcoming(starts, positions, 1.5).tolist() == [0, 1, 2, 3]
-    UPCOMING.is_shown = False
-    assert without_upcoming(starts, positions, 1.5).tolist() == [0, 1]
-    assert UPCOMING.cue_mode() == CueMode.OFF
-    UPCOMING.is_shown = True
-    UPCOMING.cue = CueMode.FADE
-    assert UPCOMING.cue_mode() == CueMode.FADE
+def test_the_ring_is_translucent_slightly_larger_than_the_spot_and_closes_onto_it():
+    assert ring_scale(DEFAULT_CUE_SECONDS) == pytest.approx(RING_START_SCALE) and RING_START_SCALE < 1.5
+    assert ring_scale(1e-6) == pytest.approx(1.0, abs=1e-4)
+    assert ring_scale(0.0) is None and ring_scale(DEFAULT_CUE_SECONDS + 0.01) is None
+    assert ring_opacity(DEFAULT_CUE_SECONDS) < ring_opacity(0.1) < ring_opacity(0.0) < 1.0
+
+
+def test_the_state_toggles_between_no_cue_and_the_last_style():
+    UPCOMING.choose(CueMode.FADE)
+    assert UPCOMING.is_shown and UPCOMING.toggled() == CueMode.OFF
+    UPCOMING.choose(CueMode.OFF)
+    assert not UPCOMING.is_shown and UPCOMING.cue_mode() == CueMode.OFF and UPCOMING.toggled() == CueMode.FADE
+
+
+def rows_of(targets, places, now, mode=CueMode.RING, seconds=DEFAULT_CUE_SECONDS):
+    batch = QuadBatch()
+    paint_cues(batch, targets, places, now, mode=mode, seconds=seconds)
+    return batch.instances()
 
 
 @pytest.mark.parametrize("mode, expected", [(CueMode.OFF, 0), (CueMode.FADE, 1), (CueMode.RING, 1)])
-def test_the_cues_cover_the_notes_inside_the_lead_in_each_mode(mode, expected):
-    targets = RingTargets(np.array([0.5, 1.2, 1.8, 4.0]), (("a",), ("b",), ("c",), ("a",)), (0xFF336699,) * 4)
+def test_the_cues_cover_the_next_note_inside_the_window_in_each_mode(mode, expected):
+    targets = RingTargets(np.array([0.5, 1.2, 1.8, 4.0]), (("a",), ("b",), ("c",), ("a",)))
     places = {("a",): (QPointF(10, 10), 5.0, 10.0), ("b",): (QPointF(30, 10), 5.0, 10.0)}
-    batch, sink = QuadBatch(), RecordingSink()
-    # At 1.0 with a 2 second lead: b and c are coming (a already sounded, the second a is too far), c has no spot.
-    count = ApproachRings("test").paint(batch, sink, targets, places, 1.0, mode=mode, lead=2.0)
-    assert count == expected and len(batch) == count
-    assert all(("fill" in key) == (mode == CueMode.FADE) for key in sink.images)
+    # At 1.0 with a 2 second window: b and c are coming (a already sounded, the second a is too far), c has no spot.
+    assert len(rows_of(targets, places, 1.0, mode, 2.0)) == expected
 
 
-def test_the_ring_starts_larger_than_the_spot_and_the_fade_keeps_its_size():
-    targets = RingTargets(np.array([2.0]), (("a",),), (0xFF336699,))
+def test_a_cue_exists_only_inside_the_window_and_is_gone_at_the_hit():
+    targets = RingTargets(np.array([2.0]), (("a",),))
     places = {("a",): (QPointF(50, 50), 10.0, 30.0)}
-    sizes = {}
-    for mode in (CueMode.RING, CueMode.FADE):
-        batch = QuadBatch()
-        ApproachRings("test").paint(batch, RecordingSink(), targets, places, 1.0, mode=mode, lead=2.0)
-        rows = batch.instances()
-        sizes[mode] = float(rows[0, 2])
-    assert sizes[CueMode.FADE] == pytest.approx(20.0)
-    assert sizes[CueMode.RING] > sizes[CueMode.FADE]
+    assert len(rows_of(targets, places, 1.4)) == 0
+    assert len(rows_of(targets, places, 1.6)) == 1
+    assert len(rows_of(targets, places, 1.999)) == 1
+    assert len(rows_of(targets, places, 2.0)) == 0 and len(rows_of(targets, places, 2.3)) == 0
+    # A longer window, set by the person, brings it in earlier.
+    assert len(rows_of(targets, places, 1.0, seconds=1.5)) == 1 and len(rows_of(targets, places, 1.0)) == 0
+
+
+def test_the_window_comes_from_the_shared_state_unless_given():
+    targets = RingTargets(np.array([2.0]), (("a",),))
+    places = {("a",): (QPointF(50, 50), 10.0, 30.0)}
+    batch = QuadBatch()
+    UPCOMING.seconds = 1.0
+    assert paint_cues(batch, targets, places, 0.5) == 0 and paint_cues(batch, targets, places, 1.2) == 1
+    UPCOMING.seconds = 2.0
+    assert paint_cues(batch, targets, places, 0.5) == 1
+
+
+def test_the_ring_starts_a_little_larger_than_the_spot_and_the_fade_keeps_its_size():
+    targets = RingTargets(np.array([2.0]), (("a",),))
+    places = {("a",): (QPointF(50, 50), 10.0, 30.0)}
+    ring = rows_of(targets, places, 1.5 + 1e-3)
+    fade = rows_of(targets, places, 1.5 + 1e-3, CueMode.FADE)
+    assert float(fade[0, 2]) == pytest.approx(20.0)
+    assert 20.0 < float(ring[0, 2]) <= 20.0 * RING_START_SCALE + 0.1
+
+
+def test_a_key_gets_a_rounded_rectangle_that_closes_onto_it():
+    key = QRectF(100, 60, 20, 50)
+    targets = RingTargets(np.array([1.0]), ((60,),))
+    places = {(60,): KeySpot(key)}
+    born = rows_of(targets, places, 0.5 + 1e-3)
+    assert float(born[0, 2]) > key.width() and float(born[0, 3]) > key.height()
+    closed = rows_of(targets, places, 1.0 - 1e-3)
+    assert float(closed[0, 2]) == pytest.approx(key.width(), abs=0.1) and float(closed[0, 3]) == pytest.approx(
+        key.height(), abs=0.1)
+    # A rectangle, not a circle: its sides differ.
+    assert float(closed[0, 2]) != float(closed[0, 3])
+    assert len(rows_of(targets, places, 1.0)) == 0
 
 
 def test_each_kit_piece_has_a_spot_inside_the_drawing():
@@ -90,35 +125,7 @@ def test_each_kit_piece_has_a_spot_inside_the_drawing():
 
 
 def ring_rows(targets, places, now, lead=4.0):
-    batch = QuadBatch()
-    ApproachRings("test").paint(batch, RecordingSink(), targets, places, now, mode=CueMode.RING, lead=lead)
-    return batch.instances()
-
-
-def test_a_spot_gets_only_the_ring_of_its_nearest_coming_note():
-    """Repeated notes on one string position (or one key) do not pile up concentric rings: only the next one rings,
-    even when 2 places of the viewer land on the same spot (2 notes on the same fret)."""
-    targets = RingTargets(np.array([1.5, 2.5, 3.0, 3.5]), (("a",), ("a",), ("same",), ("b",)), (0xFF336699,) * 4)
-    places = {("a",): (QPointF(10, 10), 5.0, 8.0), ("same",): (QPointF(10, 10), 5.0, 8.0),
-              ("b",): (QPointF(40, 10), 5.0, 8.0)}
-    rows = ring_rows(targets, places, 1.0)
-    centers = [(round(row[0] + row[2] / 2), round(row[1] + row[3] / 2)) for row in rows]
-    assert sorted(centers) == [(10, 10), (40, 10)]
-    nearest = next(row for row in rows if round(row[0] + row[2] / 2) == 10)
-    # The ring of (10, 10) is that of the note at 1.5 s: 0.5 s before its attack, almost closed.
-    assert float(nearest[2]) / 2 < 6.0
-
-
-def test_the_ring_is_born_inside_its_room_and_closes_onto_the_dot():
-    targets = RingTargets(np.array([4.0]), (("a",),), (0xFF336699,))
-    places = {("a",): (QPointF(50, 50), 10.0, 14.0)}
-    born = ring_rows(targets, places, 0.001)
-    assert float(born[0, 2]) / 2 == pytest.approx(14.0, abs=0.05)
-    closing = ring_rows(targets, places, 3.999)
-    assert float(closing[0, 2]) / 2 == pytest.approx(10.0, abs=0.05)
-    # Plenty of room: still no larger than RING_START_SCALE times the dot.
-    roomy = ring_rows(targets, {("a",): (QPointF(50, 50), 10.0, 500.0)}, 0.001)
-    assert float(roomy[0, 2]) / 2 == pytest.approx(10.0 * RING_START_SCALE, abs=0.1)
+    return rows_of(targets, places, now, seconds=lead)
 
 
 def test_the_room_of_a_spot_is_half_the_way_to_its_nearest_neighbor():

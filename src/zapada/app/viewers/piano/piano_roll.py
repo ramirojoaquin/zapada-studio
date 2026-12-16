@@ -21,7 +21,6 @@ from zapada.app.ui.gpu import (
     premultiplied,
     snap_rects,
 )
-from zapada.app.viewers.approach_cues import without_upcoming
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -134,7 +133,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         """Positions and rectangles (in widget pixels) of the visible notes of the layer."""
         plot = self.plot_rect()
         start, end = window_bounds(self.clock.now(), self.window_seconds)
-        positions = without_upcoming(layer.index.starts, layer.index.visible_positions(start, end), self.clock.now())
+        positions = layer.index.visible_positions(start, end)
         rects, _colors = build_roll_notes(layer.index.take(positions), None, layer.color, plot, start,
                                           plot.width() / (end - start), plot.height() / KEY_COUNT,
                                           self.transpose_semitones)
@@ -344,7 +343,7 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
 
     def _add_notes(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
                    seconds_to_x: float, row_height: float) -> None:
-        positions = without_upcoming(layer.index.starts, layer.index.visible_positions(start, end), self.clock.now())
+        positions = layer.index.visible_positions(start, end)
         if len(positions) == 0:
             return
         visible = layer.index.take(positions)

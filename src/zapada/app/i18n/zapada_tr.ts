@@ -2778,8 +2778,8 @@
         <translation>ve</translation>
     </message>
     <message>
-        <location filename="../viewers/drums/drum_viewer.py" line="558"/>
-        <location filename="../viewers/drums/drum_viewer.py" line="602"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="557"/>
+        <location filename="../viewers/drums/drum_viewer.py" line="601"/>
         <source>Drums</source>
         <translation>Bateri</translation>
     </message>
@@ -2810,12 +2810,12 @@
 <context>
     <name>EmptyPartNotice</name>
     <message>
-        <location filename="../work/stage_bars.py" line="124"/>
+        <location filename="../work/stage_bars.py" line="132"/>
         <source>Transcribe</source>
         <translation>Yazıya çevir</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="125"/>
+        <location filename="../work/stage_bars.py" line="133"/>
         <source>Transcribe this part (it runs in the Jobs panel)</source>
         <translation>Bu bölümü yazıya çevir (İşler panelinde çalışır)</translation>
     </message>
@@ -4943,163 +4943,163 @@
         <translation>Sol el: Stradella bas</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="510"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="508"/>
         <source>Instrument</source>
         <translation>Enstrüman</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="511"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Bu partinin okunduğu enstrüman. Çaldığınızı seçin, böylece parmak düzeni ona uysun.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="519"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="517"/>
         <source>the instrument of the part</source>
         <translation>bölümün enstrümanı</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="525"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="535"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="523"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="533"/>
         <source>Written</source>
         <translation>Yazılı</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="524"/>
         <source>Show the note as written for this instrument</source>
         <translation>Notayı bu enstrüman için yazıldığı gibi göster</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="528"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
         <source>Concert</source>
         <translation>Konser</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="527"/>
         <source>Show the note as it sounds</source>
         <translation>Notayı duyulduğu gibi göster</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="531"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
         <source>Written or Concert</source>
         <translation>Yazılı veya Konser</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="532"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="530"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>Yazılı, notaları bu enstrümanı çalanın okuduğu gibi gösterir. Konser, notaları duyuldukları gibi gösterir.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="541"/>
         <source>System {system}</source>
         <translation>{system} sistemi</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="545"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Düğmelerin düzeni: {system} sistemi</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="548"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="546"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="549"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>Akordeonunuzun düğmelerinin nasıl dizildiği. Enstrümanınıza uyan sistemi seçin.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="552"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="550"/>
         <source>the button system</source>
         <translation>düğme sistemi</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="555"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n sıra</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>%n sıra düğmeli klavye</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
         <source>Rows</source>
         <translation>Sıralar</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="561"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>Klavyenizde kaç sıra düğme olduğu. Enstrümanınıza uyan sayıyı seçin.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="564"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="562"/>
         <source>the number of rows</source>
         <translation>sıra sayısı</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="570"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
         <source>Writes the harmonic of each note beside its fingering in Roll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
         <translation>Her notanın armoniğini Piyano rulosu içinde parmak pozisyonunun yanına yazar (h3 üçüncüsüdür). Aynı parmak pozisyonu birkaç nota verir: armonik dudakların ne kadar sıkıldığını söyler.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="569"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="566"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="567"/>
         <source>Harmonics</source>
         <translation>Armonikler</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="576"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="574"/>
         <source>harmonics off</source>
         <translation>armonikleri:</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="581"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
         <source>Key</source>
         <translation>Ton</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="582"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>Mızıkanızın tonu. Parçaya en uygun tonun kullanılması için otomatikte bırakın.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="590"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
         <source>the suggested key</source>
         <translation>önerilen ton</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="617"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="615"/>
         <source>Auto ({key})</source>
         <translation>Otomatik ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="783"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="781"/>
         <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
         <translation>{instrument} tını ve ses aralığına göre önerildi (hesaplanmış, hata içerebilir)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="787"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="785"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} registre göre önerildi (hesaplanmış, hata olabilir)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="790"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="788"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>{key} tonunda mızıka önerildi (hesaplanmış, hata olabilir)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="793"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="791"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Oktav kaydırma {octaves:+d}: bazı notalar bu enstrümana sığmıyor</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="796"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="794"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>Parmak yerleşimi olmayan %n nota</numerusform>
@@ -7686,42 +7686,42 @@
         <translation>Yüksek geçiren</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="436"/>
+        <location filename="../mixer/mixer_dock.py" line="439"/>
         <source>Master</source>
         <translation>Ana</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="440"/>
+        <location filename="../mixer/mixer_dock.py" line="443"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="484"/>
+        <location filename="../mixer/mixer_dock.py" line="487"/>
         <source>Close the mixer</source>
         <translation>Karıştırıcıyı kapat</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="501"/>
+        <location filename="../mixer/mixer_dock.py" line="504"/>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="531"/>
+        <location filename="../mixer/mixer_dock.py" line="534"/>
         <source>restored</source>
         <translation>geri yüklendi</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="535"/>
+        <location filename="../mixer/mixer_dock.py" line="538"/>
         <source>Mixer</source>
         <translation>Karıştırıcı</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="541"/>
+        <location filename="../mixer/mixer_dock.py" line="544"/>
         <source>Restore the mixer</source>
         <translation>Karıştırıcıyı geri yükle</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="541"/>
+        <location filename="../mixer/mixer_dock.py" line="544"/>
         <source>Maximize the mixer</source>
         <translation>Karıştırıcıyı büyüt</translation>
     </message>
@@ -8413,34 +8413,34 @@
 <context>
     <name>PianoPartsOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="671"/>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="725"/>
+        <location filename="../work/stage_bars.py" line="746"/>
         <source>Keyboard</source>
         <translation>Klavye</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="682"/>
+        <location filename="../work/stage_bars.py" line="736"/>
         <source>Shows or hides the piano keyboard. Use it to see which keys play.</source>
         <translation>Piyano klavyesini gösterir veya gizler. Hangi tuşların çaldığını görmek için kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="672"/>
-        <location filename="../work/stage_bars.py" line="692"/>
+        <location filename="../work/stage_bars.py" line="726"/>
+        <location filename="../work/stage_bars.py" line="746"/>
         <source>Notes</source>
         <translation>Notalar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="683"/>
+        <location filename="../work/stage_bars.py" line="737"/>
         <source>Shows or hides the notes, in Roll or Falling. Use them to follow the notes as they come.</source>
         <translation>Notaları Piyano rulosu veya Düşen içinde gösterir ya da gizler. Notaları geldikçe izlemek için kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="687"/>
+        <location filename="../work/stage_bars.py" line="741"/>
         <source>The keyboard is the only part left, so it stays on. Show the notes to be able to hide it.</source>
         <translation>Klavye kalan tek parça, bu yüzden açık kalır. Gizleyebilmek için notaları gösterin.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="689"/>
+        <location filename="../work/stage_bars.py" line="743"/>
         <source>The notes are the only part left, so they stay on. Show the keyboard to be able to hide them.</source>
         <translation>Notalar kalan tek parça, bu yüzden açık kalır. Gizleyebilmek için klavyeyi gösterin.</translation>
     </message>
@@ -9542,7 +9542,7 @@
 <context>
     <name>RhiCanvas</name>
     <message>
-        <location filename="../ui/gpu.py" line="676"/>
+        <location filename="../ui/gpu.py" line="690"/>
         <source>This viewer could not be drawn. Change the part or the viewer to try again.</source>
         <translation>Bu görüntüleyici çizilemedi. Yeniden denemek için bölümü veya görüntüleyiciyi değiştirin.</translation>
     </message>
@@ -9550,173 +9550,173 @@
 <context>
     <name>RollControls</name>
     <message>
-        <location filename="../work/stage_bars.py" line="207"/>
-        <location filename="../work/stage_bars.py" line="288"/>
+        <location filename="../work/stage_bars.py" line="215"/>
+        <location filename="../work/stage_bars.py" line="296"/>
         <source>Compare</source>
         <translation>Karşılaştır</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="213"/>
+        <location filename="../work/stage_bars.py" line="221"/>
         <source>Notes</source>
         <translation>Notalar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="217"/>
-        <location filename="../work/stage_bars.py" line="293"/>
+        <location filename="../work/stage_bars.py" line="225"/>
+        <location filename="../work/stage_bars.py" line="301"/>
         <source>Fingers</source>
         <translation>Parmaklar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="219"/>
-        <location filename="../work/stage_bars.py" line="297"/>
+        <location filename="../work/stage_bars.py" line="227"/>
+        <location filename="../work/stage_bars.py" line="305"/>
         <source>Spectrogram</source>
         <translation>Spektrogram</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="225"/>
-        <location filename="../work/stage_bars.py" line="300"/>
+        <location filename="../work/stage_bars.py" line="233"/>
+        <location filename="../work/stage_bars.py" line="308"/>
         <source>Spectrogram opacity</source>
         <translation>Spektrogram opaklığı</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="231"/>
+        <location filename="../work/stage_bars.py" line="239"/>
         <source>Which audio the spectrogram shows: the mix or one separated track (computed the first time you choose it)</source>
         <translation>Spektrogramın hangi sesi gösterdiği: miks veya ayrılmış bir pist (seçtiğiniz ilk seferde hesaplanır)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="235"/>
-        <location filename="../work/stage_bars.py" line="305"/>
+        <location filename="../work/stage_bars.py" line="243"/>
+        <location filename="../work/stage_bars.py" line="313"/>
         <source>Statistics</source>
         <translation>İstatistikler</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="236"/>
+        <location filename="../work/stage_bars.py" line="244"/>
         <source>Notes, hands, range and duration under the notes</source>
         <translation>Notaların altında nota sayısı, eller, aralık ve süre</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="240"/>
+        <location filename="../work/stage_bars.py" line="248"/>
         <source>Roll</source>
         <translation>Rulo</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="241"/>
+        <location filename="../work/stage_bars.py" line="249"/>
         <source>Notes move sideways, above the keyboard</source>
         <translation>Notalar klavyenin üstünde yana doğru kayar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="242"/>
+        <location filename="../work/stage_bars.py" line="250"/>
         <source>Falling</source>
         <translation>Düşen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="243"/>
+        <location filename="../work/stage_bars.py" line="251"/>
         <source>Notes fall onto the keyboard</source>
         <translation>Notalar klavyenin üzerine düşer</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="247"/>
+        <location filename="../work/stage_bars.py" line="255"/>
         <source>Seconds of upcoming notes  (Ctrl+wheel on the notes)</source>
         <translation>Gelecek notaların saniyesi  (notaların üzerinde Ctrl+tekerlek)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="260"/>
+        <location filename="../work/stage_bars.py" line="268"/>
         <source>hidden</source>
         <translation>gizli</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="263"/>
+        <location filename="../work/stage_bars.py" line="271"/>
         <source>shown</source>
         <translation>gösteriliyor</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="285"/>
+        <location filename="../work/stage_bars.py" line="293"/>
         <source>Transcription</source>
         <translation>Transkripsiyon</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="286"/>
+        <location filename="../work/stage_bars.py" line="294"/>
         <source>Which transcription the notes come from. Change it if the notes of one source look wrong, or to hear and see another version.</source>
         <translation>Notaların hangi yazıya dökümden geldiği. Bir kaynağın notaları yanlış görünüyorsa ya da başka bir sürümü duymak ve görmek için değiştirin.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="289"/>
+        <location filename="../work/stage_bars.py" line="297"/>
         <source>Draws a second set of notes over the first. Use it to see where two sources agree and where they differ.</source>
         <translation>İlk notaların üzerine ikinci bir nota seti çizer. İki kaynağın nerede uyuştuğunu ve nerede ayrıldığını görmek için kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="291"/>
+        <location filename="../work/stage_bars.py" line="299"/>
         <source>Compare with</source>
         <translation>Şununla karşılaştır</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="292"/>
+        <location filename="../work/stage_bars.py" line="300"/>
         <source>The second set of notes to compare against. It works while Compare is on.</source>
         <translation>Karşılaştırılacak ikinci nota seti. Karşılaştır açıkken çalışır.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="294"/>
-        <location filename="../work/stage_bars.py" line="323"/>
+        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="331"/>
         <source>Writes the finger number on each note. It needs each note to have a hand.</source>
         <translation>Her notanın üzerine parmak numarasını yazar. Her notanın bir eli olması gerekir.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="298"/>
+        <location filename="../work/stage_bars.py" line="306"/>
         <source>Paints the sound behind the notes: brighter is louder. Use it to check the notes against what you hear.</source>
         <translation>Notaların arkasındaki sesi boyar: daha parlak daha gürdür. Notaları duyduklarınızla karşılaştırmak için kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="301"/>
+        <location filename="../work/stage_bars.py" line="309"/>
         <source>How strong the spectrogram looks over the notes.</source>
         <translation>Spektrogramın notaların üzerinde ne kadar belirgin göründüğü.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="302"/>
+        <location filename="../work/stage_bars.py" line="310"/>
         <source>Spectrogram audio</source>
         <translation>Spektrogram sesi</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="303"/>
+        <location filename="../work/stage_bars.py" line="311"/>
         <source>Which audio the spectrogram shows: the mix or one separated track. A track is computed the first time you choose it.</source>
         <translation>Spektrogramın hangi sesi gösterdiği: miks ya da ayrılmış bir pist. Bir pist ilk seçtiğinizde hesaplanır.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="306"/>
+        <location filename="../work/stage_bars.py" line="314"/>
         <source>Shows a line under the notes with how many there are, their hands, their range and how long the work is.</source>
         <translation>Notaların altında sayılarını, ellerini, aralıklarını ve eserin süresini gösteren bir satır gösterir.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="308"/>
+        <location filename="../work/stage_bars.py" line="316"/>
         <source>Roll or Falling</source>
         <translation>Piyano rulosu veya Düşen</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="309"/>
+        <location filename="../work/stage_bars.py" line="317"/>
         <source>Roll moves the notes sideways over a keyboard strip. Falling drops them onto the keyboard, like a tutorial video.</source>
         <translation>Piyano rulosu notaları bir klavye şeridinin üzerinde yana kaydırır. Düşen onları bir eğitim videosundaki gibi klavyeye düşürür.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="311"/>
+        <location filename="../work/stage_bars.py" line="319"/>
         <source>Lookahead</source>
         <translation>Önceden görme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="312"/>
+        <location filename="../work/stage_bars.py" line="320"/>
         <source>How many seconds of upcoming notes Falling shows. More seconds show further ahead but make the notes smaller. Ctrl and the wheel on the notes does the same.</source>
         <translation>Düşen&apos;in kaç saniyelik gelecek notayı gösterdiği. Daha çok saniye daha ileriyi gösterir ama notaları küçültür. Notaların üzerinde Ctrl ve tekerlek aynı işi yapar.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="315"/>
+        <location filename="../work/stage_bars.py" line="323"/>
         <source>Zoom</source>
         <translation>Yakınlaştırma</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="316"/>
+        <location filename="../work/stage_bars.py" line="324"/>
         <source>Makes the notes wider or narrower in time. Zoom in to read a fast passage, zoom out to see the whole shape.</source>
         <translation>Notaları zamanda daha geniş ya da daha dar yapar. Hızlı bir bölümü okumak için yakınlaştırın, bütün şekli görmek için uzaklaştırın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="321"/>
+        <location filename="../work/stage_bars.py" line="329"/>
         <source>The notes have no hand assigned, so there are no fingers to show. Select notes and press 1 (left) or 2 (right).</source>
         <translation>Notalara el atanmamış, bu yüzden gösterilecek parmak yok. Notaları seçip 1 (sol) veya 2 (sağ) tuşuna basın.</translation>
     </message>
@@ -9724,28 +9724,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="287"/>
+        <location filename="../viewers/roll_lane.py" line="286"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="533"/>
+        <location filename="../viewers/roll_lane.py" line="532"/>
         <source>Harmonic {number}</source>
         <translation>Armonik {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="535"/>
+        <location filename="../viewers/roll_lane.py" line="534"/>
         <source>Lasts {seconds} s</source>
         <translation>{seconds} sn sürer</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="634"/>
+        <location filename="../viewers/roll_lane.py" line="633"/>
         <source>Now</source>
         <translation>Şimdi</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="665"/>
+        <location filename="../viewers/roll_lane.py" line="664"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>Her blok bir notadır: daha yüksek daha tiz, daha uzun daha uzun süre demektir, perde konumu içindedir. Tamamını görmek için bir notanın üzerine gelin.</translation>
     </message>
@@ -10059,28 +10059,28 @@
 <context>
     <name>ScoreMenuButton</name>
     <message>
-        <location filename="../work/stage_bars.py" line="427"/>
-        <location filename="../work/stage_bars.py" line="443"/>
+        <location filename="../work/stage_bars.py" line="476"/>
+        <location filename="../work/stage_bars.py" line="492"/>
         <source>Score</source>
         <translation>Partisyon</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="428"/>
+        <location filename="../work/stage_bars.py" line="477"/>
         <source>View or export the score of this work</source>
         <translation>Bu eserin partisyonunu görüntüle veya dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="433"/>
+        <location filename="../work/stage_bars.py" line="482"/>
         <source>View score</source>
         <translation>Partisyonu görüntüle</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="439"/>
+        <location filename="../work/stage_bars.py" line="488"/>
         <source>Export {format}...</source>
         <translation>{format} olarak dışa aktar...</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="444"/>
+        <location filename="../work/stage_bars.py" line="493"/>
         <source>Opens the score of this work, or exports it as PDF, MusicXML or MIDI.</source>
         <translation>Bu eserin partisyonunu açar ya da PDF, MusicXML veya MIDI olarak dışa aktarır.</translation>
     </message>
@@ -10313,22 +10313,22 @@
 <context>
     <name>SelectionBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="66"/>
+        <location filename="../work/stage_bars.py" line="74"/>
         <source>Left</source>
         <translation>Sol</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="67"/>
+        <location filename="../work/stage_bars.py" line="75"/>
         <source>Right</source>
         <translation>Sağ</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="68"/>
+        <location filename="../work/stage_bars.py" line="76"/>
         <source>Swap</source>
         <translation>Değiştir</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/stage_bars.py" line="98"/>
+        <location filename="../work/stage_bars.py" line="106"/>
         <source>%n selected ({left} left, {right} right)</source>
         <translation>
             <numerusform>%n seçildi ({left} sol, {right} sağ)</numerusform>
@@ -10338,102 +10338,102 @@
 <context>
     <name>Settings</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="76"/>
+        <location filename="../dialogs/settings_dialog.py" line="82"/>
         <source>Automatic (GPU if available)</source>
         <translation>Otomatik (varsa GPU)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="77"/>
+        <location filename="../dialogs/settings_dialog.py" line="83"/>
         <source>CPU only</source>
         <translation>Yalnızca CPU</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="80"/>
+        <location filename="../dialogs/settings_dialog.py" line="86"/>
         <source>Fast</source>
         <translation>Hızlı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="81"/>
+        <location filename="../dialogs/settings_dialog.py" line="87"/>
         <source>Balanced</source>
         <translation>Dengeli</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="82"/>
+        <location filename="../dialogs/settings_dialog.py" line="88"/>
         <source>Maximum</source>
         <translation>Azami</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="85"/>
+        <location filename="../dialogs/settings_dialog.py" line="91"/>
         <source>Standard</source>
         <translation>Standart</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="86"/>
+        <location filename="../dialogs/settings_dialog.py" line="92"/>
         <source>Colorblind (Okabe-Ito)</source>
         <translation>Renk körlüğü (Okabe-Ito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="89"/>
+        <location filename="../dialogs/settings_dialog.py" line="95"/>
         <source>Follow the system</source>
         <translation>Sistemi izle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="90"/>
+        <location filename="../dialogs/settings_dialog.py" line="96"/>
         <source>Dark</source>
         <translation>Koyu</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="91"/>
+        <location filename="../dialogs/settings_dialog.py" line="97"/>
         <source>Light</source>
         <translation>Açık</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="94"/>
+        <location filename="../dialogs/settings_dialog.py" line="100"/>
         <source>Automatic (based on the machine)</source>
         <translation>Otomatik (makineye göre)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="95"/>
+        <location filename="../dialogs/settings_dialog.py" line="101"/>
         <source>Manual</source>
         <translation>Elle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="98"/>
+        <location filename="../dialogs/settings_dialog.py" line="104"/>
         <source>Split automatically</source>
         <translation>Otomatik böl</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="99"/>
+        <location filename="../dialogs/settings_dialog.py" line="105"/>
         <source>Ask once per work</source>
         <translation>Eser başına bir kez sor</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="100"/>
+        <location filename="../dialogs/settings_dialog.py" line="106"/>
         <source>Keep together</source>
         <translation>Birlikte tut</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="119"/>
+        <location filename="../dialogs/settings_dialog.py" line="125"/>
         <source>Best available</source>
         <translation>Mevcut en iyisi</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="46"/>
+        <location filename="../settings.py" line="52"/>
         <source>Hidden</source>
         <translation>Gizli</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="47"/>
+        <location filename="../settings.py" line="53"/>
         <source>Over the video keys</source>
         <translation>Video tuşlarının üzerinde</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="48"/>
+        <location filename="../settings.py" line="54"/>
         <source>Floating panel</source>
         <translation>Yüzen panel</translation>
     </message>
     <message>
-        <location filename="../settings.py" line="49"/>
+        <location filename="../settings.py" line="55"/>
         <source>Below the video</source>
         <translation>Videonun altında</translation>
     </message>
@@ -10441,308 +10441,308 @@
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="135"/>
-        <location filename="../dialogs/settings_dialog.py" line="175"/>
+        <location filename="../dialogs/settings_dialog.py" line="141"/>
+        <location filename="../dialogs/settings_dialog.py" line="180"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="141"/>
+        <location filename="../dialogs/settings_dialog.py" line="147"/>
         <source>System</source>
         <translation>Sistem</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="161"/>
+        <location filename="../dialogs/settings_dialog.py" line="166"/>
         <source>Transcription processor</source>
         <translation>Yazıya çevirme işlemcisi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="179"/>
+        <location filename="../dialogs/settings_dialog.py" line="184"/>
         <source>GENERAL</source>
         <translation>GENEL</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="181"/>
+        <location filename="../dialogs/settings_dialog.py" line="186"/>
         <source>Language</source>
         <translation>Dil</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="182"/>
+        <location filename="../dialogs/settings_dialog.py" line="187"/>
         <source>The language of the menus and messages. System follows your computer.</source>
         <translation>Menülerin ve iletilerin dili. Sistem bilgisayarınızı izler.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="183"/>
+        <location filename="../dialogs/settings_dialog.py" line="188"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="184"/>
+        <location filename="../dialogs/settings_dialog.py" line="189"/>
         <source>Light or dark look. Follow the system switches along with your computer.</source>
         <translation>Açık veya koyu görünüm. Sistemi izle, bilgisayarınızla birlikte değişir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="185"/>
+        <location filename="../dialogs/settings_dialog.py" line="190"/>
         <source>Colors</source>
         <translation>Renkler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="186"/>
+        <location filename="../dialogs/settings_dialog.py" line="191"/>
         <source>The colors of the hands, tracks and instruments. Colorblind keeps them easy to tell apart.</source>
         <translation>Ellerin, pistlerin ve enstrümanların renkleri. Renk körlüğü, bunları kolay ayırt edilir tutar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="187"/>
+        <location filename="../dialogs/settings_dialog.py" line="192"/>
         <source>High contrast</source>
         <translation>Yüksek karşıtlık</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="188"/>
+        <location filename="../dialogs/settings_dialog.py" line="193"/>
         <source>Stronger text, lines and focus outlines for low vision. It works with any colors.</source>
         <translation>Az gören kullanıcılar için daha belirgin metin, çizgi ve odak çerçeveleri. Her renkle çalışır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="189"/>
+        <location filename="../dialogs/settings_dialog.py" line="194"/>
         <source>Updates</source>
         <translation>Güncellemeler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="190"/>
+        <location filename="../dialogs/settings_dialog.py" line="195"/>
         <source>LIBRARY</source>
         <translation>KÜTÜPHANE</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="192"/>
+        <location filename="../dialogs/settings_dialog.py" line="197"/>
         <source>Library folder</source>
         <translation>Kütüphane klasörü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="193"/>
+        <location filename="../dialogs/settings_dialog.py" line="198"/>
         <source>NOTES AND VIEW</source>
         <translation>NOTALAR VE GÖRÜNÜM</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="195"/>
+        <location filename="../dialogs/settings_dialog.py" line="200"/>
         <source>Default notes source</source>
         <translation>Varsayılan nota kaynağı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="196"/>
+        <location filename="../dialogs/settings_dialog.py" line="201"/>
         <source>Which notes the viewers show first when a work has several versions.</source>
         <translation>Bir eserin birden çok sürümü olduğunda görüntüleyicilerin önce hangi notaları gösterdiği.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="197"/>
+        <location filename="../dialogs/settings_dialog.py" line="202"/>
         <source>Falling notes lookahead</source>
         <translation>Düşen notaların önceden görülmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="198"/>
+        <location filename="../dialogs/settings_dialog.py" line="203"/>
         <source>How many seconds of upcoming notes the falling view shows. Each work remembers its own once you change it.</source>
         <translation>Düşen nota görünümünün kaç saniyelik gelecek nota gösterdiği. Değiştirdiğinizde her eser kendi değerini hatırlar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="200"/>
+        <location filename="../dialogs/settings_dialog.py" line="205"/>
         <source>Keyboard in fullscreen</source>
         <translation>Tam ekranda klavye</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="201"/>
+        <location filename="../dialogs/settings_dialog.py" line="206"/>
         <source>Where the piano keyboard goes when the video fills the screen.</source>
         <translation>Video ekranı kapladığında piyano klavyesinin gittiği yer.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="218"/>
+        <location filename="../dialogs/settings_dialog.py" line="210"/>
+        <source>Upcoming</source>
+        <translation>Sıradaki</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="211"/>
+        <source>How the drawing of the instrument (keys, drums, strings, fingering) announces the next note: nothing, fading in, or a ring that closes onto it. Choose No cue to play from memory or by ear.</source>
+        <translation>Enstrüman çiziminin (tuşlar, davul, teller, parmak düzeni) sıradaki notayı nasıl duyurduğu: hiçbir şey, yavaşça belirme veya üzerine kapanan bir halka. Ezberden ya da kulaktan çalmak için İpucu yok seçeneğini seçin.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="213"/>
+        <source>Upcoming window</source>
+        <translation>İpucu penceresi</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="214"/>
+        <source>How many seconds before it sounds the next note is announced. Right click goes back to the default.</source>
+        <translation>Sıradaki nota çalmadan kaç saniye önce duyurulur. Sağ tık varsayılana döndürür.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/settings_dialog.py" line="224"/>
         <source>TRANSCRIPTION AND JOBS</source>
         <translation>YAZIYA ÇEVİRME VE İŞLER</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="221"/>
+        <location filename="../dialogs/settings_dialog.py" line="227"/>
         <source>Use the graphics card when there is one, or always the processor.</source>
         <translation>Varsa ekran kartını kullan, yoksa her zaman işlemciyi.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="223"/>
+        <location filename="../dialogs/settings_dialog.py" line="229"/>
         <source>More passes separate the instruments more cleanly but take longer: Fast makes 1, Balanced 2 and Maximum as many as each model does.</source>
         <translation>Daha fazla geçiş enstrümanları daha temiz ayırır ama daha uzun sürer: Hızlı 1, Dengeli 2, Azami ise her modelin yaptığı kadar geçiş yapar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="229"/>
+        <location filename="../dialogs/settings_dialog.py" line="235"/>
         <source>The most processor threads the engines use. All lets each one decide.</source>
         <translation>Motorların kullandığı en fazla işlemci iş parçacığı sayısı. Tümü her birinin kendisinin karar vermesine izin verir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="231"/>
+        <location filename="../dialogs/settings_dialog.py" line="237"/>
         <source>Automatic runs as many jobs at once as this computer can handle. Manual uses the numbers below.</source>
         <translation>Otomatik, bu bilgisayarın kaldırabildiği kadar işi aynı anda çalıştırır. Elle aşağıdaki sayıları kullanır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="234"/>
+        <location filename="../dialogs/settings_dialog.py" line="240"/>
         <source>Heavy jobs (the AI models) that may run at the same time.</source>
         <translation>Aynı anda çalışabilecek ağır işler (yapay zekâ modelleri).</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="236"/>
+        <location filename="../dialogs/settings_dialog.py" line="242"/>
         <source>Lighter jobs (conversions and analysis) that may run at the same time.</source>
         <translation>Aynı anda çalışabilecek daha hafif işler (dönüştürme ve çözümleme).</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="238"/>
+        <location filename="../dialogs/settings_dialog.py" line="244"/>
         <source>INSTRUMENT SOUNDS</source>
         <translation>ENSTRÜMAN SESLERİ</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="248"/>
+        <location filename="../dialogs/settings_dialog.py" line="254"/>
         <source>Where all of the app&apos;s sound plays.</source>
         <translation>Uygulamanın tüm sesinin çaldığı yer.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="256"/>
+        <location filename="../dialogs/settings_dialog.py" line="262"/>
         <source>The microphone the tuner and My voice listen to.</source>
         <translation>Akort aletinin ve Sesim&apos;in dinlediği mikrofon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="258"/>
+        <location filename="../dialogs/settings_dialog.py" line="264"/>
         <source>How long sound takes to come back through the microphone, so what you play lines up.</source>
         <translation>Sesin mikrofondan geri gelmesinin ne kadar sürdüğü; böylece çaldığınız şey hizalı kalır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="417"/>
+        <location filename="../dialogs/settings_dialog.py" line="436"/>
         <source>Raises the contrast of the whole interface for low vision: text and lines at least 7:1 against their background, thicker focus outlines and outlined notes. It combines with the colorblind palette.</source>
         <translation>Az gören kullanıcılar için tüm arayüzün karşıtlığını artırır: arka plana karşı en az 7:1 metin ve çizgiler, daha kalın odak çerçeveleri ve çerçeveli notalar. Renk körlüğü paletiyle birleşir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="505"/>
+        <location filename="../dialogs/settings_dialog.py" line="524"/>
         <source>Tap along with a regular click, with a key or the microphone, and use the median offset.</source>
         <translation>Düzenli bir tıklamayla birlikte bir tuşla ya da mikrofonla vurun; medyan kayma kullanılır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="253"/>
+        <location filename="../dialogs/settings_dialog.py" line="259"/>
         <source>MICROPHONE AND LATENCY</source>
         <translation>MİKROFON VE GECİKME</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="202"/>
+        <location filename="../dialogs/settings_dialog.py" line="207"/>
         <source>Viewer bars</source>
         <translation>Görüntüleyici çubukları</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="203"/>
+        <location filename="../dialogs/settings_dialog.py" line="208"/>
         <source>How the bars of the viewers are laid out. Automatic uses 2 rows on a big viewer, one row of chips on a medium one and a minimal bar with a settings panel on a small one.</source>
         <translation>Görüntüleyici çubuklarının nasıl dizildiği. Otomatik büyük bir görüntüleyicide 2 satır, ortada bir sıra çip, küçükte ise ayarlar paneli olan en sade çubuğu kullanır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="205"/>
-        <source>Upcoming notes</source>
-        <translation>Gelecek notalar</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="206"/>
-        <source>Shows the notes that are coming in every viewer. Turn it off to play from memory or by ear.</source>
-        <translation>Tüm görüntüleyicilerde gelecek notaları gösterir. Ezberden veya kulaktan çalmak için kapatın.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="207"/>
-        <source>Anticipation</source>
-        <translation>Uyarı</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="208"/>
-        <source>How the viewers that do not show the notes coming announce the next one: nothing, fading in, or a ring that closes onto it. It starts as many seconds ahead as the lookahead.</source>
-        <translation>Gelecek notaları göstermeyen görüntüleyicilerin bir sonrakini nasıl haber verdiği: hiç, yavaşça belirerek veya üzerine kapanan bir halkayla. Önceden görme kadar saniye önce başlar.</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/settings_dialog.py" line="210"/>
+        <location filename="../dialogs/settings_dialog.py" line="216"/>
         <source>TRACKS</source>
         <translation>İZLER</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="212"/>
+        <location filename="../dialogs/settings_dialog.py" line="218"/>
         <source>Split a family at</source>
         <translation>Bir ailenin bölünme eşiği</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="213"/>
+        <location filename="../dialogs/settings_dialog.py" line="219"/>
         <source>A family (strings, winds, brass...) is shown as its instruments when they explain at least this much of its sound.</source>
         <translation>Bir aile (yaylılar, ağaç üflemeliler, bakır üflemeliler...), enstrümanları sesinin en az bu kadarını açıkladığında enstrümanları olarak gösterilir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="215"/>
+        <location filename="../dialogs/settings_dialog.py" line="221"/>
         <source>When a family could be split</source>
         <translation>Bir aile ne zaman bölünebilir</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="216"/>
+        <location filename="../dialogs/settings_dialog.py" line="222"/>
         <source>Split them at once, ask once for each work, or always keep the family as one track. Join and Split in the mixer work in every case.</source>
         <translation>Hemen böl, her eser için bir kez sor veya aileyi her zaman tek iz olarak tut. Mikserdeki Birleştir ve Böl her durumda çalışır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="226"/>
+        <location filename="../dialogs/settings_dialog.py" line="232"/>
         <source>Without a graphics card, splitting the background mix into its instruments is the longest step. Off, each work offers it in its Steps panel when you want it.</source>
         <translation>Ekran kartı olmadan en uzun adım, mikstin arka planını enstrümanlarına ayırmaktır. Kapalıyken her eser bunu istediğinizde Adımlar panelinde sunar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="242"/>
+        <location filename="../dialogs/settings_dialog.py" line="248"/>
         <source>AUDIO</source>
         <translation>SES</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="245"/>
+        <location filename="../dialogs/settings_dialog.py" line="251"/>
         <source>Driver</source>
         <translation>Sürücü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="246"/>
+        <location filename="../dialogs/settings_dialog.py" line="252"/>
         <source>How the app talks to the sound card. The system default suits almost every computer.</source>
         <translation>Uygulamanın ses kartıyla nasıl konuştuğu. Sistem varsayılanı neredeyse her bilgisayara uyar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="247"/>
+        <location filename="../dialogs/settings_dialog.py" line="253"/>
         <source>Output device</source>
         <translation>Çıkış aygıtı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="249"/>
+        <location filename="../dialogs/settings_dialog.py" line="255"/>
         <source>Buffer size</source>
         <translation>Arabellek boyutu</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="250"/>
+        <location filename="../dialogs/settings_dialog.py" line="256"/>
         <source>A larger buffer stops stuttering on a busy computer; a smaller one answers sooner. Automatic suits most computers.</source>
         <translation>Daha büyük bir arabellek yoğun bir bilgisayarda takılmayı önler; daha küçüğü daha çabuk yanıt verir. Otomatik çoğu bilgisayara uyar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="255"/>
+        <location filename="../dialogs/settings_dialog.py" line="261"/>
         <source>Microphone (input)</source>
         <translation>Mikrofon (giriş)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="257"/>
+        <location filename="../dialogs/settings_dialog.py" line="263"/>
         <source>Input latency</source>
         <translation>Giriş gecikmesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="389"/>
+        <location filename="../dialogs/settings_dialog.py" line="408"/>
         <source>Light or dark interface. Follow the system changes along with the light or dark mode of the operating system.</source>
         <translation>Açık veya koyu arayüz. Sistemi izle, işletim sisteminin açık veya koyu kipiyle birlikte değişir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="402"/>
+        <location filename="../dialogs/settings_dialog.py" line="421"/>
         <source>Colors of the hands, tracks and instruments. The colorblind palette (Okabe-Ito) stays distinguishable with protanopia, deuteranopia and tritanopia.</source>
         <translation>Ellerin, pistlerin ve enstrümanların renkleri. Renk körlüğü paleti (Okabe-Ito) protanopi, döteranopi ve tritanopide de ayırt edilebilir kalır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="451"/>
+        <location filename="../dialogs/settings_dialog.py" line="470"/>
         <source>Choose...</source>
         <translation>Seç...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="463"/>
+        <location filename="../dialogs/settings_dialog.py" line="482"/>
         <source>Set by the ZAPADA_LIBRARY_DIR environment variable.</source>
         <translation>ZAPADA_LIBRARY_DIR ortam değişkeniyle belirlenir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="475"/>
+        <location filename="../dialogs/settings_dialog.py" line="494"/>
         <source>Projects: {projects}
 Quick works: {quick}
 Existing works are not moved.</source>
@@ -10751,176 +10751,176 @@ Hızlı eserler: {quick}
 Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="497"/>
+        <location filename="../dialogs/settings_dialog.py" line="516"/>
         <source>Calibrate</source>
         <translation>Kalibre et</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="504"/>
+        <location filename="../dialogs/settings_dialog.py" line="523"/>
         <source>Calibrate by tapping...</source>
         <translation>Dokunarak kalibre et...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="512"/>
+        <location filename="../dialogs/settings_dialog.py" line="531"/>
         <source>not calibrated</source>
         <translation>kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="517"/>
-        <location filename="../dialogs/settings_dialog.py" line="554"/>
-        <location filename="../dialogs/settings_dialog.py" line="580"/>
+        <location filename="../dialogs/settings_dialog.py" line="536"/>
+        <location filename="../dialogs/settings_dialog.py" line="573"/>
+        <location filename="../dialogs/settings_dialog.py" line="599"/>
         <source>System default</source>
         <translation>Sistem varsayılanı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="528"/>
+        <location filename="../dialogs/settings_dialog.py" line="547"/>
         <source>The microphone the tuner listens to.</source>
         <translation>Akort aletinin dinlediği mikrofon.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="529"/>
+        <location filename="../dialogs/settings_dialog.py" line="548"/>
         <source>Plays a few clicks through the speakers and measures how long they take to come back through the microphone.</source>
         <translation>Hoparlörlerden birkaç tıklama çalar ve mikrofondan geri dönmelerinin ne kadar sürdüğünü ölçer.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="568"/>
-        <location filename="../dialogs/settings_dialog.py" line="572"/>
+        <location filename="../dialogs/settings_dialog.py" line="587"/>
+        <location filename="../dialogs/settings_dialog.py" line="591"/>
         <source>Automatic</source>
         <translation>Otomatik</translation>
     </message>
     <message numerus="yes">
-        <location filename="../dialogs/settings_dialog.py" line="573"/>
+        <location filename="../dialogs/settings_dialog.py" line="592"/>
         <source>%n frames ({ms} ms)</source>
         <translation>
             <numerusform>%n örnek ({ms} ms)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="626"/>
+        <location filename="../dialogs/settings_dialog.py" line="645"/>
         <source>Latency {ms} ms</source>
         <translation>Gecikme {ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="644"/>
+        <location filename="../dialogs/settings_dialog.py" line="663"/>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="646"/>
+        <location filename="../dialogs/settings_dialog.py" line="665"/>
         <source>Not calibrated</source>
         <translation>Kalibre edilmedi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="659"/>
+        <location filename="../dialogs/settings_dialog.py" line="678"/>
         <source>Measuring...</source>
         <translation>Ölçülüyor...</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="718"/>
+        <location filename="../dialogs/settings_dialog.py" line="737"/>
         <source>Parallel jobs</source>
         <translation>Paralel işler</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="729"/>
+        <location filename="../dialogs/settings_dialog.py" line="748"/>
         <source>AI jobs at once (manual)</source>
         <translation>Aynı anda yapay zekâ işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="731"/>
+        <location filename="../dialogs/settings_dialog.py" line="750"/>
         <source>CPU jobs at once (manual)</source>
         <translation>Aynı anda CPU işleri (elle)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="843"/>
+        <location filename="../dialogs/settings_dialog.py" line="862"/>
         <source>Automatic starts more jobs at once while the free GPU memory, RAM and cores of this machine allow it, leaving alone what other programs use. Manual uses the fixed numbers below.</source>
         <translation>Otomatik, bu makinenin boş GPU belleği, RAM&apos;i ve çekirdekleri izin verdikçe aynı anda daha fazla iş başlatır ve diğer programların kullandığına dokunmaz. Elle, aşağıdaki sabit sayıları kullanır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="866"/>
+        <location filename="../dialogs/settings_dialog.py" line="885"/>
         <source>Check for updates automatically</source>
         <translation>Güncellemeleri otomatik denetle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="867"/>
+        <location filename="../dialogs/settings_dialog.py" line="886"/>
         <source>Looks for a new version when the app starts and once a day. It never downloads anything by itself.</source>
         <translation>Uygulama açılırken ve günde bir kez yeni sürüm arar. Kendi kendine asla bir şey indirmez.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="869"/>
+        <location filename="../dialogs/settings_dialog.py" line="888"/>
         <source>Install updates automatically</source>
         <translation>Güncellemeleri otomatik yükle</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="870"/>
+        <location filename="../dialogs/settings_dialog.py" line="889"/>
         <source>Downloads and installs a new version in the background, with the same checks. You only get a notice to restart.</source>
         <translation>Yeni bir sürümü aynı denetimlerle arka planda indirir ve yükler. Yalnızca yeniden başlatma bildirimi alırsınız.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="894"/>
-        <location filename="../dialogs/settings_dialog.py" line="900"/>
+        <location filename="../dialogs/settings_dialog.py" line="913"/>
+        <location filename="../dialogs/settings_dialog.py" line="919"/>
         <source>Turned off for this installation by the ZAPADA_NO_UPDATE_CHECK variable</source>
         <translation>Bu kurulum için ZAPADA_NO_UPDATE_CHECK değişkeniyle kapatıldı</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="895"/>
+        <location filename="../dialogs/settings_dialog.py" line="914"/>
         <source>The installed app asks the project&apos;s GitHub page for the latest release when it starts and once a day. Nothing about you or your works is sent.</source>
         <translation>Yüklü uygulama, açılırken ve günde bir kez projenin GitHub sayfasına en son sürümü sorar. Sizinle veya eserlerinizle ilgili hiçbir şey gönderilmez.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="901"/>
+        <location filename="../dialogs/settings_dialog.py" line="920"/>
         <source>A new version is downloaded and installed in the background, with the same signature and checksum checks, and you choose when to restart. A version you skipped is left alone.</source>
         <translation>Yeni sürüm, aynı imza ve sağlama toplamı denetimleriyle arka planda indirilip yüklenir ve ne zaman yeniden başlatacağınızı siz seçersiniz. Atladığınız sürüme dokunulmaz.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="905"/>
+        <location filename="../dialogs/settings_dialog.py" line="924"/>
         <source>Transcription, beat tracking, separation and lyrics use the GPU when there is one (NVIDIA, AMD, Intel or Apple). CPU only is slower but works on any computer.</source>
         <translation>Yazıya çevirme, vuruş izleme, ayrıştırma ve sözler varsa GPU&apos;yu kullanır (NVIDIA, AMD, Intel veya Apple). Yalnızca CPU daha yavaştır ama her bilgisayarda çalışır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="742"/>
+        <location filename="../dialogs/settings_dialog.py" line="761"/>
         <source>Separation quality</source>
         <translation>Ayırma kalitesi</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="526"/>
-        <location filename="../dialogs/settings_dialog.py" line="589"/>
-        <location filename="../dialogs/settings_dialog.py" line="596"/>
+        <location filename="../dialogs/settings_dialog.py" line="545"/>
+        <location filename="../dialogs/settings_dialog.py" line="608"/>
+        <location filename="../dialogs/settings_dialog.py" line="615"/>
         <source>{device} (not connected)</source>
         <translation>{device} (bağlı değil)</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="755"/>
-        <location filename="../dialogs/settings_dialog.py" line="761"/>
+        <location filename="../dialogs/settings_dialog.py" line="774"/>
+        <location filename="../dialogs/settings_dialog.py" line="780"/>
         <source>All</source>
         <translation>Tümü</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="757"/>
+        <location filename="../dialogs/settings_dialog.py" line="776"/>
         <source>CPU threads for the engines</source>
         <translation>Motorlar için CPU iş parçacıkları</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="785"/>
+        <location filename="../dialogs/settings_dialog.py" line="804"/>
         <source>Split the background mix at import</source>
         <translation>İçe aktarırken mikstin arka planını ayır</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="808"/>
+        <location filename="../dialogs/settings_dialog.py" line="827"/>
         <source>With a graphics card every import splits the background mix into its instruments right away.</source>
         <translation>Ekran kartıyla her içe aktarma mikstin arka planını hemen enstrümanlarına ayırır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="810"/>
+        <location filename="../dialogs/settings_dialog.py" line="829"/>
         <source>On: every import also splits the background mix into piano, guitar and the rest, which on the processor can take longer than everything else together. Off: the import skips it and the Steps panel of each work shows it as On demand, with a Do button.</source>
         <translation>Açık: her içe aktarma mikstin arka planını piyano, gitar ve geri kalanına da ayırır; bu işlemcide diğer her şeyin toplamından uzun sürebilir. Kapalı: içe aktarma bunu atlar ve her eserin Adımlar paneli bunu Yap düğmesiyle İsteğe bağlı olarak gösterir.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="820"/>
+        <location filename="../dialogs/settings_dialog.py" line="839"/>
         <source>How many passes the separation models make over the audio. Maximum is the most careful and the slowest; Fast makes a single pass, which on a computer without a graphics card is several times quicker. Every work is separated in full in any case. Maximum is the default with a graphics card and Fast without one.</source>
         <translation>Ayırma modellerinin sesin üzerinden kaç geçiş yaptığı. En yüksek en titiz ve en yavaş olandır; Hızlı tek geçiş yapar, bu da ekran kartı olmayan bir bilgisayarda birkaç kat daha hızlıdır. Her eser her durumda tamamen ayrılır.</translation>
     </message>
     <message>
-        <location filename="../dialogs/settings_dialog.py" line="826"/>
+        <location filename="../dialogs/settings_dialog.py" line="845"/>
         <source>The most processor threads the engines may use, so the computer stays usable while they work. All lets each engine pick what suits this machine.</source>
         <translation>Motorların kullanabileceği en fazla işlemci iş parçacığı sayısı; böylece onlar çalışırken bilgisayar kullanılabilir kalır. Tümü, her motorun bu makineye uygun olanı seçmesine izin verir.</translation>
     </message>
@@ -11344,341 +11344,336 @@ Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
         <location filename="../shortcuts.py" line="176"/>
-        <source>Upcoming notes: shown or hidden</source>
-        <translation>Gelecek notalar: göster veya gizle</translation>
+        <source>Upcoming: cue on or off</source>
+        <translation>Sıradaki: ipucu açık veya kapalı</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="179"/>
-        <source>Anticipation of the next note: ring or off</source>
-        <translation>Sonraki notanın uyarısı: halka veya kapalı</translation>
-    </message>
-    <message>
-        <location filename="../shortcuts.py" line="180"/>
+        <location filename="../shortcuts.py" line="178"/>
         <source>Button accordion: system C</source>
         <translation>Düğmeli akordeon: Do sistemi</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="183"/>
+        <location filename="../shortcuts.py" line="181"/>
         <source>Button accordion: system B</source>
         <translation>Düğmeli akordeon: Si sistemi</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="186"/>
+        <location filename="../shortcuts.py" line="184"/>
         <source>Button accordion: 3 rows</source>
         <translation>Düğmeli akordeon: 3 sıra</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="188"/>
+        <location filename="../shortcuts.py" line="186"/>
         <source>Button accordion: 5 rows</source>
         <translation>Düğmeli akordeon: 5 sıra</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="190"/>
+        <location filename="../shortcuts.py" line="188"/>
         <source>Show or hide the drum kit</source>
         <translation>Bateri takımını göster veya gizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="192"/>
+        <location filename="../shortcuts.py" line="190"/>
         <source>Karaoke settings</source>
         <translation>Karaoke ayarları</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="194"/>
+        <location filename="../shortcuts.py" line="192"/>
         <source>Show or hide the sidebar</source>
         <translation>Kenar çubuğunu göster veya gizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="196"/>
+        <location filename="../shortcuts.py" line="194"/>
         <source>Switch notes view: scroll or falling</source>
         <translation>Nota görünümünü değiştir: kayan veya düşen</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="199"/>
+        <location filename="../shortcuts.py" line="197"/>
         <source>Notes in the viewer&apos;s own representation</source>
         <translation>Notalar görüntüleyicinin kendi gösteriminde</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="201"/>
+        <location filename="../shortcuts.py" line="199"/>
         <source>Notes as a piano roll scrolling sideways</source>
         <translation>Notalar yana kayan piyano rulosu olarak</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="204"/>
+        <location filename="../shortcuts.py" line="202"/>
         <source>Notes as a piano roll falling</source>
         <translation>Notalar düşen piyano rulosu olarak</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="206"/>
+        <location filename="../shortcuts.py" line="204"/>
         <source>Fullscreen</source>
         <translation>Tam ekran</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="208"/>
+        <location filename="../shortcuts.py" line="206"/>
         <source>Exit fullscreen</source>
         <translation>Tam ekrandan çık</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="210"/>
+        <location filename="../shortcuts.py" line="208"/>
         <source>Fullscreen keyboard: next placement</source>
         <translation>Tam ekran klavyesi: sonraki yerleşim</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="211"/>
+        <location filename="../shortcuts.py" line="209"/>
         <source>Fullscreen keyboard: hidden</source>
         <translation>Tam ekran klavyesi: gizli</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="214"/>
+        <location filename="../shortcuts.py" line="212"/>
         <source>Fullscreen keyboard: over the video keys</source>
         <translation>Tam ekran klavyesi: video tuşlarının üzerinde</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="216"/>
+        <location filename="../shortcuts.py" line="214"/>
         <source>Fullscreen keyboard: separate, floating</source>
         <translation>Tam ekran klavyesi: ayrı, yüzen</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="219"/>
+        <location filename="../shortcuts.py" line="217"/>
         <source>Fullscreen keyboard: below the video</source>
         <translation>Tam ekran klavyesi: videonun altında</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="221"/>
+        <location filename="../shortcuts.py" line="219"/>
         <source>Keyboard width: full, manual</source>
         <translation>Klavye genişliği: tam, elle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="223"/>
+        <location filename="../shortcuts.py" line="221"/>
         <source>Align the keyboard with the video</source>
         <translation>Klavyeyi videoyla hizala</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="225"/>
+        <location filename="../shortcuts.py" line="223"/>
         <source>Reset keyboard alignment</source>
         <translation>Klavye hizalamasını sıfırla</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="227"/>
+        <location filename="../shortcuts.py" line="225"/>
         <source>Next note source</source>
         <translation>Sonraki nota kaynağı</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="228"/>
+        <location filename="../shortcuts.py" line="226"/>
         <source>Compare two sources</source>
         <translation>İki kaynağı karşılaştır</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="231"/>
+        <location filename="../shortcuts.py" line="229"/>
         <source>Show or hide the notes in the roll</source>
         <translation>Rulodaki notaları göster veya gizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="233"/>
+        <location filename="../shortcuts.py" line="231"/>
         <source>Show or hide the spectrogram</source>
         <translation>Spektrogramı göster veya gizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="235"/>
+        <location filename="../shortcuts.py" line="233"/>
         <source>Zoom in the notes or the lanes</source>
         <translation>Notaları veya şeritleri yakınlaştır</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="237"/>
+        <location filename="../shortcuts.py" line="235"/>
         <source>Zoom out the notes or the lanes</source>
         <translation>Notaları veya şeritleri uzaklaştır</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="239"/>
+        <location filename="../shortcuts.py" line="237"/>
         <source>Open or close the Tracks panel</source>
         <translation>Pistler panelini aç veya kapat</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="241"/>
+        <location filename="../shortcuts.py" line="239"/>
         <source>Open the Markers panel</source>
         <translation>İşaretçiler panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="242"/>
+        <location filename="../shortcuts.py" line="240"/>
         <source>Open the Annotations panel</source>
         <translation>Notlar panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="244"/>
+        <location filename="../shortcuts.py" line="242"/>
         <source>Open the Loops panel</source>
         <translation>Döngüler panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="245"/>
+        <location filename="../shortcuts.py" line="243"/>
         <source>Open the Practice panel</source>
         <translation>Çalışma panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="246"/>
+        <location filename="../shortcuts.py" line="244"/>
         <source>Open the Audio panel</source>
         <translation>Ses panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="247"/>
+        <location filename="../shortcuts.py" line="245"/>
         <source>Open the Work panel</source>
         <translation>Eser panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="248"/>
+        <location filename="../shortcuts.py" line="246"/>
         <source>Open the Export panel</source>
         <translation>Dışa aktar panelini aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="250"/>
+        <location filename="../shortcuts.py" line="248"/>
         <source>Show or hide jobs</source>
         <translation>İşleri göster veya gizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="252"/>
+        <location filename="../shortcuts.py" line="250"/>
         <source>Move selected notes to the left hand</source>
         <translation>Seçili notaları sol ele taşı</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="254"/>
+        <location filename="../shortcuts.py" line="252"/>
         <source>Move selected notes to the right hand</source>
         <translation>Seçili notaları sağ ele taşı</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="256"/>
+        <location filename="../shortcuts.py" line="254"/>
         <source>Swap the hands of the selected notes</source>
         <translation>Seçili notaların ellerini değiştir</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="258"/>
+        <location filename="../shortcuts.py" line="256"/>
         <source>Undo the last hand change</source>
         <translation>Son el değişikliğini geri al</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="260"/>
+        <location filename="../shortcuts.py" line="258"/>
         <source>Redo the hand change</source>
         <translation>El değişikliğini yinele</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="262"/>
+        <location filename="../shortcuts.py" line="260"/>
         <source>Clear the note selection</source>
         <translation>Nota seçimini temizle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="263"/>
+        <location filename="../shortcuts.py" line="261"/>
         <source>Chord sheet</source>
         <translation>Akor çizelgesi</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="265"/>
+        <location filename="../shortcuts.py" line="263"/>
         <source>Reload note sources</source>
         <translation>Nota kaynaklarını yeniden yükle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="267"/>
+        <location filename="../shortcuts.py" line="265"/>
         <source>Back to the library</source>
         <translation>Kütüphaneye dön</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="269"/>
+        <location filename="../shortcuts.py" line="267"/>
         <source>New work</source>
         <translation>Yeni eser</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="271"/>
+        <location filename="../shortcuts.py" line="269"/>
         <source>Open local file</source>
         <translation>Yerel dosya aç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="273"/>
+        <location filename="../shortcuts.py" line="271"/>
         <source>Search YouTube to import</source>
         <translation>İçe aktarmak için YouTube&apos;da ara</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="275"/>
+        <location filename="../shortcuts.py" line="273"/>
         <source>Export video</source>
         <translation>Videoyu dışa aktar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="277"/>
+        <location filename="../shortcuts.py" line="275"/>
         <source>Export audio</source>
         <translation>Sesi dışa aktar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="279"/>
+        <location filename="../shortcuts.py" line="277"/>
         <source>Export the MIDI of all the parts</source>
         <translation>Tüm bölümlerin MIDI&apos;sini dışa aktar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="281"/>
+        <location filename="../shortcuts.py" line="279"/>
         <source>Export the work package</source>
         <translation>Eser paketini dışa aktar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="282"/>
+        <location filename="../shortcuts.py" line="280"/>
         <source>Import a work package</source>
         <translation>Eser paketini içe aktar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="284"/>
+        <location filename="../shortcuts.py" line="282"/>
         <source>Command palette</source>
         <translation>Komut paleti</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="286"/>
+        <location filename="../shortcuts.py" line="284"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="288"/>
+        <location filename="../shortcuts.py" line="286"/>
         <source>Choose the library folder</source>
         <translation>Kütüphane klasörünü seç</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="290"/>
+        <location filename="../shortcuts.py" line="288"/>
         <source>Automatic parallel jobs</source>
         <translation>Otomatik paralel işler</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="292"/>
+        <location filename="../shortcuts.py" line="290"/>
         <source>Colorblind palette</source>
         <translation>Renk körlüğü paleti</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="294"/>
+        <location filename="../shortcuts.py" line="292"/>
         <source>High contrast</source>
         <translation>Yüksek karşıtlık</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="296"/>
+        <location filename="../shortcuts.py" line="294"/>
         <source>Theme: dark, light or follow the system</source>
         <translation>Tema: koyu, açık veya sistemi izle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="298"/>
+        <location filename="../shortcuts.py" line="296"/>
         <source>Keyboard shortcuts</source>
         <translation>Klavye kısayolları</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="300"/>
+        <location filename="../shortcuts.py" line="298"/>
         <source>Check for updates</source>
         <translation>Güncellemeleri denetle</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="302"/>
+        <location filename="../shortcuts.py" line="300"/>
         <source>About Zapada Studio</source>
         <translation>Zapada Studio hakkında</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="304"/>
+        <location filename="../shortcuts.py" line="302"/>
         <source>Report a problem...</source>
         <translation>Sorun bildir...</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="306"/>
+        <location filename="../shortcuts.py" line="304"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../shortcuts.py" line="321"/>
+        <location filename="../shortcuts.py" line="319"/>
         <source>{first} or {second}</source>
         <translation>{first} veya {second}</translation>
     </message>
@@ -12067,7 +12062,7 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>Stage</name>
     <message>
-        <location filename="../work/stage.py" line="240"/>
+        <location filename="../work/stage.py" line="238"/>
         <source>Show a viewer</source>
         <translation>Bir görüntüleyici göster</translation>
     </message>
@@ -12075,44 +12070,59 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>StageBars</name>
     <message>
-        <location filename="../work/stage_bars.py" line="389"/>
+        <location filename="../work/stage_bars.py" line="382"/>
         <source>No cue</source>
         <translation>Uyarı yok</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="390"/>
+        <location filename="../work/stage_bars.py" line="383"/>
         <source>Fade in</source>
         <translation>Belirme</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="391"/>
+        <location filename="../work/stage_bars.py" line="384"/>
         <source>Ring</source>
         <translation>Halka</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="403"/>
+        <location filename="../work/stage_bars.py" line="396"/>
         <source>Nothing announces the next note</source>
         <translation>Hiçbir şey sonraki notayı haber vermez</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="404"/>
+        <location filename="../work/stage_bars.py" line="397"/>
         <source>The spot of the next note lights up softly as it comes</source>
         <translation>Sonraki notanın yeri yaklaştıkça yavaşça aydınlanır</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="405"/>
+        <location filename="../work/stage_bars.py" line="398"/>
         <source>A ring closes onto the spot of the next note as it comes</source>
         <translation>Sonraki notanın yerinin üzerine yaklaştıkça bir halka kapanır</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="411"/>
-        <source>Anticipation</source>
-        <translation>Uyarı</translation>
+        <location filename="../work/stage_bars.py" line="404"/>
+        <source>Upcoming</source>
+        <translation>Sıradaki</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="412"/>
-        <source>How the next note is announced on the spot where it sounds: nothing, fading in, or a ring that closes onto it. It starts as many seconds ahead as the Lookahead of the notes.</source>
-        <translation>Sonraki notanın çaldığı yerde nasıl haber verildiği: hiç, yavaşça belirerek veya üzerine kapanan bir halkayla. Notaların Önceden görme süresi kadar saniye önce başlar.</translation>
+        <location filename="../work/stage_bars.py" line="405"/>
+        <source>How the instrument announces the next note on the spot where it sounds: nothing, fading in, or a ring that closes onto it. Choose No cue to play from memory or by ear. The rolls never change.</source>
+        <translation>Enstrümanın sıradaki notayı çaldığı yerde nasıl duyurduğu: hiçbir şey, yavaşça belirme veya üzerine kapanan bir halka. Ezberden ya da kulaktan çalmak için İpucu yok seçeneğini seçin. Rulolar hiçbir zaman değişmez.</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="439"/>
+        <source>Seconds before the note that the cue appears</source>
+        <translation>İpucunun göründüğü, notadan önceki saniye</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="440"/>
+        <source>Upcoming window</source>
+        <translation>İpucu penceresi</translation>
+    </message>
+    <message>
+        <location filename="../work/stage_bars.py" line="441"/>
+        <source>How many seconds before a note sounds its cue appears. Short is enough to play along; longer gives more time to get ready.</source>
+        <translation>Bir nota çalmadan kaç saniye önce ipucu görünür. Kısa olması eşlik etmeye yeter; daha uzun olması hazırlanmak için daha fazla zaman verir.</translation>
     </message>
 </context>
 <context>
@@ -13150,7 +13160,7 @@ Mevcut eserler taşınmaz.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="108"/>
-        <location filename="../viewers/strings/string_viewer.py" line="833"/>
+        <location filename="../viewers/strings/string_viewer.py" line="831"/>
         <source>Next {notes}</source>
         <translation>Sonraki {notes}</translation>
     </message>
@@ -13170,67 +13180,67 @@ Mevcut eserler taşınmaz.</translation>
         <translation>{string}. tel, {fret}. perde, {finger}. parmak</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="432"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>guitar</source>
         <translation>gitar</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="432"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>bass</source>
         <translation>bas</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="433"/>
+        <location filename="../viewers/strings/string_viewer.py" line="431"/>
         <source>ukulele</source>
         <translation>ukulele</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="434"/>
+        <location filename="../viewers/strings/string_viewer.py" line="432"/>
         <source>violin</source>
         <translation>keman</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="435"/>
+        <location filename="../viewers/strings/string_viewer.py" line="433"/>
         <source>This part has no {instrument} notes.</source>
         <translation>Bu bölümde {instrument} notası yok.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="437"/>
+        <location filename="../viewers/strings/string_viewer.py" line="435"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>{instrument} bölümünü seçin veya Bölüm menüsünden yazıya çevirin.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="804"/>
+        <location filename="../viewers/strings/string_viewer.py" line="802"/>
         <source>Sounding now</source>
         <translation>Şu an duyulan</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="810"/>
+        <location filename="../viewers/strings/string_viewer.py" line="808"/>
         <source>Number: left-hand finger</source>
         <translation>Sayı: sol el parmağı</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="811"/>
+        <location filename="../viewers/strings/string_viewer.py" line="809"/>
         <source>Letter: note name</source>
         <translation>Harf: nota adı</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="812"/>
+        <location filename="../viewers/strings/string_viewer.py" line="810"/>
         <source>Degree in the chord</source>
         <translation>Akordaki derece</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="821"/>
+        <location filename="../viewers/strings/string_viewer.py" line="819"/>
         <source>No notes to show</source>
         <translation>Gösterilecek nota yok</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="826"/>
+        <location filename="../viewers/strings/string_viewer.py" line="824"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Sonraki {chord}, {seconds} sn içinde</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="839"/>
+        <location filename="../viewers/strings/string_viewer.py" line="837"/>
         <source>{note} open</source>
         <translation>{note} boş</translation>
     </message>
@@ -13475,12 +13485,12 @@ Mevcut eserler taşınmaz.</translation>
 <context>
     <name>TablatureOptions</name>
     <message>
-        <location filename="../work/stage_bars.py" line="719"/>
+        <location filename="../work/stage_bars.py" line="773"/>
         <source>Instrument</source>
         <translation>Enstrüman</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="720"/>
+        <location filename="../work/stage_bars.py" line="774"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Bu partinin okunduğu enstrüman. Çaldığınızı seçin, böylece parmak düzeni ona uysun.</translation>
     </message>
@@ -14631,25 +14641,6 @@ Yeniden denemek için tıklayın.</translation>
     </message>
 </context>
 <context>
-    <name>UpcomingChip</name>
-    <message>
-        <location filename="../work/stage_bars.py" line="378"/>
-        <location filename="../work/stage_bars.py" line="382"/>
-        <source>Upcoming</source>
-        <translation>Gelecek</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="379"/>
-        <source>Show the notes that are coming</source>
-        <translation>Gelecek notaları göster</translation>
-    </message>
-    <message>
-        <location filename="../work/stage_bars.py" line="383"/>
-        <source>Shows the notes that are coming: the notes ahead in Roll and Falling, the next note marked and the cue over the spot to play. Turn it off to play from memory or by ear. It applies to every viewer.</source>
-        <translation>Gelecek notaları gösterir: Piyano rulosu ve Düşen içinde öndeki notaları, işaretli sonraki notayı ve çalınacak yerin üzerindeki uyarıyı. Ezberden veya kulaktan çalmak için kapatın. Tüm görüntüleyicilerde geçerlidir.</translation>
-    </message>
-</context>
-<context>
     <name>UpdateCard</name>
     <message>
         <location filename="../dialogs/update_panel.py" line="271"/>
@@ -14868,144 +14859,144 @@ Yeniden denemek için tıklayın.</translation>
 <context>
     <name>ViewerBar</name>
     <message>
-        <location filename="../work/stage_bars.py" line="470"/>
-        <location filename="../work/stage_bars.py" line="540"/>
+        <location filename="../work/stage_bars.py" line="519"/>
+        <location filename="../work/stage_bars.py" line="590"/>
         <source>All parts</source>
         <translation>Tüm bölümler</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="471"/>
+        <location filename="../work/stage_bars.py" line="520"/>
         <source>Back to all the parts (Escape)</source>
         <translation>Tüm bölümlere dön (Escape)</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="485"/>
+        <location filename="../work/stage_bars.py" line="534"/>
         <source>in</source>
         <translation>şurada:</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="493"/>
+        <location filename="../work/stage_bars.py" line="543"/>
         <source>plays</source>
         <translation>çalıyor</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="496"/>
+        <location filename="../work/stage_bars.py" line="546"/>
         <source>Recording</source>
         <translation>Kayıt</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="497"/>
+        <location filename="../work/stage_bars.py" line="547"/>
         <source>This part plays its own recording</source>
         <translation>Bu partisyon kendi kaydıyla çalar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="498"/>
+        <location filename="../work/stage_bars.py" line="548"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="499"/>
+        <location filename="../work/stage_bars.py" line="549"/>
         <source>This part plays its notes with an instrument sound</source>
         <translation>Bu partisyon notalarını bir enstrüman sesiyle çalar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="501"/>
+        <location filename="../work/stage_bars.py" line="551"/>
         <source>The sound its MIDI plays with</source>
         <translation>MIDI&apos;sinin çaldığı ses</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="511"/>
-        <location filename="../work/stage_bars.py" line="554"/>
+        <location filename="../work/stage_bars.py" line="561"/>
+        <location filename="../work/stage_bars.py" line="604"/>
         <source>Back to my part</source>
         <translation>Partime dön</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="515"/>
+        <location filename="../work/stage_bars.py" line="565"/>
         <source>Export the score of this part</source>
         <translation>Bu partinin notasını dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="541"/>
+        <location filename="../work/stage_bars.py" line="591"/>
         <source>Goes back to the list of all the parts. Use it after opening one part from there.</source>
         <translation>Tüm partilerin listesine döner. Oradan bir parti açtıktan sonra kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="542"/>
+        <location filename="../work/stage_bars.py" line="592"/>
         <source>Part</source>
         <translation>Parti</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="543"/>
+        <location filename="../work/stage_bars.py" line="593"/>
         <source>The part this viewer shows, for example Lead vocals or Piano. Click to see another part of the work.</source>
         <translation>Bu görüntüleyicinin gösterdiği parti, örneğin Ana vokal ya da Piyano. Eserin başka bir partisini görmek için tıklayın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="545"/>
+        <location filename="../work/stage_bars.py" line="595"/>
         <source>Viewer</source>
         <translation>Görüntüleyici</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="546"/>
+        <location filename="../work/stage_bars.py" line="596"/>
         <source>How the part is drawn: as a piano, a guitar neck, drums, a staff and so on, or read as another instrument (View as). Click to choose.</source>
         <translation>Partisyonun nasıl çizildiği: piyano, gitar sapı, davul, porte vb. olarak ya da başka bir enstrüman gibi okunarak (Farklı göster). Seçmek için tıklayın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="548"/>
+        <location filename="../work/stage_bars.py" line="598"/>
         <source>Recording or MIDI</source>
         <translation>Kayıt veya MIDI</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="549"/>
+        <location filename="../work/stage_bars.py" line="599"/>
         <source>What you hear of this part: its own recording, or its notes played with an instrument sound. The rest of the parts keep theirs.</source>
         <translation>Bu partisyondan ne duyduğunuz: kendi kaydı ya da bir enstrüman sesiyle çalınan notaları. Diğer partisyonlar kendilerininkini korur.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="551"/>
+        <location filename="../work/stage_bars.py" line="601"/>
         <source>MIDI sound</source>
         <translation>MIDI sesi</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="552"/>
+        <location filename="../work/stage_bars.py" line="602"/>
         <source>The instrument sound the MIDI of this part plays with. It is the same choice as in the Tracks panel.</source>
         <translation>Bu partisyonun MIDI&apos;sinin çaldığı enstrüman sesi. Pistler panelindekiyle aynı seçimdir.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="555"/>
+        <location filename="../work/stage_bars.py" line="605"/>
         <source>Returns to the part you play, after looking at another one.</source>
         <translation>Başka bir partiye baktıktan sonra çaldığınız partiye döner.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="556"/>
+        <location filename="../work/stage_bars.py" line="606"/>
         <source>Export score</source>
         <translation>Notayı dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="557"/>
+        <location filename="../work/stage_bars.py" line="607"/>
         <source>Saves the score of this part as PDF or MusicXML, for its own instrument or another one: the piano part for guitar, the vocals for flute.</source>
         <translation>Bu partinin notasını PDF ya da MusicXML olarak kendi çalgısı veya başka biri için kaydeder: piyano partisini gitar için, vokali flüt için.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="559"/>
+        <location filename="../work/stage_bars.py" line="609"/>
         <source>Split</source>
         <translation>Böl</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="560"/>
+        <location filename="../work/stage_bars.py" line="610"/>
         <source>Shows 2 viewers at once, one above the other. Use it to follow the same part in 2 ways, or to watch 2 parts together.</source>
         <translation>2 görüntüleyiciyi aynı anda, biri diğerinin üstünde gösterir. Aynı partiyi 2 şekilde izlemek ya da 2 partiyi birlikte görmek için kullanın.</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="562"/>
+        <location filename="../work/stage_bars.py" line="612"/>
         <source>Close</source>
         <translation>Kapat</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="565"/>
+        <location filename="../work/stage_bars.py" line="615"/>
         <source>Closes the part and goes back to all of them (Escape).</source>
         <translation>Partiyi kapatır ve tümüne döner (Esc).</translation>
     </message>
     <message>
-        <location filename="../work/stage_bars.py" line="566"/>
+        <location filename="../work/stage_bars.py" line="616"/>
         <source>Closes this viewer. You can open it again from the Viewer menu.</source>
         <translation>Bu görüntüleyiciyi kapatır. Görüntüleyici menüsünden yeniden açabilirsiniz.</translation>
     </message>
@@ -15440,13 +15431,13 @@ Yeniden denemek için tıklayın.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="429"/>
+        <location filename="../viewers/strings/string_viewer.py" line="427"/>
         <location filename="../work/work_sources.py" line="488"/>
         <source>Loading notes...</source>
         <translation>Notalar yükleniyor...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="431"/>
+        <location filename="../viewers/strings/string_viewer.py" line="429"/>
         <location filename="../work/work_sources.py" line="543"/>
         <source>Could not load the notes.</source>
         <translation>Notalar yüklenemedi.</translation>
@@ -15849,12 +15840,12 @@ Ayrıntılar: {detail}</translation>
         <translation>Dışa aktar</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="602"/>
+        <location filename="../work/work_view.py" line="601"/>
         <source>Notes of {track} on the stage</source>
         <translation>{track} notaları sahnede</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="901"/>
+        <location filename="../work/work_view.py" line="902"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Kayıtlı görünüm okunamadı: {error}</translation>
     </message>
@@ -15947,49 +15938,49 @@ Ayrıntılar: {detail}</translation>
         <translation>Ayarlar paneliyle en sade</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="233"/>
-        <location filename="../ui/zone_bar.py" line="236"/>
+        <location filename="../ui/zone_bar.py" line="244"/>
+        <location filename="../ui/zone_bar.py" line="247"/>
         <source>{zone}: {state}</source>
         <translation>{zone}: {state}</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="246"/>
+        <location filename="../ui/zone_bar.py" line="257"/>
         <source>Layout of the viewer bars</source>
         <translation>Görüntüleyici çubuklarının düzeni</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="265"/>
+        <location filename="../ui/zone_bar.py" line="276"/>
         <source>Bar layout</source>
         <translation>Çubuk düzeni</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="266"/>
+        <location filename="../ui/zone_bar.py" line="277"/>
         <source>How the bars of the viewers are laid out: in 2 rows, in one row of chips, or minimal with a settings panel. Automatic picks by the size of each viewer. It is also in Settings.</source>
         <translation>Görüntüleyici çubuklarının nasıl dizildiği: 2 satırda, bir sıra çipte veya ayarlar paneliyle en sade biçimde. Otomatik her görüntüleyicinin boyutuna göre seçer. Ayarlar&apos;da da bulunur.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="294"/>
-        <location filename="../ui/zone_bar.py" line="301"/>
+        <location filename="../ui/zone_bar.py" line="305"/>
+        <location filename="../ui/zone_bar.py" line="312"/>
         <source>Viewer settings</source>
         <translation>Görüntüleyici ayarları</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="302"/>
+        <location filename="../ui/zone_bar.py" line="313"/>
         <source>Opens the transcription, what is shown and the settings of this viewer, one below the other.</source>
         <translation>Transkripsiyonu, gösterilenleri ve bu görüntüleyicinin ayarlarını alt alta açar.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="306"/>
+        <location filename="../ui/zone_bar.py" line="317"/>
         <source>Opens the controls of {zone} of this viewer.</source>
         <translation>Bu görüntüleyicinin {zone} denetimlerini açar.</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="312"/>
+        <location filename="../ui/zone_bar.py" line="323"/>
         <source>What you see</source>
         <translation>Ne görüyorsunuz</translation>
     </message>
     <message>
-        <location filename="../ui/zone_bar.py" line="315"/>
+        <location filename="../ui/zone_bar.py" line="326"/>
         <source>How it looks</source>
         <translation>Nasıl görünüyor</translation>
     </message>

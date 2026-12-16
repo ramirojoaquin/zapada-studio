@@ -59,7 +59,6 @@ from zapada.app.viewers.winds.fingering_lines import BANDONEON_VIEWER, BUTTON_AC
 from zapada.app.viewers.winds.fingering_viewers import FingeringViewers
 from zapada.app.work.notes_statistics import NotesStatisticsBar
 from zapada.app.work.stage_bars import (
-    AnticipationControl,
     EmptyPartNotice,
     PianoPartsOptions,
     RollControls,
@@ -67,7 +66,7 @@ from zapada.app.work.stage_bars import (
     SelectionBar,
     SpectrogramNotice,
     TablatureOptions,
-    UpcomingChip,
+    UpcomingControl,
     ViewerBar,
 )
 from zapada.app.work.video_frame import KeyboardStrip, VideoFrame, overlay_keyboard_band
@@ -107,9 +106,8 @@ DEFAULT_FRAME_SIZE = (1920, 1080)
 KEYBOARD_HIDDEN, KEYBOARD_OVER_VIDEO, KEYBOARD_FLOATING, KEYBOARD_BELOW = FULLSCREEN_KEYBOARD_CHOICES
 
 
-# Viewers without notes coming of their own to hide (the staff reads the score; the karaoke, the lyrics).
-NO_UPCOMING_VIEWERS = frozenset({STAFF_VIEWER, KARAOKE_VIEWER})
-# Viewers that do not draw the notes coming on the instrument: they can announce them with a cue.
+# Viewers with the drawing of an instrument: they announce the next note on it (Upcoming). The notation views (the
+# rolls, the staff, the lyrics) never change with it.
 CUE_VIEWERS = (PIANO_VIEWER, GUITAR_VIEWER, BASS_VIEWER, UKULELE_VIEWER, BOWED_VIEWER, BANDONEON_VIEWER,
                BUTTON_ACCORDION_VIEWER, DRUM_VIEWER, PERCUSSION_VIEWER, VOICE_VIEWER)
 
@@ -171,8 +169,8 @@ class Stage(QWidget):
     part_source_requested = Signal(str, str)
     part_sound_requested = Signal(str)
     bar_layout_requested = Signal(str)
-    upcoming_toggled = Signal(bool)
     anticipation_chosen = Signal(str)
+    anticipation_seconds_requested = Signal(float)
     back_to_my_part_requested = Signal(str)
     transcribe_requested = Signal(str)
     split_requested = Signal()
@@ -304,15 +302,12 @@ class Stage(QWidget):
         self.note_choice_options = {viewer: NoteChoiceOptions() for viewer in VIEWERS if viewer != KARAOKE_VIEWER}
         for viewer, options in self.note_choice_options.items():
             self.panes[viewer].bar.add_options(options, Zone.TRANSCRIPTION)
-        # Upcoming notes in every viewer with notes, and the anticipation cue in those that do not show them coming.
-        self.upcoming_chips = {viewer: UpcomingChip() for viewer in VIEWERS if viewer not in NO_UPCOMING_VIEWERS}
-        for viewer, chip in self.upcoming_chips.items():
-            self.panes[viewer].bar.add_control(Zone.SHOW, chip)
-            chip.clicked.connect(self.upcoming_toggled)
-        self.anticipation_controls = {viewer: AnticipationControl() for viewer in CUE_VIEWERS}
-        for viewer, control in self.anticipation_controls.items():
-            self.panes[viewer].bar.add_control(Zone.SETTINGS, control)
-            control.selected.connect(self.anticipation_chosen)
+        # Upcoming: the cue on the drawing of the instrument and how long before it appears, one group per viewer.
+        self.upcoming_controls = {viewer: UpcomingControl() for viewer in CUE_VIEWERS}
+        for viewer, control in self.upcoming_controls.items():
+            self.panes[viewer].bar.add_control(Zone.SHOW, control)
+            control.cue_chosen.connect(self.anticipation_chosen)
+            control.seconds_requested.connect(self.anticipation_seconds_requested)
         for viewer, pane in self.panes.items():
             pane.bar.part_requested.connect(lambda name=viewer: self.part_menu_requested.emit(name))
             pane.bar.viewer_requested.connect(lambda name=viewer: self.viewer_menu_requested.emit(name))
@@ -433,13 +428,10 @@ class Stage(QWidget):
             self.piano_splitter.insertWidget(position, self._piano_widgets[name])
         self.update_video_rect()
 
-    def show_upcoming_state(self, is_shown: bool, cue: str) -> None:
-        """The Upcoming toggles and the Anticipation choices of every bar, without emitting."""
-        for chip in self.upcoming_chips.values():
-            chip.setChecked(is_shown)
-        for control in self.anticipation_controls.values():
-            control.set_current(cue)
-            control.setEnabled(is_shown)
+    def show_upcoming_state(self, cue: str, seconds: float) -> None:
+        """The Upcoming group of every bar, without emitting."""
+        for control in self.upcoming_controls.values():
+            control.show_state(cue, seconds)
 
     def set_bar_layout(self, setting: BarLayout | str) -> None:
         """Automatic or a fixed layout for the bars of every viewer."""
@@ -732,8 +724,6 @@ class Stage(QWidget):
         self.video_frame.floating_keyboard = self.floating_keyboard if floating else None
         self.video_frame.set_fullscreen_state(self.is_fullscreen)
         self.piano_parts_options.sync(self.visible_parts)
-        # The keys alone announce the coming notes; with the roll, the roll shows them.
-        self.keyboard.set_cue_shown(not self.is_part_shown("roll"))
         self.video_splitter.fit_sizes()
         self.update_video_rect()
 

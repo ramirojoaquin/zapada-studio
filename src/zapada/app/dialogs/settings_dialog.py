@@ -47,7 +47,13 @@ from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, relabel_
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.ui.zone_bar import bar_layout_label
-from zapada.app.viewers.approach_cues import CUE_MODES
+from zapada.app.viewers.approach_cues import (
+    CUE_MODES,
+    CUE_STEPS_PER_SECOND,
+    DEFAULT_CUE_SECONDS,
+    MAX_CUE_SECONDS,
+    MIN_CUE_SECONDS,
+)
 from zapada.app.work.stage_bars import CUE_LABELS
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE, AudioInput
 from zapada.audio.latency_calibration import calibrate_input_latency
@@ -147,10 +153,9 @@ class SettingsDialog(QDialog):
         self._build_high_contrast_controls()
         self.source_combo = self._choice_combo(SOURCE_CHOICES, source_label, settings.default_source)
         self._build_lookahead_controls()
+        self._build_anticipation_controls()
         self.bar_layout_combo = self._choice_combo([layout.value for layout in BAR_LAYOUTS], bar_layout_label,
                                                    settings.bar_layout.value)
-        self.upcoming_switch = ToggleSwitch()
-        self.upcoming_switch.setChecked(settings.is_upcoming_shown)
         self.anticipation_choice = self._segmented([mode.value for mode in CUE_MODES],
                                                    lambda code: CUE_LABELS[code](), settings.anticipation)
         self.fullscreen_choice = self._segmented(
@@ -202,11 +207,12 @@ class SettingsDialog(QDialog):
             (self.tr("Viewer bars"), self._field(self.bar_layout_combo, lambda: self.tr(
                 "How the bars of the viewers are laid out. Automatic uses 2 rows on a big viewer, one row of chips on "
                 "a medium one and a minimal bar with a settings panel on a small one."))),
-            (self.tr("Upcoming notes"), self._field(self.upcoming_switch, lambda: self.tr(
-                "Shows the notes that are coming in every viewer. Turn it off to play from memory or by ear."))),
-            (self.tr("Anticipation"), self._field(self.anticipation_choice, lambda: self.tr(
-                "How the viewers that do not show the notes coming announce the next one: nothing, fading in, or a "
-                "ring that closes onto it. It starts as many seconds ahead as the lookahead."))))))
+            (self.tr("Upcoming"), self._field(self.anticipation_choice, lambda: self.tr(
+                "How the drawing of the instrument (keys, drums, strings, fingering) announces the next note: "
+                "nothing, fading in, or a ring that closes onto it. Choose No cue to play from memory or by ear."))),
+            (self.tr("Upcoming window"), self._field(self.anticipation_row, lambda: self.tr(
+                "How many seconds before it sounds the next note is announced. Right click goes back to the "
+                "default."))))))
         groups.addWidget(self._section_title(self.tr("TRACKS")))
         groups.addLayout(self._form_of((
             (self.tr("Split a family at"), self._field(self.split_threshold_row, lambda: self.tr(
@@ -350,6 +356,19 @@ class SettingsDialog(QDialog):
             self.lookahead_row, lambda: self.lookahead_slider.setValue(
                 round(DEFAULT_LOOKAHEAD_SECONDS * LOOKAHEAD_STEPS_PER_SECOND)),
             f"{DEFAULT_LOOKAHEAD_SECONDS:.1f} s")
+
+    def _build_anticipation_controls(self) -> None:
+        """The window of the Upcoming cue: a slider in quarters of a second; right click goes back to the default."""
+        self.anticipation_slider = QSlider(Qt.Orientation.Horizontal)
+        self.anticipation_slider.setRange(round(MIN_CUE_SECONDS * CUE_STEPS_PER_SECOND),
+                                          round(MAX_CUE_SECONDS * CUE_STEPS_PER_SECOND))
+        self.anticipation_slider.setPageStep(CUE_STEPS_PER_SECOND // 2)
+        self.anticipation_slider.setValue(round(self.settings.anticipation_seconds * CUE_STEPS_PER_SECOND))
+        self.anticipation_row = self._slider_row(
+            self.anticipation_slider, lambda steps: f"{steps / CUE_STEPS_PER_SECOND:.2f} s")
+        enable_reset_on_right_click(
+            self.anticipation_row, lambda: self.anticipation_slider.setValue(
+                round(DEFAULT_CUE_SECONDS * CUE_STEPS_PER_SECOND)), f"{DEFAULT_CUE_SECONDS:.2f} s")
 
     def _choice_combo(self, codes: Iterable[str], label_for: Callable[[str], str], current: str) -> QComboBox:
         """A combo with one item per code, labelled in the interface language and relabelled when it changes."""
@@ -917,7 +936,7 @@ class SettingsDialog(QDialog):
         self.settings.default_lookahead = self.lookahead_slider.value() / LOOKAHEAD_STEPS_PER_SECOND
         self.settings.fullscreen_keyboard = self.fullscreen_choice.current()
         self.settings.bar_layout = self.bar_layout_combo.currentData()
-        self.settings.is_upcoming_shown = self.upcoming_switch.isChecked()
+        self.settings.anticipation_seconds = self.anticipation_slider.value() / CUE_STEPS_PER_SECOND
         self.settings.anticipation = self.anticipation_choice.current()
         self.settings.transcription_device = self.device_choice.current()
         self.settings.separation_quality = self.quality_choice.current()

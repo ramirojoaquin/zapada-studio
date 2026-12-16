@@ -54,6 +54,7 @@ MODE_SHAPE = 0.0
 MODE_MASK = 1.0  # plus the channel: 1 red, 2 green, 3 blue
 MODE_IMAGE = 4.0
 MODE_IMAGE_TRANSPOSED = 5.0
+MODE_RING = 6.0
 # Columns of an instance, in the order of the inputs of quad.vert.
 RECT = slice(0, 4)
 UV = slice(4, 8)
@@ -253,6 +254,19 @@ class QuadBatch:
 
     def add_image(self, key: str, x: float, y: float, width: float, height: float, opacity: float = 1.0) -> None:
         self.add_images(key, np.array([[x, y, width, height]]), np.array([[0.0, 0.0, 1.0, 1.0]]), opacity)
+
+    def add_rings(self, rects: np.ndarray, colors, stroke: float, radius: float | np.ndarray = 1e6) -> None:
+        """Outlines: each rectangle of `rects` with corners of `radius` (a circle in a square when it is at least half
+        the side, the default), drawn as a stroke `stroke` px wide growing inward from its edge, in the premultiplied
+        `colors`. The shader smooths it at the device's resolution, so it stays crisp at any size and pixel ratio."""
+        rows = _new_rows(rects)
+        if not len(rows):
+            return
+        rows[:, COLOR0] = _color_rows(colors, len(rows))
+        rows[:, GRADIENT_TOP] = radius
+        rows[:, CORNER_RADIUS] = stroke
+        rows[:, MODE] = MODE_RING
+        self._append(rows, None)
 
     def translate(self, dx: float, dy: float) -> None:
         """Moves everything (the heights of the gradients too); used to draw a scene inside another."""

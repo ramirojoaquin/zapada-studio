@@ -27,7 +27,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.approach_cues import UPCOMING, ApproachRings, CueSpot, RingTargets
+from zapada.app.viewers.approach_cues import UPCOMING, CueSpot, RingTargets, paint_cues
 from zapada.app.viewers.note_index import pitch_class_name, pitch_name
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
@@ -171,7 +171,6 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.color = QColor(theme.ACCENT)
         self.roll_lane = RollLane(f"strings.{kind}")
         # The approach cue of each coming note on its spot of the neck.
-        self.cues = ApproachRings(f"strings.{kind}")
         self._cue_targets = RingTargets()
         self.notes_mode = ""
         self._caption = self._atlas(12, QFont.Weight.Normal, "caption")
@@ -237,8 +236,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
 
     def _refresh_cue_targets(self) -> None:
         notes = self.scene.notes
-        self._cue_targets = RingTargets(notes.starts, tuple((index,) for index in range(len(notes))),
-                                        (self.color.rgba(),) * len(notes))
+        self._cue_targets = RingTargets(notes.starts, tuple((index,) for index in range(len(notes))))
 
     def _cue_place(self, board: Board, place: tuple) -> CueSpot | None:
         """The spot of a coming note on the neck, while the neck shows it: the ring closes onto the note's own dot (the
@@ -481,7 +479,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
                 self._paint_next_dot(batch, board, int(index), chord, ratio)
         for index in sounding:
             self._paint_dot(batch, board, int(index), chord, ratio)
-        self.cues.paint(batch, renderer, self._cue_targets, lambda place: self._cue_place(board, place), now)
+        paint_cues(batch, self._cue_targets, lambda place: self._cue_place(board, place), now)
         self._paint_legend(batch, board, now, chord, ratio)
         if self.panel_width():
             self._paint_panel(batch, board, now, sounding, upcoming, chord, ratio)

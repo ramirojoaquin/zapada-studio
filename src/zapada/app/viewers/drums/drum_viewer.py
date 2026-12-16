@@ -33,7 +33,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, premultiplied
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.approach_cues import ApproachRings, CueSpot, RingTargets, with_rooms
+from zapada.app.viewers.approach_cues import CueSpot, RingTargets, paint_cues, with_rooms
 from zapada.app.viewers.drums.drum_kit import (
     KIT_HEIGHT,
     KIT_WIDTH,
@@ -203,7 +203,6 @@ class DrumScene(ScrollingScene, PartSplitScene):
         self._kit_image = None
         self._kit_key: tuple | None = None
         # The approach cue of each coming hit over its piece of the kit.
-        self.cues = ApproachRings("drums.kit")
         self._cue_targets = RingTargets()
         label_font = QFont()
         label_font.setPixelSize(12)
@@ -273,7 +272,7 @@ class DrumScene(ScrollingScene, PartSplitScene):
         hits = self.hits
         pieces = tuple((tom_piece(int(number)) if DRUM_LANES[int(lane)] == "toms" else DRUM_LANES[int(lane)],)
                        for lane, number in zip(hits.lanes.tolist(), hits.tom_numbers.tolist(), strict=True))
-        self._cue_targets = RingTargets(hits.starts, pieces, (self.note_color.rgba(),) * len(pieces))
+        self._cue_targets = RingTargets(hits.starts, pieces)
 
     def set_measure_times(self, measure_times: np.ndarray) -> None:
         self.measure_times = np.asarray(measure_times, dtype=np.float64)
@@ -469,7 +468,7 @@ class DrumScene(ScrollingScene, PartSplitScene):
                 return None
             return places.get(piece)
 
-        self.cues.paint(batch, renderer, self._cue_targets, place_of, now)
+        paint_cues(batch, self._cue_targets, place_of, now)
 
     def _paint_falling(self, batch: QuadBatch, renderer: ImageSink, ratio: float) -> None:
         """Columns per piece with the hits falling toward the kit at the bottom."""

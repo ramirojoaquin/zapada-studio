@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
+from zapada.app.viewers.approach_cues import UPCOMING, CueMode
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.piano.falling_roll import OffscreenFallingRoll
 from zapada.app.viewers.piano.keyboard import OffscreenKeyboard, visual_palette
@@ -193,3 +194,18 @@ def test_the_tablature_draws_offscreen():
     assert render_frame(frame, 640, 200, 1.2) == image
     accent = [image.pixelColor(x, y) for x in range(0, 640, 3) for y in range(0, 200, 3)]
     assert any(abs(color.hue() - theme.ACCENT.hue()) < 12 and color.saturation() > 120 for color in accent)
+
+
+def test_the_rolls_draw_the_same_notes_with_upcoming_on_and_off():
+    """Upcoming only adds a cue on the drawing of an instrument: Roll and Falling never change with it."""
+    roll = OffscreenPianoRoll()
+    roll.set_layers([RollLayer("audio", HandNoteIndex(NOTES), theme.ACCENT, True)])
+    falling = OffscreenFallingRoll()
+    falling.set_palette(visual_palette())
+    falling.set_notes(HandNoteIndex(NOTES))
+    for scene in (roll, falling):
+        frames = {}
+        for mode in (CueMode.OFF, CueMode.FADE, CueMode.RING):
+            UPCOMING.cue = mode
+            frames[mode] = [render_frame(QuadFrame(scene), 600, 300, seconds) for seconds in (0.4, 1.6, 4.5)]
+        assert frames[CueMode.OFF] == frames[CueMode.FADE] == frames[CueMode.RING]

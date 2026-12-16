@@ -36,7 +36,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import percussion_lane_name
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, frame_rects, premultiplied
-from zapada.app.viewers.approach_cues import UPCOMING, ApproachRings, CueSpot, RingTargets, with_rooms
+from zapada.app.viewers.approach_cues import CueSpot, RingTargets, paint_cues, with_rooms
 from zapada.app.viewers.drums.drum_viewer import (
     BEAT_LINE,
     LANE_STRIPE,
@@ -228,7 +228,6 @@ class PercussionScene(ScrollingScene):
         self.icons = IconImages("percussion.icon")
         self._row_icons = IconImages("percussion.rows")
         # The approach cue of each coming hit over its instrument of the set.
-        self.cues = ApproachRings("percussion.set")
         self._cue_targets = RingTargets()
         # The order the person gave the rows (empty: the usual one), the track and the name of each row's instrument
         # when the set is split into tracks.
@@ -273,7 +272,7 @@ class PercussionScene(ScrollingScene):
         hits = self.hits
         lane_ids = hits.lane_ids
         places = tuple((lane_ids[int(lane)],) for lane in hits.lanes.tolist())
-        self._cue_targets = RingTargets(hits.starts, places, (self.note_color.rgba(),) * len(places))
+        self._cue_targets = RingTargets(hits.starts, places)
 
     def set_measure_times(self, measure_times: np.ndarray) -> None:
         self.measure_times = np.asarray(measure_times, dtype=np.float64)
@@ -410,7 +409,7 @@ class PercussionScene(ScrollingScene):
         def place_of(place: tuple) -> CueSpot | None:
             return places.get(place[0])
 
-        self.cues.paint(batch, renderer, self._cue_targets, place_of, now)
+        paint_cues(batch, self._cue_targets, place_of, now)
         batch.add_rect(panel - 0.5, 0.0, 1.0, self.height(), theme.BORDER)
 
     def _add_ruler(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,
@@ -446,11 +445,9 @@ class PercussionScene(ScrollingScene):
         margin_seconds = full_size / seconds_to_x
         first = int(np.searchsorted(hits.starts, start - margin_seconds, side="left"))
         last = int(np.searchsorted(hits.starts, end + margin_seconds, side="right"))
-        if not UPCOMING.is_shown:
-            last = min(last, int(np.searchsorted(hits.starts, now, side="right")))
         scales = hit_scale(hits.velocities[first:last])
         alphas = hit_alpha(hits.velocities[first:last])
-        coming = set(self.next_hits(now).tolist()) if UPCOMING.is_shown else set()
+        coming = set(self.next_hits(now).tolist())
         struck = set(self.struck_positions(now).tolist())
         lane_ids = hits.lane_ids
         for offset, position in enumerate(range(first, last)):

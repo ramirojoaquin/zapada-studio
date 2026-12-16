@@ -38,7 +38,6 @@ from zapada.app.ui.gpu import (
     snap_rects,
 )
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.approach_cues import without_upcoming
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -417,7 +416,7 @@ class RollLane:
         """The notes in the window; without the upcoming ones when they are hidden."""
         notes = self.notes
         positions = overlapping_positions(notes.starts, notes.ends, notes.longest, start, end, is_inclusive=True)
-        return without_upcoming(notes.starts, positions, now)
+        return positions
 
     def _visible(self, start: float, end: float, now: float) -> tuple[VisibleNotes, np.ndarray]:
         notes = self.notes

@@ -14,7 +14,13 @@ from zapada.app.player.pitch_speed import DEFAULT_FINE_CENTS, DEFAULT_REFERENCE_
 from zapada.app.startup import APPLICATION, HIGH_CONTRAST_KEY, LANGUAGE_KEY, ORGANIZATION, PALETTE_KEY, THEME_KEY
 from zapada.app.ui import color_palettes, theme
 from zapada.app.ui.bar_layout import BAR_LAYOUTS, DEFAULT_BAR_LAYOUT, BarLayout
-from zapada.app.viewers.approach_cues import CUE_MODES, DEFAULT_CUE_MODE, CueMode
+from zapada.app.viewers.approach_cues import (
+    CUE_MODES,
+    DEFAULT_CUE_MODE,
+    DEFAULT_CUE_SECONDS,
+    CueMode,
+    clamp_cue_seconds,
+)
 from zapada.app.viewers.voice.karaoke_style import COLOR_FIELDS, KaraokeStyle, style_field_names, style_with
 from zapada.audio.audio_input import SYSTEM_DEFAULT_DEVICE
 from zapada.audio.output_devices import AUTOMATIC_BUFFER, SYSTEM_DEFAULT, OutputSettings, valid_buffer
@@ -306,22 +312,22 @@ class AppSettings:
         self.store.setValue("view/bar_layout", BarLayout(value).value)
 
     @property
-    def is_upcoming_shown(self) -> bool:
-        """The notes that are coming are drawn (the lookahead of the rolls, the next frame, the coming hits)."""
-        return self._flag("view/upcoming_notes", True)
-
-    @is_upcoming_shown.setter
-    def is_upcoming_shown(self, value: bool) -> None:
-        self._set_flag("view/upcoming_notes", value)
-
-    @property
     def anticipation(self) -> str:
-        """How the viewers that do not show the notes coming announce the next one: off, fade in or closing ring."""
+        """How the drawings of the instruments announce the next note: off (Upcoming off), fade in or closing ring."""
         return self._text("view/anticipation", DEFAULT_CUE_MODE.value, [mode.value for mode in CUE_MODES])
 
     @anticipation.setter
     def anticipation(self, value: str) -> None:
         self.store.setValue("view/anticipation", CueMode(value).value)
+
+    @property
+    def anticipation_seconds(self) -> float:
+        """How many seconds before it sounds the next note is announced."""
+        return clamp_cue_seconds(self._float("view/anticipation_seconds", DEFAULT_CUE_SECONDS))
+
+    @anticipation_seconds.setter
+    def anticipation_seconds(self, value: float) -> None:
+        self.store.setValue("view/anticipation_seconds", clamp_cue_seconds(value))
 
     @property
     def fullscreen_keyboard(self) -> str:

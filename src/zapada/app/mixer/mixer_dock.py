@@ -320,8 +320,10 @@ class ChannelStrip(QFrame):
             button.setChecked(value)
             button.blockSignals(False)
         self.source_chooser.show_source(source)
-        self.sound_button.setVisible(source == TrackSource.MIDI)
-        self.refresh_sound()
+        is_midi = source == TrackSource.MIDI
+        self.sound_button.setVisible(is_midi)
+        if is_midi:
+            self.refresh_sound()
         self.fader.set_value(volume_percent)
         self._is_muted = is_muted
         self.fader.setEnabled(self._is_available and not is_muted and not self._lock_reason)
@@ -331,8 +333,9 @@ class ChannelStrip(QFrame):
                             ("high_pass", eq.high_pass_hz)):
             self.eq_knobs[band].set_value(value)
         self._show_eq_state(eq != FLAT_EQ)
-        self.name_label.setProperty("dimmed", is_muted)
-        self.name_label.style().polish(self.name_label)
+        if bool(self.name_label.property("dimmed")) != is_muted:
+            self.name_label.setProperty("dimmed", is_muted)
+            self.name_label.style().polish(self.name_label)
 
     def _show_eq_state(self, is_active: bool) -> None:
         """The EQ button with accent while the track is equalized, also with the popup closed."""

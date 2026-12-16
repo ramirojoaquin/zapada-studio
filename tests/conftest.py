@@ -200,13 +200,13 @@ def isolate_observed_costs(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: py
 
 @pytest.fixture(autouse=True)
 def restore_upcoming_notes():
-    """Every test gives back the shared state of the upcoming notes (shown, the closing ring and its lead): a test
-    that hid them would empty the rolls of the tests that run after it in the same worker."""
+    """Every test gives back the shared state of the Upcoming cue (its style and its window): a test that turned it
+    off would leave the instruments without cues for the tests that run after it in the same worker."""
     from zapada.app.viewers.approach_cues import UPCOMING, UpcomingNotes
 
     defaults = UpcomingNotes()
     yield
-    UPCOMING.is_shown, UPCOMING.cue, UPCOMING.lead = defaults.is_shown, defaults.cue, defaults.lead
+    UPCOMING.cue, UPCOMING.last_style, UPCOMING.seconds = defaults.cue, defaults.last_style, defaults.seconds
 
 
 @pytest.fixture(autouse=True)

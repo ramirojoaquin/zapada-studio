@@ -1,7 +1,8 @@
 #version 440
 // Modes: 0 a solid or gradient shape, 1 to 3 a mask (red, green or blue channel) tinted with the gradient,
 // 4 a premultiplied image with opacity, 5 the same image read transposed (screen x walks the rows of the texture,
-// screen y its columns).
+// screen y its columns), 6 an outline: the rectangle with corners of the radius in vShape.x (a circle when it is half the side), drawn as a
+// stroke of the width in vShape.w that grows inward from its edge, with the color of vColor0, smoothed at the device's resolution.
 layout(location = 0) in vec2 vPosition;
 layout(location = 1) in vec2 vUv;
 layout(location = 2) flat in vec4 vRect;
@@ -43,7 +44,16 @@ void main()
         fragColor = gradientColor() * coverage;
     } else if (vMode < 4.5) {
         fragColor = texture(source, vUv) * vColor0.a;
-    } else {
+    } else if (vMode < 5.5) {
         fragColor = texture(source, vUv.yx) * vColor0.a;
+    } else {
+        vec2 half_size = vRect.zw * 0.5;
+        float limit = min(half_size.x, half_size.y);
+        float radius = min(vShape.x, limit);
+        float stroke = min(vShape.w, limit);
+        vec2 q = abs(vPosition - (vRect.xy + half_size)) - half_size + radius;
+        float inside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+        float edge = abs(inside + stroke * 0.5) - stroke * 0.5;
+        fragColor = vColor0 * clamp(0.5 - edge * viewport.z, 0.0, 1.0);
     }
 }
