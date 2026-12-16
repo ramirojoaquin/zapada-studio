@@ -14040,12 +14040,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="470"/>
+        <location filename="../mixer/tracks_panel.py" line="481"/>
         <source>Show or hide its pieces</source>
         <translation>إظهار قطعه أو إخفاؤها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="475"/>
+        <location filename="../mixer/tracks_panel.py" line="486"/>
         <source>I play</source>
         <translation>أنا أعزف</translation>
     </message>
@@ -14221,7 +14221,7 @@ Click to try again.</source>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="306"/>
+        <location filename="../mixer/tracks_panel.py" line="317"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14235,8 +14235,8 @@ Click to try again.</source>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="397"/>
-        <location filename="../mixer/tracks_panel.py" line="399"/>
+        <location filename="../mixer/tracks_panel.py" line="408"/>
+        <location filename="../mixer/tracks_panel.py" line="410"/>
         <source>off</source>
         <translation>متوقف</translation>
     </message>
@@ -14245,8 +14245,8 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="307"/>
-        <location filename="../mixer/tracks_panel.py" line="544"/>
+        <location filename="../mixer/tracks_panel.py" line="318"/>
+        <location filename="../mixer/tracks_panel.py" line="555"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>كتم هذا المسار</translation>
@@ -14254,7 +14254,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="309"/>
+        <location filename="../mixer/tracks_panel.py" line="320"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14265,15 +14265,15 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="310"/>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="321"/>
+        <location filename="../mixer/tracks_panel.py" line="557"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>منفرد: استمع إلى المسارات المنفردة فقط</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="401"/>
+        <location filename="../mixer/tracks_panel.py" line="412"/>
         <source>Original</source>
         <translation>الأصلي</translation>
     </message>
@@ -14310,171 +14310,171 @@ Click to try again.</source>
         <translation>استعادة الاسم الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="239"/>
+        <location filename="../mixer/tracks_panel.py" line="244"/>
         <source>Its own sound</source>
         <translation>صوت مخصص</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="322"/>
+        <location filename="../mixer/tracks_panel.py" line="333"/>
         <source>Change the sound of this track</source>
         <translation>تغيير صوت هذا المسار</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="463"/>
+        <location filename="../mixer/tracks_panel.py" line="474"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>جارٍ تحميل أصوات MIDI: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="467"/>
+        <location filename="../mixer/tracks_panel.py" line="478"/>
         <source>Loading the MIDI sound...</source>
         <translation>جارٍ تحميل أصوات MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
-        <location filename="../mixer/tracks_panel.py" line="647"/>
+        <location filename="../mixer/tracks_panel.py" line="648"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>All</source>
         <translation>الكل</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="649"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>كل شيء يُسمع: التسجيل الأصلي، والعزف المصاحب متوقف</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="641"/>
+        <location filename="../mixer/tracks_panel.py" line="652"/>
         <source>Without my part</source>
         <translation>دون جزئي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="643"/>
+        <location filename="../mixer/tracks_panel.py" line="654"/>
         <source>Only my part</source>
         <translation>جزئي فقط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="667"/>
-        <location filename="../mixer/tracks_panel.py" line="1067"/>
+        <location filename="../mixer/tracks_panel.py" line="678"/>
+        <location filename="../mixer/tracks_panel.py" line="1078"/>
         <source>Optimize</source>
         <translation>تحسين</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="727"/>
+        <location filename="../mixer/tracks_panel.py" line="738"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>يشغّل العزف المصاحب: يخفت جزؤك لتعزفه أنت</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="728"/>
+        <location filename="../mixer/tracks_panel.py" line="739"/>
         <source>Only your part sounds, to learn it</source>
         <translation>يُسمع جزؤك فقط، لتتعلمه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="918"/>
-        <location filename="../mixer/tracks_panel.py" line="919"/>
+        <location filename="../mixer/tracks_panel.py" line="929"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Confirm: it is {name}</source>
         <translation>تأكيد: إنه {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>Remove: leave it in the background mix</source>
         <translation>إزالة: اتركه في خلفية المزيج</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="926"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>إزالة {name}: اتركه في خلفية المزيج</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="930"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>Remove: leave it inside {track}</source>
         <translation>إزالة: اتركه داخل {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="931"/>
+        <location filename="../mixer/tracks_panel.py" line="942"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>إزالة {name}: اتركه داخل {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Add {name} back to {track}</source>
         <translation>أضف {name} من جديد إلى {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Join its instruments into one track</source>
         <translation>ضم آلاته في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>ضم آلات {name} في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="951"/>
+        <location filename="../mixer/tracks_panel.py" line="962"/>
         <source>Split into instruments</source>
         <translation>تقسيم إلى آلات</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Split {name} into instruments</source>
         <translation>تقسيم {name} إلى آلات</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Join its lines into one track</source>
         <translation>ضم خطوطه في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="955"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Join the lines of {name} into one track</source>
         <translation>ضم خطوط {name} في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="957"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Split into lines</source>
         <translation>تقسيم إلى خطوط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="958"/>
+        <location filename="../mixer/tracks_panel.py" line="969"/>
         <source>Split {name} into lines</source>
         <translation>تقسيم {name} إلى خطوط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="983"/>
+        <location filename="../mixer/tracks_panel.py" line="990"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: إنه {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="986"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: ليس {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="982"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>Recover {name}</source>
         <translation>استعادة {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1005"/>
+        <location filename="../mixer/tracks_panel.py" line="1016"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>يولّد المزيج والسرعة والدرجة الحالية في ملف ويشغّله: استخدمه إن تقطّع التشغيل</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1011"/>
+        <location filename="../mixer/tracks_panel.py" line="1022"/>
         <source>Low guide, {percent} %</source>
         <translation>مرجع خافت، {percent}%</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1013"/>
+        <location filename="../mixer/tracks_panel.py" line="1024"/>
         <source>Muted: you play it</source>
         <translation>مكتوم: أنت تعزفه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1020"/>
+        <location filename="../mixer/tracks_panel.py" line="1031"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} ديسيبل من خلفية المزيج</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1047"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n قطعة</numerusform>
@@ -14486,12 +14486,12 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1063"/>
+        <location filename="../mixer/tracks_panel.py" line="1074"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>أزرار الكتم والانفراد ومستوى الصوت لكل مسار في صفّه.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1034"/>
+        <location filename="../mixer/tracks_panel.py" line="1045"/>
         <source>Lead and backing</source>
         <translation>الرئيسي والخلفي</translation>
     </message>
@@ -14501,12 +14501,12 @@ Click to try again.</source>
         <translation>صوته داخل {group}: شغّله كـ MIDI لتغييره وحده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="935"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Return {name} to the background mix</source>
         <translation>إعادة {name} إلى خلفية المزيج</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1039"/>
+        <location filename="../mixer/tracks_panel.py" line="1050"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n آلة</numerusform>
@@ -14518,7 +14518,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1025"/>
+        <location filename="../mixer/tracks_panel.py" line="1036"/>
         <source>Notes ready</source>
         <translation>النوتات جاهزة</translation>
     </message>
@@ -14529,7 +14529,7 @@ Click to try again.</source>
         <translation>منفرد: يعزف هذا المسار بصيغة MIDI لأن صوته داخل صوت مجموعته</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1049"/>
         <source>%n lines</source>
         <translation>
             <numerusform>الخطوط: %n</numerusform>
@@ -14541,78 +14541,78 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1046"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>Doubtful: see below</source>
         <translation>مشكوك فيه: انظر أدناه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1048"/>
+        <location filename="../mixer/tracks_panel.py" line="1059"/>
         <source>Name suggested: see below</source>
         <translation>الاسم المقترح: انظر أدناه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1050"/>
+        <location filename="../mixer/tracks_panel.py" line="1061"/>
         <source>Not confirmed</source>
         <translation>غير مؤكد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1052"/>
+        <location filename="../mixer/tracks_panel.py" line="1063"/>
         <source>Recovered by you</source>
         <translation>استعدتَه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1065"/>
         <source>Also in {tracks}</source>
         <translation>وأيضًا في {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1061"/>
+        <location filename="../mixer/tracks_panel.py" line="1072"/>
         <source>Playing the original recording</source>
         <translation>يُشغَّل التسجيل الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1068"/>
+        <location filename="../mixer/tracks_panel.py" line="1079"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>مزج مباشر. إن تقطّع التشغيل، يشغّل «تحسين» ملفًا مولَّدًا.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1069"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Optimizing...</source>
         <translation>جارٍ التحسين...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1069"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Rendering the mix to a file.</source>
         <translation>جارٍ توليد المزيج في ملف.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>Optimized</source>
         <translation>تم التحسين</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>يُشغَّل الملف المولَّد: يرتاح المعالج.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1071"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Optimize again</source>
         <translation>تحسين من جديد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1071"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Mixing live.</source>
         <translation>مزج مباشر.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1076"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>تغيّر المزيج أو السرعة أو الدرجة: الملف المحسَّن لم يعد مطابقًا وتُمزج المسارات مباشرة من جديد.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="342"/>
+        <location filename="../mixer/tracks_panel.py" line="353"/>
         <source>Options of this track</source>
         <translation>خيارات هذا المسار</translation>
     </message>
@@ -14829,7 +14829,7 @@ Click to try again.</source>
 <context>
     <name>UpdateCard</name>
     <message>
-        <location filename="../dialogs/update_panel.py" line="269"/>
+        <location filename="../dialogs/update_panel.py" line="271"/>
         <source>Zapada Studio updates</source>
         <translation>تحديثات Zapada Studio</translation>
     </message>
@@ -14878,153 +14878,153 @@ Click to try again.</source>
 <context>
     <name>UpdatePanel</name>
     <message>
-        <location filename="../dialogs/update_panel.py" line="155"/>
+        <location filename="../dialogs/update_panel.py" line="157"/>
         <source>Checking for updates...</source>
         <translation>جارٍ التحقق من التحديثات...</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="155"/>
+        <location filename="../dialogs/update_panel.py" line="157"/>
         <source>Looking for a new version of Zapada Studio.</source>
         <translation>جارٍ البحث عن إصدار جديد من Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="158"/>
+        <location filename="../dialogs/update_panel.py" line="160"/>
         <source>Zapada Studio is up to date</source>
         <translation>Zapada Studio محدَّث</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="159"/>
+        <location filename="../dialogs/update_panel.py" line="161"/>
         <source>You have the latest version, {version}.</source>
         <translation>لديك أحدث إصدار، {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="163"/>
+        <location filename="../dialogs/update_panel.py" line="165"/>
         <source>Zapada Studio {version} is available</source>
         <translation>Zapada Studio {version} متاح</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="170"/>
+        <location filename="../dialogs/update_panel.py" line="172"/>
         <source>Downloading Zapada Studio {version}</source>
         <translation>جارٍ تنزيل Zapada Studio {version}</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="171"/>
+        <location filename="../dialogs/update_panel.py" line="173"/>
         <source>It installs when the download ends. You can keep using the app.</source>
         <translation>سيُثبَّت عند انتهاء التنزيل. يمكنك متابعة استخدام التطبيق.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="175"/>
+        <location filename="../dialogs/update_panel.py" line="177"/>
         <source>Zapada Studio {version} is ready</source>
         <translation>Zapada Studio {version} جاهز</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="177"/>
+        <location filename="../dialogs/update_panel.py" line="179"/>
         <source>Restart to finish the update: the app closes, installs it and opens again. If you choose Later, it is installed when you quit.</source>
         <translation>أعد التشغيل لإنهاء التحديث: يُغلق التطبيق ويثبّته ثم يُفتح من جديد. إذا اخترت لاحقًا، فسيُثبَّت عند الخروج.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="182"/>
+        <location filename="../dialogs/update_panel.py" line="184"/>
         <source>The update could not be downloaded</source>
         <translation>تعذّر تنزيل التحديث</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="183"/>
+        <location filename="../dialogs/update_panel.py" line="185"/>
         <source>Check your internet connection and try again. Your version keeps working as before.</source>
         <translation>تحقق من اتصالك بالإنترنت وحاول مرة أخرى. يواصل إصدارك العمل كما كان.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="187"/>
+        <location filename="../dialogs/update_panel.py" line="189"/>
         <source>Could not check for updates</source>
         <translation>تعذّر التحقق من التحديثات</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="188"/>
+        <location filename="../dialogs/update_panel.py" line="190"/>
         <source>Check your internet connection and try again.</source>
         <translation>تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="194"/>
+        <location filename="../dialogs/update_panel.py" line="196"/>
         <source>Zapada Studio updates</source>
         <translation>تحديثات Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="195"/>
+        <location filename="../dialogs/update_panel.py" line="197"/>
         <source>Version {version}. Check whether there is a newer one.</source>
         <translation>الإصدار {version}. تحقق مما إذا كان هناك إصدار أحدث.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="202"/>
+        <location filename="../dialogs/update_panel.py" line="204"/>
         <source>Skip this version</source>
         <translation>تخطي هذا الإصدار</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="203"/>
+        <location filename="../dialogs/update_panel.py" line="205"/>
         <source>Later</source>
         <translation>لاحقًا</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="204"/>
+        <location filename="../dialogs/update_panel.py" line="206"/>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="205"/>
+        <location filename="../dialogs/update_panel.py" line="207"/>
         <source>Restart now</source>
         <translation>أعد التشغيل الآن</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="206"/>
+        <location filename="../dialogs/update_panel.py" line="208"/>
         <source>Close</source>
         <translation>إغلاق</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="213"/>
+        <location filename="../dialogs/update_panel.py" line="215"/>
         <source>What&apos;s new</source>
         <translation>ما الجديد</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="221"/>
+        <location filename="../dialogs/update_panel.py" line="223"/>
         <source>Read the full release notes</source>
         <translation>اقرأ ملاحظات الإصدار كاملة</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="228"/>
+        <location filename="../dialogs/update_panel.py" line="230"/>
         <source>Your system&apos;s package manager updates it. You have version {version}.</source>
         <translation>يحدّثه مدير الحزم في نظامك. لديك الإصدار {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="231"/>
+        <location filename="../dialogs/update_panel.py" line="233"/>
         <source>This installation cannot update itself: download the new version from its page. You have version {version}.</source>
         <translation>لا يمكن لهذا التثبيت تحديث نفسه: نزّل الإصدار الجديد من صفحته. لديك الإصدار {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="233"/>
+        <location filename="../dialogs/update_panel.py" line="235"/>
         <source>You have version {version}. Nothing is downloaded until you choose Update.</source>
         <translation>لديك الإصدار {version}. لن يُنزَّل شيء حتى تختار تحديث.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="238"/>
-        <location filename="../dialogs/update_panel.py" line="243"/>
+        <location filename="../dialogs/update_panel.py" line="240"/>
+        <location filename="../dialogs/update_panel.py" line="245"/>
         <source>Try again</source>
         <translation>حاول مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="239"/>
+        <location filename="../dialogs/update_panel.py" line="241"/>
         <source>Download</source>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="239"/>
+        <location filename="../dialogs/update_panel.py" line="241"/>
         <source>Update</source>
         <translation>تحديث</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="244"/>
+        <location filename="../dialogs/update_panel.py" line="246"/>
         <source>Check again</source>
         <translation>تحقق مرة أخرى</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="244"/>
+        <location filename="../dialogs/update_panel.py" line="246"/>
         <source>Check for updates</source>
         <translation>التحقق من التحديثات</translation>
     </message>

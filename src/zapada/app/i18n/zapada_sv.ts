@@ -13900,12 +13900,12 @@ Klicka för att försöka igen.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="470"/>
+        <location filename="../mixer/tracks_panel.py" line="481"/>
         <source>Show or hide its pieces</source>
         <translation>Visa eller dölj dess delar</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="475"/>
+        <location filename="../mixer/tracks_panel.py" line="486"/>
         <source>I play</source>
         <translation>Jag spelar</translation>
     </message>
@@ -14081,7 +14081,7 @@ Klicka för att försöka igen.</translation>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="306"/>
+        <location filename="../mixer/tracks_panel.py" line="317"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14095,8 +14095,8 @@ Klicka för att försöka igen.</translation>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="397"/>
-        <location filename="../mixer/tracks_panel.py" line="399"/>
+        <location filename="../mixer/tracks_panel.py" line="408"/>
+        <location filename="../mixer/tracks_panel.py" line="410"/>
         <source>off</source>
         <translation>av</translation>
     </message>
@@ -14105,8 +14105,8 @@ Klicka för att försöka igen.</translation>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="307"/>
-        <location filename="../mixer/tracks_panel.py" line="544"/>
+        <location filename="../mixer/tracks_panel.py" line="318"/>
+        <location filename="../mixer/tracks_panel.py" line="555"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>Tysta det här spåret</translation>
@@ -14114,7 +14114,7 @@ Klicka för att försöka igen.</translation>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="309"/>
+        <location filename="../mixer/tracks_panel.py" line="320"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14125,15 +14125,15 @@ Klicka för att försöka igen.</translation>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="310"/>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="321"/>
+        <location filename="../mixer/tracks_panel.py" line="557"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: hör bara de spår som är solo</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="401"/>
+        <location filename="../mixer/tracks_panel.py" line="412"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
@@ -14170,171 +14170,171 @@ Klicka för att försöka igen.</translation>
         <translation>Återställ det ursprungliga namnet</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="239"/>
+        <location filename="../mixer/tracks_panel.py" line="244"/>
         <source>Its own sound</source>
         <translation>Eget ljud</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="322"/>
+        <location filename="../mixer/tracks_panel.py" line="333"/>
         <source>Change the sound of this track</source>
         <translation>Ändra det här spårets ljud</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="463"/>
+        <location filename="../mixer/tracks_panel.py" line="474"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Läser in MIDI-ljudet: {done} av {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="467"/>
+        <location filename="../mixer/tracks_panel.py" line="478"/>
         <source>Loading the MIDI sound...</source>
         <translation>Läser in MIDI-ljudet...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="637"/>
-        <location filename="../mixer/tracks_panel.py" line="647"/>
+        <location filename="../mixer/tracks_panel.py" line="648"/>
+        <location filename="../mixer/tracks_panel.py" line="658"/>
         <source>All</source>
         <translation>Alla</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="638"/>
+        <location filename="../mixer/tracks_panel.py" line="649"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Allt låter: originalinspelningen, med Spela med av</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="641"/>
+        <location filename="../mixer/tracks_panel.py" line="652"/>
         <source>Without my part</source>
         <translation>Utan min stämma</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="643"/>
+        <location filename="../mixer/tracks_panel.py" line="654"/>
         <source>Only my part</source>
         <translation>Bara min stämma</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="667"/>
-        <location filename="../mixer/tracks_panel.py" line="1067"/>
+        <location filename="../mixer/tracks_panel.py" line="678"/>
+        <location filename="../mixer/tracks_panel.py" line="1078"/>
         <source>Optimize</source>
         <translation>Optimera</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="727"/>
+        <location filename="../mixer/tracks_panel.py" line="738"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Slår på Spela med: din stämma tystnar så att du kan spela den</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="728"/>
+        <location filename="../mixer/tracks_panel.py" line="739"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Bara din stämma låter, för att lära dig den</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="918"/>
-        <location filename="../mixer/tracks_panel.py" line="919"/>
+        <location filename="../mixer/tracks_panel.py" line="929"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Confirm: it is {name}</source>
         <translation>Bekräfta: det är {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Ta bort: lämna den i mixens bakgrund</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="926"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Ta bort {name}: lämna den i mixens bakgrund</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="930"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Ta bort: lämna det inuti {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="931"/>
+        <location filename="../mixer/tracks_panel.py" line="942"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Ta bort {name}: lämna det inuti {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Add {name} back to {track}</source>
         <translation>Lägg tillbaka {name} i {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Join its instruments into one track</source>
         <translation>Slå ihop dess instrument till ett enda spår</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="960"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Slå ihop {name}s instrument till ett enda spår</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="951"/>
+        <location filename="../mixer/tracks_panel.py" line="962"/>
         <source>Split into instruments</source>
         <translation>Dela upp i instrument</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Split {name} into instruments</source>
         <translation>Dela upp {name} i instrument</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Join its lines into one track</source>
         <translation>Slå ihop dess linjer till ett enda spår</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="955"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Slå ihop {name}s linjer till ett enda spår</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="957"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Split into lines</source>
         <translation>Dela upp i linjer</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="958"/>
+        <location filename="../mixer/tracks_panel.py" line="969"/>
         <source>Split {name} into lines</source>
         <translation>Dela upp {name} i linjer</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="983"/>
+        <location filename="../mixer/tracks_panel.py" line="990"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: det är {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="986"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: det är inte {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="982"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>Recover {name}</source>
         <translation>Återställ {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1005"/>
+        <location filename="../mixer/tracks_panel.py" line="1016"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Renderar den aktuella mixen, hastigheten och tonhöjden till en fil och spelar upp den filen: använd det om uppspelningen hackar</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1011"/>
+        <location filename="../mixer/tracks_panel.py" line="1022"/>
         <source>Low guide, {percent} %</source>
         <translation>Svag guide, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1013"/>
+        <location filename="../mixer/tracks_panel.py" line="1024"/>
         <source>Muted: you play it</source>
         <translation>Tystad: du spelar den</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1020"/>
+        <location filename="../mixer/tracks_panel.py" line="1031"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB från mixens bakgrund</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1047"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n del</numerusform>
@@ -14342,12 +14342,12 @@ Klicka för att försöka igen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1063"/>
+        <location filename="../mixer/tracks_panel.py" line="1074"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>M, S och volym för varje spår finns på dess bana.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1034"/>
+        <location filename="../mixer/tracks_panel.py" line="1045"/>
         <source>Lead and backing</source>
         <translation>Huvud och bakgrund</translation>
     </message>
@@ -14357,12 +14357,12 @@ Klicka för att försöka igen.</translation>
         <translation>Dess ljud ligger i {group}: spela den som MIDI för att ändra den ensam</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="935"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
         <source>Return {name} to the background mix</source>
         <translation>Lämna tillbaka {name} till mixens bakgrund</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1039"/>
+        <location filename="../mixer/tracks_panel.py" line="1050"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -14370,7 +14370,7 @@ Klicka för att försöka igen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1025"/>
+        <location filename="../mixer/tracks_panel.py" line="1036"/>
         <source>Notes ready</source>
         <translation>Toner klara</translation>
     </message>
@@ -14381,7 +14381,7 @@ Klicka för att försöka igen.</translation>
         <translation>Solo: spelar det här spåret som MIDI, eftersom dess ljud ligger inuti gruppens</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1049"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n linje</numerusform>
@@ -14389,78 +14389,78 @@ Klicka för att försöka igen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1046"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>Doubtful: see below</source>
         <translation>Osäkert: se nedan</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1048"/>
+        <location filename="../mixer/tracks_panel.py" line="1059"/>
         <source>Name suggested: see below</source>
         <translation>Föreslaget namn: se nedan</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1050"/>
+        <location filename="../mixer/tracks_panel.py" line="1061"/>
         <source>Not confirmed</source>
         <translation>Inte bekräftad</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1052"/>
+        <location filename="../mixer/tracks_panel.py" line="1063"/>
         <source>Recovered by you</source>
         <translation>Återställd av dig</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1065"/>
         <source>Also in {tracks}</source>
         <translation>Också i {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1061"/>
+        <location filename="../mixer/tracks_panel.py" line="1072"/>
         <source>Playing the original recording</source>
         <translation>Spelar originalinspelningen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1068"/>
+        <location filename="../mixer/tracks_panel.py" line="1079"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Mixar live. Om uppspelningen hackar spelar Optimera upp en renderad fil.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1069"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Optimizing...</source>
         <translation>Optimerar...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1069"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Rendering the mix to a file.</source>
         <translation>Renderar mixen till en fil.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>Optimized</source>
         <translation>Optimerad</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Spelar den renderade filen: processorn vilar.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1071"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Optimize again</source>
         <translation>Optimera igen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1071"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Mixing live.</source>
         <translation>Mixar live.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1076"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Mixen, hastigheten eller tonhöjden ändrades: den optimerade filen stämmer inte längre och spåren mixas live igen.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="342"/>
+        <location filename="../mixer/tracks_panel.py" line="353"/>
         <source>Options of this track</source>
         <translation>Alternativ för det här spåret</translation>
     </message>
@@ -14677,7 +14677,7 @@ Klicka för att försöka igen.</translation>
 <context>
     <name>UpdateCard</name>
     <message>
-        <location filename="../dialogs/update_panel.py" line="269"/>
+        <location filename="../dialogs/update_panel.py" line="271"/>
         <source>Zapada Studio updates</source>
         <translation>Uppdateringar för Zapada Studio</translation>
     </message>
@@ -14726,153 +14726,153 @@ Klicka för att försöka igen.</translation>
 <context>
     <name>UpdatePanel</name>
     <message>
-        <location filename="../dialogs/update_panel.py" line="155"/>
+        <location filename="../dialogs/update_panel.py" line="157"/>
         <source>Checking for updates...</source>
         <translation>Söker efter uppdateringar...</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="155"/>
+        <location filename="../dialogs/update_panel.py" line="157"/>
         <source>Looking for a new version of Zapada Studio.</source>
         <translation>Letar efter en ny version av Zapada Studio.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="158"/>
+        <location filename="../dialogs/update_panel.py" line="160"/>
         <source>Zapada Studio is up to date</source>
         <translation>Zapada Studio är uppdaterat</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="159"/>
+        <location filename="../dialogs/update_panel.py" line="161"/>
         <source>You have the latest version, {version}.</source>
         <translation>Du har den senaste versionen, {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="163"/>
+        <location filename="../dialogs/update_panel.py" line="165"/>
         <source>Zapada Studio {version} is available</source>
         <translation>Zapada Studio {version} finns tillgängligt</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="170"/>
+        <location filename="../dialogs/update_panel.py" line="172"/>
         <source>Downloading Zapada Studio {version}</source>
         <translation>Hämtar Zapada Studio {version}</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="171"/>
+        <location filename="../dialogs/update_panel.py" line="173"/>
         <source>It installs when the download ends. You can keep using the app.</source>
         <translation>Den installeras när hämtningen är klar. Du kan fortsätta använda appen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="175"/>
+        <location filename="../dialogs/update_panel.py" line="177"/>
         <source>Zapada Studio {version} is ready</source>
         <translation>Zapada Studio {version} är klart</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="177"/>
+        <location filename="../dialogs/update_panel.py" line="179"/>
         <source>Restart to finish the update: the app closes, installs it and opens again. If you choose Later, it is installed when you quit.</source>
         <translation>Starta om för att slutföra uppdateringen: appen stängs, installerar den och öppnas igen. Om du väljer Senare installeras den när du avslutar.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="182"/>
+        <location filename="../dialogs/update_panel.py" line="184"/>
         <source>The update could not be downloaded</source>
         <translation>Uppdateringen kunde inte hämtas</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="183"/>
+        <location filename="../dialogs/update_panel.py" line="185"/>
         <source>Check your internet connection and try again. Your version keeps working as before.</source>
         <translation>Kontrollera din internetanslutning och försök igen. Din version fungerar som förut.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="187"/>
+        <location filename="../dialogs/update_panel.py" line="189"/>
         <source>Could not check for updates</source>
         <translation>Det gick inte att söka efter uppdateringar</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="188"/>
+        <location filename="../dialogs/update_panel.py" line="190"/>
         <source>Check your internet connection and try again.</source>
         <translation>Kontrollera din internetanslutning och försök igen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="194"/>
+        <location filename="../dialogs/update_panel.py" line="196"/>
         <source>Zapada Studio updates</source>
         <translation>Uppdateringar för Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="195"/>
+        <location filename="../dialogs/update_panel.py" line="197"/>
         <source>Version {version}. Check whether there is a newer one.</source>
         <translation>Version {version}. Kolla om det finns en nyare.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="202"/>
+        <location filename="../dialogs/update_panel.py" line="204"/>
         <source>Skip this version</source>
         <translation>Hoppa över den här versionen</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="203"/>
+        <location filename="../dialogs/update_panel.py" line="205"/>
         <source>Later</source>
         <translation>Senare</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="204"/>
+        <location filename="../dialogs/update_panel.py" line="206"/>
         <source>Cancel</source>
         <translation>Avbryt</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="205"/>
+        <location filename="../dialogs/update_panel.py" line="207"/>
         <source>Restart now</source>
         <translation>Starta om nu</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="206"/>
+        <location filename="../dialogs/update_panel.py" line="208"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="213"/>
+        <location filename="../dialogs/update_panel.py" line="215"/>
         <source>What&apos;s new</source>
         <translation>Nyheter</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="221"/>
+        <location filename="../dialogs/update_panel.py" line="223"/>
         <source>Read the full release notes</source>
         <translation>Läs hela versionsinformationen</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="228"/>
+        <location filename="../dialogs/update_panel.py" line="230"/>
         <source>Your system&apos;s package manager updates it. You have version {version}.</source>
         <translation>Systemets pakethanterare uppdaterar den. Du har version {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="231"/>
+        <location filename="../dialogs/update_panel.py" line="233"/>
         <source>This installation cannot update itself: download the new version from its page. You have version {version}.</source>
         <translation>Den här installationen kan inte uppdatera sig själv: hämta den nya versionen från dess sida. Du har version {version}.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="233"/>
+        <location filename="../dialogs/update_panel.py" line="235"/>
         <source>You have version {version}. Nothing is downloaded until you choose Update.</source>
         <translation>Du har version {version}. Inget hämtas förrän du väljer Uppdatera.</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="238"/>
-        <location filename="../dialogs/update_panel.py" line="243"/>
+        <location filename="../dialogs/update_panel.py" line="240"/>
+        <location filename="../dialogs/update_panel.py" line="245"/>
         <source>Try again</source>
         <translation>Försök igen</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="239"/>
+        <location filename="../dialogs/update_panel.py" line="241"/>
         <source>Download</source>
         <translation>Hämta</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="239"/>
+        <location filename="../dialogs/update_panel.py" line="241"/>
         <source>Update</source>
         <translation>Uppdatera</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="244"/>
+        <location filename="../dialogs/update_panel.py" line="246"/>
         <source>Check again</source>
         <translation>Kontrollera igen</translation>
     </message>
     <message>
-        <location filename="../dialogs/update_panel.py" line="244"/>
+        <location filename="../dialogs/update_panel.py" line="246"/>
         <source>Check for updates</source>
         <translation>Sök efter uppdateringar</translation>
     </message>

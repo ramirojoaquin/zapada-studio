@@ -352,7 +352,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1047"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -360,7 +360,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1049"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n line</numerusform>
@@ -368,7 +368,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1039"/>
+        <location filename="../mixer/tracks_panel.py" line="1050"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>

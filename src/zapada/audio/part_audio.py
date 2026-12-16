@@ -26,6 +26,7 @@ import soundfile
 from zapada.audio.instrument_sounds import (
     PIANO_SAMPLED_SOUND,
     ResolvedSound,
+    instrument_sound,
     missing_sound_pack,
     resolve_sound,
     sampled_note,
@@ -186,7 +187,7 @@ def missing_sound_packs(parts: list[NotePart]) -> list[str]:
     sound with their General MIDI program."""
     packs: list[str] = []
     for part in parts:
-        pack = missing_sound_pack(part.sound_id or part.instrument, part.family)
+        pack = missing_sound_pack(sounding_instrument(part), part.family)
         if pack is not None and pack.id not in packs:
             packs.append(pack.id)
     return packs
@@ -239,8 +240,17 @@ def stale_renders(paths: WorkPaths, part: NotePart, current: Path) -> list[Path]
             and path.name.count(".") == part.source.count(".") + 2]
 
 
+def sounding_instrument(part: NotePart) -> str:
+    """The catalog instrument whose sound the part is heard with: the one chosen for the track if the part can take it
+    (an unpitched percussion part only takes kits and a pitched one never a kit), its own instrument otherwise."""
+    if not part.sound_id:
+        return part.instrument
+    is_kit = instrument_sound(part.sound_id, part.family).is_percussion
+    return part.sound_id if is_kit == instrument_sound(part.instrument, part.family).is_percussion else part.instrument
+
+
 def resolve_part_sound(part: NotePart) -> ResolvedSound:
-    return resolve_sound(part.sound_id or part.instrument, part.family, has_sfizz=find_sfizz_render() is not None)
+    return resolve_sound(sounding_instrument(part), part.family, has_sfizz=find_sfizz_render() is not None)
 
 
 def current_renders(work_root: Path) -> dict[str, Path]:

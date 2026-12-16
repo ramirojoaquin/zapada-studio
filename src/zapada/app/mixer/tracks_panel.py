@@ -45,7 +45,14 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import Text, bind_call, bind_text, translate
 from zapada.app.ui.panel_widgets import make_button, make_caption, panel_layout
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
-from zapada.app.ui.track_visuals import discarded_label, node_color, node_icon, track_label, track_label_of
+from zapada.app.ui.track_visuals import (
+    discarded_label,
+    family_label,
+    node_color,
+    node_icon,
+    track_label,
+    track_label_of,
+)
 from zapada.app.ui.vertical_scroll_area import VerticalScrollArea
 from zapada.audio.instrument_sounds import SoundChoice
 from zapada.audio.mix_state import MixPreset, MixState, PartMode, TrackSettings, TrackSource
@@ -228,21 +235,32 @@ def add_rename_actions(menu: QMenu, node: TrackNode, start_rename: Callable[[], 
 def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
                     on_chosen: Callable[[str], None]) -> QMenu:
     """The Change sound menu of a track (in its row and in its mixer strip): its own sound and the sounds of the
-    instruments of its family, the current one checked."""
+    instruments of its family, then a submenu for each other family with its sounds. The current one is checked."""
     menu = QMenu(parent)
     menu.setObjectName("TrackSoundMenu")
     menu.setToolTipsVisible(True)
     group = QActionGroup(menu)
     group.setExclusive(True)
-    for choice in [None, *choices]:
-        sound = "" if choice is None else choice.id
-        name = translate("TracksPanel", "Its own sound") if choice is None else sound_choice_name(choice)
-        action = menu.addAction(name, lambda sound=sound: on_chosen(sound))
+
+    def add_choice(target: QMenu, name: str, sound: str) -> None:
+        action = target.addAction(name, lambda: on_chosen(sound))
         action.setCheckable(True)
         action.setChecked(sound == current)
         group.addAction(action)
-        if choice is None:
-            menu.addSeparator()
+
+    add_choice(menu, translate("TracksPanel", "Its own sound"), "")
+    menu.addSeparator()
+    for choice in (choice for choice in choices if choice.is_of_own_family):
+        add_choice(menu, sound_choice_name(choice), choice.id)
+    other_families = list(dict.fromkeys(choice.family for choice in choices if not choice.is_of_own_family))
+    if other_families:
+        menu.addSeparator()
+    for family in other_families:
+        submenu = menu.addMenu(family_label(family))
+        submenu.setObjectName(f"TrackSoundMenu-{family}")
+        submenu.setToolTipsVisible(True)
+        for choice in (choice for choice in choices if choice.family == family and not choice.is_of_own_family):
+            add_choice(submenu, sound_choice_name(choice), choice.id)
     return menu
 
 

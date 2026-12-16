@@ -15,7 +15,7 @@ import logging
 import os
 import shutil
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from zapada.audio.percussion_kits import (
@@ -28,6 +28,7 @@ from zapada.audio.percussion_kits import (
     percussion_kit,
 )
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
+from zapada.instruments.model import FAMILIES
 from zapada.instruments.percussion_sounds import playback_note
 from zapada.runtime import locations, sound_downloads
 from zapada.runtime.sound_downloads import SoundPack
@@ -454,17 +455,21 @@ GENERIC_FAMILY = "generic"
 
 @dataclass(frozen=True)
 class SoundChoice:
-    """A sound a track can be changed to: the catalog instrument whose sound it is (what the mix stores) and the name
-    to show."""
+    """A sound a track can be changed to: the catalog instrument whose sound it is (what the mix stores), the name to
+    show, the catalog family of that instrument and whether that family is the track's own."""
 
     id: str
     name: str
+    family: str = ""
+    is_of_own_family: bool = True
 
 
 def sound_choices(instrument_id: str, family: str = "") -> list[SoundChoice]:
-    """The sounds of the instruments of the same catalog family as the track's instrument (or, for a generic sheet,
-    as its part's `family`), one for each different sound, named after the first instrument that has it. The sound the
-    track has by default comes first."""
+    """The sounds a track can be changed to, one for each different sound, named after the first instrument that has
+    it: first the sound the track has by default, then those of the instruments of its own catalog family (or, for a
+    generic sheet, of its part's `family`), then those of every other family in the catalog's order. A pitched track
+    can take any pitched sound; an unpitched percussion track (the drums and the percussion, whose notes are a drum
+    map) only the percussion kits."""
     catalog = load_catalog()
     try:
         sheet_family = catalog.get(instrument_id).family
@@ -473,15 +478,19 @@ def sound_choices(instrument_id: str, family: str = "") -> list[SoundChoice]:
     if sheet_family != GENERIC_FAMILY:
         family = sheet_family
     default = instrument_sound(instrument_id, family)
+    families = [family, *(other for other in FAMILIES if other != family)]
     choices: list[SoundChoice] = []
     seen: list[InstrumentSound] = []
-    for instrument in catalog.by_family(family):
-        sound = INSTRUMENT_SOUNDS.get(instrument.id)
-        if sound is None or sound in seen:
-            continue
-        seen.append(sound)
-        choices.append(SoundChoice(instrument.id, instrument.name))
+    for candidate_family in families:
+        for instrument in catalog.by_family(candidate_family):
+            sound = INSTRUMENT_SOUNDS.get(instrument.id)
+            if sound is None or sound in seen or sound.is_percussion != default.is_percussion:
+                continue
+            seen.append(sound)
+            choices.append(SoundChoice(instrument.id, instrument.name, candidate_family,
+                                       candidate_family == family))
     own = next((index for index, sound in enumerate(seen) if sound == default), None)
     if own is not None:
         choices.insert(0, choices.pop(own))
+        choices[0] = replace(choices[0], is_of_own_family=True)
     return choices
