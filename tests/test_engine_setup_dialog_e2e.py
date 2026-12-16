@@ -621,7 +621,7 @@ def test_an_update_says_what_each_phase_does_and_keeps_the_bar_moving(qtbot, que
     assert dialog.detail.text().splitlines()[2] == "Loading pytorch_lightning"
     assert dialog.step_track.target == pytest.approx(4 / 11)
     qtbot.waitUntil(lambda: dialog.detail.heightForWidth(dialog.detail.width()) <= dialog.detail.height())
-    assert_every_line_shows(dialog)
+    assert_every_line_shows(qtbot, dialog)
 
 
 def test_a_step_that_sends_nothing_keeps_its_elapsed_time_running(qtbot, queue):
